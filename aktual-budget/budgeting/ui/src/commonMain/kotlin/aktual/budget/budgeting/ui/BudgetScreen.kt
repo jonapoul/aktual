@@ -64,6 +64,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -259,6 +260,7 @@ private fun BudgetScaffold(
   val listState = rememberLazyListState()
   val pageListStates = remember { PageListStates() }
   val visibleMonth by rememberUpdatedState((state as? Loaded)?.month)
+  val pagerState = if (isCompact && state is Loaded) rememberBudgetPagerState(state) else null
   var showMonthPicker by remember { mutableStateOf(false) }
   // Sheets opened from a sheet stack on top of it, and go back to it when closed
   var sheets by remember { mutableStateOf(persistentListOf<SheetRequest>()) }
@@ -296,6 +298,7 @@ private fun BudgetScaffold(
             MonthSelector(
               modifier = Modifier.fillMaxWidth(),
               state = state,
+              pagerState = pagerState,
               onAction = handler,
               onPickMonth = { showMonthPicker = true },
             )
@@ -321,6 +324,7 @@ private fun BudgetScaffold(
           isCompact = isCompact,
           contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
           listState = listState,
+          pagerState = pagerState,
           pageListStates = pageListStates,
           onAction = handler,
         )
@@ -421,6 +425,7 @@ private fun BudgetContent(
   isCompact: Boolean,
   contentPadding: PaddingValues,
   listState: LazyListState,
+  pagerState: PagerState?,
   pageListStates: PageListStates,
   onAction: OnAction<BudgetAction>,
   modifier: Modifier = Modifier,
@@ -455,10 +460,11 @@ private fun BudgetContent(
             action = null,
           )
 
-        isCompact ->
+        isCompact && pagerState != null ->
           BudgetPager(
             modifier = listModifier,
             state = state,
+            pagerState = pagerState,
             topPadding = topPadding,
             pageListStates = pageListStates,
             onAction = onAction,
@@ -497,16 +503,21 @@ private class PageListStates {
 
 // One month per page, between the budget's bounds
 @Composable
+private fun rememberBudgetPagerState(state: BudgetState.Loaded): PagerState =
+  rememberPagerState(initialPage = state.earliest.monthsUntil(state.month)) {
+    state.earliest.monthsUntil(state.latest) + 1
+  }
+
+@Composable
 private fun BudgetPager(
   state: BudgetState.Loaded,
+  pagerState: PagerState,
   topPadding: Dp,
   pageListStates: PageListStates,
   onAction: OnAction<BudgetAction>,
   modifier: Modifier = Modifier,
 ) {
   val page = state.earliest.monthsUntil(state.month)
-  val pagerState =
-    rememberPagerState(initialPage = page) { state.earliest.monthsUntil(state.latest) + 1 }
   val shownPage by rememberUpdatedState(page)
   val earliest by rememberUpdatedState(state.earliest)
 
