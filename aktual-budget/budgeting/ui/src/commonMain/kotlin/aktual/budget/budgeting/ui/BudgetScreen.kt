@@ -100,6 +100,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
@@ -509,14 +510,17 @@ private fun BudgetPager(
   val shownPage by rememberUpdatedState(page)
   val earliest by rememberUpdatedState(state.earliest)
 
-  // The arrows, the month picker and Today move the pager
-  LaunchedEffect(page) {
-    if (pagerState.targetPage != page) pagerState.animateScrollToPage(page)
-  }
+  // The arrows, the month picker and Today move the pager. Always animate, since a cancelled
+  // animation can leave the pager part way between pages
+  LaunchedEffect(page) { pagerState.animateScrollToPage(page) }
 
-  // And swiping moves the month
+  // And swiping moves the month. Ignore an animation cut off between pages by a quick tap
   LaunchedEffect(pagerState) {
-    snapshotFlow { pagerState.settledPage }
+    snapshotFlow {
+      val atRest = !pagerState.isScrollInProgress && pagerState.currentPageOffsetFraction == 0f
+      if (atRest) pagerState.currentPage else null
+    }
+      .filterNotNull()
       .collect { settled ->
         if (settled != shownPage) onAction(ShowMonth(earliest.plus(settled, MONTH)))
       }
