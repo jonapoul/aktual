@@ -32,10 +32,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -54,9 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.plus
 
 /**
  * packages/desktop-client/src/components/mobile/budget/BudgetPage.tsx MonthSelector
@@ -66,6 +74,7 @@ import kotlinx.datetime.YearMonth
 @Composable
 internal fun MonthSelector(
   state: BudgetState.Loaded,
+  pagerState: PagerState?,
   onAction: OnAction<BudgetAction>,
   onPickMonth: () -> Unit,
   modifier: Modifier = Modifier,
@@ -79,31 +88,19 @@ internal fun MonthSelector(
       onClick = { onAction(PreviousMonth) },
     )
 
-    Column(
-      modifier =
-        Modifier.weight(1f)
-          .clip(CardShape)
-          .clickable(
-            onClickLabel = Strings.budgetingPickMonth,
-            role = Button,
-            onClick = onPickMonth,
-          )
-          .padding(horizontal = 8.dp, vertical = 4.dp),
-      horizontalAlignment = CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-      Text(text = state.title(), maxLines = 1, overflow = Ellipsis)
+    val labelModifier =
+      Modifier.weight(1f)
+        .clip(CardShape)
+        .clickable(onClickLabel = Strings.budgetingPickMonth, role = Button, onClick = onPickMonth)
 
-      // Marks the current month
-      Box(
-        modifier =
-          Modifier.width(24.dp)
-            .height(2.dp)
-            .background(
-              color = if (state.showsOnlyCurrent) colors.accentBorder else Color.Transparent,
-              shape = CardShape,
-            ),
+    if (pagerState == null) {
+      MonthLabel(
+        modifier = labelModifier,
+        text = state.title(),
+        isCurrent = state.showsOnlyCurrent,
       )
+    } else {
+      SlidingMonthLabels(modifier = labelModifier, state = state, pagerState = pagerState)
     }
 
     AktualIconButton(
@@ -145,6 +142,64 @@ internal fun ShimmerMonthSelector(modifier: Modifier = Modifier) {
       contentDescription = Strings.budgetingNextMonth,
       isEnabled = false,
       onClick = {},
+    )
+  }
+}
+
+// Slides each month's label along with its page
+@Composable
+private fun SlidingMonthLabels(
+  state: BudgetState.Loaded,
+  pagerState: PagerState,
+  modifier: Modifier = Modifier,
+) {
+  val visible by
+    remember(pagerState) {
+      derivedStateOf {
+        val position = pagerState.position()
+        floor(position).toInt()..ceil(position).toInt()
+      }
+    }
+
+  Box(modifier = modifier) {
+    for (index in visible) {
+      val month = state.earliest.plus(index, MONTH)
+      key(month) {
+        MonthLabel(
+          modifier =
+            Modifier.fillMaxWidth().graphicsLayer {
+              val delta = index - pagerState.position()
+              translationX = delta * size.width
+              alpha = 1f - abs(delta).coerceAtMost(1f)
+            },
+          text = month.stringShort(),
+          isCurrent = month == state.current,
+        )
+      }
+    }
+  }
+}
+
+private fun PagerState.position(): Float = currentPage + currentPageOffsetFraction
+
+@Composable
+private fun MonthLabel(text: String, isCurrent: Boolean, modifier: Modifier = Modifier) {
+  Column(
+    modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+    horizontalAlignment = CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+  ) {
+    Text(text = text, maxLines = 1, overflow = Ellipsis)
+
+    // Marks the current month
+    Box(
+      modifier =
+        Modifier.width(24.dp)
+          .height(2.dp)
+          .background(
+            color = if (isCurrent) colors.accentBorder else Color.Transparent,
+            shape = CardShape,
+          ),
     )
   }
 }
