@@ -54,8 +54,9 @@ internal data class DetektIssue(
 }
 
 // Parsed by .github/actions/pr-comment/pr_comment.py
-internal fun Collection<DetektIssue>.toReport(): String =
-  groupBy { it.rule }
-    .toSortedMap()
-    .map { (rule, issues) -> "$rule:\n" + issues.sorted().joinToString("") { "$it\n" } }
-    .joinToString("\n")
+internal fun Collection<DetektIssue>.toReport(): String = groupBy {
+  it.rule
+}
+  .toSortedMap()
+  .map { (rule, issues) -> "$rule:\n" + issues.sorted().joinToString("") { "$it\n" } }
+  .joinToString("\n")
