@@ -273,10 +273,10 @@ class LinkBankAccountViewModelTest {
       }
       scope.testScheduler.runCurrent()
 
-      val row = AccountDao(database)[ACCOUNT]
-      assertThat(row?.account_id).isEqualTo("GC-1")
-      assertThat(row?.account_sync_source).isEqualTo(GoCardless)
-      assertThat(BankSyncDao(database).bankId(checkNotNull(row?.bank)))
+      val row = checkNotNull(AccountDao(database)[ACCOUNT])
+      assertThat(row.account_id).isEqualTo("GC-1")
+      assertThat(row.account_sync_source).isEqualTo(GoCardless)
+      assertThat(BankSyncDao(database).bankId(checkNotNull(row.bank)))
         .isEqualTo(BankId(REQUISITION))
       assertThat(api.logins).containsExactly(MONZO.id)
     }
@@ -363,10 +363,10 @@ class LinkBankAccountViewModelTest {
       }
       scope.testScheduler.runCurrent()
 
-      val row = AccountDao(database)[ACCOUNT]
-      assertThat(row?.account_id).isEqualTo("EB-1")
-      assertThat(row?.account_sync_source).isEqualTo(EnableBanking)
-      assertThat(BankSyncDao(database).bankId(checkNotNull(row?.bank))).isEqualTo(BankId("EB-1"))
+      val row = checkNotNull(AccountDao(database)[ACCOUNT])
+      assertThat(row.account_id).isEqualTo("EB-1")
+      assertThat(row.account_sync_source).isEqualTo(EnableBanking)
+      assertThat(BankSyncDao(database).bankId(checkNotNull(row.bank))).isEqualTo(BankId("EB-1"))
       assertThat(enableBankingApi.logins)
         .containsExactly(NORDEA to EnableBankingAccountType.Business)
     }
