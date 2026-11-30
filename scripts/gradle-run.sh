@@ -8,9 +8,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
 
 MAX_LINES=200
-# Kotlin compiler, Gradle, test, lint ("Error:", "Warning:") and detekt ("file:line:col [Rule] ...")
-# output
-PATTERN="^e: |^w: |[Ee]rror:|[Ww]arning:|Unresolved reference|None of the following candidates|Could not resolve|Caused by:|Exception|AssertionError|expected:|but was:|FAILED|passed|BUILD SUCCESS|BUILD FAILED|> Task :.*FAILED|at aktual\.|:[0-9]+:[0-9]+ \[[A-Za-z]+\] "
+# Kotlin compiler, Gradle, test, lint ("Error:", "Warning:") and detekt ("Rule:" followed by
+# "file://path:line:col ..." lines) output
+PATTERN="^e: |^w: |[Ee]rror:|[Ww]arning:|Unresolved reference|None of the following candidates|Could not resolve|Caused by:|Exception|AssertionError|expected:|but was:|FAILED|passed|BUILD SUCCESS|BUILD FAILED|> Task :.*FAILED|at aktual\.|^[A-Z][A-Za-z]+:$|^file://[^ ]+:[0-9]+:[0-9]+ "
 
 LOG_DIR="$ROOT/build/gradle-run"
 mkdir -p "$LOG_DIR"

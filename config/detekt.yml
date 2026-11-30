@@ -22,10 +22,6 @@ complexity:
   NamedArguments:
     allowedArguments: 7
     ignoreArgumentsMatchingNames: true
-  NestedScopeFunctions:
-    functions: [ "kotlin.apply", "kotlin.run", "kotlin.with" ]
-  ReplaceSafeCallChainWithRun:
-    active: false
   StringLiteralDuplication:
     allowedDuplications: 3
     excludes: [ "**/test/**", "**/*Test/**" ]
@@ -71,11 +67,19 @@ potential-bugs:
     active: false
   LateinitUsage:
     excludes: [ "**/test/**", "**/*Test/**" ]
-  MissingUseCall:
-    active: false
   NullableToStringCall:
     active: false
   UnnamedParameterUse:
+    active: false
+
+standard-library:
+  MissingUseCall:
+    active: false
+  MultilineRawStringIndentation:
+    active: false
+  NestedScopeFunctions:
+    functions: [ "kotlin.apply", "kotlin.run", "kotlin.with" ]
+  ReplaceSafeCallChainWithRun:
     active: false
 
 style:
@@ -103,7 +107,7 @@ style:
     maxChainedCalls: 8
   MaxLineLength:
     maxLineLength: 120
-  MultilineRawStringIndentation:
+  OneTopLevelClassOrObjectPerFile:
     active: false
   OptionalUnit:
     active: false

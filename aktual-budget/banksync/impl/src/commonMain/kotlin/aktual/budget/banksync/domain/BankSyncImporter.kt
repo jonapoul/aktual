@@ -175,10 +175,8 @@ internal constructor(
     if (!json[AMOUNT].isTruthy()) {
       json[AMOUNT] = download.json["transactionAmount"]?.jsonObject?.get(AMOUNT) ?: JsonNull
     }
-    val amount =
-      requireNotNull((json[AMOUNT] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()) {
-        "Invalid amount: ${json[AMOUNT]}"
-      }
+    val amount = (json[AMOUNT] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()
+    requireNotNull(amount) { "Invalid amount: ${json[AMOUNT]}" }
 
     val mapping = if (amount <= 0) settings.mappings.payment else settings.mappings.deposit
     val dateString =

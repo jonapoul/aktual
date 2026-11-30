@@ -196,7 +196,11 @@ private constructor(
         }
       }
 
-      else -> false
+      is DateMatch,
+      is DateRange,
+      is Flag,
+      is Text,
+      is TextList -> false
     }
   }
 

@@ -41,7 +41,9 @@ internal constructor(
 
       when (val licenses = licensesState) {
         is Loaded -> licenses.sortedBy(sorting)
-        else -> licenses
+        Loading,
+        NoneFound,
+        is LicensesState.Error -> licenses
       }
     }
 

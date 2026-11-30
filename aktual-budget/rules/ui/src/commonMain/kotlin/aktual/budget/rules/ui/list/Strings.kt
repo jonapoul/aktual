@@ -165,7 +165,7 @@ private fun fieldNamesFlow(condition: Condition, nameFetcher: NameFetcher): Flow
         is JsonPrimitive ->
           nameFetcher(condition.field, value.content).map { it?.let(::JsonPrimitive) }
 
-        else -> null
+        is JsonObject -> null
       }
 
     Amount,

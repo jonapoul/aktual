@@ -122,7 +122,8 @@ private class ArithmeticParser(private val tokens: List<Token>) {
       is Token.Number -> token.value
       is Token.Operator if token.symbol == '-' -> unary()?.let { -it }
       is Token.Operator if token.symbol == '+' -> unary()
-      else -> null
+      is Token.Operator,
+      null -> null
     }
 }
 

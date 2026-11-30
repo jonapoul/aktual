@@ -42,14 +42,10 @@ abstract class DetektReportTask : DefaultTask() {
   fun run() {
     val baseDir = basePath.get().asFile
     val issues =
-      checkstyleReports.files
-        .filter { it.exists() }
-        .flatMap { parse(it, baseDir) }
-        .distinct()
-        .sorted()
+      checkstyleReports.files.filter { it.exists() }.flatMap { parse(it, baseDir) }.distinct()
 
     val reportFile = reportFile.get().asFile
-    reportFile.writeText(issues.joinToString(separator = "") { "$it\n" })
+    reportFile.writeText(issues.toReport())
 
     summary.get().add(issues)
     if (issues.isNotEmpty()) {

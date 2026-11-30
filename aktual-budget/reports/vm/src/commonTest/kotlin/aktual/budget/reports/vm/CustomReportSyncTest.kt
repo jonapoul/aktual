@@ -204,7 +204,8 @@ class CustomReportSyncTest {
           } else {
             JsonPrimitive(value.value)
           }
-        else -> error("Unexpected $value")
+        is Real,
+        Null -> error("Unexpected $value")
       }
   }
 

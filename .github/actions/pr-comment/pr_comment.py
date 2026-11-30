@@ -24,7 +24,8 @@ MAX_ITEMS = 15
 MAX_BODY = 60000
 MAX_LOG_LINES = 20
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-DETEKT_ISSUE = re.compile(r"^file://(\S+):(\d+):\d+ \[(\w+)\] (.*)$")
+DETEKT_RULE = re.compile(r"^(\w+):$")
+DETEKT_ISSUE = re.compile(r"^file://(\S+):(\d+):\d+ (.*)$")
 RUNNING_MODULES = re.compile(r"^Running \S+ on \d+ modules?:$")
 FAILED_TASKS = re.compile(r"^Failed task\(s\):$")
 MODULES_REASON = re.compile(r"^(Forced - |Build/config files changed |Version catalog changed - )")
@@ -129,9 +130,12 @@ def parse_detekt():
     except OSError:
         return []
     issues = []
+    rule = ""
     for line in lines:
-        if match := DETEKT_ISSUE.match(line):
-            file, number, rule, message = match.groups()
+        if match := DETEKT_RULE.match(line):
+            rule = match.group(1)
+        elif match := DETEKT_ISSUE.match(line):
+            file, number, message = match.groups()
             issues.append(f"{file_link(file, number)} {escape(message)} ({rule})")
     return issues
 

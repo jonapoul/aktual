@@ -65,6 +65,7 @@ class DetektReportScenario : ScenarioTest() {
         </file>
         <file name="src/main/kotlin/A.kt">
           <error line="7" column="1" severity="warning" message="Unused" source="detekt.UnusedVariable" />
+          <error line="3" column="5" severity="error" message="Too long" source="detekt.MaxLineLength" />
         </file>
         """,
       ),
@@ -85,22 +86,30 @@ class DetektReportScenario : ScenarioTest() {
   }
 
   @Test
-  fun `issues from all reports are deduplicated and sorted`() = runScenario {
+  fun `issues from all reports are deduplicated and grouped by rule`() = runScenario {
     val root = rootDir.canonicalFile.invariantSeparatorsPath
     val expected =
       """
-      file://$root/src/main/kotlin/A.kt:7:1 [UnusedVariable] Unused
-      file://$root/src/main/kotlin/B.kt:2:10 [MagicNumber] Magic <number>
-      file://$root/src/main/kotlin/B.kt:12:3 [EmptyFunctionBlock] Empty
-      file://$root/src/main/kotlin/B.kt:12:3 [MaxLineLength] Too long
+      EmptyFunctionBlock:
+      file://$root/src/main/kotlin/B.kt:12:3 Empty
+
+      MagicNumber:
+      file://$root/src/main/kotlin/B.kt:2:10 Magic <number>
+
+      MaxLineLength:
+      file://$root/src/main/kotlin/A.kt:3:5 Too long
+      file://$root/src/main/kotlin/B.kt:12:3 Too long
+
+      UnusedVariable:
+      file://$root/src/main/kotlin/A.kt:7:1 Unused
       """
         .trimIndent()
 
     assertThatDetektCheck("main,test,clean")
       .failsBuild()
       .taskFailed(":detektCheck")
-      .outputContains("> Found 4 detekt issue(s), see file://$root/build/issues.txt")
-      .outputContains("Found 4 detekt issue(s), see file://$root/build/all-issues.txt\n$expected")
+      .outputContains("> Found 5 detekt issue(s), see file://$root/build/issues.txt")
+      .outputContains("Found 5 detekt issue(s), see file://$root/build/all-issues.txt\n$expected")
 
     assertThat(rootDir.resolve("build/issues.txt")).contentEquals(expected)
     assertThat(rootDir.resolve("build/all-issues.txt")).contentEquals(expected)
@@ -123,11 +132,11 @@ class DetektReportScenario : ScenarioTest() {
 
   @Test
   fun `issues are reported again on every run`() = runScenario {
-    assertThatDetektCheck("main").failsBuild().outputContains("Found 3 detekt issue(s)")
+    assertThatDetektCheck("main").failsBuild().outputContains("Found 4 detekt issue(s)")
     assertThatDetektCheck("main")
       .failsBuild()
       .outputContains("Reusing configuration cache.")
-      .outputContains("Found 3 detekt issue(s)")
+      .outputContains("Found 4 detekt issue(s)")
   }
 
   private fun Scenario.assertThatDetektCheck(reports: String) =

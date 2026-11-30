@@ -6,8 +6,8 @@ import org.gradle.api.logging.Logging
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 
-// Collects the issues of every detektCheck task in the build, then prints them as one sorted,
-// deduplicated list when the build finishes
+// Collects the issues of every detektCheck task in the build, then prints them deduplicated and
+// grouped by rule when the build finishes
 abstract class DetektSummaryService : BuildService<DetektSummaryService.Params>, AutoCloseable {
   interface Params : BuildServiceParameters {
     val reportFile: RegularFileProperty
@@ -20,15 +20,15 @@ abstract class DetektSummaryService : BuildService<DetektSummaryService.Params>,
   }
 
   override fun close() {
-    val sorted = issues.sorted()
+    val report = issues.toReport()
     val reportFile = parameters.reportFile.get().asFile
     reportFile.parentFile.mkdirs()
-    reportFile.writeText(sorted.joinToString(separator = "") { "$it\n" })
-    if (sorted.isEmpty()) return
+    reportFile.writeText(report)
+    if (issues.isEmpty()) return
 
     val logger = Logging.getLogger(DetektSummaryService::class.java)
-    logger.error("\nFound ${sorted.size} detekt issue(s), see file://${reportFile.path}")
-    sorted.forEach { logger.error(it.toString()) }
+    logger.error("\nFound ${issues.size} detekt issue(s), see file://${reportFile.path}")
+    logger.error(report.trimEnd())
   }
 
   companion object {
@@ -46,9 +46,17 @@ internal data class DetektIssue(
   override fun compareTo(other: DetektIssue) = ORDER.compare(this, other)
 
   // Terminals and the IDE console make a file URL with a line and column clickable
-  override fun toString() = "file://$path:$line:$column [$rule] $message"
+  override fun toString() = "file://$path:$line:$column $message"
 
   private companion object {
     val ORDER = compareBy<DetektIssue>({ it.path }, { it.line }, { it.column }, { it.rule })
   }
 }
+
+// Parsed by .github/actions/pr-comment/pr_comment.py
+internal fun Collection<DetektIssue>.toReport(): String = groupBy {
+  it.rule
+}
+  .toSortedMap()
+  .map { (rule, issues) -> "$rule:\n" + issues.sorted().joinToString("") { "$it\n" } }
+  .joinToString("\n")
