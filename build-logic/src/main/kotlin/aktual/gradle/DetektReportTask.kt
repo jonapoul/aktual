@@ -46,10 +46,9 @@ abstract class DetektReportTask : DefaultTask() {
         .filter { it.exists() }
         .flatMap { parse(it, baseDir) }
         .distinct()
-        .sorted()
 
     val reportFile = reportFile.get().asFile
-    reportFile.writeText(issues.joinToString(separator = "") { "$it\n" })
+    reportFile.writeText(issues.toReport())
 
     summary.get().add(issues)
     if (issues.isNotEmpty()) {
