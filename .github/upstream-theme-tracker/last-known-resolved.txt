@@ -97,7 +97,7 @@ dark floatingActionBarText #ffffff
 dark formInputBackground #243b53
 dark formInputBackgroundSelected #334e68
 dark formInputBackgroundSelection #9446ed
-dark formInputBorder #486581
+dark formInputBorder #829ab1
 dark formInputBorderSelected #a45aff
 dark formInputShadowSelected #a45aff
 dark formInputText #d9e2ec
@@ -354,7 +354,7 @@ light floatingActionBarText #ffffff
 light formInputBackground #ffffff
 light formInputBackgroundSelected #ffffff
 light formInputBackgroundSelection #8719e0
-light formInputBorder #e8ecf0
+light formInputBorder #9fb3c8
 light formInputBorderSelected #8719e0
 light formInputShadowSelected #8719e0
 light formInputText #272630
@@ -611,7 +611,7 @@ midnight floatingActionBarText #ffffff
 midnight formInputBackground #141520
 midnight formInputBackgroundSelected #242733
 midnight formInputBackgroundSelection #9446ed
-midnight formInputBorder #373b4a
+midnight formInputBorder #747c8b
 midnight formInputBorderSelected #a660ff
 midnight formInputShadowSelected #a660ff
 midnight formInputText #e8ecf0
