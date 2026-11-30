@@ -242,7 +242,7 @@ data object DarkColors : DefaultColors {
   override val formInputBackground = background
   override val formInputBackgroundSelected = ColorPalette.navy700
   override val formInputBackgroundSelection = ColorPalette.purple400
-  override val formInputBorder = border
+  override val formInputBorder = borderStrong
   override val formInputBorderSelected = accentBorder
   override val formInputText = text
   override val formInputTextPlaceholder = textTertiary
