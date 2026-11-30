@@ -1,5 +1,8 @@
 package aktual.budget.formula
 
+import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
+import kotlin.coroutines.debug.StackTraceRecoverable
+
 internal enum class TokenType {
   Plus,
   Minus,
@@ -31,8 +34,14 @@ internal enum class TokenType {
 
 internal data class Token(val type: TokenType, val image: String, val offset: Int)
 
-internal class FormulaParseException(val reason: ErrorReason, val subject: String? = null) :
-  Exception("$reason $subject")
+@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
+internal class FormulaParseException(
+  val reason: ErrorReason,
+  val subject: String? = null,
+  cause: Throwable? = null,
+) : Exception("$reason $subject", cause), StackTraceRecoverable<FormulaParseException> {
+  override fun copyForStackTraceRecovery() = FormulaParseException(reason, subject, cause = this)
+}
 
 // Port of HyperFormula's lexer config with the enUS defaults. Patterns are tried in order and the
 // first match wins, like Chevrotain does

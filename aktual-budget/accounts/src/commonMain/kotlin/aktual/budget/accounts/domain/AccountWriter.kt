@@ -7,6 +7,8 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.TransactionId
 import aktual.budget.transactions.domain.Patch
 import aktual.budget.transactions.domain.Patch.Keep
+import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
+import kotlin.coroutines.debug.StackTraceRecoverable
 
 /**
  * Account and account group edits, as the handlers in packages/loot-core/src/server/accounts/app.ts
@@ -96,5 +98,9 @@ enum class CloseResult {
   Unchanged,
 }
 
-class GroupNameTakenException(val existing: String) :
-  IllegalArgumentException("An '$existing' account group already exists")
+@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
+class GroupNameTakenException(val existing: String, cause: Throwable? = null) :
+  IllegalArgumentException("An '$existing' account group already exists", cause),
+  StackTraceRecoverable<GroupNameTakenException> {
+  override fun copyForStackTraceRecovery() = GroupNameTakenException(existing, cause = this)
+}
