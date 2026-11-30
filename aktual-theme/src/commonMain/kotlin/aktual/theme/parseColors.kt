@@ -421,7 +421,7 @@ private fun buildCustomColors(
           formInputBackgroundSelected =
             "formInputBackgroundSelected".attr(formInputBackgroundSelected),
           formInputBackgroundSelection = "formInputBackgroundSelection".attr(accent),
-          formInputBorder = "formInputBorder".attr(border),
+          formInputBorder = "formInputBorder".attr(borderStrong),
           formInputTextReadOnlySelection =
             "formInputTextReadOnlySelection".attr(formInputTextReadOnlySelection),
           formInputBorderSelected = "formInputBorderSelected".attr(accentBorder),

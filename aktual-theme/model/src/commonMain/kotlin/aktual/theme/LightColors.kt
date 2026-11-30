@@ -240,7 +240,7 @@ data object LightColors : DefaultColors {
   override val formInputBackground = background
   override val formInputBackgroundSelected = ColorPalette.white
   override val formInputBackgroundSelection = ColorPalette.purple500
-  override val formInputBorder = border
+  override val formInputBorder = borderStrong
   override val formInputBorderSelected = accentBorder
   override val formInputText = text
   override val formInputTextPlaceholder = textTertiary
