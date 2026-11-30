@@ -223,7 +223,11 @@ internal class CompiledRule(
       when (val v = condition.value) {
         is TextList -> v.values
         is Text -> listOf(v.value)
-        else -> return true
+        is Between,
+        is ConditionValue.Number,
+        is DateMatch,
+        is DateRange,
+        is Flag -> return true
       }
     val keys = values.map { indexKey(it, firstChar) ?: WILDCARD }.toSet()
     val key = indexKey(value, firstChar)

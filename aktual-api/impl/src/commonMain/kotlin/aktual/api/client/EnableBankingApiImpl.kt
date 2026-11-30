@@ -61,7 +61,9 @@ internal constructor(
     return when (val failure = envelope.failure()) {
       null if banks != null ->
         EnableBankingBanksResponse.Success(AktualJson.decodeFromJsonElement(banks))
-      else -> EnableBankingBanksResponse.Failed(failure ?: envelope.rejected())
+      is ProviderError,
+      is Rejected,
+      null -> EnableBankingBanksResponse.Failed(failure ?: envelope.rejected())
     }
   }
 
@@ -88,7 +90,9 @@ internal constructor(
     return when (val failure = envelope.failure()) {
       null if data != null ->
         AktualJson.decodeFromJsonElement<EnableBankingLoginResponse.Success>(data)
-      else -> EnableBankingLoginResponse.Failed(failure ?: envelope.rejected())
+      is ProviderError,
+      is Rejected,
+      null -> EnableBankingLoginResponse.Failed(failure ?: envelope.rejected())
     }
   }
 
@@ -103,7 +107,9 @@ internal constructor(
         EnableBankingAccountsResponse.Success(enableBankingAccounts(accounts))
       // The server stops waiting after five minutes
       null if error == POLL_TIMED_OUT -> EnableBankingAccountsResponse.Failed(timedOut())
-      else -> EnableBankingAccountsResponse.Failed(failure ?: envelope.rejected())
+      is ProviderError,
+      is Rejected,
+      null -> EnableBankingAccountsResponse.Failed(failure ?: envelope.rejected())
     }
   }
 

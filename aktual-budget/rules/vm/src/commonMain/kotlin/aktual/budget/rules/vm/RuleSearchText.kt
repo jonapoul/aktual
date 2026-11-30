@@ -12,6 +12,7 @@ import aktual.core.l10n.StringLookup
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -34,7 +35,7 @@ internal class RuleSearchText(
     when (val value = condition.value) {
       is JsonArray -> addAll(names(condition.field, value.map { it.jsonPrimitive.content }))
       is JsonPrimitive -> add(name(condition.field, value.content))
-      else -> Unit
+      is JsonObject -> Unit
     }
   }
 

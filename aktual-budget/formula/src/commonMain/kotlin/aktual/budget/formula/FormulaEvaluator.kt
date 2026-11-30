@@ -32,7 +32,11 @@ class FormulaEvaluator internal constructor(private val functions: Map<String, F
     val value =
       when (val result = scope.evaluate(root).toScalar()) {
         is NumberValue -> NumberValue(roundForOutput(result.value))
-        else -> result
+        is ArrayValue,
+        is BooleanValue,
+        EmptyValue,
+        is ErrorValue,
+        is TextValue -> result
       }
     return FormulaResult(value, scope.warnings.toList())
   }
@@ -59,7 +63,10 @@ internal class EvaluationScope(
           else -> value
         }
       is ArrayValue -> if (value.rows.size == 1 && value.rows[0].size == 1) value.topLeft else value
-      else -> value
+      is BooleanValue,
+      EmptyValue,
+      is ErrorValue,
+      is TextValue -> value
     }
 
   private suspend fun evaluateWithoutPostProcessing(node: FormulaNode): FormulaValue =
@@ -150,7 +157,11 @@ internal class EvaluationScope(
         val block =
           when (val value = evaluate(element)) {
             is ArrayValue -> value.rows
-            else -> listOf(listOf(value))
+            is BooleanValue,
+            EmptyValue,
+            is ErrorValue,
+            is NumberValue,
+            is TextValue -> listOf(listOf(value))
           }
         if (row == null) {
           row = block.map { it.toMutableList() }
