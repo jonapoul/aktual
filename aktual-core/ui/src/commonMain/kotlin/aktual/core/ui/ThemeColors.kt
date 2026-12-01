@@ -12,6 +12,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.SelectableMenuItemColors
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SwitchColors
@@ -59,6 +60,22 @@ fun Colors.dropDownMenuItem(content: Color = menuItemText): MenuItemColors =
     disabledTextColor = content.disabled,
     disabledLeadingIconColor = content.disabled,
     disabledTrailingIconColor = content.disabled,
+  )
+
+fun Colors.selectableDropDownMenuItem(content: Color = menuItemText): SelectableMenuItemColors =
+  SelectableMenuItemColors(
+    textColor = content,
+    containerColor = Transparent,
+    leadingIconColor = content,
+    trailingContentColor = content,
+    disabledTextColor = content.disabled,
+    disabledContainerColor = Transparent,
+    disabledLeadingIconColor = content.disabled,
+    disabledTrailingContentColor = content.disabled,
+    selectedTextColor = content,
+    selectedContainerColor = Transparent,
+    selectedLeadingIconColor = content,
+    selectedTrailingContentColor = content,
   )
 
 @Composable

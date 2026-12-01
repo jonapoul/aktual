@@ -5,11 +5,10 @@ import aktual.budget.reports.ui.Action
 import aktual.budget.reports.ui.Action.SelectPage
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.Check
 import aktual.core.icons.CheveronDown
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
-import aktual.core.ui.AktualDropdownMenuItem
+import aktual.core.ui.AktualSelectableDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
@@ -92,9 +91,9 @@ private fun DashboardSelectorItems(
   selected: DashboardPage,
   onAction: OnAction<Action>,
 ) = pages.fastForEach { page ->
-  AktualDropdownMenuItem(
+  AktualSelectableDropdownMenuItem(
+    isSelected = page.id == selected.id,
     text = page.displayName(),
-    trailingIcon = if (page.id == selected.id) AktualIcons.Check else null,
     onClick = { onAction(SelectPage(page.id)) },
   )
 }

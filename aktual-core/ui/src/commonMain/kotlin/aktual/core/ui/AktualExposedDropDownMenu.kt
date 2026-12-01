@@ -16,7 +16,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -148,9 +147,9 @@ fun <T> AktualExposedDropDownMenu(
     // the content underneath instead of only dismissing the menu
     AktualDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
       options.fastForEach { o ->
-        AktualDropdownMenuItem(
-          text = { Text(string(o)) },
-          contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+        AktualSelectableDropdownMenuItem(
+          isSelected = o == selectedOption,
+          text = string(o),
           onClick = {
             selectedOption = o
             onValueChange(o)

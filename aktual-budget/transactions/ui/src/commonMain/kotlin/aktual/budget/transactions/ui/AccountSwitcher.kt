@@ -3,11 +3,10 @@ package aktual.budget.transactions.ui
 import aktual.budget.model.AccountId
 import aktual.budget.transactions.vm.AccountChoice
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.Check
 import aktual.core.icons.CheveronDown
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
-import aktual.core.ui.AktualDropdownMenuItem
+import aktual.core.ui.AktualSelectableDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
@@ -67,9 +66,9 @@ internal fun AccountSwitcher(
     }
 
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      AktualDropdownMenuItem(
+      AktualSelectableDropdownMenuItem(
+        isSelected = selected == null,
         text = Strings.transactionsTitleAll,
-        trailingIcon = if (selected == null) AktualIcons.Check else null,
         onClick = {
           expanded = false
           if (selected != null) onAction(SwitchToAllAccounts)
@@ -77,9 +76,9 @@ internal fun AccountSwitcher(
       )
       val none = Strings.transactionsTitleNone
       choices.fastForEach { choice ->
-        AktualDropdownMenuItem(
+        AktualSelectableDropdownMenuItem(
+          isSelected = choice.id == selected,
           text = choice.name ?: none,
-          trailingIcon = if (choice.id == selected) AktualIcons.Check else null,
           onClick = {
             expanded = false
             if (choice.id != selected) onAction(Action.SwitchAccount(choice.id))

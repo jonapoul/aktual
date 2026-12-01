@@ -1,17 +1,22 @@
 package aktual.core.ui
 
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.Check
 import aktual.core.ui.AktualTheme.colors
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.MenuItemShapes
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -109,3 +114,49 @@ fun AktualDropdownMenuItem(
     color = color,
   )
 }
+
+// One option of a single choice menu
+@Composable
+fun AktualSelectableDropdownMenuItem(
+  isSelected: Boolean,
+  text: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val colors = colors.selectableDropDownMenuItem()
+  SelectableDropdownMenuItem(
+    selected = isSelected,
+    onClick = onClick,
+    text = { MenuItemText(text, colors.textColor) },
+    shapes = MENU_ITEM_SHAPES,
+    modifier = modifier,
+    selectedLeadingIcon = { Icon(AktualIcons.Check, contentDescription = null) },
+    colors = colors,
+  )
+}
+
+// An on/off option
+@Composable
+fun AktualCheckableDropdownMenuItem(
+  isChecked: Boolean,
+  text: String,
+  onCheckedChange: (Boolean) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val colors = colors.selectableDropDownMenuItem()
+  CheckableDropdownMenuItem(
+    checked = isChecked,
+    onCheckedChange = onCheckedChange,
+    text = { MenuItemText(text, colors.textColor) },
+    shapes = MENU_ITEM_SHAPES,
+    modifier = modifier,
+    checkedLeadingIcon = { Icon(AktualIcons.Check, contentDescription = null) },
+    colors = colors,
+  )
+}
+
+@Composable
+private fun MenuItemText(text: String, color: Color) =
+  Text(text = text, style = LocalTextStyle.current.copy(color = color))
+
+private val MENU_ITEM_SHAPES = MenuItemShapes(shape = CardShape, selectedShape = CardShape)
