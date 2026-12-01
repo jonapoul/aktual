@@ -103,14 +103,14 @@ internal fun LineCartesianLayerMarkerTarget.seriesAt(y: Float): Int? =
   points.indices.minByOrNull { abs(points[it].canvasY - y) }
 
 /**
- * The slice of a donut under [tap], given each slice's value. Vico draws them clockwise from 12
- * o'clock
+ * The slice of a donut under [tap], given each slice's value. Vico draws them clockwise from
+ * [startAngle], in degrees clockwise from 3 o'clock
  */
-internal fun sliceAt(tap: Offset, center: Offset, values: List<Double>): Int? {
+internal fun sliceAt(tap: Offset, center: Offset, values: List<Double>, startAngle: Float): Int? {
   val total = values.sum()
   if (total <= 0.0) return null
   val degrees = atan2(tap.y - center.y, tap.x - center.x) * 180 / PI
-  val share = (degrees + QUARTER_TURN + FULL_TURN) % FULL_TURN / FULL_TURN
+  val share = ((degrees - startAngle) % FULL_TURN + FULL_TURN) % FULL_TURN / FULL_TURN
   var sum = 0.0
   values.forEachIndexed { index, value ->
     sum += value / total
@@ -119,5 +119,4 @@ internal fun sliceAt(tap: Offset, center: Offset, values: List<Double>): Int? {
   return values.lastIndex
 }
 
-private const val QUARTER_TURN = 90.0
 private const val FULL_TURN = 360.0

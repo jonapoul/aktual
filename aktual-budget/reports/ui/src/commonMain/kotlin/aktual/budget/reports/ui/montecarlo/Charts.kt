@@ -207,7 +207,7 @@ internal fun DepletionHistogram(
           ColumnCartesianLayer.ColumnProvider.series(
             rememberLineComponent(fill = Fill(colors.reportsNumberNegative), thickness = 6.dp),
           ),
-          columnCollectionSpacing = 2.dp,
+          groupSpacing = 2.dp,
         ),
         startAxis =
           VerticalAxis.rememberStart(
@@ -277,8 +277,8 @@ internal fun CashflowBars(
       rememberCartesianChart(
         rememberColumnCartesianLayer(
           columnProvider = columnProvider,
-          columnCollectionSpacing = 2.dp,
-          mergeMode = { Stacked },
+          groupSpacing = 2.dp,
+          stackKeyProvider = Stacked,
         ),
         startAxis = amountAxis(),
         bottomAxis = ageAxis(chart.years.size),

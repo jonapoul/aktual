@@ -22,6 +22,7 @@ import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
 import com.patrykandpatrick.vico.compose.pie.data.PieValueFormatter
 import com.patrykandpatrick.vico.compose.pie.data.pieModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
+import com.patrykandpatrick.vico.compose.pie.rememberPieRotationState
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -70,16 +71,17 @@ internal fun CustomDonutChart(
     }
 
   val values = remember(slices, metric) { slices.map { it.amount.plotted(metric).toDouble() } }
+  val rotation = rememberPieRotationState()
   val tapModifier =
     if (onDrilldown == null) {
       Modifier
     } else {
-      Modifier.pointerInput(slices, values, onDrilldown) {
+      Modifier.pointerInput(slices, values, rotation, onDrilldown) {
         detectTapGestures { tap ->
           val center = Offset(size.width / 2f, size.height / 2f)
           val radius = minOf(size.width, size.height) / 2f
           if ((tap - center).getDistance() <= radius) {
-            sliceAt(tap, center, values)?.let { onDrilldown(slices[it].drilldown) }
+            sliceAt(tap, center, values, rotation.angle)?.let { onDrilldown(slices[it].drilldown) }
           }
         }
       }
@@ -88,6 +90,7 @@ internal fun CustomDonutChart(
   PieChartHost(
     modifier = modifier.then(tapModifier),
     modelProducer = modelProducer,
+    rotationState = rotation,
     animationSpec = chartAnimationSpec(),
     chart =
       rememberPieChart(
