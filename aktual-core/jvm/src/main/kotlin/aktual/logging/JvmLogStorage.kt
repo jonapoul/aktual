@@ -1,5 +1,6 @@
 package aktual.logging
 
+import aktual.core.isAotTrainingRun
 import aktual.di.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import okio.Path
@@ -10,8 +11,9 @@ class JvmLogStorage : LogStorage {
   override fun directory(): Path {
     val os = System.getProperty("os.name").lowercase()
 
-    val path =
-      if (os.contains("windows")) System.getenv("APPDATA") else System.getProperty("user.home")
+    // Training runs only redirect user.home
+    val useAppData = os.contains("windows") && !isAotTrainingRun()
+    val path = if (useAppData) System.getenv("APPDATA") else System.getProperty("user.home")
 
     if (path == null) {
       error("Not sure where to store logs! os='$os'")

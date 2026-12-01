@@ -126,7 +126,9 @@ jobs:
       - env:
           TASKS: ${{ matrix.tasks }}
         run: |
-          ./gradlew $(printf ':aktual-app:desktop:%s ' $TASKS) \
+          # Packaging launches the app to build its AOT cache, which needs a display
+          if [[ "$RUNNER_OS" == "Linux" ]]; then RUN=(xvfb-run -a); else RUN=(); fi
+          ${RUN[@]+"${RUN[@]}"} ./gradlew $(printf ':aktual-app:desktop:%s ' $TASKS) \
             --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false
       # jpackage only writes its errors to these files
       - if: ${{ failure() }}

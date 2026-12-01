@@ -6,6 +6,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Locale
 import org.gradle.internal.os.OperatingSystem
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 
@@ -39,6 +40,8 @@ compose.desktop {
       optimize = true
       configurationFiles.from(file("proguard-rules.pro"), file("../common-rules.pro"))
     }
+
+    buildTypes.release.aot { mode = AotMode.AotPrebuild }
 
     nativeDistributions {
       targetFormats(
