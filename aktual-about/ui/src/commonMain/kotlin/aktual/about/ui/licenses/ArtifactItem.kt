@@ -41,9 +41,11 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Density
@@ -160,10 +162,11 @@ private fun estimateTextWidth(
   density: Density = LocalDensity.current,
   resolver: FontFamily.Resolver = LocalFontFamilyResolver.current,
   style: TextStyle = LocalTextStyle.current,
+  localeList: LocaleList = LocalLocaleList.current,
 ): Dp {
   val textStyle = remember(style) { style.copy(fontSize = TextSize, fontWeight = Bold) }
   val widthInPx =
-    remember(text, textStyle, density, resolver) {
+    remember(text, textStyle, density, resolver, localeList) {
       ParagraphIntrinsics(
           text = text,
           style = textStyle,
@@ -172,6 +175,7 @@ private fun estimateTextWidth(
           fontFamilyResolver = resolver,
           placeholders = emptyList(),
           softWrap = true,
+          defaultLocaleList = localeList,
         )
         .maxIntrinsicWidth
     }

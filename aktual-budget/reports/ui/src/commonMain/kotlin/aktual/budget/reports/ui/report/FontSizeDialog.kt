@@ -31,12 +31,14 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -141,10 +143,13 @@ private fun FontSizeDialogContent(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = Done),
           )
         }
+        val sliderState = remember {
+          SliderState(value = size.toFloat(), trackRange = MIN_SIZE.toFloat()..MAX_SIZE.toFloat())
+        }
+        sliderState.value = size.toFloat()
         Slider(
           modifier = Modifier.fillMaxWidth(),
-          value = size.toFloat(),
-          valueRange = MIN_SIZE.toFloat()..MAX_SIZE.toFloat(),
+          state = sliderState,
           onValueChange = { onSlide(it.roundToInt().toDouble()) },
           colors = colors.slider(),
         )

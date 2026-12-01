@@ -15,13 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,7 +68,7 @@ internal fun SliderPreferenceItem(
   includeBackground: Boolean = true,
   onValueChanging: (Float) -> Unit = {},
 ) {
-  var currentValue by remember(value) { mutableFloatStateOf(value) }
+  val sliderState = remember(value, range) { SliderState(value = value, trackRange = range) }
   BasicPreferenceItem(
     modifier = modifier,
     title = title,
@@ -82,13 +81,12 @@ internal fun SliderPreferenceItem(
       Row(verticalAlignment = CenterVertically) {
         Slider(
           modifier = Modifier.weight(1f),
-          value = currentValue,
+          state = sliderState,
           onValueChange = { newValue ->
-            currentValue = newValue
+            sliderState.value = newValue
             onValueChanging(newValue)
           },
-          valueRange = range,
-          onValueChangeFinished = { onValueChange(currentValue) },
+          onValueChangeFinished = { onValueChange(sliderState.value) },
           enabled = enabled,
           colors = colors.slider(),
         )
@@ -100,7 +98,7 @@ internal fun SliderPreferenceItem(
         val width = with(LocalDensity.current) { result.size.width.toDp() }
         Text(
           modifier = Modifier.padding(horizontal = 8.dp).width(width),
-          text = remember(currentValue) { "%.1f".format(currentValue) },
+          text = "%.1f".format(sliderState.value),
           textAlign = End,
           maxLines = 1,
           overflow = Ellipsis,

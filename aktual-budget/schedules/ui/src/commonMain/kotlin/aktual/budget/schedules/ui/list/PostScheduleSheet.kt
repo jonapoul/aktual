@@ -76,7 +76,7 @@ private fun PostScheduleSheetContent(
 private fun PostOption(title: String, date: LocalDate, onPost: (LocalDate) -> Unit) {
   ListItem(
     modifier = Modifier.clickable { onPost(date) },
-    headlineContent = { Text(title) },
+    content = { Text(title) },
     supportingContent = { Text(date.formatted()) },
     colors = colors.option(),
   )

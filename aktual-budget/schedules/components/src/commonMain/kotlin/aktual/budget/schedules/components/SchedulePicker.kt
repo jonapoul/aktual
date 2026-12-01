@@ -211,7 +211,7 @@ private fun ScheduleItem(
       modifier
         .background(background)
         .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
-    headlineContent = {
+    content = {
       Text(
         text = schedule.name ?: Strings.listSchedulesUnnamedSchedule,
         color =
