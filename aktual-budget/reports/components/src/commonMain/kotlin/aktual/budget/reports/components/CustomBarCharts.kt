@@ -158,7 +158,7 @@ internal fun CustomStackedBarChart(
       rememberCartesianChart(
         rememberColumnCartesianLayer(
           columnProvider = columnProvider,
-          mergeMode = { Stacked },
+          stackKeyProvider = Stacked,
         ),
         startAxis = amountAxis(),
         bottomAxis = labelAxis(labels = labels, rotationDegrees = 0f),
