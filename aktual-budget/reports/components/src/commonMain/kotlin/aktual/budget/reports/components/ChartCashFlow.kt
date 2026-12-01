@@ -141,18 +141,14 @@ private fun rememberCashFlowChart(
   markerVisibilityListener: CartesianMarkerVisibilityListener?,
   decorations: ImmutableList<Decoration>,
 ): CartesianChart {
-  val income =
+  // Income is positive and expenses negative, so one stack keeps them on opposite sides of zero
+  val columns =
     rememberColumnCartesianLayer(
       ColumnCartesianLayer.ColumnProvider.series(
         rememberLineComponent(fill = Fill(colors.reportsBlue), thickness = 16.dp),
-      ),
-      rangeProvider = remember { ZoomRangeProvider() },
-    )
-  val expenses =
-    rememberColumnCartesianLayer(
-      ColumnCartesianLayer.ColumnProvider.series(
         rememberLineComponent(fill = Fill(colors.reportsRed), thickness = 16.dp),
       ),
+      stackKeyProvider = Stacked,
       rangeProvider = remember { ZoomRangeProvider() },
     )
   val balance =
@@ -168,8 +164,7 @@ private fun rememberCashFlowChart(
     )
   return if (showBalance) {
     rememberCartesianChart(
-      income,
-      expenses,
+      columns,
       balance,
       startAxis = startAxis,
       bottomAxis = bottomAxis,
@@ -179,8 +174,7 @@ private fun rememberCashFlowChart(
     )
   } else {
     rememberCartesianChart(
-      income,
-      expenses,
+      columns,
       startAxis = startAxis,
       bottomAxis = bottomAxis,
       marker = marker,
@@ -299,9 +293,10 @@ private suspend fun CartesianChartModelProducer.populate(data: CashFlowData, zoo
     runTransaction {
       zoomTo(zoom)
 
-      columnModel { series(x = months, y = values.map { it.income.toDouble() }, zoom = zoom) }
-
-      columnModel { series(x = months, y = values.map { it.expenses.toDouble() }, zoom = zoom) }
+      columnModel {
+        series(x = months, y = values.map { it.income.toDouble() }, zoom = zoom)
+        series(x = months, y = values.map { it.expenses.toDouble() }, zoom = zoom)
+      }
 
       if (data.showBalance) {
         lineModel { series(x = months, y = values.map { it.balance.toDouble() }, zoom = zoom) }
