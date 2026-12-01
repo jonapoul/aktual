@@ -11,6 +11,7 @@ Release tasks (`proguardReleaseJars`, `runRelease`, `packageRelease*`) run ProGu
 
 Without both flags the build fails with either "Invocation of 'Task.project' ... is unsupported with the configuration cache" or "Configuration Cache cannot be disabled when Isolated Projects is enabled". Expect it to take a few minutes.
 
+- Packaging launches the app for 10 seconds to build its AOT cache (needs a display and JDK 25, use `xvfb-run -a` if headless). Training runs use a temporary `user.home`, so they never touch `~/.aktual`
 - Rules: `proguard-rules.pro` plus the shared `../common-rules.pro`
 - Output jars: `build/compose/tmp/main-release/proguard/`
 - Mapping: `build/outputs/mapping.txt`

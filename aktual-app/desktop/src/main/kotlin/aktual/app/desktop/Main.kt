@@ -2,6 +2,7 @@ package aktual.app.desktop
 
 import aktual.app.nav.AktualAppContent
 import aktual.app.nav.rememberBackStack
+import aktual.core.isAotTrainingRun
 import aktual.core.l10n.Strings
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.log
@@ -22,8 +23,11 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.zacsweers.metro.createGraph
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import kotlin.io.path.createTempDirectory
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import logcat.LogPriority
@@ -34,7 +38,14 @@ private const val TAG = "Main"
 // Matches the rounded square of the packaged desktop icons
 private const val WINDOW_ICON_CORNERS = 0.22f
 
+private val AOT_TRAINING_TIME = 10.seconds
+
 fun main() {
+  if (isAotTrainingRun()) {
+    // Keep the packaging build away from the real app data
+    System.setProperty("user.home", createTempDirectory("aktual-aot").toString())
+  }
+
   val graph = createGraph<JvmAppGraph>()
 
   @Suppress("InjectDispatcher")
@@ -120,6 +131,14 @@ private fun composeApp(graph: JvmAppGraph, viewModelStoreOwner: JvmViewModelStor
           exitApplication()
         },
       ) {
+        if (isAotTrainingRun()) {
+          LaunchedEffect(Unit) {
+            delay(AOT_TRAINING_TIME)
+            viewModel.onDestroy()
+            exitApplication()
+          }
+        }
+
         LoadingScreenIfNull(viewModelFactory) { vmf ->
           CompositionLocalProvider(
             LocalViewModelStoreOwner provides viewModelStoreOwner,

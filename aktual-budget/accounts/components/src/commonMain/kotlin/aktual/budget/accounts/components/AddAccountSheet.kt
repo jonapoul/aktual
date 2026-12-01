@@ -88,7 +88,7 @@ private fun AddAccountOption(
   ListItem(
     modifier = Modifier.clickable(onClick = onClick),
     leadingContent = { BottomSheetIcon(icon) },
-    headlineContent = { Text(title) },
+    content = { Text(title) },
     supportingContent = { Text(hint) },
     colors = colors.option(),
   )

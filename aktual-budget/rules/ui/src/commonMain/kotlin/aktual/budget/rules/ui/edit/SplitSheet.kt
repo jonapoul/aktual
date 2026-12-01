@@ -26,10 +26,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -135,7 +135,8 @@ private fun PercentSlider(
   onChange: (Long) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var value by remember(percent) { mutableFloatStateOf(percent.toFloat()) }
+  val sliderState =
+    remember(percent) { SliderState(value = percent.toFloat(), trackRange = 0f..100f) }
   Row(
     modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
@@ -143,15 +144,14 @@ private fun PercentSlider(
   ) {
     Slider(
       modifier = Modifier.weight(1f),
-      value = value,
-      valueRange = 0f..100f,
-      onValueChange = { value = it.roundToInt().toFloat() },
-      onValueChangeFinished = { onChange(value.roundToLong()) },
+      state = sliderState,
+      onValueChange = { sliderState.value = it.roundToInt().toFloat() },
+      onValueChangeFinished = { onChange(sliderState.value.roundToLong()) },
       colors = colors.slider(),
     )
     Text(
       modifier = Modifier.widthIn(min = 48.dp),
-      text = "${value.roundToInt()}%",
+      text = "${sliderState.value.roundToInt()}%",
       style = typography.bodyLarge,
       color = colors.text,
       textAlign = End,

@@ -6,6 +6,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Locale
 import org.gradle.internal.os.OperatingSystem
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 
@@ -40,6 +41,8 @@ compose.desktop {
       configurationFiles.from(file("proguard-rules.pro"), file("../common-rules.pro"))
     }
 
+    buildTypes.release.aot { mode = AotMode.AotPrebuild }
+
     nativeDistributions {
       targetFormats(
         // windows
@@ -61,8 +64,8 @@ compose.desktop {
       description = "Desktop app for the Actual budgeting software"
       licenseFile = rootProject.isolated.projectDirectory.file("LICENSE.txt")
 
-      // JDK modules
-      modules("java.sql", "jdk.httpserver")
+      // JDK modules, jdk.unsupported has the sun.misc.Unsafe that DataStore needs
+      modules("java.sql", "jdk.httpserver", "jdk.unsupported")
 
       val icon =
         rootProject.isolated.projectDirectory.file(

@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -74,6 +74,7 @@ fun <T> AktualExposedDropDownMenu(
   var selectedOption by remember(value) { mutableStateOf(value) }
 
   val selectedString = string(selectedOption)
+  val textFieldState = remember(selectedString) { TextFieldState(selectedString) }
 
   val textMeasurer = rememberTextMeasurer()
   val density = LocalDensity.current
@@ -122,26 +123,23 @@ fun <T> AktualExposedDropDownMenu(
                   coords.boundsInRoot()
               }
             },
-        value = selectedString,
-        onValueChange = {},
+        state = textFieldState,
         readOnly = true,
         enabled = isEnabled,
-        singleLine = true,
+        lineLimits = SingleLine,
         textStyle = textStyle.copy(color = colors.formInputText.disabledIf(!isEnabled)),
         interactionSource = interactionSource,
-        decorationBox = { innerTextField ->
-          TextFieldDefaults.DecorationBox(
-            value = selectedString,
-            innerTextField = innerTextField,
+        decorator =
+          TextFieldDefaults.decorator(
+            state = textFieldState,
             enabled = isEnabled,
-            singleLine = true,
-            visualTransformation = None,
+            lineLimits = SingleLine,
+            outputTransformation = null,
             interactionSource = interactionSource,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
             colors = colors.exposedDropDownMenu(),
             contentPadding = TEXT_FIELD_CONTENT_PADDING,
-          )
-        },
+          ),
       )
     }
 
@@ -149,9 +147,9 @@ fun <T> AktualExposedDropDownMenu(
     // the content underneath instead of only dismissing the menu
     AktualDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
       options.fastForEach { o ->
-        AktualDropdownMenuItem(
-          text = { Text(string(o)) },
-          contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+        AktualSelectableDropdownMenuItem(
+          isSelected = o == selectedOption,
+          text = string(o),
           onClick = {
             selectedOption = o
             onValueChange(o)

@@ -62,9 +62,8 @@ class ConventionCompose : ProjectPlugin {
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
       kotlin {
         desktopMainDependencies {
-          implementation(
-            extensions.getByType(ComposePlugin.Dependencies::class.java).desktop.currentOs,
-          )
+          implementation(libs["compose.foundation"])
+          implementation(libs["compose.ui"])
         }
       }
     }

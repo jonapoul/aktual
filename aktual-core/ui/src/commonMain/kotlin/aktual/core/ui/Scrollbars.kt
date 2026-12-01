@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -385,12 +386,12 @@ internal data class ScrollbarState(private val delegate: ScrollableDelegate) {
   val orientation: Orientation
     get() = delegate.orientation
 
-  val scrollbarSize: Float by derivedStateOf {
+  val scrollbarSize: Float by computedStateOf {
     with(delegate) { if (viewportSize >= totalSize) 0f else viewportSize divByOrZero totalSize }
   }
 
   // Where the thumb starts along the track, flipped for reversed layouts that scroll from the end
-  val scrollPosition: Float by derivedStateOf {
+  val scrollPosition: Float by computedStateOf {
     val position = delegate.scrollPosition divByOrZero delegate.totalSize
     if (delegate.isReversed) 1f - position - scrollbarSize else position
   }
@@ -443,7 +444,7 @@ private data class LazyListStateScrollableDelegate(private val lazyListState: La
   override val isReversed
     get() = lazyListState.layoutInfo.reverseLayout
 
-  override val viewportSize by derivedStateOf {
+  override val viewportSize by computedStateOf {
     with(lazyListState.layoutInfo) {
       if (orientation == Vertical) viewportSize.height else viewportSize.width
     }
@@ -455,11 +456,11 @@ private data class LazyListStateScrollableDelegate(private val lazyListState: La
       ?.run { fastSumBy { it.size } / size } ?: 0
   }
 
-  override val scrollPosition by derivedStateOf {
+  override val scrollPosition by computedStateOf {
     with(lazyListState) { averageItemSize * firstVisibleItemIndex + firstVisibleItemScrollOffset }
   }
 
-  override val totalSize by derivedStateOf {
+  override val totalSize by computedStateOf {
     with(lazyListState.layoutInfo) {
       averageItemSize * totalItemsCount + beforeContentPadding + afterContentPadding
     }

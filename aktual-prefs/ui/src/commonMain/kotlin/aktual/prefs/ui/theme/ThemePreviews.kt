@@ -16,7 +16,7 @@ import aktual.theme.Colors
 import aktual.theme.DarkColors
 import aktual.theme.LightColors
 import aktual.theme.MidnightColors
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -38,11 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.End
@@ -65,21 +61,18 @@ internal fun ThemePreviews(
   customThemeNames: ImmutableMap<ThemeId, String>,
   modifier: Modifier = Modifier,
 ) {
-  // Keep showing the second preview while it fades out
   val second = previews.getOrNull(1)
-  var lastSecond by remember { mutableStateOf(second) }
-  SideEffect { if (second != null) lastSecond = second }
 
   // Centred, so the first preview slides across as the second one's space grows or shrinks
   Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
     previews.firstOrNull()?.let { PreviewItem(it, customThemeNames) }
 
-    AnimatedVisibility(
+    CapturedAnimatedVisibility(
       visible = second != null,
       enter = fadeIn() + expandHorizontally(expandFrom = Start, clip = false),
       exit = fadeOut() + shrinkHorizontally(shrinkTowards = Start, clip = false),
     ) {
-      (second ?: lastSecond)?.let { preview ->
+      second?.let { preview ->
         PreviewItem(preview, customThemeNames, Modifier.padding(start = PreviewSpacing))
       }
     }

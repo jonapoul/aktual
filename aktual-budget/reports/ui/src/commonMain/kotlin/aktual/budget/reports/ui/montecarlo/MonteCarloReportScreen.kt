@@ -11,6 +11,7 @@ import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualAlertDialog
+import aktual.core.ui.AktualCheckableDropdownMenuItem
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
@@ -29,7 +30,6 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.checkbox
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -256,14 +255,12 @@ private fun MonteCarloMenu(
           showRenameDialog = true
         },
       )
-      AktualDropdownMenuItem(
-        text = { Text(Strings.monteCarloTodaysMoney) },
-        leadingIcon = {
-          Checkbox(checked = showTodaysMoney, onCheckedChange = null, colors = colors.checkbox())
-        },
-        onClick = {
+      AktualCheckableDropdownMenuItem(
+        isChecked = showTodaysMoney,
+        text = Strings.monteCarloTodaysMoney,
+        onCheckedChange = { isChecked ->
           expanded = false
-          onAction(MonteCarloAction.SetShowTodaysMoney(!showTodaysMoney))
+          onAction(MonteCarloAction.SetShowTodaysMoney(isChecked))
         },
       )
     }

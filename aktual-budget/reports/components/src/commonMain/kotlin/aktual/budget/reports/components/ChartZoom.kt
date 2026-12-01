@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +60,7 @@ class ChartZoomState {
     private set
 
   // Only changes when zooming in or resetting, not on every pinch move like range
-  val isZoomed by derivedStateOf { range != null }
+  val isZoomed by computedStateOf { range != null }
 
   // Pointer x positions of an in-progress selection
   private var selection by mutableStateOf<Pair<Float, Float>?>(null)
