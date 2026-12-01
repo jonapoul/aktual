@@ -19,7 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -94,7 +94,7 @@ internal val DefaultBottomBarThemeAttrs =
 class BottomBarThemeAttrsStack {
   private val overrides = mutableStateListOf<BottomBarThemeAttrs>()
 
-  val current: BottomBarThemeAttrs by derivedStateOf {
+  val current: BottomBarThemeAttrs by computedStateOf {
     overrides.lastOrNull() ?: DefaultBottomBarThemeAttrs
   }
 
