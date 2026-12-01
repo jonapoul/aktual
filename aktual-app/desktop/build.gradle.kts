@@ -61,8 +61,8 @@ compose.desktop {
       description = "Desktop app for the Actual budgeting software"
       licenseFile = rootProject.isolated.projectDirectory.file("LICENSE.txt")
 
-      // JDK modules
-      modules("java.sql", "jdk.httpserver")
+      // JDK modules, jdk.unsupported has the sun.misc.Unsafe that DataStore needs
+      modules("java.sql", "jdk.httpserver", "jdk.unsupported")
 
       val icon =
         rootProject.isolated.projectDirectory.file(

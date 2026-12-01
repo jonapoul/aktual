@@ -87,3 +87,8 @@
 }
 -keep class * implements kotlinx.coroutines.internal.MainDispatcherFactory
 -keep class * implements kotlinx.coroutines.CoroutineExceptionHandler
+
+# DataStore's protobuf looks up its message fields by name
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+}
