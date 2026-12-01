@@ -77,7 +77,7 @@ import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import aktual.theme.LocalColors
 import aktual.theme.sidebarColors
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -424,7 +424,7 @@ private fun AccountSection(
     onClick = { onOpenTransactions(route) },
   )
 
-  AnimatedVisibility(
+  CapturedAnimatedVisibility(
     visible = isExpanded,
     enter = expandVertically() + fadeIn(),
     exit = shrinkVertically() + fadeOut(),
@@ -508,7 +508,7 @@ private fun AccountGroupBucket(
     )
   }
 
-  AnimatedVisibility(
+  CapturedAnimatedVisibility(
     visible = isExpanded,
     enter = expandVertically() + fadeIn(),
     exit = shrinkVertically() + fadeOut(),
