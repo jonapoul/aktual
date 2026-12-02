@@ -18,7 +18,7 @@ Gradle convention plugins that centralize build config. Included build - `settin
 
 ### Convention plugins (composed by module plugins)
 
-- `ConventionKotlinBase` - warnings-as-errors, free compiler args like `-Xexpect-actual-classes`, `compileAll` task, `lintAll` task (runs `lint` if the module has it, e.g. not in `aktual.module.jvm` modules, used by `scripts/lint.sh`), Metro, buildconfig/lint workaround, sort-dependencies check
+- `ConventionKotlinBase` - warnings-as-errors, free compiler args like `-Xexpect-actual-classes`, `compileAll` task, `lintAll` task (runs `lint` if the module has it, e.g. not in `aktual.module.jvm` modules, used by `scripts/lint.sh`), `resolveDependencies` task (downloads every resolvable configuration so CI's main job fills the Gradle cache PR jobs restore), Metro, buildconfig/lint workaround, sort-dependencies check
 - `ConventionKotlinJvm` - toolchain via `.java-version`
 - `ConventionCompose` - compiler plugin, metrics, stability
 - `ConventionDi` - Metro with full binding-graph validation + hints + shrink unused

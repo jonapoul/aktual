@@ -1,6 +1,11 @@
 name: Setup Gradle
 description: Set up Gradle with caching and encryption
 
+inputs:
+  cache-read-only:
+    description: Don't write the Gradle cache at the end of the job
+    default: ${{ github.ref != 'refs/heads/main' }}
+
 runs:
   using: composite
   steps:
@@ -9,3 +14,4 @@ runs:
       with:
         add-job-summary: always
         cache-encryption-key: ${{ env.GRADLE_ENCRYPTION_KEY }}
+        cache-read-only: ${{ inputs.cache-read-only }}

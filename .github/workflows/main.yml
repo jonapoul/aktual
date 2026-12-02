@@ -47,6 +47,10 @@ jobs:
       - uses: ./.github/actions/setup-gradle
       - uses: ./.github/actions/setup-gradle-properties
       - run: ./gradlew testAll koverXmlReport koverVerify -Pkover
+      # Fills the Gradle cache that PR jobs restore, so they don't hit Maven Central. Runs after the
+      # tests so a failed download can't fail the build
+      - run: ./gradlew resolveDependencies --continue
+        continue-on-error: true
       - uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
       # The XML keeps suppressed exceptions, e.g. the cause of UncaughtExceptionsBeforeTest
@@ -91,6 +95,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-java
       - uses: ./.github/actions/setup-gradle
+        # PR jobs restore the newest Linux cache on main, so only the main job, which downloads
+        # every dependency, writes one
+        with:
+          cache-read-only: true
       - uses: ./.github/actions/setup-gradle-properties
       - run: ./gradlew atlasGenerate
       - name: Collect module graphs

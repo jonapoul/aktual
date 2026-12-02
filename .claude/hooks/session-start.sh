@@ -6,17 +6,6 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   exit 0
 fi
 
-# Maven Central rate-limits cloud sessions (429s), so resolve from Google's mirror of it first
-INIT_DIR="$HOME/.gradle/init.d"
-mkdir -p "$INIT_DIR"
-cat > "$INIT_DIR/central-mirror.gradle.kts" <<'EOF'
-val mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
-beforeSettings {
-  pluginManagement.repositories { maven(mirror) { name = "CentralMirror" } }
-  dependencyResolutionManagement.repositories { maven(mirror) { name = "CentralMirror" } }
-}
-EOF
-
 # Android SDK for the Android targets and lint. AGP downloads the platform itself
 # once the licences are accepted. Needs dl.google.com in the environment's allowed domains.
 SDK_DIR="$HOME/android-sdk"

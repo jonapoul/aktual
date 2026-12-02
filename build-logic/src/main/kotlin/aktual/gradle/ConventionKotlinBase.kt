@@ -7,6 +7,7 @@ import com.android.build.gradle.internal.lint.AndroidLintAnalysisTask
 import com.android.build.gradle.internal.lint.LintModelWriterTask
 import com.github.gmazzo.buildconfig.BuildConfigTask
 import org.gradle.api.Project
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.PathSensitivity
 import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -29,6 +30,33 @@ class ConventionKotlinBase : ProjectPlugin {
 
     val compileTasks = tasks.withType(KotlinCompile::class)
     tasks.register("compileAll") { t -> t.dependsOn(compileTasks) }
+
+    // AGP creates configurations while creating tasks, when the task can't be configured
+    val allDependencies = objects.fileCollection()
+    configurations
+      // AGP still changes its lint copies of the classpaths after configuration
+      .matching { !it.name.endsWith("ForLint") }
+      .configureEach { config ->
+        allDependencies.from(
+          provider {
+            if (config.isCanBeResolved) {
+              config.incoming
+                .artifactView { v ->
+                  v.lenient(true)
+                  // Only external dependencies, not this build's own outputs
+                  v.componentFilter { it is ModuleComponentIdentifier }
+                }
+                .files
+            } else {
+              files()
+            }
+          },
+        )
+      }
+
+    tasks.register("resolveDependencies", ResolveDependenciesTask::class.java) { t ->
+      t.dependencies.from(allDependencies)
+    }
 
     // Plain JVM modules have no lint task, this lets scripts run lint on any module
     tasks.register("lintAll") { t ->
