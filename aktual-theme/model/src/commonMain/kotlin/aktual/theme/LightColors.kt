@@ -100,6 +100,7 @@ data object LightColors : DefaultColors {
   override val sidebarItemAccentSelected = Color(color = 0xFFC7A2FF)
   override val sidebarItemBackgroundSelected = sidebarItemAccentSelected.withOpacity(0.22)
   override val sidebarItemText = ColorPalette.navy150
+  override val sidebarItemTextSubdued = sidebarItemText.mixSrgb(sidebarBackground, fraction = 0.12f)
   override val sidebarItemTextUpdated = sidebarItemText
   override val sidebarItemTextSelected = sidebarItemAccentSelected
   override val sidebarBudgetName = ColorPalette.navy150

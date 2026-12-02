@@ -274,6 +274,9 @@ data class JsonCustomColors(
   override val sidebarItemText: Color
     get() = navigation.sidebarItemText
 
+  override val sidebarItemTextSubdued: Color
+    get() = navigation.sidebarItemTextSubdued
+
   override val sidebarItemTextUpdated: Color
     get() = navigation.sidebarItemTextUpdated
 
@@ -941,6 +944,8 @@ data class NavigationColors(
   @SerialName("sidebarItemAccentSelected") val sidebarItemAccentSelected: Color,
   @SerialName("sidebarItemBackgroundHover") val sidebarItemBackgroundHover: Color,
   @SerialName("sidebarItemText") val sidebarItemText: Color,
+  @SerialName("sidebarItemTextSubdued")
+  val sidebarItemTextSubdued: Color = sidebarItemText.mixSrgb(sidebarBackground, fraction = 0.12f),
   @SerialName("sidebarItemTextUpdated") val sidebarItemTextUpdated: Color,
   @SerialName("sidebarItemTextSelected") val sidebarItemTextSelected: Color,
   @SerialName("sidebarBudgetName") val sidebarBudgetName: Color,

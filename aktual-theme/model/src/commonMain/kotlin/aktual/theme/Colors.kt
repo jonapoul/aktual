@@ -103,6 +103,7 @@ sealed interface Colors {
   val sidebarItemAccentSelected: Color
   val sidebarItemBackgroundSelected: Color
   val sidebarItemText: Color
+  val sidebarItemTextSubdued: Color
   val sidebarItemTextUpdated: Color
   val sidebarItemTextSelected: Color
   val sidebarBudgetName: Color

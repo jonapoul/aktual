@@ -735,7 +735,7 @@ private fun AccountItem(
     BalanceText(
       amount = account.balance,
       style = typography.bodyMedium,
-      color = color,
+      color = if (selected || isMuted) color else colors.sidebarItemTextSubdued,
       modifier = Modifier.padding(start = 12.dp),
     )
   }
@@ -1041,7 +1041,7 @@ private fun Colors.drawerItem(): NavigationDrawerItemColors =
     selectedContainerColor = sidebarItemBackgroundSelected,
     unselectedContainerColor = Transparent,
     selectedIconColor = sidebarItemTextSelected,
-    unselectedIconColor = sidebarItemText,
+    unselectedIconColor = sidebarItemTextSubdued,
     selectedTextColor = sidebarItemTextSelected,
     unselectedTextColor = sidebarItemText,
     selectedBadgeColor = sidebarItemTextSelected,

@@ -74,6 +74,21 @@ class JsonCustomColorsTest {
     }
   }
 
+  @Test
+  fun `Themes saved without the subdued sidebar text colour derive it`() {
+    val theme = DarkColors.toCustomColors(name = "Old", repo = CustomThemeRepo.local("old"))
+    val encoded = ThemeJson.encodeToJsonElement(JsonCustomColors.serializer(), theme).jsonObject
+    val navigation = encoded.getValue("navigation").jsonObject
+    val saved =
+      JsonObject(encoded + ("navigation" to JsonObject(navigation - "sidebarItemTextSubdued")))
+
+    val decoded = ThemeJson.decodeFromJsonElement(JsonCustomColors.serializer(), saved)
+
+    assertThat(decoded)
+      .prop(JsonCustomColors::sidebarItemTextSubdued)
+      .isEqualTo(DarkColors.sidebarItemTextSubdued)
+  }
+
   private companion object {
     val Blue = Color(0xFF2B8FED)
   }
