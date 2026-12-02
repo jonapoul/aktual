@@ -148,9 +148,9 @@ class BudgetFileDownloaderTest {
       .isEqualTo(listOf(budgetFiles.tmp().toFile()))
   }
 
-  private companion object {
-    val TOKEN = Token("abc-123")
-    val BUDGET_ID = BudgetId("xyz-789")
-    val SERVER_URL = ServerUrl(Https, "actual.website.com")
+  companion {
+    private val TOKEN = Token("abc-123")
+    private val BUDGET_ID = BudgetId("xyz-789")
+    private val SERVER_URL = ServerUrl(Https, "actual.website.com")
   }
 }

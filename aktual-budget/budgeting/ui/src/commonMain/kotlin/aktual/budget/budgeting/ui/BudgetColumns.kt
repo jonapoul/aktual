@@ -117,14 +117,14 @@ internal fun BudgetColumns(
     // Back to the table once an edit ends, so the arrow keys keep working
     launch {
       snapshotFlow { cursor.isEditing to cursor.selected }
-        .collect { (isEditing, selected) ->
+        .collect { [isEditing, selected] ->
           if (!isEditing && selected != null) tableFocus.requestFocus()
         }
     }
 
     launch {
       snapshotFlow { cursor.selected?.category to currentColumns }
-        .collectLatest { (category, columns) ->
+        .collectLatest { [category, columns] ->
           if (category == null) return@collectLatest
           val index = columns.itemKeys().indexOf(categoryKey(category))
           if (index >= 0) listState.reveal(index, stickyHeight, topBarHeight)
@@ -402,7 +402,7 @@ private fun SummaryCard(
 
     val summary = column.budget?.summary ?: return@Column
 
-    summary.breakdown().fastForEach { (label, amount) ->
+    summary.breakdown().fastForEach { [label, amount] ->
       SummaryLine {
         Text(
           text = label,

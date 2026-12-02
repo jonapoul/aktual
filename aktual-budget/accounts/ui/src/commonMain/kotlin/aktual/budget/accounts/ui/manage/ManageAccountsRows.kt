@@ -4,7 +4,7 @@ import aktual.budget.accounts.vm.manage.AccountGroupItem
 import aktual.budget.accounts.vm.manage.ManagedAccount
 import aktual.budget.accounts.vm.manage.ManagedGroup
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.material.Description

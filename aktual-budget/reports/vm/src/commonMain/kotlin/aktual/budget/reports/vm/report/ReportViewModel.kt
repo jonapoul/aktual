@@ -195,8 +195,8 @@ internal constructor(
     data class Found(val type: WidgetType, val item: DashboardItem, val base: ReportMeta) : Saved
   }
 
-  private companion object {
-    const val STOP_TIMEOUT_MS = 5_000L
+  companion {
+    private const val STOP_TIMEOUT_MS = 5_000L
   }
 
   @AssistedFactory

@@ -354,11 +354,11 @@ class BalanceForecastTest {
       today = today,
     )
 
-  private companion object {
-    val SCHEDULE = ScheduleId("schedule")
-    val CHECKING = AccountId("checking")
-    val SAVINGS = AccountId("savings")
-    val SAVINGS_PAYEE = PayeeId("savings-payee")
-    val CURRENT = YearMonth(2026, MARCH)
+  companion {
+    private val SCHEDULE = ScheduleId("schedule")
+    private val CHECKING = AccountId("checking")
+    private val SAVINGS = AccountId("savings")
+    private val SAVINGS_PAYEE = PayeeId("savings-payee")
+    private val CURRENT = YearMonth(2026, MARCH)
   }
 }

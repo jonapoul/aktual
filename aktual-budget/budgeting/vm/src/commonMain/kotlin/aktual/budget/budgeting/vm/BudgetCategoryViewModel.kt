@@ -127,11 +127,14 @@ internal constructor(
     )
   }
 
-  private companion object {
-    const val HISTORY_MONTHS = 12
+  companion {
+    private const val HISTORY_MONTHS = 12
 
     // Twelve months ending at the given one, inside the budget's bounds
-    fun historyRange(month: YearMonth, bounds: ClosedRange<YearMonth>): ClosedRange<YearMonth> {
+    private fun historyRange(
+      month: YearMonth,
+      bounds: ClosedRange<YearMonth>,
+    ): ClosedRange<YearMonth> {
       val end = month.coerceIn(bounds.start, bounds.endInclusive)
       val start = maxOf(bounds.start, end.minus(HISTORY_MONTHS - 1, MONTH))
       return start..end

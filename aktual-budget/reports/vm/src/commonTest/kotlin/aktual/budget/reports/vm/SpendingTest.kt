@@ -68,8 +68,8 @@ class SpendingTest {
     }
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 6, 15)
-    val JUNE = YearMonth(2026, 6)
+  companion {
+    private val TODAY = LocalDate(2026, 6, 15)
+    private val JUNE = YearMonth(2026, 6)
   }
 }

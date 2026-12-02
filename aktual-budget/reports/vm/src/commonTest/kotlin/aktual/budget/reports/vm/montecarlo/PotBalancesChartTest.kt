@@ -50,21 +50,21 @@ class PotBalancesChartTest {
     }
   }
 
-  private companion object {
-    val CONFIG =
+  companion {
+    private val CONFIG =
       McConfig(
         pots =
           persistentListOf(surplusPot("s"), McPot(id = "a", name = "Pension"), McPot(id = "b")),
         currentAge = 60,
       )
 
-    val ROWS =
+    private val ROWS =
       listOf(
         row(year = 1, potBalances = persistentListOf(100, 0, 250)),
         row(year = 2, potBalances = persistentListOf()).copy(afterDepletion = true),
       )
 
-    fun row(year: Int, potBalances: ImmutableList<Long>) =
+    private fun row(year: Int, potBalances: ImmutableList<Long>) =
       McRunDetailRow(
         year = year,
         startBalance = 0,

@@ -45,15 +45,15 @@ class CategorySearchTest {
     assertThat(GROUPS.matching("xyz")).isEmpty()
   }
 
-  private companion object {
-    val GROUPS =
+  companion {
+    private val GROUPS =
       persistentListOf(
         group("Bills", "Rent", "Water", "Gas"),
         group("Food", "Groceries", "Restaurants"),
         group(null, "Savings"),
       )
 
-    fun group(name: String?, vararg categories: String) =
+    private fun group(name: String?, vararg categories: String) =
       CategoryGroupOptions(
         name = name,
         categories = categories.map { CategoryOption(CategoryId(it), it) }.toImmutableList(),

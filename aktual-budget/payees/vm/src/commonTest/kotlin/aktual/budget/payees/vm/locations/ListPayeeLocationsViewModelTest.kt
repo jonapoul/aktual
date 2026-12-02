@@ -217,7 +217,7 @@ class ListPayeeLocationsViewModelTest {
       viewModelContext = scope.viewModelContext,
     )
 
-  private companion object {
-    val Shop = Address("Tesco Express", "22 Strand")
+  companion {
+    private val Shop = Address("Tesco Express", "22 Strand")
   }
 }

@@ -77,14 +77,14 @@ class KeyFetcherTest {
       .isEqualTo(FetchKeyResult.Success("KQWSxKj5Gc27pPk127N7QkIFxNJtopx0doU4O5pSWd0=".base64()))
   }
 
-  private companion object {
-    val BUDGET_ID = BudgetId("abc-123")
-    val TOKEN = Token(value = "xyz-789")
-    val SERVER_URL = ServerUrl(Https, "test.server.com")
+  companion {
+    private val BUDGET_ID = BudgetId("abc-123")
+    private val TOKEN = Token(value = "xyz-789")
+    private val SERVER_URL = ServerUrl(Https, "test.server.com")
 
-    val CORRECT_PASSWORD = Password("P@ssw0rd!")
+    private val CORRECT_PASSWORD = Password("P@ssw0rd!")
 
-    val VALID_RESPONSE =
+    private val VALID_RESPONSE =
       """
       {
         "status": "ok",

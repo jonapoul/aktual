@@ -2,7 +2,7 @@ package aktual.prefs.vm.amounts
 
 import aktual.budget.model.Currency
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
+import aktual.budget.model.DbMetadataKey.BudgetName
 import aktual.prefs.vm.BooleanPreference
 import aktual.prefs.vm.FakeBudgetFormatPreferences
 import aktual.prefs.vm.ListPreference
@@ -143,7 +143,7 @@ class AmountSettingsViewModelTest {
       viewModelContext = viewModelContext,
     )
 
-  private companion object {
-    const val BUDGET_NAME = "My Budget"
+  companion {
+    private const val BUDGET_NAME = "My Budget"
   }
 }

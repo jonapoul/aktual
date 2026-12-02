@@ -183,20 +183,21 @@ class CustomDrilldownTest {
       categoryGroup = group,
     )
 
-  private companion object {
-    val SPENDING = CategoryGroupId("spending")
-    val INCOME = CategoryGroupId("income")
-    val FOOD = CategoryId("food")
-    val FUEL = CategoryId("fuel")
-    val SALARY = CategoryId("salary")
+  companion {
+    private val SPENDING = CategoryGroupId("spending")
+    private val INCOME = CategoryGroupId("income")
+    private val FOOD = CategoryId("food")
+    private val FUEL = CategoryId("fuel")
+    private val SALARY = CategoryId("salary")
 
-    val FOOD_GROUP = CustomGroup.Category(FOOD, "Food")
-    val SPENDING_GROUP = CustomGroup.Group(SPENDING, "Spending")
+    private val FOOD_GROUP = CustomGroup.Category(FOOD, "Food")
+    private val SPENDING_GROUP = CustomGroup.Group(SPENDING, "Spending")
 
     // February, in a report that starts mid January
-    val FEB = CustomInterval(LocalDate(2026, 2, 1), LocalDate(2026, 2, 1)..LocalDate(2026, 2, 28))
+    private val FEB =
+      CustomInterval(LocalDate(2026, 2, 1), LocalDate(2026, 2, 1)..LocalDate(2026, 2, 28))
 
-    val CONFIG =
+    private val CONFIG =
       checkNotNull(emptyCustomReport().toConfig())
         .copy(
           interval = Monthly,

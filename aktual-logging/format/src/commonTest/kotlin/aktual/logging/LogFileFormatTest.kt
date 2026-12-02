@@ -60,7 +60,7 @@ class LogFileFormatTest {
     assertThat(parseFileName("something.txt")).isNull()
   }
 
-  private companion object {
-    val TIME = LocalDateTime(2026, 2, 7, 16, 15, 22, nanosecond = 572_000_000)
+  companion {
+    private val TIME = LocalDateTime(2026, 2, 7, 16, 15, 22, nanosecond = 572_000_000)
   }
 }

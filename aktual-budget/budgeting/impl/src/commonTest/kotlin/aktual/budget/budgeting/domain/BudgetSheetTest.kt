@@ -312,17 +312,17 @@ internal class BudgetSheetTest {
   private fun budget(month: YearMonth, category: String, amount: Long, carryover: Boolean = false) =
     CategoryBudget(month, CategoryId(category), Amount(amount), carryover)
 
-  private companion object {
-    val JAN = YearMonth(2026, 1)
-    val FEB = YearMonth(2026, 2)
-    val MAR = YearMonth(2026, 3)
+  companion {
+    private val JAN = YearMonth(2026, 1)
+    private val FEB = YearMonth(2026, 2)
+    private val MAR = YearMonth(2026, 3)
 
-    val FOOD = category("food", group = "usual")
-    val RENT = category("rent", group = "bills")
-    val SECRET = category("secret", group = "bills", isHidden = true)
-    val SALARY = category("salary", group = "income", isIncome = true)
+    private val FOOD = category("food", group = "usual")
+    private val RENT = category("rent", group = "bills")
+    private val SECRET = category("secret", group = "bills", isHidden = true)
+    private val SALARY = category("salary", group = "income", isIncome = true)
 
-    val GROUPS =
+    private val GROUPS =
       listOf(
         group("usual"),
         group("bills"),
@@ -330,7 +330,7 @@ internal class BudgetSheetTest {
         group("income", isIncome = true),
       )
 
-    fun group(id: String, isIncome: Boolean = false) =
+    private fun group(id: String, isIncome: Boolean = false) =
       BudgetGroup(
         id = CategoryGroupId(id),
         name = id,
@@ -339,7 +339,12 @@ internal class BudgetSheetTest {
         sortOrder = null,
       )
 
-    fun category(id: String, group: String, isIncome: Boolean = false, isHidden: Boolean = false) =
+    private fun category(
+      id: String,
+      group: String,
+      isIncome: Boolean = false,
+      isHidden: Boolean = false,
+    ) =
       BudgetCategory(
         id = CategoryId(id),
         name = id,

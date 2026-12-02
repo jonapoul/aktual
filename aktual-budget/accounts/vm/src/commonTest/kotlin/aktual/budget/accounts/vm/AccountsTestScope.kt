@@ -23,7 +23,7 @@ import aktual.budget.db.dao.TransactionDao
 import aktual.budget.model.AccountId
 import aktual.budget.model.AccountSyncSource
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.BudgetId
 import aktual.budget.model.LocalChange
 import aktual.budget.model.localChange
@@ -134,7 +134,7 @@ internal class AccountsTestScope(
 
   private fun uuid() = "00000000-0000-0000-0000-${nextId++.toString().padStart(12, '0')}"
 
-  companion object {
+  companion {
     val TODAY = LocalDate(2026, 11, 10)
   }
 }

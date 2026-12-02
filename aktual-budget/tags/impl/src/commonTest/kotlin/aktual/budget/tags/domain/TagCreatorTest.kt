@@ -70,7 +70,7 @@ class TagCreatorTest {
   private suspend fun BudgetDatabase.tombstoneTag(id: String) =
     tagsQueries.setTombstone(tombstone = true, id = TagId(id))
 
-  private companion object {
-    const val GENERATED_ID = "generated-id"
+  companion {
+    private const val GENERATED_ID = "generated-id"
   }
 }

@@ -244,7 +244,7 @@ private constructor(
     }
   }
 
-  companion object {
+  companion {
     private val APPROX_DAYS = DatePeriod(days = 2)
     internal val FILTER_TAG = Regex("""#*([^#\s]+)""")
     private val RecurJson = Json { ignoreUnknownKeys = true }

@@ -12,7 +12,7 @@ import aktual.api.model.banksync.GoCardlessLoginResponse
 import aktual.api.model.banksync.SimpleFinBatchRequest
 import aktual.api.model.banksync.SimpleFinBatchResponse
 import aktual.budget.model.AccountSyncSource
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.CloudFileId
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
@@ -248,19 +248,19 @@ internal constructor(
     }
   }
 
-  private companion object {
+  companion {
     // As upstream: a minute for one account, five for a SimpleFIN batch
-    val ACCOUNT_TIMEOUT = 1.minutes
-    val BATCH_TIMEOUT = 5.minutes
+    private val ACCOUNT_TIMEOUT = 1.minutes
+    private val BATCH_TIMEOUT = 5.minutes
 
     // packages/desktop-client/src/gocardless.ts
-    const val ACCESS_VALID_DAYS = 90
-    const val ACCOUNTS = "accounts"
-    const val ERROR = "error"
-    const val ERROR_CODE = "error_code"
-    const val ERRORS = "errors"
-    const val ERROR_TYPE = "error_type"
-    const val REQUISITION_ID = "requisitionId"
-    const val TRANSACTIONS = "transactions"
+    private const val ACCESS_VALID_DAYS = 90
+    private const val ACCOUNTS = "accounts"
+    private const val ERROR = "error"
+    private const val ERROR_CODE = "error_code"
+    private const val ERRORS = "errors"
+    private const val ERROR_TYPE = "error_type"
+    private const val REQUISITION_ID = "requisitionId"
+    private const val TRANSACTIONS = "transactions"
   }
 }

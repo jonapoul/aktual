@@ -59,8 +59,8 @@ internal class DashboardPages(
     }
   }
 
-  private companion object {
-    const val DEFAULT_NAME = "Main"
-    val SelectedPageKey = DbMetadataKey.stringKey("reports.dashboardPage")
+  companion {
+    private const val DEFAULT_NAME = "Main"
+    private val SelectedPageKey = DbMetadataKey.stringKey("reports.dashboardPage")
   }
 }

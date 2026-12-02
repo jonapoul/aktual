@@ -58,7 +58,7 @@ class DateSettingsViewModelTest {
       viewModelContext = viewModelContext,
     )
 
-  private companion object {
-    val Today = LocalDate(year = 2026, month = 2, day = 3)
+  companion {
+    private val Today = LocalDate(year = 2026, month = 2, day = 3)
   }
 }

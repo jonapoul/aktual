@@ -24,7 +24,7 @@ enum class NumberFormat(
 
   override fun toString(): String = value
 
-  companion object {
+  companion {
     val Default = CommaDot
   }
 }

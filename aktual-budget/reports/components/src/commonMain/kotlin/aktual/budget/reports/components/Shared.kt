@@ -244,7 +244,7 @@ fun rememberMarkerFormatter(
       buildAnnotatedString {
         withStyle(SpanStyle(fontWeight = Bold)) { append(xFormatter.format(context, x, null)) }
         append('\n')
-        values.forEachIndexed { index, (y, color) ->
+        values.forEachIndexed { index, [y, color] ->
           if (index > 0) append(", ")
           withStyle(SpanStyle(color = color)) { append(yFormatter.format(context, y, null)) }
         }
@@ -297,7 +297,7 @@ private const val MONTHS_PER_YEAR = 12L
 
 internal fun YearMonth.monthNumber(): Long = year * MONTHS_PER_YEAR + month.number
 
-internal fun YearMonth.Companion.fromMonthNumber(number: Long): YearMonth {
+internal companion fun YearMonth.fromMonthNumber(number: Long): YearMonth {
   val adjustedNumber = number - 1
   return YearMonth(
     year = (adjustedNumber / MONTHS_PER_YEAR).toInt(),

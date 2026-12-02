@@ -148,11 +148,12 @@ internal class RuleMatcherTest {
       actions = actions.toList(),
     )
 
-  private companion object {
-    val ACCOUNT = AccountId("acct")
-    val GROCERIES = CategoryId("groceries")
-    val SHOP = Condition(Notes, Contains, JsonPrimitive("shop"), type = ConditionType.String)
-    val SET_GROCERIES =
+  companion {
+    private val ACCOUNT = AccountId("acct")
+    private val GROCERIES = CategoryId("groceries")
+    private val SHOP =
+      Condition(Notes, Contains, JsonPrimitive("shop"), type = ConditionType.String)
+    private val SET_GROCERIES =
       RuleAction(
         value = JsonPrimitive(GROCERIES.value),
         op = RuleAction.Op.Set,

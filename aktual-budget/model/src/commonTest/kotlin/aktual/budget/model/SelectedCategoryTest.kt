@@ -14,7 +14,7 @@ class SelectedCategoryTest {
     assertThat(decoded).isEqualToList(ITEM_1, ITEM_2)
   }
 
-  private companion object {
+  companion {
     private val JSON =
       """
       [

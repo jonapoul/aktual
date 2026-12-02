@@ -5,7 +5,7 @@ enum class BarEffect {
   Blur,
   Glass;
 
-  companion object {
+  companion {
     val Default = Blur
   }
 }

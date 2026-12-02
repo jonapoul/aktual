@@ -161,9 +161,9 @@ internal class InvalidComposeLazyKeyTest(private val env: KotlinEnvironmentConta
     return assertThat(findings)
   }
 
-  private companion object {
+  companion {
     @Language("kotlin")
-    val PREAMBLE =
+    private val PREAMBLE =
       """
       fun <T> items(list: List<T>, key: ((T) -> Any)? = null, content: (T) -> Unit) {}
 

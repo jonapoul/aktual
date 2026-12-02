@@ -134,9 +134,9 @@ internal constructor(
       },
     )
 
-  private companion object {
+  companion {
     // As upstream lists them
-    val PROVIDERS: List<AccountSyncSource> =
+    private val PROVIDERS: List<AccountSyncSource> =
       listOf(GoCardless, EnableBanking, SimpleFin, PluggyAi, Akahu)
   }
 }

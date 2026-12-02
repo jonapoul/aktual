@@ -68,10 +68,12 @@ class AgeOfMoneyLoaderTest {
     action(sync, ReportsDao(this, contexts))
   }
 
-  private companion object {
-    val END = LocalDate(2026, 5, 31)
-    val COMPILER = TransactionFilterCompilerImpl()
-    val CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
-    val NOT_FOOD = Condition(field = Category, operator = IsNot, value = JsonPrimitive("food"))
+  companion {
+    private val END = LocalDate(2026, 5, 31)
+    private val COMPILER = TransactionFilterCompilerImpl()
+    private val CHECKING =
+      Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
+    private val NOT_FOOD =
+      Condition(field = Category, operator = IsNot, value = JsonPrimitive("food"))
   }
 }

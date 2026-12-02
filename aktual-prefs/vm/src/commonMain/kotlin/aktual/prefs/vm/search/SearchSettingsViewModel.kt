@@ -63,7 +63,7 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      val resolved = SettingsIndex.flatMap { (page, entry) -> resolve(page, entry) }
+      val resolved = SettingsIndex.flatMap { [page, entry] -> resolve(page, entry) }
       settings.update { resolved }
     }
   }
@@ -150,7 +150,7 @@ internal constructor(
 
   private data class IndexedResult(val result: SettingsSearchResult, val flag: FeatureFlag?)
 
-  private companion object {
-    const val KEY_QUERY = "query"
+  companion {
+    private const val KEY_QUERY = "query"
   }
 }

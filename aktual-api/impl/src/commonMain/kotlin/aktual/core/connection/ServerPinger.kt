@@ -107,11 +107,11 @@ class ServerPinger(
       .take(MAX_CAUSES)
       .joinToString(" <- ") { "${it::class.simpleName}(${it.message})" }
 
-  private companion object {
-    const val MAX_CAUSES = 5
+  companion {
+    private const val MAX_CAUSES = 5
 
     // after the first call, effectively a minimum 5sec delay between calls
-    val BEFORE_DELAY = 2.seconds
-    val AFTER_DELAY = 3.seconds
+    private val BEFORE_DELAY = 2.seconds
+    private val AFTER_DELAY = 3.seconds
   }
 }

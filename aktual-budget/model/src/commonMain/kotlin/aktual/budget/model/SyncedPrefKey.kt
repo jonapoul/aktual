@@ -118,11 +118,10 @@ sealed interface SyncedPrefKey {
 
   data class Other(override val key: String) : SyncedPrefKey
 
-  companion object {
+  companion {
     // Also in Transactions.sq
     const val NEW_TRANSACTIONS_SEEN_PREFIX = "aktual-new-transactions-seen"
-
-    private const val TRANSACTION_TABLE_COLUMNS_KEY = "transaction-table-columns"
+    const val TRANSACTION_TABLE_COLUMNS_KEY = "transaction-table-columns"
 
     fun decode(key: String): SyncedPrefKey =
       Global.entries.firstOrNull { it.key == key }

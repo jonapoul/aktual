@@ -60,7 +60,7 @@ class BudgetFiles(val fileSystem: FileSystem, val directoryPath: Path) : Closeab
       }
   }
 
-  private companion object {
-    val HIDDEN_DIRS = setOf("tmp", BudgetId.Demo.value)
+  companion {
+    private val HIDDEN_DIRS = setOf("tmp", BudgetId.Demo.value)
   }
 }

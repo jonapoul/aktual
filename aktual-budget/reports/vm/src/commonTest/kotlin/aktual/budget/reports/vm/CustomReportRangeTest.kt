@@ -150,11 +150,11 @@ class CustomReportRangeTest {
       firstDayOfWeek = firstDayOfWeek,
     )
 
-  private companion object {
-    val TODAY = date("2026-05-15")
-    val EARLIEST = date("2015-01-01")
-    val UPSTREAM_TODAY = date("2017-01-01")
+  companion {
+    private val TODAY = date("2026-05-15")
+    private val EARLIEST = date("2015-01-01")
+    private val UPSTREAM_TODAY = date("2017-01-01")
 
-    fun date(string: String) = LocalDate.parse(string)
+    private fun date(string: String) = LocalDate.parse(string)
   }
 }

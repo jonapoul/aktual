@@ -129,9 +129,9 @@ class HomeViewModelThisMonthTest {
     execute(identifier = null, sql = sql, parameters = 0).await()
   }
 
-  private companion object {
+  companion {
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income', 'Income', 1, 2)",
@@ -143,11 +143,11 @@ class HomeViewModelThisMonthTest {
         "INSERT INTO transactions(id, acct, category, amount, date) VALUES ('t2', 'on', 'food', -50000, 20260402)",
       )
 
-    const val TRACKING_BUDGET =
+    private const val TRACKING_BUDGET =
       "INSERT INTO reflect_budgets(id, month, category, amount) VALUES " +
         "('202604-food', 202604, 'food', 45000), ('202604-salary', 202604, 'salary', 280000)"
 
-    fun envelopeBudget(amount: Int) =
+    private fun envelopeBudget(amount: Int) =
       "INSERT INTO zero_budgets(id, month, category, amount) VALUES ('202604-food', 202604, 'food', $amount)"
   }
 }

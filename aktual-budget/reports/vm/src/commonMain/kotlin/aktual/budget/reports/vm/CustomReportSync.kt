@@ -71,12 +71,12 @@ internal class CustomReportSync(
   suspend fun update(id: CustomReportId, saved: CustomReportConfig, config: CustomReportConfig) {
     val metadata = dao[id]?.metadata
     val old = saved.toColumns(metadata)
-    val changes = config.toColumns(metadata).filter { (column, value) -> old[column] != value }
+    val changes = config.toColumns(metadata).filter { [column, value] -> old[column] != value }
     if (changes.isNotEmpty()) sync(changes.toChanges(id))
   }
 
   private fun Map<String, MessageValue>.toChanges(id: CustomReportId): List<LocalChange> =
-    map { (column, value) ->
+    map { [column, value] ->
       LocalChange(CUSTOM_REPORTS, id.value, column, value)
     }
 
@@ -131,8 +131,8 @@ internal class CustomReportSync(
   private fun <T> KSerializer<T>.encode(value: T): MessageValue =
     DbJson.encodeToJsonElement(this, value).jsonPrimitive.content.messageValue()
 
-  private companion object {
-    val CONDITIONS = ListSerializer(Condition.serializer())
-    const val DEFAULT_MONTHS_BACK = 5
+  companion {
+    private val CONDITIONS = ListSerializer(Condition.serializer())
+    private const val DEFAULT_MONTHS_BACK = 5
   }
 }

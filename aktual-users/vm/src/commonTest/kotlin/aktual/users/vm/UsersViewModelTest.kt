@@ -335,8 +335,8 @@ class UsersViewModelTest {
   private fun TestScope.createViewModel() =
     UsersViewModel(api = api, currentUser = currentUser, viewModelContext = viewModelContext)
 
-  private companion object {
-    val ALICE =
+  companion {
+    private val ALICE =
       User(
         id = UserId("alice-id"),
         userName = "alice",
@@ -347,7 +347,7 @@ class UsersViewModelTest {
       )
 
     // Blank display names fall back to the username
-    val BOB =
+    private val BOB =
       User(
         id = UserId("bob-id"),
         userName = "bob",
@@ -357,7 +357,7 @@ class UsersViewModelTest {
         role = null,
       )
 
-    val CAROL =
+    private val CAROL =
       User(
         id = UserId("carol-id"),
         userName = "carol",
@@ -367,7 +367,7 @@ class UsersViewModelTest {
         role = Basic,
       )
 
-    val ALICE_ITEM =
+    private val ALICE_ITEM =
       UserItem(
         id = UserId("alice-id"),
         userName = "alice",
@@ -378,7 +378,7 @@ class UsersViewModelTest {
         isCurrentUser = false,
       )
 
-    val BOB_ITEM =
+    private val BOB_ITEM =
       UserItem(
         id = UserId("bob-id"),
         userName = "bob",
@@ -389,7 +389,7 @@ class UsersViewModelTest {
         isCurrentUser = false,
       )
 
-    val CAROL_ITEM =
+    private val CAROL_ITEM =
       UserItem(
         id = UserId("carol-id"),
         userName = "carol",
@@ -400,7 +400,7 @@ class UsersViewModelTest {
         isCurrentUser = false,
       )
 
-    val ME =
+    private val ME =
       CurrentUser(
         userId = "alice-id",
         userName = "alice",

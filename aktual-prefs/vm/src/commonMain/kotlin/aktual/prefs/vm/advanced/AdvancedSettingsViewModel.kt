@@ -1,7 +1,7 @@
 package aktual.prefs.vm.advanced
 
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.Id
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.Id
 import aktual.budget.transactions.domain.RepairResult
 import aktual.budget.transactions.domain.TransactionRepairer
 import aktual.budget.utils.BudgetLocalPreferences

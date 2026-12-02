@@ -37,9 +37,9 @@ class OpenStreetMapApiImpl(@param:OpenStreetMapClient private val client: HttpCl
       }
       .body<Place>()
 
-  private companion object {
-    const val NOMINATIM_URL = "nominatim.openstreetmap.org"
-    const val BUILDING_ZOOM = 18
-    val TIMEOUT = 10.seconds
+  companion {
+    private const val NOMINATIM_URL = "nominatim.openstreetmap.org"
+    private const val BUILDING_ZOOM = 18
+    private val TIMEOUT = 10.seconds
   }
 }

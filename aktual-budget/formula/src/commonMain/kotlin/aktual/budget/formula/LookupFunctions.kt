@@ -64,7 +64,7 @@ private fun normalized(value: FormulaValue): FormulaValue =
 private fun bound(key: FormulaValue, values: List<FormulaValue>, direction: Double): Int {
   var best: FormulaValue = NumberValue(Double.NEGATIVE_INFINITY * direction)
   var bestIndex = -1
-  for ((index, value) in values.withIndex()) {
+  for ([index, value] in values.withIndex()) {
     if (value == key) return index
     if (direction * lookupCompare(value, key) <= 0 && direction * lookupCompare(best, value) < 0) {
       best = value

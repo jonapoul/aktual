@@ -38,7 +38,7 @@ value class BudgetId(val value: String) : Comparable<BudgetId> {
 
   override fun toString(): String = value
 
-  companion object {
+  companion {
     val Demo = BudgetId("_demo-budget")
   }
 }

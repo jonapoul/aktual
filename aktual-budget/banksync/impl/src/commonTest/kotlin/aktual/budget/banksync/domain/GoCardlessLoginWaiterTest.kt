@@ -55,9 +55,9 @@ internal class GoCardlessLoginWaiterTest {
     assertThat(currentTime).isEqualTo(10.minutes.inWholeMilliseconds)
   }
 
-  private companion object {
-    const val REQUISITION = "requisition-1"
-    val ACCOUNT =
+  companion {
+    private const val REQUISITION = "requisition-1"
+    private val ACCOUNT =
       ExternalBankAccount(
         accountId = "ACT-1",
         name = "Checking",

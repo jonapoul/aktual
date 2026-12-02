@@ -164,23 +164,23 @@ internal class SyncDaoTest {
     }
   }
 
-  private companion object {
-    const val RULE = "6e02242a-ebe0-4c7b-83e2-50a0501ded39"
-    const val SCHEDULE = "a2aea0d7-00fb-4cf1-ab38-8aa7fb19ab54"
-    const val ACCOUNT = "78055dbe-680f-4605-bcd5-46a67feedcec"
-    const val PAYEE = "2745db0b-b454-4877-a728-3c9f2b7056e5"
-    const val NODE = "93836f5283a57c87"
+  companion {
+    private const val RULE = "6e02242a-ebe0-4c7b-83e2-50a0501ded39"
+    private const val SCHEDULE = "a2aea0d7-00fb-4cf1-ab38-8aa7fb19ab54"
+    private const val ACCOUNT = "78055dbe-680f-4605-bcd5-46a67feedcec"
+    private const val PAYEE = "2745db0b-b454-4877-a728-3c9f2b7056e5"
+    private const val NODE = "93836f5283a57c87"
 
-    const val ACTIONS = """[{"op":"link-schedule","value":"$SCHEDULE"}]"""
+    private const val ACTIONS = """[{"op":"link-schedule","value":"$SCHEDULE"}]"""
 
-    const val CONDITIONS =
+    private const val CONDITIONS =
       """[{"op":"is","field":"description","value":"$PAYEE"},""" +
         """{"op":"is","field":"acct","value":"$ACCOUNT"},""" +
         """{"op":"isapprox","field":"date","value":"2026-09-23"},""" +
         """{"op":"isapprox","field":"amount","value":-2500}]"""
 
     // No usable date, and "account" wins over the "acct" before it
-    const val REORDERED_CONDITIONS =
+    private const val REORDERED_CONDITIONS =
       """[{"op":"isapprox","field":"amount","value":-2500},""" +
         """{"op":"is","field":"acct","value":"other"},""" +
         """{"op":"is","field":"account","value":"$ACCOUNT"},""" +

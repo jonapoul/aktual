@@ -3,8 +3,8 @@ package aktual.app.nav
 import aktual.budget.model.Currency
 import aktual.budget.model.CurrencySymbolPosition
 import aktual.budget.model.DateFormat
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.CloudFileId
 import aktual.budget.model.NumberFormat
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.SyncStateHolder

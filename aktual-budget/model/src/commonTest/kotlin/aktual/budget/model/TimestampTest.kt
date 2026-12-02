@@ -21,7 +21,7 @@ class TimestampTest {
 
   data class TestCase(val string: String, val timestamp: Timestamp)
 
-  companion object {
+  companion {
     val TEST_CASE_1 =
       TestCase(
         string = "2024-03-16T18:14:09.237Z-000B-889aaebae6298282",

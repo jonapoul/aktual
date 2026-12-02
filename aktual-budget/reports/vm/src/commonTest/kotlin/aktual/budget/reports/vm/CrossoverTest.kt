@@ -150,12 +150,12 @@ class CrossoverTest {
       today = LocalDate(2024, JANUARY, 15),
     )
 
-  private companion object {
-    val JAN = YearMonth(2024, JANUARY)
-    val FEB = YearMonth(2024, FEBRUARY)
-    val MAR = YearMonth(2024, MARCH)
+  companion {
+    private val JAN = YearMonth(2024, JANUARY)
+    private val FEB = YearMonth(2024, FEBRUARY)
+    private val MAR = YearMonth(2024, MARCH)
 
-    val PARAMS =
+    private val PARAMS =
       CrossoverParams(
         safeWithdrawalRate = 0.04,
         estimatedReturn = 0.0,

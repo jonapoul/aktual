@@ -19,11 +19,9 @@ sealed interface ReportDate {
     override fun toString() = date.toString()
   }
 
-  companion object {
-    private const val SEPARATOR = "-"
-
+  companion {
     fun parse(string: String): ReportDate =
-      when (string.split(SEPARATOR).size) {
+      when (string.split("-").size) {
         2 -> Month(YearMonth.parse(string))
         3 -> Date(LocalDate.parse(string))
         else -> error("Unexpected ReportDate '$string'")

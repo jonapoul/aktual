@@ -121,10 +121,10 @@ class BankSyncViewModelTest {
       assertThat(awaitSettledSuccess().providers.associate { it.source to it.status })
         .isEqualTo(
           mapOf(
-            AccountSyncSource.Akahu to Failed,
-            GoCardless to Configured,
-            PluggyAi to Failed,
-            SimpleFin to NotConfigured,
+            AccountSyncSource.Akahu to BankSyncProviderStatus.Failed,
+            GoCardless to BankSyncProviderStatus.Configured,
+            PluggyAi to BankSyncProviderStatus.Failed,
+            SimpleFin to BankSyncProviderStatus.NotConfigured,
           ),
         )
     }
@@ -140,7 +140,12 @@ class BankSyncViewModelTest {
 
     viewModel.state.test {
       assertThat(awaitSettledSuccess().providers.associate { it.source to it.status })
-        .isEqualTo(mapOf(GoCardless to NeedsPassword, SimpleFin to Configured))
+        .isEqualTo(
+          mapOf(
+            GoCardless to BankSyncProviderStatus.NeedsPassword,
+            SimpleFin to BankSyncProviderStatus.Configured,
+          ),
+        )
     }
     assertThat(api.requested).containsExactly(SimpleFin)
   }
@@ -380,12 +385,13 @@ class BankSyncViewModelTest {
     return state
   }
 
-  private companion object {
-    val NOW = Instant.parse("2026-10-03T12:00:00Z")
-    val BANK_A: Uuid = Uuid.parse("9707afb0-dd6a-4623-aab2-922f8e4ab38d")
-    val REMOTE = BudgetServer.Remote(ServerUrl("https://actual.example.com"), Token("token"))
-    val SimpleFin = AccountSyncSource.SimpleFin
-    val GoCardless = AccountSyncSource.GoCardless
-    val PluggyAi = AccountSyncSource.PluggyAi
+  companion {
+    private val NOW = Instant.parse("2026-10-03T12:00:00Z")
+    private val BANK_A: Uuid = Uuid.parse("9707afb0-dd6a-4623-aab2-922f8e4ab38d")
+    private val REMOTE =
+      BudgetServer.Remote(ServerUrl("https://actual.example.com"), Token("token"))
+    private val SimpleFin = AccountSyncSource.SimpleFin
+    private val GoCardless = AccountSyncSource.GoCardless
+    private val PluggyAi = AccountSyncSource.PluggyAi
   }
 }

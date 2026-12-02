@@ -8,24 +8,24 @@ import kotlinx.coroutines.flow.update
 data class AktualVersions(val app: String, val server: String?) {
   override fun toString() = "App: ${app.optionalPrefixed()} | Server: ${server.optionalPrefixed()}"
 
-  companion object {
+  companion {
     val Dummy = AktualVersions(app = "1.2.3", server = "24.3.0")
-
-    private fun String?.optionalPrefixed(): String =
-      when {
-        this == null -> "Unknown"
-        this.startsWith(prefix = "v") -> this
-        else -> "v$this"
-      }
   }
 }
+
+private fun String?.optionalPrefixed(): String =
+  when {
+    this == null -> "Unknown"
+    this.startsWith(prefix = "v") -> this
+    else -> "v$this"
+  }
 
 class AktualVersionsStateHolder(private val buildConfig: BuildConfig) :
   StateHolder<AktualVersions>(from(buildConfig, server = null)) {
   fun set(serverVersion: String?) = update { from(buildConfig, serverVersion) }
 
-  private companion object {
-    fun from(build: BuildConfig, server: String?) =
+  companion {
+    private fun from(build: BuildConfig, server: String?) =
       AktualVersions(app = build.versionName, server = server)
   }
 }

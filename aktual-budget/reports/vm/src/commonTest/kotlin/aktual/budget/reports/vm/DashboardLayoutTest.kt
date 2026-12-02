@@ -65,9 +65,9 @@ class DashboardLayoutTest {
   private fun box(id: WidgetId, x: Long, y: Long, width: Long = 4, height: Long = 2) =
     WidgetBox(id, x, y, width, height)
 
-  private companion object {
-    val A = WidgetId("a")
-    val B = WidgetId("b")
-    val C = WidgetId("c")
+  companion {
+    private val A = WidgetId("a")
+    private val B = WidgetId("b")
+    private val C = WidgetId("c")
   }
 }

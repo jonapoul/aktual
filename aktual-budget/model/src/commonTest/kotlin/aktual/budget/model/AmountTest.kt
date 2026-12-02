@@ -121,7 +121,7 @@ class AmountTest {
     assertThat(emptyList<Double>().sumOf { it.amount }).isEqualTo(Zero)
   }
 
-  private companion object {
-    const val WEIRD_SPACE = '\u00A0'
+  companion {
+    private const val WEIRD_SPACE = '\u00A0'
   }
 }

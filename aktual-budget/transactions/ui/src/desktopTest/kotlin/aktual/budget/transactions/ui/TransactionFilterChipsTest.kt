@@ -94,8 +94,8 @@ class TransactionFilterChipsTest {
     assertThat(actions).containsExactly(Action.UpdateSavedFilter)
   }
 
-  private companion object {
-    val ENTITIES =
+  companion {
+    private val ENTITIES =
       ConditionEntityLists(
         accounts = persistentListOf(),
         categories = persistentListOf(),

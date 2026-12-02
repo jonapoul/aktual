@@ -136,7 +136,7 @@ internal constructor(
     )
   }
 
-  private companion object {
-    const val KEY_CHECK_UPDATES = "check_updates_state"
+  companion {
+    private const val KEY_CHECK_UPDATES = "check_updates_state"
   }
 }

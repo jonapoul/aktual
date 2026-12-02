@@ -138,9 +138,9 @@ class BudgetInfoFetcherTest {
 
   private suspend fun assertThatFetchResult() = assertThat(budgetInfoFetcher.fetch(BUDGET_ID))
 
-  private companion object {
-    val TOKEN = Token("abc-123")
-    val BUDGET_ID = BudgetId("xyz-789")
-    val SERVER_URL = ServerUrl("https://website.com")
+  companion {
+    private val TOKEN = Token("abc-123")
+    private val BUDGET_ID = BudgetId("xyz-789")
+    private val SERVER_URL = ServerUrl("https://website.com")
   }
 }

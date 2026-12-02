@@ -30,7 +30,7 @@ data class AddressBook(
   operator fun get(coordinates: Coordinates): AddressResult? =
     if (isEnabled) results[coordinates.rounded()] ?: Loading else null
 
-  companion object {
+  companion {
     val Empty = AddressBook(persistentMapOf(), isEnabled = false)
   }
 }

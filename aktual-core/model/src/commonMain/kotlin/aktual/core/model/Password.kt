@@ -12,7 +12,7 @@ value class Password(val value: String) : CharSequence by value {
 
   override fun codePoints(): IntStream = value.codePoints()
 
-  companion object {
+  companion {
     val Empty = Password(value = "")
     val Dummy = Password(value = "abcd-1234")
   }

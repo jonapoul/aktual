@@ -23,7 +23,7 @@ data class CustomThemeRepo(
 
   override fun compareTo(other: CustomThemeRepo): Int = toString().compareTo(other.toString())
 
-  companion object {
+  companion {
     // Not a valid GitHub username, so can't clash with a downloaded theme
     const val LOCAL_USER_NAME = "@local"
 

@@ -154,12 +154,14 @@ class SankeyLoaderTest {
     action(loader, sync, ReportsDao(this, contexts))
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 6, 15)
-    val MAY = YearMonth(2026, 5)
-    val EMPLOYER = Condition(field = Payee, operator = Is, value = JsonPrimitive("employer"))
-    val CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
-    val FOOD =
+  companion {
+    private val TODAY = LocalDate(2026, 6, 15)
+    private val MAY = YearMonth(2026, 5)
+    private val EMPLOYER =
+      Condition(field = Payee, operator = Is, value = JsonPrimitive("employer"))
+    private val CHECKING =
+      Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
+    private val FOOD =
       Condition(
         field = Category,
         operator = OneOf,

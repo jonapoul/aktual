@@ -45,7 +45,7 @@ data class RuleAction(
     @SerialName("delete-transaction") DeleteTransaction, // value == empty string
     @Fallback Unknown;
 
-    companion object {
+    companion {
       val Default = Set
     }
   }
@@ -78,7 +78,7 @@ data class RuleAction(
     @SerialName("string") String,
     @Fallback Unknown;
 
-    companion object {
+    companion {
       val Default = Id
     }
   }
@@ -91,7 +91,7 @@ enum class RuleStage {
   @SerialName("post") Post,
   @Fallback Unknown;
 
-  companion object {
+  companion {
     val known: ImmutableList<RuleStage> = entries.filter { it != Unknown }.toImmutableList()
   }
 }

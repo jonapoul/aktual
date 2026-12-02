@@ -63,7 +63,7 @@ internal constructor(
     val rows = result.toNewTransactions(newId = { uuidGenerator(::TransactionId) })
     val usedPayees: Set<PayeeId> = rows.mapNotNull { it.payee }.toSet()
     writer.write(runTransfers = true) {
-      for ((payee, name) in rules.createdPayees) {
+      for ([payee, name] in rules.createdPayees) {
         if (payee in usedPayees) insertPayee(name, id = payee)
       }
       rows.forEach { insert(it) }

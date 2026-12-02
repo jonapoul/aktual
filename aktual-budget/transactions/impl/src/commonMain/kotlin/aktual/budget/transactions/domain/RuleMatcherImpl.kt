@@ -75,9 +75,9 @@ class RuleMatcherImpl(
       val usedPayees = changed.flatMap { it.after.payees() }.toSet()
       matches.createdPayees
         .filterKeys { it in usedPayees }
-        .forEach { (id, name) -> insertPayee(name, id = id) }
+        .forEach { [id, name] -> insertPayee(name, id = id) }
 
-      changed.forEach { (before, after) ->
+      changed.forEach { [before, after] ->
         val id = before.id ?: return@forEach
         when {
           after.tombstone -> delete(id)

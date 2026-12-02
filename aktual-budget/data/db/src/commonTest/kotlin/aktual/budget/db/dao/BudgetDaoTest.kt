@@ -126,13 +126,13 @@ internal class BudgetDaoTest {
       action(BudgetDao(this, contexts), TransactionDao(this))
     }
 
-  private companion object {
-    val END = YearMonth(2024, 12)
-    const val ON = "on"
-    const val OFF = "off"
-    const val PAYEE = "payee"
-    const val CATEGORY = "category"
-    const val OTHER = "other"
-    const val MERGED = "merged"
+  companion {
+    private val END = YearMonth(2024, 12)
+    private const val ON = "on"
+    private const val OFF = "off"
+    private const val PAYEE = "payee"
+    private const val CATEGORY = "category"
+    private const val OTHER = "other"
+    private const val MERGED = "merged"
   }
 }

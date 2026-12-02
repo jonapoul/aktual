@@ -49,9 +49,9 @@ class DecryptTest {
     }
   }
 
-  private companion object {
-    val KEY = "i1r2wyw7QrknexacWeQlXtPy/NMbS0CsgXNVD0epFAk=".base64()
-    val IV = "VoXYpiD8z41ORncY".base64()
-    val AUTH_TAG = "CULKUgCtF6/W2m/hwvyh0g==".base64()
+  companion {
+    private val KEY = "i1r2wyw7QrknexacWeQlXtPy/NMbS0CsgXNVD0epFAk=".base64()
+    private val IV = "VoXYpiD8z41ORncY".base64()
+    private val AUTH_TAG = "CULKUgCtF6/W2m/hwvyh0g==".base64()
   }
 }

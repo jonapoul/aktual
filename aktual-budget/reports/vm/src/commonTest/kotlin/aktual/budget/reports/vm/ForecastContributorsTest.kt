@@ -164,8 +164,8 @@ class ForecastContributorsTest {
     isAccountless: Boolean = false,
   ) = ForecastContributor(id, name, Amount(amount), count, isTransfer, isAccountless)
 
-  private companion object {
-    val PARAMS =
+  companion {
+    private val PARAMS =
       ForecastParams(
         title = null,
         start = YearMonth(2026, JANUARY),
@@ -173,12 +173,12 @@ class ForecastContributorsTest {
         granularity = Monthly,
         today = LocalDate(2026, 1, 1),
       )
-    val SALARY = ScheduleId("salary")
-    val RENT = ScheduleId("rent")
-    val BILL = ScheduleId("bill")
-    val TRANSFER = ScheduleId("transfer")
-    val CHECKING = AccountId("checking")
-    val SAVINGS = AccountId("savings")
-    val SAVINGS_PAYEE = PayeeId("savings-payee")
+    private val SALARY = ScheduleId("salary")
+    private val RENT = ScheduleId("rent")
+    private val BILL = ScheduleId("bill")
+    private val TRANSFER = ScheduleId("transfer")
+    private val CHECKING = AccountId("checking")
+    private val SAVINGS = AccountId("savings")
+    private val SAVINGS_PAYEE = PayeeId("savings-payee")
   }
 }

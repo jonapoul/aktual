@@ -22,7 +22,7 @@ interface PinnedReports {
   // Takes the old report's place
   suspend fun replace(old: WidgetId, new: WidgetId)
 
-  companion object {
+  companion {
     const val MAX_PINNED_REPORTS = 3
   }
 }

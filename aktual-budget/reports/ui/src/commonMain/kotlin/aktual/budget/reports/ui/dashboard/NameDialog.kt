@@ -56,7 +56,7 @@ internal fun NameDialog(
 internal fun interface NameValidator {
   operator fun invoke(value: String): Boolean
 
-  companion object {
+  companion {
     val AlwaysValid = NameValidator { true }
   }
 }

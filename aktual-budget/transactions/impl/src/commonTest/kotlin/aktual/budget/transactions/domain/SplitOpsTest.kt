@@ -203,8 +203,8 @@ class SplitOpsTest {
   private fun part(id: String, amount: Long, payee: PayeeId? = null, sortOrder: Long? = null) =
     SplitPart(TransactionId(id), Amount(amount), payee = payee, sortOrder = sortOrder)
 
-  private companion object {
-    val PAYEE = PayeeId("payee-id")
-    val CATEGORY = CategoryId("category-id")
+  companion {
+    private val PAYEE = PayeeId("payee-id")
+    private val CATEGORY = CategoryId("category-id")
   }
 }

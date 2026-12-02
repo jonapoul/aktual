@@ -291,8 +291,8 @@ internal constructor(
       (catalogNames + customNames).toMap().toImmutableMap()
     }
 
-  private companion object {
-    val LightThemes = persistentListOf<Colors>(LightColors)
-    val DarkThemes = persistentListOf<Colors>(DarkColors, MidnightColors)
+  companion {
+    private val LightThemes = persistentListOf<Colors>(LightColors)
+    private val DarkThemes = persistentListOf<Colors>(DarkColors, MidnightColors)
   }
 }

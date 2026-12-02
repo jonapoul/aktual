@@ -131,28 +131,28 @@ class PayeeRenameRulesTest {
     RenameScope(this).action()
   }
 
-  private companion object {
-    val KROGER = PayeeId("kroger")
-    val ALDI = PayeeId("aldi")
+  private fun TestBudgetSync.value(column: String): String? =
+    (changes.firstOrNull { it.column == column }?.value as? MessageValue.String)?.value
 
-    fun importedOneOf(vararg names: String) =
-      Condition(
-        field = ImportedPayee,
-        operator = OneOf,
-        type = ConditionType.String,
-        value = JsonArray(names.map(::JsonPrimitive)),
-      )
+  private fun TestBudgetSync.conditions(): List<Condition>? =
+    value("conditions")?.let { DbJson.decodeFromString(RuleJson.conditions, it) }
 
-    fun setPayee(payee: PayeeId) =
-      RuleAction(value = JsonPrimitive(payee.value), op = Set, field = Payee, type = Id)
+  private fun TestBudgetSync.actions(): List<RuleAction>? =
+    value("actions")?.let { DbJson.decodeFromString(RuleJson.actions, it) }
 
-    fun TestBudgetSync.value(column: String): String? =
-      (changes.firstOrNull { it.column == column }?.value as? MessageValue.String)?.value
+  private fun importedOneOf(vararg names: String) =
+    Condition(
+      field = ImportedPayee,
+      operator = OneOf,
+      type = ConditionType.String,
+      value = JsonArray(names.map(::JsonPrimitive)),
+    )
 
-    fun TestBudgetSync.conditions(): List<Condition>? =
-      value("conditions")?.let { DbJson.decodeFromString(RuleJson.conditions, it) }
+  private fun setPayee(payee: PayeeId) =
+    RuleAction(value = JsonPrimitive(payee.value), op = Set, field = Payee, type = Id)
 
-    fun TestBudgetSync.actions(): List<RuleAction>? =
-      value("actions")?.let { DbJson.decodeFromString(RuleJson.actions, it) }
+  companion {
+    private val KROGER = PayeeId("kroger")
+    private val ALDI = PayeeId("aldi")
   }
 }

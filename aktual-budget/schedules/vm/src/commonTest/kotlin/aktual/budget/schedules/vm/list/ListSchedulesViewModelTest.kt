@@ -602,11 +602,11 @@ class ListSchedulesViewModelTest {
       localChange(SCHEDULES_NEXT_DATE, "a-next", "local_next_date_ts", 0L),
     )
 
-  private companion object {
-    const val MONTHLY_FROM_MAY =
+  companion {
+    private const val MONTHLY_FROM_MAY =
       """{"start": "2026-05-01", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
-    val TODAY = Calendar { LocalDate(2026, 4, 1) }
-    val NOW = Instant.parse("2026-04-01T12:00:00Z")
+    private val TODAY = Calendar { LocalDate(2026, 4, 1) }
+    private val NOW = Instant.parse("2026-04-01T12:00:00Z")
   }
 
   private object FailingBudgetSync : BudgetSync {

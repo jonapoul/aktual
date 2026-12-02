@@ -103,10 +103,11 @@ class ChartZoomGestureTest {
     }
   }
 
-  private companion object {
-    const val LONG_PRESS_MS = 1_000L
+  companion {
+    private const val LONG_PRESS_MS = 1_000L
 
     // x values 0 to 10, evenly spread across the chart's width
-    val MODEL = CartesianChartModel(LineCartesianLayerModel.build { series((0..10).toList()) })
+    private val MODEL =
+      CartesianChartModel(LineCartesianLayerModel.build { series((0..10).toList()) })
   }
 }

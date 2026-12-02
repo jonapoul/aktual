@@ -13,7 +13,7 @@ import aktual.budget.home.vm.HomeCardType.Upcoming
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.HomeCardOrder
+import aktual.budget.model.DbMetadataKey.HomeCardOrder
 import aktual.budget.model.SyncedPrefKey.Global.UpcomingScheduledTransactionLength
 import aktual.budget.model.UpcomingLength
 import aktual.test.TestBudgetLocalPreferences
@@ -331,12 +331,12 @@ class HomeViewModelTest {
     }
   }
 
-  private companion object {
-    val DATE = LocalDate(2026, 1, 1)
-    val TODAY = LocalDate(2026, 4, 1)
-    val MISSED = LocalDate(2026, 3, 20)
-    val CALENDAR = TestCalendar(TODAY)
+  companion {
+    private val DATE = LocalDate(2026, 1, 1)
+    private val TODAY = LocalDate(2026, 4, 1)
+    private val MISSED = LocalDate(2026, 3, 20)
+    private val CALENDAR = TestCalendar(TODAY)
 
-    fun date(day: Int) = LocalDate(2026, 4, day)
+    private fun date(day: Int) = LocalDate(2026, 4, day)
   }
 }

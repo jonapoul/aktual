@@ -104,9 +104,9 @@ class BudgetSheetStackTest {
 
   private fun ComposeUiTest.back() = onNodeWithTag(Tags.SheetBack)
 
-  private companion object {
-    const val MENU_TITLE = "Utilities, October 2026"
-    const val TRANSFER_ITEM = "Transfer to another category"
-    const val TRANSFER_TITLE = "Transfer from Utilities"
+  companion {
+    private const val MENU_TITLE = "Utilities, October 2026"
+    private const val TRANSFER_ITEM = "Transfer to another category"
+    private const val TRANSFER_TITLE = "Transfer from Utilities"
   }
 }

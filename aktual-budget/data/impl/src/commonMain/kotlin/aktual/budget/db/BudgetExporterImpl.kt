@@ -2,8 +2,8 @@ package aktual.budget.db
 
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.ResetClock
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.ResetClock
 import aktual.budget.utils.BudgetExport
 import aktual.budget.utils.BudgetExporter
 import aktual.budget.utils.BudgetFiles
@@ -81,7 +81,7 @@ internal constructor(
     return "${calendar.today()}-$name.zip"
   }
 
-  private companion object {
-    val INVALID_FILENAME_CHARS = Regex("""[\\/:*?"<>|]""")
+  companion {
+    private val INVALID_FILENAME_CHARS = Regex("""[\\/:*?"<>|]""")
   }
 }

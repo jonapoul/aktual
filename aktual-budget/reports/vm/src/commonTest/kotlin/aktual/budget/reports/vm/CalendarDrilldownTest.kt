@@ -48,8 +48,8 @@ class CalendarDrilldownTest {
   private fun row(date: LocalDate = DAY, payee: PayeeId = SHOP) =
     FilterRow(date = date, amount = Amount(-500), account = AccountId("checking"), payee = payee)
 
-  private companion object {
-    val DAY = LocalDate(2026, 2, 3)
-    val SHOP = PayeeId("shop")
+  companion {
+    private val DAY = LocalDate(2026, 2, 3)
+    private val SHOP = PayeeId("shop")
   }
 }

@@ -19,7 +19,7 @@ class PreferencesDao(database: BudgetDatabase, private val contexts: CoroutineCo
   private val queries = database.preferencesQueries
 
   suspend fun getAll(): Map<SyncedPrefKey, String?> = queries.withResult {
-    getAll().awaitAsList().associate { (key, value) -> key to value }
+    getAll().awaitAsList().associate { [key, value] -> key to value }
   }
 
   suspend operator fun get(key: SyncedPrefKey): String? = queries.withResult {

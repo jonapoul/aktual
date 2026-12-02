@@ -216,10 +216,10 @@ class FormulaReportViewModelTest {
     scope.advanceUntilIdle()
   }
 
-  private companion object {
-    val PAGE = DashboardPageId("page")
-    val ID = WidgetId("formula")
-    val META =
+  companion {
+    private val PAGE = DashboardPageId("page")
+    private val ID = WidgetId("formula")
+    private val META =
       Json.parseToJsonElement("""{"name": "Card", "formula": "=1", "queries": {}}""").jsonObject
   }
 }

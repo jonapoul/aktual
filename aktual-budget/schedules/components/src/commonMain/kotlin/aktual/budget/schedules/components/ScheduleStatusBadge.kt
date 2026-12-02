@@ -19,7 +19,7 @@ fun ScheduleStatusBadge(
   status: ScheduleStatus,
   modifier: Modifier = Modifier,
 ) {
-  val (bgColor, textColor) =
+  val [bgColor, textColor] =
     with(colors) {
       when (status) {
         Missed -> errorBackground to errorTextDarker

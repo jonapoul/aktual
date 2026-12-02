@@ -39,7 +39,7 @@ data class CustomReportConfig(
   // Only used when split by tag
   val tagScope: CustomTagScope = All,
 ) {
-  companion object {
+  companion {
     // packages/desktop-client/src/components/reports/ReportOptions.ts defaultReport
     val Default =
       CustomReportConfig(

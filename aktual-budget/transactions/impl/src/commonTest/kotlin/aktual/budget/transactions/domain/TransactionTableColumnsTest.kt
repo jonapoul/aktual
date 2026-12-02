@@ -74,8 +74,8 @@ class TransactionTableColumnsTest {
     assertThat(parseTransactionTableColumns(columns.encode())).isEqualTo(columns)
   }
 
-  private companion object {
-    val DEFAULTS =
+  companion {
+    private val DEFAULTS =
       listOf(
         TransactionTableColumn("date", hidden = false),
         TransactionTableColumn("account", hidden = false),

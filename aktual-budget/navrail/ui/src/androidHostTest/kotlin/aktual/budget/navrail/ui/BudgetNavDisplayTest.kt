@@ -112,12 +112,12 @@ class BudgetNavDisplayTest {
     }
   }
 
-  private companion object {
-    const val LIST_TAG = "list"
-    const val OTHER_SCREEN = "Other screen"
-    const val HOME_SCREEN = "Home screen"
-    const val ACCOUNT_SCREEN = "Account screen"
-    const val SCROLLED_INDEX = 80
-    const val SCROLLED_ITEM = "Item $SCROLLED_INDEX"
+  companion {
+    private const val LIST_TAG = "list"
+    private const val OTHER_SCREEN = "Other screen"
+    private const val HOME_SCREEN = "Home screen"
+    private const val ACCOUNT_SCREEN = "Account screen"
+    private const val SCROLLED_INDEX = 80
+    private const val SCROLLED_ITEM = "Item $SCROLLED_INDEX"
   }
 }

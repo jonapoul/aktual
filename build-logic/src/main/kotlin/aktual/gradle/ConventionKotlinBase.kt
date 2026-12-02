@@ -91,9 +91,11 @@ class ConventionKotlinBase : ProjectPlugin {
     val FREE_COMPILER_ARGS =
       listOf(
         "-Xcollection-literals", // https://kotlinlang.org/docs/whatsnew24.html#support-for-collection-literals
+        "-Xcompanion-blocks-and-extensions", // https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0449-companions-block-extension.md
         "-Xcontext-sensitive-resolution", // https://kotlinlang.org/docs/whatsnew22.html#preview-of-context-sensitive-resolution
         "-Xexpect-actual-classes",
-        "-Xintrinsic-const-evaluation", // https://kotlinlang.org/docs/whatsnew24.html#improved-compile-time-constants
+        "-Xwarning-level=RETURN_VALUE_NOT_USED:disabled",
+        "-Xwarning-level=RETURN_VALUE_NOT_USED_COERCION:disabled",
         "-opt-in=kotlin.RequiresOptIn",
         "-opt-in=kotlin.contracts.ExperimentalContracts",
       )

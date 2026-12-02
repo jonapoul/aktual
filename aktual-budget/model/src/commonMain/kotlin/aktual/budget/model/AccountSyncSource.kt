@@ -7,7 +7,7 @@ package aktual.budget.model
 value class AccountSyncSource private constructor(val value: String) {
   override fun toString(): String = value
 
-  companion object {
+  companion {
     val SimpleFin = AccountSyncSource(value = "simpleFin")
     val GoCardless = AccountSyncSource(value = "goCardless")
     val PluggyAi = AccountSyncSource(value = "pluggyai")

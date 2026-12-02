@@ -24,7 +24,7 @@ enum class DateRangeType {
   @SerialName("All time") AllTime,
   @Fallback Unknown;
 
-  companion object {
+  companion {
     val known: ImmutableList<DateRangeType> = entries.filter { it != Unknown }.toImmutableList()
   }
 }

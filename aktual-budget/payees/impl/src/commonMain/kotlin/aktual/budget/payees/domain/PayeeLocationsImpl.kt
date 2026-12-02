@@ -11,7 +11,7 @@ import aktual.budget.model.tombstone
 import aktual.budget.model.untombstone
 import aktual.budget.utils.BudgetSync
 import aktual.core.model.Coordinates
-import aktual.core.model.Coordinates.Companion.MAX_LONGITUDE
+import aktual.core.model.Coordinates.MAX_LONGITUDE
 import aktual.core.model.Distance
 import aktual.core.model.distanceTo
 import aktual.core.utils.UuidGenerator
@@ -116,7 +116,7 @@ class PayeeLocationsImpl(
       .toList()
   }
 
-  private companion object {
-    const val MAX_NEARBY = 10
+  companion {
+    private const val MAX_NEARBY = 10
   }
 }

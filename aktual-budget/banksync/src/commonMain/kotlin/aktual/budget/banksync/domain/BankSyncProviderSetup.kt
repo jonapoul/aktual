@@ -15,7 +15,7 @@ enum class ProviderCredential(val source: AccountSyncSource) {
   EnableBankingApplicationId(EnableBanking),
   EnableBankingSecretKey(EnableBanking);
 
-  companion object {
+  companion {
     fun of(source: AccountSyncSource): List<ProviderCredential> = entries.filter {
       it.source == source
     }

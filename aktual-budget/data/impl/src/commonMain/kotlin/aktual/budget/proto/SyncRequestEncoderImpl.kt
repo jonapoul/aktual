@@ -2,7 +2,7 @@ package aktual.budget.proto
 
 import aktual.budget.encryption.BufferEncrypter
 import aktual.budget.model.BudgetId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
 import aktual.budget.model.Message
 import aktual.budget.model.Timestamp
 import aktual.budget.utils.BudgetLocalPreferences

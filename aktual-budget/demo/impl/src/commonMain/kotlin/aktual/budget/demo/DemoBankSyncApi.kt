@@ -53,7 +53,7 @@ internal constructor(
   override suspend fun simpleFinBatch(request: SimpleFinBatchRequest): SimpleFinBatchResponse {
     pause(SlowResponse)
     return SimpleFinBatchResponse.Success(
-      request.accountIds.zip(request.startDates).associate { (id, start) -> id to download(start) },
+      request.accountIds.zip(request.startDates).associate { [id, start] -> id to download(start) },
     )
   }
 
@@ -94,7 +94,7 @@ internal constructor(
   }
 
   private fun transaction(date: LocalDate): BankSyncTransaction {
-    val (payee, range) = Payments.random(random)
+    val [payee, range] = Payments.random(random)
     val cents = random.nextInt(range.first, range.last + 1)
     val json = buildJsonObject {
       put("transactionId", uuidGenerator())
@@ -115,21 +115,21 @@ internal constructor(
     return "$sign${abs / CENTS}.${(abs % CENTS).toString().padStart(length = 2, padChar = '0')}"
   }
 
-  private companion object {
-    const val MAX_PER_SYNC = 3
-    const val MAX_DAYS_AGO = 2
-    const val CENTS = 100
-    val QuickResponse = 300..1_000
-    val SlowResponse = 1_000..3_000
+  companion {
+    private const val MAX_PER_SYNC = 3
+    private const val MAX_DAYS_AGO = 2
+    private const val CENTS = 100
+    private val QuickResponse = 300..1_000
+    private val SlowResponse = 1_000..3_000
 
-    val Unavailable =
+    private val Unavailable =
       BankSyncTransactionsResponse.Rejected(
         reason = "Not available in the demo budget",
         details = null,
       )
 
     // Payees from the demo budget, so the rules give them their usual categories. Ranges in cents
-    val Payments =
+    private val Payments =
       listOf(
         "Kroger" to 1500..12000,
         "Publix" to 1500..9000,

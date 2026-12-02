@@ -26,20 +26,19 @@ value class Percent(private val value: Double) : Comparable<Percent> {
 
   fun toString(decimalPlaces: Int): String = "%.${decimalPlaces}f%%".format(value)
 
-  @Suppress("MagicNumber")
-  companion object {
+  companion {
     val OneHundred = 100.percent
     val Zero = 0.percent
-
-    private fun safeFraction(numerator: Number, denominator: Number): Double {
-      val n = numerator.toDouble()
-      val d = denominator.toDouble()
-      return if (n.isValid() && d.isValid()) 100.0 * n / d else 0.0
-    }
-
-    private fun Double.isValid() = !isNaN() && isFinite() && abs(this) > 1e-5
   }
 }
+
+private fun safeFraction(numerator: Number, denominator: Number): Double {
+  val n = numerator.toDouble()
+  val d = denominator.toDouble()
+  return if (n.isValid() && d.isValid()) 100.0 * n / d else 0.0
+}
+
+private fun Double.isValid() = !isNaN() && isFinite() && abs(this) > 1e-5
 
 val Number.percent: Percent
   get() = Percent(value = this)

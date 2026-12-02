@@ -360,10 +360,10 @@ class DashboardSyncTest {
       action(DashboardSync(dao, controller), dao)
     }
 
-  private companion object {
-    val PAGE_1 = DashboardPageId("page-1")
-    val PAGE_2 = DashboardPageId("page-2")
-    val PAGE_3 = DashboardPageId("page-3")
-    val WIDGET = WidgetId("widget")
+  companion {
+    private val PAGE_1 = DashboardPageId("page-1")
+    private val PAGE_2 = DashboardPageId("page-2")
+    private val PAGE_3 = DashboardPageId("page-3")
+    private val WIDGET = WidgetId("widget")
   }
 }

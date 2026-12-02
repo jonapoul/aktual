@@ -1,9 +1,9 @@
 package aktual.budget.navrail.vm
 
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.LastSyncedTimestamp
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.LastSyncedTimestamp
 import aktual.budget.model.SyncState
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.budget.utils.BudgetUploader
@@ -111,8 +111,8 @@ internal constructor(
     data class Failed(val failure: UploadResult.Failure) : UploadStep
   }
 
-  private companion object {
-    val DETACHED_KEYS = listOf(CloudFileId, GroupId, LastSyncedTimestamp)
+  companion {
+    private val DETACHED_KEYS = listOf(CloudFileId, GroupId, LastSyncedTimestamp)
   }
 }
 

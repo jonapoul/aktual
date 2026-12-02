@@ -1,11 +1,11 @@
 package aktual.budget.home.vm
 
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.HomeCardOrder
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.HomeCardOrder
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.pinned.PinnedReport
 import aktual.budget.reports.vm.pinned.PinnedReports
-import aktual.budget.reports.vm.pinned.PinnedReports.Companion.MAX_PINNED_REPORTS
+import aktual.budget.reports.vm.pinned.PinnedReports.MAX_PINNED_REPORTS
 import aktual.budget.reports.vm.pinned.ReportPage
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.model.BudgetServer

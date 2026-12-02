@@ -30,7 +30,7 @@ import org.intellij.lang.annotations.Language
 // From packages/loot-core/src/types/models/dashboard.ts
 @Immutable
 sealed interface ReportMeta {
-  companion object {
+  companion {
     fun serializer(type: WidgetType): KSerializer<out ReportMeta> =
       when (type) {
         BudgetAnalysis -> BudgetAnalysisReportMeta.serializer()
@@ -290,7 +290,7 @@ sealed interface SpendingAverageRange {
 
   data object AllTime : SpendingAverageRange
 
-  companion object {
+  companion {
     val Default = LastMonths(months = 3)
     val SupportedMonths = setOf(3, 6, 12)
   }

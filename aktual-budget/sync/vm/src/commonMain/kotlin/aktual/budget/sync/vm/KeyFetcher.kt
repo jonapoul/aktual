@@ -49,7 +49,7 @@ internal constructor(
         },
       )
 
-    val (keyId, salt, test) = response.data
+    val [keyId, salt, test] = response.data
     val key = generateKeyFromPassword(keyPassword, salt)
     keyPreferences[keyId] = key.encoded
 

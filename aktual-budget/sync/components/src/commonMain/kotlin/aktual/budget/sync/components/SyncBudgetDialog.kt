@@ -195,7 +195,7 @@ private fun ColumnScope.SyncBudgetDialogContent(
     horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = CenterHorizontally),
     verticalAlignment = Alignment.Top,
   ) {
-    stateList.fastForEach { (_, state) ->
+    stateList.fastForEach { [_, state] ->
       SyncStepState(modifier = Modifier.weight(1f), state = state)
     }
   }

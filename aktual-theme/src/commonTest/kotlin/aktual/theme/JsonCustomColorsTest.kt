@@ -89,7 +89,7 @@ class JsonCustomColorsTest {
       .isEqualTo(DarkColors.sidebarItemTextSubdued)
   }
 
-  private companion object {
-    val Blue = Color(0xFF2B8FED)
+  companion {
+    private val Blue = Color(0xFF2B8FED)
   }
 }

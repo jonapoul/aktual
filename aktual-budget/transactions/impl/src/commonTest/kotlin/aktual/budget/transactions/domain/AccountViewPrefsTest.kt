@@ -136,9 +136,9 @@ class AccountViewPrefsTest {
     PrefsScope(preferences, TestBudgetSync()).action()
   }
 
-  private companion object {
-    val ACCOUNT = AccountId("a")
-    const val BALANCE_HIDDEN = """[{"id":"balance","hidden":true}]"""
-    const val BALANCE_SHOWN = """[{"id":"balance","hidden":false}]"""
+  companion {
+    private val ACCOUNT = AccountId("a")
+    private const val BALANCE_HIDDEN = """[{"id":"balance","hidden":true}]"""
+    private const val BALANCE_SHOWN = """[{"id":"balance","hidden":false}]"""
   }
 }

@@ -35,7 +35,7 @@ internal constructor(private val assets: Assets, private val contexts: Coroutine
       onFailure = { e -> LicensesLoadState.Failure(e.requireMessage()) },
     )
 
-  private companion object {
-    const val LICENSES_FILENAME = "licensee.json"
+  companion {
+    private const val LICENSES_FILENAME = "licensee.json"
   }
 }

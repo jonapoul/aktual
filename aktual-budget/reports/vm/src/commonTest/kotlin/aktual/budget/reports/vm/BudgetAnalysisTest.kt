@@ -4,7 +4,7 @@ import aktual.budget.budgeting.domain.BudgetMonth
 import aktual.budget.budgeting.domain.CategoryGroupMonth
 import aktual.budget.budgeting.domain.CategoryMonth
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
@@ -272,20 +272,20 @@ class BudgetAnalysisTest {
       categories = persistentListOf(),
     )
 
-  private companion object {
-    val DEC = YearMonth(2025, 12)
-    val JAN = YearMonth(2026, JANUARY)
-    val FEB = YearMonth(2026, FEBRUARY)
-    val MAR = YearMonth(2026, MARCH)
+  companion {
+    private val DEC = YearMonth(2025, 12)
+    private val JAN = YearMonth(2026, JANUARY)
+    private val FEB = YearMonth(2026, FEBRUARY)
+    private val MAR = YearMonth(2026, MARCH)
 
-    val FOOD = CategoryId("food")
-    val RENT = CategoryId("rent")
-    val INCOME = CategoryId("income")
-    val HIDDEN = CategoryId("hidden")
-    val GROUP = CategoryGroupId("group")
-    val HIDDEN_GROUP = CategoryGroupId("hidden-group")
+    private val FOOD = CategoryId("food")
+    private val RENT = CategoryId("rent")
+    private val INCOME = CategoryId("income")
+    private val HIDDEN = CategoryId("hidden")
+    private val GROUP = CategoryGroupId("group")
+    private val HIDDEN_GROUP = CategoryGroupId("hidden-group")
 
-    val PARAMS =
+    private val PARAMS =
       BudgetAnalysisParams(
         title = null,
         conditions = emptyList(),

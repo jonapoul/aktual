@@ -45,12 +45,12 @@ class RuleUnknownValuesTest {
     assertThat(rule.hasUnknownValues).isTrue()
   }
 
-  private companion object {
-    val CONDITION = Condition(field = Payee, operator = Is, value = JsonNull)
+  companion {
+    private val CONDITION = Condition(field = Payee, operator = Is, value = JsonNull)
 
-    val ACTION = RuleAction(value = null, op = RuleAction.Op.Set, field = Payee)
+    private val ACTION = RuleAction(value = null, op = RuleAction.Op.Set, field = Payee)
 
-    val RULE =
+    private val RULE =
       Rule(
         id = RuleId("abc-123"),
         stage = Pre,

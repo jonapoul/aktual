@@ -115,9 +115,9 @@ class TransactionFiltersTest {
   private fun search(vararg conditions: Condition) =
     TransactionSearch(conditions = ConditionSet(conditions.toList()))
 
-  private companion object {
-    val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
-    val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
-    val CATEGORY = Condition(Category, Is, JsonPrimitive("b"))
+  companion {
+    private val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
+    private val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
+    private val CATEGORY = Condition(Category, Is, JsonPrimitive("b"))
   }
 }

@@ -203,8 +203,8 @@ class UsersApiTest {
     assertThat(response).isEqualTo(AdminResponse.Failed(NotAllDeleted))
   }
 
-  private companion object {
-    val ALICE = UserId("3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b")
-    val BOB = UserId("9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b")
+  companion {
+    private val ALICE = UserId("3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b")
+    private val BOB = UserId("9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b")
   }
 }

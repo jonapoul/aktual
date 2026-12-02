@@ -243,12 +243,12 @@ class QueryScreenTest {
       )
     }
 
-  private companion object {
-    val TAKEN = setOf("groceries", "income")
-    val MONTH = YearMonth(2025, 3)
-    val CURRENT = PREVIEW_QUERY_DATA.currentMonth
-    val PAYEE_CONDITION = Condition(Payee, Is, JsonPrimitive("employer"), type = Id)
-    val QUERY =
+  companion {
+    private val TAKEN = setOf("groceries", "income")
+    private val MONTH = YearMonth(2025, 3)
+    private val CURRENT = PREVIEW_QUERY_DATA.currentMonth
+    private val PAYEE_CONDITION = Condition(Payee, Is, JsonPrimitive("employer"), type = Id)
+    private val QUERY =
       FormulaQuery(
         conditions = listOf(PAYEE_CONDITION),
         conditionsOp = And,

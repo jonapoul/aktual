@@ -75,7 +75,7 @@ internal constructor(
         offset = 0L
       }
       if (size > offset || first) {
-        val (text, read) = readFrom(path, offset)
+        val [text, read] = readFrom(path, offset)
         // Nothing new until the logger finishes its current line
         if (read > 0 || first) {
           offset += read
@@ -134,10 +134,10 @@ internal constructor(
         .count { line -> ERROR_MARKERS.any { line.startsWith(it, startIndex = TIMESTAMP_LENGTH) } }
     }
 
-  private companion object {
-    val POLL_INTERVAL = 1.seconds
-    const val TIMESTAMP_LENGTH = 23
-    val NEWLINE = "\n".encodeUtf8()
-    val ERROR_MARKERS = listOf(" / E / ", " / A / ")
+  companion {
+    private val POLL_INTERVAL = 1.seconds
+    private const val TIMESTAMP_LENGTH = 23
+    private val NEWLINE = "\n".encodeUtf8()
+    private val ERROR_MARKERS = listOf(" / E / ", " / A / ")
   }
 }

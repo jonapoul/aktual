@@ -18,7 +18,7 @@ import kotlinx.collections.immutable.toImmutableList
 @Immutable
 @JvmInline
 value class SidebarSection(val key: String) {
-  companion object {
+  companion {
     val OnBudgetAccounts = SidebarSection("onbudget")
     val OffBudgetAccounts = SidebarSection("offbudget")
     val ClosedAccounts = SidebarSection("closed")
@@ -59,14 +59,15 @@ data class SidebarAccountsState(
 }
 
 // Expand/collapse all covers the on/off budget sections and their groups, as upstream
-internal fun DrawerAccounts.toggleableSections(): ImmutableList<SidebarSection> = buildList {
-  add(OnBudgetAccounts)
-  add(OffBudgetAccounts)
-  onBudget.buckets.forEach { bucket ->
-    bucket.group?.let { add(SidebarSection.group(it.id, offBudget = false)) }
-  }
-  offBudget.buckets.forEach { bucket ->
-    bucket.group?.let { add(SidebarSection.group(it.id, offBudget = true)) }
-  }
-}
-  .toImmutableList()
+internal fun DrawerAccounts.toggleableSections(): ImmutableList<SidebarSection> =
+  buildList<SidebarSection> {
+      add(OnBudgetAccounts)
+      add(OffBudgetAccounts)
+      onBudget.buckets.forEach { bucket ->
+        bucket.group?.let { add(SidebarSection.group(it.id, offBudget = false)) }
+      }
+      offBudget.buckets.forEach { bucket ->
+        bucket.group?.let { add(SidebarSection.group(it.id, offBudget = true)) }
+      }
+    }
+    .toImmutableList()

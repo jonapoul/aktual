@@ -2,6 +2,8 @@ package aktual.api.client
 
 import aktual.api.model.account.FailureReason
 import aktual.api.model.admin.AdminResponse
+import aktual.api.model.admin.AdminResponse.Failed
+import aktual.api.model.admin.AdminResponse.Success
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.DeleteUsersData
 import aktual.api.model.admin.DeleteUsersRequest
@@ -40,7 +42,7 @@ internal constructor(
     val response = client.get { request() }
     // Listing has no envelope, just the array
     return if (response.isJson() && response.status.isSuccess()) {
-      AdminResponse.Success(response.body<List<User>>())
+      Success(response.body<List<User>>())
     } else {
       parse<List<User>>(response)
     }
@@ -79,9 +81,9 @@ internal constructor(
     val envelope = response.body<BankSyncEnvelope<T>>()
     val data = envelope.data
     return if (envelope.isOk && data != null) {
-      AdminResponse.Success(data)
+      Success(data)
     } else {
-      AdminResponse.Failed(envelope.reason?.let(::FailureReason))
+      Failed(envelope.reason?.let(::FailureReason))
     }
   }
 
@@ -89,8 +91,8 @@ internal constructor(
 
   private inline fun <T, R> AdminResponse<T>.map(transform: (T) -> R): AdminResponse<R> =
     when (this) {
-      is Success -> AdminResponse.Success(transform(data))
-      is Failed -> AdminResponse.Failed(reason)
+      is Success -> Success(transform(data))
+      is Failed -> Failed(reason)
       Unsupported -> Unsupported
     }
 
@@ -101,8 +103,8 @@ internal constructor(
     expectSuccess = false
   }
 
-  private companion object {
-    const val ADMIN = "admin"
-    const val USERS = "users"
+  companion {
+    private const val ADMIN = "admin"
+    private const val USERS = "users"
   }
 }

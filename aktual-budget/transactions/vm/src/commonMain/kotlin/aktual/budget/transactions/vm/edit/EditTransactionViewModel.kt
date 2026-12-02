@@ -10,7 +10,7 @@ import aktual.budget.db.dao.TagsDao
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
-import aktual.budget.model.DbMetadataKey.Companion.BudgetShowHiddenCategories
+import aktual.budget.model.DbMetadataKey.BudgetShowHiddenCategories
 import aktual.budget.model.PayeeId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.SyncedPrefKey.Global.SyncTransferDate
@@ -189,7 +189,7 @@ internal constructor(
         (draft ?: saved?.draft)?.month() to isPicking
       }
       .distinctUntilChanged()
-      .flatMapLatest { (month, isPicking) ->
+      .flatMapLatest { [month, isPicking] ->
         if (isPicking) {
           budgetCalculator.observeBalances(month).map { MonthBalances(month, it) }
         } else {
@@ -306,7 +306,7 @@ internal constructor(
     EditorSnapshot(
       draft = mutableDraft.value?.toSnapshot(),
       base = (initial ?: mutableSaved.value?.draft ?: restoredBase)?.toSnapshot(),
-      newPayees = mutableNewPayees.value.map { (id, name) -> NewPayeeSnapshot(id, name) },
+      newPayees = mutableNewPayees.value.map { [id, name] -> NewPayeeSnapshot(id, name) },
       emptied = emptied,
       hasConflicts = mutableHasConflicts.value,
       hasUncommittedAmount = hasUncommittedAmount,

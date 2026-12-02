@@ -9,7 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 fun interface ViewModelContext {
   fun context(): CoroutineContext
 
-  companion object {
+  companion {
     val Default = ViewModelContext { Dispatchers.Main.immediate }
   }
 }

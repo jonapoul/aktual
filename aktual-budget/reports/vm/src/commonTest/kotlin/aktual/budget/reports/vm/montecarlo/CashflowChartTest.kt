@@ -64,8 +64,8 @@ class CashflowChartTest {
     }
   }
 
-  private companion object {
-    val CONFIG =
+  companion {
+    private val CONFIG =
       McConfig(
         pots = persistentListOf(surplusPot("s"), McPot(id = "a")),
         incomeStreams =
@@ -79,7 +79,7 @@ class CashflowChartTest {
         currentAge = 60,
       )
 
-    val ROWS =
+    private val ROWS =
       listOf(
         row(year = 1)
           .copy(
@@ -95,7 +95,7 @@ class CashflowChartTest {
         row(year = 6).copy(plannedSpending = 3_000, afterDepletion = true),
       )
 
-    fun row(year: Int) =
+    private fun row(year: Int) =
       McRunDetailRow(
         year = year,
         startBalance = 0,

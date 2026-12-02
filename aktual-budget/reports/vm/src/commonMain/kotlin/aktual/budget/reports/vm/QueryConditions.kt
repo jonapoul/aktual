@@ -8,4 +8,4 @@ fun ImmutableMap<String, FormulaQuery>.renamed(
   from: String,
   to: String,
 ): ImmutableMap<String, FormulaQuery> =
-  entries.associate { (name, query) -> (if (name == from) to else name) to query }.toImmutableMap()
+  entries.associate { [name, query] -> (if (name == from) to else name) to query }.toImmutableMap()

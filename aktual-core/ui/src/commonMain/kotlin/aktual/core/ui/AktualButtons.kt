@@ -284,7 +284,7 @@ internal fun Colors.buttonColors(kind: ButtonKind, isPressed: Boolean): ButtonCo
   }
 
 internal fun Colors.buttonBorder(kind: ButtonKind, isEnabled: Boolean): BorderStroke? {
-  val (width, color) =
+  val [width, color] =
     when (kind) {
       Primary -> Dp.Hairline to buttonPrimaryBorder
       Normal -> Dp.Hairline to buttonNormalBorder

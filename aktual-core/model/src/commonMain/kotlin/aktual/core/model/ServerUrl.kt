@@ -11,7 +11,7 @@ data class ServerUrl(val protocol: Protocol, val baseUrl: String) {
 
   override fun toString(): String = "$protocol://$baseUrl"
 
-  companion object {
+  companion {
     val Demo = ServerUrl(protocol = Https, baseUrl = "demo.actualbudget.org")
   }
 }

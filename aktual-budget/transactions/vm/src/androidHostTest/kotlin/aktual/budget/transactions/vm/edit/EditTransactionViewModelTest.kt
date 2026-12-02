@@ -29,7 +29,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
-import aktual.budget.model.DbMetadataKey.Companion.BudgetShowHiddenCategories
+import aktual.budget.model.DbMetadataKey.BudgetShowHiddenCategories
 import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.PayeeId
@@ -2322,14 +2322,14 @@ class EditTransactionViewModelTest {
     override fun schedule() = Unit
   }
 
-  private companion object {
-    val HERE = Coordinates(51.5074, -0.1278)
-    val NEW_TARGET = EditTransactionTarget.New(AccountId("a"))
-    val PERMITTED = FakeLocationProvider(hasPermission = true)
-    const val METERS_PER_DEGREE = 111_195.0
+  companion {
+    private val HERE = Coordinates(51.5074, -0.1278)
+    private val NEW_TARGET = EditTransactionTarget.New(AccountId("a"))
+    private val PERMITTED = FakeLocationProvider(hasPermission = true)
+    private const val METERS_PER_DEGREE = 111_195.0
 
     // What insertTransaction("t", account = "a", category = "a", payee = "a") stores
-    val SAVED =
+    private val SAVED =
       TransactionFields(
         account = AccountId("a"),
         date = DATE_1,
@@ -2341,11 +2341,11 @@ class EditTransactionViewModelTest {
         reconciled = false,
       )
 
-    val TODAY = LocalDate(2026, 10, 11)
+    private val TODAY = LocalDate(2026, 10, 11)
 
     // Food has 50.00 budgeted in June 2025
     @Suppress("MaxLineLength")
-    val BUDGET =
+    private val BUDGET =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1), ('income', 'Income', 1, 2)",
         "INSERT INTO categories(id, name, is_income, cat_group, sort_order) VALUES ('food', 'Food', 0, 'usual', 1), ('rent', 'Rent', 0, 'usual', 2), ('salary', 'Salary', 1, 'income', 1)",
@@ -2354,10 +2354,10 @@ class EditTransactionViewModelTest {
       )
 
     // What insertTransaction() gives a row on DATE_1
-    val SORT_ORDER = DATE_1.toEpochDays().days.inWholeMilliseconds
+    private val SORT_ORDER = DATE_1.toEpochDays().days.inWholeMilliseconds
 
     // What a new transaction starts as, before its list or the last one added fill anything in
-    val NEW =
+    private val NEW =
       TransactionFields(
         account = null,
         date = TODAY,

@@ -6,7 +6,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
 data class TagSort(val field: Field, val direction: SortDirection) {
-  companion object {
+  companion {
     val Default = TagSort(Field.Default, SortDirection.Default)
   }
 
@@ -14,7 +14,7 @@ data class TagSort(val field: Field, val direction: SortDirection) {
     Name("name"),
     Usage("usage");
 
-    companion object {
+    companion {
       val Default = Name
       val Entries = entries.toImmutableList()
     }

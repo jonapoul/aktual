@@ -67,7 +67,7 @@ internal class BiometricAuthenticator(
       is CustomFallbackSelected -> Cancelled
     }
 
-  companion object {
+  companion {
     // BIOMETRIC_STRONG with DEVICE_CREDENTIAL isn't supported before API 30
     private val IS_STRONG_SUPPORTED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 

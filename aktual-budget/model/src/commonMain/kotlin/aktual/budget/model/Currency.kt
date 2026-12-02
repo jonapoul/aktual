@@ -390,7 +390,7 @@ enum class Currency(
     symbolPosition = BeforeAmount,
   );
 
-  companion object {
+  companion {
     val Default = None
   }
 }
@@ -399,7 +399,7 @@ enum class CurrencySymbolPosition {
   BeforeAmount,
   AfterAmount;
 
-  companion object {
+  companion {
     val Default = BeforeAmount
   }
 }

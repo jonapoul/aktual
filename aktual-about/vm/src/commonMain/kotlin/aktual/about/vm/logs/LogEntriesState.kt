@@ -16,7 +16,7 @@ data class LogFilters(
   val priorities: ImmutableSet<LogPriority>,
   val tags: ImmutableSet<String>,
 ) {
-  companion object {
+  companion {
     val Default =
       LogFilters(
         query = "",

@@ -187,15 +187,15 @@ class BudgetCategoryViewModelTest {
     execute(identifier = null, sql = sql, parameters = 0).await()
   }
 
-  private companion object {
-    val FOOD = CategoryId("food")
-    val OLD = CategoryId("old")
-    val GIFTS = CategoryId("gifts")
-    val MARCH = YearMonth(2026, 3)
-    val APRIL = YearMonth(2026, 4)
+  companion {
+    private val FOOD = CategoryId("food")
+    private val OLD = CategoryId("old")
+    private val GIFTS = CategoryId("gifts")
+    private val MARCH = YearMonth(2026, 3)
+    private val APRIL = YearMonth(2026, 4)
 
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income', 'Income', 1, 3)",

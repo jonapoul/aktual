@@ -208,7 +208,7 @@ internal constructor(
 
   private suspend fun transferFor(target: CategoryTarget): Transfer {
     val groups = order.load()
-    val (deleted, isIncome) =
+    val [deleted, isIncome] =
       when (target) {
         is Category -> {
           val group = groups.first { g -> g.categories.any { it.id == target.id } }

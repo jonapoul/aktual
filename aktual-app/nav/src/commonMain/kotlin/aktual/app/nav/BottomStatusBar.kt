@@ -261,7 +261,7 @@ private class BottomBarProvider :
     BottomBarParams(state = Failure),
     BottomBarParams(state = Unknown),
   ) {
-  private companion object {
-    const val NAME = "My Budget"
+  companion {
+    private const val NAME = "My Budget"
   }
 }

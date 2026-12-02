@@ -96,7 +96,7 @@ internal constructor(
           GoCardlessLoginProvider(api, waiter, showDemo = buildConfig.isDebug),
         AccountSyncSource.EnableBanking to EnableBankingLoginProvider(enableBanking),
       )
-      .mapValues { (source, provider) -> loginModel(source, provider) }
+      .mapValues { [source, provider] -> loginModel(source, provider) }
 
   val state: StateFlow<LinkBankAccountState> =
     viewModelScope.launchMolecule(Immediate) {
@@ -325,8 +325,8 @@ internal constructor(
     val accounts: List<ExternalBankAccount> = emptyList(),
   )
 
-  private companion object {
-    val PROVIDERS: List<AccountSyncSource> =
+  companion {
+    private val PROVIDERS: List<AccountSyncSource> =
       listOf(GoCardless, EnableBanking, SimpleFin, PluggyAi, Akahu)
   }
 }

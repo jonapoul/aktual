@@ -243,7 +243,7 @@ class CloseAccountViewModelTest {
 
   private suspend fun CloseAccountViewModel.ready(): Ready = state.filterIsInstance<Ready>().first()
 
-  private companion object {
-    val FOOD = CategoryId("food")
+  companion {
+    private val FOOD = CategoryId("food")
   }
 }

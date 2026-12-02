@@ -140,8 +140,8 @@ class ListDragState(
   private fun itemInfo(key: Any): LazyListItemInfo? =
     listState.layoutInfo.visibleItemsInfo.find { it.key == key }
 
-  private companion object {
-    const val NANOS_PER_SECOND = 1_000_000_000f
+  companion {
+    private const val NANOS_PER_SECOND = 1_000_000_000f
   }
 }
 

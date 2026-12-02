@@ -11,9 +11,9 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.BudgetCollapsed
-import aktual.budget.model.DbMetadataKey.Companion.BudgetMonthCount
-import aktual.budget.model.DbMetadataKey.Companion.MobileShowSpentColumn
+import aktual.budget.model.DbMetadataKey.BudgetCollapsed
+import aktual.budget.model.DbMetadataKey.BudgetMonthCount
+import aktual.budget.model.DbMetadataKey.MobileShowSpentColumn
 import aktual.budget.model.SyncedPrefKey
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
@@ -563,9 +563,9 @@ class BudgetViewModelTest {
     execute(identifier = null, sql = sql, parameters = 0).await()
   }
 
-  private companion object {
+  companion {
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income', 'Income', 1, 3)",
@@ -581,7 +581,7 @@ class BudgetViewModelTest {
       )
 
     @Suppress("MaxLineLength")
-    val HIDDEN =
+    private val HIDDEN =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order, hidden) VALUES ('old', 'Old', 0, 2, 1)",
         "INSERT INTO categories(id, name, is_income, cat_group, sort_order, hidden) VALUES ('gym', 'Gym', 0, 'usual', 3, 1)",
@@ -590,13 +590,13 @@ class BudgetViewModelTest {
       )
 
     @Suppress("MaxLineLength")
-    val FAR_TRACKING =
+    private val FAR_TRACKING =
       listOf(
         "INSERT INTO reflect_budgets(id, month, category, amount) VALUES ('202712-food', 202712, 'food', 5000)",
       )
 
     @Suppress("MaxLineLength")
-    val TRACKING =
+    private val TRACKING =
       listOf(
         "INSERT INTO reflect_budgets(id, month, category, amount) VALUES ('202604-food', 202604, 'food', 5000), ('202604-rent', 202604, 'rent', 300000), ('202604-salary', 202604, 'salary', 280000)",
       )

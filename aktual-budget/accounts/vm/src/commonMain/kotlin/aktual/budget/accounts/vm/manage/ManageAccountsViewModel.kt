@@ -10,7 +10,7 @@ import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.transactions.domain.Patch.Keep
 import aktual.budget.transactions.domain.Patch.To
 import aktual.core.utils.runCatchingCancellable
@@ -189,7 +189,7 @@ internal constructor(
   ): Success {
     val groups = groupRows.map { AccountGroupItem(it.id, it.name.orEmpty()) }
     val accounts = rows.map { it.toAccount() }
-    val (closed, open) = rows.zip(accounts).partition { (row, _) -> row.closed == true }
+    val [closed, open] = rows.zip(accounts).partition { [row, _] -> row.closed == true }
     val openAccounts = open.map { it.second }
     return Success(
       onBudget = section(openAccounts.filter { !it.offBudget }, groups),

@@ -45,7 +45,7 @@ value class Amount(private val value: Long) : Comparable<Amount> {
     isPrivacyEnabled: Boolean,
     includeSymbol: Boolean = true,
   ): String = buildString {
-    val (currency, position, addSpace) = currencyConfig
+    val [currency, position, addSpace] = currencyConfig
     val hasSymbol = includeSymbol && currency != None
     if (position == BeforeAmount && hasSymbol) {
       append(currency.symbol)
@@ -72,7 +72,7 @@ value class Amount(private val value: Long) : Comparable<Amount> {
     if (includeSign && value > 0) append("+")
     if (value < 0) append("-")
 
-    val (format, hideFraction) = numberFormatConfig
+    val [format, hideFraction] = numberFormatConfig
 
     val locale =
       when (format) {
@@ -93,7 +93,7 @@ value class Amount(private val value: Long) : Comparable<Amount> {
     append(numberFormat.format(toDouble().absoluteValue))
   }
 
-  companion object {
+  companion {
     private const val FACTOR = 100.0
 
     // Fixed length, so the mask doesn't give away the size of the amount

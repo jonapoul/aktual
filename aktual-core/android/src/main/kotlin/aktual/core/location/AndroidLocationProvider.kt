@@ -62,7 +62,7 @@ class AndroidLocationProvider internal constructor(private val context: Context)
       }
     }
 
-  private companion object {
-    val TIMEOUT = 15.seconds
+  companion {
+    private val TIMEOUT = 15.seconds
   }
 }

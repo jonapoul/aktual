@@ -177,7 +177,7 @@ internal class AccountsSummaryTest {
       account_group_id = null,
     )
 
-  private companion object {
-    val LAST_SYNC = Instant.parse("2026-01-01T12:00:00Z")
+  companion {
+    private val LAST_SYNC = Instant.parse("2026-01-01T12:00:00Z")
   }
 }

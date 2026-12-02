@@ -315,9 +315,9 @@ class BankSyncSettingsViewModelTest {
     return item
   }
 
-  private companion object {
-    val ACCOUNT = AccountId("account-1")
-    val LINKED = AccountId("account-2")
-    val BANK: Uuid = Uuid.parse("9707afb0-dd6a-4623-aab2-922f8e4ab38d")
+  companion {
+    private val ACCOUNT = AccountId("account-1")
+    private val LINKED = AccountId("account-2")
+    private val BANK: Uuid = Uuid.parse("9707afb0-dd6a-4623-aab2-922f8e4ab38d")
   }
 }

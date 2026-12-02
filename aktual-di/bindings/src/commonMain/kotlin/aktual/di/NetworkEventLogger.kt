@@ -62,7 +62,7 @@ internal class NetworkEventLogger : EventListener() {
     override fun create(call: Call) = NetworkEventLogger()
   }
 
-  private companion object {
-    val SLOW_DNS = 1.seconds
+  companion {
+    private val SLOW_DNS = 1.seconds
   }
 }

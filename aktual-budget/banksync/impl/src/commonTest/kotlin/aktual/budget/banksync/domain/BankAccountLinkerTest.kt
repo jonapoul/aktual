@@ -212,10 +212,10 @@ internal class BankAccountLinkerTest {
     assertThat(removed).isFalse()
   }
 
-  private companion object {
-    val OTHER = AccountId("other")
-    val THIRD = AccountId("third")
-    val EXTERNAL =
+  companion {
+    private val OTHER = AccountId("other")
+    private val THIRD = AccountId("third")
+    private val EXTERNAL =
       ExternalBankAccount(
         accountId = "ACT-1",
         name = "Checking",

@@ -77,7 +77,7 @@ class EncryptTest {
     assertThat(decryptedBuffer.readUtf8()).isEqualTo(plaintext)
   }
 
-  private companion object {
-    val KEY = "i1r2wyw7QrknexacWeQlXtPy/NMbS0CsgXNVD0epFAk=".base64()
+  companion {
+    private val KEY = "i1r2wyw7QrknexacWeQlXtPy/NMbS0CsgXNVD0epFAk=".base64()
   }
 }

@@ -78,11 +78,11 @@ internal constructor(
   private fun GithubRelease.clippedVersion(): String =
     versionName.replace(ANY_LETTER, replacement = "")
 
-  private companion object {
-    val ANY_LETTER = "[a-zA-z]".toRegex()
+  companion {
+    private val ANY_LETTER = "[a-zA-z]".toRegex()
 
     // Releases come newest first, with pre-releases and drafts among them
-    const val PAGE_SIZE = 20
-    const val NIGHTLY_TAG = "nightly"
+    private const val PAGE_SIZE = 20
+    private const val NIGHTLY_TAG = "nightly"
   }
 }

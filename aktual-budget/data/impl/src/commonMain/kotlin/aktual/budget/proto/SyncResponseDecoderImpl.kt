@@ -3,7 +3,7 @@ package aktual.budget.proto
 import aktual.budget.encryption.BufferDecrypter
 import aktual.budget.encryption.DefaultMeta
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
 import aktual.budget.model.Merkle
 import aktual.budget.model.Message
 import aktual.budget.model.MessageEnvelope

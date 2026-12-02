@@ -81,12 +81,12 @@ class SyncDao(
     updatedClockTimestamp: Timestamp? = null,
   ): ApplyResult {
     val compared = compareMessages(envelopes)
-    val sorted = compared.sortedBy { (envelope, _) -> envelope.timestamp.toString() }
+    val sorted = compared.sortedBy { [envelope, _] -> envelope.timestamp.toString() }
     val affectedTables = mutableSetOf<String>()
     var merkle = currentMerkle
 
     database.transaction {
-      for ((envelope, isOld) in sorted) {
+      for ([envelope, isOld] in sorted) {
         val msg = envelope.content
 
         if (!isOld) {
@@ -214,13 +214,13 @@ class SyncDao(
     clockQueries.insert(updatedClock)
   }
 
-  private companion object {
-    const val PREFS_DATASET = "prefs"
-    const val SCHEDULES_JSON_PATHS = "schedules_json_paths"
+  companion {
+    private const val PREFS_DATASET = "prefs"
+    private const val SCHEDULES_JSON_PATHS = "schedules_json_paths"
 
     // The path of each schedule condition, picked like extractScheduleConds() in
     // packages/loot-core/src/shared/schedules.ts
-    const val REBUILD_SCHEDULE_JSON_PATHS =
+    private const val REBUILD_SCHEDULE_JSON_PATHS =
       """
       INSERT OR REPLACE INTO schedules_json_paths (schedule_id, payee, account, amount, date)
       SELECT
@@ -261,8 +261,8 @@ class SyncDao(
         AND json_extract(a.value, '$.value') IS NOT NULL
       """
         .trimIndent()
-    const val MERKLE_KEY = "merkle"
-    const val TIMESTAMP_KEY = "timestamp"
-    val EPOCH_TIMESTAMP = Timestamp.fromMilliseconds(millis = 0)
+    private const val MERKLE_KEY = "merkle"
+    private const val TIMESTAMP_KEY = "timestamp"
+    private val EPOCH_TIMESTAMP = Timestamp.fromMilliseconds(millis = 0)
   }
 }

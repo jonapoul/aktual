@@ -161,7 +161,7 @@ internal class FormulaParser private constructor(private val tokens: List<Token>
     fail(UnexpectedToken, found.image)
   }
 
-  companion object {
+  companion {
     private val COMPARISONS =
       mapOf(
         TokenType.Equals to BinaryOp.Equal,

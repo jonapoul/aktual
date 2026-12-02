@@ -107,12 +107,12 @@ class ThemeCatalogTest {
     }
   }
 
-  private companion object {
-    val Remote1 = summary("Remote", CustomThemeRepo("user", "remote"))
-    val Downloaded1 = summary("Saved", CustomThemeRepo("user", "saved"))
-    val Downloaded1Colors = LightColors.toCustomColors(Downloaded1.name, Downloaded1.repo)
+  companion {
+    private val Remote1 = summary("Remote", CustomThemeRepo("user", "remote"))
+    private val Downloaded1 = summary("Saved", CustomThemeRepo("user", "saved"))
+    private val Downloaded1Colors = LightColors.toCustomColors(Downloaded1.name, Downloaded1.repo)
 
-    fun summary(name: String, repo: CustomThemeRepo) =
+    private fun summary(name: String, repo: CustomThemeRepo) =
       CustomThemeSummary(name, repo, LightColors.palette(), mode = Light)
   }
 }

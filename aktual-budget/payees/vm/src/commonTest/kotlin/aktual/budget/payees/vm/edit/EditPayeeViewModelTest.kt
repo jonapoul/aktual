@@ -285,12 +285,12 @@ class EditPayeeViewModelTest {
       )
     }
 
-  private companion object {
-    const val ACCOUNT = "account"
+  companion {
+    private const val ACCOUNT = "account"
 
-    val HERE = Coordinates(51.5074, -0.1278)
+    private val HERE = Coordinates(51.5074, -0.1278)
 
-    val TESCO =
+    private val TESCO =
       PayeeItem(
         id = PayeeId("tesco"),
         name = "Tesco",

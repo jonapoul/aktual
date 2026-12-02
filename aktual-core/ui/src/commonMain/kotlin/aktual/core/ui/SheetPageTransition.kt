@@ -102,7 +102,7 @@ private class SlidePagesNode(var host: SheetHostState) :
   private fun release(layer: GraphicsLayer) =
     currentValueOf(LocalGraphicsContext).releaseGraphicsLayer(layer)
 
-  private companion object {
-    const val DURATION_MILLIS = 300
+  companion {
+    private const val DURATION_MILLIS = 300
   }
 }

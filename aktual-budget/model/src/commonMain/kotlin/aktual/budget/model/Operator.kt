@@ -102,7 +102,7 @@ sealed interface Operator {
 
   fun string(): String = OperatorMap.first { it.second == this }.first
 
-  companion object {
+  companion {
     fun parse(string: String): Operator = OperatorMap.single { it.first == string }.second
   }
 }

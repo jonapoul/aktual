@@ -101,7 +101,7 @@ class CalendarLoaderTest {
   private suspend fun BudgetSync.insertSpending() {
     row(ACCOUNTS, "checking", "name" to "Checking", "offbudget" to false)
     row(CATEGORY_GROUPS, "spending", "name" to "Spending", "sort_order" to 1L)
-    for ((id, name) in listOf("food" to "Food", "fuel" to "Fuel")) {
+    for ([id, name] in listOf("food" to "Food", "fuel" to "Fuel")) {
       row(CATEGORIES, id, "name" to name, "cat_group" to "spending", "sort_order" to 1L)
       row(CATEGORY_MAPPING, id, "transferId" to id)
     }
@@ -136,11 +136,11 @@ class CalendarLoaderTest {
     action(loader, sync)
   }
 
-  private companion object {
-    const val TITLE = "Calendar"
-    val TODAY = LocalDate(2026, 6, 15)
-    val MAY = YearMonth(2026, 5)
-    val FOOD =
+  companion {
+    private const val TITLE = "Calendar"
+    private val TODAY = LocalDate(2026, 6, 15)
+    private val MAY = YearMonth(2026, 5)
+    private val FOOD =
       Condition(
         field = Category,
         operator = OneOf,

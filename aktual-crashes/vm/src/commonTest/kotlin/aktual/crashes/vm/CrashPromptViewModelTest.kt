@@ -72,11 +72,11 @@ class CrashPromptViewModelTest {
       viewModel().unseen.test { assertThatNextEmissionIsEqualTo(NEWER) }
     }
 
-  private companion object {
-    val OLDER = report("crash-20261017-120000-000.txt", day = 17)
-    val NEWER = report("crash-20261018-120000-000.txt", day = 18)
+  companion {
+    private val OLDER = report("crash-20261017-120000-000.txt", day = 17)
+    private val NEWER = report("crash-20261018-120000-000.txt", day = 18)
 
-    fun report(name: String, day: Int) =
+    private fun report(name: String, day: Int) =
       CrashReport(
         file = CrashFile(name),
         time = LocalDateTime(2026, 10, day, 12, 0),

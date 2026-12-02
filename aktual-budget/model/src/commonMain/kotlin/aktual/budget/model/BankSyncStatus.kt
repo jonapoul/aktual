@@ -20,7 +20,7 @@ value class BankSyncStatus private constructor(val value: String) {
 
   override fun toString(): String = value
 
-  companion object {
+  companion {
     val Ok = BankSyncStatus(value = "ok")
     val Pending = BankSyncStatus(value = "pending")
     val SyncRequested = BankSyncStatus(value = "sync-requested")

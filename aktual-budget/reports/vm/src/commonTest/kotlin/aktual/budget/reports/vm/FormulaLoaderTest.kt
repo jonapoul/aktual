@@ -123,7 +123,7 @@ class FormulaLoaderTest {
       this.action(loader)
     }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 5, 15)
+  companion {
+    private val TODAY = LocalDate(2026, 5, 15)
   }
 }

@@ -191,9 +191,9 @@ internal constructor(
       themesDir / userName / "$repoName$JSON_SUFFIX"
     }
 
-  private companion object {
-    const val JSON_SUFFIX = ".json"
-    val SUMMARIES_SERIALIZER = ListSerializer(CustomThemeSummary.serializer())
-    val THEME_SERIALIZER = JsonCustomColors.serializer()
+  companion {
+    private const val JSON_SUFFIX = ".json"
+    private val SUMMARIES_SERIALIZER = ListSerializer(CustomThemeSummary.serializer())
+    private val THEME_SERIALIZER = JsonCustomColors.serializer()
   }
 }

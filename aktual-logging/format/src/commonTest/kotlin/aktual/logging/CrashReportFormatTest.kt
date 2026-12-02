@@ -46,16 +46,16 @@ class CrashReportFormatTest {
     assertThat(CrashReportFormat.parse(CrashFile("other.txt"), "garbage")).isNull()
   }
 
-  private companion object {
-    const val TRACE =
+  companion {
+    private const val TRACE =
       """
       |java.lang.IllegalStateException: Boom
       |    at Foo.bar(Foo.kt:1)
       """
         .trimMargin()
 
-    val TIME = LocalDateTime(2026, 2, 7, 16, 15, 22, 572_000_000)
-    val REPORT =
+    private val TIME = LocalDateTime(2026, 2, 7, 16, 15, 22, 572_000_000)
+    private val REPORT =
       CrashReport(
         file = CrashFile("crash-20260207-161522-572.txt"),
         time = TIME,

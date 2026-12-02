@@ -210,26 +210,26 @@ class CustomReportSyncTest {
   }
 
   private fun String.toRow(): Map<String, JsonElement> =
-    Json.parseToJsonElement(this).jsonObject.mapValues { (column, value) ->
+    Json.parseToJsonElement(this).jsonObject.mapValues { [column, value] ->
       if (column in JSON_COLUMNS) Json.parseToJsonElement(value.jsonPrimitive.content) else value
     }
 
   private fun String.toChanges(id: String): List<LocalChange> =
-    Json.parseToJsonElement(this).jsonObject.map { (column, element) ->
+    Json.parseToJsonElement(this).jsonObject.map { [column, element] ->
       val primitive = element.jsonPrimitive
       val value = if (column == "id") id else primitive.content
       primitive.longOrNull?.let { localChange(CUSTOM_REPORTS, id, column, it) }
         ?: localChange(CUSTOM_REPORTS, id, column, value)
     }
 
-  private companion object {
-    val ID = CustomReportId("report-1")
-    val CALENDAR = Calendar { LocalDate(2026, 10, 18) }
-    val JSON_COLUMNS = setOf("conditions", "metadata")
-    val TOMBSTONE = "tombstone" to JsonPrimitive(0)
+  companion {
+    private val ID = CustomReportId("report-1")
+    private val CALENDAR = Calendar { LocalDate(2026, 10, 18) }
+    private val JSON_COLUMNS = setOf("conditions", "metadata")
+    private val TOMBSTONE = "tombstone" to JsonPrimitive(0)
 
     // defaultReport, saved on 2026-10-18
-    val UPSTREAM_DEFAULT =
+    private val UPSTREAM_DEFAULT =
       """
       {"id":"report-1","name":"Spending","start_date":"2026-05-01","end_date":"2026-10-18",
       "date_static":0,"date_range":"Last 6 months","mode":"total","group_by":"Category",
@@ -240,7 +240,7 @@ class CustomReportSyncTest {
       """
         .trimIndent()
 
-    val UPSTREAM_STATIC =
+    private val UPSTREAM_STATIC =
       """
       {"id":"report-1","name":"Tags","start_date":"2025-01-01","end_date":"2025-12-31",
       "date_static":1,"date_range":"Last 6 months","mode":"time","group_by":"Tag",
@@ -253,7 +253,7 @@ class CustomReportSyncTest {
       """
         .trimIndent()
 
-    val STATIC_CONFIG =
+    private val STATIC_CONFIG =
       CustomReportConfig(
         mode = Time,
         groupBy = Tag,

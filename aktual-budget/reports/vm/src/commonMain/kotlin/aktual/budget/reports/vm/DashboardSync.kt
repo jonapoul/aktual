@@ -30,7 +30,7 @@ internal class DashboardSync(
 ) {
   // Places the widget after the last one on the page
   suspend fun addWidget(id: WidgetId, page: DashboardPageId, type: WidgetType, meta: JsonObject) {
-    val (x, y) = newWidgetPosition(page)
+    val [x, y] = newWidgetPosition(page)
     insertWidget(id, page, type, x, y, meta)
   }
 
@@ -92,7 +92,7 @@ internal class DashboardSync(
   suspend fun setMeta(id: WidgetId, type: WidgetType, saved: ReportMeta, draft: ReportMeta) {
     val before = encodeMeta(type, saved)
     val after = encodeMeta(type, draft)
-    val changed = after.filter { (key, value) -> key != NAME && before[key] != value }
+    val changed = after.filter { [key, value] -> key != NAME && before[key] != value }
     val removed = before.keys - after.keys - NAME
     if (changed.isEmpty() && removed.isEmpty()) return
     val meta = dao.meta(id) ?: return
@@ -193,19 +193,19 @@ internal class DashboardSync(
     }
   }
 
-  private companion object {
-    const val CONTENT = "content"
-    const val NAME = "name"
+  companion {
+    private const val CONTENT = "content"
+    private const val NAME = "name"
 
-    val QUERIES_SERIALIZER = MapSerializer(String.serializer(), FormulaQuery.serializer())
+    private val QUERIES_SERIALIZER = MapSerializer(String.serializer(), FormulaQuery.serializer())
 
-    val ExplicitNullsJson = Json {
+    private val ExplicitNullsJson = Json {
       encodeDefaults = true
       explicitNulls = true
     }
 
     // The meta keys the Monte Carlo configuration owns, leaving the name and anything unmodelled
-    val MONTE_CARLO_CONFIG_KEYS =
+    private val MONTE_CARLO_CONFIG_KEYS =
       setOf(
         "pots",
         "withdrawalStrategy",

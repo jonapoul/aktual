@@ -25,7 +25,7 @@ import aktual.budget.reports.vm.SpendingReportMeta
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.UnsupportedReportMeta
 import aktual.budget.reports.vm.pinned.PinnedReports
-import aktual.budget.reports.vm.pinned.PinnedReports.Companion.MAX_PINNED_REPORTS
+import aktual.budget.reports.vm.pinned.PinnedReports.MAX_PINNED_REPORTS
 import aktual.budget.reports.vm.search.ReportsSearch
 import aktual.budget.reports.vm.search.SearchReportsState
 import aktual.di.BudgetScope

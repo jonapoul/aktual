@@ -42,7 +42,7 @@ object RuleJson {
       "imported_payee" to "imported_description",
     )
 
-  private val INTERNAL_TO_PUBLIC = PUBLIC_TO_INTERNAL.entries.associate { (k, v) -> v to k }
+  private val INTERNAL_TO_PUBLIC = PUBLIC_TO_INTERNAL.entries.associate { [k, v] -> v to k }
 
   private class InternalFieldSerializer<T : Any>(serializer: KSerializer<List<T>>) :
     JsonTransformingSerializer<List<T>>(serializer) {

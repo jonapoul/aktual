@@ -144,14 +144,14 @@ internal constructor(
 
   private fun timedOut() = ProviderError(ProviderError.TIMED_OUT, ProviderError.TIMED_OUT)
 
-  private companion object {
-    val REQUEST_TIMEOUT = 1.minutes
+  companion {
+    private val REQUEST_TIMEOUT = 1.minutes
 
     // A little longer than the server waits for a login, as upstream
-    val POLL_TIMEOUT = 310.seconds
+    private val POLL_TIMEOUT = 310.seconds
 
-    const val COUNTRY = "country"
-    const val ERROR = "error"
-    const val POLL_TIMED_OUT = "Polling timed out"
+    private const val COUNTRY = "country"
+    private const val ERROR = "error"
+    private const val POLL_TIMED_OUT = "Polling timed out"
   }
 }

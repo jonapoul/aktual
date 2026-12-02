@@ -85,9 +85,9 @@ class ManageStorageViewModelTest {
   private fun sizeOnDisk(path: Path): Long =
     FileSystem.SYSTEM.listRecursively(path).sumOf { FileSystem.SYSTEM.metadata(it).size ?: 0L }
 
-  private companion object {
-    const val BUDGET_SIZE = 1000L
-    const val LOGS_SIZE = 200L
-    const val OTHER_SIZE = 30L
+  companion {
+    private const val BUDGET_SIZE = 1000L
+    private const val LOGS_SIZE = 200L
+    private const val OTHER_SIZE = 30L
   }
 }

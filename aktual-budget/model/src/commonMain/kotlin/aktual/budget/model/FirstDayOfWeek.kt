@@ -9,7 +9,7 @@ enum class FirstDayOfWeek(val value: Int) {
   Friday(value = 5),
   Saturday(value = 6);
 
-  companion object {
+  companion {
     val Default = Sunday
 
     fun from(value: String?): FirstDayOfWeek? = entries.firstOrNull { it.value.toString() == value }

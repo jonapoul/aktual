@@ -155,7 +155,7 @@ internal constructor(
 
   // simpleFinBatchSync() in packages/loot-core/src/server/accounts/sync.ts
   private suspend fun syncSimpleFin(accounts: List<BankSyncAccount>) {
-    val (oldest, response) =
+    val [oldest, response] =
       runCatchingCancellable(
         attempt = {
           val today = calendar.today()
@@ -252,7 +252,7 @@ internal constructor(
       is Rejected -> BankSyncError.Rejected(reason)
     }
 
-  private companion object {
-    const val SYNC_DAYS = 90
+  companion {
+    private const val SYNC_DAYS = 90
   }
 }

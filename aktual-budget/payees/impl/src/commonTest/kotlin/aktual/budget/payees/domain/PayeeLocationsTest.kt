@@ -193,13 +193,13 @@ class PayeeLocationsTest {
   private fun Coordinates.north(meters: Int) =
     Coordinates(latitude + meters / METERS_PER_DEGREE, longitude)
 
-  private companion object {
-    const val GENERATED_ID = "generated-id"
-    const val NOW_MILLIS = 1_762_500_000_000L
-    const val SHOP = "shop"
-    const val CAFE = "cafe"
-    const val BAKERY = "bakery"
-    const val METERS_PER_DEGREE = 111_195.0
-    val HERE = Coordinates(51.5074, -0.1278)
+  companion {
+    private const val GENERATED_ID = "generated-id"
+    private const val NOW_MILLIS = 1_762_500_000_000L
+    private const val SHOP = "shop"
+    private const val CAFE = "cafe"
+    private const val BAKERY = "bakery"
+    private const val METERS_PER_DEGREE = 111_195.0
+    private val HERE = Coordinates(51.5074, -0.1278)
   }
 }

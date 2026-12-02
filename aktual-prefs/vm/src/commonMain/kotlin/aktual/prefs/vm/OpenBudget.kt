@@ -1,6 +1,6 @@
 package aktual.prefs.vm
 
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
+import aktual.budget.model.DbMetadataKey.BudgetName
 import aktual.budget.model.SyncedPrefKey.FeatureFlag
 import aktual.di.AppScope
 import aktual.di.BudgetScope

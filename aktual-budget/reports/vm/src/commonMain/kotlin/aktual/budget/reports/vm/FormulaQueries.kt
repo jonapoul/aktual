@@ -181,9 +181,9 @@ internal class FormulaQueries(
       isParent = is_parent == true,
     )
 
-  private companion object {
-    val CATEGORY_FIELDS = setOf<Field>(Category, CategoryGroup)
-    const val MIN_YEAR = 1
-    const val MAX_YEAR = 9999
+  companion {
+    private val CATEGORY_FIELDS = setOf<Field>(Category, CategoryGroup)
+    private const val MIN_YEAR = 1
+    private const val MAX_YEAR = 9999
   }
 }

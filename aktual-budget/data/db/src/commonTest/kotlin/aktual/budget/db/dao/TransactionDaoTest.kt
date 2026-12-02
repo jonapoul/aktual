@@ -373,7 +373,7 @@ internal class TransactionDaoTest {
     val children = transactions.childrenOf(listOf(TransactionId("p"), TransactionId("dead")))
 
     // then
-    assertThat(children.mapValues { (_, rows) -> rows.map { it.id.toString() } })
+    assertThat(children.mapValues { [_, rows] -> rows.map { it.id.toString() } })
       .isEqualTo(mapOf(TransactionId("p") to listOf("c0", "c1", "c2", "c3")))
     assertThat(children.getValue(TransactionId("p")).map { it.needsCategory })
       .containsExactly(false, false, false, true)
@@ -673,20 +673,21 @@ internal class TransactionDaoTest {
     payeeMappingQueries.withoutResult { insert(id = PayeeId(id), targetId = PayeeId(id)) }
   }
 
-  private companion object {
-    val DATE = LocalDate(2026, 1, 1)
-    const val ON_1 = "on1"
-    const val ON_2 = "on2"
-    const val OFF = "off"
-    const val CLOSED = "closed"
-    const val DELETED_ACCOUNT = "deleted-account"
-    const val PAYEE = "payee"
-    const val CATEGORY = "category"
-    const val DELETED_CATEGORY = "deleted-category"
-    const val TRANSFER_TO_ON_1 = "transfer-on1"
-    const val TRANSFER_TO_ON_2 = "transfer-on2"
-    const val TRANSFER_TO_OFF = "transfer-off"
-    const val RECURRING_DATE = """{"start":"2026-01-01","frequency":"weekly","interval":1}"""
-    const val ONCE_DATE = """"2026-01-01""""
+  companion {
+    private val DATE = LocalDate(2026, 1, 1)
+    private const val ON_1 = "on1"
+    private const val ON_2 = "on2"
+    private const val OFF = "off"
+    private const val CLOSED = "closed"
+    private const val DELETED_ACCOUNT = "deleted-account"
+    private const val PAYEE = "payee"
+    private const val CATEGORY = "category"
+    private const val DELETED_CATEGORY = "deleted-category"
+    private const val TRANSFER_TO_ON_1 = "transfer-on1"
+    private const val TRANSFER_TO_ON_2 = "transfer-on2"
+    private const val TRANSFER_TO_OFF = "transfer-off"
+    private const val RECURRING_DATE =
+      """{"start":"2026-01-01","frequency":"weekly","interval":1}"""
+    private const val ONCE_DATE = """"2026-01-01""""
   }
 }

@@ -114,14 +114,14 @@ class ChartZoomTest {
     assertThat(zoomed.pinched(FULL, from = 40f, to = 40f, zoom = 0.5f)).isEqualTo(0.0..8.0)
   }
 
-  private fun points(vararg points: Pair<Int, Int>) = points.map { (x, y) ->
+  private fun points(vararg points: Pair<Int, Int>) = points.map { [x, y] ->
     ZoomPoint(x.toDouble(), y.toDouble())
   }
 
   private fun geometry() =
     ZoomGeometry(start = 0f, spacing = 10f, minX = 0.0, maxX = 10.0, xStep = 1.0)
 
-  private companion object {
-    val FULL = 0.0..10.0
+  companion {
+    private val FULL = 0.0..10.0
   }
 }

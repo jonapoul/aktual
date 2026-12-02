@@ -85,7 +85,7 @@ internal class RulesTest {
         listOf(RuleAction(value = JsonPrimitive("p"), op = RuleAction.Op.Set, field = Payee)),
     )
 
-    val (conditions, actions) = driver.rawJsonColumns()
+    val [conditions, actions] = driver.rawJsonColumns()
     assertThat(conditions.fields())
       .containsExactly("description", "acct", "imported_description", "category")
     assertThat(actions.fields()).containsExactly("description")
@@ -125,7 +125,7 @@ internal class RulesTest {
     driver.use { action(driver, db) }
   }
 
-  private companion object {
-    const val ID = "rule-1"
+  companion {
+    private const val ID = "rule-1"
   }
 }

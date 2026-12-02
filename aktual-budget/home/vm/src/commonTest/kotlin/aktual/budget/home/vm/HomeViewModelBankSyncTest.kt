@@ -25,7 +25,7 @@ class HomeViewModelBankSyncTest {
     assertThat(viewModel.canBankSync).isFalse()
   }
 
-  private companion object {
-    val CALENDAR = TestCalendar(LocalDate(2026, 4, 1))
+  companion {
+    private val CALENDAR = TestCalendar(LocalDate(2026, 4, 1))
   }
 }

@@ -146,8 +146,8 @@ class AddressLookupTest {
     override val lookUpPayeeAddresses = FakePreference(default = false)
   }
 
-  private companion object {
-    val London = Coordinates(51.50735, -0.12776)
-    val Manchester = Coordinates(53.47940, -2.24530)
+  companion {
+    private val London = Coordinates(51.50735, -0.12776)
+    private val Manchester = Coordinates(53.47940, -2.24530)
   }
 }

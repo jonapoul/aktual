@@ -77,7 +77,7 @@ internal class NeedsAttentionTest {
       carryover = carryover,
     )
 
-  private companion object {
-    val MONTH = YearMonth(2026, 4)
+  companion {
+    private val MONTH = YearMonth(2026, 4)
   }
 }

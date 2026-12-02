@@ -112,16 +112,16 @@ internal constructor(
 
   private fun JsonObject.long(key: String): Long = getValue(key).jsonPrimitive.int.toLong()
 
-  private companion object {
-    const val NODE_LENGTH = 16
-    const val DASHBOARD_PAGE_NAME = "Main"
+  companion {
+    private const val NODE_LENGTH = 16
+    private const val DASHBOARD_PAGE_NAME = "Main"
 
-    const val INSERT_WIDGET =
+    private const val INSERT_WIDGET =
       "INSERT INTO dashboard (id, type, width, height, x, y, meta, dashboard_page_id) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
 
     // The rows in upstream's packages/loot-core/default-db.sqlite, with the same IDs
-    val STARTER_CATEGORIES =
+    private val STARTER_CATEGORIES =
       listOf(
         """
         INSERT INTO category_groups (id, name, is_income, sort_order, tombstone) VALUES

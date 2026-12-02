@@ -235,18 +235,19 @@ class FilteredIntervalsTest {
     )
   }
 
-  private companion object {
-    const val START = "2025-12-15"
-    const val END = "2026-04-15"
+  companion {
+    private const val START = "2025-12-15"
+    private const val END = "2026-04-15"
 
-    val CONFIG = checkNotNull(emptyCustomReport().toConfig())
+    private val CONFIG = checkNotNull(emptyCustomReport().toConfig())
 
-    fun condition(field: Field, operator: Operator, value: JsonElement) =
+    private fun condition(field: Field, operator: Operator, value: JsonElement) =
       Condition(field = field, operator = operator, value = value)
 
-    fun date(operator: Operator, value: String) = condition(Date, operator, JsonPrimitive(value))
+    private fun date(operator: Operator, value: String) =
+      condition(Date, operator, JsonPrimitive(value))
 
-    fun between(from: String, to: String) =
+    private fun between(from: String, to: String) =
       condition(
         Date,
         IsBetween,

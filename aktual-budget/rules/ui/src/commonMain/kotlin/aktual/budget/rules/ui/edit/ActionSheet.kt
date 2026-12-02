@@ -234,9 +234,9 @@ private fun SchedulePickerPage(
   onDismiss: () -> Unit,
 ) =
   HostedSheet(onDismiss = onDismiss) {
-    val (options, completed) =
+    val [options, completed] =
       remember(schedules, selected) {
-        val (open, done) = schedules.partition { !it.isCompleted || it.id == selected }
+        val [open, done] = schedules.partition { !it.isCompleted || it.id == selected }
         open.toImmutableList() to done.toImmutableList()
       }
     SchedulePicker(

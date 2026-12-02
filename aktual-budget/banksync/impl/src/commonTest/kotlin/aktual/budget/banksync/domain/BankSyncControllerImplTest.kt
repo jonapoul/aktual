@@ -386,16 +386,16 @@ internal class BankSyncControllerImplTest {
         BankSyncError.Internal("Broken") to BankSyncStatus.Failed,
       )
 
-    assertThat(cases.mapValues { (error, _) -> error.status }).isEqualTo(cases)
+    assertThat(cases.mapValues { [error, _] -> error.status }).isEqualTo(cases)
   }
 
-  private companion object {
-    val A = AccountId("a")
-    val B = AccountId("b")
-    val C = AccountId("c")
-    val D = AccountId("d")
+  companion {
+    private val A = AccountId("a")
+    private val B = AccountId("b")
+    private val C = AccountId("c")
+    private val D = AccountId("d")
 
     // 89 days before TODAY, which with today makes 90
-    val START = LocalDate(2026, 7, 6)
+    private val START = LocalDate(2026, 7, 6)
   }
 }

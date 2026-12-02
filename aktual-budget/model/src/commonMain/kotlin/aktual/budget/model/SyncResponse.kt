@@ -65,7 +65,7 @@ sealed interface MessageValue {
       Null -> "0:"
     }
 
-  companion object {
+  companion {
     fun decode(value: KString): MessageValue =
       when (val type = value[0]) {
         'N' -> decodeNumber(value.substring(startIndex = 2))

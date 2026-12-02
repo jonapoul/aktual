@@ -12,7 +12,7 @@ import aktual.budget.reports.components.displayName
 import aktual.budget.reports.vm.NetWorthData
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.pinned.PinnedReport
-import aktual.budget.reports.vm.pinned.PinnedReports.Companion.MAX_PINNED_REPORTS
+import aktual.budget.reports.vm.pinned.PinnedReports.MAX_PINNED_REPORTS
 import aktual.budget.reports.vm.pinned.ReportPage
 import aktual.budget.reports.vm.pinned.ReportSummary
 import aktual.core.icons.Add

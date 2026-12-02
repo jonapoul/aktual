@@ -81,11 +81,11 @@ class UpcomingLengthTest {
     assertThat(decode(case.wire)).isEqualTo(case.length)
   }
 
-  private companion object {
-    fun encode(value: UpcomingLength): String =
+  companion {
+    private fun encode(value: UpcomingLength): String =
       Json.encodeToString(UpcomingLength.serializer(), value).removeSurrounding("\"")
 
-    fun decode(wire: String): UpcomingLength =
+    private fun decode(wire: String): UpcomingLength =
       Json.decodeFromString(UpcomingLength.serializer(), "\"$wire\"")
   }
 }

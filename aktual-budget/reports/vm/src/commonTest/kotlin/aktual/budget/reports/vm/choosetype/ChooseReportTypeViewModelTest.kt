@@ -109,8 +109,8 @@ class ChooseReportTypeViewModelTest {
     scope.advanceUntilIdle()
   }
 
-  private companion object {
-    val PAGE = DashboardPageId("page")
-    val WIDGET = WidgetId("widget")
+  companion {
+    private val PAGE = DashboardPageId("page")
+    private val WIDGET = WidgetId("widget")
   }
 }

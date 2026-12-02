@@ -12,8 +12,8 @@ import aktual.budget.model.AccountSyncState
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.SidebarAccountsOpenState
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.SidebarAccountsOpenState
 import aktual.budget.model.SyncResponse
 import aktual.budget.model.localChange
 import aktual.budget.navrail.vm.SidebarAccountsAction.Search
@@ -467,8 +467,8 @@ class BudgetNavRailViewModelTest {
     ): String = error("Unused")
   }
 
-  private companion object {
-    val ADMIN =
+  companion {
+    private val ADMIN =
       CurrentUser(
         userId = "user-1",
         userName = "alice",
@@ -476,10 +476,10 @@ class BudgetNavRailViewModelTest {
         role = Admin,
         isMultiUser = true,
       )
-    val DATE = LocalDate(2026, 1, 1)
-    val BUDGET_ID = BudgetId("b328186c-c919-4333-959b-04e676c1ee46")
-    val REMOTE = BudgetServer.Remote(ServerUrl(Https, "test.server.com"), Token("abc-123"))
-    val NAME_CHANGE =
+    private val DATE = LocalDate(2026, 1, 1)
+    private val BUDGET_ID = BudgetId("b328186c-c919-4333-959b-04e676c1ee46")
+    private val REMOTE = BudgetServer.Remote(ServerUrl(Https, "test.server.com"), Token("abc-123"))
+    private val NAME_CHANGE =
       localChange(
         dataset = "prefs",
         row = "budgetName",

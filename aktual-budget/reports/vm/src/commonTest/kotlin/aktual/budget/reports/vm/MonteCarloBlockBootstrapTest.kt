@@ -134,11 +134,11 @@ class MonteCarloBlockBootstrapTest {
     return continued.toDouble() / steps
   }
 
-  private companion object {
-    const val RUNS = 5
-    const val INFLATION_STEP = 0.0005
-    const val TOLERANCE = 1e-9
-    val ENCODED_HISTORY =
+  companion {
+    private const val RUNS = 5
+    private const val INFLATION_STEP = 0.0005
+    private const val TOLERANCE = 1e-9
+    private val ENCODED_HISTORY =
       List(20) { i ->
         HistoricalReturn(
           year = 2000 + i,

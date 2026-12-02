@@ -1,6 +1,6 @@
 package aktual.budget.navrail.vm
 
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
 import aktual.budget.utils.BudgetExporter
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetLocalPreferences

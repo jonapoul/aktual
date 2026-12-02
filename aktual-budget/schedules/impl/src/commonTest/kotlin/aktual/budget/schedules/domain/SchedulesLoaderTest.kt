@@ -163,7 +163,7 @@ class SchedulesLoaderTest {
       calendar = Calendar { TODAY },
     )
 
-  private companion object {
-    val TODAY = LocalDate(2026, 4, 1)
+  companion {
+    private val TODAY = LocalDate(2026, 4, 1)
   }
 }

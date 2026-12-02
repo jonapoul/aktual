@@ -105,8 +105,8 @@ class CrashReporterTest {
 
   private fun names(): List<String> = fileSystem.list(storage.crashDirectory()).map { it.name }
 
-  private companion object {
+  companion {
     // Sat Feb 07 2026 16:15:22.572 UTC
-    val NOW = Instant.fromEpochMilliseconds(1_770_480_922_572L)
+    private val NOW = Instant.fromEpochMilliseconds(1_770_480_922_572L)
   }
 }

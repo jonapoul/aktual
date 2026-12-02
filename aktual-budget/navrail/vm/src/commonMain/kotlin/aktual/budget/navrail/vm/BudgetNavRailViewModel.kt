@@ -5,9 +5,9 @@ import aktual.budget.banksync.domain.NewTransactions
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.model.BudgetTab
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.SidebarAccountsOpenState
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.SidebarAccountsOpenState
 import aktual.budget.model.SyncState
 import aktual.budget.model.localChange
 import aktual.budget.schedules.domain.UnpostedSchedules

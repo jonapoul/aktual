@@ -41,7 +41,7 @@ internal class LogExporter(private val repository: LogsRepository) {
   private suspend fun datesSince(cutoff: LocalDate?): List<LocalDate> =
     repository.dates().filter { cutoff == null || it >= cutoff }
 
-  private companion object {
-    const val LAST_WEEK_DAYS = 7
+  companion {
+    private const val LAST_WEEK_DAYS = 7
   }
 }

@@ -169,8 +169,8 @@ class ConditionEditingTest {
     assertThat(Condition(Date, Is, unknown).editableKind(RuleConditions)).isNull()
   }
 
-  private companion object {
-    val RECUR =
+  companion {
+    private val RECUR =
       JsonObject(
         mapOf(
           "start" to JsonPrimitive("2025-03-02"),

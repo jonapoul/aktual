@@ -90,8 +90,8 @@ internal constructor(
     delay(MIN_INTERVAL)
   }
 
-  private companion object {
-    val MIN_INTERVAL = 1.seconds
+  companion {
+    private val MIN_INTERVAL = 1.seconds
   }
 }
 

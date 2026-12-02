@@ -13,7 +13,7 @@ data class Coordinates(val latitude: Double, val longitude: Double) {
     require(longitude in -MAX_LONGITUDE..MAX_LONGITUDE) { "Invalid longitude $longitude" }
   }
 
-  companion object {
+  companion {
     const val MAX_LATITUDE = 90.0
     const val MAX_LONGITUDE = 180.0
     const val EARTH_RADIUS_METERS = 6_371_000.0

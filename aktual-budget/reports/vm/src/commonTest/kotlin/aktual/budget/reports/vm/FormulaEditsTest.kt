@@ -52,11 +52,11 @@ class FormulaEditsTest {
     assertThat(edits.queries.keys.toList()).containsExactly("b")
   }
 
-  private companion object {
-    val MONTH = YearMonth(2025, 6)
-    val QUERY =
+  companion {
+    private val MONTH = YearMonth(2025, 6)
+    private val QUERY =
       FormulaQuery(listOf(Condition(Payee, Is, JsonNull)), conditionsOp = And, timeFrame = null)
-    val EDITS =
+    private val EDITS =
       FormulaReportMeta(queries = mapOf("a" to QUERY, "b" to QUERY.copy(conditions = emptyList())))
         .toEdits()
   }

@@ -212,7 +212,7 @@ internal constructor(
     if (mutableImportState.value is Importing) return
     mutableImportState.update { Importing }
     viewModelScope.launch {
-      val (id, result) = zipImporter.import(open)
+      val [id, result] = zipImporter.import(open)
       log.i { "importZip $id: $result" }
 
       when (result) {

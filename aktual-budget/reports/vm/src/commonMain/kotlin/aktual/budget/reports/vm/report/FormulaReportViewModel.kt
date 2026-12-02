@@ -180,7 +180,7 @@ internal constructor(
     data class Found(val meta: FormulaReportMeta) : SavedMeta
   }
 
-  private companion object {
-    const val STOP_TIMEOUT_MS = 5_000L
+  companion {
+    private const val STOP_TIMEOUT_MS = 5_000L
   }
 }

@@ -138,8 +138,8 @@ class MonteCarloRunDetailTest {
 
   private fun Double.rounded() = (this * PRECISION).roundToLong() / PRECISION
 
-  private companion object {
-    const val PRECISION = 1e9
+  companion {
+    private const val PRECISION = 1e9
   }
 }
 

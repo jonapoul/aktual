@@ -97,8 +97,8 @@ class BudgetQueryTest {
       )
       .value
 
-  private companion object {
-    val DATA =
+  companion {
+    private val DATA =
       FakeFormulaDataSource(
         budgets =
           mapOf(
@@ -121,7 +121,7 @@ class BudgetQueryTest {
           ),
       )
 
-    fun budget(
+    private fun budget(
       budgeted: Long = 0,
       spent: Long = 0,
       goal: Long = 0,

@@ -199,7 +199,7 @@ internal class ChartDataLoader(
         accounts,
         ::CustomReportInputs,
       )
-      .combine(tagged) { inputs, (rows, tags) -> inputs.copy(tagged = rows, tags = tags) }
+      .combine(tagged) { inputs, [rows, tags] -> inputs.copy(tagged = rows, tags = tags) }
       .map { inputs ->
         val sheet = customSpreadsheet(config, range, firstDayOfWeek, inputs, filter)
         CustomData(
@@ -383,7 +383,7 @@ internal class ChartDataLoader(
       val start = range.start
       val end = minOf(range.endInclusive, today.yearMonth)
 
-      cashFlowInputs(filter, start.firstDay, end.lastDay).map { (startingBalance, rows) ->
+      cashFlowInputs(filter, start.firstDay, end.lastDay).map { [startingBalance, rows] ->
         val byMonth = rows.groupBy { it.month }
         var balance = Amount(startingBalance)
         val items =
@@ -493,7 +493,7 @@ internal class ChartDataLoader(
         firstDayOfWeek ->
         bounds to firstDayOfWeek
       }
-      .flatMapLatest { (bounds, firstDayOfWeek) ->
+      .flatMapLatest { [bounds, firstDayOfWeek] ->
         val today = calendar.today()
         val range =
           resolveTimeRange(
@@ -620,7 +620,7 @@ internal class ChartDataLoader(
         preferences.observe(SyncedPrefKey.Global.FirstDayOfWeekIdx),
         ::Pair,
       )
-      .flatMapLatest { (bounds, firstDayOfWeek) ->
+      .flatMapLatest { [bounds, firstDayOfWeek] ->
         val today = calendar.today()
         val range =
           resolveTimeRange(
@@ -692,7 +692,7 @@ internal class ChartDataLoader(
 
       // FIFO needs all the history, not just the displayed range
       ageOfMoneyInputs(meta, filter, minOf(end.lastDay, today)).map { transactions ->
-        val (ages, insufficientData) = calculateAges(transactions)
+        val [ages, insufficientData] = calculateAges(transactions)
         val displayed = ages.filter { it.date >= start.firstDay }
         val items = calculateGraphData(displayed, start, end, granularity, today)
         AgeOfMoneyData(
@@ -841,7 +841,7 @@ internal class ChartDataLoader(
         }
       }
 
-      sankeyInputs(filter, start.firstDay, end.lastDay, showTransfers).map { (rows, transferRows) ->
+      sankeyInputs(filter, start.firstDay, end.lastDay, showTransfers).map { [rows, transferRows] ->
         calculateSankey(
           title = meta.name,
           start = start,
@@ -907,7 +907,7 @@ internal class ChartDataLoader(
       .distinctBy { it.category }
       .sortedWith(compareBy({ it.group_sort_order }, { it.category_sort_order }))
       .groupBy { it.category_group }
-      .flatMap { (group, categories) -> listOf(group.value) + categories.map { it.category.value } }
+      .flatMap { [group, categories] -> listOf(group.value) + categories.map { it.category.value } }
 
   // packages/desktop-client/src/components/reports/reports/BalanceForecastCard.tsx
   fun balanceForecast(meta: BalanceForecastReportMeta): Flow<ChartData> =
@@ -1025,13 +1025,13 @@ internal class ChartDataLoader(
       }
     } else {
       dao.observeFilteredTransactions(filter, ALL_TIME_START, end).map { rows ->
-        val (before, during) = rows.partition { it.date < start }
+        val [before, during] = rows.partition { it.date < start }
         PostedForecastTotals(
           starting = before.groupingBy { it.account }.fold(0L) { total, row -> total + row.amount },
           daily =
             during
               .groupBy { it.account to it.date }
-              .map { (key, txs) ->
+              .map { [key, txs] ->
                 PostedForecastTotal(key.first, key.second, txs.sumOf { it.amount })
               },
         )
@@ -1060,7 +1060,7 @@ internal class ChartDataLoader(
       dao.observeForecastOnBudgetBalance(),
       dao.observeForecastTrackingBudgetTotals(params.start, params.end),
     ) { balance, rows ->
-      val (income, expenses) = rows.partition { it.is_income == true }
+      val [income, expenses] = rows.partition { it.is_income == true }
       fun List<ForecastTrackingBudgetTotals>.byMonth() = mapNotNull { row ->
         row.month?.let { it to row.total }
       }
@@ -1120,7 +1120,7 @@ internal class ChartDataLoader(
     flowOf(unsupportedData(meta, reason))
 
   private fun unsupportedData(meta: ReportMeta, reason: UnsupportedReason): UnsupportedData {
-    val (type, name) = meta.typeAndName()
+    val [type, name] = meta.typeAndName()
     val stackTrace = (meta as? UnsupportedReportMeta)?.stackTrace
     return UnsupportedData(reason, type, name, stackTrace)
   }
@@ -1170,12 +1170,12 @@ internal class ChartDataLoader(
     val total: Long,
   )
 
-  private companion object {
-    const val YEAR_MONTH_FACTOR = 100L
-    const val PERCENT_TENTHS = 1000.0
-    const val TENTHS = 10.0
-    const val DEFAULT_FORMULA = "=SUM(1, 2, 3)"
-    const val DEFAULT_FONT_SIZE = 32.0
-    const val RESULT_VARIABLE = "RESULT"
+  companion {
+    private const val YEAR_MONTH_FACTOR = 100L
+    private const val PERCENT_TENTHS = 1000.0
+    private const val TENTHS = 10.0
+    private const val DEFAULT_FORMULA = "=SUM(1, 2, 3)"
+    private const val DEFAULT_FONT_SIZE = 32.0
+    private const val RESULT_VARIABLE = "RESULT"
   }
 }

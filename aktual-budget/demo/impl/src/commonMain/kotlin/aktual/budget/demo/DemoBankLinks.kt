@@ -1,8 +1,8 @@
 package aktual.budget.demo
 
 import aktual.budget.model.AccountSyncSource
-import aktual.budget.model.AccountSyncSource.Companion.GoCardless
-import aktual.budget.model.AccountSyncSource.Companion.SimpleFin
+import aktual.budget.model.AccountSyncSource.GoCardless
+import aktual.budget.model.AccountSyncSource.SimpleFin
 import aktual.core.utils.UuidGenerator
 import app.cash.sqldelight.db.SqlDriver
 
@@ -11,7 +11,7 @@ import app.cash.sqldelight.db.SqlDriver
  * [DemoBankSyncApi]. Two SimpleFIN accounts so syncing everything takes the batch path too.
  */
 internal suspend fun SqlDriver.linkDemoBankAccounts(uuidGenerator: UuidGenerator) {
-  DemoLinks.forEachIndexed { index, (account, bank, source) ->
+  DemoLinks.forEachIndexed { index, [account, bank, source] ->
     val bankId = uuidGenerator()
     execute(
         identifier = null,

@@ -3,9 +3,9 @@ package aktual.budget.sync.domain
 import aktual.api.client.BudgetSyncApi
 import aktual.api.client.SyncRejectedException
 import aktual.budget.db.dao.SyncDao
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.LastSyncedTimestamp
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.LastSyncedTimestamp
 import aktual.budget.model.Merkle
 import aktual.budget.model.MerkleOperations
 import aktual.budget.model.MessageEnvelope
@@ -76,7 +76,7 @@ internal class IncrementalSyncer(
     val serverMessages = linkedMapOf<Timestamp, MessageEnvelope>()
     var serverMerkle: Merkle? = null
 
-    for ((i, batch) in batches.withIndex()) {
+    for ([i, batch] in batches.withIndex()) {
       if (batches.size > 1) log.i { "Sending sync batch ${i + 1}/${batches.size}" }
 
       // Later batches only fetch messages newer than the snapshot. Older ones came back with the
@@ -119,8 +119,8 @@ internal class IncrementalSyncer(
   private fun fiveMinutesAgo(): Timestamp =
     Timestamp(instant = clock.now() - 5.minutes, counter = 0, node = Timestamp.BASE_NODE)
 
-  private companion object {
-    const val MAX_RECURSIONS = 100
-    const val MAX_SAME_DIFF = 10
+  companion {
+    private const val MAX_RECURSIONS = 100
+    private const val MAX_SAME_DIFF = 10
   }
 }

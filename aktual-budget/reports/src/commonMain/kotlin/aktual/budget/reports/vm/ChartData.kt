@@ -291,7 +291,7 @@ data class SummaryFilter(
   val conditions: ConditionSet,
   val names: ImmutableMap<String, String> = persistentMapOf(),
 ) {
-  companion object {
+  companion {
     val All = SummaryFilter(ConditionSet(emptyList()))
   }
 }

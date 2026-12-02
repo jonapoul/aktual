@@ -32,7 +32,7 @@ class BankSyncProviderSetupImpl(
         secretKey = trimmed.getValue(EnableBankingSecretKey),
       )
     }
-    val changes = trimmed.map { (credential, value) -> credential.secret to value }
+    val changes = trimmed.map { [credential, value] -> credential.secret to value }
     // A new token needs claiming again, which the access key came from
     val cleared = if (source == SimpleFin) SIMPLEFIN_DERIVED else emptyList()
     return setAll(changes + cleared.map { it to null })
@@ -45,15 +45,15 @@ class BankSyncProviderSetupImpl(
   }
 
   private suspend fun setAll(changes: List<Pair<BankSyncSecret, String?>>): SecretResponse {
-    for ((secret, value) in changes) {
+    for ([secret, value] in changes) {
       val response = secrets.set(secret, value)
       if (response is Failed) return response
     }
     return Success
   }
 
-  private companion object {
-    val SIMPLEFIN_DERIVED = listOf(BankSyncSecret.SimpleFinAccessKey)
+  companion {
+    private val SIMPLEFIN_DERIVED = listOf(BankSyncSecret.SimpleFinAccessKey)
   }
 }
 

@@ -44,7 +44,7 @@ class StuckHeaders(
   private fun LazyListLayoutInfo.top(item: LazyListItemInfo): Int =
     item.offset - viewportStartOffset
 
-  companion object {
+  companion {
     const val StickyHeader = "sticky-header"
   }
 }

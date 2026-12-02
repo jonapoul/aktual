@@ -160,10 +160,10 @@ class BudgetUploaderTest {
     }
   }
 
-  private companion object {
-    val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")
-    const val GROUP_ID = "group"
-    val TODAY = LocalDate(2026, 11, 23)
-    val ZIP = byteArrayOf(1, 2, 3)
+  companion {
+    private val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")
+    private const val GROUP_ID = "group"
+    private val TODAY = LocalDate(2026, 11, 23)
+    private val ZIP = byteArrayOf(1, 2, 3)
   }
 }

@@ -44,10 +44,10 @@ class CrashIssueUrlBuilder internal constructor(private val buildConfig: BuildCo
     return header + clipped
   }
 
-  private companion object {
-    const val MAX_TITLE_LENGTH = 120
+  companion {
+    private const val MAX_TITLE_LENGTH = 120
 
     // GitHub rejects very long URLs, and every encoded character can take up to 3
-    const val MAX_TRACE_LENGTH = 2_500
+    private const val MAX_TRACE_LENGTH = 2_500
   }
 }

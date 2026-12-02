@@ -135,8 +135,8 @@ internal class DashboardDaoTest {
       action(dao, scope)
     }
 
-  private companion object {
-    val PAGE_1 = DashboardPageId("page-1")
-    val PAGE_2 = DashboardPageId("page-2")
+  companion {
+    private val PAGE_1 = DashboardPageId("page-1")
+    private val PAGE_2 = DashboardPageId("page-2")
   }
 }

@@ -7,7 +7,7 @@ import aktual.api.model.apikeys.ApiKeysResponse
 import aktual.api.model.apikeys.CreatedApiKey
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.CloudFileId
 import aktual.core.model.Token
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.viewModelContext
@@ -215,12 +215,12 @@ class ApiKeysViewModelTest {
       permissions = permissions,
     )
 
-  private companion object {
-    val KEY_ID = ApiKeyId("k1")
-    val BUDGET = BudgetId("b1")
+  companion {
+    private val KEY_ID = ApiKeyId("k1")
+    private val BUDGET = BudgetId("b1")
 
     // 2026-11-11T00:00:00Z
-    const val CREATED_AT = 1_794_355_200L
-    val ITEM = ApiKeyItem(KEY_ID, "Importer", LocalDate(2026, 11, 11))
+    private const val CREATED_AT = 1_794_355_200L
+    private val ITEM = ApiKeyItem(KEY_ID, "Importer", LocalDate(2026, 11, 11))
   }
 }

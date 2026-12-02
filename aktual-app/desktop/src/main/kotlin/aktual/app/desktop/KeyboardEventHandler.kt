@@ -48,6 +48,6 @@ internal class KeyboardEventHandler(private val backStack: NavStack<NavKey>) {
         "isMetaPressed" to if (isMetaPressed) true else null,
         "isShiftPressed" to if (isShiftPressed) true else null,
       )
-      .mapNotNull { (k, v) -> v?.let { "$k=$it" } }
+      .mapNotNull { [k, v] -> v?.let { "$k=$it" } }
       .joinToString(separator = ",")
 }

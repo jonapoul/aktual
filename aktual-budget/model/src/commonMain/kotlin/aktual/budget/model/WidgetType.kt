@@ -25,7 +25,7 @@ enum class WidgetType {
   @SerialName("monte-carlo-card") MonteCarlo,
   @Fallback Unknown;
 
-  companion object {
+  companion {
     val known: ImmutableList<WidgetType> = entries.filter { it != Unknown }.toImmutableList()
   }
 }

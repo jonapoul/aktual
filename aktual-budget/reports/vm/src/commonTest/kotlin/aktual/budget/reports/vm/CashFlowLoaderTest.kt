@@ -30,7 +30,7 @@ class CashFlowLoaderTest {
       val start = MAY.firstDay
       val end = MAY.lastDay
       val rows = dao.observeReportTransactions(ALL_TIME_START, end).first()
-      val (balance, byMonth) = cashFlowTotals(rows, start)
+      val [balance, byMonth] = cashFlowTotals(rows, start)
 
       assertThat(balance).isEqualTo(dao.observeCashFlowStartingBalance(start).first())
       assertThat(byMonth)
@@ -77,9 +77,9 @@ class CashFlowLoaderTest {
     action(loader, sync, ReportsDao(this, contexts))
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 6, 15)
-    val MAY = YearMonth(2026, 5)
-    val FOOD = Condition(field = Category, operator = Is, value = JsonPrimitive("food"))
+  companion {
+    private val TODAY = LocalDate(2026, 6, 15)
+    private val MAY = YearMonth(2026, 5)
+    private val FOOD = Condition(field = Category, operator = Is, value = JsonPrimitive("food"))
   }
 }

@@ -716,15 +716,15 @@ class EditRuleViewModelTest {
     override fun invoke(field: Field, ids: List<String>): Flow<JsonArray> = emptyFlow()
   }
 
-  private companion object {
-    val NOTES = Condition(Notes, Contains, JsonPrimitive("x"), type = ConditionType.String)
+  companion {
+    private val NOTES = Condition(Notes, Contains, JsonPrimitive("x"), type = ConditionType.String)
 
-    val CATEGORY =
+    private val CATEGORY =
       RuleAction(value = JsonPrimitive("c"), op = RuleAction.Op.Set, field = Category, type = Id)
 
-    val LINK = RuleAction(value = JsonPrimitive("s"), op = LinkSchedule)
+    private val LINK = RuleAction(value = JsonPrimitive("s"), op = LinkSchedule)
 
-    val SAVED =
+    private val SAVED =
       Rules(
         id = RuleId("a"),
         stage = Default,
@@ -734,14 +734,14 @@ class EditRuleViewModelTest {
         conditions_op = And,
       )
 
-    fun remainder(split: Int) =
+    private fun remainder(split: Int) =
       RuleAction(
         value = null,
         op = SetSplitAmount,
         options = RuleAction.Options(method = Remainder, splitIndex = split),
       )
 
-    fun splitCategory(split: Int) =
+    private fun splitCategory(split: Int) =
       RuleAction(
         value = null,
         op = RuleAction.Op.Set,
