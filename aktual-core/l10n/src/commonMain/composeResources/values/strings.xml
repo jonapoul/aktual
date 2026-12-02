@@ -2769,8 +2769,6 @@
   <string name="settings_ui_glass_style_regular">Regular</string>
   <string name="settings_ui_glass_style_clear">Clear</string>
   <string name="settings_ui_glass_corner_radius">Corner radius</string>
-  <string name="settings_ui_glass_edge_outline">Edge outline</string>
-  <string name="settings_ui_glass_rim_highlight">Rim highlight</string>
   <string name="settings_app_icon">App icon</string>
   <string name="settings_app_icon_desc">Choose the icon Aktual shows on your home screen or taskbar. Your launcher might take a few seconds to update.</string>
   <string name="settings_app_icon_shape_circle">Circle</string>

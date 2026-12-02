@@ -53,12 +53,6 @@ class SystemUiPreferencesImpl(dataStore: DataStore<Preferences>) : SystemUiPrefe
   override val glassCornerRadius: Preference<Float> =
     dataStore.float(key = floatPreferencesKey("glassCornerRadius"), default = 24f).required()
 
-  override val glassEdgeOutline: Preference<Boolean> =
-    dataStore.boolean(key = booleanPreferencesKey("glassEdgeOutline"), default = true).required()
-
-  override val glassRimHighlight: Preference<Boolean> =
-    dataStore.boolean(key = booleanPreferencesKey("glassRimHighlight"), default = true).required()
-
   override val startTab: Preference<BudgetTab> =
     dataStore
       .translated(

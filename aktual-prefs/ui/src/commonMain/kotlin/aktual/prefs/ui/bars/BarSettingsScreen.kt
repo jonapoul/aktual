@@ -1,8 +1,6 @@
 package aktual.prefs.ui.bars
 
 import aktual.core.icons.material.BlurCircular
-import aktual.core.icons.material.BorderOuter
-import aktual.core.icons.material.LightMode
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.Opacity
 import aktual.core.icons.material.RoundedCorner
@@ -13,14 +11,12 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.LocalHazeConfig
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
-import aktual.prefs.ui.BooleanPreferenceItem
 import aktual.prefs.ui.PreviewOptionGroup
 import aktual.prefs.ui.PreviewSettingsScaffold
 import aktual.prefs.ui.SliderPreferenceItem
 import aktual.prefs.ui.rememberSliderDraft
 import aktual.prefs.vm.BlurAlphaPreference
 import aktual.prefs.vm.BlurRadiusPreference
-import aktual.prefs.vm.BooleanPreference
 import aktual.prefs.vm.ListPreference
 import aktual.prefs.vm.SliderPreference
 import aktual.prefs.vm.bars.BarSettingsState
@@ -63,8 +59,6 @@ private fun BarSettingsScaffold(
       barBlurAlpha = blurAlpha.floatValue,
       glassStyle = state.glassStyle.value,
       glassCornerRadius = cornerRadius.floatValue.dp,
-      glassEdgeOutline = state.glassEdgeOutline.value,
-      glassRimHighlight = state.glassRimHighlight.value,
     )
 
   PreviewSettingsScaffold(
@@ -114,22 +108,6 @@ private fun BarSettingsScaffold(
         icon = MaterialIcons.RoundedCorner,
       )
     }
-    item {
-      BooleanPreferenceItem(
-        preference = state.glassEdgeOutline,
-        title = Strings.settingsUiGlassEdgeOutline,
-        subtitle = null,
-        icon = MaterialIcons.BorderOuter,
-      )
-    }
-    item {
-      BooleanPreferenceItem(
-        preference = state.glassRimHighlight,
-        title = Strings.settingsUiGlassRimHighlight,
-        subtitle = null,
-        icon = MaterialIcons.LightMode,
-      )
-    }
   }
 }
 
@@ -162,8 +140,6 @@ private fun PreviewBarSettingsScaffold(@PreviewParameter(ColorParameters::class)
           blurAlpha = BlurAlphaPreference(0.5f),
           glassStyle = ListPreference(Regular, enabled = false),
           glassCornerRadiusDp = GlassCornerRadiusPreference(24f, enabled = false),
-          glassEdgeOutline = BooleanPreference(true, enabled = false),
-          glassRimHighlight = BooleanPreference(true, enabled = false),
         ),
     )
   }

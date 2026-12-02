@@ -14,7 +14,5 @@ interface SystemUiPreferences {
   val dialogBlurAlpha: Preference<Float>
   val glassStyle: Preference<BarGlassStyle>
   val glassCornerRadius: Preference<Float>
-  val glassEdgeOutline: Preference<Boolean>
-  val glassRimHighlight: Preference<Boolean>
   val startTab: Preference<BudgetTab>
 }

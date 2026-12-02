@@ -59,8 +59,6 @@ import aktual.core.l10n.settings_ui_blur_dialogs
 import aktual.core.l10n.settings_ui_blur_radius
 import aktual.core.l10n.settings_ui_dialogs_title
 import aktual.core.l10n.settings_ui_glass_corner_radius
-import aktual.core.l10n.settings_ui_glass_edge_outline
-import aktual.core.l10n.settings_ui_glass_rim_highlight
 import aktual.core.l10n.settings_ui_glass_style
 import aktual.core.l10n.settings_ui_group
 import aktual.core.l10n.settings_ui_show_status
@@ -114,8 +112,6 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
         entry(Res.string.settings_ui_blur_alpha),
         entry(Res.string.settings_ui_glass_style),
         entry(Res.string.settings_ui_glass_corner_radius),
-        entry(Res.string.settings_ui_glass_edge_outline),
-        entry(Res.string.settings_ui_glass_rim_highlight),
       ),
     SettingsPage.Dialogs to
       entry(

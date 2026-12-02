@@ -304,8 +304,7 @@ private fun barGlassStyle(
         Top -> ContinuousRoundedCornerShape(bottomStart = radius, bottomEnd = radius)
         Bottom -> ContinuousRoundedCornerShape(topStart = radius, topEnd = radius)
       }
-    // Only set colors, shape and which edges to draw, so the optics and lighting come from the
-    // base style
+    // Only set colors and shape, so the optics, lighting and edges come from the base style
     base then
       GlassStyle {
         val p = currentProgress()
@@ -314,8 +313,6 @@ private fun barGlassStyle(
         tint(color.copy(alpha = BarGlassTintAlpha * p))
         // Scrim shown where the platform can't blur, matching the bar's own fill
         fallbackColor(color)
-        if (!config.glassEdgeOutline) edgeOutline(Transparent, 0.dp)
-        if (!config.glassRimHighlight) rimHighlight(intensity = 0f, width = 0.dp, sides = 0f)
         alpha(p)
       }
   }
@@ -331,6 +328,4 @@ data class HazeConfig(
   val dialogBlurAlpha: Float = 0.5f,
   val glassStyle: BarGlassStyle = Default,
   val glassCornerRadius: Dp = 24.dp,
-  val glassEdgeOutline: Boolean = true,
-  val glassRimHighlight: Boolean = true,
 )
