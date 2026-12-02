@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -49,6 +48,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
@@ -297,20 +297,25 @@ private fun barGlassStyle(
         Regular -> regular
         Clear -> clear
       }
-    // Round only the edge facing the content, like iOS bars
+    // Round only the edge facing the content, with continuous corners like iOS bars
     val radius = config.glassCornerRadius
     val shape =
       when (position) {
-        Top -> RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
-        Bottom -> RoundedCornerShape(topStart = radius, topEnd = radius)
+        Top -> ContinuousRoundedCornerShape(bottomStart = radius, bottomEnd = radius)
+        Bottom -> ContinuousRoundedCornerShape(topStart = radius, topEnd = radius)
       }
-    // Only set colors and shape, so the optics and lighting come from the base style
+    // Only set colors, shape and which edges to draw, so the optics and lighting come from the
+    // base style
     base then
       GlassStyle {
         val p = currentProgress()
         shape(shape)
         backgroundColor(color.copy(alpha = color.alpha * p))
         tint(color.copy(alpha = BarGlassTintAlpha * p))
+        // Scrim shown where the platform can't blur, matching the bar's own fill
+        fallbackColor(color)
+        if (!config.glassEdgeOutline) edgeOutline(Transparent, 0.dp)
+        if (!config.glassRimHighlight) rimHighlight(intensity = 0f, width = 0.dp, sides = 0f)
         alpha(p)
       }
   }
@@ -326,4 +331,6 @@ data class HazeConfig(
   val dialogBlurAlpha: Float = 0.5f,
   val glassStyle: BarGlassStyle = Default,
   val glassCornerRadius: Dp = 24.dp,
+  val glassEdgeOutline: Boolean = true,
+  val glassRimHighlight: Boolean = true,
 )

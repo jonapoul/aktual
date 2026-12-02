@@ -1,6 +1,7 @@
 package aktual.prefs.vm.bars
 
 import aktual.prefs.SystemUiPreferencesImpl
+import aktual.prefs.vm.BooleanPreference
 import aktual.prefs.vm.ListPreference
 import aktual.prefs.vm.SliderPreference
 import aktual.test.buildPreferences
@@ -25,12 +26,15 @@ class BarSettingsViewModelTest {
       assertThat(awaitItem()).all {
         prop(BarSettingsState::blurRadius).prop(SliderPreference::enabled).isTrue()
         prop(BarSettingsState::glassStyle).prop(ListPreference<*>::enabled).isFalse()
+        prop(BarSettingsState::glassEdgeOutline).prop(BooleanPreference::enabled).isFalse()
       }
 
       preferences.appBarEffect.set(Glass)
       assertThat(awaitItem()).all {
         prop(BarSettingsState::blurRadius).prop(SliderPreference::enabled).isFalse()
         prop(BarSettingsState::glassStyle).prop(ListPreference<*>::enabled).isTrue()
+        prop(BarSettingsState::glassEdgeOutline).prop(BooleanPreference::enabled).isTrue()
+        prop(BarSettingsState::glassRimHighlight).prop(BooleanPreference::enabled).isTrue()
       }
 
       preferences.appBarEffect.set(None)
@@ -40,6 +44,26 @@ class BarSettingsViewModelTest {
       }
 
       expectNoEvents()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Glass edge toggles save their values`() = runTest {
+    val preferences = SystemUiPreferencesImpl(buildPreferences(unconfinedDispatcher))
+    val viewModel = BarSettingsViewModel(preferences, viewModelContext = viewModelContext)
+
+    viewModel.state.test {
+      val initial = awaitItem()
+      assertThat(initial.glassEdgeOutline.value).isTrue()
+      assertThat(initial.glassRimHighlight.value).isTrue()
+
+      initial.glassEdgeOutline.onChange(false)
+      assertThat(awaitItem().glassEdgeOutline.value).isFalse()
+
+      initial.glassRimHighlight.onChange(false)
+      assertThat(awaitItem().glassRimHighlight.value).isFalse()
+
       cancelAndIgnoreRemainingEvents()
     }
   }

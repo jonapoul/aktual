@@ -63,6 +63,8 @@ class HazeConfigUseCase(private val preferences: SystemUiPreferences) {
       val dialogBlurAlpha by preferences.dialogBlurAlpha.collectAsStateFlow(scope)
       val glassStyle by preferences.glassStyle.collectAsStateFlow(scope)
       val glassCornerRadius by preferences.glassCornerRadius.collectAsStateFlow(scope)
+      val glassEdgeOutline by preferences.glassEdgeOutline.collectAsStateFlow(scope)
+      val glassRimHighlight by preferences.glassRimHighlight.collectAsStateFlow(scope)
       HazeConfig(
         appBarEffect = appBarEffect,
         dialogs = hazeDialogs,
@@ -72,6 +74,8 @@ class HazeConfigUseCase(private val preferences: SystemUiPreferences) {
         dialogBlurAlpha = dialogBlurAlpha,
         glassStyle = glassStyle,
         glassCornerRadius = glassCornerRadius.dp,
+        glassEdgeOutline = glassEdgeOutline,
+        glassRimHighlight = glassRimHighlight,
       )
     }
 }

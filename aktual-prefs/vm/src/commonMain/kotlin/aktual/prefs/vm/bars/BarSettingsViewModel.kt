@@ -6,6 +6,7 @@ import aktual.di.newScope
 import aktual.prefs.SystemUiPreferences
 import aktual.prefs.vm.BlurAlphaPreference
 import aktual.prefs.vm.BlurRadiusPreference
+import aktual.prefs.vm.BooleanPreference
 import aktual.prefs.vm.ListPreference
 import aktual.prefs.vm.collectAsState
 import aktual.prefs.vm.launchAndSet
@@ -31,6 +32,8 @@ internal constructor(preferences: SystemUiPreferences, viewModelContext: ViewMod
       val blurAlpha by collectAsState(preferences.barBlurAlpha)
       val glassStyle by collectAsState(preferences.glassStyle)
       val glassCornerRadius by collectAsState(preferences.glassCornerRadius)
+      val glassEdgeOutline by collectAsState(preferences.glassEdgeOutline)
+      val glassRimHighlight by collectAsState(preferences.glassRimHighlight)
       BarSettingsState(
         barEffect =
           ListPreference(
@@ -60,6 +63,18 @@ internal constructor(preferences: SystemUiPreferences, viewModelContext: ViewMod
             value = glassCornerRadius,
             enabled = barEffect == Glass,
             onChange = { launchAndSet(preferences.glassCornerRadius, it) },
+          ),
+        glassEdgeOutline =
+          BooleanPreference(
+            value = glassEdgeOutline,
+            enabled = barEffect == Glass,
+            onChange = { launchAndSet(preferences.glassEdgeOutline, it) },
+          ),
+        glassRimHighlight =
+          BooleanPreference(
+            value = glassRimHighlight,
+            enabled = barEffect == Glass,
+            onChange = { launchAndSet(preferences.glassRimHighlight, it) },
           ),
       )
     }
