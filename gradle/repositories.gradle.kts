@@ -1,5 +1,6 @@
 pluginManagement {
   repositories {
+    mavenLocal { content { includeVersionByRegex(".*", ".*", ".*-LOCAL") } }
     google {
       mavenContent {
         includeGroupByRegex(".*android.*")
@@ -16,6 +17,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
   repositories {
+    mavenLocal { content { includeVersionByRegex(".*", ".*", ".*-LOCAL") } }
     google {
       mavenContent {
         includeGroupByRegex(".*android.*")

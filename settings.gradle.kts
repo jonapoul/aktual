@@ -20,6 +20,7 @@ pluginManagement {
   includeBuild("build-logic")
 
   repositories {
+    mavenLocal { content { includeVersionByRegex(".*", ".*", ".*-LOCAL") } }
     google {
       mavenContent {
         includeGroupByRegex(".*android.*")
