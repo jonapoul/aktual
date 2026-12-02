@@ -87,6 +87,7 @@ internal val ShadesOfCoffeeTheme =
         sidebarItemAccentSelected = Color(0xFFcfb3ff),
         sidebarItemBackgroundHover = Color(0xFF604b39),
         sidebarItemText = Color(0xFFD9E2EC),
+        sidebarItemTextSubdued = Color(0xFFC2C8D0),
         sidebarItemTextUpdated = Color(0xFFD9E2EC),
         sidebarItemTextSelected = Color(0xFFcfb3ff),
         sidebarBudgetName = Color(0xFFe2d8cf),

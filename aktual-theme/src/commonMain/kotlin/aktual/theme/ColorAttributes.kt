@@ -94,6 +94,7 @@ fun Colors.attributes(): Map<String, Color> =
     "sidebarItemAccentSelected" to sidebarItemAccentSelected,
     "sidebarItemBackgroundSelected" to sidebarItemBackgroundSelected,
     "sidebarItemText" to sidebarItemText,
+    "sidebarItemTextSubdued" to sidebarItemTextSubdued,
     "sidebarItemTextUpdated" to sidebarItemTextUpdated,
     "sidebarItemTextSelected" to sidebarItemTextSelected,
     "sidebarBudgetName" to sidebarBudgetName,

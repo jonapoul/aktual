@@ -174,6 +174,11 @@ private fun buildCustomColors(
       fallback.sidebarBackground,
       ENHANCED_TEXT_CONTRAST,
     )
+  val derivedSidebarItemTextSubdued =
+    (attributes["sidebarItemText"] ?: fallback.sidebarItemText).mixSrgb(
+      attributes["sidebarBackground"] ?: fallback.sidebarBackground,
+      fraction = 0.12f,
+    )
   val derivedMenuHeader =
     accentTextOn("menuBackground", backgroundRaised, fallback.menuBackground, TEXT_CONTRAST)
   val derivedAutoCompleteHeader =
@@ -263,6 +268,7 @@ private fun buildCustomColors(
           sidebarItemBackgroundHover =
             "sidebarItemBackgroundHover".attr(sidebarItemBackgroundHover),
           sidebarItemText = "sidebarItemText".attr(sidebarItemText),
+          sidebarItemTextSubdued = "sidebarItemTextSubdued".attr(derivedSidebarItemTextSubdued),
           sidebarItemTextUpdated = "sidebarItemTextUpdated".attr(sidebarItemTextUpdated),
           sidebarItemTextSelected = "sidebarItemTextSelected".attr(sidebarItemTextSelected),
           sidebarBudgetName = "sidebarBudgetName".attr(sidebarBudgetName),

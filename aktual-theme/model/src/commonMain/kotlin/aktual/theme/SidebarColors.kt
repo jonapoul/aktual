@@ -13,6 +13,7 @@ fun Colors.sidebarColors(): Colors = if (this == LightColors) LightSidebarColors
 data object LightSidebarColors : Colors by LightColors {
   override val sidebarBackground = LightColors.sidebarRedesignBackground
   override val sidebarItemText = LightColors.sidebarRedesignItemText
+  override val sidebarItemTextSubdued = sidebarItemText.mixSrgb(sidebarBackground, fraction = 0.2f)
   override val sidebarItemTextUpdated = sidebarItemText
   override val sidebarItemBackgroundHover = LightColors.sidebarRedesignItemBackgroundHover
   override val sidebarItemAccentSelected = LightColors.sidebarRedesignItemAccentSelected
