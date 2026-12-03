@@ -111,8 +111,6 @@ data class CreateTransactionNavRoute(
 
 @Serializable data object ListPayeesNavRoute : BudgetNavKey.Payees
 
-@Serializable data object SearchPayeesNavRoute : BudgetNavKey.Payees
-
 @Serializable data class EditPayeeNavRoute(val id: PayeeId) : BudgetNavKey.Payees
 
 @Serializable data object ListPayeeLocationsNavRoute : BudgetNavKey.Payees

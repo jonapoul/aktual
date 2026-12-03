@@ -18,7 +18,6 @@ import aktual.budget.payees.vm.edit.EditPayeeViewModel
 import aktual.budget.payees.vm.list.ListPayeesViewModel
 import aktual.budget.payees.vm.locations.ListPayeeLocationsViewModel
 import aktual.budget.payees.vm.locations.SearchPayeeLocationsViewModel
-import aktual.budget.payees.vm.search.SearchPayeesViewModel
 import aktual.budget.reports.vm.choosetype.ChooseReportTypeViewModel
 import aktual.budget.reports.vm.dashboard.ReportsDashboardViewModel
 import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
@@ -191,8 +190,6 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun password() = testVm<ChangePasswordViewModel>()
 
   @Test fun reportDashboard() = testVm<ReportsDashboardViewModel>()
-
-  @Test fun searchPayees() = testSavedStateVM<SearchPayeesViewModel>()
 
   @Test fun searchPayeeLocations() = testSavedStateVM<SearchPayeeLocationsViewModel>()
 

@@ -53,19 +53,22 @@ internal constructor(
   val events: SharedFlow<ListPayeesEvent> = mutableEvents.asSharedFlow()
 
   private val unusedOnly = MutableStateFlow(false)
+  private val mutableQuery = MutableStateFlow("")
+  val query: StateFlow<String> = mutableQuery
 
   val state: StateFlow<ListPayeesState> =
     retries
       .onStart { emit(Unit) }
       .flatMapLatest {
-        combine(loader.observe(), unusedOnly, learning.observe()) {
+        combine(loader.observe(), unusedOnly, learning.observe(), mutableQuery) {
             payees,
             unusedOnly,
-            isLearningEnabled ->
+            isLearningEnabled,
+            query ->
             if (payees.isEmpty()) {
               Empty
             } else {
-              Success(payees.toImmutableList(), unusedOnly, isLearningEnabled)
+              Success(payees.toImmutableList(), unusedOnly, isLearningEnabled, query.trim())
             }
           }
           .onStart<ListPayeesState> { emit(Loading) }
@@ -75,6 +78,10 @@ internal constructor(
           }
       }
       .stateIn(viewModelScope, Eagerly, initialValue = Loading)
+
+  fun setQuery(query: String) {
+    mutableQuery.update { query }
+  }
 
   fun retry() {
     retries.tryEmit(Unit)

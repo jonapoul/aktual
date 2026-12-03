@@ -30,6 +30,7 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -331,6 +332,25 @@ class ListPayeesViewModelTest {
 
     // then
     assertThat(sync.changes).isEmpty()
+  }
+
+  @Test
+  fun `Query matches names ignoring case and accents`() = runDatabaseTest { scope ->
+    val payees = PayeeDao(this)
+    payees.insert(PayeeId("cafe"), "Café Nero")
+    payees.insert(PayeeId("cafes"), "CAFES R US")
+    payees.insert(PayeeId("tesco"), "Tesco")
+    val viewModel = createViewModel(scope)
+
+    viewModel.setQuery(" cafe ")
+
+    viewModel.state.test {
+      var state = awaitItem()
+      while (state !is Success || state.query != "cafe") state = awaitItem()
+      assertThat(state.shown.map { it.name }).containsExactlyInAnyOrder("Café Nero", "CAFES R US")
+      assertThat(state.payees.size).isEqualTo(3)
+      cancelAndIgnoreRemainingEvents()
+    }
   }
 
   private suspend fun ListPayeesViewModel.awaitLoaded(): ListPayeesViewModel = apply {

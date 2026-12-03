@@ -14,11 +14,12 @@ import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.LightBulb
 import aktual.core.icons.Location
 import aktual.core.icons.Refresh
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.EditPayeeNavigator
 import aktual.core.nav.EditRuleNavigator
 import aktual.core.nav.ListPayeeLocationsNavigator
-import aktual.core.nav.SearchPayeesNavigator
 import aktual.core.nav.SearchRulesNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualDropdownMenu
@@ -28,12 +29,12 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.CornerFabs
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.ListBottomSheet
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerIconButton
@@ -41,7 +42,9 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.SearchFab
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
+import aktual.core.ui.SearchMessage
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
@@ -55,6 +58,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -69,6 +73,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -79,7 +84,6 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 internal fun ListPayeesScreen(
-  toSearch: SearchPayeesNavigator,
   toEdit: EditPayeeNavigator,
   toLocations: ListPayeeLocationsNavigator,
   editRule: EditRuleNavigator,
@@ -88,6 +92,8 @@ internal fun ListPayeesScreen(
   viewModel: ListPayeesViewModel = metroViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(false) }
   val snackbars = LocalSnackbars.current
 
   LaunchedEffect(viewModel) {
@@ -106,10 +112,17 @@ internal fun ListPayeesScreen(
   ListPayeesScaffold(
     modifier = modifier,
     state = state,
+    isSearching = isSearching,
+    query = query,
     onAction = { action ->
       when (action) {
         Retry -> viewModel.retry()
-        OpenSearch -> toSearch()
+        OpenSearch -> isSearching = true
+        CloseSearch -> {
+          isSearching = false
+          viewModel.setQuery("")
+        }
+        is SetQuery -> viewModel.setQuery(action.query)
         OpenLocations -> toLocations()
         ToggleUnusedOnly -> viewModel.toggleUnusedOnly()
         OpenCategoryLearning -> Unit
@@ -130,9 +143,14 @@ private fun ListPayeesScaffold(
   state: ListPayeesState,
   onAction: OnAction<ListPayeesAction>,
   modifier: Modifier = Modifier,
+  isSearching: Boolean = false,
+  query: String = "",
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
+
+  if (isSearching) HideKeyboardOnScroll(listState)
+  ScrollToTopOnNewQuery(listState, (state as? Success)?.query)
   var confirmDelete by remember { mutableStateOf<PayeeItem?>(null) }
   var mergeSource by remember { mutableStateOf<PayeeItem?>(null) }
   var showCategoryLearning by remember { mutableStateOf(false) }
@@ -150,7 +168,7 @@ private fun ListPayeesScaffold(
     }
 
   Scaffold(
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
       TopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
@@ -182,15 +200,16 @@ private fun ListPayeesScaffold(
         )
       }
 
-      CornerFabs(
-        start = {
-          SearchFab(
-            contentDescription = Strings.payeesSearch,
-            isVisible = state is Success,
-            isFaded = !listState.isScrollingUp(),
-            onClick = { onAction(OpenSearch) },
-          )
-        },
+      SearchCornerFabs(
+        isSearching = isSearching,
+        query = query,
+        contentDescription = Strings.payeesSearch,
+        placeholder = Strings.payeesSearchPlaceholder,
+        onOpenSearch = { onAction(OpenSearch) },
+        onCloseSearch = { onAction(CloseSearch) },
+        onQueryChange = { onAction(SetQuery(it)) },
+        isSearchVisible = state is Success,
+        isFaded = !listState.isScrollingUp(),
       )
 
       confirmDelete?.let { payee ->
@@ -337,6 +356,7 @@ private fun ListPayeesContent(
         numUnused = state.numUnused,
         unusedOnly = state.unusedOnly,
         showLearningOff = state.isLearningEnabled,
+        query = state.query,
         listState = listState,
         contentPadding = padding,
         onAction = onAction,
@@ -350,6 +370,7 @@ private fun PayeesList(
   numUnused: Int,
   unusedOnly: Boolean,
   showLearningOff: Boolean,
+  query: String,
   listState: LazyListState,
   contentPadding: PaddingValues,
   onAction: OnAction<ListPayeesAction>,
@@ -390,7 +411,17 @@ private fun PayeesList(
         },
         onAction = onAction,
         showLearningOff = showLearningOff,
+        query = query,
       )
+    }
+
+    if (payees.isEmpty() && query.isNotEmpty()) {
+      item(key = "no-results") {
+        SearchMessage(
+          icon = MaterialIcons.SearchOff,
+          text = Strings.payeesSearchNoResults(query),
+        )
+      }
     }
 
     item {

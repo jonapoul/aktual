@@ -155,11 +155,6 @@ class EditTagNavigator(private val stack: NavStack<BudgetNavKey>) {
 }
 
 @Immutable
-class SearchPayeesNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke() = stack.push(SearchPayeesNavRoute)
-}
-
-@Immutable
 class EditPayeeNavigator(private val stack: NavStack<BudgetNavKey>) {
   operator fun invoke(id: PayeeId) = stack.push(EditPayeeNavRoute(id))
 }
