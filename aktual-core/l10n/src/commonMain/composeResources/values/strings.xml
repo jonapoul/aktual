@@ -6,6 +6,7 @@
   <string name="input_clear">Clear</string>
   <string name="input_invalid">Invalid input</string>
   <string name="input_close">Close</string>
+  <string name="search_close">Close search</string>
   <string name="input_add">Add</string>
   <string name="input_subtract">Subtract</string>
   <string name="input_multiply">Multiply</string>
@@ -2057,7 +2058,6 @@
   <string name="list_schedules_failure_default_message">Unknown cause</string>
   <string name="list_schedules_search">Search</string>
   <string name="list_schedules_search_placeholder">Search schedules</string>
-  <string name="list_schedules_search_prompt">Enter some text to search schedule names, payees and accounts</string>
   <string name="list_schedules_search_no_results">No schedules match “%1$s”</string>
   <string name="list_schedules_delete">Delete</string>
   <string name="list_schedules_post">Post</string>

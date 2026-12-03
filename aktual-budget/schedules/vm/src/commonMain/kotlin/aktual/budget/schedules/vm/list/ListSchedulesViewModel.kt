@@ -27,6 +27,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -53,6 +55,8 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  private val mutableQuery = MutableStateFlow("")
+  val query: StateFlow<String> = mutableQuery
 
   private val mutableEvents =
     MutableSharedFlow<ListSchedulesEvent>(
@@ -71,7 +75,8 @@ internal constructor(
             preferences.showCompleted.asFlow(),
             preferences.sortField.asFlow(),
             preferences.sortDirection.asFlow(),
-          ) { schedules, includeCompleted, sortField, sortDirection ->
+            mutableQuery,
+          ) { schedules, includeCompleted, sortField, sortDirection, query ->
             val visible =
               if (includeCompleted) {
                 schedules
@@ -79,10 +84,12 @@ internal constructor(
                 schedules.filterNot { it.isCompleted }
               }
             val sort = ScheduleSort(sortField, sortDirection)
+            val trimmed = query.trim()
             if (visible.isEmpty()) {
               Empty
             } else {
-              Success(visible.sortedWith(sort.comparator()).toImmutableList(), sort)
+              val matching = visible.filter { trimmed.isEmpty() || it.matches(trimmed) }
+              Success(matching.sortedWith(sort.comparator()).toImmutableList(), sort, trimmed)
             }
           }
           .onStart<ListSchedulesState> { emit(Loading) }
@@ -99,6 +106,10 @@ internal constructor(
     calendar
       .observeToday()
       .stateIn(viewModelScope, WhileSubscribed(stopTimeoutMillis = 5_000), calendar.today())
+
+  fun setQuery(query: String) {
+    mutableQuery.update { query }
+  }
 
   fun retry() {
     retries.tryEmit(Unit)
@@ -212,6 +223,11 @@ internal constructor(
   fun setShowCompleted(show: Boolean) {
     viewModelScope.launch { preferences.showCompleted.set(show) }
   }
+
+  private fun Schedule.matches(query: String): Boolean =
+    name?.contains(query, ignoreCase = true) == true ||
+      payeeName.contains(query, ignoreCase = true) ||
+      accountName.contains(query, ignoreCase = true)
 
   private fun ScheduleSort.comparator(): Comparator<Schedule> {
     val byField =

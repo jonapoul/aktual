@@ -32,6 +32,7 @@ internal fun SwipeableListSchedulesItem(
   onOpenChange: (Boolean) -> Unit,
   onAction: OnAction<ListSchedulesAction>,
   modifier: Modifier = Modifier,
+  query: String = "",
 ) {
   SwipeToReveal(
     actions = swipeActions(schedule, onOpenChange, onAction),
@@ -40,7 +41,11 @@ internal fun SwipeableListSchedulesItem(
     modifier = modifier,
     shape = RowShape,
   ) {
-    ListSchedulesItem(schedule = schedule, onClick = { onAction(Open(schedule.id)) })
+    ListSchedulesItem(
+      schedule = schedule,
+      query = query,
+      onClick = { onAction(Open(schedule.id)) },
+    )
   }
 }
 

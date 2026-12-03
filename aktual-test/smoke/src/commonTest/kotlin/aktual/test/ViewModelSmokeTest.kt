@@ -31,7 +31,6 @@ import aktual.budget.rules.vm.edit.EditRuleViewModel
 import aktual.budget.rules.vm.list.ListRulesViewModel
 import aktual.budget.rules.vm.search.SearchRulesViewModel
 import aktual.budget.schedules.vm.list.ListSchedulesViewModel
-import aktual.budget.schedules.vm.search.SearchSchedulesViewModel
 import aktual.budget.sync.vm.SyncBudgetViewModel
 import aktual.budget.tags.vm.edit.EditTagViewModel
 import aktual.budget.tags.vm.list.ListTagsViewModel
@@ -199,8 +198,6 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun searchPayeeLocations() = testSavedStateVM<SearchPayeeLocationsViewModel>()
 
   @Test fun searchReports() = testSavedStateVM<SearchReportsViewModel>()
-
-  @Test fun searchSchedules() = testSavedStateVM<SearchSchedulesViewModel>()
 
   @Test fun searchSettings() = testSavedStateVM<SearchSettingsViewModel>()
 

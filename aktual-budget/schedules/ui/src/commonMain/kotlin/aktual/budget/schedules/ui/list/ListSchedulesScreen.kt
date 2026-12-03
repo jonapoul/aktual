@@ -27,10 +27,10 @@ import aktual.core.icons.Cog
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Refresh
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.Sort
 import aktual.core.l10n.Strings
 import aktual.core.nav.EditScheduleNavigator
-import aktual.core.nav.SearchSchedulesNavigator
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualFab
@@ -40,18 +40,20 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.CornerFabs
 import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.SearchFab
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
+import aktual.core.ui.SearchMessage
 import aktual.core.ui.Snackbars
 import aktual.core.ui.SortDialog
 import aktual.core.ui.hazedTopBar
@@ -85,6 +87,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
@@ -98,13 +101,14 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun ListSchedulesScreen(
   editSchedule: EditScheduleNavigator,
-  toSearch: SearchSchedulesNavigator,
   modifier: Modifier = Modifier,
   viewModel: ListSchedulesViewModel = metroViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val showCompleted by viewModel.showCompleted.collectAsStateWithLifecycle()
   val today by viewModel.today.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(false) }
   val snackbars = LocalSnackbars.current
   var posting by remember { mutableStateOf<Schedule?>(null) }
 
@@ -125,12 +129,19 @@ internal fun ListSchedulesScreen(
     modifier = modifier,
     state = state,
     showCompleted = showCompleted,
+    isSearching = isSearching,
+    query = query,
     onAction = { action ->
       when (action) {
         Retry -> viewModel.retry()
         CreateNew -> editSchedule()
         is Open -> editSchedule(action.id)
-        OpenSearch -> toSearch()
+        OpenSearch -> isSearching = true
+        CloseSearch -> {
+          isSearching = false
+          viewModel.setQuery("")
+        }
+        is SetQuery -> viewModel.setQuery(action.query)
         is Delete -> viewModel.delete(action.schedule)
         is Post -> posting = action.schedule
         is Complete -> viewModel.complete(action.schedule)
@@ -161,10 +172,15 @@ private fun ListSchedulesScaffold(
   showCompleted: Boolean,
   onAction: OnAction<ListSchedulesAction>,
   modifier: Modifier = Modifier,
+  isSearching: Boolean = false,
+  query: String = "",
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
   val successState = state as? Success
+
+  if (isSearching) HideKeyboardOnScroll(listState)
+  ScrollToTopOnNewQuery(listState, successState?.query)
   var showSortDialog by remember { mutableStateOf(false) }
   var showSettingsSheet by remember { mutableStateOf(false) }
 
@@ -227,15 +243,16 @@ private fun ListSchedulesScaffold(
       }
 
       val isExpanded = listState.isScrollingUp()
-      CornerFabs(
-        start = {
-          SearchFab(
-            contentDescription = Strings.listSchedulesSearch,
-            isVisible = successState != null,
-            isFaded = !isExpanded,
-            onClick = { onAction(OpenSearch) },
-          )
-        },
+      SearchCornerFabs(
+        isSearching = isSearching,
+        query = query,
+        contentDescription = Strings.listSchedulesSearch,
+        placeholder = Strings.listSchedulesSearchPlaceholder,
+        onOpenSearch = { onAction(OpenSearch) },
+        onCloseSearch = { onAction(CloseSearch) },
+        onQueryChange = { onAction(SetQuery(it)) },
+        isSearchVisible = successState != null,
+        isFaded = !isExpanded,
         end = {
           AktualFab(
             text = Strings.listSchedulesCreate,
@@ -299,12 +316,20 @@ private fun ListSchedulesContent(
         )
       }
       is Success -> {
-        ContentSuccess(
-          schedules = state.schedules,
-          listState = listState,
-          contentPadding = contentPadding,
-          onAction = onAction,
-        )
+        if (state.schedules.isEmpty()) {
+          SearchMessage(
+            icon = MaterialIcons.SearchOff,
+            text = Strings.listSchedulesSearchNoResults(state.query),
+          )
+        } else {
+          ContentSuccess(
+            schedules = state.schedules,
+            query = state.query,
+            listState = listState,
+            contentPadding = contentPadding,
+            onAction = onAction,
+          )
+        }
       }
     }
   }
@@ -313,6 +338,7 @@ private fun ListSchedulesContent(
 @Composable
 private fun ContentSuccess(
   schedules: ImmutableList<Schedule>,
+  query: String,
   listState: LazyListState,
   contentPadding: PaddingValues,
   onAction: OnAction<ListSchedulesAction>,
@@ -331,6 +357,7 @@ private fun ContentSuccess(
       SwipeableListSchedulesItem(
         modifier = Modifier.animateItem(),
         schedule = schedule,
+        query = query,
         isOpen = openId == schedule.id,
         onOpenChange = { open ->
           openId =

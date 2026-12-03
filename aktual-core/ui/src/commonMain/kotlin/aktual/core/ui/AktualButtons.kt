@@ -191,11 +191,11 @@ private fun FabContent(text: String, icon: ImageVector, isExpanded: Boolean) {
   }
 }
 
-private const val FAB_FADED_ALPHA = 0.6f
-private const val FAB_HIDDEN_SCALE = 0.8f
+internal const val FAB_FADED_ALPHA = 0.6f
+internal const val FAB_HIDDEN_SCALE = 0.8f
 private val FabPadding = PaddingValues(16.dp)
 private val FabContentHeight = 24.dp
-private val FabIconSize = 24.dp
+internal val FabIconSize = 24.dp
 private val FabTextEndPadding = 4.dp
 
 // For dialog actions: tinted text with no background or border
@@ -274,7 +274,7 @@ enum class ButtonKind {
 }
 
 @Composable
-private fun Colors.buttonColors(kind: ButtonKind, isPressed: Boolean): ButtonColors =
+internal fun Colors.buttonColors(kind: ButtonKind, isPressed: Boolean): ButtonColors =
   when (kind) {
     Primary -> primaryButton(isPressed)
     Normal -> normalButton(isPressed)
@@ -283,7 +283,7 @@ private fun Colors.buttonColors(kind: ButtonKind, isPressed: Boolean): ButtonCol
     Destructive -> errorButton(isPressed)
   }
 
-private fun Colors.buttonBorder(kind: ButtonKind, isEnabled: Boolean): BorderStroke? {
+internal fun Colors.buttonBorder(kind: ButtonKind, isEnabled: Boolean): BorderStroke? {
   val (width, color) =
     when (kind) {
       Primary -> Dp.Hairline to buttonPrimaryBorder
