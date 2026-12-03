@@ -31,6 +31,8 @@ import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
+import aktual.users.domain.CurrentUser
+import aktual.users.domain.CurrentUserHolder
 import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
@@ -61,6 +63,7 @@ class BudgetNavRailViewModelTest {
   private val newTransactions = FakeNewTransactions()
   private val formatPreferences = FakeBudgetFormatPreferences()
   private val syncStateHolder = SyncStateHolder()
+  private val currentUser = CurrentUserHolder()
 
   @Test
   fun `Renaming updates the server, the local name and the sync log`() = runDatabaseTest { scope ->
@@ -113,6 +116,27 @@ class BudgetNavRailViewModelTest {
   fun `API keys can't be managed without a server`() = runDatabaseTest { scope ->
     viewModel(None, scope).headerState.test {
       assertThat(awaitItem().canManageApiKeys).isFalse()
+    }
+  }
+
+  @Test
+  fun `Multi-user admins can manage users`() = runDatabaseTest { scope ->
+    viewModel(REMOTE, scope).headerState.test {
+      assertThat(awaitItem().canManageUsers).isFalse()
+
+      currentUser.update { ADMIN }
+      assertThat(awaitItem().canManageUsers).isTrue()
+
+      currentUser.update { ADMIN.copy(role = Basic) }
+      assertThat(awaitItem().canManageUsers).isFalse()
+    }
+  }
+
+  @Test
+  fun `Users can't be managed without a server`() = runDatabaseTest { scope ->
+    currentUser.update { ADMIN }
+    viewModel(None, scope).headerState.test {
+      assertThat(awaitItem().canManageUsers).isFalse()
     }
   }
 
@@ -412,6 +436,7 @@ class BudgetNavRailViewModelTest {
       formatPreferences = formatPreferences,
       unpostedSchedules = unpostedSchedules,
       systemUiPreferences = systemUiPreferences,
+      currentUser = currentUser,
       viewModelContext = scope.viewModelContext,
     )
 
@@ -443,6 +468,14 @@ class BudgetNavRailViewModelTest {
   }
 
   private companion object {
+    val ADMIN =
+      CurrentUser(
+        userId = "user-1",
+        userName = "alice",
+        displayName = null,
+        role = Admin,
+        isMultiUser = true,
+      )
     val DATE = LocalDate(2026, 1, 1)
     val BUDGET_ID = BudgetId("b328186c-c919-4333-959b-04e676c1ee46")
     val REMOTE = BudgetServer.Remote(ServerUrl(Https, "test.server.com"), Token("abc-123"))

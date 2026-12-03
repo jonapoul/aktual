@@ -12,6 +12,7 @@ kotlin {
     api(project(":aktual-prefs"))
     implementation(project(":aktual-budget:data:db"))
     implementation(project(":aktual-logging"))
+    implementation(project(":aktual-users"))
   }
 
   commonTestDependencies {

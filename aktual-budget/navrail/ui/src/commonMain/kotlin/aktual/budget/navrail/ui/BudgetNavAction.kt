@@ -25,4 +25,6 @@ internal data object ExitDemo : BudgetNavAction
 
 internal data object Settings : BudgetNavAction
 
+internal data object OpenUsers : BudgetNavAction
+
 internal data object About : BudgetNavAction

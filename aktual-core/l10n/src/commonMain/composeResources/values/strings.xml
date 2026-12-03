@@ -2810,4 +2810,18 @@
   <string name="updates_nightly_version">%1$s (%2$s)</string>
   <string name="updates_nightly_later">Later</string>
   <string name="updates_nightly_download">Download APK</string>
+  <!-- users - packages/desktop-client/src/components/admin/UserDirectory/UserDirectory.tsx -->
+  <string name="users_title">User Directory</string>
+  <string name="users_message">Manage and view users who can create new budgets or be invited to access existing ones. Click to learn more.</string>
+  <string name="users_empty">No users</string>
+  <string name="users_failure">Error getting users</string>
+  <string name="users_failure_default">Please try again.</string>
+  <string name="users_unsupported">User management isn’t available</string>
+  <string name="users_unsupported_message">This server doesn’t support managing users.</string>
+  <string name="users_role_admin">Admin</string>
+  <string name="users_role_basic">Basic</string>
+  <string name="users_role_none">No role</string>
+  <string name="users_owner">Server owner</string>
+  <string name="users_disabled">Disabled</string>
+  <string name="users_you">You</string>
 </resources>

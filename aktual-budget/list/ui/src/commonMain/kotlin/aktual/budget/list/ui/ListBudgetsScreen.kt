@@ -21,6 +21,7 @@ import aktual.core.nav.InfoNavigator
 import aktual.core.nav.MetricsNavigator
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
+import aktual.core.nav.UsersNavigator
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BottomSpacing
@@ -75,6 +76,7 @@ fun ListBudgetsScreen(
   toChangePassword: ChangePasswordNavigator,
   toSettings: SettingsNavigator,
   toMetrics: MetricsNavigator,
+  toUsers: UsersNavigator,
   logOut: ServerUrlNavigator,
   toBudget: BudgetNavRailNavigator,
   viewModel: ListBudgetsViewModel = metroViewModel(),
@@ -82,6 +84,7 @@ fun ListBudgetsScreen(
   val uriHandler = LocalUriHandler.current
   val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val canManageUsers by viewModel.canManageUsers.collectAsStateWithLifecycle()
 
   var budgetToSync by remember { mutableStateOf<BudgetId?>(null) }
   var showImport by remember { mutableStateOf(false) }
@@ -159,6 +162,7 @@ fun ListBudgetsScreen(
 
   ListBudgetsScaffold(
     state = state,
+    canManageUsers = canManageUsers,
     onAction = { action ->
       when (action) {
         CreateBudget -> {
@@ -174,6 +178,7 @@ fun ListBudgetsScreen(
         OpenAbout -> toInfo()
         OpenSettings -> toSettings()
         OpenServerMetrics -> toMetrics()
+        OpenUsers -> toUsers()
         OpenInBrowser -> serverUrl?.openIn(uriHandler)
         Reload -> viewModel.retry()
         is Delete -> budgetToDelete = action.budget
@@ -252,7 +257,11 @@ private val ZIP_MIME_TYPES =
 private fun ServerUrl.openIn(uriHandler: UriHandler) = uriHandler.openUri(toString())
 
 @Composable
-internal fun ListBudgetsScaffold(state: ListBudgetsState, onAction: OnAction<ListBudgetsAction>) {
+internal fun ListBudgetsScaffold(
+  state: ListBudgetsState,
+  onAction: OnAction<ListBudgetsAction>,
+  canManageUsers: Boolean = false,
+) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
 
@@ -263,7 +272,7 @@ internal fun ListBudgetsScaffold(state: ListBudgetsState, onAction: OnAction<Lis
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         title = { ScaffoldTitle() },
-        actions = { TopBarActions(onAction) },
+        actions = { TopBarActions(canManageUsers, onAction) },
       )
     },
   ) { innerPadding ->

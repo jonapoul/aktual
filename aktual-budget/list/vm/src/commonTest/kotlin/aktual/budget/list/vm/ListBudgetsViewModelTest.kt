@@ -25,6 +25,8 @@ import aktual.test.TemporaryFolder
 import aktual.test.buildPreferences
 import aktual.test.testBudgetFiles
 import aktual.test.viewModelContext
+import aktual.users.domain.CurrentUser
+import aktual.users.domain.CurrentUserHolder
 import alakazam.test.TestCoroutineContexts
 import alakazam.test.standardDispatcher
 import alakazam.test.unconfinedDispatcher
@@ -38,12 +40,14 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isTrue
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -58,6 +62,7 @@ class ListBudgetsViewModelTest {
   private var uploadResult: UploadResult = Success
   private var uploads = 0
   private val opened = mutableListOf<BudgetId>()
+  private val currentUser = CurrentUserHolder()
 
   private val graph =
     mockk<BudgetGraph> {
@@ -100,6 +105,22 @@ class ListBudgetsViewModelTest {
     } finally {
       // Stops the reconcile loop
       viewModel.viewModelScope.cancel()
+    }
+  }
+
+  @Test
+  fun `Only multi-user admins can manage users`() = runVmTest { viewModel ->
+    viewModel.canManageUsers.test {
+      assertThat(awaitItem()).isFalse()
+
+      currentUser.update { ADMIN }
+      assertThat(awaitItem()).isTrue()
+
+      currentUser.update { ADMIN.copy(role = Basic) }
+      assertThat(awaitItem()).isFalse()
+
+      currentUser.update { ADMIN.copy(isMultiUser = false) }
+      expectNoEvents()
     }
   }
 
@@ -260,12 +281,21 @@ class ListBudgetsViewModelTest {
       zipImporter = ZipBudgetImporter(mockk(), files, uuids, contexts),
       budgetCreator = BudgetCreator { _, name -> DbMetadata(budgetName = name) },
       uuids = uuids,
+      currentUser = currentUser,
       viewModelContext = viewModelContext,
     )
   }
 
   private companion object {
     val TOKEN = Token("token")
+    val ADMIN =
+      CurrentUser(
+        userId = "user-1",
+        userName = "alice",
+        displayName = null,
+        role = Admin,
+        isMultiUser = true,
+      )
     val NEW_ID = BudgetId("Household-0123456")
     val LOCAL_ID = BudgetId("Household-abcdefg")
     val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")

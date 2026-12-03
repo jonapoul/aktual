@@ -23,6 +23,8 @@ internal data object OpenSettings : ListBudgetsAction
 
 internal data object OpenServerMetrics : ListBudgetsAction
 
+internal data object OpenUsers : ListBudgetsAction
+
 @JvmInline internal value class Open(val budget: Budget) : ListBudgetsAction
 
 @JvmInline internal value class Delete(val budget: Budget) : ListBudgetsAction

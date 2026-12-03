@@ -25,7 +25,8 @@ services:
       - ./actual-data:/data
       - ./certs:/certs:ro
 
-  # Host networking so the browser and the server both reach the provider at localhost:8080
+  # Host networking so the browser and the server both reach the provider at the same address.
+  # ACTUAL_HOST is set by ./run.sh, so devices on the network can log in too
   openid:
     <<: *actual-server
     profiles: [openid]
@@ -34,10 +35,10 @@ services:
       - oidc
     environment:
       <<: *https-env
-      ACTUAL_OPENID_DISCOVERY_URL: http://localhost:8080/default/.well-known/openid-configuration
+      ACTUAL_OPENID_DISCOVERY_URL: http://${ACTUAL_HOST:-localhost}:8080/default/.well-known/openid-configuration
       ACTUAL_OPENID_CLIENT_ID: actual
       ACTUAL_OPENID_CLIENT_SECRET: secret
-      ACTUAL_OPENID_SERVER_HOSTNAME: https://localhost:5006
+      ACTUAL_OPENID_SERVER_HOSTNAME: https://${ACTUAL_HOST:-localhost}:5006
       ACTUAL_USER_CREATION_MODE: login
     volumes:
       - ./actual-data-openid:/data

@@ -8,6 +8,7 @@ import aktual.core.icons.InformationOutline
 import aktual.core.icons.Key
 import aktual.core.icons.Reports
 import aktual.core.icons.Upload
+import aktual.core.icons.UserGroup
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
@@ -18,7 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-@Composable internal expect fun TopBarActions(onAction: OnAction<ListBudgetsAction>)
+@Composable
+internal expect fun TopBarActions(canManageUsers: Boolean, onAction: OnAction<ListBudgetsAction>)
 
 @Composable
 internal fun SettingsButton(onAction: OnAction<ListBudgetsAction>, modifier: Modifier = Modifier) =
@@ -43,6 +45,7 @@ internal fun MoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
 @Composable
 internal fun MoreMenu(
   showMenu: Boolean,
+  canManageUsers: Boolean,
   onAction: OnAction<ListBudgetsAction>,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
@@ -81,6 +84,18 @@ internal fun MoreMenu(
       },
       leadingIcon = { Icon(AktualIcons.Key, contentDescription = passwordText) },
     )
+
+    if (canManageUsers) {
+      val usersText = Strings.usersTitle
+      AktualDropdownMenuItem(
+        text = { Text(usersText) },
+        onClick = {
+          onDismissRequest()
+          onAction(OpenUsers)
+        },
+        leadingIcon = { Icon(AktualIcons.UserGroup, contentDescription = usersText) },
+      )
+    }
 
     val metricsText = Strings.metricsToolbar
     AktualDropdownMenuItem(
