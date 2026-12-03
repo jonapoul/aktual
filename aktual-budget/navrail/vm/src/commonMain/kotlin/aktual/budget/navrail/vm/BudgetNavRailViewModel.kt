@@ -172,7 +172,7 @@ internal constructor(
       !isSynced -> LocalOnly
       else ->
         when (state) {
-          is SyncState.Error -> SyncError
+          is Failure -> SyncError
           Syncing -> Syncing
           Inactive -> Synced
         }

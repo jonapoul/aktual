@@ -8,15 +8,15 @@ sealed interface SyncState {
 
   data object Syncing : SyncState
 
-  sealed interface Error : SyncState
+  sealed interface Failure : SyncState
 
-  data object NoToken : Error
+  data object NoToken : Failure
 
   // The server rejected our changes because the device clock is too far ahead of it
-  data object ClockDrift : Error
+  data object ClockDrift : Failure
 
   // The budget was deleted from the server while open here
-  data object FileNotFound : Error
+  data object FileNotFound : Failure
 
-  data class SyncFailed(val cause: String) : Error
+  data class SyncFailed(val cause: String) : Failure
 }

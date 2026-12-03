@@ -13,7 +13,7 @@ sealed interface LicensesState {
 
   data object NoneFound : LicensesState
 
-  data class Error(val errorMessage: String) : LicensesState
+  data class Failure(val errorMessage: String) : LicensesState
 }
 
 enum class LicenseSorting {

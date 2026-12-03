@@ -43,7 +43,7 @@ internal constructor(
         is Loaded -> licenses.sortedBy(sorting)
         Loading,
         NoneFound,
-        is LicensesState.Error -> licenses
+        is Failure -> licenses
       }
     }
 
@@ -57,7 +57,7 @@ internal constructor(
     viewModelScope.launch {
       val licensesState =
         when (val loadState = licensesRepository.loadLicenses()) {
-          is Failure -> LicensesState.Error(loadState.cause)
+          is Failure -> LicensesState.Failure(loadState.cause)
           is Success -> loadState.toLicensesState()
         }
 

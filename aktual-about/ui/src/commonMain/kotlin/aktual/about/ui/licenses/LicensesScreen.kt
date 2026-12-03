@@ -152,7 +152,7 @@ private fun LicensesContent(
     Loading -> LoadingContent(contentPadding, modifier)
     NoneFound -> NoneFoundContent(modifier)
     is Loaded -> ArtifactList(state.artifacts, contentPadding, listState, onAction, modifier)
-    is LicensesState.Error -> ErrorContent(state.errorMessage, onAction, modifier)
+    is Failure -> ErrorContent(state.errorMessage, onAction, modifier)
   }
 
 @Composable
@@ -239,7 +239,7 @@ private val LOADED_STATE =
 
 private class LicensesParamsProvider :
   ColorParamsProvider<LicensesState>(
-    LicensesState.Error("Something broke lol! Here's some more shite to show how it looks"),
+    LicensesState.Failure("Something broke lol! Here's some more shite to show how it looks"),
     NoneFound,
     Loading,
     LOADED_STATE,
