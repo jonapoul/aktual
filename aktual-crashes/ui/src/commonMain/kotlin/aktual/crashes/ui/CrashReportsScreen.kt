@@ -176,7 +176,10 @@ private fun CrashReportsList(
   var openFile by remember { mutableStateOf<CrashFile?>(null) }
 
   LazyColumn(
-    modifier = Modifier.fillMaxSize().padding(horizontal = Dimens.Large).scrollbar(listState),
+    modifier =
+      Modifier.fillMaxSize()
+        .padding(horizontal = Dimens.Large)
+        .scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = spacedBy(Dimens.Medium),

@@ -279,7 +279,7 @@ private fun ReorderList(
   LaunchedEffect(held) { if (held != null) reorder.autoScroll(held, edge, speed) }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
   ) {

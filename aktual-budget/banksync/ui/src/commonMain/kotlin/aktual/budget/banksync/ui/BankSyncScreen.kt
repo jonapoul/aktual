@@ -259,7 +259,7 @@ private fun ContentSuccess(
   modifier: Modifier = Modifier,
 ) {
   LazyColumn(
-    modifier = modifier.scrollbar(listState),
+    modifier = modifier.scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),

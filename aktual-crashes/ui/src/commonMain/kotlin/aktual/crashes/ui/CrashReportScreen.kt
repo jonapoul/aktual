@@ -182,7 +182,10 @@ internal fun CrashReportScaffold(
 @Composable
 private fun CrashReportContent(report: CrashReport) =
   Column(
-    modifier = Modifier.fillMaxSize().verticalScrollWithBar().padding(Dimens.Large),
+    modifier =
+      Modifier.fillMaxSize()
+        .verticalScrollWithBar(rememberScrollState(), contentPadding = Zero)
+        .padding(Dimens.Large),
     verticalArrangement = spacedBy(Dimens.Large),
   ) {
     CardColumn(

@@ -181,7 +181,7 @@ private fun InfoScreenContent(
     Column(
       modifier =
         Modifier.fillMaxWidth()
-          .verticalScrollWithBar(scrollState)
+          .verticalScrollWithBar(scrollState, contentPadding)
           .padding(contentPadding)
           .padding(Dimens.Large),
       horizontalAlignment = CenterHorizontally,

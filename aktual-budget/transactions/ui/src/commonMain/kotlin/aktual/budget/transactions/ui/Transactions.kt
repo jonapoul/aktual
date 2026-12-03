@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -62,7 +61,6 @@ import kotlinx.coroutines.flow.Flow
 internal fun Transactions(
   listState: LazyListState,
   pagingItems: LazyPagingItems<Transaction>,
-  innerPadding: PaddingValues,
   contentPadding: PaddingValues,
   toggledSplits: ImmutableSet<TransactionId>,
   splitsPinnedOpen: Boolean,
@@ -79,7 +77,6 @@ internal fun Transactions(
         pagingItems = pagingItems,
         modifier = modifier,
         contentPadding = contentPadding,
-        innerPadding = innerPadding,
         splits = SplitsState(toggledSplits, expandSplits, splitsPinnedOpen),
         onAction = onAction,
       )
@@ -87,7 +84,7 @@ internal fun Transactions(
 
     refresh is LoadState.Error -> {
       FailureScreen(
-        modifier = modifier.padding(contentPadding),
+        modifier = modifier,
         title = Strings.transactionsLoadFailed,
         reason = refresh.error.message,
         action =
@@ -99,17 +96,17 @@ internal fun Transactions(
       )
     }
 
-    refresh is Loading -> TransactionsLoading(innerPadding, modifier.padding(contentPadding))
+    refresh is Loading -> TransactionsLoading(contentPadding, modifier)
 
-    else -> TransactionsEmpty(innerPadding, isSearched, modifier.padding(contentPadding))
+    else -> TransactionsEmpty(contentPadding, isSearched, modifier)
   }
 }
 
 @Composable
-private fun TransactionsLoading(innerPadding: PaddingValues, modifier: Modifier = Modifier) {
+private fun TransactionsLoading(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
   val density = LocalLedgerDimens.current.density
   Column(modifier = modifier.fillMaxSize()) {
-    VerticalSpacer(innerPadding.calculateTopPadding())
+    VerticalSpacer(contentPadding.calculateTopPadding())
 
     // Stands in for the year pinned under the top bar once rows load
     YearDividerShimmer()
@@ -129,12 +126,12 @@ private const val NUM_SHIMMER_ROWS = 30
 
 @Composable
 private fun TransactionsEmpty(
-  innerPadding: PaddingValues,
+  contentPadding: PaddingValues,
   isSearched: Boolean,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxSize()) {
-    VerticalSpacer(innerPadding.calculateTopPadding())
+    VerticalSpacer(contentPadding.calculateTopPadding())
 
     if (isSearched) {
       SearchMessage(modifier = Modifier.weight(1f), text = Strings.transactionsNoMatches)
@@ -157,7 +154,6 @@ private fun TransactionsEmpty(
 private fun TransactionsFilled(
   listState: LazyListState,
   pagingItems: LazyPagingItems<Transaction>,
-  innerPadding: PaddingValues,
   contentPadding: PaddingValues,
   splits: SplitsState,
   onAction: OnAction<Action>,
@@ -171,11 +167,10 @@ private fun TransactionsFilled(
   var openId by remember { mutableStateOf<TransactionId?>(null) }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
     state = listState,
-    contentPadding = contentPadding,
   ) {
-    item { VerticalSpacer(innerPadding.calculateTopPadding()) }
+    item { VerticalSpacer(contentPadding.calculateTopPadding()) }
 
     items(
       count = pagingItems.itemCount,
@@ -338,7 +333,6 @@ private fun PreviewTransactions(
         listState = rememberLazyListState(),
         pagingItems = pagingData.collectAsLazyPagingItems(),
         contentPadding = Zero,
-        innerPadding = Zero,
         toggledSplits = persistentSetOf(TRANSACTION_SPLIT.id),
         splitsPinnedOpen = false,
         isSearched = isSearched,

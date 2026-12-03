@@ -205,7 +205,7 @@ private fun LinkBankAccountScaffold(
           LazyColumn(
             modifier =
               Modifier.hazedTopBarContent(hazeState, innerPadding)
-                .scrollbar(listState)
+                .scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
                 .padding(horizontal = Dimens.ScreenPadding),
             state = listState,
             contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),

@@ -66,7 +66,7 @@ internal fun SettingsListScaffold(
           modifier =
             Modifier.hazedTopBarContent(hazeState, innerPadding)
               .fillMaxSize()
-              .scrollbar(listState)
+              .scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
               .padding(Dimens.Large),
           contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
           content = content,

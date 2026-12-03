@@ -187,7 +187,7 @@ internal fun MonteCarloScaffold(
           Column(
             modifier =
               Modifier.padding(innerPadding)
-                .verticalScrollWithBar(scrollState)
+                .verticalScrollWithBar(scrollState, contentPadding = Zero)
                 // Tapping away from a field ends its edit
                 .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
                 .padding(horizontal = Dimens.ScreenPadding),

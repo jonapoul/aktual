@@ -202,7 +202,7 @@ private fun ApiKeysContent(
         modifier =
           modifier
             .fillMaxSize()
-            .verticalScrollWithBar(scrollState)
+            .verticalScrollWithBar(scrollState, contentPadding)
             .padding(contentPadding)
             .padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
