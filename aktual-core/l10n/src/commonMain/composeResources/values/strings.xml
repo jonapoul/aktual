@@ -2205,7 +2205,6 @@
   <string name="tags_empty">No tags yet</string>
   <string name="tags_search">Search</string>
   <string name="tags_search_placeholder">Search tags</string>
-  <string name="tags_search_prompt">Enter some text to search tag names and descriptions</string>
   <string name="tags_search_no_results">No tags match “%1$s”</string>
   <string name="tags_create">Create tag</string>
   <string name="tags_fab_create">Create</string>

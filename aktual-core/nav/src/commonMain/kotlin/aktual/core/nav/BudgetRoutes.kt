@@ -107,8 +107,6 @@ data class CreateTransactionNavRoute(
 
 @Serializable data object CreateTagNavRoute : BudgetNavKey.Tags
 
-@Serializable data object SearchTagsNavRoute : BudgetNavKey.Tags
-
 @Serializable data class EditTagNavRoute(val id: TagId) : BudgetNavKey.Tags
 
 @Serializable data object ListPayeesNavRoute : BudgetNavKey.Payees

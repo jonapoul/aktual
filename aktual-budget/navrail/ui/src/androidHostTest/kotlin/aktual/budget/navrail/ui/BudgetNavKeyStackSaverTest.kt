@@ -36,7 +36,6 @@ import aktual.core.nav.SearchPayeeLocationsNavRoute
 import aktual.core.nav.SearchPayeesNavRoute
 import aktual.core.nav.SearchReportsNavRoute
 import aktual.core.nav.SearchRulesNavRoute
-import aktual.core.nav.SearchTagsNavRoute
 import aktual.core.nav.SyncedTransactionsNavRoute
 import aktual.core.nav.TransactionNavRoute
 import aktual.core.nav.TransactionsNavRoute
@@ -81,7 +80,6 @@ class BudgetNavKeyStackSaverTest {
         EditScheduleNavRoute(ScheduleId("schedule")),
         ListTagsNavRoute,
         CreateTagNavRoute,
-        SearchTagsNavRoute,
         EditTagNavRoute(TagId("tag")),
         ListPayeesNavRoute,
         SearchPayeesNavRoute,

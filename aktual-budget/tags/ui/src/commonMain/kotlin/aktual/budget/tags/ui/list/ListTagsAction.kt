@@ -10,6 +10,10 @@ internal data object Retry : ListTagsAction
 
 internal data object OpenSearch : ListTagsAction
 
+internal data object CloseSearch : ListTagsAction
+
+@JvmInline internal value class SetQuery(val query: String) : ListTagsAction
+
 internal data object CreateTag : ListTagsAction
 
 @JvmInline internal value class EditTag(val id: TagId) : ListTagsAction

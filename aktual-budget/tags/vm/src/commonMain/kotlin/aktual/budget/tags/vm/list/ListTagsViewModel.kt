@@ -29,6 +29,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @Stable
@@ -55,6 +57,8 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+  private val mutableQuery = MutableStateFlow("")
+  val query: StateFlow<String> = mutableQuery
 
   private val mutableEvents =
     MutableSharedFlow<ListTagsEvent>(
@@ -84,12 +88,15 @@ internal constructor(
             preferences.sortField.asFlow(),
             preferences.sortDirection.asFlow(),
             showHidden,
-          ) { tags, sortField, sortDirection, showHidden ->
+            mutableQuery,
+          ) { tags, sortField, sortDirection, showHidden, query ->
             val visible = if (showHidden) tags else tags.filterNot { it.hidden }
+            val trimmed = query.trim().removePrefix("#")
             if (visible.isEmpty()) {
               Empty
             } else {
-              buildSuccessState(visible, TagSort(sortField, sortDirection))
+              val matching = visible.filter { trimmed.isEmpty() || it.matches(trimmed) }
+              buildSuccessState(matching, TagSort(sortField, sortDirection), trimmed)
             }
           }
           .onStart { emit(Loading) }
@@ -99,6 +106,10 @@ internal constructor(
           }
       }
       .stateIn(viewModelScope, Eagerly, initialValue = Loading)
+
+  fun setQuery(query: String) {
+    mutableQuery.update { query }
+  }
 
   fun retry() {
     retries.tryEmit(Unit)
@@ -200,8 +211,11 @@ internal constructor(
     }
   }
 
-  private fun buildSuccessState(tags: List<TagItem>, sort: TagSort) =
-    Success(tags = tags.sortedWith(sort.comparator()).toImmutableList(), sort = sort)
+  private fun buildSuccessState(tags: List<TagItem>, sort: TagSort, query: String) =
+    Success(tags = tags.sortedWith(sort.comparator()).toImmutableList(), sort = sort, query = query)
+
+  private fun TagItem.matches(query: String): Boolean =
+    tag.contains(query, ignoreCase = true) || description.contains(query, ignoreCase = true)
 
   private fun TagSort.comparator(): Comparator<TagItem> {
     val byField =

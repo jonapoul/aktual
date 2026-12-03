@@ -25,6 +25,7 @@ import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.TagChip
 import aktual.core.ui.contrastingTextColor
+import aktual.core.ui.rememberHighlighted
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,6 +56,7 @@ internal fun TagItem(
   onOpenChange: (Boolean) -> Unit,
   onAction: OnAction<ListTagsAction>,
   modifier: Modifier = Modifier,
+  query: String = "",
 ) {
   val deleteBackground = colors.errorText
   SwipeToReveal(
@@ -83,7 +85,7 @@ internal fun TagItem(
     modifier = modifier,
     shape = RowShape,
   ) {
-    TagItemRow(tag = tag, onAction = onAction)
+    TagItemRow(tag = tag, query = query, onAction = onAction)
   }
 }
 
@@ -112,6 +114,7 @@ private fun TagItemRow(
   tag: TagItem,
   onAction: OnAction<ListTagsAction>,
   modifier: Modifier = Modifier,
+  query: String = "",
 ) {
   Row(
     modifier =
@@ -129,10 +132,14 @@ private fun TagItemRow(
       modifier = Modifier.weight(1f).alpha(if (tag.hidden) ListTagsDS.HIDDEN_ALPHA else 1f),
       verticalArrangement = Arrangement.spacedBy(ListTagsDS.itemContentSpacing),
     ) {
-      TagChip(text = tag.tag, color = tag.color)
+      TagChip(text = rememberHighlighted("#${tag.tag}", query), color = tag.color)
 
       Text(
-        text = tag.description.ifEmpty { Strings.tagsNoDescription },
+        text =
+          rememberHighlighted(
+            text = tag.description.ifEmpty { Strings.tagsNoDescription },
+            query = if (tag.description.isEmpty()) "" else query,
+          ),
         style = typography.bodySmall,
         color = if (tag.description.isEmpty()) colors.tableTextLight else colors.tableText,
         fontStyle = if (tag.description.isEmpty()) Italic else Normal,
