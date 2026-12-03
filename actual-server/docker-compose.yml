@@ -1,18 +1,52 @@
+# Use ./run.sh rather than calling docker compose directly. Profiles: password, openid
+
+x-actual-server: &actual-server
+  image: docker.io/actualbudget/actual-server:latest@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+  healthcheck:
+    test: ['CMD-SHELL', 'NODE_EXTRA_CA_CERTS=/certs/selfhost.crt node scripts/health-check.js']
+    interval: 60s
+    timeout: 10s
+    retries: 3
+    start_period: 20s
+
+x-https-env: &https-env
+  ACTUAL_HTTPS_KEY: /certs/selfhost.key
+  ACTUAL_HTTPS_CERT: /certs/selfhost.crt
+
 services:
-  actual_server:
-    image: docker.io/actualbudget/actual-server:latest@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+  password:
+    <<: *actual-server
+    profiles: [password]
     ports:
       - '5006:5006'
     environment:
-      - ACTUAL_HTTPS_KEY=/certs/selfhost.key
-      - ACTUAL_HTTPS_CERT=/certs/selfhost.crt
+      <<: *https-env
     volumes:
       - ./actual-data:/data
       - ./certs:/certs:ro
-    healthcheck:
-      test: ['CMD-SHELL', 'NODE_EXTRA_CA_CERTS=/certs/selfhost.crt node scripts/health-check.js']
-      interval: 60s
-      timeout: 10s
-      retries: 3
-      start_period: 20s
-    restart: unless-stopped
+
+  # Host networking so the browser and the server both reach the provider at localhost:8080
+  openid:
+    <<: *actual-server
+    profiles: [openid]
+    network_mode: host
+    depends_on:
+      - oidc
+    environment:
+      <<: *https-env
+      ACTUAL_OPENID_DISCOVERY_URL: http://localhost:8080/default/.well-known/openid-configuration
+      ACTUAL_OPENID_CLIENT_ID: actual
+      ACTUAL_OPENID_CLIENT_SECRET: secret
+      ACTUAL_OPENID_SERVER_HOSTNAME: https://localhost:5006
+      ACTUAL_USER_CREATION_MODE: login
+    volumes:
+      - ./actual-data-openid:/data
+      - ./certs:/certs:ro
+
+  # Mock provider: log in with any username
+  oidc:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    profiles: [openid]
+    network_mode: host
+    environment:
+      SERVER_PORT: 8080
