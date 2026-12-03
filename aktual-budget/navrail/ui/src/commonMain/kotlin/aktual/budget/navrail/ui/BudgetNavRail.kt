@@ -2,6 +2,7 @@ package aktual.budget.navrail.ui
 
 import aktual.budget.model.BudgetTab
 import aktual.budget.navrail.vm.BudgetNavRailViewModel
+import aktual.budget.navrail.vm.DrawerHeaderState
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Calendar3
 import aktual.core.icons.Code
@@ -232,9 +233,7 @@ internal fun BudgetNavRail(
   } else {
     SideNavLayout(
       contributors = contributors,
-      isDemo = headerState.isDemo,
-      canManageApiKeys = headerState.canManageApiKeys,
-      canUpload = headerState.canUpload,
+      headerState = headerState,
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
@@ -446,9 +445,7 @@ private class PassTouchesThroughNode(var enabled: Boolean) :
 @Composable
 private fun SideNavLayout(
   contributors: ImmutableSet<BudgetNavEntryContributor>,
-  isDemo: Boolean,
-  canManageApiKeys: Boolean,
-  canUpload: Boolean,
+  headerState: DrawerHeaderState,
   appStack: NavStack<NavKey>,
   activeStack: NavStack<BudgetNavKey>,
   selectedTab: BudgetTab,
@@ -463,9 +460,10 @@ private fun SideNavLayout(
       SideNavRail(selectedTab, onSelectTab, onMenuClick = { showMenu = true })
       BudgetMenu(
         expanded = showMenu,
-        isDemo = isDemo,
-        canManageApiKeys = canManageApiKeys,
-        canUpload = canUpload,
+        isDemo = headerState.isDemo,
+        canManageApiKeys = headerState.canManageApiKeys,
+        canManageUsers = headerState.canManageUsers,
+        canUpload = headerState.canUpload,
         onSelectTab = onSelectTab,
         onSetPrivacyMode = onSetPrivacyMode,
         onAction = onAction,
@@ -684,6 +682,7 @@ private fun BudgetMenu(
   expanded: Boolean,
   isDemo: Boolean,
   canManageApiKeys: Boolean,
+  canManageUsers: Boolean,
   canUpload: Boolean,
   onDismissRequest: () -> Unit,
   onSelectTab: (BudgetTab) -> Unit,
@@ -737,6 +736,16 @@ private fun BudgetMenu(
           onClick = {
             onDismissRequest()
             onAction(OpenApiKeys)
+          },
+        )
+      }
+      if (canManageUsers) {
+        AktualDropdownMenuItem(
+          text = Strings.usersTitle,
+          leadingIcon = AktualIcons.UserGroup,
+          onClick = {
+            onDismissRequest()
+            onAction(OpenUsers)
           },
         )
       }

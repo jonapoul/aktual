@@ -25,6 +25,7 @@ import aktual.log
 import aktual.prefs.AppPreferences
 import aktual.prefs.asStateFlow
 import aktual.prefs.delete
+import aktual.users.domain.CurrentUserHolder
 import alakazam.kotlin.CoroutineContexts
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
@@ -39,9 +40,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,12 +67,18 @@ internal constructor(
   private val zipImporter: ZipBudgetImporter,
   private val budgetCreator: BudgetCreator,
   private val uuids: UuidGenerator,
+  currentUser: CurrentUserHolder,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableEvent = MutableSharedFlow<ListBudgetsEvent>(extraBufferCapacity = 1)
   val event: Flow<ListBudgetsEvent> = mutableEvent.asSharedFlow()
 
   val serverUrl: StateFlow<ServerUrl?> = preferences.serverUrl.asStateFlow(viewModelScope)
+
+  val canManageUsers: StateFlow<Boolean> =
+    currentUser
+      .map { user -> user?.canManageUsers == true }
+      .stateIn(viewModelScope, Eagerly, initialValue = false)
 
   private val mutableState =
     MutableStateFlow<ListBudgetsState>(Loading(preferences.mostRecentNumBudgets.default))

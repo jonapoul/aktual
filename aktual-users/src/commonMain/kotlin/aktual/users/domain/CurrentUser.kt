@@ -15,4 +15,7 @@ data class CurrentUser(
 ) {
   val isAdmin: Boolean
     get() = role == Admin
+
+  val canManageUsers: Boolean
+    get() = isMultiUser && isAdmin
 }

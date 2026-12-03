@@ -26,6 +26,7 @@ flowchart TD
   inspectTheme["Inspect Theme"]
   searchTheme["Search Theme"]
   url["Server URL"]
+  users["User Directory"]
 
   subgraph budgetNavRail["Budget Nav Rail"]
     home["Home"]
@@ -78,6 +79,7 @@ flowchart TD
   budgetList --tap change password--> password
   budgetList --tap settings--> settings
   budgetList --tap change url--> url
+  budgetList --"tap user directory (multi-user admins)"--> users
   budgetList --tap about--> info
 
   settings --tap theme--> themeSettings
@@ -129,6 +131,7 @@ flowchart TD
   budgetNavRail --add bank sync account in drawer--> bankSync
   budgetNavRail --tap account group in drawer--> accountGroupTransactions
   budgetNavRail --tap API keys in budget menu--> apiKeys
+  budgetNavRail --"tap user directory in budget menu (multi-user admins)"--> users
 
   home --tap account--> accountTransactions
   home --add local account--> createAccount

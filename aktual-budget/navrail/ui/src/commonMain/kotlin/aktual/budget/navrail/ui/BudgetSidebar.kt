@@ -39,6 +39,7 @@ import aktual.core.icons.InformationOutline
 import aktual.core.icons.Pencil1
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Upload
+import aktual.core.icons.UserGroup
 import aktual.core.icons.ViewHide
 import aktual.core.icons.ViewShow
 import aktual.core.icons.material.Logout
@@ -948,6 +949,16 @@ private fun DrawerHeader(
             onClick = {
               showMenu = false
               onAction(OpenApiKeys)
+            },
+          )
+        }
+        if (state.canManageUsers) {
+          AktualDropdownMenuItem(
+            text = Strings.usersTitle,
+            leadingIcon = AktualIcons.UserGroup,
+            onClick = {
+              showMenu = false
+              onAction(OpenUsers)
             },
           )
         }

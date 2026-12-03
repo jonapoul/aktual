@@ -8,6 +8,7 @@ import aktual.core.nav.NavEntryContributor
 import aktual.core.nav.NavStack
 import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.nav.SettingsNavRoute
+import aktual.core.nav.UsersNavRoute
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
@@ -45,6 +46,7 @@ internal constructor(
               SwitchFile -> switchFile(stack)
               ExitDemo -> exitDemo(stack)
               Settings -> stack.push(SettingsNavRoute)
+              OpenUsers -> stack.push(UsersNavRoute)
               About -> stack.push(InfoNavRoute)
             }
           },

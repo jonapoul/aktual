@@ -280,6 +280,8 @@ include(
   ":aktual-updates:vm",
   ":aktual-users",
   ":aktual-users:impl",
+  ":aktual-users:ui",
+  ":aktual-users:vm",
   ":detekt-rules",
   ":github-api",
   ":github-api:impl",

@@ -12,11 +12,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal actual fun TopBarActions(onAction: OnAction<ListBudgetsAction>) = Row {
+internal actual fun TopBarActions(
+  canManageUsers: Boolean,
+  onAction: OnAction<ListBudgetsAction>,
+) = Row {
   SettingsButton(modifier = Modifier.padding(horizontal = 5.dp), onAction = onAction)
 
   var showMenu by remember { mutableStateOf(false) }
   MoreButton(modifier = Modifier.padding(horizontal = 5.dp), onClick = { showMenu = !showMenu })
 
-  MoreMenu(showMenu = showMenu, onAction = onAction, onDismissRequest = { showMenu = false })
+  MoreMenu(
+    showMenu = showMenu,
+    canManageUsers = canManageUsers,
+    onAction = onAction,
+    onDismissRequest = { showMenu = false },
+  )
 }

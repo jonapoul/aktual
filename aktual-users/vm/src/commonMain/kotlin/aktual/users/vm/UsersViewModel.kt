@@ -1,0 +1,93 @@
+package aktual.users.vm
+
+import aktual.api.client.UsersApi
+import aktual.api.model.admin.AdminResponse
+import aktual.api.model.admin.User
+import aktual.core.utils.runCatchingCancellable
+import aktual.di.LoggedInScope
+import aktual.di.ViewModelContext
+import aktual.di.newScope
+import aktual.log
+import aktual.users.domain.CurrentUserHolder
+import alakazam.kotlin.requireMessage
+import androidx.compose.runtime.Stable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * The server's users, for admins on multi-user servers.
+ *
+ * See packages/desktop-client/src/components/admin/UserDirectory/UserDirectory.tsx
+ */
+@Stable
+@ViewModelKey
+@ContributesIntoMap(LoggedInScope::class)
+class UsersViewModel
+internal constructor(
+  private val api: UsersApi,
+  private val currentUser: CurrentUserHolder,
+  viewModelContext: ViewModelContext,
+) : ViewModel(viewModelContext.newScope()) {
+  private val mutableState = MutableStateFlow<UsersState>(Loading)
+  private var loadJob: Job? = null
+
+  val state: StateFlow<UsersState> = mutableState.asStateFlow()
+
+  init {
+    reload()
+  }
+
+  fun reload() {
+    loadJob?.cancel()
+    loadJob = viewModelScope.launch {
+      mutableState.update { Loading }
+      val state = load()
+      mutableState.update { state }
+    }
+  }
+
+  private suspend fun load(): UsersState =
+    runCatchingCancellable(
+      attempt = {
+        when (val response = api.list()) {
+          is Success -> {
+            val users = response.data.map { it.toItem() }.sortedWith(USER_ORDER)
+            if (users.isEmpty()) Empty else Loaded(users.toImmutableList())
+          }
+
+          is Failed -> Failure(response.reason?.reason)
+          AdminResponse.Unsupported -> Unsupported
+        }
+      },
+      onFailure = { e ->
+        log.e(e) { "Failed loading users" }
+        Failure(e.requireMessage())
+      },
+    )
+
+  private fun User.toItem() =
+    UserItem(
+      id = id,
+      userName = userName,
+      displayName = displayName?.takeIf { it.isNotBlank() },
+      role = role,
+      isEnabled = isEnabled,
+      isOwner = isOwner,
+      isCurrentUser = id.value == currentUser.value?.userId,
+    )
+
+  private companion object {
+    val USER_ORDER: Comparator<UserItem> =
+      compareByDescending<UserItem> { it.isOwner }
+        .thenBy { (it.displayName ?: it.userName).lowercase() }
+  }
+}

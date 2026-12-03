@@ -12,5 +12,6 @@ kotlin {
     api(project(":aktual-crashes:ui"))
     api(project(":aktual-metrics:ui"))
     api(project(":aktual-prefs:ui"))
+    api(project(":aktual-users:ui"))
   }
 }

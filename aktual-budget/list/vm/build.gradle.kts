@@ -9,6 +9,7 @@ kotlin {
     implementation(libs.okio)
     implementation(project(":aktual-api"))
     implementation(project(":aktual-prefs"))
+    implementation(project(":aktual-users"))
   }
 
   commonTestDependencies {

@@ -23,6 +23,7 @@ import aktual.di.newScope
 import aktual.log
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.SystemUiPreferences
+import aktual.users.domain.CurrentUserHolder
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,6 +62,7 @@ internal constructor(
   private val formatPreferences: BudgetFormatPreferences,
   private val unpostedSchedules: UnpostedSchedules,
   systemUiPreferences: SystemUiPreferences,
+  currentUser: CurrentUserHolder,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   val budgetNavEntryContributors: ImmutableSet<BudgetNavEntryContributor> =
@@ -71,12 +73,15 @@ internal constructor(
       val budgetName by remember { localPreferences.observe(BudgetName) }.collectAsState()
       val cloudFileId by remember { localPreferences.observe(CloudFileId) }.collectAsState()
       val syncState by syncStateHolder.collectAsState()
+      val user by currentUser.collectAsState()
       val remote = server as? Remote
       DrawerHeaderState(
         budgetName = budgetName,
         serverHost = remote?.url?.baseUrl,
         // Keys can't manage other keys, and the budget needs to be on the server
         canManageApiKeys = remote != null && !remote.token.isApiKey && cloudFileId != null,
+        // Upstream offers it from the user menu, so it doesn't need the budget on the server
+        canManageUsers = remote != null && user?.canManageUsers == true,
         canUpload = remote != null && cloudFileId == null,
         syncStatus =
           syncStatus(hasServer = remote != null, isSynced = cloudFileId != null, syncState),
