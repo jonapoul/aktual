@@ -7,17 +7,19 @@ import aktual.budget.reports.components.PREVIEW_CASH_FLOW_DATA
 import aktual.budget.reports.components.ShimmerDashboardItem
 import aktual.budget.reports.ui.Action
 import aktual.budget.reports.ui.Action.Reorder
+import aktual.budget.reports.ui.Action.SetQuery
 import aktual.budget.reports.vm.ChartData
 import aktual.budget.reports.vm.dashboard.DashboardItem
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.dashboard.ReportsDashboardViewModel
+import aktual.budget.reports.vm.search.SearchReportsState
+import aktual.budget.reports.vm.search.SearchReportsState.Results
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.CreateReportNavigator
 import aktual.core.nav.ReportNavigator
-import aktual.core.nav.SearchReportsNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualFab
@@ -27,17 +29,18 @@ import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.CornerFabs
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.SearchFab
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
@@ -54,10 +57,12 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -99,7 +104,6 @@ fun ReportsDashboardScreen(
   back: BackNavigator,
   toReport: ReportNavigator,
   toCreateReport: CreateReportNavigator,
-  toSearch: SearchReportsNavigator,
   viewModel: ReportsDashboardViewModel = metroViewModel(),
 ) {
   val pages by viewModel.allPages.collectAsStateWithLifecycle()
@@ -107,6 +111,9 @@ fun ReportsDashboardScreen(
   val pinnedIds by viewModel.pinnedIds.collectAsStateWithLifecycle()
   val canPin by viewModel.canPin.collectAsStateWithLifecycle()
   val customReportNames by viewModel.customReportNames.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(false) }
   val snackbars = LocalSnackbars.current
   val pinnedMessage = Strings.reportsDashboardPinned
 
@@ -124,6 +131,9 @@ fun ReportsDashboardScreen(
     pinnedIds = pinnedIds,
     canPin = canPin,
     customReportNames = customReportNames,
+    isSearching = isSearching,
+    query = query,
+    searchState = searchState,
     observer = viewModel::observeChartData,
     onAction = { action ->
       when (action) {
@@ -140,7 +150,12 @@ fun ReportsDashboardScreen(
         SaveSettings,
         RevertSettings -> Unit
         CreateNewReport -> viewModel.createReport()
-        OpenSearch -> toSearch()
+        OpenSearch -> isSearching = true
+        CloseSearch -> {
+          isSearching = false
+          viewModel.setQuery("")
+        }
+        is SetQuery -> viewModel.setQuery(action.query)
         is SelectPage -> viewModel.selectPage(action.id)
         is CreatePage -> viewModel.createPage(action.name)
         is RenamePage -> viewModel.renamePage(action.id, action.name)
@@ -161,9 +176,20 @@ internal fun ReportsDashboardScaffold(
   observer: DashboardItemObserver,
   onAction: OnAction<Action>,
   customReportNames: ImmutableMap<CustomReportId, String> = persistentMapOf(),
+  isSearching: Boolean = false,
+  query: String = "",
+  searchState: SearchReportsState = NoQuery,
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberPageListState(selectedPage?.id)
+  val searchListState = rememberLazyListState()
+  val showResults = isSearching && searchState !is NoQuery
+
+  if (isSearching) {
+    HideKeyboardOnScroll(listState)
+    HideKeyboardOnScroll(searchListState)
+  }
+  ScrollToTopOnNewQuery(searchListState, (searchState as? Results)?.query)
   val reorder = rememberReorderState(listState, items)
   var showSavePrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -178,40 +204,16 @@ internal fun ReportsDashboardScaffold(
   BackHandler(enabled = reorder.isEditing) { stopEditing() }
 
   Scaffold(
-    modifier = Modifier.fillMaxSize(),
+    modifier = Modifier.fillMaxSize().imePadding(),
     topBar = {
-      TopAppBar(
+      DashboardTopBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        colors = colors.transparentTopAppBarColors(),
-        navigationIcon = {
-          if (reorder.isEditing) {
-            BackOrDiscardButton(
-              hasChanges = reorder.hasChanges,
-              discardText = Strings.reportsDashboardReorderCancel,
-              onBack = ::stopEditing,
-              onDiscard = ::stopEditing,
-            )
-          } else {
-            NavDrawerIconButton()
-          }
-        },
-        title = {
-          if (reorder.isEditing) {
-            Text(text = Strings.reportsDashboardReorder)
-          } else {
-            DashboardSelector(pages, selectedPage, onAction)
-          }
-        },
-        actions = {
-          if (reorder.isEditing) return@TopAppBar
-          DashboardMenu(
-            page = selectedPage,
-            canDelete = pages.size > 1,
-            canReorder = items.orEmpty().size > 1,
-            onReorder = reorder::startEditing,
-            onAction = onAction,
-          )
-        },
+        pages = pages,
+        selectedPage = selectedPage,
+        canReorder = items.orEmpty().size > 1,
+        reorder = reorder,
+        onStopEditing = ::stopEditing,
+        onAction = onAction,
       )
     },
   ) { innerPadding ->
@@ -221,23 +223,37 @@ internal fun ReportsDashboardScaffold(
         LocalCanPinReports provides canPin,
         LocalCustomReportNames provides customReportNames,
       ) {
-        ReportsDashboardContent(
-          modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
-          contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
-          items = items,
-          pinnedIds = pinnedIds,
-          observer = observer,
-          listState = listState,
-          reorder = reorder,
-          onAction = onAction,
-        )
+        if (showResults) {
+          DashboardSearchResults(
+            // Not under the top bar, since sticky headers ignore content padding and would hide
+            // behind it
+            modifier = Modifier.padding(innerPadding),
+            query = query,
+            state = searchState,
+            listState = searchListState,
+            onAction = onAction,
+          )
+        } else {
+          ReportsDashboardContent(
+            modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
+            contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
+            items = items,
+            pinnedIds = pinnedIds,
+            observer = observer,
+            listState = listState,
+            reorder = reorder,
+            onAction = onAction,
+          )
+        }
       }
 
       DashboardFabs(
-        listState,
+        listState = if (showResults) searchListState else listState,
         isVisible = !reorder.isEditing,
         canCreate = !items.isNullOrEmpty(),
-        onAction,
+        isSearching = isSearching,
+        query = query,
+        onAction = onAction,
       )
 
       Column(modifier = Modifier.align(BottomCenter)) {
@@ -270,22 +286,70 @@ internal fun ReportsDashboardScaffold(
 }
 
 @Composable
+private fun DashboardTopBar(
+  pages: ImmutableList<DashboardPage>,
+  selectedPage: DashboardPage?,
+  canReorder: Boolean,
+  reorder: DashboardReorderState,
+  onStopEditing: () -> Unit,
+  onAction: OnAction<Action>,
+  modifier: Modifier = Modifier,
+) {
+  TopAppBar(
+    modifier = modifier,
+    colors = colors.transparentTopAppBarColors(),
+    navigationIcon = {
+      if (reorder.isEditing) {
+        BackOrDiscardButton(
+          hasChanges = reorder.hasChanges,
+          discardText = Strings.reportsDashboardReorderCancel,
+          onBack = onStopEditing,
+          onDiscard = onStopEditing,
+        )
+      } else {
+        NavDrawerIconButton()
+      }
+    },
+    title = {
+      if (reorder.isEditing) {
+        Text(text = Strings.reportsDashboardReorder)
+      } else {
+        DashboardSelector(pages, selectedPage, onAction)
+      }
+    },
+    actions = {
+      if (reorder.isEditing) return@TopAppBar
+      DashboardMenu(
+        page = selectedPage,
+        canDelete = pages.size > 1,
+        canReorder = canReorder,
+        onReorder = reorder::startEditing,
+        onAction = onAction,
+      )
+    },
+  )
+}
+
+@Composable
 private fun BoxScope.DashboardFabs(
   listState: LazyListState,
   isVisible: Boolean,
   canCreate: Boolean,
+  isSearching: Boolean,
+  query: String,
   onAction: OnAction<Action>,
 ) {
   val isExpanded = listState.isScrollingUp()
-  CornerFabs(
-    start = {
-      SearchFab(
-        contentDescription = Strings.reportsDashboardSearch,
-        isVisible = isVisible,
-        isFaded = !isExpanded,
-        onClick = { onAction(OpenSearch) },
-      )
-    },
+  SearchCornerFabs(
+    isSearching = isSearching,
+    query = query,
+    contentDescription = Strings.reportsDashboardSearch,
+    placeholder = Strings.reportsSearchPlaceholder,
+    onOpenSearch = { onAction(OpenSearch) },
+    onCloseSearch = { onAction(CloseSearch) },
+    onQueryChange = { onAction(SetQuery(it)) },
+    isSearchVisible = isVisible,
+    isFaded = !isExpanded,
     end = {
       AktualFab(
         text = Strings.reportsDashboardFabCreate,

@@ -30,6 +30,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.extracting
 import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
@@ -432,6 +433,43 @@ class ListTagsViewModelTest {
     assertThat(sync.changes)
       .extracting(LocalChange::row, LocalChange::column, LocalChange::value)
       .containsExactly(Triple("show-hidden-tags", "value", MessageValue.String("true")))
+  }
+
+  @Test
+  fun `Query matches names and descriptions case-insensitively`() = runDatabaseTest { scope ->
+    insertTag(id = "rent-id", tag = "rent", description = "Monthly FOOD and housing")
+    insertTag(id = "groceries-id", tag = "groceries", description = "Weekly shop")
+    insertTag(id = "food-id", tag = "Food")
+    val viewModel = createViewModel(scope)
+
+    viewModel.setQuery(" #food ")
+
+    viewModel.state.test {
+      assertThat(awaitQuery("food"))
+        .prop(Success::tags)
+        .extracting(TagItem::tag)
+        .containsExactly("Food", "rent")
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Query with no matches gives an empty success`() = runDatabaseTest { scope ->
+    insertTag(id = "groceries-id", tag = "groceries")
+    val viewModel = createViewModel(scope)
+
+    viewModel.setQuery("xyz")
+
+    viewModel.state.test {
+      assertThat(awaitQuery("xyz")).prop(Success::tags).isEmpty()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  private suspend fun ReceiveTurbine<ListTagsState>.awaitQuery(query: String): Success {
+    var state = awaitItem()
+    while (state !is Success || state.query != query) state = awaitItem()
+    return state
   }
 
   private suspend fun ListTagsViewModel.awaitTags(): List<TagItem> {

@@ -12,59 +12,34 @@ import aktual.budget.reports.vm.dashboard.DashboardPages
 import aktual.budget.reports.vm.dashboard.displayName
 import aktual.budget.reports.vm.search.SearchReportsState.Results
 import aktual.core.utils.snippet
-import aktual.di.BudgetScope
-import aktual.di.ViewModelContext
-import aktual.di.newScope
-import androidx.compose.runtime.Stable
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.CreationExtras
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
-import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
+import dev.zacsweers.metro.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
-@Stable
-@AssistedInject
-class SearchReportsViewModel
-internal constructor(
-  @Assisted private val savedState: SavedStateHandle,
+// Searches every dashboard page's reports, for the dashboard's search FAB
+@Inject
+internal class ReportsSearch(
   dashboardDao: DashboardDao,
   customReportsDao: CustomReportsDao,
   pages: DashboardPages,
   private val decoder: DashboardItemDecoder,
-  viewModelContext: ViewModelContext,
-) : ViewModel(viewModelContext.newScope()) {
-  @AssistedFactory
-  @ViewModelAssistedFactoryKey(SearchReportsViewModel::class)
-  @ContributesIntoMap(BudgetScope::class)
-  fun interface Factory : ViewModelAssistedFactory {
-    override fun create(extras: CreationExtras): SearchReportsViewModel =
-      create(extras.createSavedStateHandle())
-
-    fun create(@Assisted savedState: SavedStateHandle): SearchReportsViewModel
-  }
-
-  val query: StateFlow<String> = savedState.getStateFlow(KEY_QUERY, initialValue = "")
-
+) {
   private val groups: Flow<List<SearchReportsGroup>> =
     combine(pages.all, dashboardDao.observeAll(), customReportsDao.observeNames(), ::mapGroups)
 
-  val state: StateFlow<SearchReportsState> =
-    combine(query, groups, ::search).stateIn(viewModelScope, Eagerly, initialValue = NoQuery)
-
-  fun setQuery(query: String) {
-    savedState[KEY_QUERY] = query
-  }
+  // Only watches the reports while there's a query
+  fun results(query: Flow<String>): Flow<SearchReportsState> =
+    query
+      .map { it.isNotBlank() }
+      .distinctUntilChanged()
+      .flatMapLatest { active ->
+        if (active) combine(query, groups, ::search) else flowOf(SearchReportsState.NoQuery)
+      }
 
   private fun mapGroups(
     pages: List<DashboardPage>,
@@ -119,9 +94,5 @@ internal constructor(
     return name?.contains(query, ignoreCase = true) == true ||
       content?.contains(query, ignoreCase = true) == true ||
       typeQuery.isNotEmpty() && type.name.contains(typeQuery, ignoreCase = true)
-  }
-
-  private companion object {
-    const val KEY_QUERY = "query"
   }
 }

@@ -6,6 +6,7 @@
   <string name="input_clear">Clear</string>
   <string name="input_invalid">Invalid input</string>
   <string name="input_close">Close</string>
+  <string name="search_close">Close search</string>
   <string name="input_add">Add</string>
   <string name="input_subtract">Subtract</string>
   <string name="input_multiply">Multiply</string>
@@ -1416,7 +1417,6 @@
   <string name="reports_dashboard_reorder_discard">Discard</string>
 
   <string name="reports_search_placeholder">Search reports</string>
-  <string name="reports_search_prompt">Enter some text to search across all dashboards</string>
   <string name="reports_search_no_results">No reports match “%1$s”</string>
 
   <string name="reports_choose_type_title">Choose report type</string>
@@ -1893,7 +1893,6 @@
   <string name="rules_toolbar_search">Search</string>
   <string name="rules_create">Create</string>
   <string name="rules_search_placeholder">Search rules</string>
-  <string name="rules_search_prompt">Enter some text to search rule conditions and actions</string>
   <string name="rules_search_no_results">No rules match “%1$s”</string>
   <string name="rules_search_payee_no_results">No rules refer to this payee</string>
   <string name="rules_search_payee_remove">Stop filtering by %1$s</string>
@@ -2057,7 +2056,6 @@
   <string name="list_schedules_failure_default_message">Unknown cause</string>
   <string name="list_schedules_search">Search</string>
   <string name="list_schedules_search_placeholder">Search schedules</string>
-  <string name="list_schedules_search_prompt">Enter some text to search schedule names, payees and accounts</string>
   <string name="list_schedules_search_no_results">No schedules match “%1$s”</string>
   <string name="list_schedules_delete">Delete</string>
   <string name="list_schedules_post">Post</string>
@@ -2205,7 +2203,6 @@
   <string name="tags_empty">No tags yet</string>
   <string name="tags_search">Search</string>
   <string name="tags_search_placeholder">Search tags</string>
-  <string name="tags_search_prompt">Enter some text to search tag names and descriptions</string>
   <string name="tags_search_no_results">No tags match “%1$s”</string>
   <string name="tags_create">Create tag</string>
   <string name="tags_fab_create">Create</string>

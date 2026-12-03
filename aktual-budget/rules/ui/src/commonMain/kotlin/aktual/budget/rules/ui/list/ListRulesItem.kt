@@ -63,6 +63,7 @@ internal fun ListRulesItem(
   onOpenChange: (Boolean) -> Unit,
   onAction: OnAction<ListRulesAction>,
   modifier: Modifier = Modifier,
+  query: String = "",
 ) {
   val deleteBackground = colors.errorText
   SwipeToReveal(
@@ -84,7 +85,7 @@ internal fun ListRulesItem(
     modifier = modifier,
     shape = RowShape,
   ) {
-    ListRulesItemRow(rule = rule, onClick = { onAction(Edit(rule.id)) })
+    ListRulesItemRow(rule = rule, query = query, onClick = { onAction(Edit(rule.id)) })
   }
 }
 

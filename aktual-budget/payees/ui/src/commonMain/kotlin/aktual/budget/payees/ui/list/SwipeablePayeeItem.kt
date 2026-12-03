@@ -31,11 +31,13 @@ internal fun SwipeablePayeeItem(
   onAction: OnAction<ListPayeesAction>,
   modifier: Modifier = Modifier,
   showLearningOff: Boolean = false,
+  query: String = "",
 ) {
   if (payee.isTransfer) {
     PayeeItem(
       modifier = modifier,
       payee = payee,
+      query = query,
       onClick = { onAction(OpenPayee(payee.id)) },
       onClickRules = { onAction(OpenRules(payee)) },
       showLearningOff = showLearningOff,
@@ -85,6 +87,7 @@ internal fun SwipeablePayeeItem(
   ) {
     PayeeItem(
       payee = payee,
+      query = query,
       onClick = { onAction(OpenPayee(payee.id)) },
       onClickRules = { onAction(OpenRules(payee)) },
       showLearningOff = showLearningOff,

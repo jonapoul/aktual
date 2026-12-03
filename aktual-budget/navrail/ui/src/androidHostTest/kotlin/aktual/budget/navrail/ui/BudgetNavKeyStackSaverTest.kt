@@ -33,10 +33,6 @@ import aktual.core.nav.ReportNavRoute
 import aktual.core.nav.ReportsListNavRoute
 import aktual.core.nav.ScheduleTransactionsNavRoute
 import aktual.core.nav.SearchPayeeLocationsNavRoute
-import aktual.core.nav.SearchPayeesNavRoute
-import aktual.core.nav.SearchReportsNavRoute
-import aktual.core.nav.SearchRulesNavRoute
-import aktual.core.nav.SearchTagsNavRoute
 import aktual.core.nav.SyncedTransactionsNavRoute
 import aktual.core.nav.TransactionNavRoute
 import aktual.core.nav.TransactionsNavRoute
@@ -70,21 +66,18 @@ class BudgetNavKeyStackSaverTest {
         ReportsListNavRoute,
         ReportNavRoute(WidgetId("widget")),
         CreateReportNavRoute(DashboardPageId("page")),
-        SearchReportsNavRoute,
-        ListRulesNavRoute,
+        ListRulesNavRoute(),
         EditRuleNavRoute(RuleId("rule")),
         CreateRuleNavRoute(),
         CreateRuleNavRoute(PayeeId("payee")),
-        SearchRulesNavRoute(PayeeId("payee")),
+        ListRulesNavRoute(PayeeId("payee")),
         ListSchedulesNavRoute,
         CreateScheduleNavRoute,
         EditScheduleNavRoute(ScheduleId("schedule")),
         ListTagsNavRoute,
         CreateTagNavRoute,
-        SearchTagsNavRoute,
         EditTagNavRoute(TagId("tag")),
         ListPayeesNavRoute,
-        SearchPayeesNavRoute,
         EditPayeeNavRoute(PayeeId("payee")),
         ListPayeeLocationsNavRoute,
         SearchPayeeLocationsNavRoute,

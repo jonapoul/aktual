@@ -15,9 +15,7 @@ import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.dashboard.DashboardPages
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.test.TestBudgetLocalPreferences
-import aktual.test.viewModelContext
 import alakazam.test.TestCoroutineContexts
-import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
@@ -25,12 +23,17 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-class SearchReportsViewModelTest {
+class ReportsSearchTest {
   @Test
   fun `Blank query prompts for input`() = runSearchTest { viewModel, _ ->
     viewModel.state.test {
@@ -228,7 +231,17 @@ class SearchReportsViewModelTest {
 
   private fun json(string: String): JsonObject = Json.decodeFromString(string)
 
-  private fun runSearchTest(action: suspend (SearchReportsViewModel, DashboardSync) -> Unit) =
+  private class Harness(search: ReportsSearch, scope: CoroutineScope) {
+    private val query = MutableStateFlow("")
+    val state: StateFlow<SearchReportsState> =
+      search.results(query).stateIn(scope, Eagerly, initialValue = NoQuery)
+
+    fun setQuery(value: String) {
+      query.update { value }
+    }
+  }
+
+  private fun runSearchTest(action: suspend (Harness, DashboardSync) -> Unit) =
     runSyncedDatabaseTest { scope, controller ->
       dashboardPagesQueries.withoutResult {
         insert(
@@ -249,13 +262,12 @@ class SearchReportsViewModelTest {
         )
       }
       val dispatcher = StandardTestDispatcher(scope.testScheduler)
-      // Keep viewModelScope on the test scheduler, so its queries can't outlive the database
+      // Keep the queries on the test scheduler, so they can't outlive the database
       val contexts = TestCoroutineContexts(dispatcher)
       val dao = DashboardDao(this, contexts)
       val sync = DashboardSync(dao, controller)
-      val viewModel =
-        SearchReportsViewModel(
-          savedState = SavedStateHandle(),
+      val search =
+        ReportsSearch(
           dashboardDao = dao,
           customReportsDao = CustomReportsDao(this, contexts),
           pages =
@@ -266,10 +278,9 @@ class SearchReportsViewModelTest {
               uuidGenerator = { "unused" },
             ),
           decoder = DashboardItemDecoder(),
-          viewModelContext = scope.viewModelContext,
         )
-      action(viewModel, sync)
-      // Let the VM's eager queries finish before the database closes
+      action(Harness(search, scope.backgroundScope), sync)
+      // Let the eager queries finish before the database closes
       scope.advanceUntilIdle()
     }
 

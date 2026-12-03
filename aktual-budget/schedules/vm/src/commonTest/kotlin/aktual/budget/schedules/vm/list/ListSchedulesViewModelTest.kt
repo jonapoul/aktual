@@ -45,6 +45,7 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
@@ -483,6 +484,41 @@ class ListSchedulesViewModelTest {
     assertThat(viewModel.state.awaitSchedules())
       .extracting(Schedule::name)
       .containsExactly("Power", "Rent", null)
+  }
+
+  @Test
+  fun `Query matches name, payee and account case-insensitively`() = runDatabaseTest { scope ->
+    insertSchedule(id = "a", name = "Monthly RENT", payee = "Landlord", account = "Checking")
+    insertSchedule(id = "b", name = "Power", payee = "Rentokil", account = "Checking")
+    insertSchedule(id = "c", name = null, payee = "Gym", account = "Rent account")
+    insertSchedule(id = "d", name = "Phone", payee = "Telco", account = "Savings")
+    val viewModel = createViewModel(scope, TestBudgetSync())
+
+    viewModel.setQuery(" rent ")
+
+    viewModel.state.test {
+      assertThat(awaitSuccess()).all {
+        prop(Success::query).isEqualTo("rent")
+        prop(Success::schedules)
+          .extracting(Schedule::payeeName)
+          .containsExactlyInAnyOrder("Landlord", "Rentokil", "Gym")
+      }
+    }
+  }
+
+  @Test
+  fun `Query with no matches gives an empty success`() = runDatabaseTest { scope ->
+    insertSchedule(id = "rent", name = "Rent", payee = "Landlord", account = "Checking")
+    val viewModel = createViewModel(scope, TestBudgetSync())
+
+    viewModel.setQuery("xyz")
+
+    viewModel.state.test {
+      assertThat(awaitSuccess()).all {
+        prop(Success::query).isEqualTo("xyz")
+        prop(Success::schedules).isEmpty()
+      }
+    }
   }
 
   private suspend fun StateFlow<ListSchedulesState>.awaitSchedules(): List<Schedule> {

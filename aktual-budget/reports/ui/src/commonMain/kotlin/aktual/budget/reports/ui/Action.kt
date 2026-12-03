@@ -38,6 +38,10 @@ internal sealed interface Action {
 
   data object OpenSearch : Action
 
+  data object CloseSearch : Action
+
+  @JvmInline value class SetQuery(val query: String) : Action
+
   @JvmInline value class SelectPage(val id: DashboardPageId) : Action
 
   @JvmInline value class CreatePage(val name: String) : Action

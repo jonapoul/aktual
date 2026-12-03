@@ -85,12 +85,8 @@ data class CreateTransactionNavRoute(
 
 @Serializable data class NewCustomReportNavRoute(val page: DashboardPageId) : BudgetNavKey.Reports
 
-@Serializable data object SearchReportsNavRoute : BudgetNavKey.Reports
-
-@Serializable data object ListRulesNavRoute : BudgetNavKey.Rules
-
 // Filtered to the rules referring to payee, when set
-@Serializable data class SearchRulesNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
+@Serializable data class ListRulesNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
 
 @Serializable data class EditRuleNavRoute(val id: RuleId) : BudgetNavKey.Rules
 
@@ -101,21 +97,15 @@ data class CreateTransactionNavRoute(
 
 @Serializable data object CreateScheduleNavRoute : BudgetNavKey.Schedules
 
-@Serializable data object SearchSchedulesNavRoute : BudgetNavKey.Schedules
-
 @Serializable data class EditScheduleNavRoute(val id: ScheduleId) : BudgetNavKey.Schedules
 
 @Serializable data object ListTagsNavRoute : BudgetNavKey.Tags
 
 @Serializable data object CreateTagNavRoute : BudgetNavKey.Tags
 
-@Serializable data object SearchTagsNavRoute : BudgetNavKey.Tags
-
 @Serializable data class EditTagNavRoute(val id: TagId) : BudgetNavKey.Tags
 
 @Serializable data object ListPayeesNavRoute : BudgetNavKey.Payees
-
-@Serializable data object SearchPayeesNavRoute : BudgetNavKey.Payees
 
 @Serializable data class EditPayeeNavRoute(val id: PayeeId) : BudgetNavKey.Payees
 

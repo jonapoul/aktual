@@ -18,7 +18,6 @@ import aktual.budget.payees.vm.edit.EditPayeeViewModel
 import aktual.budget.payees.vm.list.ListPayeesViewModel
 import aktual.budget.payees.vm.locations.ListPayeeLocationsViewModel
 import aktual.budget.payees.vm.locations.SearchPayeeLocationsViewModel
-import aktual.budget.payees.vm.search.SearchPayeesViewModel
 import aktual.budget.reports.vm.choosetype.ChooseReportTypeViewModel
 import aktual.budget.reports.vm.dashboard.ReportsDashboardViewModel
 import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
@@ -26,16 +25,12 @@ import aktual.budget.reports.vm.report.CustomReportViewModel
 import aktual.budget.reports.vm.report.FormulaReportViewModel
 import aktual.budget.reports.vm.report.NewCustomReportViewModel
 import aktual.budget.reports.vm.report.ReportViewModel
-import aktual.budget.reports.vm.search.SearchReportsViewModel
 import aktual.budget.rules.vm.edit.EditRuleViewModel
 import aktual.budget.rules.vm.list.ListRulesViewModel
-import aktual.budget.rules.vm.search.SearchRulesViewModel
 import aktual.budget.schedules.vm.list.ListSchedulesViewModel
-import aktual.budget.schedules.vm.search.SearchSchedulesViewModel
 import aktual.budget.sync.vm.SyncBudgetViewModel
 import aktual.budget.tags.vm.edit.EditTagViewModel
 import aktual.budget.tags.vm.list.ListTagsViewModel
-import aktual.budget.tags.vm.search.SearchTagsViewModel
 import aktual.budget.transactions.vm.TransactionsViewModel
 import aktual.budget.transactions.vm.edit.EditTransactionTarget
 import aktual.budget.transactions.vm.edit.EditTransactionViewModel
@@ -180,8 +175,6 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
 
   @Test fun listPayeeLocations() = testVm<ListPayeeLocationsViewModel>()
 
-  @Test fun listRules() = testVm<ListRulesViewModel>()
-
   @Test fun listSchedules() = testVm<ListSchedulesViewModel>()
 
   @Test fun listTags() = testVm<ListTagsViewModel>()
@@ -194,19 +187,11 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
 
   @Test fun reportDashboard() = testVm<ReportsDashboardViewModel>()
 
-  @Test fun searchPayees() = testSavedStateVM<SearchPayeesViewModel>()
-
   @Test fun searchPayeeLocations() = testSavedStateVM<SearchPayeeLocationsViewModel>()
-
-  @Test fun searchReports() = testSavedStateVM<SearchReportsViewModel>()
-
-  @Test fun searchSchedules() = testSavedStateVM<SearchSchedulesViewModel>()
 
   @Test fun searchSettings() = testSavedStateVM<SearchSettingsViewModel>()
 
   @Test fun settings() = testVm<SettingsViewModel>()
-
-  @Test fun searchTags() = testSavedStateVM<SearchTagsViewModel>()
 
   @Test fun securitySettings() = testVm<SecuritySettingsViewModel>()
 
@@ -294,8 +279,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
     }
 
   @Test
-  fun searchRules() =
-    testAssistedVM<SearchRulesViewModel, SearchRulesViewModel.Factory> {
+  fun listRules() =
+    testAssistedVM<ListRulesViewModel, ListRulesViewModel.Factory> {
       create(null, SavedStateHandle())
     }
 

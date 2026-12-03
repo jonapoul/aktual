@@ -14,6 +14,10 @@ internal data object CreateNew : ListSchedulesAction
 
 internal data object OpenSearch : ListSchedulesAction
 
+internal data object CloseSearch : ListSchedulesAction
+
+@JvmInline internal value class SetQuery(val query: String) : ListSchedulesAction
+
 @JvmInline internal value class Delete(val schedule: Schedule) : ListSchedulesAction
 
 @JvmInline internal value class Post(val schedule: Schedule) : ListSchedulesAction

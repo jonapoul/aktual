@@ -9,6 +9,10 @@ internal data object Retry : ListPayeesAction
 
 internal data object OpenSearch : ListPayeesAction
 
+internal data object CloseSearch : ListPayeesAction
+
+@JvmInline internal value class SetQuery(val query: String) : ListPayeesAction
+
 internal data object ToggleUnusedOnly : ListPayeesAction
 
 internal data object OpenCategoryLearning : ListPayeesAction

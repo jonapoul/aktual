@@ -2,7 +2,6 @@ package aktual.budget.tags.ui
 
 import aktual.budget.tags.ui.edit.EditTagScreen
 import aktual.budget.tags.ui.list.ListTagsScreen
-import aktual.budget.tags.ui.search.SearchTagsScreen
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.BudgetEntryScope
 import aktual.core.nav.BudgetNavEntryContributor
@@ -12,8 +11,6 @@ import aktual.core.nav.EditTagNavRoute
 import aktual.core.nav.EditTagNavigator
 import aktual.core.nav.ListTagsNavRoute
 import aktual.core.nav.NavStack
-import aktual.core.nav.SearchTagsNavRoute
-import aktual.core.nav.SearchTagsNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.di.BudgetScope
 import androidx.navigation3.runtime.NavKey
@@ -29,12 +26,7 @@ class TagsNavEntryContributor : BudgetNavEntryContributor {
       ListTagsScreen(
         toEdit = EditTagNavigator(stack),
         toTransactions = TransactionsNavigator(stack),
-        toSearch = SearchTagsNavigator(stack),
       )
-    }
-
-    budgetEntry<SearchTagsNavRoute> {
-      SearchTagsScreen(back = BackNavigator(stack), toEdit = EditTagNavigator(stack))
     }
 
     budgetEntry<CreateTagNavRoute> { EditTagScreen(id = null, back = BackNavigator(stack)) }

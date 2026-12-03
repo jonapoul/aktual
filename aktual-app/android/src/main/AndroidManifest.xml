@@ -27,7 +27,8 @@
       android:name="aktual.app.android.AktualActivity"
       android:exported="true"
       android:launchMode="singleInstance"
-      android:theme="@style/Theme.Aktual.SplashScreen">
+      android:theme="@style/Theme.Aktual.SplashScreen"
+      android:windowSoftInputMode="adjustResize">
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />

@@ -16,10 +16,10 @@ import aktual.core.icons.Refresh
 import aktual.core.icons.ViewHide
 import aktual.core.icons.ViewShow
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.Sort
 import aktual.core.l10n.Strings
 import aktual.core.nav.EditTagNavigator
-import aktual.core.nav.SearchTagsNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
@@ -30,11 +30,11 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.CornerFabs
 import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerIconButton
 import aktual.core.ui.OnAction
@@ -42,7 +42,9 @@ import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.SearchFab
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
+import aktual.core.ui.SearchMessage
 import aktual.core.ui.SortDialog
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
@@ -75,6 +77,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -87,12 +90,13 @@ import kotlinx.collections.immutable.ImmutableList
 internal fun ListTagsScreen(
   toEdit: EditTagNavigator,
   toTransactions: TransactionsNavigator,
-  toSearch: SearchTagsNavigator,
   modifier: Modifier = Modifier,
   viewModel: ListTagsViewModel = metroViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val showHidden by viewModel.showHidden.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(false) }
   val snackbars = LocalSnackbars.current
 
   LaunchedEffect(viewModel) {
@@ -114,10 +118,17 @@ internal fun ListTagsScreen(
     modifier = modifier,
     state = state,
     showHidden = showHidden,
+    isSearching = isSearching,
+    query = query,
     onAction = { action ->
       when (action) {
         Retry -> viewModel.retry()
-        OpenSearch -> toSearch()
+        OpenSearch -> isSearching = true
+        CloseSearch -> {
+          isSearching = false
+          viewModel.setQuery("")
+        }
+        is SetQuery -> viewModel.setQuery(action.query)
         CreateTag -> toEdit()
         is EditTag -> toEdit(action.id)
         is DeleteTag -> viewModel.delete(action.id)
@@ -136,10 +147,15 @@ private fun ListTagsScaffold(
   onAction: OnAction<ListTagsAction>,
   modifier: Modifier = Modifier,
   showHidden: Boolean = false,
+  isSearching: Boolean = false,
+  query: String = "",
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
   val successState = state as? Success
+
+  if (isSearching) HideKeyboardOnScroll(listState)
+  ScrollToTopOnNewQuery(listState, successState?.query)
   var showSortDialog by remember { mutableStateOf(false) }
 
   if (showSortDialog) {
@@ -197,15 +213,16 @@ private fun ListTagsScaffold(
       }
 
       val isExpanded = listState.isScrollingUp()
-      CornerFabs(
-        start = {
-          SearchFab(
-            contentDescription = Strings.tagsSearch,
-            isVisible = successState != null,
-            isFaded = !isExpanded,
-            onClick = { onAction(OpenSearch) },
-          )
-        },
+      SearchCornerFabs(
+        isSearching = isSearching,
+        query = query,
+        contentDescription = Strings.tagsSearch,
+        placeholder = Strings.tagsSearchPlaceholder,
+        onOpenSearch = { onAction(OpenSearch) },
+        onCloseSearch = { onAction(CloseSearch) },
+        onQueryChange = { onAction(SetQuery(it)) },
+        isSearchVisible = successState != null,
+        isFaded = !isExpanded,
         end = {
           AktualFab(
             text = Strings.tagsFabCreate,
@@ -262,18 +279,27 @@ private fun ListTagsContent(
       )
 
     is Success ->
-      TagsList(
-        tags = state.tags,
-        listState = listState,
-        contentPadding = padding,
-        onAction = onAction,
-      )
+      if (state.tags.isEmpty()) {
+        SearchMessage(
+          icon = MaterialIcons.SearchOff,
+          text = Strings.tagsSearchNoResults(state.query),
+        )
+      } else {
+        TagsList(
+          tags = state.tags,
+          query = state.query,
+          listState = listState,
+          contentPadding = padding,
+          onAction = onAction,
+        )
+      }
   }
 }
 
 @Composable
 private fun TagsList(
   tags: ImmutableList<TagItem>,
+  query: String,
   listState: LazyListState,
   contentPadding: PaddingValues,
   onAction: OnAction<ListTagsAction>,
@@ -292,6 +318,7 @@ private fun TagsList(
       TagItem(
         modifier = Modifier.animateItem(),
         tag = tag,
+        query = query,
         isOpen = openTagId == tag.id,
         onOpenChange = { open ->
           openTagId =

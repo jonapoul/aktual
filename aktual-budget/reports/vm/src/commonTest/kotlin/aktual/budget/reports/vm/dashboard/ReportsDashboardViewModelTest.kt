@@ -18,6 +18,7 @@ import aktual.budget.reports.vm.chartDataLoader
 import aktual.budget.reports.vm.emptyCustomReport
 import aktual.budget.reports.vm.pinned.PinnedReportsImpl
 import aktual.budget.reports.vm.runSyncedDatabaseTest
+import aktual.budget.reports.vm.search.ReportsSearch
 import aktual.core.utils.Calendar
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.assertThatNextEmission
@@ -164,6 +165,7 @@ class ReportsDashboardViewModelTest {
           ),
         customReports = CustomReportSync(customReports, controller, calendar),
         customReportsDao = customReports,
+        search = ReportsSearch(dao, customReports, dashboardPages, DashboardItemDecoder()),
         viewModelContext = scope.viewModelContext,
       )
     action(viewModel, sync, scope)

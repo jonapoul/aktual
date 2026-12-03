@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +74,29 @@ fun SearchScaffold(
   focusOnOpen: Boolean = true,
   content: @Composable (PaddingValues) -> Unit,
 ) {
+  HideKeyboardOnScroll(listState)
+
+  Scaffold(
+    modifier = modifier.fillMaxSize().imePadding(),
+    topBar = {
+      TopAppBar(
+        colors = colors.transparentTopAppBarColors(),
+        navigationIcon = { NavBackIconButton(onClick = onBack) },
+        title = {
+          SearchField(initialQuery, placeholder, onQueryChange, focusOnOpen = focusOnOpen)
+        },
+      )
+    },
+  ) { innerPadding ->
+    Box(modifier = Modifier.fillMaxSize()) {
+      PageBackground()
+      content(innerPadding)
+    }
+  }
+}
+
+@Composable
+fun HideKeyboardOnScroll(listState: LazyListState) {
   val keyboard = LocalSoftwareKeyboardController.current
   val focusManager = LocalFocusManager.current
 
@@ -84,32 +108,19 @@ fun SearchScaffold(
         focusManager.clearFocus()
       }
   }
-
-  Scaffold(
-    modifier = modifier.fillMaxSize().imePadding(),
-    topBar = {
-      TopAppBar(
-        colors = colors.transparentTopAppBarColors(),
-        navigationIcon = { NavBackIconButton(onClick = onBack) },
-        title = { SearchField(initialQuery, placeholder, focusOnOpen, onQueryChange) },
-      )
-    },
-  ) { innerPadding ->
-    Box(modifier = Modifier.fillMaxSize()) {
-      PageBackground()
-      content(innerPadding)
-    }
-  }
 }
 
+/** Debounced search text field, for a top bar title. */
 @OptIn(FlowPreview::class)
 @Composable
-private fun SearchField(
+fun SearchField(
   initialQuery: String,
   placeholder: String,
-  focusOnOpen: Boolean,
   onQueryChange: (String) -> Unit,
   modifier: Modifier = Modifier,
+  focusOnOpen: Boolean = true,
+  clearable: Boolean = true,
+  colors: TextFieldColors = AktualTheme.colors.textField(),
 ) {
   val state = rememberTextFieldState(initialText = initialQuery)
   val focusRequester = remember { FocusRequester() }
@@ -139,7 +150,8 @@ private fun SearchField(
       singleLine = true,
       placeholderText = placeholder,
       showBorder = false,
-      clearable = true,
+      clearable = clearable,
+      colors = colors,
       keyboardOptions = KeyboardOptions(imeAction = Search),
       onKeyboardAction = {
         keyboard?.hide()

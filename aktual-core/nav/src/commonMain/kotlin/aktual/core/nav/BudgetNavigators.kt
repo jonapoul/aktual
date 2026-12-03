@@ -109,13 +109,8 @@ class NewCustomReportNavigator(private val stack: NavStack<BudgetNavKey>) {
 }
 
 @Immutable
-class SearchReportsNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke() = stack.push(SearchReportsNavRoute)
-}
-
-@Immutable
 class ListRulesNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke() = stack.push(ListRulesNavRoute)
+  operator fun invoke(payee: PayeeId? = null) = stack.push(ListRulesNavRoute(payee))
 }
 
 @Immutable
@@ -123,11 +118,6 @@ class EditRuleNavigator(private val stack: NavStack<BudgetNavKey>) {
   operator fun invoke(id: RuleId) = stack.push(EditRuleNavRoute(id))
 
   operator fun invoke(payee: PayeeId? = null) = stack.push(CreateRuleNavRoute(payee))
-}
-
-@Immutable
-class SearchRulesNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke(payee: PayeeId? = null) = stack.push(SearchRulesNavRoute(payee))
 }
 
 @Immutable
@@ -143,11 +133,6 @@ class EditScheduleNavigator(private val stack: NavStack<BudgetNavKey>) {
 }
 
 @Immutable
-class SearchSchedulesNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke() = stack.push(SearchSchedulesNavRoute)
-}
-
-@Immutable
 class ListTagsNavigator(private val stack: NavStack<BudgetNavKey>) {
   operator fun invoke() = stack.push(ListTagsNavRoute)
 }
@@ -157,16 +142,6 @@ class EditTagNavigator(private val stack: NavStack<BudgetNavKey>) {
   operator fun invoke() = stack.push(CreateTagNavRoute)
 
   operator fun invoke(id: TagId) = stack.push(EditTagNavRoute(id))
-}
-
-@Immutable
-class SearchTagsNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke() = stack.push(SearchTagsNavRoute)
-}
-
-@Immutable
-class SearchPayeesNavigator(private val stack: NavStack<BudgetNavKey>) {
-  operator fun invoke() = stack.push(SearchPayeesNavRoute)
 }
 
 @Immutable

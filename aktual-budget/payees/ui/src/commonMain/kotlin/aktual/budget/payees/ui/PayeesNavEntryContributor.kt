@@ -4,7 +4,6 @@ import aktual.budget.payees.ui.edit.EditPayeeScreen
 import aktual.budget.payees.ui.list.ListPayeesScreen
 import aktual.budget.payees.ui.locations.ListPayeeLocationsScreen
 import aktual.budget.payees.ui.locations.SearchPayeeLocationsScreen
-import aktual.budget.payees.ui.search.SearchPayeesScreen
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.BudgetEntryScope
 import aktual.core.nav.BudgetNavEntryContributor
@@ -15,12 +14,10 @@ import aktual.core.nav.EditRuleNavigator
 import aktual.core.nav.ListPayeeLocationsNavRoute
 import aktual.core.nav.ListPayeeLocationsNavigator
 import aktual.core.nav.ListPayeesNavRoute
+import aktual.core.nav.ListRulesNavigator
 import aktual.core.nav.NavStack
 import aktual.core.nav.SearchPayeeLocationsNavRoute
 import aktual.core.nav.SearchPayeeLocationsNavigator
-import aktual.core.nav.SearchPayeesNavRoute
-import aktual.core.nav.SearchPayeesNavigator
-import aktual.core.nav.SearchRulesNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.di.BudgetScope
 import androidx.navigation3.runtime.NavKey
@@ -35,19 +32,9 @@ class PayeesNavEntryContributor : BudgetNavEntryContributor {
     budgetEntry<ListPayeesNavRoute> {
       ListPayeesScreen(
         toEdit = EditPayeeNavigator(stack),
-        toSearch = SearchPayeesNavigator(stack),
         toLocations = ListPayeeLocationsNavigator(stack),
         editRule = EditRuleNavigator(stack),
-        searchRules = SearchRulesNavigator(stack),
-      )
-    }
-
-    budgetEntry<SearchPayeesNavRoute> {
-      SearchPayeesScreen(
-        back = BackNavigator(stack),
-        toEdit = EditPayeeNavigator(stack),
-        editRule = EditRuleNavigator(stack),
-        searchRules = SearchRulesNavigator(stack),
+        listRules = ListRulesNavigator(stack),
       )
     }
 
@@ -56,7 +43,7 @@ class PayeesNavEntryContributor : BudgetNavEntryContributor {
         id = route.id,
         back = BackNavigator(stack),
         editRule = EditRuleNavigator(stack),
-        searchRules = SearchRulesNavigator(stack),
+        listRules = ListRulesNavigator(stack),
         toTransactions = TransactionsNavigator(stack),
       )
     }
