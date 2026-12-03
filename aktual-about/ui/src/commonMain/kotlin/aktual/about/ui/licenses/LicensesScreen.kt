@@ -184,7 +184,8 @@ private fun ArtifactList(
   modifier: Modifier = Modifier,
 ) {
   LazyColumn(
-    modifier = modifier.fillMaxSize().padding(horizontal = 4.dp).scrollbar(listState),
+    modifier =
+      modifier.fillMaxSize().padding(horizontal = 4.dp).scrollbar(listState, contentPadding),
     contentPadding = contentPadding,
     state = listState,
     verticalArrangement = Arrangement.spacedBy(2.dp),

@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +38,8 @@ import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
@@ -53,6 +56,22 @@ fun Modifier.scrollbar(
   autoHide: Boolean = SCROLLBAR_AUTO_HIDE_DEFAULT,
 ): Modifier = scrollbar(state = remember(state) { ScrollbarState(state) }, autoHide = autoHide)
 
+/**
+ * Insets the track by the top of [contentPadding] and by the app's bottom bars, for a list that
+ * scrolls behind both.
+ */
+@Composable
+fun Modifier.scrollbar(
+  state: LazyListState,
+  contentPadding: PaddingValues,
+  autoHide: Boolean = SCROLLBAR_AUTO_HIDE_DEFAULT,
+): Modifier =
+  scrollbar(
+    state = remember(state) { ScrollbarState(state) },
+    autoHide = autoHide,
+    padding = scrollbarPadding(top = contentPadding.calculateTopPadding()),
+  )
+
 @Composable
 fun Modifier.verticalScrollWithBar(
   state: ScrollState = rememberScrollState(),
@@ -62,6 +81,26 @@ fun Modifier.verticalScrollWithBar(
   reverseScrolling: Boolean = false,
 ): Modifier =
   verticalScrollbar(state, autoHide).verticalScroll(state, enabled, flingBehavior, reverseScrolling)
+
+/**
+ * Insets the track by the top of [contentPadding] and by the app's bottom bars, for content that
+ * scrolls behind both.
+ */
+@Composable
+fun Modifier.verticalScrollWithBar(
+  state: ScrollState,
+  contentPadding: PaddingValues,
+  autoHide: Boolean = false,
+  enabled: Boolean = true,
+  flingBehavior: FlingBehavior? = null,
+  reverseScrolling: Boolean = false,
+): Modifier =
+  scrollbar(
+      state = remember(state) { ScrollbarState(state, Vertical) },
+      autoHide = autoHide,
+      padding = scrollbarPadding(top = contentPadding.calculateTopPadding()),
+    )
+    .verticalScroll(state, enabled, flingBehavior, reverseScrolling)
 
 @Composable
 fun Modifier.verticalScrollbar(
@@ -98,22 +137,31 @@ fun Modifier.horizontalScrollbar(
 internal fun Modifier.scrollbar(
   state: ScrollbarState,
   autoHide: Boolean = SCROLLBAR_AUTO_HIDE_DEFAULT,
+  padding: PaddingValues = Zero,
 ): Modifier {
   val interactionEnabled = isScrollbarInteractionEnabled()
-  return this then ScrollbarElement(state, autoHide, interactionEnabled)
+  return this then ScrollbarElement(state, autoHide, interactionEnabled, padding)
 }
+
+// Keeps the scrollbar track clear of the bars drawn over scrolling content: the screen's top bar
+// and the app's bottom bars
+@Composable
+private fun scrollbarPadding(top: Dp): PaddingValues =
+  PaddingValues(top = top, bottom = bottomNavBarPadding() + LocalBottomSpacing.current)
 
 private data class ScrollbarElement(
   private val scrollbarState: ScrollbarState,
   private val autoHide: Boolean = SCROLLBAR_AUTO_HIDE_DEFAULT,
   private val interactionEnabled: Boolean = false,
+  private val padding: PaddingValues = Zero,
 ) : ModifierNodeElement<ScrollbarNode>() {
-  override fun create() = ScrollbarNode(scrollbarState, autoHide, interactionEnabled)
+  override fun create() = ScrollbarNode(scrollbarState, autoHide, interactionEnabled, padding)
 
   override fun update(node: ScrollbarNode) {
     node.scrollbarState = scrollbarState
     node.autoHide = autoHide
     node.interactionEnabled = interactionEnabled
+    node.padding = padding
   }
 
   override fun InspectorInfo.inspectableProperties() = Unit
@@ -123,6 +171,7 @@ private class ScrollbarNode(
   scrollbarState: ScrollbarState,
   autoHide: Boolean = SCROLLBAR_AUTO_HIDE_DEFAULT,
   interactionEnabled: Boolean = false,
+  padding: PaddingValues = Zero,
 ) :
   Modifier.Node(),
   DrawModifierNode,
@@ -132,10 +181,11 @@ private class ScrollbarNode(
   var scrollbarState by mutableStateOf(scrollbarState)
   var autoHide by mutableStateOf(autoHide)
   var interactionEnabled by mutableStateOf(interactionEnabled)
+  var padding by mutableStateOf(padding)
 
-  // From styles.lightScrollbar, packages/desktop-client/src/style/styles.ts
+  // Based on styles.lightScrollbar, packages/desktop-client/src/style/styles.ts, but more opaque
   val scrollbarColor: Color
-    get() = Color(0x33c8c8c8)
+    get() = Color(0x80c8c8c8)
 
   private var fadeJob: Job? = null
 
@@ -304,12 +354,7 @@ private class ScrollbarNode(
   private fun isPointerOnThumb(position: Offset, bounds: IntSize): Boolean {
     if (!isPointerOnScrollbar(position, bounds)) return false
 
-    val normalizedPosition =
-      if (scrollbarState.orientation == Vertical) {
-        position.y / bounds.height
-      } else {
-        position.x / bounds.width
-      }
+    val normalizedPosition = normalizedTrackPosition(position, bounds)
 
     val thumbStart = scrollbarState.scrollPosition
     val thumbEnd = thumbStart + scrollbarState.scrollbarSize
@@ -318,18 +363,36 @@ private class ScrollbarNode(
   }
 
   private fun calculateTargetScroll(position: Offset, bounds: IntSize): Int {
-    val normalizedPosition =
-      if (scrollbarState.orientation == Vertical) {
-        (position.y / bounds.height).coerceIn(0f, 1f)
-      } else {
-        (position.x / bounds.width).coerceIn(0f, 1f)
-      }
+    val normalizedPosition = normalizedTrackPosition(position, bounds).coerceIn(0f, 1f)
 
     val totalSize = scrollbarState.totalSize
     val viewportSize = scrollbarState.viewportSize
     val maxScroll = (totalSize - viewportSize).coerceAtLeast(0)
     val fraction = if (scrollbarState.isReversed) 1f - normalizedPosition else normalizedPosition
     return (fraction * maxScroll).toInt().coerceIn(0, maxScroll)
+  }
+
+  // Where the pointer sits along the track, from 0 at its start to 1 at its end
+  private fun normalizedTrackPosition(position: Offset, bounds: IntSize): Float {
+    val density = currentValueOf(LocalDensity)
+    val (start, length) =
+      with(density) { trackBounds(Size(bounds.width.toFloat(), bounds.height.toFloat())) }
+    val along = if (scrollbarState.orientation == Vertical) position.y else position.x
+    return if (length <= 0f) 0f else (along - start) / length
+  }
+
+  // Start offset and length of the track along the scroll axis, inset by the padding
+  private fun Density.trackBounds(size: Size): Pair<Float, Float> {
+    val padding = padding
+    return if (scrollbarState.orientation == Vertical) {
+      val top = padding.calculateTopPadding().toPx()
+      val bottom = padding.calculateBottomPadding().toPx()
+      top to (size.height - top - bottom).coerceAtLeast(0f)
+    } else {
+      val start = padding.calculateLeftPadding(Ltr).toPx()
+      val end = padding.calculateRightPadding(Ltr).toPx()
+      start to (size.width - start - end).coerceAtLeast(0f)
+    }
   }
 
   private fun scrollToPosition(position: Offset, bounds: IntSize, animated: Boolean) {
@@ -350,17 +413,20 @@ private class ScrollbarNode(
     if (scrollbarState.scrollbarSize == 0f) return
     val baseStrokeWidthPx = SCROLLBAR_STROKE_WIDTH.toPx()
     val strokeWidthPx = baseStrokeWidthPx * widthMultiplier.value
+    val (trackStart, trackLength) = trackBounds(size)
+    val thumbStart = trackStart + trackLength * scrollbarState.scrollPosition
+    val thumbLength = trackLength * scrollbarState.scrollbarSize
     val scrollbarPosition =
       if (scrollbarState.orientation == Vertical) {
-        Offset(size.width - strokeWidthPx, size.height * scrollbarState.scrollPosition)
+        Offset(size.width - strokeWidthPx, thumbStart)
       } else {
-        Offset(size.width * scrollbarState.scrollPosition, size.height - strokeWidthPx)
+        Offset(thumbStart, size.height - strokeWidthPx)
       }
     val scrollbarSize =
       if (scrollbarState.orientation == Vertical) {
-        Size(strokeWidthPx, size.height * scrollbarState.scrollbarSize)
+        Size(strokeWidthPx, thumbLength)
       } else {
-        Size(size.width * scrollbarState.scrollbarSize, strokeWidthPx)
+        Size(thumbLength, strokeWidthPx)
       }
     val cornerRadius = CornerRadius(strokeWidthPx / 2f, strokeWidthPx / 2f)
     drawRoundRect(
@@ -375,10 +441,10 @@ private class ScrollbarNode(
 }
 
 private val SCROLLBAR_FADE_DELAY = 2.seconds
-private val SCROLLBAR_STROKE_WIDTH = 3.dp
+private val SCROLLBAR_STROKE_WIDTH = 5.dp
 private val SCROLLBAR_HOVER_PROXIMITY = 32.dp
 private const val SCROLLBAR_AUTO_HIDE_DEFAULT = true
-private const val SCROLLBAR_HOVER_WIDTH_MULTIPLIER = 4f
+private const val SCROLLBAR_HOVER_WIDTH_MULTIPLIER = 2.4f
 
 @Stable
 @Suppress("DataClassContainsFunctions")

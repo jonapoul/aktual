@@ -152,7 +152,7 @@ internal fun EditTransactionForm(
     Column(
       modifier =
         Modifier.weight(1f)
-          .verticalScrollWithBar(scrollState)
+          .verticalScrollWithBar(scrollState, contentPadding)
           .padding(contentPadding)
           .padding(horizontal = CardInset),
       verticalArrangement = Arrangement.spacedBy(CardSpacing),

@@ -202,7 +202,7 @@ private fun QueryContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScrollWithBar(rememberScrollState())
+        .verticalScrollWithBar(rememberScrollState(), contentPadding = Zero)
         .padding(horizontal = Dimens.ScreenPadding, vertical = 4.dp),
     verticalArrangement = Arrangement.spacedBy(22.dp),
   ) {

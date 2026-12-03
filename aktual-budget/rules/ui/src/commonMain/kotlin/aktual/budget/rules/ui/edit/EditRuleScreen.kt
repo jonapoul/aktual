@@ -484,7 +484,7 @@ private fun LoadedContent(
   var openSplit by rememberSaveable { mutableStateOf<Long?>(null) }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
   ) {

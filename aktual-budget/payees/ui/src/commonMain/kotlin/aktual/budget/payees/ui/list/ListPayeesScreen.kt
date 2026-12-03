@@ -380,7 +380,7 @@ private fun PayeesList(
   var openId by remember { mutableStateOf<PayeeId?>(null) }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),

@@ -225,7 +225,7 @@ private fun ThemeSettingsContent(
   modifier: Modifier = Modifier,
 ) {
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState).padding(Dimens.Large),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding).padding(Dimens.Large),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -309,7 +309,7 @@ private fun TagsList(
   var openTagId by remember { mutableStateOf<TagId?>(null) }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),

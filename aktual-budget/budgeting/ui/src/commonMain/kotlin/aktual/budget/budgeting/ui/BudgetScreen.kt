@@ -552,7 +552,7 @@ private fun BudgetPager(
       LoadingTable(modifier = Modifier.fillMaxSize().padding(top = topPadding))
     } else {
       LazyColumn(
-        modifier = Modifier.fillMaxSize().scrollbar(listState),
+        modifier = Modifier.fillMaxSize().scrollbar(listState, PaddingValues(top = topPadding)),
         state = listState,
         contentPadding = BudgetDS.listPadding(top = topPadding),
       ) {

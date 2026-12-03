@@ -288,7 +288,7 @@ private fun ContentSuccess(
   // Pass the top inset as the LazyColumn's contentPadding (not Modifier.padding) so items rest
   // below the bar but scroll up *behind* it, which is what reveals the haze.
   LazyColumn(
-    modifier = modifier.scrollbar(listState),
+    modifier = modifier.scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),

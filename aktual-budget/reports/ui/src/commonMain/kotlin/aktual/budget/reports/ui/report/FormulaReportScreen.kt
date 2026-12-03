@@ -342,7 +342,10 @@ internal fun FormulaReportScaffold(
           Column(
             modifier =
               contentModifier
-                .verticalScrollWithBar(scrollState)
+                .verticalScrollWithBar(
+                  scrollState,
+                  hazedTopBarContentPadding(hazeState, innerPadding),
+                )
                 .padding(hazedTopBarContentPadding(hazeState, innerPadding))
                 .padding(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(20.dp),

@@ -135,7 +135,7 @@ private fun CreateAccountScaffold(
         modifier =
           Modifier.hazedTopBarContent(hazeState, innerPadding)
             .fillMaxSize()
-            .verticalScrollWithBar(scrollState)
+            .verticalScrollWithBar(scrollState, hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(CreateAccountDS.contentPadding),
         verticalArrangement = Arrangement.spacedBy(CreateAccountDS.fieldSpacing),

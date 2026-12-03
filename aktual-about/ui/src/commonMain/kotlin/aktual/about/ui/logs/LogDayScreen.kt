@@ -328,7 +328,7 @@ private fun LogLines(
   }
 
   LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
+    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
     contentPadding = contentPadding,
     state = listState,
     reverseLayout = true,

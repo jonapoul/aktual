@@ -162,7 +162,7 @@ private fun ChooseReportTypeContent(
       modifier =
         Modifier.fillMaxWidth()
           .background(colors.backgroundPage)
-          .scrollbar(lazyListState)
+          .scrollbar(lazyListState, contentPadding)
           .padding(horizontal = Dimens.ScreenPadding),
       state = lazyListState,
       verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),

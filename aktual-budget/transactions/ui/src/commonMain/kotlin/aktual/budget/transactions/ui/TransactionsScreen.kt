@@ -55,7 +55,6 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchFab
 import aktual.core.ui.Snackbars
 import aktual.core.ui.TabletPreview
-import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
@@ -463,12 +462,11 @@ internal fun TransactionsScaffold(
             isRefreshing = isBankSyncing,
             onRefresh = { onAction(BankSync) },
             enabled = canBankSync,
-          ) {
+          ) { contentPadding ->
             Transactions(
-              contentPadding = hazedTopBarContentPadding(hazeState, innerPadding = Zero),
+              contentPadding = contentPadding,
               listState = listState,
               pagingItems = pagingItems,
-              innerPadding = innerPadding,
               toggledSplits = toggledSplits,
               expandSplits = expandSplits,
               splitsPinnedOpen = splitsPinnedOpen,

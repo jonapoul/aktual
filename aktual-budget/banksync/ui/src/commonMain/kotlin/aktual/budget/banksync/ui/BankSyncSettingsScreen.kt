@@ -256,7 +256,7 @@ private fun BankSyncSettingsContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScrollWithBar(scrollState)
+        .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsItemSpacing),

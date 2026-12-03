@@ -287,7 +287,7 @@ private fun HomeContent(
           Modifier.fillMaxSize()
             .hazedTopBarContent(hazeState, innerPadding)
             .onGloballyPositioned { scrollArea.place(it, topInset, bottomInset) }
-            .verticalScrollWithBar(scrollState)
+            .verticalScrollWithBar(scrollState, hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
@@ -311,7 +311,7 @@ private fun AccountsPanel(
       modifier
         .background(colors.background)
         .windowInsetsPadding(WindowInsets.safeDrawing.only(Top))
-        .verticalScrollWithBar(rememberScrollState()),
+        .verticalScrollWithBar(rememberScrollState(), contentPadding = Zero),
   ) {
     AccountsCard(state = state, onAction = onAction, isBoxed = false, showAll = true)
     BottomSpacing()

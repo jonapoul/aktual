@@ -508,7 +508,8 @@ private fun ContentList(
   }
 
   LazyColumn(
-    modifier = modifier.scrollbar(listState).padding(horizontal = Dimens.ScreenPadding),
+    modifier =
+      modifier.scrollbar(listState, contentPadding).padding(horizontal = Dimens.ScreenPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),

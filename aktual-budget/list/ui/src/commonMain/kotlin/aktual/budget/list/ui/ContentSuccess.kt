@@ -42,7 +42,7 @@ internal fun ContentSuccess(
   var openBudgetId by remember { mutableStateOf<BudgetId?>(null) }
 
   LazyColumn(
-    modifier = modifier.scrollbar(listState),
+    modifier = modifier.scrollbar(listState, contentPadding),
     state = listState,
     contentPadding = contentPadding,
     verticalArrangement = Arrangement.spacedBy(Dimens.Medium),

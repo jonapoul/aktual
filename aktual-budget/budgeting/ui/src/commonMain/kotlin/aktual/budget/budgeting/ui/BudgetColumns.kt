@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -146,7 +147,7 @@ internal fun BudgetColumns(
       )
 
     LazyColumn(
-      modifier = Modifier.scrollbar(listState),
+      modifier = Modifier.scrollbar(listState, PaddingValues(top = topPadding)),
       state = listState,
       contentPadding = BudgetDS.listPadding(top = topPadding),
     ) {

@@ -408,7 +408,7 @@ private fun EditScheduleContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScrollWithBar(scrollState)
+        .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
         .padding(Dimens.ScreenPadding),
   ) {
