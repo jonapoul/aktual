@@ -477,13 +477,7 @@ internal fun TransactionsScaffold(
             )
           }
 
-          TransactionsFabs(
-            canSearch = search != null,
-            isSearching = isSearching,
-            listState = listState,
-            onSearch = { isSearching = true },
-            onAction = onAction,
-          )
+          TransactionsFabs(search != null, isSearching, listState, { isSearching = true }, onAction)
         }
       }
     }
