@@ -153,7 +153,7 @@ data object DarkColors : DefaultColors {
   override val mobileNavBackground = backgroundRaised
   override val mobileNavItem = text
   override val mobileNavItemSelected = accentText
-  override val mobileAccountText = ColorPalette.blue800
+  override val mobileAccountText = Color(color = 0xFFA8D5FF)
   override val mobileTransactionSelected = accentBorder
 
   // Mobile view themes (for the top bar)
@@ -222,9 +222,9 @@ data object DarkColors : DefaultColors {
   override val noticeTextDark = Color(color = 0xFFBFFFE4)
   override val noticeTextMenu = ColorPalette.green500
   override val noticeBorder = success
-  override val warningBackground = Color(color = 0xFF635900)
+  override val warningBackground = Color(color = 0xFF7C4B00)
   override val warningText = warning
-  override val warningTextDark = Color(color = 0xFFFFF082)
+  override val warningTextDark = Color(color = 0xFFFDEB66)
   override val warningBorder = warning
   override val errorBackground = Color(color = 0xFFA7001D)
   override val errorText = Color(color = 0xFFFFB2AC)

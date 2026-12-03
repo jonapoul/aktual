@@ -151,7 +151,7 @@ data object LightColors : DefaultColors {
   override val mobileNavBackground = backgroundRaised
   override val mobileNavItem = text
   override val mobileNavItemSelected = accentText
-  override val mobileAccountText = ColorPalette.blue800
+  override val mobileAccountText = Color(color = 0xFF006CBF)
   override val mobileTransactionSelected = accentBorder
 
   // Mobile view themes (for the top bar)

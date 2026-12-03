@@ -332,7 +332,7 @@ private fun buildCustomColors(
           mobileNavBackground = "mobileNavBackground".attr(backgroundRaised),
           mobileNavItem = "mobileNavItem".attr(text),
           mobileNavItemSelected = "mobileNavItemSelected".attr(accentText),
-          mobileAccountText = "mobileAccountText".attr(mobileAccountText),
+          mobileAccountText = "mobileAccountText".attr(infoSet.text),
           mobileTransactionSelected = "mobileTransactionSelected".attr(accentBorder),
           mobileViewTheme = "mobileViewTheme".attr(mobileViewTheme),
           mobileConfigServerViewTheme = "mobileConfigServerViewTheme".attr(accent),
