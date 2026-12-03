@@ -53,6 +53,11 @@ private const val FILL_LIGHTNESS_ON_DARK = 0.46
 private const val FILL_SUBTLE_LIGHTNESS_ON_LIGHT = 0.97
 private const val FILL_SUBTLE_LIGHTNESS_ON_DARK = 0.37
 
+// Dark yellow fills look olive, so on dark surfaces hues near this one turn towards orange
+private const val OLIVE_HUE = 100.0
+private const val OLIVE_BAND = 35.0
+private const val OLIVE_SHIFT = 35.0
+
 // culori bisects chroma down to a 2^13th of oklch's [0, 0.4] range
 private const val CHROMA_RESOLUTION = 0.4 / 8192
 
@@ -83,9 +88,10 @@ internal fun deriveAccent(accent: Color, surfaces: Surfaces): AccentSet {
 internal fun deriveStatus(status: Color, surfaces: Surfaces): StatusSet {
   val input = status.toOklch()
   val onLight = surfaces.surface.toOklch().l > 0.5
-  val fill = input.atLightness(if (onLight) FILL_LIGHTNESS_ON_LIGHT else FILL_LIGHTNESS_ON_DARK)
+  val fillBase = if (onLight) input else input.withoutOlive()
+  val fill = fillBase.atLightness(if (onLight) FILL_LIGHTNESS_ON_LIGHT else FILL_LIGHTNESS_ON_DARK)
   val fillSubtle =
-    input.atLightness(
+    fillBase.atLightness(
       if (onLight) FILL_SUBTLE_LIGHTNESS_ON_LIGHT else FILL_SUBTLE_LIGHTNESS_ON_DARK,
     )
   val backgrounds = listOf(surfaces.surface, surfaces.page, surfaces.mobilePage)
@@ -217,6 +223,12 @@ private data class Oklab(val l: Double, val a: Double, val b: Double) {
 }
 
 private data class Oklch(val l: Double, val c: Double, val h: Double) {
+  fun withoutOlive(): Oklch {
+    val distance = abs(h - OLIVE_HUE)
+    if (c == 0.0 || distance >= OLIVE_BAND) return this
+    return copy(h = h - OLIVE_SHIFT * (1 - distance / OLIVE_BAND))
+  }
+
   fun toRgb(): Rgb {
     val radians = h / 180 * PI
     val a = if (c != 0.0) c * cos(radians) else 0.0

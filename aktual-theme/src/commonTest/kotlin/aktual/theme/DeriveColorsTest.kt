@@ -51,6 +51,7 @@ class DeriveColorsTest {
       assertThat(deriveStatus(theme.info, surfaces), name = "${theme.id.value} info").all {
         prop(StatusSet::fill).isEqualTo(theme.infoBackground)
         prop(StatusSet::textStrong).isEqualTo(theme.infoText)
+        prop(StatusSet::text).isEqualTo(theme.mobileAccountText)
       }
     }
   }

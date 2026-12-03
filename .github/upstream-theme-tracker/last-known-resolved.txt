@@ -128,7 +128,7 @@ dark menuItemTextHeader #b98cff
 dark menuItemTextHover #d9e2ec
 dark menuItemTextSelected #cbaeff
 dark menuKeybindingText #b98cff
-dark mobileAccountText #0b5fa3
+dark mobileAccountText #a8d5ff
 dark mobileConfigServerViewTheme #9446ed
 dark mobileHeaderBackground #9446ed
 dark mobileHeaderText #ffffff
@@ -251,10 +251,10 @@ dark tooltipText #d9e2ec
 dark upcomingBackground #44427c
 dark upcomingText #cbaeff
 dark warning #f5e35d
-dark warningBackground #635900
+dark warningBackground #7c4b00
 dark warningBorder #f5e35d
 dark warningText #f5e35d
-dark warningTextDark #fff082
+dark warningTextDark #fdeb66
 light accent #8719e0
 light accentBorder #8719e0
 light accentContrast #ffffff
@@ -385,7 +385,7 @@ light menuItemTextHeader #8719e0
 light menuItemTextHover #272630
 light menuItemTextSelected #8719e0
 light menuKeybindingText #8719e0
-light mobileAccountText #0b5fa3
+light mobileAccountText #006cbf
 light mobileConfigServerViewTheme #8719e0
 light mobileHeaderBackground #8719e0
 light mobileHeaderText #ffffff
@@ -642,7 +642,7 @@ midnight menuItemTextHeader #ac6eff
 midnight menuItemTextHover #e8ecf0
 midnight menuItemTextSelected #bb91ff
 midnight menuKeybindingText #ac6eff
-midnight mobileAccountText #0b5fa3
+midnight mobileAccountText #a8d5ff
 midnight mobileConfigServerViewTheme #9446ed
 midnight mobileHeaderBackground #9446ed
 midnight mobileHeaderText #ffffff
@@ -765,7 +765,7 @@ midnight tooltipText #e8ecf0
 midnight upcomingBackground #342553
 midnight upcomingText #bb91ff
 midnight warning #f5e35d
-midnight warningBackground #635900
+midnight warningBackground #7c4b00
 midnight warningBorder #f5e35d
 midnight warningText #f5e35d
-midnight warningTextDark #fff082
+midnight warningTextDark #fdeb66
