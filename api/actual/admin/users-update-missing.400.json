@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "reason": "cannot-find-user-to-update",
+  "details": "Cannot find user bob to update"
+}

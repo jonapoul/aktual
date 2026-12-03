@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "reason": "user-already-exists",
+  "details": "User bob already exists"
+}
