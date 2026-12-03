@@ -183,9 +183,9 @@ private class ScrollbarNode(
   var interactionEnabled by mutableStateOf(interactionEnabled)
   var padding by mutableStateOf(padding)
 
-  // From styles.lightScrollbar, packages/desktop-client/src/style/styles.ts
+  // Based on styles.lightScrollbar, packages/desktop-client/src/style/styles.ts, but more opaque
   val scrollbarColor: Color
-    get() = Color(0x33c8c8c8)
+    get() = Color(0x80c8c8c8)
 
   private var fadeJob: Job? = null
 
@@ -441,10 +441,10 @@ private class ScrollbarNode(
 }
 
 private val SCROLLBAR_FADE_DELAY = 2.seconds
-private val SCROLLBAR_STROKE_WIDTH = 3.dp
+private val SCROLLBAR_STROKE_WIDTH = 5.dp
 private val SCROLLBAR_HOVER_PROXIMITY = 32.dp
 private const val SCROLLBAR_AUTO_HIDE_DEFAULT = true
-private const val SCROLLBAR_HOVER_WIDTH_MULTIPLIER = 4f
+private const val SCROLLBAR_HOVER_WIDTH_MULTIPLIER = 2.4f
 
 @Stable
 @Suppress("DataClassContainsFunctions")
