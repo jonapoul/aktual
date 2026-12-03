@@ -203,7 +203,6 @@ sidebarBorder
 sidebarBrand
 sidebarBudgetName
 sidebarControlBackground
-sidebarHeaderText
 sidebarItemAccentSelected
 sidebarItemBackgroundFailed
 sidebarItemBackgroundHover

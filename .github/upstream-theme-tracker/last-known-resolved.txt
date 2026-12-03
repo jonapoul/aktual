@@ -203,7 +203,6 @@ dark sidebarBorder #334e68
 dark sidebarBrand #c5a3ff
 dark sidebarBudgetName #9fb3c8
 dark sidebarControlBackground #334e68
-dark sidebarHeaderText #ffffff
 dark sidebarItemAccentSelected #c5a3ff
 dark sidebarItemBackgroundFailed #f86a6a
 dark sidebarItemBackgroundHover #334e68
@@ -461,7 +460,6 @@ light sidebarBorder #243b53
 light sidebarBrand #c7a2ff
 light sidebarBudgetName #d9e2ec
 light sidebarControlBackground #243b53
-light sidebarHeaderText #ffffff
 light sidebarItemAccentSelected #c7a2ff
 light sidebarItemBackgroundFailed #f86a6a
 light sidebarItemBackgroundHover #243b53
@@ -719,7 +717,6 @@ midnight sidebarBorder #242733
 midnight sidebarBrand #b380ff
 midnight sidebarBudgetName #98a1ae
 midnight sidebarControlBackground #242733
-midnight sidebarHeaderText #e8ecf0
 midnight sidebarItemAccentSelected #b380ff
 midnight sidebarItemBackgroundFailed #f86a6a
 midnight sidebarItemBackgroundHover #242733
