@@ -14,10 +14,10 @@ import aktual.core.nav.EditRuleNavigator
 import aktual.core.nav.ListPayeeLocationsNavRoute
 import aktual.core.nav.ListPayeeLocationsNavigator
 import aktual.core.nav.ListPayeesNavRoute
+import aktual.core.nav.ListRulesNavigator
 import aktual.core.nav.NavStack
 import aktual.core.nav.SearchPayeeLocationsNavRoute
 import aktual.core.nav.SearchPayeeLocationsNavigator
-import aktual.core.nav.SearchRulesNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.di.BudgetScope
 import androidx.navigation3.runtime.NavKey
@@ -34,7 +34,7 @@ class PayeesNavEntryContributor : BudgetNavEntryContributor {
         toEdit = EditPayeeNavigator(stack),
         toLocations = ListPayeeLocationsNavigator(stack),
         editRule = EditRuleNavigator(stack),
-        searchRules = SearchRulesNavigator(stack),
+        listRules = ListRulesNavigator(stack),
       )
     }
 
@@ -43,7 +43,7 @@ class PayeesNavEntryContributor : BudgetNavEntryContributor {
         id = route.id,
         back = BackNavigator(stack),
         editRule = EditRuleNavigator(stack),
-        searchRules = SearchRulesNavigator(stack),
+        listRules = ListRulesNavigator(stack),
         toTransactions = TransactionsNavigator(stack),
       )
     }

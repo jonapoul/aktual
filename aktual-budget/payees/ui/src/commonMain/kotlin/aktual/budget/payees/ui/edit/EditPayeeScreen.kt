@@ -33,7 +33,7 @@ import aktual.core.l10n.Strings
 import aktual.core.model.Coordinates
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.EditRuleNavigator
-import aktual.core.nav.SearchRulesNavigator
+import aktual.core.nav.ListRulesNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualIconButton
@@ -130,7 +130,7 @@ internal fun EditPayeeScreen(
   id: PayeeId,
   back: BackNavigator,
   editRule: EditRuleNavigator,
-  searchRules: SearchRulesNavigator,
+  listRules: ListRulesNavigator,
   toTransactions: TransactionsNavigator,
   modifier: Modifier = Modifier,
   viewModel: EditPayeeViewModel = editPayeeViewModel(id),
@@ -179,7 +179,7 @@ internal fun EditPayeeScreen(
         is SetName -> viewModel.setName(action.name)
         is SetFavorite -> viewModel.setFavorite(action.isFavorite)
         is SetLearnCategories -> viewModel.setLearnCategories(action.learn)
-        is OpenRules -> openRules(action.payee, editRule, searchRules)
+        is OpenRules -> openRules(action.payee, editRule, listRules)
         is OpenTransactions -> toTransactions(action.title, payeeFilter(id))
         is OpenLocation -> uriHandler.openUri(action.coordinates.mapUrl())
         is DeleteLocation -> viewModel.deleteLocation(action.id)

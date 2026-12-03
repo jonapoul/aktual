@@ -12,5 +12,5 @@ sealed interface ListRulesState {
 
   data object Empty : ListRulesState
 
-  @JvmInline value class Success(val rules: ImmutableList<Rule>) : ListRulesState
+  data class Success(val rules: ImmutableList<Rule>, val query: String = "") : ListRulesState
 }

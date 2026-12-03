@@ -1,5 +1,6 @@
 package aktual.budget.rules.ui.list
 
+import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleId
 import aktual.budget.rules.domain.Rule
 import aktual.budget.rules.ui.DeleteRuleDialog
@@ -14,27 +15,32 @@ import aktual.budget.rules.vm.list.ListRulesState.Success
 import aktual.budget.rules.vm.list.ListRulesViewModel
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.Delete
 import aktual.core.icons.Refresh
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.EditRuleNavigator
-import aktual.core.nav.SearchRulesNavigator
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.Chip
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.CornerFabs
 import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.NavDrawerIconButton
 import aktual.core.ui.NoticeBanner
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.SearchFab
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
+import aktual.core.ui.SearchMessage
 import aktual.core.ui.StuckHeaders
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
@@ -49,6 +55,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -61,24 +68,29 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import androidx.lifecycle.createSavedStateHandle
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun ListRulesScreen(
+  payee: PayeeId?,
   editRule: EditRuleNavigator,
-  toSearch: SearchRulesNavigator,
   modifier: Modifier = Modifier,
-  viewModel: ListRulesViewModel = metroViewModel(),
+  viewModel: ListRulesViewModel = metroViewModel(payee),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  val payeeName by viewModel.payeeName.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(false) }
   var pendingDelete by remember { mutableStateOf<RuleId?>(null) }
   val uriHandler = LocalUriHandler.current
 
@@ -86,11 +98,20 @@ fun ListRulesScreen(
     ListRulesScaffold(
       modifier = modifier,
       state = state,
+      isSearching = isSearching,
+      query = query,
+      payeeName = payeeName,
       onAction = { action ->
         when (action) {
           Retry -> viewModel.retry()
           CreateNew -> editRule()
-          OpenSearch -> toSearch()
+          OpenSearch -> isSearching = true
+          CloseSearch -> {
+            isSearching = false
+            viewModel.setQuery("")
+          }
+          ClearPayee -> viewModel.clearPayee()
+          is SetQuery -> viewModel.setQuery(action.query)
           is Delete -> pendingDelete = action.id
           is Edit -> editRule(action.id)
           is OpenUrl -> uriHandler.openUri(action.url)
@@ -111,16 +132,29 @@ fun ListRulesScreen(
 }
 
 @Composable
+private fun metroViewModel(payee: PayeeId?) =
+  assistedMetroViewModel<ListRulesViewModel, ListRulesViewModel.Factory>(
+    key = payee.toString(),
+    createViewModel = { extras -> create(payee, extras.createSavedStateHandle()) },
+  )
+
+@Composable
 private fun ListRulesScaffold(
   state: ListRulesState,
   onAction: OnAction<ListRulesAction>,
   modifier: Modifier = Modifier,
+  isSearching: Boolean = false,
+  query: String = "",
+  payeeName: String? = null,
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
 
+  if (isSearching) HideKeyboardOnScroll(listState)
+  ScrollToTopOnNewQuery(listState, (state as? Success)?.query)
+
   Scaffold(
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
       TopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
@@ -140,6 +174,7 @@ private fun ListRulesScaffold(
       ) {
         ListRulesContent(
           state = state,
+          payeeName = payeeName,
           contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
           onAction = onAction,
           listState = listState,
@@ -147,15 +182,16 @@ private fun ListRulesScaffold(
       }
 
       val isExpanded = listState.isScrollingUp()
-      CornerFabs(
-        start = {
-          SearchFab(
-            contentDescription = Strings.rulesToolbarSearch,
-            isVisible = state is Success,
-            isFaded = !isExpanded,
-            onClick = { onAction(OpenSearch) },
-          )
-        },
+      SearchCornerFabs(
+        isSearching = isSearching,
+        query = query,
+        contentDescription = Strings.rulesToolbarSearch,
+        placeholder = Strings.rulesSearchPlaceholder,
+        onOpenSearch = { onAction(OpenSearch) },
+        onCloseSearch = { onAction(CloseSearch) },
+        onQueryChange = { onAction(SetQuery(it)) },
+        isSearchVisible = state is Success,
+        isFaded = !isExpanded,
         end = {
           AktualFab(
             text = Strings.rulesCreate,
@@ -173,6 +209,7 @@ private fun ListRulesScaffold(
 @Composable
 private fun ListRulesContent(
   state: ListRulesState,
+  payeeName: String?,
   contentPadding: PaddingValues,
   onAction: OnAction<ListRulesAction>,
   listState: LazyListState,
@@ -220,6 +257,8 @@ private fun ListRulesContent(
       is Success -> {
         ContentSuccess(
           rules = state.rules,
+          query = state.query,
+          payeeName = payeeName,
           listState = listState,
           contentPadding = contentPadding,
           onAction = onAction,
@@ -234,6 +273,8 @@ private fun ListRulesContent(
 @Composable
 private fun ContentSuccess(
   rules: ImmutableList<Rule>,
+  query: String,
+  payeeName: String?,
   contentPadding: PaddingValues,
   onAction: OnAction<ListRulesAction>,
   modifier: Modifier = Modifier,
@@ -259,10 +300,36 @@ private fun ContentSuccess(
       )
     }
 
+    if (payeeName != null) {
+      item(key = "payee") {
+        Chip(
+          text = payeeName,
+          trailingIcon = AktualIcons.Delete,
+          trailingIconDescription = Strings.rulesSearchPayeeRemove(payeeName),
+          onClick = { onAction(ClearPayee) },
+        )
+      }
+    }
+
+    if (rules.isEmpty()) {
+      item(key = "no-results") {
+        SearchMessage(
+          icon = MaterialIcons.SearchOff,
+          text =
+            if (query.isEmpty()) {
+              Strings.rulesSearchPayeeNoResults
+            } else {
+              Strings.rulesSearchNoResults(query)
+            },
+        )
+      }
+    }
+
     ruleSections(rules, stuck) { rule ->
       ListRulesItem(
         modifier = Modifier.animateItem(),
         rule = rule,
+        query = query,
         isOpen = openId == rule.id,
         onOpenChange = { open ->
           openId =

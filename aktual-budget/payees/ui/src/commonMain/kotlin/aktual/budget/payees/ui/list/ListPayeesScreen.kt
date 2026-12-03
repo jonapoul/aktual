@@ -20,7 +20,7 @@ import aktual.core.l10n.Strings
 import aktual.core.nav.EditPayeeNavigator
 import aktual.core.nav.EditRuleNavigator
 import aktual.core.nav.ListPayeeLocationsNavigator
-import aktual.core.nav.SearchRulesNavigator
+import aktual.core.nav.ListRulesNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
@@ -87,7 +87,7 @@ internal fun ListPayeesScreen(
   toEdit: EditPayeeNavigator,
   toLocations: ListPayeeLocationsNavigator,
   editRule: EditRuleNavigator,
-  searchRules: SearchRulesNavigator,
+  listRules: ListRulesNavigator,
   modifier: Modifier = Modifier,
   viewModel: ListPayeesViewModel = metroViewModel(),
 ) {
@@ -128,7 +128,7 @@ internal fun ListPayeesScreen(
         OpenCategoryLearning -> Unit
         is SetLearningEnabled -> viewModel.setLearningEnabled(action.enabled)
         is OpenPayee -> toEdit(action.id)
-        is OpenRules -> openRules(action.payee, editRule, searchRules)
+        is OpenRules -> openRules(action.payee, editRule, listRules)
         is Delete -> viewModel.delete(action.payee)
         is StartMerge -> Unit
         is Merge -> viewModel.merge(action.payee, action.into)

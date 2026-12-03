@@ -87,10 +87,8 @@ data class CreateTransactionNavRoute(
 
 @Serializable data object SearchReportsNavRoute : BudgetNavKey.Reports
 
-@Serializable data object ListRulesNavRoute : BudgetNavKey.Rules
-
 // Filtered to the rules referring to payee, when set
-@Serializable data class SearchRulesNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
+@Serializable data class ListRulesNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
 
 @Serializable data class EditRuleNavRoute(val id: RuleId) : BudgetNavKey.Rules
 

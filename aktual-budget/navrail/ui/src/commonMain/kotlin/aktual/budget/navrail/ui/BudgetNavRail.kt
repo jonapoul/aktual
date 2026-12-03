@@ -314,7 +314,7 @@ private fun rememberTabStacks(): ImmutableMap<BudgetTab, NavStack<BudgetNavKey>>
   val transactionsStack = stackWithDefault(TransactionsNavRoute)
   val reportsStack = stackWithDefault(ReportsListNavRoute)
   val schedulesStack = stackWithDefault(ListSchedulesNavRoute)
-  val rulesStack = stackWithDefault(ListRulesNavRoute)
+  val rulesStack = stackWithDefault(ListRulesNavRoute())
   val tagsStack = stackWithDefault(ListTagsNavRoute)
   val payeesStack = stackWithDefault(ListPayeesNavRoute)
   val bankSyncStack = stackWithDefault(BankSyncNavRoute)
