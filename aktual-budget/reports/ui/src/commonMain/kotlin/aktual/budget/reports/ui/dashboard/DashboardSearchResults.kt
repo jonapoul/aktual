@@ -1,45 +1,36 @@
-package aktual.budget.reports.ui.search
+package aktual.budget.reports.ui.dashboard
 
 import aktual.budget.model.DashboardPageId
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.components.string
-import aktual.budget.reports.ui.dashboard.displayName
+import aktual.budget.reports.ui.Action
+import aktual.budget.reports.ui.Action.OpenItem
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.search.SearchReportsGroup
 import aktual.budget.reports.vm.search.SearchReportsItem
 import aktual.budget.reports.vm.search.SearchReportsState
 import aktual.budget.reports.vm.search.SearchReportsState.Results
-import aktual.budget.reports.vm.search.SearchReportsViewModel
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
-import aktual.core.nav.BackNavigator
-import aktual.core.nav.ReportNavigator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
-import aktual.core.ui.ColorParams
-import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens.Large
 import aktual.core.ui.Dimens.Medium
 import aktual.core.ui.Dimens.Small
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
-import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SearchMessage
-import aktual.core.ui.SearchScaffold
 import aktual.core.ui.rememberHighlighted
 import aktual.core.ui.scrollbar
 import aktual.core.ui.searchResultCard
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,106 +42,40 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
 
+// Reports on every page matching the dashboard's search, shown in place of the current page
 @Composable
-fun SearchReportsScreen(
-  back: BackNavigator,
-  toReport: ReportNavigator,
-  viewModel: SearchReportsViewModel = metroViewModel(),
-) {
-  val query by viewModel.query.collectAsStateWithLifecycle()
-  val state by viewModel.state.collectAsStateWithLifecycle()
-
-  SearchReportsScaffold(
-    query = query,
-    state = state,
-    onAction = { action ->
-      when (action) {
-        NavBack -> back()
-        is SetQuery -> viewModel.setQuery(action.query)
-        is OpenReport -> toReport(action.id)
-      }
-    },
-  )
-}
-
-@Composable
-private fun SearchReportsScaffold(
+internal fun DashboardSearchResults(
   query: String,
   state: SearchReportsState,
-  onAction: OnAction<SearchReportsAction>,
-  modifier: Modifier = Modifier,
-) {
-  val listState = rememberLazyListState()
-  ScrollToTopOnNewQuery(listState, (state as? Results)?.query)
-
-  SearchScaffold(
-    modifier = modifier,
-    initialQuery = query,
-    placeholder = Strings.reportsSearchPlaceholder,
-    listState = listState,
-    onQueryChange = { onAction(SetQuery(it)) },
-    onBack = { onAction(NavBack) },
-  ) { innerPadding ->
-    AnimatedContent(
-      targetState = state,
-      contentKey = { it::class },
-      transitionSpec = { fadeIn() togetherWith fadeOut() },
-    ) { animatedState ->
-      SearchReportsContent(
-        query = query,
-        state = animatedState,
-        innerPadding = innerPadding,
-        listState = listState,
-        onAction = onAction,
-      )
-    }
-  }
-}
-
-@Composable
-private fun SearchReportsContent(
-  query: String,
-  state: SearchReportsState,
-  innerPadding: PaddingValues,
   listState: LazyListState,
-  onAction: OnAction<SearchReportsAction>,
+  onAction: OnAction<Action>,
+  modifier: Modifier = Modifier,
 ) =
   when (state) {
-    NoQuery ->
-      SearchMessage(modifier = Modifier.padding(innerPadding), text = Strings.reportsSearchPrompt)
+    NoQuery -> Unit
 
     NoResults ->
       SearchMessage(
-        modifier = Modifier.padding(innerPadding),
+        modifier = modifier,
         icon = MaterialIcons.SearchOff,
         text = Strings.reportsSearchNoResults(query.trim()),
       )
 
     is Results ->
-      ResultsList(
-        // Not under the top bar, since sticky headers ignore content padding and would hide behind
-        // it
-        modifier = Modifier.padding(innerPadding),
-        results = state,
-        listState = listState,
-        onAction = onAction,
-      )
+      ResultsList(modifier = modifier, results = state, listState = listState, onAction = onAction)
   }
 
 @Composable
 private fun ResultsList(
   results: Results,
   listState: LazyListState,
-  onAction: OnAction<SearchReportsAction>,
+  onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
 ) =
   LazyColumn(modifier = modifier.fillMaxSize().scrollbar(listState), state = listState) {
@@ -168,7 +93,7 @@ private fun ResultsList(
           modifier = Modifier.animateItem().padding(horizontal = Large, vertical = Medium),
           item = item,
           query = results.query,
-          onClick = { onAction(OpenReport(item.id)) },
+          onClick = { onAction(OpenItem(item.id)) },
         )
       }
     }
@@ -228,20 +153,11 @@ private fun ResultItem(
 
 @PortraitPreview
 @Composable
-private fun PreviewSearchReportsScaffold(
-  @PreviewParameter(SearchReportsScaffoldProvider::class) params: ColorParams<SearchReportsParams>,
+private fun PreviewDashboardSearchResults(
+  @PreviewParameter(ColorParameters::class) colors: Colors,
 ) =
-  PreviewWithColorParams(params) {
-    SearchReportsScaffold(query = query, state = state, onAction = {})
-  }
-
-private data class SearchReportsParams(val query: String, val state: SearchReportsState)
-
-private class SearchReportsScaffoldProvider :
-  ColorParamsProvider<SearchReportsParams>(
-    SearchReportsParams(query = "", state = NoQuery),
-    SearchReportsParams(query = "xyz", state = NoResults),
-    SearchReportsParams(
+  PreviewWithColors(colors) {
+    DashboardSearchResults(
       query = "net",
       state =
         Results(
@@ -275,5 +191,7 @@ private class SearchReportsScaffoldProvider :
               ),
             ),
         ),
-    ),
-  )
+      listState = rememberLazyListState(),
+      onAction = {},
+    )
+  }

@@ -25,7 +25,6 @@ import aktual.budget.reports.vm.report.CustomReportViewModel
 import aktual.budget.reports.vm.report.FormulaReportViewModel
 import aktual.budget.reports.vm.report.NewCustomReportViewModel
 import aktual.budget.reports.vm.report.ReportViewModel
-import aktual.budget.reports.vm.search.SearchReportsViewModel
 import aktual.budget.rules.vm.edit.EditRuleViewModel
 import aktual.budget.rules.vm.list.ListRulesViewModel
 import aktual.budget.schedules.vm.list.ListSchedulesViewModel
@@ -189,8 +188,6 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun reportDashboard() = testVm<ReportsDashboardViewModel>()
 
   @Test fun searchPayeeLocations() = testSavedStateVM<SearchPayeeLocationsViewModel>()
-
-  @Test fun searchReports() = testSavedStateVM<SearchReportsViewModel>()
 
   @Test fun searchSettings() = testSavedStateVM<SearchSettingsViewModel>()
 

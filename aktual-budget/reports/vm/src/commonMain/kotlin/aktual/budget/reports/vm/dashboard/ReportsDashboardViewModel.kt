@@ -26,6 +26,8 @@ import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.UnsupportedReportMeta
 import aktual.budget.reports.vm.pinned.PinnedReports
 import aktual.budget.reports.vm.pinned.PinnedReports.Companion.MAX_PINNED_REPORTS
+import aktual.budget.reports.vm.search.ReportsSearch
+import aktual.budget.reports.vm.search.SearchReportsState
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -46,12 +48,14 @@ import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @Stable
@@ -67,10 +71,18 @@ internal constructor(
   private val pinned: PinnedReports,
   private val customReports: CustomReportSync,
   customReportsDao: CustomReportsDao,
+  search: ReportsSearch,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val createReportChannel = Channel<DashboardPageId>()
   val createReportEvents: Flow<DashboardPageId> = createReportChannel.receiveAsFlow()
+
+  private val mutableQuery = MutableStateFlow("")
+  val query: StateFlow<String> = mutableQuery
+
+  // Reports across every page matching query, shown in place of the page while searching
+  val searchState: StateFlow<SearchReportsState> =
+    search.results(mutableQuery).stateIn(viewModelScope, Eagerly, initialValue = NoQuery)
 
   val allPages: StateFlow<ImmutableList<DashboardPage>> =
     pages.all
@@ -107,6 +119,10 @@ internal constructor(
       .observeNames()
       .map { it.toImmutableMap() }
       .stateIn(viewModelScope, Eagerly, initialValue = persistentMapOf())
+
+  fun setQuery(query: String) {
+    mutableQuery.update { query }
+  }
 
   fun selectPage(id: DashboardPageId) = pages.select(id)
 
