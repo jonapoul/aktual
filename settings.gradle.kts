@@ -46,7 +46,7 @@ plugins {
 
   id("com.github.burrunan.s3-build-cache") version "1.9.11"
   id("com.gradle.develocity") version "4.6.1"
-  id("dev.jonpoulton.atlas") version "0.8.0"
+  id("dev.jonpoulton.atlas") version "0.9.0"
   id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
   id("org.jetbrains.kotlinx.kover.aggregation") version "0.9.11"
 }
@@ -146,6 +146,8 @@ atlas {
     layoutEngine {
       elk {
         algorithm = Layered
+        edgeEdgeBetweenLayers = 20
+        edgeEdge = 5
       }
     }
 
