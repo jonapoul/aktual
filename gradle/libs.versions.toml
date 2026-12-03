@@ -117,7 +117,7 @@ metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-comp
 mockk = { module = "io.mockk:mockk", version = "1.14.13" }
 molecule = { module = "app.cash.molecule:molecule-runtime", version = "2.2.0" }
 okio = { module = "com.squareup.okio:okio", version = "3.18.2" }
-proguard = { module = "com.guardsquare:proguard-gradle ", version = "7.10.0" }
+proguard = { module = "com.guardsquare:proguard-gradle", version = "7.10.0" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version = "1.5.0" }
 sqldelight-async = { module = "app.cash.sqldelight:async-extensions", version.ref = "sqldelight" }
@@ -143,7 +143,7 @@ burst = { id = "app.cash.burst", version.ref = "burst" }
 catalog = { id = "dev.jonpoulton.catalog", version = "0.6.0" }
 compose = { id = "org.jetbrains.compose", version.ref = "compose" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
-fallbackSerializer = { id = "dev.jonpoulton.fallbackserializer", version = "0.4.0" }
+fallbackSerializer = { id = "dev.jonpoulton.fallbackserializer", version = "0.5.0" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
