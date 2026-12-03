@@ -274,7 +274,6 @@ private fun buildCustomColors(
           sidebarBudgetName = "sidebarBudgetName".attr(sidebarBudgetName),
           sidebarItemBackgroundSelected =
             "sidebarItemBackgroundSelected".attr(sidebarItemBackgroundSelected),
-          sidebarHeaderText = "sidebarHeaderText".attr(sidebarHeaderText),
           sidebarTextSubdued = "sidebarTextSubdued".attr(sidebarTextSubdued),
           sidebarTextMuted = "sidebarTextMuted".attr(sidebarTextMuted),
           sidebarTextPositive = "sidebarTextPositive".attr(sidebarTextPositive),

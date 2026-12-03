@@ -98,7 +98,6 @@ fun Colors.attributes(): Map<String, Color> =
     "sidebarItemTextUpdated" to sidebarItemTextUpdated,
     "sidebarItemTextSelected" to sidebarItemTextSelected,
     "sidebarBudgetName" to sidebarBudgetName,
-    "sidebarHeaderText" to sidebarHeaderText,
     "sidebarTextSubdued" to sidebarTextSubdued,
     "sidebarTextMuted" to sidebarTextMuted,
     "sidebarTextPositive" to sidebarTextPositive,

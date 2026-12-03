@@ -106,7 +106,6 @@ data object DarkColors : DefaultColors {
   override val sidebarItemTextUpdated = sidebarItemText
   override val sidebarItemTextSelected = sidebarItemAccentSelected
   override val sidebarBudgetName = ColorPalette.navy300
-  override val sidebarHeaderText = ColorPalette.white
   override val sidebarTextSubdued = ColorPalette.navy300
   override val sidebarTextMuted = ColorPalette.navy500
   override val sidebarTextPositive = sidebarItemBackgroundPositive
@@ -123,7 +122,7 @@ data object DarkColors : DefaultColors {
   override val sidebarRedesignItemTextSelected = sidebarItemTextSelected
   override val sidebarRedesignItemBackgroundSelected = sidebarItemBackgroundSelected
   override val sidebarRedesignItemBackgroundFailed = sidebarItemBackgroundFailed
-  override val sidebarRedesignHeaderText = sidebarHeaderText
+  override val sidebarRedesignHeaderText = ColorPalette.white
   override val sidebarRedesignTextSubdued = sidebarTextSubdued
   override val sidebarRedesignTextMuted = sidebarTextMuted
   override val sidebarRedesignRightBorder = sidebarBorder

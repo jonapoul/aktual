@@ -104,7 +104,6 @@ data object LightColors : DefaultColors {
   override val sidebarItemTextUpdated = sidebarItemText
   override val sidebarItemTextSelected = sidebarItemAccentSelected
   override val sidebarBudgetName = ColorPalette.navy150
-  override val sidebarHeaderText = ColorPalette.white
   override val sidebarTextSubdued = ColorPalette.navy300
   override val sidebarTextMuted = ColorPalette.navy500
   override val sidebarTextPositive = sidebarItemBackgroundPositive
