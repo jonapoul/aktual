@@ -9,7 +9,6 @@ import aktual.core.icons.CheckCircle1
 import aktual.core.icons.Delete
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Pencil1
-import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Trash
 import aktual.core.icons.Tuning
 import aktual.core.l10n.Strings
@@ -76,10 +75,8 @@ internal fun TransactionsTitleBar(
   onOpenViewOptions: () -> Unit,
   reconcileStart: ReconcileStart? = null,
   accountChoices: ImmutableList<AccountChoice> = persistentListOf(),
-  canSearch: Boolean = false,
   isSearching: Boolean = false,
   query: String = "",
-  onSearch: () -> Unit = {},
   onCloseSearch: () -> Unit = {},
 ) {
   val title = loadedAccount.title()
@@ -134,9 +131,7 @@ internal fun TransactionsTitleBar(
         } else {
           TransactionsActions(
             loadedAccount = loadedAccount,
-            canSearch = canSearch,
             reconcileStart = reconcileStart,
-            onSearch = onSearch,
             onOpenViewOptions = onOpenViewOptions,
             onAction = onAction,
           )
@@ -173,20 +168,10 @@ private fun LoadedAccount.title(): String =
 @Composable
 private fun TransactionsActions(
   loadedAccount: LoadedAccount,
-  canSearch: Boolean,
   reconcileStart: ReconcileStart?,
-  onSearch: () -> Unit,
   onOpenViewOptions: () -> Unit,
   onAction: OnAction<Action>,
 ) {
-  if (canSearch) {
-    AktualIconButton(
-      imageVector = AktualIcons.SearchAlternate,
-      contentDescription = Strings.transactionsSearch,
-      onClick = onSearch,
-    )
-  }
-
   AktualIconButton(
     imageVector = AktualIcons.Tuning,
     contentDescription = Strings.transactionsViewOptions,
@@ -332,7 +317,6 @@ private fun PreviewTransactionsTitleBar(
       isRoot = true,
       onAction = {},
       onOpenViewOptions = {},
-      canSearch = true,
     )
   }
 
@@ -349,7 +333,6 @@ private fun PreviewTransactionsTitleBarSearching(
       isRoot = true,
       onAction = {},
       onOpenViewOptions = {},
-      canSearch = true,
       isSearching = true,
       query = this,
     )

@@ -52,6 +52,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SearchFab
 import aktual.core.ui.Snackbars
 import aktual.core.ui.TabletPreview
 import aktual.core.ui.hazedTopBarContentPadding
@@ -422,10 +423,8 @@ internal fun TransactionsScaffold(
               isRoot = isRoot,
               reconcileStart = reconcileStart,
               accountChoices = accountChoices,
-              canSearch = search != null,
               isSearching = isSearching,
               query = search?.text.orEmpty(),
-              onSearch = { isSearching = true },
               onCloseSearch = closeSearch,
               onAction = onAction,
               onOpenViewOptions = { showViewOptions = true },
@@ -478,7 +477,7 @@ internal fun TransactionsScaffold(
             )
           }
 
-          AddFab(isVisible = !isSearching, listState, onAction)
+          TransactionsFabs(search != null, isSearching, listState, { isSearching = true }, onAction)
         }
       }
     }
@@ -500,18 +499,29 @@ internal fun TransactionsScaffold(
 }
 
 @Composable
-private fun BoxScope.AddFab(
-  isVisible: Boolean,
+private fun BoxScope.TransactionsFabs(
+  canSearch: Boolean,
+  isSearching: Boolean,
   listState: LazyListState,
+  onSearch: () -> Unit,
   onAction: OnAction<Action>,
 ) {
+  val isScrollingUp = listState.isScrollingUp()
   CornerFabs(
+    start = {
+      SearchFab(
+        contentDescription = Strings.transactionsSearch,
+        isVisible = canSearch && !isSearching,
+        isFaded = !isScrollingUp,
+        onClick = onSearch,
+      )
+    },
     end = {
       AktualFab(
         text = Strings.transactionsCreate,
         icon = AktualIcons.Add,
-        isVisible = isVisible,
-        isExpanded = listState.isScrollingUp(),
+        isVisible = !isSearching,
+        isExpanded = isScrollingUp,
         onClick = { onAction(CreateTransaction) },
       )
     },
