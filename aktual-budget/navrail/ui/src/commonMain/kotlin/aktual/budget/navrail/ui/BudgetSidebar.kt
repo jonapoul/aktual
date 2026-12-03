@@ -256,7 +256,7 @@ private fun AccountsHeader(
   onAction: OnAction<SidebarAccountsAction>,
   modifier: Modifier = Modifier,
 ) {
-  val color = if (selected) colors.sidebarItemTextSelected else colors.sidebarHeaderText
+  val color = if (selected) colors.sidebarItemTextSelected else colors.sidebarItemText
 
   Row(
     modifier =
@@ -890,7 +890,7 @@ private fun DrawerHeader(
         text = state.budgetName.orEmpty(),
         style = typography.titleMedium,
         fontWeight = Bold,
-        color = colors.sidebarHeaderText,
+        color = colors.sidebarBudgetName,
         maxLines = 1,
         overflow = Ellipsis,
       )
@@ -961,7 +961,7 @@ private val HeaderButtonColors = IconButtonColorProvider { theme, isPressed ->
     .bareIconButton(isPressed)
     .copy(
       containerColor = if (isPressed) theme.sidebarItemBackgroundSelected else Transparent,
-      contentColor = if (isPressed) theme.sidebarItemTextSelected else theme.sidebarHeaderText,
+      contentColor = if (isPressed) theme.sidebarItemTextSelected else theme.sidebarItemText,
     )
 }
 

@@ -289,9 +289,6 @@ data class JsonCustomColors(
   override val sidebarItemBackgroundSelected: Color
     get() = navigation.sidebarItemBackgroundSelected
 
-  override val sidebarHeaderText: Color
-    get() = navigation.sidebarHeaderText
-
   override val sidebarTextSubdued: Color
     get() = navigation.sidebarTextSubdued
 
@@ -950,7 +947,6 @@ data class NavigationColors(
   @SerialName("sidebarItemTextSelected") val sidebarItemTextSelected: Color,
   @SerialName("sidebarBudgetName") val sidebarBudgetName: Color,
   @SerialName("sidebarItemBackgroundSelected") val sidebarItemBackgroundSelected: Color,
-  @SerialName("sidebarHeaderText") val sidebarHeaderText: Color,
   @SerialName("sidebarTextSubdued") val sidebarTextSubdued: Color,
   @SerialName("sidebarTextMuted") val sidebarTextMuted: Color,
   @SerialName("sidebarTextPositive") val sidebarTextPositive: Color,

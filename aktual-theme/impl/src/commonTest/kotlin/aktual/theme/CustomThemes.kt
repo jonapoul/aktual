@@ -93,7 +93,6 @@ internal val ShadesOfCoffeeTheme =
         sidebarBudgetName = Color(0xFFe2d8cf),
         // the upstream theme doesn't define these yet, so parsing falls back to LightColors
         sidebarItemBackgroundSelected = LightColors.sidebarItemBackgroundSelected,
-        sidebarHeaderText = LightColors.sidebarHeaderText,
         sidebarTextSubdued = LightColors.sidebarTextSubdued,
         sidebarTextMuted = LightColors.sidebarTextMuted,
         sidebarTextPositive = LightColors.sidebarTextPositive,

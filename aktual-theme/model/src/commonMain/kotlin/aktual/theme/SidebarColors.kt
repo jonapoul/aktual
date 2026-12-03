@@ -20,7 +20,7 @@ data object LightSidebarColors : Colors by LightColors {
   override val sidebarItemTextSelected = LightColors.sidebarRedesignItemTextSelected
   override val sidebarItemBackgroundSelected = LightColors.sidebarRedesignItemBackgroundSelected
   override val sidebarItemBackgroundFailed = LightColors.sidebarRedesignItemBackgroundFailed
-  override val sidebarHeaderText = LightColors.sidebarRedesignHeaderText
+  override val sidebarBudgetName = LightColors.sidebarRedesignHeaderText
   override val sidebarTextSubdued = LightColors.sidebarRedesignTextSubdued
   override val sidebarTextMuted = LightColors.sidebarRedesignTextMuted
   override val sidebarTextFailed = sidebarItemBackgroundFailed
