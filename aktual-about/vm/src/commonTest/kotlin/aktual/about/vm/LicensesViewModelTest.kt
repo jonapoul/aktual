@@ -6,7 +6,6 @@ import aktual.about.model.ArtifactDetail
 import aktual.about.model.ArtifactScm
 import aktual.about.model.LicensesLoadState.Failure
 import aktual.about.model.LicensesLoadState.Success
-import aktual.about.vm.LicensesState.Error
 import aktual.about.vm.LicensesState.Loaded
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.unconfinedViewModelContext
@@ -43,7 +42,7 @@ class LicensesViewModelTest {
 
     viewModel.licensesState.test {
       // Then an error state is returned
-      assertThatNextEmissionIsEqualTo(Error(message))
+      assertThatNextEmissionIsEqualTo(LicensesState.Failure(message))
 
       // Given the repo now fetches successfully
       coEvery { repository.loadLicenses() } returns Success(listOf(EXAMPLE_MODEL))

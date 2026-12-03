@@ -128,7 +128,7 @@ internal constructor(
         return
       }
 
-      is SyncResult.Error -> {
+      is Failure -> {
         update(SyncFailed(result.toString()))
         syncEvents.complete(Failed)
       }
