@@ -54,7 +54,7 @@ internal constructor(
     val iterations = keyDerivationIterations(test.kdf?.algorithm, test.kdf?.iterations)
     if (iterations == null) {
       log.w { "Unsupported key derivation for $budgetId: ${test.kdf}" }
-      return FetchKeyResult.UnsupportedKey
+      return UnsupportedKey
     }
 
     val key =
