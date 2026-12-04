@@ -7,7 +7,7 @@ enum class BudgetType(val value: String) {
 
   override fun toString(): String = value
 
-  companion object {
+  companion {
     fun from(value: String?): BudgetType? = entries.firstOrNull { it.value == value }
   }
 }

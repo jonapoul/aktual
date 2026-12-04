@@ -260,12 +260,13 @@ class ReportViewModelTest {
     scope.advanceUntilIdle()
   }
 
-  private companion object {
-    val PAGE = DashboardPageId("page")
-    val ID = WidgetId("net-worth")
-    val META = Json.parseToJsonElement("""{"name": "Net worth", "mode": "trend"}""").jsonObject
-    val ANALYSIS_META = Json.parseToJsonElement("""{"name": "Analysis"}""").jsonObject
-    val SUMMARY_META =
+  companion {
+    private val PAGE = DashboardPageId("page")
+    private val ID = WidgetId("net-worth")
+    private val META =
+      Json.parseToJsonElement("""{"name": "Net worth", "mode": "trend"}""").jsonObject
+    private val ANALYSIS_META = Json.parseToJsonElement("""{"name": "Analysis"}""").jsonObject
+    private val SUMMARY_META =
       Json.parseToJsonElement("""{"name": "Summary", "content": "{\"type\": \"sum\"}"}""")
         .jsonObject
   }

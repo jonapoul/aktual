@@ -10,7 +10,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 // mappingsFromString(), which throws on anything that isn't a JSON object
-fun SyncMappings.Companion.parse(string: String): SyncMappings {
+companion fun SyncMappings.parse(string: String): SyncMappings {
   val json =
     try {
       Json.parseToJsonElement(string) as? JsonObject
@@ -18,8 +18,8 @@ fun SyncMappings.Companion.parse(string: String): SyncMappings {
       throw IllegalArgumentException("Failed to parse mapping", e)
     } ?: throw IllegalArgumentException("Failed to parse mapping: Invalid mapping format")
   return SyncMappings(
-    payment = json.mapping(TransactionDirection.Payment.key) ?: Default.payment,
-    deposit = json.mapping(TransactionDirection.Deposit.key) ?: Default.deposit,
+    payment = json.mapping(TransactionDirection.Payment.key) ?: SyncMappings.Default.payment,
+    deposit = json.mapping(TransactionDirection.Deposit.key) ?: SyncMappings.Default.deposit,
   )
 }
 

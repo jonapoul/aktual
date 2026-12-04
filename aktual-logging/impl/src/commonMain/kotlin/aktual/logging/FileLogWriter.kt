@@ -63,17 +63,17 @@ internal class FileLogWriter(
       // Silently fail
     }
 
-  private companion object {
-    val MAX_HISTORY = 30.days
-
-    private fun Severity.priority(): LogPriority =
-      when (this) {
-        Verbose -> VERBOSE
-        Debug -> DEBUG
-        Info -> INFO
-        Warn -> WARN
-        Severity.Error -> ERROR
-        Assert -> ASSERT
-      }
+  companion {
+    private val MAX_HISTORY = 30.days
   }
 }
+
+private fun Severity.priority(): LogPriority =
+  when (this) {
+    Verbose -> VERBOSE
+    Debug -> DEBUG
+    Info -> INFO
+    Warn -> WARN
+    Severity.Error -> ERROR
+    Assert -> ASSERT
+  }

@@ -426,17 +426,17 @@ class ReportScaffoldTest {
     assertThat(actions).containsExactly(Action.Rename(STATE.item, "Wealth"))
   }
 
-  private companion object {
-    val STATE =
+  companion {
+    private val STATE =
       ReportState.Loaded(
         type = NetWorth,
         item = DashboardItem(id = WidgetId("test"), x = 0, y = 0, meta = NetWorthReportMeta()),
         data = PREVIEW_NET_WORTH_DATA,
       )
 
-    val CHANGED = STATE.copy(draft = NetWorthReportMeta(mode = Stacked), hasChanges = true)
+    private val CHANGED = STATE.copy(draft = NetWorthReportMeta(mode = Stacked), hasChanges = true)
 
-    val SUMMARY =
+    private val SUMMARY =
       ReportState.Loaded(
         type = Summary,
         item = DashboardItem(id = WidgetId("summary"), x = 0, y = 0, meta = SummaryReportMeta()),
@@ -449,10 +449,10 @@ class ReportScaffoldTest {
           ),
       )
 
-    val CATEGORY_CONDITION = newCondition(Category)
+    private val CATEGORY_CONDITION = newCondition(Category)
 
     // As the view model makes it, with upstream's defaults filled in
-    val ANALYSIS_META =
+    private val ANALYSIS_META =
       BudgetAnalysisReportMeta(
         timeFrame = TimeFrame(YearMonth(2025, 1), YearMonth(2025, 6), Static),
         conditions = emptyList(),
@@ -463,7 +463,7 @@ class ReportScaffoldTest {
         showHiddenCategories = false,
       )
 
-    val CASH_FLOW =
+    private val CASH_FLOW =
       ReportState.Loaded(
         type = CashFlow,
         item =
@@ -476,7 +476,7 @@ class ReportScaffoldTest {
         data = PREVIEW_CASH_FLOW_DATA,
       )
 
-    val AGE_OF_MONEY =
+    private val AGE_OF_MONEY =
       ReportState.Loaded(
         type = AgeOfMoney,
         item =
@@ -489,7 +489,7 @@ class ReportScaffoldTest {
         data = PREVIEW_AGE_OF_MONEY_DATA,
       )
 
-    val CROSSOVER =
+    private val CROSSOVER =
       ReportState.Loaded(
         type = Crossover,
         item =
@@ -497,7 +497,7 @@ class ReportScaffoldTest {
         data = PREVIEW_CROSSOVER_DATA,
       )
 
-    val FORECAST =
+    private val FORECAST =
       ReportState.Loaded(
         type = BalanceForecast,
         item =
@@ -510,14 +510,14 @@ class ReportScaffoldTest {
         data = PREVIEW_BALANCE_FORECAST_DATA,
       )
 
-    val SANKEY =
+    private val SANKEY =
       ReportState.Loaded(
         type = Sankey,
         item = DashboardItem(id = WidgetId("sankey"), x = 0, y = 0, meta = SankeyReportMeta()),
         data = PREVIEW_SANKEY_DATA,
       )
 
-    val ANALYSIS =
+    private val ANALYSIS =
       ReportState.Loaded(
         type = BudgetAnalysis,
         item = DashboardItem(id = WidgetId("analysis"), x = 0, y = 0, meta = ANALYSIS_META),

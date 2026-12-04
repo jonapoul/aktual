@@ -42,9 +42,9 @@ class ThemeApiImpl(@param:ThemeClient private val client: HttpClient) : ThemeApi
     return theme
   }
 
-  private companion object {
-    const val BASE_URL = "raw.githubusercontent.com"
-    const val CATALOG_PATH =
+  companion {
+    private const val BASE_URL = "raw.githubusercontent.com"
+    private const val CATALOG_PATH =
       "/actualbudget/actual/master/packages/desktop-client/src/data/customThemeCatalog.json"
   }
 }

@@ -3,7 +3,7 @@ package aktual.budget.accounts.ui.manage
 import aktual.budget.accounts.vm.manage.ManagedAccount
 import aktual.budget.accounts.vm.manage.ManagedGroup
 import aktual.budget.model.AccountGroupId
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.toImmutableList
 
@@ -96,7 +96,7 @@ internal fun movedAccount(
       is EmptyLine -> Unit
     }
   }
-  val updated = result.map { (group, accounts) -> group.withAccounts(accounts) }
+  val updated = result.map { [group, accounts] -> group.withAccounts(accounts) }
   return updated.takeIf { it != groups }
 }
 

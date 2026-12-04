@@ -1,6 +1,6 @@
 package aktual.prefs.vm.dates
 
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
+import aktual.budget.model.DbMetadataKey.BudgetName
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.utils.Calendar
 import aktual.di.BudgetScope

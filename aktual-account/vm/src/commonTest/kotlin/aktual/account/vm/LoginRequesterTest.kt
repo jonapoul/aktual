@@ -294,13 +294,14 @@ internal class LoginRequesterTest {
     override suspend fun returnUrl() = "aktual.test://localhost"
   }
 
-  private companion object {
-    const val ERROR_MESSAGE = "something broke"
-    val EXAMPLE_API_KEY = Token(value = "actual_abc123")
-    val EXAMPLE_PASSWORD = Password(value = "P@ssw0rd")
-    val EXAMPLE_TOKEN = Token(value = "abc123")
-    val EXAMPLE_URL = ServerUrl(Https, "website.com")
-    val PASSWORD_METHOD = AvailableLoginMethod(LoginMethod.Password, "Password", isActive = true)
-    val OPENID_METHOD = AvailableLoginMethod(OpenId, "OpenID", isActive = false)
+  companion {
+    private const val ERROR_MESSAGE = "something broke"
+    private val EXAMPLE_API_KEY = Token(value = "actual_abc123")
+    private val EXAMPLE_PASSWORD = Password(value = "P@ssw0rd")
+    private val EXAMPLE_TOKEN = Token(value = "abc123")
+    private val EXAMPLE_URL = ServerUrl(Https, "website.com")
+    private val PASSWORD_METHOD =
+      AvailableLoginMethod(LoginMethod.Password, "Password", isActive = true)
+    private val OPENID_METHOD = AvailableLoginMethod(OpenId, "OpenID", isActive = false)
   }
 }

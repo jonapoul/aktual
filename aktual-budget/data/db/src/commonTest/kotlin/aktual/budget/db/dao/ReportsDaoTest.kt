@@ -73,7 +73,7 @@ internal class ReportsDaoTest {
       action(ReportsDao(this, contexts), TransactionDao(this))
     }
 
-  private companion object {
-    val DATE = LocalDate(2026, 1, 1)
+  companion {
+    private val DATE = LocalDate(2026, 1, 1)
   }
 }

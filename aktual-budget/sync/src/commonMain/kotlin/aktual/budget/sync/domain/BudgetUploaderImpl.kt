@@ -3,8 +3,8 @@ package aktual.budget.sync.domain
 import aktual.api.client.BudgetSyncApi
 import aktual.api.client.UploadRejectedException
 import aktual.budget.model.BudgetId
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
 import aktual.budget.utils.BudgetExporter
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetLocalPreferences

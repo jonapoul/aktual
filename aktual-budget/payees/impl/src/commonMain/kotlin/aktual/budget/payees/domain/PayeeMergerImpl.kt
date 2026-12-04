@@ -41,7 +41,7 @@ class PayeeMergerImpl(
   override suspend fun undo(merge: PayeeMerge) {
     budgetSync(
       merge.merged.map { untombstone(PAYEES, it.value) } +
-        merge.oldTargets.map { (id, old) ->
+        merge.oldTargets.map { [id, old] ->
           localChange(PAYEE_MAPPING, id.value, "targetId", old.value)
         },
     )

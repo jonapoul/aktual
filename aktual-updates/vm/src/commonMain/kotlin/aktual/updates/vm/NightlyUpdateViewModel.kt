@@ -46,9 +46,9 @@ internal constructor(
       apkUrl = apkUrl,
     )
 
-  private companion object {
+  companion {
     // Matches the version names the build gives each commit
-    val VersionFormat = LocalDate.Format {
+    private val VersionFormat = LocalDate.Format {
       year()
       char('.')
       monthNumber()

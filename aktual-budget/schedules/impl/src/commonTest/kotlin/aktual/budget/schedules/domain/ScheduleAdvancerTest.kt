@@ -18,7 +18,7 @@ import aktual.budget.db.dao.TransactionDao
 import aktual.budget.db.withoutResult
 import aktual.budget.model.AccountId
 import aktual.budget.model.Condition
-import aktual.budget.model.DbMetadataKey.Companion.LastScheduleRun
+import aktual.budget.model.DbMetadataKey.LastScheduleRun
 import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.RuleAction
@@ -587,15 +587,15 @@ class ScheduleAdvancerTest {
     )
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 4, 1)
-    val MARCH_15 = LocalDate(2026, 3, 15)
-    val FEB_15 = LocalDate(2026, 2, 15)
-    const val MONTHLY_FROM_MARCH_15 =
+  companion {
+    private val TODAY = LocalDate(2026, 4, 1)
+    private val MARCH_15 = LocalDate(2026, 3, 15)
+    private val FEB_15 = LocalDate(2026, 2, 15)
+    private const val MONTHLY_FROM_MARCH_15 =
       """{"start": "2026-03-15", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
-    const val MONTHLY_FROM_FEB_15 =
+    private const val MONTHLY_FROM_FEB_15 =
       """{"start": "2026-02-15", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
-    const val MONTHLY_FROM_TODAY =
+    private const val MONTHLY_FROM_TODAY =
       """{"start": "2026-04-01", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
   }
 }

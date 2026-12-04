@@ -101,7 +101,7 @@ internal object FormulaLexer {
   }
 
   private fun nextToken(input: String, offset: Int): Token? =
-    PATTERNS.firstNotNullOfOrNull { (type, pattern) ->
+    PATTERNS.firstNotNullOfOrNull { [type, pattern] ->
       pattern
         .matchAt(input, offset)
         ?.takeUnless { type == Name && R1C1_REFERENCE.matches(it.value) }

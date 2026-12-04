@@ -17,7 +17,7 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.CategorySpec
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
-import aktual.budget.model.DbMetadataKey.Companion.TransactionDensity
+import aktual.budget.model.DbMetadataKey.TransactionDensity
 import aktual.budget.model.SyncedPrefKey.PerAccount.HideReconciled
 import aktual.budget.model.SyncedPrefKey.PerAccount.ShowExtraBalances
 import aktual.budget.model.TagSpec

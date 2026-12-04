@@ -80,8 +80,8 @@ internal class SavedFiltersStateTest : TransactionsViewModelTestBase() {
     }
   }
 
-  private companion object {
-    val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
-    val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
+  companion {
+    private val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
+    private val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
   }
 }

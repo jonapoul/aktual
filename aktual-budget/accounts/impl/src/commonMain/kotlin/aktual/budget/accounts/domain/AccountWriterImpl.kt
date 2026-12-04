@@ -9,7 +9,7 @@ import aktual.budget.db.dao.NotesDao
 import aktual.budget.db.dao.PayeeDao
 import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.CategoryId
 import aktual.budget.model.LocalChange
 import aktual.budget.model.SORT_INCREMENT
@@ -148,7 +148,7 @@ class AccountWriterImpl(
     val orders = siblings.map { it.id to (it.sort_order ?: 0.0) }
     val shoved = shoveSortOrders(orders, target)
     val changes = buildList {
-      shoved.updates.forEach { (other, order) -> add(sortOrder(ACCOUNTS, other.value, order)) }
+      shoved.updates.forEach { [other, order] -> add(sortOrder(ACCOUNTS, other.value, order)) }
       add(sortOrder(ACCOUNTS, id.value, shoved.sortOrder))
       if (group is To) add(localChange(ACCOUNTS, id.value, GROUP_ID, group.value?.value))
     }
@@ -208,7 +208,7 @@ class AccountWriterImpl(
     checkNotNull(previous[id]) { "Account group $id not found" }
     val shoved = shoveSortOrders(groups, target)
     val changes = buildList {
-      shoved.updates.forEach { (other, order) ->
+      shoved.updates.forEach { [other, order] ->
         add(sortOrder(ACCOUNT_GROUPS, other.value, order))
       }
       add(sortOrder(ACCOUNT_GROUPS, id.value, shoved.sortOrder))
@@ -252,9 +252,9 @@ class AccountWriterImpl(
   private fun sortOrder(dataset: String, row: String, order: Double) =
     localChange(dataset, row, "sort_order", order)
 
-  private companion object {
-    const val GROUP_ID = "account_group_id"
-    const val CLOSED = "closed"
-    const val CLOSING_NOTE = "Closing account"
+  companion {
+    private const val GROUP_ID = "account_group_id"
+    private const val CLOSED = "closed"
+    private const val CLOSING_NOTE = "Closing account"
   }
 }

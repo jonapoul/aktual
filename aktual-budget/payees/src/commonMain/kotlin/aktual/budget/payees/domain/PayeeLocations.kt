@@ -53,7 +53,7 @@ interface PayeeLocations {
     maxDistance: Distance = MAX_DISTANCE,
   ): List<NearbyPayee>
 
-  companion object {
+  companion {
     // As upstream's DEFAULT_MAX_DISTANCE_METERS
     val MAX_DISTANCE: Distance = 500.meters
   }

@@ -34,19 +34,18 @@ data class SyncMappings(val payment: FieldMapping, val deposit: FieldMapping) {
       Deposit -> deposit
     }
 
-  companion object {
-    private val DefaultMapping = FieldMapping(date = "date", payee = "payeeName", notes = "notes")
+  fun with(
+    direction: TransactionDirection,
+    field: MappedField,
+    value: String,
+  ): SyncMappings =
+    when (direction) {
+      Payment -> copy(payment = payment.with(field, value))
+      Deposit -> copy(deposit = deposit.with(field, value))
+    }
 
+  companion {
+    private val DefaultMapping = FieldMapping(date = "date", payee = "payeeName", notes = "notes")
     val Default = SyncMappings(payment = DefaultMapping, deposit = DefaultMapping)
   }
 }
-
-fun SyncMappings.with(
-  direction: TransactionDirection,
-  field: MappedField,
-  value: String,
-): SyncMappings =
-  when (direction) {
-    Payment -> copy(payment = payment.with(field, value))
-    Deposit -> copy(deposit = deposit.with(field, value))
-  }

@@ -3,7 +3,7 @@ package aktual.about.vm
 import aktual.about.vm.ManageStorageState.Loaded
 import aktual.about.vm.StorageNavEvent.ActiveBudgetCleared
 import aktual.budget.model.BudgetId
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
+import aktual.budget.model.DbMetadataKey.BudgetName
 import aktual.budget.utils.BudgetFiles
 import aktual.core.model.Bytes
 import aktual.core.model.Percent

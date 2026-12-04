@@ -85,11 +85,12 @@ class TransactionRuleChangesTest {
           Cleared,
         ),
       )
-    assertThat(TransactionField.entries.filter(filled::isEmpty)).isEqualTo(listOf(Notes))
+    assertThat(TransactionField.entries.filter(filled::isEmpty))
+      .isEqualTo(listOf<TransactionField>(Notes))
   }
 
-  private companion object {
-    val DRAFT =
+  companion {
+    private val DRAFT =
       TransactionFields(
         account = AccountId("current"),
         date = LocalDate(2026, 10, 3),

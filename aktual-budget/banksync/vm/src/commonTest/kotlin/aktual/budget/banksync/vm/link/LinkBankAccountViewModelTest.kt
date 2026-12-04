@@ -517,21 +517,24 @@ class LinkBankAccountViewModelTest {
     }
   }
 
-  private companion object {
-    val ACCOUNT = AccountId("account-1")
-    val REMOTE = BudgetServer.Remote(ServerUrl("https://actual.example.com"), Token("token"))
-    val PluggyAi = AccountSyncSource.PluggyAi
-    val Akahu = AccountSyncSource.Akahu
-    val GoCardless = AccountSyncSource.GoCardless
-    val MONZO = GoCardlessBank("MONZO_MONZGB2L", "Monzo")
-    const val LINK = "https://ob.gocardless.com/start/requisition-1"
-    const val REQUISITION = "requisition-1"
-    val SHARED = ExternalBankAccount("GC-1", "Current", "Monzo", REQUISITION, null, null)
-    val NORDEA = EnableBankingBank("Nordea", "GB", isBeta = true)
-    const val EB_LINK = "https://tilisy.enablebanking.com/welcome?sessionid=session-1"
-    const val EB_STATE = "state-1"
-    val EB_SHARED = ExternalBankAccount("EB-1", "Current", "Nordea", "EB-1", null, Amount(1234L))
-    val CHECKING = ExternalBankAccount("ACT-1", "Checking", "My Bank", "ORG-1", null, Amount(12.34))
-    val CARD = ExternalBankAccount("ACT-2", "Card", null, null, null, null)
+  companion {
+    private val ACCOUNT = AccountId("account-1")
+    private val REMOTE =
+      BudgetServer.Remote(ServerUrl("https://actual.example.com"), Token("token"))
+    private val PluggyAi = AccountSyncSource.PluggyAi
+    private val Akahu = AccountSyncSource.Akahu
+    private val GoCardless = AccountSyncSource.GoCardless
+    private val MONZO = GoCardlessBank("MONZO_MONZGB2L", "Monzo")
+    private const val LINK = "https://ob.gocardless.com/start/requisition-1"
+    private const val REQUISITION = "requisition-1"
+    private val SHARED = ExternalBankAccount("GC-1", "Current", "Monzo", REQUISITION, null, null)
+    private val NORDEA = EnableBankingBank("Nordea", "GB", isBeta = true)
+    private const val EB_LINK = "https://tilisy.enablebanking.com/welcome?sessionid=session-1"
+    private const val EB_STATE = "state-1"
+    private val EB_SHARED =
+      ExternalBankAccount("EB-1", "Current", "Nordea", "EB-1", null, Amount(1234L))
+    private val CHECKING =
+      ExternalBankAccount("ACT-1", "Checking", "My Bank", "ORG-1", null, Amount(12.34))
+    private val CARD = ExternalBankAccount("ACT-2", "Card", null, null, null, null)
   }
 }

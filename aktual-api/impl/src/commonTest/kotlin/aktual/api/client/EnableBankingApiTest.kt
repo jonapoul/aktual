@@ -219,8 +219,9 @@ class EnableBankingApiTest {
       )
   }
 
-  private companion object {
-    val BANK = EnableBankingBank(name = "Mock ASPSP", country = "FI", maxConsentValidity = 7776000)
-    const val STATE = "5f0c3b4e-7a3f-4f3e-9c1d-2b8e6a1d4c7f"
+  companion {
+    private val BANK =
+      EnableBankingBank(name = "Mock ASPSP", country = "FI", maxConsentValidity = 7776000)
+    private const val STATE = "5f0c3b4e-7a3f-4f3e-9c1d-2b8e6a1d4c7f"
   }
 }

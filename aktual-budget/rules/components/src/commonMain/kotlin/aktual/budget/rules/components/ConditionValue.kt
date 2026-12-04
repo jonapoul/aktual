@@ -1,7 +1,7 @@
 package aktual.budget.rules.components
 
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.evaluateAmountInput
 import aktual.budget.model.toInputText
 import aktual.budget.rules.domain.ConditionEntity

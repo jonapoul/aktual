@@ -127,7 +127,7 @@ class BankSyncProvidersViewModelTest {
     )
   }
 
-  private companion object {
-    val SERVER = BudgetServer.Remote(ServerUrl(Https, "test.server.com"), Token("token"))
+  companion {
+    private val SERVER = BudgetServer.Remote(ServerUrl(Https, "test.server.com"), Token("token"))
   }
 }

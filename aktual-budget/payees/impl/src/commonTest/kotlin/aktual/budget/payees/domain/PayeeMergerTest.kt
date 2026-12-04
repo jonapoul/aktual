@@ -167,13 +167,13 @@ class PayeeMergerTest {
     }
   }
 
-  private companion object {
-    const val ACCOUNT = "account"
-    val ARGOS = PayeeId("argos")
-    val TESCO = PayeeId("tesco")
-    val OLD_TESCO = PayeeId("old-tesco")
-    val SAINSBURYS = PayeeId("sainsburys")
-    val TRANSFER = PayeeId("transfer")
-    val DATE = LocalDate(2026, 10, 1)
+  companion {
+    private const val ACCOUNT = "account"
+    private val ARGOS = PayeeId("argos")
+    private val TESCO = PayeeId("tesco")
+    private val OLD_TESCO = PayeeId("old-tesco")
+    private val SAINSBURYS = PayeeId("sainsburys")
+    private val TRANSFER = PayeeId("transfer")
+    private val DATE = LocalDate(2026, 10, 1)
   }
 }

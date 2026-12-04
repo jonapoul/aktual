@@ -215,8 +215,8 @@ class EditScheduleViewModelTest {
     )
   }
 
-  private companion object {
-    val TODAY = Calendar { LocalDate(2026, 4, 1) }
-    val NOW = Instant.parse("2026-04-01T12:00:00Z")
+  companion {
+    private val TODAY = Calendar { LocalDate(2026, 4, 1) }
+    private val NOW = Instant.parse("2026-04-01T12:00:00Z")
   }
 }

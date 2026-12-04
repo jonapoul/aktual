@@ -15,7 +15,7 @@ enum class Interval {
   @SerialName("Yearly") Yearly,
   @Fallback Unknown;
 
-  companion object {
+  companion {
     val known: ImmutableList<Interval> = entries.filter { it != Unknown }.toImmutableList()
   }
 }

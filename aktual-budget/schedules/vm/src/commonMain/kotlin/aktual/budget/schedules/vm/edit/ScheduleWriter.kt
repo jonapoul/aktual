@@ -8,7 +8,7 @@ import aktual.budget.db.dao.DatabaseTables.SCHEDULES_NEXT_DATE
 import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
-import aktual.budget.model.DbMetadataKey.Companion.LastScheduleRun
+import aktual.budget.model.DbMetadataKey.LastScheduleRun
 import aktual.budget.model.LocalChange
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId

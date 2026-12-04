@@ -91,7 +91,7 @@ private fun OperatorKeys(onKey: (String) -> Unit, modifier: Modifier = Modifier)
     modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(AmountFieldDS.keySpacing),
   ) {
-    operatorKeys().fastForEach { (symbol, description) ->
+    operatorKeys().fastForEach { [symbol, description] ->
       AktualButton(
         modifier = Modifier.weight(1f).semantics { contentDescription = description },
         text = symbol,
@@ -251,7 +251,7 @@ internal fun keypadInput(key: Key, char: Char): KeypadInput? =
 
 @Composable
 private fun RowScope.OperatorKey(operator: Pair<String, String>, state: TextFieldState) {
-  val (symbol, description) = operator
+  val [symbol, description] = operator
   KeypadKey(symbol, description = description, onClick = { state.typeKey(symbol) })
 }
 

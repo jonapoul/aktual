@@ -30,7 +30,7 @@ data class Timestamp(val instant: Instant, val counter: Long, val node: String) 
   internal object Serializer :
     SimpleSerializer<Timestamp>(serialName = "Timestamp", Timestamp::parse)
 
-  companion object {
+  companion {
     private const val BASE_COUNTER = "0000"
     const val MAX_COUNTER = 0xFFFF
     private const val MAX_NODE_LENGTH = 16

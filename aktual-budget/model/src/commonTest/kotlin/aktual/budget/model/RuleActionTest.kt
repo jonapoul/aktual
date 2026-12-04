@@ -23,7 +23,7 @@ class RuleActionTest {
     )
   }
 
-  companion object {
+  companion {
     val TEST_CASE_1 =
       TestCase(
         expected =

@@ -1,11 +1,11 @@
 package aktual.budget.list.vm
 
 import aktual.budget.model.BudgetId
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.Id
-import aktual.budget.model.DbMetadataKey.Companion.LastUploaded
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.Id
+import aktual.budget.model.DbMetadataKey.LastUploaded
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
 import aktual.budget.utils.ImportResult
@@ -49,9 +49,9 @@ internal class ZipBudgetImporter(
     return ZipImport(id, result)
   }
 
-  private companion object {
+  companion {
     // An imported budget is local-only until it's uploaded
-    val CLEARED_KEYS = listOf(CloudFileId, GroupId, LastUploaded, EncryptKeyId)
+    private val CLEARED_KEYS = listOf(CloudFileId, GroupId, LastUploaded, EncryptKeyId)
   }
 }
 

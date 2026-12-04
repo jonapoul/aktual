@@ -1,10 +1,10 @@
 package aktual.budget.model
 
-import aktual.budget.model.DbMetadataKey.Companion.BudgetMonthCount
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.Id
-import aktual.budget.model.DbMetadataKey.Companion.SidebarAccountsOpenState
-import aktual.budget.model.DbMetadataKey.Companion.TransactionDensity
+import aktual.budget.model.DbMetadataKey.BudgetMonthCount
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.Id
+import aktual.budget.model.DbMetadataKey.SidebarAccountsOpenState
+import aktual.budget.model.DbMetadataKey.TransactionDensity
 import aktual.test.PrettyJson
 import assertk.assertThat
 import assertk.assertions.contains

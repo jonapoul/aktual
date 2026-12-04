@@ -95,26 +95,28 @@ class ForecastFiltersTest {
   private fun occurrence(payee: PayeeId) =
     ForecastOccurrence(SCHEDULE, CHECKING, DATE, amount = 100, payee = payee)
 
-  private companion object {
-    val DATE = LocalDate(2026, 1, 10)
-    val SCHEDULE = ScheduleId("schedule")
-    val CHECKING = AccountId("checking")
-    val SAVINGS = AccountId("savings")
-    val EMPLOYER = PayeeId("employer")
-    val LANDLORD = PayeeId("landlord")
-    val CHECKING_PAYEE = PayeeId("checking-payee")
-    val SAVINGS_PAYEE = PayeeId("savings-payee")
-    val ACCOUNTS =
+  companion {
+    private val DATE = LocalDate(2026, 1, 10)
+    private val SCHEDULE = ScheduleId("schedule")
+    private val CHECKING = AccountId("checking")
+    private val SAVINGS = AccountId("savings")
+    private val EMPLOYER = PayeeId("employer")
+    private val LANDLORD = PayeeId("landlord")
+    private val CHECKING_PAYEE = PayeeId("checking-payee")
+    private val SAVINGS_PAYEE = PayeeId("savings-payee")
+    private val ACCOUNTS =
       listOf(
         ForecastAccounts(CHECKING, "Checking", false),
         ForecastAccounts(SAVINGS, "Savings", false),
       )
-    val PAYEES =
+    private val PAYEES =
       listOf(
         ForecastPayees(EMPLOYER, "Employer", null),
         ForecastPayees(LANDLORD, "Landlord", null),
       )
-    val IS_CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
-    val IS_EMPLOYER = Condition(field = Payee, operator = Is, value = JsonPrimitive("employer"))
+    private val IS_CHECKING =
+      Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
+    private val IS_EMPLOYER =
+      Condition(field = Payee, operator = Is, value = JsonPrimitive("employer"))
   }
 }

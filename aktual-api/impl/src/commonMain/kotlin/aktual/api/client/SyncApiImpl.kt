@@ -115,8 +115,8 @@ class SyncApiImpl(
     bufferedSink.flush()
   }
 
-  private companion object {
-    const val CHANNEL_BUFFER_SIZE = 8192L
-    const val SINK_BUFFER_SIZE = 4096
+  companion {
+    private const val CHANNEL_BUFFER_SIZE = 8192L
+    private const val SINK_BUFFER_SIZE = 4096
   }
 }

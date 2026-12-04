@@ -9,7 +9,7 @@ enum class TransactionsDensity {
   @Fallback Compact,
   Dense;
 
-  companion object {
+  companion {
     val Default = Compact
   }
 }

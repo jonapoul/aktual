@@ -372,12 +372,12 @@ internal class TransfersTest {
   private suspend fun WriterTestScope.otherSide(id: TransactionId): TransactionId =
     checkNotNull(row(id).transferred_id) { "$id isn't a transfer" }
 
-  private companion object {
-    val ONE = AccountId("one")
-    val TWO = AccountId("two")
-    val THREE = AccountId("three")
-    val FOUR = AccountId("four")
-    val CATEGORY = CategoryId("1")
-    val DATE = LocalDate(2017, 1, 1)
+  companion {
+    private val ONE = AccountId("one")
+    private val TWO = AccountId("two")
+    private val THREE = AccountId("three")
+    private val FOUR = AccountId("four")
+    private val CATEGORY = CategoryId("1")
+    private val DATE = LocalDate(2017, 1, 1)
   }
 }

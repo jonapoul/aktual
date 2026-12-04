@@ -88,7 +88,7 @@ class DashboardDao(database: BudgetDatabase, private val contexts: CoroutineCont
       getPositionAndSize(page).awaitAsList()
     }
 
-  companion object {
+  companion {
     const val DEFAULT_WIDTH = 4L
     const val DEFAULT_HEIGHT = 2L
     const val MAX_WIDTH = 12L

@@ -255,11 +255,11 @@ class CategoryEditViewModelTest {
     override suspend fun save(groups: List<OrderedGroup>) = Unit
   }
 
-  private companion object {
-    val USUAL = CategoryGroupId("usual")
-    val INCOME = CategoryGroupId("income")
-    val FOOD = CategoryId("food")
-    val FUN = CategoryId("fun")
-    val SALARY = CategoryId("salary")
+  companion {
+    private val USUAL = CategoryGroupId("usual")
+    private val INCOME = CategoryGroupId("income")
+    private val FOOD = CategoryId("food")
+    private val FUN = CategoryId("fun")
+    private val SALARY = CategoryId("salary")
   }
 }

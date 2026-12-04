@@ -135,7 +135,7 @@ private fun DashboardItem(
       initialName = item.name.orEmpty(),
       error = { name ->
         val meta = item.meta as? CustomReportMeta
-        val taken = meta != null && customReportNames.any { (id, n) -> n == name && id != meta.id }
+        val taken = meta != null && customReportNames.any { [id, n] -> n == name && id != meta.id }
         if (taken) Strings.reportsCustomEditorNameTaken else null
       },
       onConfirm = { name ->

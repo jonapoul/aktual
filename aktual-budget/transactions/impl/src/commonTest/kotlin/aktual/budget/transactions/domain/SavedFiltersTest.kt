@@ -109,12 +109,12 @@ class SavedFiltersTest {
     }
   }
 
-  private companion object {
-    val ID_1 = TransactionFilterId("filter-1")
-    val ID_2 = TransactionFilterId("filter-2")
-    val ID_3 = TransactionFilterId("filter-3")
-    val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
-    val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
-    val ONE_OF = Condition(Payee, OneOf, JsonArray(listOf(JsonPrimitive("a"))))
+  companion {
+    private val ID_1 = TransactionFilterId("filter-1")
+    private val ID_2 = TransactionFilterId("filter-2")
+    private val ID_3 = TransactionFilterId("filter-3")
+    private val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
+    private val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
+    private val ONE_OF = Condition(Payee, OneOf, JsonArray(listOf(JsonPrimitive("a"))))
   }
 }

@@ -635,49 +635,51 @@ class CustomSpreadsheetTest {
       filter = CompiledTransactionFilter.compile(config.conditions, config.conditionsOp),
     )
 
-  private companion object {
-    const val JAN = 202601L
-    const val FEB = 202602L
-    const val MAR = 202603L
+  companion {
+    private const val JAN = 202601L
+    private const val FEB = 202602L
+    private const val MAR = 202603L
 
-    val SPENDING = CategoryGroupId("spending")
-    val INCOME = CategoryGroupId("income")
-    val FOOD = CategoryId("food")
-    val FUEL = CategoryId("fuel")
-    val SALARY = CategoryId("salary")
-    val CHECKING = AccountId("checking")
-    val SAVINGS = AccountId("savings")
-    val SHOP = PayeeId("shop")
-    val WORK = TagId("work")
-    val TRIP = TagId("trip")
+    private val SPENDING = CategoryGroupId("spending")
+    private val INCOME = CategoryGroupId("income")
+    private val FOOD = CategoryId("food")
+    private val FUEL = CategoryId("fuel")
+    private val SALARY = CategoryId("salary")
+    private val CHECKING = AccountId("checking")
+    private val SAVINGS = AccountId("savings")
+    private val SHOP = PayeeId("shop")
+    private val WORK = TagId("work")
+    private val TRIP = TagId("trip")
 
-    val TAGS = listOf(CustomReportTags(WORK, "work", false), CustomReportTags(TRIP, "trip", null))
-    val WORK_BUCKET = CustomGroup.TagSet(persistentListOf(WORK), persistentListOf("work"))
-    val TRIP_AND_WORK_BUCKET =
+    private val TAGS =
+      listOf(CustomReportTags(WORK, "work", false), CustomReportTags(TRIP, "trip", null))
+    private val WORK_BUCKET = CustomGroup.TagSet(persistentListOf(WORK), persistentListOf("work"))
+    private val TRIP_AND_WORK_BUCKET =
       CustomGroup.TagSet(persistentListOf(TRIP, WORK), persistentListOf("trip", "work"))
 
-    val FOOD_GROUP = CustomGroup.Category(FOOD, "Food")
-    val FUEL_GROUP = CustomGroup.Category(FUEL, "Fuel")
-    val SALARY_GROUP = CustomGroup.Category(SALARY, "Salary")
-    val SPENDING_GROUP = CustomGroup.Group(SPENDING, "Spending")
+    private val FOOD_GROUP = CustomGroup.Category(FOOD, "Food")
+    private val FUEL_GROUP = CustomGroup.Category(FUEL, "Fuel")
+    private val SALARY_GROUP = CustomGroup.Category(SALARY, "Salary")
+    private val SPENDING_GROUP = CustomGroup.Group(SPENDING, "Spending")
 
-    val CATEGORIES =
+    private val CATEGORIES =
       listOf(
         CustomReportCategories(FOOD, "Food", SPENDING, 1.0, false, false),
         CustomReportCategories(FUEL, "Fuel", SPENDING, 2.0, false, false),
         CustomReportCategories(SALARY, "Salary", INCOME, 1.0, false, false),
       )
-    val HIDDEN = CategoryId("hidden")
-    val HIDDEN_CATEGORY = CustomReportCategories(HIDDEN, "Hidden", SPENDING, 3.0, true, false)
-    val HIDDEN_GROUP = CustomGroup.Category(HIDDEN, "Hidden")
+    private val HIDDEN = CategoryId("hidden")
+    private val HIDDEN_CATEGORY =
+      CustomReportCategories(HIDDEN, "Hidden", SPENDING, 3.0, true, false)
+    private val HIDDEN_GROUP = CustomGroup.Category(HIDDEN, "Hidden")
 
-    val GROUPS =
+    private val GROUPS =
       listOf(
         CustomReportCategoryGroups(SPENDING, "Spending"),
         CustomReportCategoryGroups(INCOME, "Income"),
       )
 
-    val CONFIG =
+    private val CONFIG =
       checkNotNull(emptyCustomReport().toConfig())
         .copy(
           showHidden = true,
@@ -685,12 +687,12 @@ class CustomSpreadsheetTest {
           dates = CustomReportDates.Live(Last3Months, includeCurrent = true),
         )
 
-    fun date(string: String) = LocalDate.parse(string)
+    private fun date(string: String) = LocalDate.parse(string)
 
     // A month key like 202601 to its first day
-    fun date(month: Long) = LocalDate((month / 100).toInt(), (month % 100).toInt(), 1)
+    private fun date(month: Long) = LocalDate((month / 100).toInt(), (month % 100).toInt(), 1)
 
-    fun totals(assets: Long, debts: Long, netAssets: Long, netDebts: Long) =
+    private fun totals(assets: Long, debts: Long, netAssets: Long, netDebts: Long) =
       CustomTotals(
         assets = Amount(assets),
         debts = Amount(debts),
@@ -699,14 +701,14 @@ class CustomSpreadsheetTest {
         total = Amount(assets + debts),
       )
 
-    fun condition(field: Field, operator: Operator, value: JsonElement) =
+    private fun condition(field: Field, operator: Operator, value: JsonElement) =
       Condition(field = field, operator = operator, value = value)
 
-    fun ids(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
+    private fun ids(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
 
-    fun tagged(amounts: CustomReportAmounts, notes: String?) = TaggedAmounts(amounts, notes)
+    private fun tagged(amounts: CustomReportAmounts, notes: String?) = TaggedAmounts(amounts, notes)
 
-    fun row(
+    private fun row(
       key: Long,
       category: CategoryId? = null,
       assets: Long = 0,

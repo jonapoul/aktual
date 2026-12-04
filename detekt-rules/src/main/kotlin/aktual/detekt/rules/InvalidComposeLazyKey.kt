@@ -41,8 +41,8 @@ internal class InvalidComposeLazyKey(config: Config) :
     }
   }
 
-  private companion object {
-    val PRIMITIVE_TYPES =
+  companion {
+    private val PRIMITIVE_TYPES =
       setOf(
         "kotlin.Boolean",
         "kotlin.Byte",

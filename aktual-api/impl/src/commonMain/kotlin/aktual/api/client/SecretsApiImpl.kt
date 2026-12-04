@@ -60,7 +60,7 @@ internal constructor(
     expectSuccess = false
   }
 
-  private companion object {
-    const val SECRET = "secret"
+  companion {
+    private const val SECRET = "secret"
   }
 }

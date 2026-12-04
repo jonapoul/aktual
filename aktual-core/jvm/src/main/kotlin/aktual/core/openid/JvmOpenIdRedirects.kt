@@ -5,9 +5,9 @@ import aktual.core.l10n.StringLookup
 import aktual.core.l10n.login_openid_done
 import aktual.core.model.Token
 import aktual.core.utils.OpenIdRedirects
-import aktual.core.utils.OpenIdRedirects.Companion.HOST
-import aktual.core.utils.OpenIdRedirects.Companion.PATH
-import aktual.core.utils.OpenIdRedirects.Companion.TOKEN
+import aktual.core.utils.OpenIdRedirects.HOST
+import aktual.core.utils.OpenIdRedirects.PATH
+import aktual.core.utils.OpenIdRedirects.TOKEN
 import aktual.di.AppScope
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer

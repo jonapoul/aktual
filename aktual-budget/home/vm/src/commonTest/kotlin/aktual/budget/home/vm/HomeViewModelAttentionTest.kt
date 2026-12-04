@@ -144,11 +144,11 @@ class HomeViewModelAttentionTest {
     execute(identifier = null, sql = sql, parameters = 0).await()
   }
 
-  private companion object {
-    val MISSED = LocalDate(2026, 4, 1)
+  companion {
+    private val MISSED = LocalDate(2026, 4, 1)
 
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income', 'Income', 1, 2)",
@@ -158,17 +158,17 @@ class HomeViewModelAttentionTest {
         "INSERT INTO accounts(id, name, offbudget) VALUES ('on', 'On', 0)",
       )
 
-    const val UNCATEGORISED =
+    private const val UNCATEGORISED =
       "INSERT INTO transactions(id, acct, amount, date) VALUES ('u1', 'on', -1000, 20260403)"
 
     // Food ends up 200.00 over
-    const val OVERSPENT_SPENDING =
+    private const val OVERSPENT_SPENDING =
       "INSERT INTO transactions(id, acct, category, amount, date) VALUES ('t1', 'on', 'food', -50000, 20260402)"
 
-    const val OVERSPENT_BUDGET =
+    private const val OVERSPENT_BUDGET =
       "INSERT INTO zero_budgets(id, month, category, amount) VALUES ('202604-food', 202604, 'food', 30000)"
 
-    fun failingAccount(id: String, status: String) =
+    private fun failingAccount(id: String, status: String) =
       "INSERT INTO accounts(id, name, offbudget, account_id, account_sync_source, bank_sync_status) " +
         "VALUES ('$id', '$id', 0, 'remote-$id', 'simpleFin', '$status')"
   }

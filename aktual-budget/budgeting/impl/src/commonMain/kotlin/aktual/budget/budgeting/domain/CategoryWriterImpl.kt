@@ -47,7 +47,7 @@ internal constructor(
     val orders = sortOrders(listOf(id to null) + siblings.map { it.id to it.sort_order })
     val row = id.value
     val changes = buildList {
-      for ((category, order) in orders) {
+      for ([category, order] in orders) {
         if (category != id) add(localChange(CATEGORIES, category.value, SORT_ORDER, order))
       }
       add(localChange(CATEGORIES, row, "name", trimmed))
@@ -174,10 +174,10 @@ internal constructor(
       ids
         .flatMap { budgetDao.budgetsOfCategory(type, it) }
         .groupBy { it.month }
-        .mapValues { (_, rows) -> rows.sumOf { it.amount.toLong() } }
+        .mapValues { [_, rows] -> rows.sumOf { it.amount.toLong() } }
         .filterValues { it != 0L }
 
-    for ((month, total) in totals) {
+    for ([month, total] in totals) {
       val existing = budgetDao.budgetRow(type, month, transferTo)
       if (existing != null) {
         val amount = existing.amount + Amount(total)
@@ -212,10 +212,10 @@ internal constructor(
     }
   }
 
-  private companion object {
-    const val SORT_ORDER = "sort_order"
-    const val HIDDEN = "hidden"
-    const val TRANSFER_ID = "transferId"
-    const val AMOUNT = "amount"
+  companion {
+    private const val SORT_ORDER = "sort_order"
+    private const val HIDDEN = "hidden"
+    private const val TRANSFER_ID = "transferId"
+    private const val AMOUNT = "amount"
   }
 }

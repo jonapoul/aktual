@@ -270,7 +270,7 @@ private fun Map<LocalDate, Amount>.byGranularity(granularity: ForecastGranularit
       entries
         .groupBy { it.key.yearMonth }
         .entries
-        .associate { (month, days) -> month.firstDay to days.maxBy { it.key }.value }
+        .associate { [month, days] -> month.firstDay to days.maxBy { it.key }.value }
         .toImmutableMap()
   }
 

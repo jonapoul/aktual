@@ -64,7 +64,7 @@ internal class AccountDeleterTest {
   private fun BankSyncTestScope.deleter() =
     AccountDeleterImpl(linker = linker(api), writer = writer)
 
-  private companion object {
-    val LINKED = AccountId("linked")
+  companion {
+    private val LINKED = AccountId("linked")
   }
 }

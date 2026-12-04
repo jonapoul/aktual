@@ -127,7 +127,7 @@ class MetricsViewModelTest {
     }
   }
 
-  private companion object {
+  companion {
     // Mon Dec 08 2025 16:37:13.825
     private val EXAMPLE_INSTANT = Instant.fromEpochMilliseconds(1765211833825L)
     private val EXAMPLE_UPTIME = 123.days + 4.hours + 5.seconds + 678.milliseconds

@@ -1,8 +1,8 @@
 package aktual.prefs.vm.advanced
 
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.Id
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.Id
 import aktual.budget.transactions.domain.RepairResult
 import aktual.budget.transactions.domain.TransactionRepairer
 import aktual.test.TestBudgetLocalPreferences
@@ -108,10 +108,10 @@ class AdvancedSettingsViewModelTest {
       viewModelContext = viewModelContext,
     )
 
-  private companion object {
-    val DATE = LocalDate(2026, 10, 1)
+  companion {
+    private val DATE = LocalDate(2026, 10, 1)
 
-    val RESULT =
+    private val RESULT =
       RepairResult(
         blankPayees = 1,
         cleared = 2,

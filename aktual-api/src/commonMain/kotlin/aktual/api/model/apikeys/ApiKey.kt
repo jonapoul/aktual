@@ -17,7 +17,7 @@ value class ApiKeyId(val value: String) {
 value class ApiKeyPermission(val value: String) {
   override fun toString(): String = value
 
-  companion object {
+  companion {
     // Bank sync with the server's shared provider credentials, not just the budget's own
     val BankSyncGlobal = ApiKeyPermission("bank-sync-global")
   }

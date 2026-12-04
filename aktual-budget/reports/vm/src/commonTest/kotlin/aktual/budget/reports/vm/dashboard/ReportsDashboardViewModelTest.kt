@@ -173,11 +173,11 @@ class ReportsDashboardViewModelTest {
     scope.advanceUntilIdle()
   }
 
-  private companion object {
-    val PAGE = DashboardPage(DashboardPageId("page"), "Main")
-    val NET_WORTH = WidgetId("net-worth")
-    val CUSTOM = WidgetId("custom")
-    val REPORT = CustomReportId("report")
-    val OTHER_REPORT = CustomReportId("other-report")
+  companion {
+    private val PAGE = DashboardPage(DashboardPageId("page"), "Main")
+    private val NET_WORTH = WidgetId("net-worth")
+    private val CUSTOM = WidgetId("custom")
+    private val REPORT = CustomReportId("report")
+    private val OTHER_REPORT = CustomReportId("other-report")
   }
 }

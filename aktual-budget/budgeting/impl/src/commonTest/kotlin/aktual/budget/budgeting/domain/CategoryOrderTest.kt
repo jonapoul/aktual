@@ -92,7 +92,7 @@ internal class CategoryOrderTest {
 
   @Test
   fun `Moving a category to another group writes its group and sort order`() = runOrderTest {
-    val (group1, group2, income) = order.load()
+    val [group1, group2, income] = order.load()
     val moved = group1.categories.first()
     order.save(
       listOf(
@@ -111,7 +111,7 @@ internal class CategoryOrderTest {
 
   @Test
   fun `Reordering groups writes the moved group`() = runOrderTest {
-    val (group1, group2, income) = order.load()
+    val [group1, group2, income] = order.load()
     order.save(listOf(group2, group1, income))
 
     assertThat(syncCalls.single())
@@ -130,7 +130,7 @@ internal class CategoryOrderTest {
       isIncome = isIncome,
       isHidden = false,
       categories =
-        categories.map { (category, label) -> OrderedCategory(category, label, isHidden = false) },
+        categories.map { [category, label] -> OrderedCategory(category, label, isHidden = false) },
     )
 
   private class OrderTestScope(database: BudgetDatabase, private val syncDao: SyncDao) :
@@ -161,19 +161,19 @@ internal class CategoryOrderTest {
 
   private fun SqlDriver.run(sql: String) = execute(null, sql, 0)
 
-  private companion object {
-    const val SORT_INCREMENT = 16384.0
+  companion {
+    private const val SORT_INCREMENT = 16384.0
 
-    val GROUP1 = CategoryGroupId("group1")
-    val GROUP2 = CategoryGroupId("group2")
-    val INCOME_GROUP = CategoryGroupId("income-group")
-    val CAT1 = CategoryId("cat1")
-    val CAT2 = CategoryId("cat2")
-    val CAT3 = CategoryId("cat3")
-    val INCOME = CategoryId("income-cat")
+    private val GROUP1 = CategoryGroupId("group1")
+    private val GROUP2 = CategoryGroupId("group2")
+    private val INCOME_GROUP = CategoryGroupId("income-group")
+    private val CAT1 = CategoryId("cat1")
+    private val CAT2 = CategoryId("cat2")
+    private val CAT3 = CategoryId("cat3")
+    private val INCOME = CategoryId("income-cat")
 
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income-group', 'Income', 1, 16384)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('group1', 'Group 1', 0, 16384)",

@@ -413,13 +413,13 @@ class ListPayeesViewModelTest {
         ),
       )
 
-  private companion object {
-    const val ACCOUNT = "account"
-    val TESCO = PayeeId("tesco")
-    val TRANSFER = PayeeId("transfer")
-    val DATE = LocalDate(2026, 10, 1)
+  companion {
+    private const val ACCOUNT = "account"
+    private val TESCO = PayeeId("tesco")
+    private val TRANSFER = PayeeId("transfer")
+    private val DATE = LocalDate(2026, 10, 1)
 
-    val ARGOS =
+    private val ARGOS =
       PayeeItem(
         id = PayeeId("argos"),
         name = "Argos",

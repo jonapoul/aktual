@@ -255,8 +255,8 @@ class CustomReportOptionsTest {
     assertThat(DEFAULT.withMode(Time).withGraphType(LineGraph).canShowTrendLines).isTrue()
   }
 
-  private companion object {
-    val DEFAULT = requireNotNull(emptyCustomReport().toConfig())
-    val RANGE = LocalDate(2026, 3, 14)..LocalDate(2026, 5, 2)
+  companion {
+    private val DEFAULT = requireNotNull(emptyCustomReport().toConfig())
+    private val RANGE = LocalDate(2026, 3, 14)..LocalDate(2026, 5, 2)
   }
 }

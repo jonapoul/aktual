@@ -256,13 +256,13 @@ class SpendingLoaderTest {
     action(chartDataLoader(contexts, calendar = { TODAY }), sync)
   }
 
-  private companion object {
-    const val TITLE = "Spending"
-    const val END = 28
-    val TODAY = LocalDate(2026, 6, 15)
-    val JUNE = YearMonth(2026, 6)
-    val MAY = YearMonth(2026, 5)
-    val FOOD =
+  companion {
+    private const val TITLE = "Spending"
+    private const val END = 28
+    private val TODAY = LocalDate(2026, 6, 15)
+    private val JUNE = YearMonth(2026, 6)
+    private val MAY = YearMonth(2026, 5)
+    private val FOOD =
       Condition(
         field = Category,
         operator = OneOf,

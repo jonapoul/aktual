@@ -40,8 +40,8 @@ class TransactionSearchMatcher(search: TransactionSearch) {
     return rowAmount == amount || matchesWhole
   }
 
-  private companion object {
-    val AMOUNT = Regex("""[+-]?\d[\d,]*([.,]\d{0,2})?""")
-    const val CENTS = 100L
+  companion {
+    private val AMOUNT = Regex("""[+-]?\d[\d,]*([.,]\d{0,2})?""")
+    private const val CENTS = 100L
   }
 }

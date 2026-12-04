@@ -182,7 +182,7 @@ class NightlyUpdatesImplTest {
   private fun compareJson(status: String, aheadBy: Int) =
     """{ "status": "$status", "ahead_by": $aheadBy, "behind_by": 0 }"""
 
-  private companion object {
-    const val NIGHTLY_SHA = "dbc10893b6f847e502018520265fb62a327f6d3f"
+  companion {
+    private const val NIGHTLY_SHA = "dbc10893b6f847e502018520265fb62a327f6d3f"
   }
 }

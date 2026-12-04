@@ -120,10 +120,10 @@ class LicensesViewModelTest {
     assertThatNextEmissionIsEqualTo(Loaded(models.toImmutableList()))
   }
 
-  private companion object {
-    val MIT = Apache2.copy(identifier = "MIT", name = "MIT License")
+  companion {
+    private val MIT = Apache2.copy(identifier = "MIT", name = "MIT License")
 
-    val EXAMPLE_MODEL =
+    private val EXAMPLE_MODEL =
       ArtifactDetail(
         groupId = "com.website",
         artifactId = "something",

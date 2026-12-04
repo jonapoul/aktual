@@ -10,6 +10,4 @@ kotlin {
     api(libs.kotlinx.coroutines.test)
     api(project(":aktual-core:ui"))
   }
-
-  desktopMainDependencies { api(compose.desktop.currentOs) }
 }

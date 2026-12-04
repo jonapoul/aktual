@@ -8,7 +8,6 @@ import aktual.budget.banksync.domain.FieldExample
 import aktual.budget.banksync.domain.MappableFieldsLoader
 import aktual.budget.banksync.domain.MappedField
 import aktual.budget.banksync.domain.TransactionDirection
-import aktual.budget.banksync.domain.with
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.model.AccountId
 import aktual.core.utils.runCatchingCancellable

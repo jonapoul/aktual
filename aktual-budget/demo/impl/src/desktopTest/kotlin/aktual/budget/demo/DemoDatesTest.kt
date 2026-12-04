@@ -159,7 +159,7 @@ class DemoDatesTest {
       )
       .await()
 
-  private companion object {
-    val DATE_REGEX = Regex("""\d{4}-\d{2}-\d{2}""")
+  companion {
+    private val DATE_REGEX = Regex("""\d{4}-\d{2}-\d{2}""")
   }
 }

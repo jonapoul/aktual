@@ -60,7 +60,7 @@ internal class TransactionLoaderTest {
 
   @Test
   fun `Load a split parent with its parts`() = runWriterTest {
-    val (parent, children) = insertSplit()
+    val [parent, children] = insertSplit()
 
     val loaded = loader().load(parent)
 
@@ -86,7 +86,7 @@ internal class TransactionLoaderTest {
 
   @Test
   fun `Saving a split's changes writes its parts`() = runWriterTest {
-    val (parent, children) = insertSplit()
+    val [parent, children] = insertSplit()
     val saved = checkNotNull(loader().load(parent)).draft
     val draft =
       saved
@@ -107,7 +107,7 @@ internal class TransactionLoaderTest {
 
   @Test
   fun `A split part loads as its whole split`() = runWriterTest {
-    val (parent, children) = insertSplit()
+    val [parent, children] = insertSplit()
 
     val loaded = loader().load(children.first())
 
@@ -204,11 +204,11 @@ internal class TransactionLoaderTest {
     }
   }
 
-  private companion object {
-    val ACCOUNT = AccountId("account")
-    val OTHER = AccountId("other")
-    val GROCERIES = CategoryId("groceries")
-    val HOUSEHOLD = CategoryId("household")
-    val DATE = LocalDate(2026, 9, 15)
+  companion {
+    private val ACCOUNT = AccountId("account")
+    private val OTHER = AccountId("other")
+    private val GROCERIES = CategoryId("groceries")
+    private val HOUSEHOLD = CategoryId("household")
+    private val DATE = LocalDate(2026, 9, 15)
   }
 }

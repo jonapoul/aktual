@@ -62,7 +62,7 @@ class NavStackImpl<K : NavKey>(
     log.v(TAG) { "Log backStack=[$backStackString]" }
   }
 
-  private companion object {
+  companion {
     private const val TAG = "Navigation"
   }
 }

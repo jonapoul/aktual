@@ -173,7 +173,7 @@ internal class ManageDragState(
 
   private fun List<ManagedGroup>.layout() = map { g -> g.id to g.accounts.map { it.id } }
 
-  private companion object {
-    val SETTLE_TIMEOUT = 2.seconds
+  companion {
+    private val SETTLE_TIMEOUT = 2.seconds
   }
 }

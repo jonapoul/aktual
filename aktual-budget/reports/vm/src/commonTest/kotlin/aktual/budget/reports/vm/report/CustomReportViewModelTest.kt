@@ -274,11 +274,11 @@ class CustomReportViewModelTest {
     scope.advanceUntilIdle()
   }
 
-  private companion object {
-    val PAGE = DashboardPageId("page")
-    val ID = WidgetId("custom")
-    val REPORT = CustomReportId("report-1")
-    val OTHER = CustomReportId("report-2")
-    val META = JsonObject(mapOf("id" to JsonPrimitive(REPORT.value)))
+  companion {
+    private val PAGE = DashboardPageId("page")
+    private val ID = WidgetId("custom")
+    private val REPORT = CustomReportId("report-1")
+    private val OTHER = CustomReportId("report-2")
+    private val META = JsonObject(mapOf("id" to JsonPrimitive(REPORT.value)))
   }
 }

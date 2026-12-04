@@ -436,7 +436,7 @@ class EditTagViewModelTest {
     )
   }
 
-  private companion object {
-    const val GENERATED_ID = "generated-id"
+  companion {
+    private const val GENERATED_ID = "generated-id"
   }
 }

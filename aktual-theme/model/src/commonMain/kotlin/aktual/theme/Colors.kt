@@ -309,7 +309,7 @@ sealed interface Colors {
   val chartQual8: Color
   val chartQual9: Color
 
-  companion object {
+  companion {
     val Fallback = LightColors
     val Defaults = setOf(LightColors, DarkColors, MidnightColors)
   }

@@ -81,11 +81,11 @@ class InfoScaffoldTest {
     InfoScaffold(buildState = buildState, onAction = { actions += it })
   }
 
-  private companion object {
-    const val APP_URL = "https://github.com/jonapoul/aktual/tree/v1.2.3"
-    const val SERVER_URL = "https://github.com/actualbudget/actual/tree/v2.3.4"
+  companion {
+    private const val APP_URL = "https://github.com/jonapoul/aktual/tree/v1.2.3"
+    private const val SERVER_URL = "https://github.com/actualbudget/actual/tree/v2.3.4"
 
-    val BUILD_STATE =
+    private val BUILD_STATE =
       BuildState(
         versions = AktualVersions(app = "1.2.3", server = "2.3.4"),
         buildDate = "12:34 GMT, 1st Feb 2026",

@@ -29,8 +29,8 @@ class TimestampedPrintStreamLogger(
       ASSERT -> 'A'
     }
 
-  private companion object {
-    val TIMESTAMP_FORMAT = DateTimeComponents.Format {
+  companion {
+    private val TIMESTAMP_FORMAT = DateTimeComponents.Format {
       date(LocalDate.Formats.ISO)
       char('T')
       hour()

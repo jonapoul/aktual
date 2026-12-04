@@ -123,12 +123,12 @@ class LogEntriesViewModelTest {
     return item as Loaded
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 10, 18)
-    val YESTERDAY = LocalDate(2026, 10, 17)
-    val TIME = LocalDateTime(2026, 10, 17, 12, 0, 0)
-    val VERBOSE_LINE = LogLine(TIME, VERBOSE, "Main", "Noise")
-    val INFO_LINE = LogLine(TIME, INFO, "Main", "App started")
-    val ERROR_LINE = LogLine(TIME, ERROR, "Api", "Sync failed")
+  companion {
+    private val TODAY = LocalDate(2026, 10, 18)
+    private val YESTERDAY = LocalDate(2026, 10, 17)
+    private val TIME = LocalDateTime(2026, 10, 17, 12, 0, 0)
+    private val VERBOSE_LINE = LogLine(TIME, VERBOSE, "Main", "Noise")
+    private val INFO_LINE = LogLine(TIME, INFO, "Main", "App started")
+    private val ERROR_LINE = LogLine(TIME, ERROR, "Api", "Sync failed")
   }
 }

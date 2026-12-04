@@ -127,18 +127,20 @@ class IncrementalSyncerTest {
   private class TestMetadata(initial: DbMetadata) :
     BudgetLocalPreferences, MutableStateFlow<DbMetadata> by MutableStateFlow(initial)
 
-  private companion object {
-    const val BIG_MESSAGE_BYTES = 1_572_864 // 1.5MB, so two fit in a 4MB batch but three don't
-    const val EMPTY_MERKLE = """{"hash":0}"""
-    val SINCE = timestamp(minute = 10)
-    val CLOCK = timestamp(minute = 26)
+  companion {
+    private const val BIG_MESSAGE_BYTES =
+      1_572_864 // 1.5MB, so two fit in a 4MB batch but three don't
+    private const val EMPTY_MERKLE = """{"hash":0}"""
+    private val SINCE = timestamp(minute = 10)
+    private val CLOCK = timestamp(minute = 26)
 
-    fun timestamp(minute: Int) = Timestamp.fromMilliseconds(1_700_000_000_000L + minute * 60_000L)
+    private fun timestamp(minute: Int) =
+      Timestamp.fromMilliseconds(1_700_000_000_000L + minute * 60_000L)
 
-    fun message(row: String, value: MessageValue, timestamp: Timestamp) =
+    private fun message(row: String, value: MessageValue, timestamp: Timestamp) =
       Message(dataset = "notes", row = row, column = "note", timestamp = timestamp, value = value)
 
-    fun envelope(message: Message) =
+    private fun envelope(message: Message) =
       MessageEnvelope(timestamp = message.timestamp, isEncrypted = false, content = message)
   }
 }

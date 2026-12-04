@@ -131,11 +131,11 @@ class BudgetListFetcherTest {
       .isEqualTo(FetchBudgetsResult.FailureResponse(FailureReason("something broke")))
   }
 
-  private companion object {
-    val TOKEN = Token(value = "abc-123")
-    val SERVER_URL = ServerUrl(Https, "test.unused.com")
+  companion {
+    private val TOKEN = Token(value = "abc-123")
+    private val SERVER_URL = ServerUrl(Https, "test.unused.com")
 
-    val VALID_RESPONSE =
+    private val VALID_RESPONSE =
       """
       {
         "status": "ok",

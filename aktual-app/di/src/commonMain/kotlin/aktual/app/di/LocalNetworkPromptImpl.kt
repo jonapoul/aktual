@@ -26,7 +26,7 @@ class LocalNetworkPromptImpl internal constructor() : LocalNetworkPrompt {
 
   override fun onAnswered() = isShowing.update { false }
 
-  private companion object {
-    val MAX_WAIT = 2.minutes
+  companion {
+    private val MAX_WAIT = 2.minutes
   }
 }

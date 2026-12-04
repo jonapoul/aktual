@@ -1,8 +1,8 @@
 package aktual.budget.model
 
-import aktual.budget.model.MessageValue.Companion.decode
 import aktual.budget.model.MessageValue.Number
 import aktual.budget.model.MessageValue.Real
+import aktual.budget.model.MessageValue.decode
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test

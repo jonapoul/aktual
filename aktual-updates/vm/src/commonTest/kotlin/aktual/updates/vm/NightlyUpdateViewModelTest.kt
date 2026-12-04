@@ -42,10 +42,10 @@ class NightlyUpdateViewModelTest {
     override val isSupported = true
   }
 
-  private companion object {
-    const val APK_URL = "https://example.com/aktual-nightly.apk"
+  companion {
+    private const val APK_URL = "https://example.com/aktual-nightly.apk"
 
-    val BUILD =
+    private val BUILD =
       NightlyBuild(
         gitHash = "dbc10893",
         commitTime = Instant.parse("2026-11-18T21:23:52Z"),

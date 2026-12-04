@@ -363,15 +363,15 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
     val snapshot = viewModel.pagingData.asSnapshot()
 
     // then
-    assertThat(snapshot.associate { it.id.toString() to (it.payee to it.transfer) })
-      .isEqualTo(
-        mapOf(
-          "in" to ("Barclays" to From),
-          "other" to ("Argos" to null),
-          "out" to ("Barclays" to To),
-          "split" to ("Barclays" to To),
-        ),
+    val expected =
+      mapOf<String, Pair<String, TransferDirection?>>(
+        "in" to ("Barclays" to From),
+        "other" to ("Argos" to null),
+        "out" to ("Barclays" to To),
+        "split" to ("Barclays" to To),
       )
+    assertThat(snapshot.associate { it.id.toString() to (it.payee to it.transfer) })
+      .isEqualTo(expected)
   }
 
   @Test
@@ -392,7 +392,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       .containsExactly(TRANSACTION_A.copy(notes = "New").withBalance(123.45))
   }
 
-  private companion object {
-    val JULY = LocalDate(2025, 7, 1)
+  companion {
+    private val JULY = LocalDate(2025, 7, 1)
   }
 }

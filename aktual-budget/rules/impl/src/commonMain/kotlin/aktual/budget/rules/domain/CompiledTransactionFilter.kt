@@ -53,7 +53,9 @@ private constructor(private val conditions: List<FilterCondition>, private val o
       else -> conditions.all { it.couldMatchOn(date) }
     }
 
-  companion object {
+  companion {
+    private const val TAG = "CompiledTransactionFilter"
+
     fun compile(conditions: List<Condition>, op: ConditionOp): CompiledTransactionFilter {
       val compiled =
         conditions
@@ -62,7 +64,7 @@ private constructor(private val conditions: List<FilterCondition>, private val o
             try {
               FilterCondition(CompiledCondition.compile(condition, idMappings = emptyMap()))
             } catch (e: RuleValidationException) {
-              log.w(e) { "Skipping invalid filter condition $condition" }
+              log.w(TAG, e) { "Skipping invalid filter condition $condition" }
               null
             }
           }
@@ -450,16 +452,16 @@ private class FilterCondition(private val condition: CompiledCondition) {
     }
   }
 
-  private companion object {
+  companion {
     // conditionsToAQL's recurDateBounds
-    const val RECUR_DATE_BOUNDS = 100
+    private const val RECUR_DATE_BOUNDS = 100
 
     // Enough periods to find RECUR_DATE_BOUNDS occurrences, since some periods have none
-    const val RECUR_SEARCH_PERIODS = 2 * RECUR_DATE_BOUNDS
+    private const val RECUR_SEARCH_PERIODS = 2 * RECUR_DATE_BOUNDS
 
-    val APPROX_DAYS = DatePeriod(days = 2)
-    val AFTER = setOf<Operator>(Is, GreaterThan, GreaterThanOrEquals)
-    val BEFORE = setOf<Operator>(Is, LessThan, LessThanOrEquals)
+    private val APPROX_DAYS = DatePeriod(days = 2)
+    private val AFTER = setOf<Operator>(Is, GreaterThan, GreaterThanOrEquals)
+    private val BEFORE = setOf<Operator>(Is, LessThan, LessThanOrEquals)
   }
 }
 

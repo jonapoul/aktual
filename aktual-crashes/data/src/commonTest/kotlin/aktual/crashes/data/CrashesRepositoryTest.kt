@@ -91,8 +91,8 @@ class CrashesRepositoryTest {
     }
   }
 
-  private companion object {
-    val OLDER = CrashFile("crash-20261017-120000-000.txt")
-    val NEWER = CrashFile("crash-20261018-120000-000.txt")
+  companion {
+    private val OLDER = CrashFile("crash-20261017-120000-000.txt")
+    private val NEWER = CrashFile("crash-20261018-120000-000.txt")
   }
 }

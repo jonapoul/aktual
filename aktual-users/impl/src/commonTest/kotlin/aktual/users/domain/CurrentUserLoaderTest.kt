@@ -157,10 +157,10 @@ internal class CurrentUserLoaderTest {
       ),
     )
 
-  private companion object {
-    val SESSION_TOKEN = Token("session")
+  companion {
+    private val SESSION_TOKEN = Token("session")
 
-    val ADMIN =
+    private val ADMIN =
       CurrentUser(
         userId = "user-1",
         userName = "alice",

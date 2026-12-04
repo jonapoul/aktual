@@ -8,7 +8,7 @@ import aktual.budget.accounts.vm.edit.Loading
 import aktual.budget.accounts.vm.manage.AccountGroupItem
 import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTextField

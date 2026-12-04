@@ -58,7 +58,7 @@ internal class NetWorthPeriods(
       Unknown -> DatePeriod(months = 1)
     }
 
-  companion object {
+  companion {
     // packages/desktop-client/src/components/reports/spreadsheets/net-worth-spreadsheet.ts
     // createSpreadsheet()
     fun of(
@@ -127,7 +127,7 @@ internal fun netWorthData(
       .groupBy { it.account }
       .entries
       .asSequence()
-      .map { (id, accountRows) ->
+      .map { [id, accountRows] ->
         val changes =
           accountRows
             .filter { it.period != null }

@@ -114,9 +114,9 @@ class DashboardPagesTest {
       action(pages)
     }
 
-  private companion object {
-    val PAGE_1 = DashboardPage(DashboardPageId("page-1"), "One")
-    val PAGE_2 = DashboardPage(DashboardPageId("page-2"), "Two")
-    val NEW_ID = DashboardPageId("new-page")
+  companion {
+    private val PAGE_1 = DashboardPage(DashboardPageId("page-1"), "One")
+    private val PAGE_2 = DashboardPage(DashboardPageId("page-2"), "Two")
+    private val NEW_ID = DashboardPageId("new-page")
   }
 }

@@ -246,13 +246,13 @@ internal class PayeeDaoTest {
       action(payees, TransactionDao(this))
     }
 
-  private companion object {
-    val OLD = LocalDate(2026, 1, 1)
-    val SINCE = LocalDate(2026, 6, 1)
-    val RECENT = LocalDate(2026, 7, 1)
-    const val ACCOUNT = "account"
-    const val ACCOUNT_NAME = "Current"
-    const val TRANSFER = "transfer"
-    const val DELETED = "deleted"
+  companion {
+    private val OLD = LocalDate(2026, 1, 1)
+    private val SINCE = LocalDate(2026, 6, 1)
+    private val RECENT = LocalDate(2026, 7, 1)
+    private const val ACCOUNT = "account"
+    private const val ACCOUNT_NAME = "Current"
+    private const val TRANSFER = "transfer"
+    private const val DELETED = "deleted"
   }
 }

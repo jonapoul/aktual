@@ -286,9 +286,9 @@ class ListBudgetsViewModelTest {
     )
   }
 
-  private companion object {
-    val TOKEN = Token("token")
-    val ADMIN =
+  companion {
+    private val TOKEN = Token("token")
+    private val ADMIN =
       CurrentUser(
         userId = "user-1",
         userName = "alice",
@@ -296,9 +296,9 @@ class ListBudgetsViewModelTest {
         role = Admin,
         isMultiUser = true,
       )
-    val NEW_ID = BudgetId("Household-0123456")
-    val LOCAL_ID = BudgetId("Household-abcdefg")
-    val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")
-    const val GROUP_ID = "group"
+    private val NEW_ID = BudgetId("Household-0123456")
+    private val LOCAL_ID = BudgetId("Household-abcdefg")
+    private val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")
+    private const val GROUP_ID = "group"
   }
 }

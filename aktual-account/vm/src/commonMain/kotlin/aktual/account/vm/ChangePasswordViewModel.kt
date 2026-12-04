@@ -53,7 +53,7 @@ internal constructor(
 
   val passwordsMatch: StateFlow<Boolean> =
     combine(mutablePassword1, mutablePassword2, ::Pair)
-      .map { (p1, p2) -> validPasswords(p1, p2) }
+      .map { [p1, p2] -> validPasswords(p1, p2) }
       .stateIn(viewModelScope, Eagerly, initialValue = false)
 
   fun setPasswordsVisible(visible: Boolean) = mutableShowPasswords.update { visible }
@@ -104,7 +104,7 @@ internal constructor(
   private fun validPasswords(p1: Password, p2: Password) =
     p1.isNotEmpty() && p2.isNotEmpty() && p1 == p2
 
-  private companion object {
-    val SUCCESS_DELAY = 1.seconds
+  companion {
+    private val SUCCESS_DELAY = 1.seconds
   }
 }

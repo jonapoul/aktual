@@ -29,8 +29,8 @@ class GoCardlessLoginWaiterImpl(private val api: BankSyncApi) : GoCardlessLoginW
     return response
   }
 
-  private companion object {
-    val INTERVAL = 3.seconds
-    val TIMEOUT = 10.minutes
+  companion {
+    private val INTERVAL = 3.seconds
+    private val TIMEOUT = 10.minutes
   }
 }

@@ -4,7 +4,7 @@ import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.model.Amount
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.LastScheduleRun
+import aktual.budget.model.DbMetadataKey.LastScheduleRun
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.test.TestBudgetLocalPreferences
@@ -56,10 +56,10 @@ class ScheduleWriterTest {
       clock = TestClock(Instant.parse("2026-04-01T12:00:00Z")),
     )
 
-  private companion object {
-    val TODAY = LocalDate(2026, 4, 1)
+  companion {
+    private val TODAY = LocalDate(2026, 4, 1)
 
-    val FORM =
+    private val FORM =
       ScheduleForm(
         name = "Rent",
         payee = null,

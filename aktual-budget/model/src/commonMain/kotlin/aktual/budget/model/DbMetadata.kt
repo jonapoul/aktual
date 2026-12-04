@@ -1,16 +1,16 @@
 package aktual.budget.model
 
-import aktual.budget.model.DbMetadataKey.Companion.BudgetCollapsed
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.Id
-import aktual.budget.model.DbMetadataKey.Companion.LastScheduleRun
-import aktual.budget.model.DbMetadataKey.Companion.LastSyncedTimestamp
-import aktual.budget.model.DbMetadataKey.Companion.LastUploaded
-import aktual.budget.model.DbMetadataKey.Companion.ResetClock
-import aktual.budget.model.DbMetadataKey.Companion.UserId
+import aktual.budget.model.DbMetadataKey.BudgetCollapsed
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.Id
+import aktual.budget.model.DbMetadataKey.LastScheduleRun
+import aktual.budget.model.DbMetadataKey.LastSyncedTimestamp
+import aktual.budget.model.DbMetadataKey.LastUploaded
+import aktual.budget.model.DbMetadataKey.ResetClock
+import aktual.budget.model.DbMetadataKey.UserId
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.minus
 import kotlinx.collections.immutable.mutate
@@ -104,7 +104,7 @@ data class DbMetadata(val data: PersistentMap<String, JsonElement> = persistentM
 private operator fun PersistentMap<String, JsonElement>.plus(
   pairs: Iterable<Pair<DbMetadataKey<*>, Any?>>,
 ): PersistentMap<String, JsonElement> = mutate { map ->
-  for ((key, value) in pairs) {
+  for ([key, value] in pairs) {
     if (value == null) map.remove(key.name) else map[key.name] = key.encodeAny(value)
   }
 }

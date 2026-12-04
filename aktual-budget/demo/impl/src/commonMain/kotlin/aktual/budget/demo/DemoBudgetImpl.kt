@@ -62,9 +62,9 @@ internal constructor(
 
   private fun delete() = files.fileSystem.deleteRecursively(files.directory(ID))
 
-  private companion object {
-    val ID = BudgetId.Demo
-    const val DEMO_BUDGET_NAME = "Demo Budget"
-    const val DEMO_DATABASE_PATH = "files/demo-budget.sqlite"
+  companion {
+    private val ID = BudgetId.Demo
+    private const val DEMO_BUDGET_NAME = "Demo Budget"
+    private const val DEMO_DATABASE_PATH = "files/demo-budget.sqlite"
   }
 }

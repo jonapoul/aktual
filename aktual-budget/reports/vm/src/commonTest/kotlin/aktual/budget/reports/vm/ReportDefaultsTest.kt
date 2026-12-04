@@ -87,7 +87,7 @@ class ReportDefaultsTest {
     assertThat(meta.withDefaults(CURRENT)).isEqualTo(meta)
   }
 
-  private companion object {
-    val CURRENT = YearMonth(2026, 1)
+  companion {
+    private val CURRENT = YearMonth(2026, 1)
   }
 }

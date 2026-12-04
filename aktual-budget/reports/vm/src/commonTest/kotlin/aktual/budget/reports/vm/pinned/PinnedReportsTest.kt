@@ -7,7 +7,7 @@ import aktual.budget.db.dao.DashboardDao
 import aktual.budget.db.withoutResult
 import aktual.budget.model.Currency
 import aktual.budget.model.DashboardPageId
-import aktual.budget.model.DbMetadataKey.Companion.HomeReports
+import aktual.budget.model.DbMetadataKey.HomeReports
 import aktual.budget.model.SORT_INCREMENT
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.DashboardSync
@@ -204,7 +204,7 @@ class PinnedReportsTest {
     val contexts = TestCoroutineContexts(StandardTestDispatcher(scope.testScheduler))
     val dao = DashboardDao(this, contexts)
     val sync = DashboardSync(dao, controller)
-    listOf(A to PAGE_1, B to PAGE_1, C to PAGE_1, D to PAGE_2).forEachIndexed { y, (id, page) ->
+    listOf(A to PAGE_1, B to PAGE_1, C to PAGE_1, D to PAGE_2).forEachIndexed { y, [id, page] ->
       val meta = buildJsonObject { put("content", id.value) }
       sync.insertWidget(id, page.id, Markdown, x = 0, y = y.toLong(), meta = meta)
     }
@@ -226,15 +226,15 @@ class PinnedReportsTest {
     action(pinned, sync, prefs)
   }
 
-  private companion object {
-    val PAGE_1 = DashboardPage(DashboardPageId("page-1"), "One")
-    val PAGE_2 = DashboardPage(DashboardPageId("page-2"), "Two")
-    val A = WidgetId("a")
-    val B = WidgetId("b")
-    val C = WidgetId("c")
-    val D = WidgetId("d")
-    val UNTYPED = WidgetId("untyped")
-    val FORMULA = WidgetId("formula")
+  companion {
+    private val PAGE_1 = DashboardPage(DashboardPageId("page-1"), "One")
+    private val PAGE_2 = DashboardPage(DashboardPageId("page-2"), "Two")
+    private val A = WidgetId("a")
+    private val B = WidgetId("b")
+    private val C = WidgetId("c")
+    private val D = WidgetId("d")
+    private val UNTYPED = WidgetId("untyped")
+    private val FORMULA = WidgetId("formula")
   }
 
   private object BrokenFormatPreferences : BudgetFormatPreferences by TestFormatPreferences {

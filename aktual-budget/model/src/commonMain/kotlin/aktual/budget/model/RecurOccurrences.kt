@@ -36,7 +36,7 @@ fun RecurConfig.occurrences(until: LocalDate): RecurOccurrences {
   var exhausted = true
   val dates = mutableSetOf<LocalDate>()
   for (rule in rules) {
-    val (ruleDates, ruleExhausted) = expand(rule, until)
+    val [ruleDates, ruleExhausted] = expand(rule, until)
     dates.addAll(ruleDates)
     exhausted = exhausted && ruleExhausted
   }

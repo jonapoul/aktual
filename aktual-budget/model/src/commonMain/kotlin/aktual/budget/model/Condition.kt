@@ -42,7 +42,7 @@ enum class ConditionOp {
   @SerialName("or") Or,
   @Fallback Unknown;
 
-  companion object {
+  companion {
     val Default = And
     val known: ImmutableList<ConditionOp> = entries.filter { it != Unknown }.toImmutableList()
   }

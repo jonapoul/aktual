@@ -26,7 +26,7 @@ value class Bytes(val numBytes: Long) : Comparable<Bytes> {
 
   operator fun div(other: Number): Double = numBytes / other.toDouble()
 
-  companion object {
+  companion {
     val Zero = 0L.bytes
     val kB = 1000L.bytes
     val MB = kB * 1000L

@@ -40,12 +40,12 @@ class RuleContextDao(database: BudgetDatabase) {
       id.value to target?.value
     }
       .awaitAsList()
-      .mapNotNull { (id, target) -> target?.let { id to it } }
+      .mapNotNull { [id, target] -> target?.let { id to it } }
     val categories = ruleCategoryMappings { id, target ->
       id.value to target?.value
     }
       .awaitAsList()
-      .mapNotNull { (id, target) -> target?.let { id to it } }
+      .mapNotNull { [id, target] -> target?.let { id to it } }
     (categories + payees).toMap()
   }
 

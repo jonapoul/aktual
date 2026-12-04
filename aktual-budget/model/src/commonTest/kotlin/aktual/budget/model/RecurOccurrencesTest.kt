@@ -140,7 +140,7 @@ class RecurOccurrencesTest {
       .containsExactly(parse("2026-01-05"), parse("2026-01-12"))
   }
 
-  private companion object {
-    val MONTHLY = RecurConfig(frequency = Monthly, start = parse("2026-01-15"))
+  companion {
+    private val MONTHLY = RecurConfig(frequency = Monthly, start = parse("2026-01-15"))
   }
 }

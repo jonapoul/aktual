@@ -59,7 +59,7 @@ class SankeyLayoutTest {
   fun `Node heights are proportional to their values`() {
     val layout = layout(SIMPLE)
 
-    val (a, b) = layout.nodes.subList(1, 3)
+    val [a, b] = layout.nodes.subList(1, 3)
     assertThat(a.height / b.height).isCloseTo(3f, TOLERANCE)
   }
 
@@ -83,7 +83,7 @@ class SankeyLayoutTest {
         rect.transform { it.bottom }.isLessThanOrEqualTo(HEIGHT + TOLERANCE)
         rect.transform { it.height }.isGreaterThanOrEqualTo(0f)
       }
-      rects.zipWithNext().forEach { (above, below) ->
+      rects.zipWithNext().forEach { [above, below] ->
         assertThat(below.top).isGreaterThanOrEqualTo(above.bottom - TOLERANCE)
       }
     }
@@ -126,7 +126,7 @@ class SankeyLayoutTest {
   fun `Outgoing bands are stacked without gaps from the top of the node`() {
     val layout = layout(SIMPLE)
 
-    val (first, second) = layout.links.subList(0, 2).sortedBy { it.y0 }
+    val [first, second] = layout.links.subList(0, 2).sortedBy { it.y0 }
     assertThat(first.y0 - first.thickness / 2).isCloseTo(layout.nodes[0].top, TOLERANCE)
     assertThat(second.y0 - second.thickness / 2)
       .isCloseTo(first.y0 + first.thickness / 2, TOLERANCE)
@@ -181,22 +181,22 @@ class SankeyLayoutTest {
     height: Float = HEIGHT,
   ) = layoutSankey(data, width, height, NODE_WIDTH, PADDING)
 
-  private companion object {
-    const val WIDTH = 1000f
-    const val HEIGHT = 500f
-    const val NODE_WIDTH = 8f
-    const val PADDING = 20f
-    const val TOLERANCE = 0.01f
+  companion {
+    private const val WIDTH = 1000f
+    private const val HEIGHT = 500f
+    private const val NODE_WIDTH = 8f
+    private const val PADDING = 20f
+    private const val TOLERANCE = 0.01f
 
     // Income splits into two categories, which both flow into one account
-    val SIMPLE =
+    private val SIMPLE =
       data(
         nodes = listOf(node(0, 400), node(1, 300), node(1, 100), node(2, 400)),
         links = listOf(link(0, 1, 300), link(0, 2, 100), link(1, 3, 300), link(2, 3, 100)),
       )
 
     // One source fanning out to 30 targets of varying sizes
-    val MANY =
+    private val MANY =
       data(
         nodes = listOf(node(0, 4650)) + (1..30).map { node(1, it * 10L) },
         links = (1..30).map { link(0, it, it * 10L) },

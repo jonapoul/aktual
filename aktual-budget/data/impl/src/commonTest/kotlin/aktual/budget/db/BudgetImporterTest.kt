@@ -2,7 +2,7 @@ package aktual.budget.db
 
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
+import aktual.budget.model.DbMetadataKey.GroupId
 import aktual.budget.model.Timestamp
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.ImportResult
@@ -129,7 +129,7 @@ class BudgetImporterTest {
   private fun writeZip(path: Path, vararg entries: Pair<String, String>) {
     fileSystem.sink(path).buffer().outputStream().use { output ->
       ZipOutputStream(output).use { zos ->
-        for ((name, contents) in entries) {
+        for ([name, contents] in entries) {
           zos.putNextEntry(ZipEntry(name))
           zos.write(contents.encodeToByteArray())
           zos.closeEntry()
@@ -138,11 +138,11 @@ class BudgetImporterTest {
     }
   }
 
-  private companion object {
-    val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")
+  companion {
+    private val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")
 
     // Contents of valid.zip's metadata.json
-    val DB_METADATA =
+    private val DB_METADATA =
       DbMetadata(
         budgetName = "Test Budget",
         cloudFileId = BUDGET_ID,

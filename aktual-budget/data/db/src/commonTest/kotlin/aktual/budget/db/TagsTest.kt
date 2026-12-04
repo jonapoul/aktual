@@ -88,7 +88,7 @@ internal class TagsTest {
     driver.use { action(driver, db) }
   }
 
-  private companion object {
-    val ID = TagId("tag-1")
+  companion {
+    private val ID = TagId("tag-1")
   }
 }

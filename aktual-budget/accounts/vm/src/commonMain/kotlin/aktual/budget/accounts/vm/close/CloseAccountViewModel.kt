@@ -9,7 +9,7 @@ import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.TransactionDao
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.CategoryId
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope

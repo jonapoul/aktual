@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 @JvmInline
 @Serializable
 value class FailureReason(val reason: String) {
-  companion object {
+  companion {
     val AlreadyBootstrapped = FailureReason("already-bootstrapped")
     val ApiKeyNotFound = FailureReason("api-key-not-found")
     val CannotFindUserToUpdate = FailureReason("cannot-find-user-to-update")

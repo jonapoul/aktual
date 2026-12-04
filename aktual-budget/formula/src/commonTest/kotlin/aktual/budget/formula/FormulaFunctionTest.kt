@@ -74,8 +74,8 @@ class FormulaFunctionTest {
   private suspend fun evaluate(formula: String): FormulaValue =
     FormulaEvaluator(FUNCTIONS).evaluate(formula).value
 
-  private companion object {
-    val FUNCTIONS =
+  companion {
+    private val FUNCTIONS =
       LOGICAL_FUNCTIONS +
         mapOf(
           "ECHO" to formulaFunction(Param(Scalar)) { args -> args[0]!! },

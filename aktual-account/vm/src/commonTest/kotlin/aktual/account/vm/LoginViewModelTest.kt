@@ -2,6 +2,7 @@ package aktual.account.vm
 
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.AvailableLoginMethod
+import aktual.core.model.LoginMethod
 import aktual.core.model.Token
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
@@ -93,7 +94,7 @@ internal class LoginViewModelTest {
   fun `Signing in with invalid password`() = runLoginTest {
     combine(viewModel.loginFailure, viewModel.isLoading, ::Pair).distinctUntilChanged().test {
       // Initially not loading or failed
-      val (failure1, loading1) = awaitItem()
+      val [failure1, loading1] = awaitItem()
       assertThat(failure1).isNull()
       assertThat(loading1).isFalse()
 
@@ -103,17 +104,17 @@ internal class LoginViewModelTest {
       viewModel.onClickSignIn()
 
       // Then we're loading but not failed
-      val (failure2, loading2) = awaitItem()
+      val [failure2, loading2] = awaitItem()
       assertThat(failure2).isNull()
       assertThat(loading2).isTrue()
 
       // Then not loading
-      val (failure3, loading3) = awaitItem()
+      val [failure3, loading3] = awaitItem()
       assertThat(failure3).isNull()
       assertThat(loading3).isFalse()
 
       // Then failed
-      val (failure4, loading4) = awaitItem()
+      val [failure4, loading4] = awaitItem()
       assertThat(failure4).isEqualTo(InvalidPassword)
       assertThat(loading4).isFalse()
 
@@ -126,7 +127,7 @@ internal class LoginViewModelTest {
   fun `Signing in with token expired`() = runLoginTest {
     combine(viewModel.loginFailure, viewModel.isLoading, ::Pair).distinctUntilChanged().test {
       // Initially not loading or failed
-      val (failure1, loading1) = awaitItem()
+      val [failure1, loading1] = awaitItem()
       assertThat(failure1).isNull()
       assertThat(loading1).isFalse()
 
@@ -136,17 +137,17 @@ internal class LoginViewModelTest {
       viewModel.onClickSignIn()
 
       // Then we're loading but not failed
-      val (failure2, loading2) = awaitItem()
+      val [failure2, loading2] = awaitItem()
       assertThat(failure2).isNull()
       assertThat(loading2).isTrue()
 
       // Then not loading
-      val (failure3, loading3) = awaitItem()
+      val [failure3, loading3] = awaitItem()
       assertThat(failure3).isNull()
       assertThat(loading3).isFalse()
 
       // Then failed with token expired
-      val (failure4, loading4) = awaitItem()
+      val [failure4, loading4] = awaitItem()
       assertThat(failure4).isEqualTo(TokenExpired)
       assertThat(loading4).isFalse()
 
@@ -165,7 +166,7 @@ internal class LoginViewModelTest {
 
     viewModel.loginMethods.test {
       assertThat(awaitItem()).isEmpty()
-      assertThat(awaitItem()).isEqualTo(persistentListOf(Header, ApiKey))
+      assertThat(awaitItem()).isEqualTo(persistentListOf<LoginMethod>(Header, ApiKey))
       cancelAndIgnoreRemainingEvents()
     }
 
@@ -181,7 +182,7 @@ internal class LoginViewModelTest {
 
     viewModel.loginMethods.test {
       assertThat(awaitItem()).isEmpty()
-      assertThat(awaitItem()).isEqualTo(persistentListOf(Password, ApiKey))
+      assertThat(awaitItem()).isEqualTo(persistentListOf<LoginMethod>(Password, ApiKey))
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -223,7 +224,7 @@ internal class LoginViewModelTest {
     }
   }
 
-  private companion object {
-    val OPENID_TOKEN = Token("openid-session")
+  companion {
+    private val OPENID_TOKEN = Token("openid-session")
   }
 }

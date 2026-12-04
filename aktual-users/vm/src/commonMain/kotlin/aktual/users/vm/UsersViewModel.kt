@@ -220,8 +220,8 @@ internal constructor(
       isCurrentUser = id.value == currentUser.value?.userId,
     )
 
-  private companion object {
-    val USER_ORDER: Comparator<UserItem> =
+  companion {
+    private val USER_ORDER: Comparator<UserItem> =
       compareByDescending<UserItem> { it.isOwner }
         .thenBy { (it.displayName ?: it.userName).lowercase() }
   }

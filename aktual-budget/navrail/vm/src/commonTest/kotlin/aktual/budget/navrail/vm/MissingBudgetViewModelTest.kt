@@ -2,10 +2,10 @@ package aktual.budget.navrail.vm
 
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.LastSyncedTimestamp
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.LastSyncedTimestamp
 import aktual.budget.model.Timestamp
 import aktual.budget.utils.SyncStateHolder
 import aktual.budget.utils.UploadResult
@@ -148,7 +148,7 @@ class MissingBudgetViewModelTest {
       viewModelContext = viewModelContext,
     )
 
-  private companion object {
-    val CLOUD_FILE_ID = BudgetId("old-id")
+  companion {
+    private val CLOUD_FILE_ID = BudgetId("old-id")
   }
 }

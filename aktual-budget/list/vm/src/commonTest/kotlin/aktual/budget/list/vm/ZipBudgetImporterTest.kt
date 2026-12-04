@@ -61,10 +61,10 @@ class ZipBudgetImporterTest {
       contexts = TestCoroutineContexts(EmptyCoroutineContext),
     )
 
-  private companion object {
-    val NEW_ID = BudgetId("new-id")
+  companion {
+    private val NEW_ID = BudgetId("new-id")
 
-    val CLOUD_METADATA =
+    private val CLOUD_METADATA =
       DbMetadata(
         budgetName = "Budget",
         cloudFileId = BudgetId("cloud-id"),

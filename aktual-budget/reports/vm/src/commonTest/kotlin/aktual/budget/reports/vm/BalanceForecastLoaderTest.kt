@@ -98,8 +98,8 @@ class BalanceForecastLoaderTest {
     action(chartDataLoader(contexts, calendar = { TODAY }), sync)
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 5, 1)
-    val MAY = YearMonth(2026, 5)
+  companion {
+    private val TODAY = LocalDate(2026, 5, 1)
+    private val MAY = YearMonth(2026, 5)
   }
 }

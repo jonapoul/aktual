@@ -13,7 +13,7 @@ enum class SortDirection(override val value: String) : SerializableByString {
       Descending -> comparator.reversed()
     }
 
-  companion object {
+  companion {
     val Default = Ascending
     val Entries = entries.toImmutableList()
   }

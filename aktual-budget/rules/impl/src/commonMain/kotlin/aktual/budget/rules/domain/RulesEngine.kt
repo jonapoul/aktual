@@ -242,7 +242,7 @@ internal class CompiledRule(
       else -> value.lowercase()
     }
 
-  companion object {
+  companion {
     private const val PERCENT = 100.0
     private const val WILDCARD = "*"
     private val INDEXED_OPS = setOf<Operator>(Is, IsNot, OneOf, NotOneOf)
@@ -266,7 +266,9 @@ class RuleActions private constructor(private val rule: CompiledRule) {
   fun run(transaction: RuleTransaction, context: RuleContext): RuleTransaction =
     rule.execActions(transaction.toSubject(context), context).resolvePayee(context).transaction
 
-  companion object {
+  companion {
+    private const val TAG = "RuleActions"
+
     // Null if any action is invalid, since upstream won't apply any of them then
     fun compile(id: RuleId, actions: List<RuleAction>): RuleActions? =
       try {
@@ -274,7 +276,7 @@ class RuleActions private constructor(private val rule: CompiledRule) {
           CompiledRule.compile(TransactionRule(id, emptyList(), actions), idMappings = emptyMap()),
         )
       } catch (e: RuleValidationException) {
-        log.w(e) { "Can't run the actions of $id" }
+        log.w(TAG, e) { "Can't run the actions of $id" }
         null
       }
   }

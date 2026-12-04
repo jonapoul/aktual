@@ -4,7 +4,7 @@ enum class DistanceUnit {
   Metric,
   Imperial;
 
-  companion object {
+  companion {
     val Default = Imperial
   }
 }

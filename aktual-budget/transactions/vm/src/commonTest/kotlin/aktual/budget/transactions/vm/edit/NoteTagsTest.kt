@@ -61,8 +61,8 @@ class NoteTagsTest {
       .isEqualTo(NotesEdit(6, 9, "#food "))
   }
 
-  private companion object {
-    val TAGS =
+  companion {
+    private val TAGS =
       persistentListOf(
         TagLabel(TagId("Lagoon"), "Lagoon", null),
         TagLabel(TagId("food"), "food", null),

@@ -1,7 +1,7 @@
 package aktual.prefs.vm.amounts
 
 import aktual.budget.model.Currency
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
+import aktual.budget.model.DbMetadataKey.BudgetName
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext

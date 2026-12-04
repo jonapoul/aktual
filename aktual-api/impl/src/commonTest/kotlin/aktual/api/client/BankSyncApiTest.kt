@@ -578,13 +578,14 @@ class BankSyncApiTest {
     assertThat(bankSyncApi.removeGoCardlessRequisition("req-1")).isFalse()
   }
 
-  private companion object {
-    val BATCH_REQUEST =
+  companion {
+    private val BATCH_REQUEST =
       SimpleFinBatchRequest(
         accountIds = listOf("ACT-1", "ACT-2", "ACT-missing"),
         startDates = listOf(LocalDate(2026, 7, 1), LocalDate(2026, 7, 2), LocalDate(2026, 7, 3)),
       )
-    const val REQUISITION = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
-    val REQUEST = BankSyncTransactionsRequest(accountId = "abc", startDate = LocalDate(2026, 7, 1))
+    private const val REQUISITION = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+    private val REQUEST =
+      BankSyncTransactionsRequest(accountId = "abc", startDate = LocalDate(2026, 7, 1))
   }
 }

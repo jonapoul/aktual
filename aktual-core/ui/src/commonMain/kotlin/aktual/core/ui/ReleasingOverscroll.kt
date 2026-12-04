@@ -70,8 +70,8 @@ private class ReleasingOverscrollEffect(private val delegate: OverscrollEffect) 
       }
   }
 
-  private companion object {
-    const val MAX_RELEASE_FRAMES = 120
-    const val START_GRACE_FRAMES = 5
+  companion {
+    private const val MAX_RELEASE_FRAMES = 120
+    private const val START_GRACE_FRAMES = 5
   }
 }

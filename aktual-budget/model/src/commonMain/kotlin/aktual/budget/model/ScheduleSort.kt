@@ -6,7 +6,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
 data class ScheduleSort(val field: Field, val direction: SortDirection) {
-  companion object {
+  companion {
     val Default = ScheduleSort(Field.Default, SortDirection.Default)
   }
 
@@ -18,7 +18,7 @@ data class ScheduleSort(val field: Field, val direction: SortDirection) {
     Amount("amount"),
     Status("status");
 
-    companion object {
+    companion {
       val Default = NextDate
       val Entries = entries.toImmutableList()
     }

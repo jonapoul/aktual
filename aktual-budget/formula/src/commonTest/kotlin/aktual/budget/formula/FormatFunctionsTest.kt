@@ -144,8 +144,8 @@ class FormatFunctionsTest {
   private suspend fun evaluateEuros(formula: String): FormulaValue =
     evaluateWithWarnings(formula, format = EUROS).value
 
-  private companion object {
-    val EUROS =
+  companion {
+    private val EUROS =
       FormulaFormat(
         decimalPlaces = 0,
         thousandsSeparator = ".",

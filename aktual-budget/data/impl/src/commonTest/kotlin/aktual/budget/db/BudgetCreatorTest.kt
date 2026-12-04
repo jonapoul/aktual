@@ -121,7 +121,7 @@ class BudgetCreatorTest {
       )
       .await()
 
-  private companion object {
-    val BUDGET_ID = BudgetId("new-budget")
+  companion {
+    private val BUDGET_ID = BudgetId("new-budget")
   }
 }

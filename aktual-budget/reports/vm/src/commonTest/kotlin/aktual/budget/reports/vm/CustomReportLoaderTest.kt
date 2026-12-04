@@ -304,7 +304,7 @@ class CustomReportLoaderTest {
     row(ACCOUNTS, "checking", "name" to "Checking", "offbudget" to false)
     row(ACCOUNTS, "investing", "name" to "Investing", "offbudget" to true)
     row(CATEGORY_GROUPS, "spending", "name" to "Spending", "sort_order" to 1L)
-    for ((id, name) in listOf("food" to "Food", "fuel" to "Fuel")) {
+    for ([id, name] in listOf("food" to "Food", "fuel" to "Fuel")) {
       row(CATEGORIES, id, "name" to name, "cat_group" to "spending", "sort_order" to 1L)
       row(CATEGORY_MAPPING, id, "transferId" to id)
     }
@@ -373,9 +373,9 @@ class CustomReportLoaderTest {
     action(loader, sync)
   }
 
-  private companion object {
-    val ID = CustomReportId("report-1")
-    val TODAY = LocalDate(2026, 5, 15)
-    val MISSING = UnsupportedData(MissingReport, Custom, name = null)
+  companion {
+    private val ID = CustomReportId("report-1")
+    private val TODAY = LocalDate(2026, 5, 15)
+    private val MISSING = UnsupportedData(MissingReport, Custom, name = null)
   }
 }

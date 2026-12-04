@@ -103,8 +103,8 @@ class CustomLineChartsTest {
   private fun markerText(rows: List<TotalsRow>) =
     totalsMarkerText("Jan 25", TOTALS, rows) { AnnotatedString(it.toString()) }.text
 
-  private companion object {
-    val TOTALS =
+  companion {
+    private val TOTALS =
       CustomTotals(
         assets = Amount(30.0),
         debts = Amount(-50.0),

@@ -15,7 +15,7 @@ enum class AmountFlow {
   Inflow,
   Outflow;
 
-  companion object {
+  companion {
     val all: ImmutableList<AmountFlow> = entries.toImmutableList()
   }
 }

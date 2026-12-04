@@ -199,7 +199,7 @@ private suspend fun CartesianChartModelProducer.populate(data: CrossoverData, zo
     if (data.items.isEmpty()) return@runTransaction
     val months = data.items.keys.map { it.monthNumber() }
     val adjusted =
-      data.items.mapNotNull { (month, datum) ->
+      data.items.mapNotNull { [month, datum] ->
         datum.adjustedExpenses?.let { month.monthNumber() to it.toDouble() }
       }
     lineModel {

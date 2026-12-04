@@ -86,11 +86,11 @@ class SankeyBudgetTest {
   fun `Layers for each mode and fix ups when one end passes the other`() {
     assertThat(sankeyLayers(Budgeted))
       .isEqualTo(
-        listOf(IncomeCategory, Account, Budget, CategoryGroup, Category),
+        listOf<SankeyLayer>(IncomeCategory, Account, Budget, CategoryGroup, Category),
       )
     assertThat(sankeyLayers(Spent))
       .isEqualTo(
-        listOf(IncomePayee, IncomeCategory, Account, CategoryGroup, Category),
+        listOf<SankeyLayer>(IncomePayee, IncomeCategory, Account, CategoryGroup, Category),
       )
     assertThat(normalizeSankeyLayers(Budgeted, IncomePayee, Category))
       .isEqualTo(SankeyLayerRange(IncomeCategory, Category))
@@ -98,7 +98,8 @@ class SankeyBudgetTest {
       .isEqualTo(SankeyLayerRange(IncomePayee, Category))
     assertThat(normalizeSankeyLayers(Spent, CategoryGroup, Account, To))
       .isEqualTo(SankeyLayerRange(IncomePayee, Account))
-    assertThat(sankeyLayerChoices(Spent, To, Account)).isEqualTo(listOf(CategoryGroup, Category))
+    assertThat(sankeyLayerChoices(Spent, To, Account))
+      .isEqualTo(listOf<SankeyLayer>(CategoryGroup, Category))
   }
 
   @Test
@@ -211,17 +212,17 @@ class SankeyBudgetTest {
       carryover = false,
     )
 
-  private companion object {
-    val MARCH_24 = YearMonth(2024, MARCH)
-    val NOT_FUEL =
+  companion {
+    private val MARCH_24 = YearMonth(2024, MARCH)
+    private val NOT_FUEL =
       Condition(
         field = Category,
         operator = NotOneOf,
         value = JsonArray(listOf(JsonPrimitive("fuel"))),
       )
 
-    val DECEMBER_23 = YearMonth(2023, 12)
-    val JANUARY_24 = YearMonth(2024, JANUARY)
-    val FEBRUARY_24 = YearMonth(2024, FEBRUARY)
+    private val DECEMBER_23 = YearMonth(2023, 12)
+    private val JANUARY_24 = YearMonth(2024, JANUARY)
+    private val FEBRUARY_24 = YearMonth(2024, FEBRUARY)
   }
 }

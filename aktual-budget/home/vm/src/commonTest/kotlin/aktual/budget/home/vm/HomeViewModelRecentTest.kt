@@ -86,7 +86,7 @@ class HomeViewModelRecentTest {
   private suspend fun ReceiveTurbine<HomeState>.awaitRecentIds() =
     (awaitRecent() as Loaded).transactions.map { it.id }.map(TransactionId::value)
 
-  private companion object {
-    val CALENDAR = TestCalendar(LocalDate(2026, 4, 15))
+  companion {
+    private val CALENDAR = TestCalendar(LocalDate(2026, 4, 15))
   }
 }

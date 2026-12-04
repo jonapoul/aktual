@@ -162,7 +162,7 @@ class SyncResponseDecoderTest {
     return decoder(buffer, metadata)
   }
 
-  private companion object {
-    val KEY = "cCclVMAjFoSONwoY8Shs0jUEX8QHZGLOsUymiNQgV8I=".base64()
+  companion {
+    private val KEY = "cCclVMAjFoSONwoY8Shs0jUEX8QHZGLOsUymiNQgV8I=".base64()
   }
 }

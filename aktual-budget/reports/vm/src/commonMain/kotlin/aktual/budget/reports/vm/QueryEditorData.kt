@@ -94,7 +94,7 @@ internal class QueryEditorDataLoader(
   }
     .toImmutableList()
 
-  private companion object {
-    const val MIN_MONTHS = 12
+  companion {
+    private const val MIN_MONTHS = 12
   }
 }

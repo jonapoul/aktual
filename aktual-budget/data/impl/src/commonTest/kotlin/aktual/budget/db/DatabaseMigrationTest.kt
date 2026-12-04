@@ -192,8 +192,8 @@ class DatabaseMigrationTest {
     return databaseFile
   }
 
-  private companion object {
-    val BUDGET_ID = BudgetId("abc-123")
+  companion {
+    private val BUDGET_ID = BudgetId("abc-123")
   }
 }
 

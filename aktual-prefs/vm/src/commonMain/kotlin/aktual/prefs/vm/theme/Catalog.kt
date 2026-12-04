@@ -10,7 +10,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class CatalogState(val items: ImmutableList<CatalogItem>, val status: CatalogStatus) {
-  companion object {
+  companion {
     val Initial = CatalogState(persistentListOf(), Loading)
   }
 }

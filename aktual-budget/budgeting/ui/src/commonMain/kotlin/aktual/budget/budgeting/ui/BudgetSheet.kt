@@ -102,7 +102,7 @@ internal enum class QuickAction {
   Average12,
   CopyToYearEnd;
 
-  companion object {
+  companion {
     // Upstream only offers copying to the year end for tracking budgets
     fun available(type: BudgetType): List<QuickAction> =
       if (type == Tracking) entries else entries - CopyToYearEnd

@@ -241,7 +241,7 @@ class CategoryLearnerTest {
     fun sentRules(): Map<String, SentRule> =
       sync.changes
         .groupBy { it.row }
-        .mapValues { (_, changes) ->
+        .mapValues { [_, changes] ->
           fun json(column: String) =
             (changes.firstOrNull { it.column == column }?.value as? MessageValue.String)?.value
           SentRule(
@@ -286,14 +286,14 @@ class CategoryLearnerTest {
     learnerScope.action()
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 10, 25)
-    val OPEN = AccountId("open")
-    val CLOSED = AccountId("closed")
-    val FOO = PayeeId("foo")
-    val BAR = PayeeId("bar")
-    val FOOD = CategoryId("food")
-    val BEER = CategoryId("beer")
-    val FUN = CategoryId("fun")
+  companion {
+    private val TODAY = LocalDate(2026, 10, 25)
+    private val OPEN = AccountId("open")
+    private val CLOSED = AccountId("closed")
+    private val FOO = PayeeId("foo")
+    private val BAR = PayeeId("bar")
+    private val FOOD = CategoryId("food")
+    private val BEER = CategoryId("beer")
+    private val FUN = CategoryId("fun")
   }
 }

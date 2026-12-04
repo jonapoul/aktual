@@ -156,18 +156,18 @@ class ReorderCategoriesViewModelTest {
     }
   }
 
-  private companion object {
-    val FOOD = ReorderCategory(CategoryId("food"), "Food", isHidden = false)
-    val FUN = ReorderCategory(CategoryId("fun"), "Fun", isHidden = false)
-    val RENT = ReorderCategory(CategoryId("rent"), "Rent", isHidden = false)
-    val SALARY = ReorderCategory(CategoryId("salary"), "Salary", isHidden = false)
+  companion {
+    private val FOOD = ReorderCategory(CategoryId("food"), "Food", isHidden = false)
+    private val FUN = ReorderCategory(CategoryId("fun"), "Fun", isHidden = false)
+    private val RENT = ReorderCategory(CategoryId("rent"), "Rent", isHidden = false)
+    private val SALARY = ReorderCategory(CategoryId("salary"), "Salary", isHidden = false)
 
-    val USUAL = group("usual", "Usual", FOOD, FUN)
-    val BILLS = group("bills", "Bills", RENT)
-    val INCOME = group("income", "Income", SALARY, isIncome = true)
-    val LOADED = persistentListOf(USUAL, BILLS, INCOME)
+    private val USUAL = group("usual", "Usual", FOOD, FUN)
+    private val BILLS = group("bills", "Bills", RENT)
+    private val INCOME = group("income", "Income", SALARY, isIncome = true)
+    private val LOADED = persistentListOf(USUAL, BILLS, INCOME)
 
-    fun group(
+    private fun group(
       id: String,
       name: String,
       vararg categories: ReorderCategory,

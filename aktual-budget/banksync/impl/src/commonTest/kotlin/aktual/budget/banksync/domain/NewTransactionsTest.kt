@@ -95,8 +95,8 @@ internal class NewTransactionsTest {
     assertThat(newTransactions.counts.first()).isEmpty()
   }
 
-  private companion object {
-    val A = AccountId("a")
-    val B = AccountId("b")
+  companion {
+    private val A = AccountId("a")
+    private val B = AccountId("b")
   }
 }

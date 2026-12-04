@@ -138,9 +138,9 @@ class NewCustomReportViewModelTest {
       scope.advanceUntilIdle()
     }
 
-  private companion object {
-    val PAGE = DashboardPageId("page")
-    val WIDGET = WidgetId("widget")
-    val REPORT = CustomReportId("report")
+  companion {
+    private val PAGE = DashboardPageId("page")
+    private val WIDGET = WidgetId("widget")
+    private val REPORT = CustomReportId("report")
   }
 }

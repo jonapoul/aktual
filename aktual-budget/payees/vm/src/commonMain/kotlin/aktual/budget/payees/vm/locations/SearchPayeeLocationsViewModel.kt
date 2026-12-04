@@ -125,7 +125,7 @@ internal constructor(
     val address: String?,
   )
 
-  private companion object {
-    const val KEY_QUERY = "query"
+  companion {
+    private const val KEY_QUERY = "query"
   }
 }

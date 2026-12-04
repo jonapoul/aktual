@@ -168,7 +168,7 @@ class NetWorthLoaderTest {
     NetWorthAccount(
       id = AccountId(id),
       name = name,
-      balances = persistentMapOf(*balances.map { (m, a) -> m to Amount(a) }.toTypedArray()),
+      balances = persistentMapOf(*balances.map { [m, a] -> m to Amount(a) }.toTypedArray()),
     )
 
   private fun row(account: String, period: LocalDate?, total: Long) =
@@ -197,12 +197,13 @@ class NetWorthLoaderTest {
     action(loader, sync)
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 4, 15)
-    val APR = YearMonth(2026, 4)
-    val JAN = LocalDate(2026, 1, 1)
-    val FEB = LocalDate(2026, 2, 1)
-    val MAR = LocalDate(2026, 3, 1)
-    val CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
+  companion {
+    private val TODAY = LocalDate(2026, 4, 15)
+    private val APR = YearMonth(2026, 4)
+    private val JAN = LocalDate(2026, 1, 1)
+    private val FEB = LocalDate(2026, 2, 1)
+    private val MAR = LocalDate(2026, 3, 1)
+    private val CHECKING =
+      Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
   }
 }

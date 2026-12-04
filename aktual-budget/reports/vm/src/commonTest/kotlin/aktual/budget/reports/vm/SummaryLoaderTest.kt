@@ -191,7 +191,7 @@ class SummaryLoaderTest {
     row(ACCOUNTS, "checking", "name" to "Checking", "offbudget" to false)
     row(ACCOUNTS, "investing", "name" to "Investing", "offbudget" to true)
     row(CATEGORY_GROUPS, "spending", "name" to "Spending", "sort_order" to 1L)
-    for ((id, name) in listOf("food" to "Food", "fuel" to "Fuel")) {
+    for ([id, name] in listOf("food" to "Food", "fuel" to "Fuel")) {
       row(CATEGORIES, id, "name" to name, "cat_group" to "spending", "sort_order" to 1L)
       row(CATEGORY_MAPPING, id, "transferId" to id)
     }
@@ -236,19 +236,19 @@ class SummaryLoaderTest {
     action(loader, sync)
   }
 
-  private companion object {
-    const val TITLE = "Summary"
-    val TODAY = LocalDate(2026, 6, 15)
-    val MAY = YearMonth(2026, 5)
-    val MAY_1 = LocalDate(2026, 5, 1)
-    val MAY_31 = LocalDate(2026, 5, 31)
-    val FOOD =
+  companion {
+    private const val TITLE = "Summary"
+    private val TODAY = LocalDate(2026, 6, 15)
+    private val MAY = YearMonth(2026, 5)
+    private val MAY_1 = LocalDate(2026, 5, 1)
+    private val MAY_31 = LocalDate(2026, 5, 31)
+    private val FOOD =
       Condition(
         field = Category,
         operator = OneOf,
         value = JsonArray(listOf(JsonPrimitive("food"))),
       )
-    val FUEL =
+    private val FUEL =
       Condition(
         field = Category,
         operator = OneOf,

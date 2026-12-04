@@ -89,8 +89,8 @@ class QueryFunctionsTest {
   private suspend fun evaluate(formula: String): FormulaValue =
     evaluateWithWarnings(formula, data = DATA).value
 
-  private companion object {
-    val DATA =
+  companion {
+    private val DATA =
       FakeFormulaDataSource(
         queries =
           mapOf(

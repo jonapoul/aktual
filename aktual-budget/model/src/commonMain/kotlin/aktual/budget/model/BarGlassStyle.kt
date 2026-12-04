@@ -4,7 +4,7 @@ enum class BarGlassStyle {
   Regular,
   Clear;
 
-  companion object {
+  companion {
     val Default = Regular
   }
 }

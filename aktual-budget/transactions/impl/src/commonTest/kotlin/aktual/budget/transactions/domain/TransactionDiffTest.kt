@@ -219,10 +219,10 @@ class TransactionDiffTest {
       )
   }
 
-  private companion object {
-    val ID = TransactionId("t")
+  companion {
+    private val ID = TransactionId("t")
 
-    val SAVED =
+    private val SAVED =
       TransactionFields(
         account = AccountId("a"),
         date = LocalDate(2026, 10, 3),
@@ -234,9 +234,11 @@ class TransactionDiffTest {
         reconciled = false,
       )
 
-    val PART_1 =
+    private val PART_1 =
       SplitPart(TransactionId("p1"), Amount(-3210L), category = CategoryId("a"), sortOrder = -1)
-    val PART_2 = SplitPart(TransactionId("p2"), Amount(-1000L), notes = "Bin bags", sortOrder = -2)
-    val SPLIT = TransactionDraft(SAVED.copy(payee = null, category = null), listOf(PART_1, PART_2))
+    private val PART_2 =
+      SplitPart(TransactionId("p2"), Amount(-1000L), notes = "Bin bags", sortOrder = -2)
+    private val SPLIT =
+      TransactionDraft(SAVED.copy(payee = null, category = null), listOf(PART_1, PART_2))
   }
 }

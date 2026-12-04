@@ -70,8 +70,8 @@ internal class ForecastFilters(
       offBudget = offbudget == true,
     )
 
-  private companion object {
+  companion {
     // forecast-schedules.ts FORECAST_UNASSIGNED_ACCOUNT_ID
-    val UNASSIGNED_ACCOUNT = AccountId("__unassigned_schedule__")
+    private val UNASSIGNED_ACCOUNT = AccountId("__unassigned_schedule__")
   }
 }

@@ -33,7 +33,7 @@ internal class TransactionRepairerTest {
   fun `Split parts get the parent's payee and cleared flag`() = runWriterTest {
     insertAccount(ACCOUNT)
     val payee = writer.write { insertPayee("Tesco") }
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [parent, parts] = insertSplit(amount = -100, parts = listOf(-60, -40))
     writer.write {
       update(TransactionUpdate(parent, payee = Patch.To(payee), cleared = false))
       update(TransactionUpdate(parts[1], payee = Patch.To(payee), cleared = false))
@@ -54,7 +54,7 @@ internal class TransactionRepairerTest {
   @Test
   fun `Parts of a deleted parent are deleted`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [parent, parts] = insertSplit(amount = -100, parts = listOf(-60, -40))
     invoke(listOf(localChange(TRANSACTIONS, parent.value, "tombstone", 1L)))
 
     val result = repairer().repair()
@@ -69,7 +69,7 @@ internal class TransactionRepairerTest {
   fun `A deleted parent's transfer part keeps its other side`() = runWriterTest {
     insertAccount(ACCOUNT)
     insertAccount(OTHER)
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-100))
+    val [parent, parts] = insertSplit(amount = -100, parts = listOf(-100))
     val other = writer.write {
       insert(NewTransaction(OTHER, DATE, Amount(100), transferId = parts[0]))
     }
@@ -123,7 +123,7 @@ internal class TransactionRepairerTest {
   fun `Errors are cleared from non-parents and categories from parents`() = runWriterTest {
     insertAccount(ACCOUNT)
     insertCategory(GROCERIES, name = "Groceries")
-    val (parent, _) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [parent, _] = insertSplit(amount = -100, parts = listOf(-60, -40))
     val plain = writer.write { insert(NewTransaction(ACCOUNT, DATE, Amount(-5))) }
     invoke(
       listOf(
@@ -145,8 +145,8 @@ internal class TransactionRepairerTest {
   @Test
   fun `Split parts keep a payee of their own`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (tesco, aldi) = writer.write { insertPayee("Tesco") to insertPayee("Aldi") }
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [tesco, aldi] = writer.write { insertPayee("Tesco") to insertPayee("Aldi") }
+    val [parent, parts] = insertSplit(amount = -100, parts = listOf(-60, -40))
     writer.write {
       update(TransactionUpdate(parent, payee = Patch.To(tesco)))
       update(TransactionUpdate(parts[0], payee = Patch.To(aldi)))
@@ -167,7 +167,7 @@ internal class TransactionRepairerTest {
   @Test
   fun `Split parts stay blank when the parent has no payee`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (_, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [_, parts] = insertSplit(amount = -100, parts = listOf(-60, -40))
 
     val result = repairer().repair()
 
@@ -178,7 +178,7 @@ internal class TransactionRepairerTest {
   @Test
   fun `Parts already deleted aren't counted again`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [parent, parts] = insertSplit(amount = -100, parts = listOf(-60, -40))
     invoke(
       listOf(
         localChange(TRANSACTIONS, parent.value, "tombstone", 1L),
@@ -219,7 +219,7 @@ internal class TransactionRepairerTest {
   @Test
   fun `Split parents keep their error`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, _) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val [parent, _] = insertSplit(amount = -100, parts = listOf(-60, -40))
     invoke(listOf(localChange(TRANSACTIONS, parent.value, "error", SPLIT_ERROR)))
 
     val result = repairer().repair()
@@ -242,12 +242,12 @@ internal class TransactionRepairerTest {
     parent to children
   }
 
-  private companion object {
-    val ACCOUNT = AccountId("account")
-    val OTHER = AccountId("other")
-    val OFF_BUDGET = AccountId("off-budget")
-    val GROCERIES = CategoryId("groceries")
-    val DATE = LocalDate(2026, 10, 1)
-    const val SPLIT_ERROR = """{"type":"SplitTransactionError"}"""
+  companion {
+    private val ACCOUNT = AccountId("account")
+    private val OTHER = AccountId("other")
+    private val OFF_BUDGET = AccountId("off-budget")
+    private val GROCERIES = CategoryId("groceries")
+    private val DATE = LocalDate(2026, 10, 1)
+    private const val SPLIT_ERROR = """{"type":"SplitTransactionError"}"""
   }
 }

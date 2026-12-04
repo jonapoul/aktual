@@ -26,7 +26,7 @@ class TransactionRulesLoaderImpl(
     val context =
       SnapshotRuleContext(
         accounts =
-          contextDao.accountsOffBudget().map { (id, offBudget) -> RuleAccount(id, offBudget) },
+          contextDao.accountsOffBudget().map { [id, offBudget] -> RuleAccount(id, offBudget) },
         payees = contextDao.payees().map { RulePayee(it.id, it.name, it.tombstone) },
         categoryGroups = contextDao.categoryGroups(),
         uuidGenerator = uuidGenerator,

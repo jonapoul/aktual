@@ -48,12 +48,12 @@ internal fun parseTransactionTableColumns(raw: String?): List<TransactionTableCo
   val saved = savedColumns(raw).toMutableList()
 
   // New transactions need an amount, so at least one of these stays visible
-  val amounts = saved.withIndex().filter { (_, column) -> column.id in AMOUNT_COLUMNS }
+  val amounts = saved.withIndex().filter { [_, column] -> column.id in AMOUNT_COLUMNS }
   if (amounts.size == AMOUNT_COLUMNS.size && amounts.all { it.value.hidden }) {
-    for ((index, column) in amounts) saved[index] = column.copy(hidden = false)
+    for ([index, column] in amounts) saved[index] = column.copy(hidden = false)
   }
 
-  for ((index, id) in COLUMN_IDS.withIndex()) {
+  for ([index, id] in COLUMN_IDS.withIndex()) {
     if (saved.any { it.id == id }) continue
     val column = TransactionTableColumn(id, isHiddenByDefault(id))
     val insertAt = saved.indexOfFirst { COLUMN_IDS.indexOf(it.id) > index }

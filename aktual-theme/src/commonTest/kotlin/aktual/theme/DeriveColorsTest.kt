@@ -111,10 +111,10 @@ class DeriveColorsTest {
 
   private fun Colors.surfaces() = Surfaces(tableBackground, pageBackground, mobilePageBackground)
 
-  private companion object {
-    val BuiltIn = listOf(LightColors, DarkColors, MidnightColors)
+  companion {
+    private val BuiltIn = listOf(LightColors, DarkColors, MidnightColors)
 
-    val Summary =
+    private val Summary =
       CustomThemeSummary(
         name = "Test",
         repo = CustomThemeRepo(userName = "user", repoName = "test"),

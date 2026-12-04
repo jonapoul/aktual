@@ -498,7 +498,8 @@ internal class RedundantQualifier(config: Config) :
     }
   }
 
-  private companion object {
-    val EQUALITY = setOf(KtTokens.EQEQ, KtTokens.EXCLEQ, KtTokens.EQEQEQ, KtTokens.EXCLEQEQEQ)
+  companion {
+    private val EQUALITY =
+      setOf(KtTokens.EQEQ, KtTokens.EXCLEQ, KtTokens.EQEQEQ, KtTokens.EXCLEQEQEQ)
   }
 }

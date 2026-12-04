@@ -177,10 +177,10 @@ class LoginScreenTest {
     coEvery { loginRequester.logIn(any(), any()) } coAnswers { block() }
   }
 
-  private companion object {
-    val PASSWORD = Password("P@ssw0rd!")
-    val TOKEN = Token("abc-123")
+  companion {
+    private val PASSWORD = Password("P@ssw0rd!")
+    private val TOKEN = Token("abc-123")
 
-    val BUILD_CONFIG = TestBuildConfig.copy(versionName = "1.2.3", versionCode = 123)
+    private val BUILD_CONFIG = TestBuildConfig.copy(versionName = "1.2.3", versionCode = 123)
   }
 }

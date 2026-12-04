@@ -5,7 +5,7 @@ import aktual.budget.accounts.vm.manage.ManagedGroup
 import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
@@ -114,22 +114,22 @@ class ManageLinesTest {
 
   private fun List<ManagedGroup>.accountIds() = map { g -> g.accounts.map { it.id } }
 
-  private companion object {
-    val EVERYDAY = AccountGroupId("everyday")
-    val SAVINGS = AccountGroupId("savings")
+  companion {
+    private val EVERYDAY = AccountGroupId("everyday")
+    private val SAVINGS = AccountGroupId("savings")
 
-    val WALLET = account("wallet", 20.0, group = null)
-    val CURRENT = account("current", 100.0, EVERYDAY)
-    val CREDIT = account("credit", -50.0, EVERYDAY)
+    private val WALLET = account("wallet", 20.0, group = null)
+    private val CURRENT = account("current", 100.0, EVERYDAY)
+    private val CREDIT = account("credit", -50.0, EVERYDAY)
 
-    val GROUPS =
+    private val GROUPS =
       listOf(
         group(null, WALLET),
         group(EVERYDAY, CURRENT, CREDIT),
         group(SAVINGS),
       )
 
-    fun account(id: String, balance: Double, group: AccountGroupId?) =
+    private fun account(id: String, balance: Double, group: AccountGroupId?) =
       ManagedAccount(
         id = AccountId(id),
         name = id,
@@ -140,7 +140,7 @@ class ManageLinesTest {
         group = group,
       )
 
-    fun group(id: AccountGroupId?, vararg accounts: ManagedAccount) =
+    private fun group(id: AccountGroupId?, vararg accounts: ManagedAccount) =
       ManagedGroup(
         id = id,
         name = id?.value.orEmpty(),

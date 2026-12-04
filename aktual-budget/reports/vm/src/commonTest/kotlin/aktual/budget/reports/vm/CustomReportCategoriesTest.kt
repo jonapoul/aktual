@@ -79,10 +79,10 @@ class CustomReportCategoriesTest {
 
   private fun ids(vararg ids: String) = JsonArray(ids.map { JsonPrimitive(it) })
 
-  private companion object {
-    val FOOD = CategoryId("food")
-    val FUEL = CategoryId("fuel")
-    val RENT = CategoryId("rent")
-    val ALL = listOf(FOOD, FUEL, RENT)
+  companion {
+    private val FOOD = CategoryId("food")
+    private val FUEL = CategoryId("fuel")
+    private val RENT = CategoryId("rent")
+    private val ALL = listOf(FOOD, FUEL, RENT)
   }
 }

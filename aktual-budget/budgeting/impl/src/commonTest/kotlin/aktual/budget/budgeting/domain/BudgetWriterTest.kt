@@ -673,22 +673,22 @@ internal class BudgetWriterTest {
     override suspend fun changeCurrency(currency: Currency) = Unit
   }
 
-  private companion object {
+  companion {
     // global.currentMonth = '2024-02', so the budget runs to February 2025
-    val TODAY = LocalDate(2024, 2, 15)
+    private val TODAY = LocalDate(2024, 2, 15)
 
-    val JAN = YearMonth(2024, 1)
-    val FEB = YearMonth(2024, 2)
-    val MAR = YearMonth(2024, 3)
-    val APR = YearMonth(2024, 4)
+    private val JAN = YearMonth(2024, 1)
+    private val FEB = YearMonth(2024, 2)
+    private val MAR = YearMonth(2024, 3)
+    private val APR = YearMonth(2024, 4)
 
-    val CAT1 = CategoryId("cat1")
-    val CAT2 = CategoryId("cat2")
-    val CAT3 = CategoryId("cat3")
-    val INCOME = CategoryId("income-cat")
+    private val CAT1 = CategoryId("cat1")
+    private val CAT2 = CategoryId("cat2")
+    private val CAT3 = CategoryId("cat3")
+    private val INCOME = CategoryId("income-cat")
 
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income-group', 'Income', 1, 2)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('group1', 'group1', 0, 1)",
@@ -699,7 +699,7 @@ internal class BudgetWriterTest {
         "INSERT INTO accounts(id, name, offbudget) VALUES ('account1', 'Account 1', 0)",
       )
 
-    fun <T : Any> fixed(fixed: T) =
+    private fun <T : Any> fixed(fixed: T) =
       object : Preference<T> {
         override val default = fixed
 

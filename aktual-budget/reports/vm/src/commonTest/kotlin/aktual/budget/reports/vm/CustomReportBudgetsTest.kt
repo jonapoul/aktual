@@ -123,15 +123,15 @@ class CustomReportBudgetsTest {
 
   private fun strings(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
 
-  private companion object {
-    val ROWS =
+  companion {
+    private val ROWS =
       listOf(
         row("food", 100, group = "spending", groupName = "Spending"),
         row("fuel", 200, group = "spending", groupName = "Spending"),
         row("rent", 300, group = "bills", groupName = "Bills"),
       )
 
-    fun row(
+    private fun row(
       category: String,
       amount: Long,
       group: String = "spending",

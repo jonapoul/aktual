@@ -57,7 +57,7 @@ internal constructor(
     )
 
   private suspend fun findNewer(): NightlyBuild? {
-    val (user, repo) = buildConfig.repoName.split("/")
+    val [user, repo] = buildConfig.repoName.split("/")
     val run =
       githubApi
         .getWorkflowRuns(user, repo, WORKFLOW, branch = BRANCH, status = SUCCESS, perPage = 1)
@@ -77,14 +77,14 @@ internal constructor(
     )
   }
 
-  private companion object {
-    const val WORKFLOW = "nightly.yml"
-    const val BRANCH = "main"
-    const val SUCCESS = "success"
-    const val AHEAD = "ahead"
+  companion {
+    private const val WORKFLOW = "nightly.yml"
+    private const val BRANCH = "main"
+    private const val SUCCESS = "success"
+    private const val AHEAD = "ahead"
 
     // Published by the release job in nightly.yml
-    const val TAG = "nightly"
-    const val APK = "aktual-nightly.apk"
+    private const val TAG = "nightly"
+    private const val APK = "aktual-nightly.apk"
   }
 }

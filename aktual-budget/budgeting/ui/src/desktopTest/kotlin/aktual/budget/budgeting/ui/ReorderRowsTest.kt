@@ -118,19 +118,19 @@ class ReorderRowsTest {
 
   private fun List<ReorderGroup>.categoryIds() = map { group -> group.categories.map { it.id } }
 
-  private companion object {
-    val FOOD = ReorderCategory(CategoryId("food"), "Food", isHidden = false)
-    val FUN = ReorderCategory(CategoryId("fun"), "Fun", isHidden = false)
-    val RENT = ReorderCategory(CategoryId("rent"), "Rent", isHidden = false)
-    val SALARY = ReorderCategory(CategoryId("salary"), "Salary", isHidden = false)
+  companion {
+    private val FOOD = ReorderCategory(CategoryId("food"), "Food", isHidden = false)
+    private val FUN = ReorderCategory(CategoryId("fun"), "Fun", isHidden = false)
+    private val RENT = ReorderCategory(CategoryId("rent"), "Rent", isHidden = false)
+    private val SALARY = ReorderCategory(CategoryId("salary"), "Salary", isHidden = false)
 
-    val USUAL = group("usual", FOOD, FUN)
-    val BILLS = group("bills", RENT)
-    val INCOME = group("income", SALARY, isIncome = true)
-    val GROUPS = listOf(USUAL, BILLS, INCOME)
-    val ALL = GROUPS.map { it.id }.toSet()
+    private val USUAL = group("usual", FOOD, FUN)
+    private val BILLS = group("bills", RENT)
+    private val INCOME = group("income", SALARY, isIncome = true)
+    private val GROUPS = listOf(USUAL, BILLS, INCOME)
+    private val ALL = GROUPS.map { it.id }.toSet()
 
-    fun group(id: String, vararg categories: ReorderCategory, isIncome: Boolean = false) =
+    private fun group(id: String, vararg categories: ReorderCategory, isIncome: Boolean = false) =
       ReorderGroup(
         id = CategoryGroupId(id),
         name = id,

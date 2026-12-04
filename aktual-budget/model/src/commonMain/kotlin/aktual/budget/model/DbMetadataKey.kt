@@ -25,7 +25,7 @@ class DbMetadataKey<T : Any>(
 
   override fun toString() = "DbMetadataKey($name)"
 
-  companion object {
+  companion {
     val BudgetName = stringKey("budgetName")
     val BudgetCollapsed = listKey("budget.collapsed")
     val BudgetShowHiddenCategories = boolKey("budget.showHiddenCategories")

@@ -139,9 +139,9 @@ internal class BankLoginModel(
     return BankLoginStatus.Failed(error.cause().takeUnless { isTimeout }, isTimeout)
   }
 
-  private companion object {
+  companion {
     // The user's own country if the provider supports it, as upstream guesses from the browser
-    fun defaultCountry(countries: List<String>): String =
+    private fun defaultCountry(countries: List<String>): String =
       Locale.getDefault().country.takeIf { it in countries } ?: "GB"
   }
 }

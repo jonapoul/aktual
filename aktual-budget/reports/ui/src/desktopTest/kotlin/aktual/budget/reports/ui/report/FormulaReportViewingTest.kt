@@ -142,8 +142,8 @@ class FormulaReportViewingTest {
     )
   }
 
-  private companion object {
-    val FOUR_CONDITIONS =
+  companion {
+    private val FOUR_CONDITIONS =
       listOf(
         Condition(Payee, Is, JsonPrimitive("employer")),
         Condition(
@@ -155,11 +155,11 @@ class FormulaReportViewingTest {
         Condition(Cleared, Is, JsonPrimitive(true)),
       )
 
-    fun query(
+    private fun query(
       conditions: List<Condition> = emptyList(),
       timeFrame: TimeFrame? = null,
     ) = FormulaQuery(conditions = conditions, conditionsOp = And, timeFrame = timeFrame)
 
-    fun meta(query: FormulaQuery) = FormulaReportMeta(queries = mapOf("groceries" to query))
+    private fun meta(query: FormulaQuery) = FormulaReportMeta(queries = mapOf("groceries" to query))
   }
 }

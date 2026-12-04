@@ -1,7 +1,7 @@
 package aktual.budget.banksync.domain
 
-import aktual.budget.banksync.domain.BankSyncSummary.Companion.MAX_LINKED
 import aktual.budget.banksync.domain.BankSyncSummary.Failed
+import aktual.budget.banksync.domain.BankSyncSummary.MAX_LINKED
 import aktual.budget.banksync.domain.BankSyncSummary.Several
 import aktual.budget.banksync.domain.BankSyncSummary.Synced
 import aktual.budget.model.AccountId

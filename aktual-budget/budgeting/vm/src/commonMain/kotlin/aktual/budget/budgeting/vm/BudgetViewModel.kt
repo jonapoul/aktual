@@ -13,10 +13,10 @@ import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey
-import aktual.budget.model.DbMetadataKey.Companion.BudgetCollapsed
-import aktual.budget.model.DbMetadataKey.Companion.BudgetMonthCount
-import aktual.budget.model.DbMetadataKey.Companion.BudgetShowHiddenCategories
-import aktual.budget.model.DbMetadataKey.Companion.MobileShowSpentColumn
+import aktual.budget.model.DbMetadataKey.BudgetCollapsed
+import aktual.budget.model.DbMetadataKey.BudgetMonthCount
+import aktual.budget.model.DbMetadataKey.BudgetShowHiddenCategories
+import aktual.budget.model.DbMetadataKey.MobileShowSpentColumn
 import aktual.budget.model.evaluateAmountInput
 import aktual.budget.model.sumOf
 import aktual.budget.utils.BudgetLocalPreferences
@@ -453,7 +453,7 @@ internal constructor(
   private fun DbMetadata.toggle(key: DbMetadataKey<Boolean>): DbMetadata =
     set(key, this[key] != true)
 
-  private companion object {
-    const val MAX_MONTH_COUNT = 4
+  companion {
+    private const val MAX_MONTH_COUNT = 4
   }
 }

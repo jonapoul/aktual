@@ -10,7 +10,7 @@ interface OpenIdRedirects {
   // Where the server sends the new session token. Starts listening for it if needed
   suspend fun returnUrl(): String
 
-  companion object {
+  companion {
     const val HOST = "localhost"
     const val PATH = "/openid-cb"
     const val TOKEN = "token"

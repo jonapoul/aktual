@@ -375,7 +375,7 @@ private class ScrollbarNode(
   // Where the pointer sits along the track, from 0 at its start to 1 at its end
   private fun normalizedTrackPosition(position: Offset, bounds: IntSize): Float {
     val density = currentValueOf(LocalDensity)
-    val (start, length) =
+    val [start, length] =
       with(density) { trackBounds(Size(bounds.width.toFloat(), bounds.height.toFloat())) }
     val along = if (scrollbarState.orientation == Vertical) position.y else position.x
     return if (length <= 0f) 0f else (along - start) / length
@@ -413,7 +413,7 @@ private class ScrollbarNode(
     if (scrollbarState.scrollbarSize == 0f) return
     val baseStrokeWidthPx = SCROLLBAR_STROKE_WIDTH.toPx()
     val strokeWidthPx = baseStrokeWidthPx * widthMultiplier.value
-    val (trackStart, trackLength) = trackBounds(size)
+    val [trackStart, trackLength] = trackBounds(size)
     val thumbStart = trackStart + trackLength * scrollbarState.scrollPosition
     val thumbLength = trackLength * scrollbarState.scrollbarSize
     val scrollbarPosition =

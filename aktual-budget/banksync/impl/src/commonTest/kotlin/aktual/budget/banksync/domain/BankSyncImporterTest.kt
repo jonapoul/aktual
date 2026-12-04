@@ -52,7 +52,7 @@ internal class BankSyncImporterTest {
 
     assertThat(result.updated).isEmpty()
     assertThat(result.added).hasSize(2)
-    val (first, second) = result.added
+    val [first, second] = result.added
     assertThat(liveIds()).containsExactly(first, second)
     assertThat(payeeNames()).containsExactly("Employer", "Tesco")
 
@@ -227,7 +227,7 @@ internal class BankSyncImporterTest {
 
   @Test
   fun `Children of a split matched on imported_id aren't matched again`() = runBankSyncTest {
-    val (parent, child) = insertSplit(importedId = "t1")
+    val [parent, child] = insertSplit(importedId = "t1")
 
     val result =
       import(bankTx("-10.00", transactionId = "t1"), bankTx("-6.00", transactionId = "t2"))
@@ -240,7 +240,7 @@ internal class BankSyncImporterTest {
 
   @Test
   fun `Children of an unmatched split can be matched`() = runBankSyncTest {
-    val (_, child) = insertSplit(importedId = null)
+    val [_, child] = insertSplit(importedId = null)
 
     val result = import(bankTx("-6.00", transactionId = "t2"))
 
@@ -251,7 +251,7 @@ internal class BankSyncImporterTest {
   @Test
   fun `Updated dates and cleared flags carry over to split children`() = runBankSyncTest {
     preferences[SyncUpdateDates(ACCOUNT)] = "true"
-    val (parent, child) = insertSplit(importedId = "t1", cleared = false)
+    val [parent, child] = insertSplit(importedId = "t1", cleared = false)
 
     val result = import(bankTx("-10.00", date = "2026-09-28", transactionId = "t1"))
 
@@ -322,7 +322,7 @@ internal class BankSyncImporterTest {
         bankTx("2.00", transactionId = "t2", notes = "Pay #1"),
       )
 
-    val (payment, deposit) = result.added.map { row(it) }
+    val [payment, deposit] = result.added.map { row(it) }
     assertThat(payment).all {
       prop(Transactions::date).isEqualTo(LocalDate(2026, 9, 25))
       prop(Transactions::imported_description).isNotNull().prop(PayeeId::value).isEqualTo("Shop")
@@ -466,12 +466,12 @@ internal class BankSyncImporterTest {
   private fun set(field: Field, value: String) =
     RuleAction(value = JsonPrimitive(value), op = RuleAction.Op.Set, field = field)
 
-  private companion object {
-    val DATE = LocalDate(2026, 9, 30)
-    val GROCERIES = CategoryId("groceries")
-    val PARENT = TransactionId("parent")
-    val CHILD_1 = TransactionId("child-1")
-    val CHILD_2 = TransactionId("child-2")
-    const val TRANSACTION_SORT_INCREMENT = 1024L
+  companion {
+    private val DATE = LocalDate(2026, 9, 30)
+    private val GROCERIES = CategoryId("groceries")
+    private val PARENT = TransactionId("parent")
+    private val CHILD_1 = TransactionId("child-1")
+    private val CHILD_2 = TransactionId("child-2")
+    private const val TRANSACTION_SORT_INCREMENT = 1024L
   }
 }

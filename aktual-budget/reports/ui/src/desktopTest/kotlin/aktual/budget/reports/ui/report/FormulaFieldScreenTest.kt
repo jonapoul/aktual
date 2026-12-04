@@ -95,7 +95,7 @@ class FormulaFieldScreenTest {
       )
     }
 
-  private companion object {
-    const val INITIAL = "=SUM(1, 2)"
+  companion {
+    private const val INITIAL = "=SUM(1, 2)"
   }
 }

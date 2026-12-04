@@ -1,5 +1,6 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.Field
 import aktual.budget.model.RuleAction
 import assertk.all
 import assertk.assertThat
@@ -50,7 +51,8 @@ class ActionSplitTest {
   fun `Adding an action keeps the list grouped by split`() {
     val added = actions.addAction(actions.nextAction(1))
     assertThat(added[3]).isEqualTo(newAction(Payee, splitIndex = 1))
-    assertThat(added.splits()[1].actions.map { it.value.field }).isEqualTo(listOf(Category, Payee))
+    assertThat(added.splits()[1].actions.map { it.value.field })
+      .isEqualTo(listOf<Field>(Category, Payee))
     assertThat(listOf(payee).addAction(listOf(payee).nextAction(0)).last().field)
       .isEqualTo(Category)
   }

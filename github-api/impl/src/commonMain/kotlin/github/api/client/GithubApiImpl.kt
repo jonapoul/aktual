@@ -67,8 +67,8 @@ class GithubApiImpl(@param:GithubClient private val client: HttpClient) : Github
     path(urlPath)
   }
 
-  private companion object {
-    const val GITHUB_URL = "api.github.com"
-    const val PER_PAGE = "per_page"
+  companion {
+    private const val GITHUB_URL = "api.github.com"
+    private const val PER_PAGE = "per_page"
   }
 }

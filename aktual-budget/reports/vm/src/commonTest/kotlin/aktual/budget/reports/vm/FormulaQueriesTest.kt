@@ -286,7 +286,7 @@ class FormulaQueriesTest {
       action()
     }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 6, 15)
+  companion {
+    private val TODAY = LocalDate(2026, 6, 15)
   }
 }

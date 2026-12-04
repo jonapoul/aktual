@@ -370,13 +370,13 @@ class ServerUrlViewModelTest {
     @Provides fun permission(): LocalNetworkPermission = permission
   }
 
-  private companion object {
-    val EXAMPLE_URL = ServerUrl(Http, "website.com")
+  companion {
+    private val EXAMPLE_URL = ServerUrl(Http, "website.com")
 
     // Turbine's timeout is wall-clock. The first response parsed in a JVM loads Ktor and
     // serialization classes through Robolectric's instrumenting classloader, which can take
     // longer than the 3s default on CI. A retried test runs in a fresh JVM, so it always starts
     // cold
-    val TURBINE_TIMEOUT = 15.seconds
+    private val TURBINE_TIMEOUT = 15.seconds
   }
 }

@@ -1,7 +1,7 @@
 package aktual.budget.sync.domain
 
 import aktual.budget.db.dao.SyncDao
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.CloudFileId
 import aktual.budget.model.LocalChange
 import aktual.budget.model.SyncState
 import aktual.budget.model.SyncState.SyncFailed
@@ -149,7 +149,7 @@ internal constructor(
     }
   }
 
-  private companion object {
-    val INACTIVE_DELAY = 2.seconds
+  companion {
+    private val INACTIVE_DELAY = 2.seconds
   }
 }

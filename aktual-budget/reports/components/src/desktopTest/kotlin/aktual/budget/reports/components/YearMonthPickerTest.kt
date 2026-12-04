@@ -47,8 +47,8 @@ class YearMonthPickerTest {
     onNodeWithText("May 2025").assertExists()
   }
 
-  private companion object {
-    val FEBRUARY = YearMonth(2025, Month.FEBRUARY)
-    val RANGE = YearMonthRange(YearMonth(2024, Month.JANUARY), YearMonth(2025, Month.JULY))
+  companion {
+    private val FEBRUARY = YearMonth(2025, Month.FEBRUARY)
+    private val RANGE = YearMonthRange(YearMonth(2024, Month.JANUARY), YearMonth(2025, Month.JULY))
   }
 }

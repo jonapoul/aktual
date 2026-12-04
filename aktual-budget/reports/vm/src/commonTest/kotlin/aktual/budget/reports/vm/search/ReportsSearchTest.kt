@@ -284,14 +284,14 @@ class ReportsSearchTest {
       scope.advanceUntilIdle()
     }
 
-  private companion object {
-    val PAGE_1 = DashboardPage(DashboardPageId("page-1"), "One")
-    val PAGE_2 = DashboardPage(DashboardPageId("page-2"), "Two")
-    val NET_WORTH = WidgetId("net-worth")
-    val CASH_FLOW = WidgetId("cash-flow")
-    val SPENDING = WidgetId("spending")
-    val TEXT = WidgetId("text")
-    val CUSTOM = WidgetId("custom")
-    val CUSTOM_REPORT = CustomReportId("custom-report")
+  companion {
+    private val PAGE_1 = DashboardPage(DashboardPageId("page-1"), "One")
+    private val PAGE_2 = DashboardPage(DashboardPageId("page-2"), "Two")
+    private val NET_WORTH = WidgetId("net-worth")
+    private val CASH_FLOW = WidgetId("cash-flow")
+    private val SPENDING = WidgetId("spending")
+    private val TEXT = WidgetId("text")
+    private val CUSTOM = WidgetId("custom")
+    private val CUSTOM_REPORT = CustomReportId("custom-report")
   }
 }

@@ -240,14 +240,14 @@ internal class BudgetMonthCalculatorTest {
     notifyListeners("zero_budgets", "reflect_budgets")
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 4, 15)
-    val START = YearMonth(2025, 12)
-    val MIN_END = YearMonth(2027, 4)
+  companion {
+    private val TODAY = LocalDate(2026, 4, 15)
+    private val START = YearMonth(2025, 12)
+    private val MIN_END = YearMonth(2027, 4)
 
     // The off budget, deleted and uncategorised transactions don't count
     @Suppress("MaxLineLength", "TrimMultilineRawString")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income', 'Income', 1, 2)",

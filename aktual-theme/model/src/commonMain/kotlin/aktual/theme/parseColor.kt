@@ -28,7 +28,7 @@ fun String.parseColorOrNull(): Color? =
   }
 
 private fun String.parseRgb(): Color {
-  val (_, r, g, b, a) = requireNotNull(RgbRegex.find(this)).groupValues
+  val [_, r, g, b, a] = requireNotNull(RgbRegex.find(this)).groupValues
   return Color(
     red = r.toChannel(),
     green = g.toChannel(),
@@ -43,7 +43,7 @@ private fun String.toChannel(): Float =
 private fun String.toAlpha(): Float = if (isEmpty()) 1f else toFloat()
 
 private fun String.parseHsl(): Color {
-  val (_, h, s, l, a) = requireNotNull(HslRegex.find(this)).groupValues
+  val [_, h, s, l, a] = requireNotNull(HslRegex.find(this)).groupValues
   return hslToColor(h.toFloat(), s.toFloat() / 100f, l.toFloat() / 100f, a.toAlpha())
 }
 
@@ -52,7 +52,7 @@ private fun hslToColor(h: Float, s: Float, l: Float, alpha: Float): Color {
   val c = (1f - abs(2f * l - 1f)) * s
   val x = c * (1f - abs(h / 60f % 2f - 1f))
   val m = l - c / 2f
-  val (r, g, b) =
+  val [r, g, b] =
     when {
       h < 60f -> Triple(c, x, 0f)
       h < 120f -> Triple(x, c, 0f)

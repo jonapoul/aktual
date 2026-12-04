@@ -32,7 +32,7 @@ sealed interface BankSyncTransactionsResponse {
     @SerialName("error_code") val errorCode: String,
     @SerialName("reason") val reason: String? = null,
   ) : Failure {
-    companion object {
+    companion {
       // Upstream's codes for failures that don't come from the provider
       const val ACCOUNT_MISSING = "ACCOUNT_MISSING"
       const val NO_DATA = "NO_DATA"

@@ -140,7 +140,7 @@ internal constructor(
     val averages = categories.associate {
       it.id to average(type, window, spent, it.id, it.is_income == true)
     }
-    return send(type) { averages.forEach { (category, amount) -> set(month, category, amount) } }
+    return send(type) { averages.forEach { [category, amount] -> set(month, category, amount) } }
   }
 
   // transferCategory()

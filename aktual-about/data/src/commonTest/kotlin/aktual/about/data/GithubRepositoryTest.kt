@@ -233,8 +233,8 @@ class GithubRepositoryTest {
       )
   }
 
-  private companion object {
-    val STABLE =
+  companion {
+    private val STABLE =
       GithubRelease(
         versionName = "v2.3.4",
         publishedAt = Instant.parse("2024-03-30T09:57:02Z"),

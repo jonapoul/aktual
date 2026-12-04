@@ -44,7 +44,7 @@ class CoordinatesTest {
     assertThat(Coordinates.orNull(1.0, 2.0)).isEqualTo(Coordinates(1.0, 2.0))
   }
 
-  private companion object {
-    val NYC = Coordinates(40.7128, -74.006)
+  companion {
+    private val NYC = Coordinates(40.7128, -74.006)
   }
 }

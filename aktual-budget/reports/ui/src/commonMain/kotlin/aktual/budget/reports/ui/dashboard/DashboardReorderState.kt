@@ -187,7 +187,7 @@ internal class DashboardReorderState(
   private fun itemInfo(id: WidgetId): LazyListItemInfo? =
     listState.layoutInfo.visibleItemsInfo.find { it.key == id.value }
 
-  companion object {
+  companion {
     // Keeps editing and the unsaved order across config changes
     fun saver(listState: LazyListState, scope: CoroutineScope) =
       listSaver(

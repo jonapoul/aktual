@@ -30,7 +30,7 @@ internal fun countFilteredIntervals(
   intervals: List<CustomInterval>,
   filter: TransactionFilter,
 ): Int =
-  intervals.withIndex().count { (index, interval) ->
+  intervals.withIndex().count { [index, interval] ->
     val from = maxOf(interval.start, query.start)
     val to = intervals.getOrNull(index + 1)?.start?.minus(1, DAY)?.let { minOf(it, query.end) }
     (from..(to ?: query.end)).any(filter::couldMatchOn)

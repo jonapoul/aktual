@@ -18,7 +18,7 @@ fun parseColors(summary: CustomThemeSummary, css: String): CustomColors {
       .toMap()
 
   val attributes = mutableMapOf<String, Color>()
-  for ((property, value) in properties) {
+  for ([property, value] in properties) {
     if (!property.startsWith(COLOR_PREFIX)) continue
     val name = property.removePrefix(COLOR_PREFIX)
     val color = properties.resolveColor(value)
@@ -574,7 +574,7 @@ private fun parsePropertyPair(declaration: String): Pair<String, String>? {
     log.w(TAG) { "Skipping declaration '$declaration', it doesn't match regex $PropertyRegex" }
     return null
   }
-  val (_, name, string) = match.groupValues
+  val [_, name, string] = match.groupValues
   return name to string.trim()
 }
 
@@ -584,7 +584,7 @@ private fun Map<String, String>.resolveColor(
   seen: Set<String> = emptySet(),
 ): Color? {
   val match = VarRegex.matchEntire(value) ?: return value.parseColorOrNull()
-  val (_, name, fallback) = match.groupValues
+  val [_, name, fallback] = match.groupValues
   val target = if (name in seen) null else get(name)
   return target?.let { resolveColor(it, seen + name) }
     ?: fallback.takeIf { it.isNotEmpty() }?.let { resolveColor(it, seen) }

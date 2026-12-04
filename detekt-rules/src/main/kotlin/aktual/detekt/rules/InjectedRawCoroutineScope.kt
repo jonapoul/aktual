@@ -54,11 +54,11 @@ internal class InjectedRawCoroutineScope(config: Config) :
     it.shortName?.asString() == name
   }
 
-  private companion object {
-    const val INJECT = "Inject"
-    const val PROVIDES = "Provides"
+  companion {
+    private const val INJECT = "Inject"
+    private const val PROVIDES = "Provides"
 
-    val CLASS_ANNOTATIONS =
+    private val CLASS_ANNOTATIONS =
       setOf(
         INJECT,
         "AssistedInject",
@@ -68,6 +68,6 @@ internal class InjectedRawCoroutineScope(config: Config) :
         "SingleIn",
       )
 
-    val RAW_TYPES = setOf("CoroutineScope", "kotlinx.coroutines.CoroutineScope")
+    private val RAW_TYPES = setOf("CoroutineScope", "kotlinx.coroutines.CoroutineScope")
   }
 }

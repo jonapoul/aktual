@@ -4,7 +4,7 @@ import aktual.api.client.ApiKeysApi
 import aktual.api.model.apikeys.ApiKey
 import aktual.api.model.apikeys.ApiKeyPermission
 import aktual.api.model.apikeys.ApiKeysResponse
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.CloudFileId
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope

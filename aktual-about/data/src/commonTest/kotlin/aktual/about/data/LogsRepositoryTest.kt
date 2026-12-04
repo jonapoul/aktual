@@ -140,11 +140,11 @@ class LogsRepositoryTest {
       okio.Buffer().writeUtf8(text).let { sink.write(it, it.size) }
     }
 
-  private companion object {
-    const val TS = "2026-10-18 12:00:00.000"
-    val TIME = LocalDateTime(2026, 10, 18, 12, 0, 0)
-    val TODAY = LocalDate(2026, 10, 18)
-    val YESTERDAY = LocalDate(2026, 10, 17)
-    val NOW = Instant.parse("2026-10-18T12:30:00Z")
+  companion {
+    private const val TS = "2026-10-18 12:00:00.000"
+    private val TIME = LocalDateTime(2026, 10, 18, 12, 0, 0)
+    private val TODAY = LocalDate(2026, 10, 18)
+    private val YESTERDAY = LocalDate(2026, 10, 17)
+    private val NOW = Instant.parse("2026-10-18T12:30:00Z")
   }
 }

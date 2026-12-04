@@ -123,7 +123,7 @@ internal sealed interface CompiledAction {
     override fun exec(subject: RuleSubject) = subject
   }
 
-  companion object {
+  companion {
     /** Validates [action] the way upstream's `Action` constructor does. */
     fun compile(action: RuleAction, idMappings: Map<String, String>): CompiledAction {
       val splitIndex = action.options?.splitIndex ?: 0

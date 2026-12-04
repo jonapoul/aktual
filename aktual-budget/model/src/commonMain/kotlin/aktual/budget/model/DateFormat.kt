@@ -12,7 +12,7 @@ enum class DateFormat(override val value: String) : SerializableByString {
 
   override fun toString(): String = value
 
-  companion object {
+  companion {
     val Default = MmDdYyyy
   }
 }

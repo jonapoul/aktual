@@ -183,7 +183,7 @@ internal class EvaluationScope(
   private inline fun FormulaValue.mapNumber(transform: (Double) -> Double): FormulaValue =
     if (this is NumberValue) NumberValue(transform(value)) else this
 
-  private companion object {
-    const val PERCENT = 100
+  companion {
+    private const val PERCENT = 100
   }
 }

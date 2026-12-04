@@ -161,8 +161,8 @@ internal constructor(
 
   private data class SearchableRules(val rules: List<SearchableRule>, val hasText: Boolean)
 
-  private companion object {
-    const val KEY_QUERY = "query"
-    const val KEY_PAYEE = "payee"
+  companion {
+    private const val KEY_QUERY = "query"
+    private const val KEY_PAYEE = "payee"
   }
 }

@@ -57,7 +57,7 @@ class RecurConfigStringTest {
     assertEquals(expected = test.expected, actual = actual)
   }
 
-  companion object {
+  companion {
     // Weekly interval
     val WEEKLY =
       TestCase(

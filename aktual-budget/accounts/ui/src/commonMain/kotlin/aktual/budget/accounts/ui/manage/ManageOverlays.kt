@@ -7,7 +7,7 @@ import aktual.budget.accounts.vm.manage.AccountGroupItem
 import aktual.budget.accounts.vm.manage.ManagedAccount
 import aktual.budget.accounts.vm.manage.Success
 import aktual.budget.accounts.vm.manage.isGroupNameTaken
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Trash

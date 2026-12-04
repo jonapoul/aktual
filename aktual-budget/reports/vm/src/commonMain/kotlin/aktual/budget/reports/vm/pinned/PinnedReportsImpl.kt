@@ -4,7 +4,7 @@ import aktual.budget.db.Dashboard
 import aktual.budget.db.dao.CustomReportsDao
 import aktual.budget.db.dao.DashboardDao
 import aktual.budget.model.CustomReportId
-import aktual.budget.model.DbMetadataKey.Companion.HomeReports
+import aktual.budget.model.DbMetadataKey.HomeReports
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.ChartData
 import aktual.budget.reports.vm.ChartDataLoader
@@ -13,7 +13,7 @@ import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.dashboard.DashboardPages
 import aktual.budget.reports.vm.dashboard.displayName
-import aktual.budget.reports.vm.pinned.PinnedReports.Companion.MAX_PINNED_REPORTS
+import aktual.budget.reports.vm.pinned.PinnedReports.MAX_PINNED_REPORTS
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.di.BudgetScope
 import aktual.log
@@ -61,24 +61,25 @@ internal constructor(
     launch {
       pinnedReports().collect { reports ->
         pinned.update { reports }
-        val metas = reports.mapTo(HashSet()) { (_, meta) -> meta }
+        val metas = reports.mapTo(HashSet()) { [_, meta] -> meta }
         (loaders.keys - metas).forEach { meta -> loaders.remove(meta)?.cancel() }
         charts.update { loaded -> loaded.filterKeys(metas::contains) }
         metas.forEach { meta ->
-          loaders.getOrPut(meta) {
-            this@channelFlow.launch {
-              chartDataLoader
-                .load(meta)
-                .catch { e -> log.e(e) { "Failed loading pinned chart $meta" } }
-                .collect { data -> charts.update { loaded -> loaded + (meta to data) } }
+          val _ =
+            loaders.getOrPut(meta) {
+              this@channelFlow.launch {
+                chartDataLoader
+                  .load(meta)
+                  .catch { e -> log.e(e) { "Failed loading pinned chart $meta" } }
+                  .collect { data -> charts.update { loaded -> loaded + (meta to data) } }
+              }
             }
-          }
         }
       }
     }
 
     combine(pinned.filterNotNull(), charts) { reports, loaded ->
-        reports.map { (summary, meta) -> PinnedReport(summary, loaded[meta]) }.toImmutableList()
+        reports.map { [summary, meta] -> PinnedReport(summary, loaded[meta]) }.toImmutableList()
       }
       .distinctUntilChanged()
       .collect(::send)

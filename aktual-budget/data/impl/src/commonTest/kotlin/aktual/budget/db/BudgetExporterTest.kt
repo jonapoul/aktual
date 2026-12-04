@@ -98,7 +98,7 @@ class BudgetExporterTest {
       )
       .value
 
-  private companion object {
-    val ID = BudgetId("abc-123")
+  companion {
+    private val ID = BudgetId("abc-123")
   }
 }

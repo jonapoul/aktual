@@ -47,8 +47,8 @@ class CrashIssueUrlBuilderTest {
     assertThat(Url(url).parameters["platform"]).isEqualTo("Desktop")
   }
 
-  private companion object {
-    val REPORT =
+  companion {
+    private val REPORT =
       CrashReport(
         file = CrashFile("crash-20260207-161522-572.txt"),
         time = LocalDateTime(2026, 2, 7, 16, 15, 22, 572_000_000),

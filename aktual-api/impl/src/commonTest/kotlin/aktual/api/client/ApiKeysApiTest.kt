@@ -2,6 +2,7 @@ package aktual.api.client
 
 import aktual.api.model.apikeys.ApiKey
 import aktual.api.model.apikeys.ApiKeyId
+import aktual.api.model.apikeys.ApiKeyPermission
 import aktual.api.model.apikeys.ApiKeysResponse
 import aktual.api.model.apikeys.CreatedApiKey
 import aktual.budget.model.BudgetId
@@ -133,7 +134,7 @@ class ApiKeysApiTest {
       .isInstanceOf<ApiKeysResponse.Success<CreatedApiKey>>()
       .prop(ApiKeysResponse.Success<CreatedApiKey>::data)
       .prop(CreatedApiKey::permissions)
-      .isEqualTo(listOf(BankSyncGlobal))
+      .isEqualTo(listOf<ApiKeyPermission>(BankSyncGlobal))
   }
 
   @Test
@@ -190,8 +191,8 @@ class ApiKeysApiTest {
     assertThat(api.revoke(KEY_ID)).isEqualTo(Unsupported)
   }
 
-  private companion object {
-    val KEY_ID = ApiKeyId("8b1f0c3e-5a7d-4f2b-9c61-2e4d8a9f7b10")
-    val KEY_BUDGET = BudgetId("c4b9b5f0-7d3a-4e8c-a1f2-6b0d9e3c5a71")
+  companion {
+    private val KEY_ID = ApiKeyId("8b1f0c3e-5a7d-4f2b-9c61-2e4d8a9f7b10")
+    private val KEY_BUDGET = BudgetId("c4b9b5f0-7d3a-4e8c-a1f2-6b0d9e3c5a71")
   }
 }

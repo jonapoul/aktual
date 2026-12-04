@@ -5,10 +5,10 @@ import aktual.api.model.sync.UserFile
 import aktual.budget.encryption.DecryptResult
 import aktual.budget.encryption.FileDecrypter
 import aktual.budget.model.BudgetId
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.LastUploaded
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.GroupId
+import aktual.budget.model.DbMetadataKey.LastUploaded
 import aktual.budget.sync.vm.SyncStep.DownloadingDatabase
 import aktual.budget.sync.vm.SyncStep.FetchingFileInfo
 import aktual.budget.sync.vm.SyncStep.ValidatingDatabase
@@ -317,8 +317,8 @@ internal constructor(
     val meta: EncryptMeta?,
   )
 
-  private companion object {
-    fun defaultStates() =
+  companion {
+    private fun defaultStates() =
       persistentMapOf(
         FetchingFileInfo to SyncStepState.NotStarted,
         DownloadingDatabase to SyncStepState.NotStarted,

@@ -143,11 +143,11 @@ internal constructor(
 
   private suspend fun loadAccounts(): LoadedAccounts {
     val now = clock.now()
-    val (linked, unlinked) = accountDao.getBankSyncAccounts().partition { it.isLinked }
+    val [linked, unlinked] = accountDao.getBankSyncAccounts().partition { it.isLinked }
     val groups =
       linked
         .groupBy { requireNotNull(it.account_sync_source) }
-        .mapValues { (_, rows) -> rows.map { it.toBankSyncAccount(now) }.toImmutableList() }
+        .mapValues { [_, rows] -> rows.map { it.toBankSyncAccount(now) }.toImmutableList() }
     return LoadedAccounts(
       linked = groups,
       unlinked = unlinked.map { it.toBankSyncAccount(now) }.toImmutableList(),
@@ -217,8 +217,8 @@ private class LoadedAccounts(
       providers =
         linked.entries
           // same order as upstream's groupBankSyncAccounts()
-          .sortedBy { (source, _) -> source.value.lowercase() }
-          .map { (source, accounts) ->
+          .sortedBy { [source, _] -> source.value.lowercase() }
+          .map { [source, accounts] ->
             BankSyncProvider(
               source = source,
               status = statuses[source] ?: Checking,
@@ -238,7 +238,7 @@ private class LoadedAccounts(
     )
   }
 
-  companion object {
+  companion {
     val None = LoadedAccounts(linked = emptyMap(), unlinked = persistentListOf())
   }
 }

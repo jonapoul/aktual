@@ -579,10 +579,10 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   private fun assertReported(@Language("kotlin") code: String, vararg fixes: Pair<String, String>) {
     val source = PREAMBLE + "\n" + code.trimIndent()
-    val expected = fixes.map { (from, to) -> "'$from' can be written as '$to'" }
+    val expected = fixes.map { [from, to] -> "'$from' can be written as '$to'" }
     val messages = lint(source).map { it.message.substringBeforeLast("', ") + "'" }
     assertThat(messages).containsExactly(*expected.toTypedArray())
-    compile(fixes.fold(source) { acc, (from, to) -> acc.replace(from, to) })
+    compile(fixes.fold(source) { acc, [from, to] -> acc.replace(from, to) })
   }
 
   // Checks there are no findings, then that the code doesn't compile with the given fixes applied
@@ -593,7 +593,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
     val source = PREAMBLE + "\n" + code.trimIndent()
     assertThat(lint(source)).isEmpty()
     if (fixes.isEmpty()) return
-    val body = fixes.fold(code.trimIndent()) { acc, (from, to) -> acc.replace(from, to) }
+    val body = fixes.fold(code.trimIndent()) { acc, [from, to] -> acc.replace(from, to) }
     assertFailure { compile(PREAMBLE + "\n" + body) }
   }
 
@@ -615,8 +615,8 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
       languageVersionSettings = settings,
     )
 
-  private companion object {
-    val CSR =
+  companion {
+    private val CSR =
       LanguageVersionSettingsImpl(
         languageVersion = LATEST_STABLE,
         apiVersion = LATEST_STABLE,
@@ -642,14 +642,14 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
         data object Loading : State
         data object Idle : State
         data class Failure(val reason: String) : State
-        companion object {
+        companion {
           val Default: State = Loading
         }
       }
 
       @JvmInline
       value class Kind(val value: Int) {
-        companion object {
+        companion {
           val Button = Kind(0)
           val Checkbox = Kind(1)
           val Fallback: Role = makeRole()
@@ -708,7 +708,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
       fun <A, B> pairOf(first: A, second: B) = first to second
 
       class Key<T : Any>(val name: String) {
-        companion object {
+        companion {
           val Name: Key<String> = Key("name")
           val Count: Key<Int> = Key("count")
         }

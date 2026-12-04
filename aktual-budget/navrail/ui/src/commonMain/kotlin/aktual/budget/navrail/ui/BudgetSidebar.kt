@@ -979,7 +979,7 @@ private val HeaderButtonColors = IconButtonColorProvider { theme, isPressed ->
 // packages/desktop-client/src/components/sidebar/redesign/SyncStatusLine.tsx
 @Composable
 private fun SyncStatusLine(status: SidebarSyncStatus, modifier: Modifier = Modifier) {
-  val (icon, iconColor, label) =
+  val [icon, iconColor, label] =
     when (status) {
       Demo -> Triple(AktualIcons.CloudUnknown, colors.sidebarTextSubdued, Strings.budgetNavDemo)
       LocalOnly ->

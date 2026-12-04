@@ -97,7 +97,7 @@ internal constructor(
   private fun remote(): BudgetServer.Remote =
     checkNotNull(server as? Remote) { "No server to sync with" }
 
-  private companion object {
-    const val SYNC_FORMAT = "2"
+  companion {
+    private const val SYNC_FORMAT = "2"
   }
 }

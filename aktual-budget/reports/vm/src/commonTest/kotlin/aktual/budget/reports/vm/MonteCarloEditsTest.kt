@@ -310,9 +310,9 @@ class MonteCarloEditsTest {
     assertThat(pot.removeInvestmentPhase("p1").canAddInvestmentPhase(config)).isTrue()
   }
 
-  private companion object {
-    val ACCOUNT_1 = AccountId("account-1")
-    val ACCOUNT_2 = AccountId("account-2")
-    val NAMES = mapOf(ACCOUNT_1 to "Savings", ACCOUNT_2 to "Pension")
+  companion {
+    private val ACCOUNT_1 = AccountId("account-1")
+    private val ACCOUNT_2 = AccountId("account-2")
+    private val NAMES = mapOf(ACCOUNT_1 to "Savings", ACCOUNT_2 to "Pension")
   }
 }

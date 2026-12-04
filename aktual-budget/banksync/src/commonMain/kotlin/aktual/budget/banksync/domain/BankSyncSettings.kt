@@ -1,6 +1,6 @@
 package aktual.budget.banksync.domain
 
-import aktual.budget.banksync.domain.SyncMappings.Companion.Default
+import aktual.budget.banksync.domain.SyncMappings.Default
 import aktual.budget.model.AccountId
 
 /**

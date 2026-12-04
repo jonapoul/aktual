@@ -6,7 +6,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
 data class PayeeLocationSort(val field: Field, val direction: SortDirection) {
-  companion object {
+  companion {
     val Default = PayeeLocationSort(Field.Default, SortDirection.Default)
   }
 
@@ -14,7 +14,7 @@ data class PayeeLocationSort(val field: Field, val direction: SortDirection) {
     PayeeName("payeeName"),
     DateSaved("dateSaved");
 
-    companion object {
+    companion {
       val Default = PayeeName
       val Entries = entries.toImmutableList()
     }

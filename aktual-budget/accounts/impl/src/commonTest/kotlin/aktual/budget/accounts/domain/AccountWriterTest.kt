@@ -13,7 +13,7 @@ import aktual.budget.db.dao.SyncDao
 import aktual.budget.db.dao.TransactionDao
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.BudgetId
 import aktual.budget.model.LocalChange
 import aktual.budget.model.SORT_INCREMENT
@@ -434,7 +434,7 @@ internal class AccountWriterTest {
     }
   }
 
-  private companion object {
-    val TODAY = LocalDate(2026, 11, 9)
+  companion {
+    private val TODAY = LocalDate(2026, 11, 9)
   }
 }

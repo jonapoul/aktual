@@ -26,7 +26,7 @@ sealed interface BankSyncSummary {
     override val linked: LinkedTransactions? = null,
   ) : BankSyncSummary
 
-  companion object {
+  companion {
     // Few enough that their IDs fit in the saved nav stack
     const val MAX_LINKED = 500
 

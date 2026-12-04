@@ -91,7 +91,7 @@ data class CustomTotals(
       Total -> total
     }
 
-  companion object {
+  companion {
     val Zero = CustomTotals(Amount.Zero, Amount.Zero, Amount.Zero, Amount.Zero, Amount.Zero)
   }
 }

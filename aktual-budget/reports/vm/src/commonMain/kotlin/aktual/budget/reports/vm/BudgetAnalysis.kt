@@ -3,7 +3,7 @@ package aktual.budget.reports.vm
 import aktual.budget.budgeting.domain.BudgetMonth
 import aktual.budget.budgeting.domain.CategoryMonth
 import aktual.budget.model.Amount
-import aktual.budget.model.Amount.Companion.Zero
+import aktual.budget.model.Amount.Zero
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import kotlinx.collections.immutable.toImmutableMap

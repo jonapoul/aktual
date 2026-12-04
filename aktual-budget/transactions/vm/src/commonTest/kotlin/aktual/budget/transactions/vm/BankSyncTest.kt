@@ -166,7 +166,7 @@ internal class BankSyncTest : TransactionsViewModelTestBase() {
     assertThat(transactions.row(TransactionId("x"))?.tombstone).isNotNull().isTrue()
   }
 
-  private companion object {
-    val BANKED = AccountId("banked")
+  companion {
+    private val BANKED = AccountId("banked")
   }
 }

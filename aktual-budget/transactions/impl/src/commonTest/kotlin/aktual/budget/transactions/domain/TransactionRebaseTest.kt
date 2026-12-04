@@ -167,10 +167,10 @@ class TransactionRebaseTest {
     assertThat(rebase(SPLIT, saved, draft)).isEqualTo(RebasedDraft(draft, hasConflicts = true))
   }
 
-  private companion object {
-    val ID = TransactionId("t")
+  companion {
+    private val ID = TransactionId("t")
 
-    val FIELDS =
+    private val FIELDS =
       TransactionFields(
         account = AccountId("a"),
         date = LocalDate(2026, 10, 3),
@@ -182,11 +182,13 @@ class TransactionRebaseTest {
         reconciled = false,
       )
 
-    val PLAIN = TransactionDraft(FIELDS)
+    private val PLAIN = TransactionDraft(FIELDS)
 
-    val PART_1 =
+    private val PART_1 =
       SplitPart(TransactionId("p1"), Amount(-3210L), category = CategoryId("a"), sortOrder = -1)
-    val PART_2 = SplitPart(TransactionId("p2"), Amount(-1000L), notes = "Bin bags", sortOrder = -2)
-    val SPLIT = TransactionDraft(FIELDS.copy(payee = null, category = null), listOf(PART_1, PART_2))
+    private val PART_2 =
+      SplitPart(TransactionId("p2"), Amount(-1000L), notes = "Bin bags", sortOrder = -2)
+    private val SPLIT =
+      TransactionDraft(FIELDS.copy(payee = null, category = null), listOf(PART_1, PART_2))
   }
 }

@@ -89,8 +89,12 @@ private suspend fun decrypt(
   } catch (e: Exception) {
     DecryptResult.OtherFailure(e.requireMessage())
   } finally {
-    if (sink !is Buffer) runCatching { sink.close() }
-    if (source !is Buffer) runCatching { source.close() }
+    if (sink !is Buffer) {
+      runCatching { sink.close() }
+    }
+    if (source !is Buffer) {
+      runCatching { source.close() }
+    }
   }
 
 @Throws(UnknownAlgorithmException::class)

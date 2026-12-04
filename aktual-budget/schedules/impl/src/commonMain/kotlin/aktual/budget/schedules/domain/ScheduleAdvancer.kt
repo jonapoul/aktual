@@ -5,7 +5,7 @@ import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.db.schedules.GetAllActive
 import aktual.budget.model.AccountId
-import aktual.budget.model.DbMetadataKey.Companion.LastScheduleRun
+import aktual.budget.model.DbMetadataKey.LastScheduleRun
 import aktual.budget.model.LocalChange
 import aktual.budget.model.RecurConfig
 import aktual.budget.model.ScheduleId
@@ -218,7 +218,7 @@ internal constructor(
       row.status(nextDate, today, latestTxDates, globalLength)
   }
 
-  private companion object {
-    val Postable = setOf<ScheduleStatus>(Paid, Due, Missed)
+  companion {
+    private val Postable = setOf<ScheduleStatus>(Paid, Due, Missed)
   }
 }

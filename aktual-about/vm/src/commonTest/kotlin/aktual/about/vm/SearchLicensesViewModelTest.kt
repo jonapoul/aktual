@@ -103,8 +103,8 @@ class SearchLicensesViewModelTest {
     }
   }
 
-  private companion object {
-    val MANGO =
+  companion {
+    private val MANGO =
       ArtifactDetail(
         groupId = "com.fruit",
         artifactId = "mango",
@@ -113,13 +113,13 @@ class SearchLicensesViewModelTest {
         version = "1.2.3",
       )
 
-    val KIWI =
+    private val KIWI =
       MANGO.copy(
         artifactId = "kiwi",
         name = null,
         spdxLicenses = setOf(Apache2.copy(identifier = "MIT", name = "MIT License")),
       )
 
-    val PLUM = MANGO.copy(artifactId = "plum", name = "Plum", version = "7.8.9")
+    private val PLUM = MANGO.copy(artifactId = "plum", name = "Plum", version = "7.8.9")
   }
 }

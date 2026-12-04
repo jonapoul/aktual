@@ -20,7 +20,7 @@ private val DotSize = 8.dp
 // Draws nothing for an account that isn't linked to a bank
 @Composable
 fun AccountSyncDot(state: AccountSyncState, modifier: Modifier = Modifier) {
-  val (color, description) =
+  val [color, description] =
     when (state) {
       NotLinked -> return
       is Ok -> colors.sidebarItemBackgroundPositive to Strings.bankSyncIndicatorOk

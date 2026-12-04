@@ -42,11 +42,11 @@ class NetWorthStackedTest {
     assertThat(netWorthStacks(DATA.copy(accounts = persistentListOf()))).isEmpty()
   }
 
-  private companion object {
-    val JAN = LocalDate(2026, 1, 1)
-    val FEB = LocalDate(2026, 2, 1)
+  companion {
+    private val JAN = LocalDate(2026, 1, 1)
+    private val FEB = LocalDate(2026, 2, 1)
 
-    val DATA =
+    private val DATA =
       NetWorthData(
         title = null,
         items = persistentMapOf(JAN to Amount(25.0), FEB to Amount(37.0)),
@@ -59,7 +59,7 @@ class NetWorthStackedTest {
           ),
       )
 
-    fun account(id: String, jan: Double, feb: Double) =
+    private fun account(id: String, jan: Double, feb: Double) =
       NetWorthAccount(
         id = AccountId(id),
         name = id,

@@ -158,7 +158,7 @@ class FormulaReportScaffoldTest {
       hasChanges = hasChanges,
     )
 
-  private companion object {
-    val DRAFT = PREVIEW_FORMULA_META.toEdits()
+  companion {
+    private val DRAFT = PREVIEW_FORMULA_META.toEdits()
   }
 }

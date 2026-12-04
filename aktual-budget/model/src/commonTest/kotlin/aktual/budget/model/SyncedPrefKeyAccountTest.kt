@@ -1,6 +1,5 @@
 package aktual.budget.model
 
-import aktual.budget.model.SyncedPrefKey.Companion.decode
 import aktual.budget.model.SyncedPrefKey.PerAccount.CustomSyncMappings
 import aktual.budget.model.SyncedPrefKey.PerAccount.HideReconciled
 import aktual.budget.model.SyncedPrefKey.PerAccount.NewTransactionsSeen
@@ -10,6 +9,7 @@ import aktual.budget.model.SyncedPrefKey.PerAccount.SyncImportPending
 import aktual.budget.model.SyncedPrefKey.PerAccount.SyncImportTransactions
 import aktual.budget.model.SyncedPrefKey.PerAccount.SyncUpdateDates
 import aktual.budget.model.SyncedPrefKey.PerAccount.TransactionTableColumns
+import aktual.budget.model.SyncedPrefKey.decode
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test

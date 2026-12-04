@@ -13,7 +13,7 @@ class UpstreamColorsTest {
   @Test
   fun `Built-in themes match upstream's resolved colours`() {
     val mismatches =
-      upstream().mapNotNull { (theme, token, expected) ->
+      upstream().mapNotNull { [theme, token, expected] ->
         val actual = Themes.getValue(theme).attributes()[token]?.toHex() ?: return@mapNotNull null
         if (actual == expected || theme to token in Allowed) {
           null
@@ -32,7 +32,7 @@ class UpstreamColorsTest {
       .lines()
       .filter { it.isNotBlank() }
       .map { line ->
-        val (theme, token, value) = line.split(" ")
+        val [theme, token, value] = line.split(" ")
         Triple(theme, token, value)
       }
 
@@ -43,10 +43,11 @@ class UpstreamColorsTest {
     return if (alpha == 0xFFL) "#$rgb" else "#$rgb${alpha.toString(16).padStart(2, '0')}"
   }
 
-  private companion object {
-    val Themes = mapOf("light" to LightColors, "dark" to DarkColors, "midnight" to MidnightColors)
+  companion {
+    private val Themes =
+      mapOf("light" to LightColors, "dark" to DarkColors, "midnight" to MidnightColors)
 
     // Colours aktual deliberately keeps different from upstream, as (theme, token)
-    val Allowed = emptySet<Pair<String, String>>()
+    private val Allowed = emptySet<Pair<String, String>>()
   }
 }

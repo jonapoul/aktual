@@ -53,7 +53,7 @@ class PasswordLoginTest {
     onNodeWithTag(Tags.PasswordLoginTextField).assertEditableTextEquals("•••••••••")
   }
 
-  private companion object {
-    val PASSWORD = Password("P@ssw0rd!")
+  companion {
+    private val PASSWORD = Password("P@ssw0rd!")
   }
 }

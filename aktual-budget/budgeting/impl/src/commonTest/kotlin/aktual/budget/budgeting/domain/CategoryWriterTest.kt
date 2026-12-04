@@ -284,20 +284,20 @@ internal class CategoryWriterTest {
     }
   }
 
-  private companion object {
-    val JAN = YearMonth(2024, 1)
-    val FEB = YearMonth(2024, 2)
+  companion {
+    private val JAN = YearMonth(2024, 1)
+    private val FEB = YearMonth(2024, 2)
 
-    val GROUP1 = CategoryGroupId("group1")
-    val GROUP2 = CategoryGroupId("group2")
-    val INCOME_GROUP = CategoryGroupId("income-group")
-    val CAT1 = CategoryId("cat1")
-    val CAT2 = CategoryId("cat2")
-    val CAT3 = CategoryId("cat3")
-    val INCOME = CategoryId("income-cat")
+    private val GROUP1 = CategoryGroupId("group1")
+    private val GROUP2 = CategoryGroupId("group2")
+    private val INCOME_GROUP = CategoryGroupId("income-group")
+    private val CAT1 = CategoryId("cat1")
+    private val CAT2 = CategoryId("cat2")
+    private val CAT3 = CategoryId("cat3")
+    private val INCOME = CategoryId("income-cat")
 
     @Suppress("MaxLineLength")
-    val SETUP =
+    private val SETUP =
       listOf(
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income-group', 'Income', 1, 16384)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('group1', 'Group 1', 0, 16384)",

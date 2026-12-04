@@ -3,9 +3,9 @@ package aktual.budget.prefs
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey
-import aktual.budget.model.DbMetadataKey.Companion.BudgetName
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.UserId
+import aktual.budget.model.DbMetadataKey.BudgetName
+import aktual.budget.model.DbMetadataKey.CloudFileId
+import aktual.budget.model.DbMetadataKey.UserId
 import aktual.budget.model.Timestamp
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetLocalPreferences
@@ -157,10 +157,10 @@ class BudgetLocalPreferencesTest {
 
   private fun fileModificationTime(): Long = files.metadata(BUDGET_ID).toFile().lastModified()
 
-  private companion object {
-    val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")
+  companion {
+    private val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")
 
-    val TEST_METADATA =
+    private val TEST_METADATA =
       DbMetadata(
         id = "My-Finances-e742ff8",
         budgetName = "Test Budget",

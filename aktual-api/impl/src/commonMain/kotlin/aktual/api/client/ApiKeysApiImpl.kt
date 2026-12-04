@@ -76,7 +76,7 @@ internal constructor(
     expectSuccess = false
   }
 
-  private companion object {
-    const val API_KEYS = "api-keys"
+  companion {
+    private const val API_KEYS = "api-keys"
   }
 }
