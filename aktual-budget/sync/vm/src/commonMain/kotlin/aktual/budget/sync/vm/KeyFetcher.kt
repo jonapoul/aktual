@@ -5,6 +5,7 @@ import aktual.api.model.sync.GetUserKeyRequest
 import aktual.api.model.sync.GetUserKeyResponse
 import aktual.budget.encryption.BufferDecrypter
 import aktual.budget.encryption.generateKeyFromPassword
+import aktual.budget.encryption.keyDerivationIterations
 import aktual.budget.model.BudgetId
 import aktual.core.model.Password
 import aktual.core.model.Token
@@ -50,7 +51,16 @@ internal constructor(
       )
 
     val (keyId, salt, test) = response.data
-    val key = generateKeyFromPassword(keyPassword, salt)
+    val iterations = keyDerivationIterations(test.kdf?.algorithm, test.kdf?.iterations)
+    if (iterations == null) {
+      log.w { "Unsupported key derivation for $budgetId: ${test.kdf}" }
+      return UnsupportedKey
+    }
+
+    val key =
+      withContext(contexts.default) {
+        generateKeyFromPassword(keyPassword, salt, iterations)
+      }
     keyPreferences[keyId] = key.encoded
 
     try {

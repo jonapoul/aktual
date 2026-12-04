@@ -13,4 +13,6 @@ interface FetchKeyResult {
   data class ResponseFailure(val reason: FailureReason) : Failure
 
   data object TestFailure : Failure
+
+  data object UnsupportedKey : Failure
 }

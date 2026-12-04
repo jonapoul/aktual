@@ -16,4 +16,14 @@ value class KeyId(val value: String) : Comparable<KeyId> {
   override fun compareTo(other: KeyId) = value.compareTo(other.value)
 }
 
+@JvmInline
+@Serializable
+value class KeyDerivationAlgorithm(val value: String) {
+  override fun toString(): String = value
+
+  companion object {
+    val Pbkdf2Sha512 = KeyDerivationAlgorithm("pbkdf2-sha512")
+  }
+}
+
 @Redacted data class Key(val raw: SecretKey, val encoded: ByteString)
