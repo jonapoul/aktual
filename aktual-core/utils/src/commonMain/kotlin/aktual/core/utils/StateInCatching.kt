@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 fun <T> Flow<T>.stateInCatching(
   scope: CoroutineScope,
   fallback: T,
-  started: SharingStarted = SharingStarted.Eagerly,
+  started: SharingStarted = Eagerly,
   onFailure: (Throwable) -> Unit,
 ): StateFlow<T> = catch { e ->
   onFailure(e)
