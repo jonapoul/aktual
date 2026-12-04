@@ -4,6 +4,7 @@ import aktual.api.model.admin.UserId
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
+import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.model.PossibleRole
 import aktual.core.nav.BackNavigator
@@ -33,6 +34,9 @@ import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
+import aktual.core.ui.SwipeAction
+import aktual.core.ui.SwipeToReveal
+import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
@@ -70,6 +74,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -108,6 +115,7 @@ internal fun UsersScreen(
         LearnMore -> uriHandler.openUri(DOCS_URL)
         AddUser -> viewModel.add()
         is Edit -> viewModel.edit(action.user)
+        is Delete -> viewModel.delete(action.user)
       }
     },
   )
@@ -115,7 +123,6 @@ internal fun UsersScreen(
   UsersSheets(
     sheet = sheet,
     onSave = viewModel::save,
-    onDelete = viewModel::delete,
     onConfirmDelete = viewModel::confirmDelete,
     onDismiss = viewModel::dismissSheet,
   )
@@ -242,8 +249,40 @@ private fun UsersContent(
 
 @Composable
 private fun UsersList(users: ImmutableList<UserItem>, onAction: OnAction<UsersAction>) {
+  // Only one row may be swiped open at a time
+  var openId by remember { mutableStateOf<UserId?>(null) }
+
   for (user in users) {
-    UserRow(user = user, onClick = { onAction(Edit(user)) })
+    // The server won't delete its owner, and deleting yourself would end your own session
+    if (user.isOwner || user.isCurrentUser) {
+      UserRow(user = user, onClick = { onAction(Edit(user)) })
+      continue
+    }
+
+    val deleteBackground = colors.errorText
+    SwipeToReveal(
+      actions =
+        persistentListOf(
+          SwipeAction(
+            text = Strings.usersDelete,
+            icon = AktualIcons.Trash,
+            background = deleteBackground,
+            foreground = deleteBackground.contrastingTextColor(),
+            onClick = { onAction(Delete(user)) },
+          ),
+        ),
+      isOpen = openId == user.id,
+      onOpenChange = { open ->
+        openId =
+          when {
+            open -> user.id
+            openId == user.id -> null
+            else -> openId
+          }
+      },
+    ) {
+      UserRow(user = user, onClick = { onAction(Edit(user)) })
+    }
   }
 }
 

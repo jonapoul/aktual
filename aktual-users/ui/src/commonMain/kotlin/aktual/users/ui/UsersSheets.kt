@@ -14,7 +14,6 @@ import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
 import aktual.core.ui.disabledIf
-import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.switch
 import aktual.core.ui.verticalScrollWithBar
 import aktual.users.vm.ChangeFailure
@@ -45,19 +44,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
 
-// Deleting from the edit sheet swaps pages inside one sheet
 @Composable
 internal fun UsersSheets(
   sheet: UsersSheet?,
   onSave: (userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) -> Unit,
-  onDelete: (UserItem) -> Unit,
   onConfirmDelete: () -> Unit,
   onDismiss: () -> Unit,
 ) {
@@ -84,7 +80,7 @@ internal fun UsersSheets(
     when (current) {
       is EditUser ->
         HostedSheet(onDismiss = host.dismiss) {
-          EditUserSheet(current, onSave, onDelete, onCancel = { close() })
+          EditUserSheet(current, onSave, onCancel = { close() })
         }
 
       is DeleteUser ->
@@ -99,7 +95,6 @@ internal fun UsersSheets(
 private fun EditUserSheet(
   sheet: EditUser,
   onSave: (userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) -> Unit,
-  onDelete: (UserItem) -> Unit,
   onCancel: () -> Unit,
 ) {
   val user = sheet.user
@@ -114,7 +109,6 @@ private fun EditUserSheet(
     isEnabled = isEnabled,
     onEnabledChange = { isEnabled = it },
     onSave = onSave,
-    onDelete = onDelete,
     onCancel = onCancel,
   )
 }
@@ -129,7 +123,6 @@ private fun EditUserSheetContent(
   isEnabled: Boolean,
   onEnabledChange: (Boolean) -> Unit,
   onSave: (userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) -> Unit,
-  onDelete: (UserItem) -> Unit,
   onCancel: () -> Unit,
 ) {
   val user = sheet.user
@@ -158,7 +151,7 @@ private fun EditUserSheetContent(
   ) {
     Column(verticalArrangement = Arrangement.spacedBy(HintSpacing)) {
       AktualTextField(
-        modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester()),
+        modifier = Modifier.fillMaxWidth(),
         state = userName,
         isEnabled = !sheet.isBusy,
         placeholderText = Strings.usersUserName,
@@ -217,17 +210,6 @@ private fun EditUserSheetContent(
     )
 
     sheet.failure?.let { ErrorText(it.text()) }
-
-    if (user != null && !user.isOwner && !user.isCurrentUser) {
-      AktualButton(
-        modifier = Modifier.fillMaxWidth(),
-        kind = Destructive,
-        variant = Secondary,
-        text = Strings.usersDelete,
-        isEnabled = !sheet.isBusy,
-        onClick = { onDelete(user) },
-      )
-    }
   }
 }
 
@@ -377,7 +359,6 @@ private fun PreviewEditUserSheet(
       isEnabled = user?.isEnabled ?: true,
       onEnabledChange = {},
       onSave = { _, _, _, _ -> },
-      onDelete = {},
       onCancel = {},
     )
   }

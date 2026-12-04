@@ -14,3 +14,5 @@ internal data object LearnMore : UsersAction
 internal data object AddUser : UsersAction
 
 @JvmInline internal value class Edit(val user: UserItem) : UsersAction
+
+@JvmInline internal value class Delete(val user: UserItem) : UsersAction
