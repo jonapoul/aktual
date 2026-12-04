@@ -260,7 +260,7 @@ private fun LoadingTextButtonContent(
     )
 
     if (isLoading) {
-      AktualProgressIndicator(size = LoadingIndicatorSize, color = indicatorColor)
+      AktualProgressIndicator(size = LoadingIndicatorSize, color = indicatorColor.disabled)
     }
   }
 }
@@ -445,7 +445,7 @@ fun AktualIconButton(
       if (isLoading) {
         AktualProgressIndicator(
           size = size?.coerceAtMost(LoadingIndicatorSize) ?: LoadingIndicatorSize,
-          color = colors(AktualTheme.colors, isPressed = false).contentColor,
+          color = colors(AktualTheme.colors, isPressed = false).disabledContentColor,
         )
       }
     }
