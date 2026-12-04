@@ -45,8 +45,10 @@ import aktual.budget.transactions.vm.LoadedAccount.SpecificTag
 import aktual.budget.transactions.vm.LoadedAccount.Uncategorised
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.model.BudgetServer
+import aktual.core.utils.combineStates
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.stateInCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -161,11 +163,9 @@ internal constructor(
     tagsDao
       .observeTags()
       .map { rows -> rows.toTagLabels() }
-      .catch { e ->
+      .stateInCatching(viewModelScope, persistentListOf()) { e ->
         log.w(e) { "Failed loading tags" }
-        emit(persistentListOf())
       }
-      .stateIn(viewModelScope, Eagerly, persistentListOf())
 
   val alternateRowColours: StateFlow<Boolean> =
     transactionPreferences.alternateRowColours.asStateFlow(viewModelScope)
@@ -195,19 +195,16 @@ internal constructor(
       accountDao
         .observeAllActive()
         .map { rows -> rows.map { AccountChoice(it.id, it.name) }.toImmutableList() }
-        .catch { e ->
+        .stateInCatching(viewModelScope, persistentListOf()) { e ->
           log.w(e) { "Failed loading accounts" }
-          emit(persistentListOf())
         }
-        .stateIn(viewModelScope, Eagerly, initialValue = persistentListOf())
     }
 
   // An account's list shows a running balance if its option says so. Other lists that have a
   // balance always show it
-  val showRunningBalance: StateFlow<Boolean> =
-    accountOptions
-      .map { options -> options?.showRunningBalance ?: (accountId == null) }
-      .stateIn(viewModelScope, Eagerly, initialValue = accountId == null)
+  val showRunningBalance: StateFlow<Boolean> = accountOptions.mapState { options ->
+    options?.showRunningBalance ?: (accountId == null)
+  }
 
   private val accountClearedBalances: StateFlow<ClearedBalances?> =
     if (accountId == null) {
@@ -221,32 +218,30 @@ internal constructor(
 
   // Shown while reconciling too, for the cleared balance being matched
   val clearedBalances: StateFlow<ClearedBalances?> =
-    combine(accountClearedBalances, accountOptions, mutableReconcileTarget, ::balances)
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(accountClearedBalances, accountOptions, mutableReconcileTarget, ::balances)
 
   val reconciling: StateFlow<Reconciling?> =
-    combine(mutableReconcileTarget, accountClearedBalances, mutableReconcileBusy, ::reconciling)
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(
+      mutableReconcileTarget,
+      accountClearedBalances,
+      mutableReconcileBusy,
+      ::reconciling,
+    )
 
   // Null until the account and its cleared balance have loaded
   val reconcileStart: StateFlow<ReconcileStart?> =
-    combine(mutableLoadedAccount, accountClearedBalances, ::reconcileStart)
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(mutableLoadedAccount, accountClearedBalances, ::reconcileStart)
 
   // Reconciled rows show while reconciling, as upstream's do
   private val hideReconciled: StateFlow<Boolean> =
-    combine(accountOptions, mutableReconcileTarget, ::hideReconciled)
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+    combineStates(accountOptions, mutableReconcileTarget, ::hideReconciled)
 
-  val canBankSync: StateFlow<Boolean> =
-    mutableLoadedAccount
-      .map { it is SpecificAccount && it.account.isLinked() && canBankSyncBudget }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+  val canBankSync: StateFlow<Boolean> = mutableLoadedAccount.mapState {
+    it is SpecificAccount && it.account.isLinked() && canBankSyncBudget
+  }
 
   val isBankSyncing: StateFlow<Boolean> =
-    bankSyncController.progress
-      .map { it.isRunning && accountId in it.pending }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+    bankSyncController.progress.mapState { it.isRunning && accountId in it.pending }
 
   val bankSyncFinished: Flow<BankSyncSummary> =
     bankSyncController.finished.mapNotNull { results ->
@@ -298,10 +293,7 @@ internal constructor(
       )
 
   // A filtered or searched list only holds part of each account, so it has no balance to show
-  val showBalance: StateFlow<Boolean> =
-    activeSearch
-      .map(::hasBalance)
-      .stateIn(viewModelScope, Eagerly, initialValue = hasBalance(activeSearch.value))
+  val showBalance: StateFlow<Boolean> = activeSearch.mapState(::hasBalance)
 
   val balance: StateFlow<Amount?> =
     if (spec.isAccountList) {

@@ -2,6 +2,7 @@ package aktual.prefs.vm
 
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.SyncedPrefKey.FeatureFlag
+import aktual.core.utils.flatMapLatestNotNull
 import aktual.di.AppScope
 import aktual.di.BudgetScope
 import aktual.di.RunLevelState
@@ -28,8 +29,8 @@ class OpenBudgetNameImpl internal constructor(private val runLevelState: RunLeve
   override fun observe(): Flow<String?> =
     runLevelState
       .budget()
-      .flatMapLatest { graph ->
-        graph?.localPreferences?.observe(BudgetName)?.map { it.orEmpty() } ?: flowOf(null)
+      .flatMapLatestNotNull { graph ->
+        graph.localPreferences.observe(BudgetName).map { it.orEmpty() }
       }
       .distinctUntilChanged()
 }

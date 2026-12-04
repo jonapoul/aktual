@@ -23,6 +23,7 @@ import aktual.budget.reports.vm.withInvestmentPhaseAdded
 import aktual.budget.reports.vm.withLiveBalances
 import aktual.budget.reports.vm.withSurplusKept
 import aktual.core.utils.UuidGenerator
+import aktual.core.utils.flatMapLatestNotNull
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -53,7 +54,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -100,13 +100,7 @@ internal constructor(
 
   private val resolvedConfig: StateFlow<McConfig?> =
     mutableConfig
-      .flatMapLatest { config ->
-        if (config == null) {
-          flowOf(null)
-        } else {
-          liveBalances(config).map(config::withLiveBalances)
-        }
-      }
+      .flatMapLatestNotNull { config -> liveBalances(config).map(config::withLiveBalances) }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
   private val simulation: StateFlow<Simulation?> =

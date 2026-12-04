@@ -12,6 +12,7 @@ import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
 import aktual.budget.reports.vm.toEdits
 import aktual.budget.reports.vm.withEdits
+import aktual.core.utils.flatMapLatestNotNull
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -27,14 +28,11 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -43,7 +41,6 @@ import kotlinx.coroutines.launch
 // Shows a formula card, and edits its settings as a draft which only reaches the card when saved
 @Stable
 @AssistedInject
-@OptIn(ExperimentalCoroutinesApi::class)
 class FormulaReportViewModel
 internal constructor(
   @Assisted private val id: WidgetId,
@@ -75,9 +72,7 @@ internal constructor(
         if (saved is Found && draft != null) saved.meta.withEdits(draft) else null
       }
       .distinctUntilChanged()
-      .flatMapLatest { meta ->
-        if (meta == null) flowOf(null) else chartDataLoader.formula(meta).map { it as? FormulaData }
-      }
+      .flatMapLatestNotNull { meta -> chartDataLoader.formula(meta).map { it as? FormulaData } }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
   val state: StateFlow<FormulaReportState> =

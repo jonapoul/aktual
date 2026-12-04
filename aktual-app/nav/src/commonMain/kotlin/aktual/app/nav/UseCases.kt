@@ -17,6 +17,7 @@ import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.ui.BottomBarState
 import aktual.core.ui.HazeConfig
 import aktual.core.utils.TokenExpiredEvent
+import aktual.core.utils.flatMapLatestNotNull
 import aktual.di.AppGraph
 import aktual.di.BudgetGraph
 import aktual.di.BudgetScope
@@ -182,10 +183,10 @@ class BottomBarStateUseCase(
     val showStatusBar = preferences.showBottomBar.asStateFlow(scope)
 
     val budget: Flow<OpenBudget?> =
-      runLevelState.budget().flatMapLatest { bg ->
-        bg?.localPreferences?.map { meta ->
+      runLevelState.budget().flatMapLatestNotNull { bg ->
+        bg.localPreferences.map { meta ->
           OpenBudget(name = meta[BudgetName], isLocalOnly = meta[CloudFileId] == null)
-        } ?: flowOf(null)
+        }
       }
 
     return scope.launchMolecule(Immediate) {

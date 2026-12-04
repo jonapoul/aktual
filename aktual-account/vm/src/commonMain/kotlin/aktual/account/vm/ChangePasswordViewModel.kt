@@ -4,6 +4,7 @@ import aktual.core.model.AktualVersions
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.Password
 import aktual.core.model.Token
+import aktual.core.utils.combineStates
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -20,10 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -52,9 +50,7 @@ internal constructor(
   val token: Flow<Token?> = mutableToken.receiveAsFlow()
 
   val passwordsMatch: StateFlow<Boolean> =
-    combine(mutablePassword1, mutablePassword2, ::Pair)
-      .map { (p1, p2) -> validPasswords(p1, p2) }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+    combineStates(mutablePassword1, mutablePassword2, ::validPasswords)
 
   fun setPasswordsVisible(visible: Boolean) = mutableShowPasswords.update { visible }
 

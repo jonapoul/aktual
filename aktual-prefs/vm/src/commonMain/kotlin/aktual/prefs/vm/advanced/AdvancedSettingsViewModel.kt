@@ -5,6 +5,7 @@ import aktual.budget.model.DbMetadataKey.Companion.Id
 import aktual.budget.transactions.domain.RepairResult
 import aktual.budget.transactions.domain.TransactionRepairer
 import aktual.budget.utils.BudgetLocalPreferences
+import aktual.core.utils.combineStates
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -18,8 +19,6 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -35,18 +34,9 @@ internal constructor(
   private val repair = MutableStateFlow<RepairState>(Idle)
 
   val state: StateFlow<AdvancedSettingsState> =
-    combine(localPreferences, repair) { metadata, repair ->
-        AdvancedSettingsState(budgetId = metadata[Id], syncId = metadata[GroupId], repair = repair)
-      }
-      .stateIn(
-        viewModelScope,
-        Eagerly,
-        AdvancedSettingsState(
-          budgetId = localPreferences[Id],
-          syncId = localPreferences[GroupId],
-          repair = Idle,
-        ),
-      )
+    combineStates(localPreferences, repair) { metadata, repair ->
+      AdvancedSettingsState(budgetId = metadata[Id], syncId = metadata[GroupId], repair = repair)
+    }
 
   fun repairTransactions() {
     if (repair.value == Running) return

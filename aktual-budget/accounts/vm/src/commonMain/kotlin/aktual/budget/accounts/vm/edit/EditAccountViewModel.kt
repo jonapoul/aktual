@@ -12,6 +12,7 @@ import aktual.budget.model.Amount
 import aktual.budget.transactions.domain.Patch
 import aktual.budget.transactions.domain.Patch.Keep
 import aktual.budget.transactions.domain.Patch.To
+import aktual.core.utils.combineStates
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
@@ -86,21 +87,10 @@ internal constructor(
       }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
-  private val edits =
-    combine(original, mutableName, mutableNotes, mutableGroup) { original, name, notes, group ->
-      Edits(original, name, notes, group)
-    }
+  private val edits = combineStates(original, mutableName, mutableNotes, mutableGroup, ::Edits)
 
   val state: StateFlow<EditAccountState> =
-    combine(source, loadError, edits, isSaving, saveError) { source, error, edits, saving, saveError
-        ->
-        when {
-          error != null -> Failure(error)
-          source == null || edits.original == null -> Loading
-          else -> editing(source, edits, saving, saveError)
-        }
-      }
-      .stateIn(viewModelScope, Eagerly, initialValue = Loading)
+    combineStates(source, loadError, edits, isSaving, saveError, ::getState)
 
   fun setName(name: String) = mutableName.update { name }
 
@@ -152,6 +142,19 @@ internal constructor(
       )
     }
   }
+
+  private fun getState(
+    source: Source?,
+    error: String?,
+    edits: Edits,
+    saving: Boolean,
+    saveError: String?,
+  ): EditAccountState =
+    when {
+      error != null -> Failure(error)
+      source == null || edits.original == null -> Loading
+      else -> editing(source, edits, saving, saveError)
+    }
 
   // Seeds the working edits once, so later reloads don't overwrite what's been typed
   private suspend fun seed(source: Source) {

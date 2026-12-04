@@ -1,6 +1,7 @@
 package aktual.updates.vm
 
 import aktual.core.model.BuildConfig
+import aktual.core.utils.mapState
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -8,12 +9,9 @@ import aktual.updates.NightlyBuild
 import aktual.updates.NightlyUpdates
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
@@ -30,9 +28,7 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   val state: StateFlow<NightlyUpdateState> =
-    updates.latest
-      .map { build -> build?.toState() ?: None }
-      .stateIn(viewModelScope, Eagerly, initialValue = None)
+    updates.latest.mapState { build -> build?.toState() ?: None }
 
   private fun NightlyBuild.toState(): NightlyUpdateState =
     NightlyUpdateState.Available(

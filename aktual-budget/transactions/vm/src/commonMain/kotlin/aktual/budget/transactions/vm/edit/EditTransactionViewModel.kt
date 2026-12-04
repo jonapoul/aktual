@@ -61,6 +61,7 @@ import aktual.core.utils.LocationProvider
 import aktual.core.utils.UuidGenerator
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.stateInCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -92,7 +93,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
@@ -174,11 +174,9 @@ internal constructor(
     preferencesDao
       .observe(SyncTransferDate)
       .map { it == "true" }
-      .catch { e ->
+      .stateInCatching(viewModelScope, false) { e ->
         log.w(e) { "Failed loading sync-transfer-date" }
-        emit(false)
       }
-      .stateIn(viewModelScope, Eagerly, false)
 
   private val isPickingCategory = MutableStateFlow(false)
 
@@ -203,21 +201,15 @@ internal constructor(
     tagsDao
       .observeTags()
       .map { rows -> rows.toTagLabels() }
-      .catch { e ->
+      .stateInCatching(viewModelScope, persistentListOf()) { e ->
         log.w(e) { "Failed loading tags" }
-        emit(persistentListOf())
       }
-      .stateIn(viewModelScope, Eagerly, persistentListOf())
 
   // Followed, so the schedule row can name the one it's linked to
   private val schedules: StateFlow<ImmutableList<Schedule>> =
-    schedulesLoader
-      .observe()
-      .catch { e ->
-        log.w(e) { "Failed loading schedules" }
-        emit(persistentListOf())
-      }
-      .stateIn(viewModelScope, Eagerly, persistentListOf())
+    schedulesLoader.observe().stateInCatching(viewModelScope, persistentListOf()) { e ->
+      log.w(e) { "Failed loading schedules" }
+    }
 
   private var rules: LoadedRules? = null
   // What a new transaction started as

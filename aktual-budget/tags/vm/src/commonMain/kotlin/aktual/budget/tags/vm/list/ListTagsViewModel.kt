@@ -14,6 +14,7 @@ import aktual.budget.model.tombstone
 import aktual.budget.model.untombstone
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.stateInCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -73,11 +74,9 @@ internal constructor(
     preferencesDao
       .observe(ShowHiddenTags)
       .map { it == "true" }
-      .catch { e ->
+      .stateInCatching(viewModelScope, false) { e ->
         log.e(e) { "Failed loading show-hidden-tags" }
-        emit(false)
       }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
 
   val state: StateFlow<ListTagsState> =
     retries

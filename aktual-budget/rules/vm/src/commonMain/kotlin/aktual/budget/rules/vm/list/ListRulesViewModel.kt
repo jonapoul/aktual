@@ -13,6 +13,8 @@ import aktual.budget.rules.vm.list.ListRulesState.Empty
 import aktual.budget.rules.vm.list.ListRulesState.Failure
 import aktual.budget.rules.vm.list.ListRulesState.Loading
 import aktual.budget.rules.vm.list.ListRulesState.Success
+import aktual.core.utils.flatMapLatestNotNull
+import aktual.core.utils.mapState
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -37,7 +39,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
@@ -74,17 +75,12 @@ internal constructor(
   val query: StateFlow<String> = savedState.getStateFlow(KEY_QUERY, initialValue = "")
 
   private val payee: StateFlow<PayeeId?> =
-    savedState
-      .getStateFlow<String?>(KEY_PAYEE, initialValue = null)
-      .map { it?.let(::PayeeId) }
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    savedState.getStateFlow<String?>(KEY_PAYEE, initialValue = null).mapState { it?.let(::PayeeId) }
 
   // The name of the payee the list is filtered to, or null when there's no filter
   val payeeName: StateFlow<String?> =
     payee
-      .flatMapLatest { id ->
-        if (id == null) flowOf(null) else nameFetcher(Payee, id.value).map { it.orEmpty() }
-      }
+      .flatMapLatestNotNull { id -> nameFetcher(Payee, id.value).map { it.orEmpty() } }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
   private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
