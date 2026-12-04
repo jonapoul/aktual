@@ -6,7 +6,7 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
 import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
-import aktual.core.model.PossibleRole
+import aktual.core.model.UserRole
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
@@ -383,7 +383,7 @@ private fun UserChip(
 
 @Composable
 @ReadOnlyComposable
-private fun PossibleRole?.chipColors(): ChipColors =
+private fun UserRole?.chipColors(): ChipColors =
   with(colors) {
     when (this@chipColors) {
       Admin -> ChipDefaults.colors(background = accentSubtle, content = accentSubtleText)
@@ -397,7 +397,7 @@ private val ChipTextStyle
   @Composable @ReadOnlyComposable get() = typography.labelMedium
 
 @Composable
-internal fun PossibleRole?.label(): String =
+internal fun UserRole?.label(): String =
   when (this) {
     Admin -> Strings.usersRoleAdmin
     Basic -> Strings.usersRoleBasic

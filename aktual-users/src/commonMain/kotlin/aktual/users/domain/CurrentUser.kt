@@ -1,6 +1,6 @@
 package aktual.users.domain
 
-import aktual.core.model.PossibleRole
+import aktual.core.model.UserRole
 import androidx.compose.runtime.Immutable
 
 // The signed-in user, from /account/validate and /account/needs-bootstrap
@@ -9,7 +9,7 @@ data class CurrentUser(
   val userId: String,
   val userName: String?,
   val displayName: String?,
-  val role: PossibleRole,
+  val role: UserRole,
   // Only OpenID servers support more than one user
   val isMultiUser: Boolean,
 ) {

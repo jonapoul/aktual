@@ -2,7 +2,7 @@ package aktual.users.vm
 
 import aktual.api.model.account.FailureReason
 import aktual.api.model.admin.UserId
-import aktual.core.model.PossibleRole
+import aktual.core.model.UserRole
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 
@@ -12,7 +12,7 @@ data class UserItem(
   val userName: String,
   val displayName: String?,
   // Null for users made on servers that ignored the role on create
-  val role: PossibleRole?,
+  val role: UserRole?,
   val isEnabled: Boolean,
   val isOwner: Boolean,
   val isCurrentUser: Boolean,

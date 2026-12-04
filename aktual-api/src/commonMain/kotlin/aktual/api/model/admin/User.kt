@@ -1,6 +1,6 @@
 package aktual.api.model.admin
 
-import aktual.core.model.PossibleRole
+import aktual.core.model.UserRole
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,7 +19,7 @@ data class User(
   @SerialName("enabled") val isEnabled: Boolean,
   @SerialName("owner") val isOwner: Boolean,
   // Null for users made before actualbudget/actual#9710, when servers ignored the role on create
-  @SerialName("role") val role: PossibleRole? = null,
+  @SerialName("role") val role: UserRole? = null,
 )
 
 @Serializable
@@ -27,7 +27,7 @@ data class CreateUserRequest(
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String?,
   @SerialName("enabled") val isEnabled: Boolean,
-  @SerialName("role") val role: PossibleRole,
+  @SerialName("role") val role: UserRole,
 )
 
 @Serializable
@@ -36,7 +36,7 @@ data class UpdateUserRequest(
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String?,
   @SerialName("enabled") val isEnabled: Boolean,
-  @SerialName("role") val role: PossibleRole,
+  @SerialName("role") val role: UserRole,
 )
 
 @Serializable data class DeleteUsersRequest(@SerialName("ids") val ids: List<UserId>)
