@@ -104,6 +104,55 @@ class UsersViewModelTest {
   }
 
   @Test
+  fun `Adding a user sets their role again, for servers that ignore it on create`() = runTest {
+    val viewModel = createViewModel()
+
+    viewModel.add()
+    viewModel.save("dave", displayName = "", role = Admin, isEnabled = true)
+    advanceUntilIdle()
+
+    assertThat(api.updated)
+      .containsExactly(
+        UpdateUserRequest(
+          id = UserId("new-id"),
+          userName = "dave",
+          displayName = null,
+          isEnabled = true,
+          role = Admin,
+        ),
+      )
+  }
+
+  @Test
+  fun `Failing to set a new user's role edits them on retry`() = runTest {
+    api.updateResponse = AdminResponse.Failed(reason = null)
+    val viewModel = createViewModel()
+
+    viewModel.add()
+    viewModel.save("dave", displayName = "", role = Admin, isEnabled = true)
+    advanceUntilIdle()
+
+    viewModel.sheet.test {
+      assertThatNextEmissionIsEqualTo(
+        EditUser(
+          user =
+            UserItem(
+              id = UserId("new-id"),
+              userName = "dave",
+              displayName = null,
+              role = null,
+              isEnabled = true,
+              isOwner = false,
+              isCurrentUser = false,
+            ),
+          failure = ChangeFailure(reason = null),
+        ),
+      )
+    }
+    assertThat(api.created.size).isEqualTo(1)
+  }
+
+  @Test
   fun `Adding a user that already exists keeps the sheet open`() = runTest {
     api.createResponse = AdminResponse.Failed(UserAlreadyExists)
     val viewModel = createViewModel()

@@ -88,32 +88,62 @@ internal constructor(
     val enabled = isOwner || isEnabled
 
     viewModelScope.launch {
+      val target = user ?: create(sheet, name, display, enabled, savedRole) ?: return@launch
       val response =
-        runCatchingCancellable(
-          attempt = {
-            if (user == null) {
-              api.create(CreateUserRequest(name, display, enabled, savedRole))
-            } else {
-              api.update(UpdateUserRequest(user.id, name, display, enabled, savedRole))
-            }
-          },
-          onFailure = { e ->
-            log.e(e) { "Failed saving user" }
-            null
-          },
-        )
+        request("saving") {
+          api.update(UpdateUserRequest(target.id, name, display, enabled, savedRole))
+        }
 
       if (response is Success) {
-        if (user?.isCurrentUser == true) {
+        if (target.isCurrentUser) {
           currentUser.update { it?.copy(userName = name, displayName = display, role = savedRole) }
         }
         mutableSheet.update { null }
         refresh()
       } else {
-        mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
+        // After a create this edits the new user, so a retry doesn't add them again
+        val failure = ChangeFailure((response as? Failed)?.reason)
+        mutableSheet.update { EditUser(target, failure = failure) }
       }
     }
   }
+
+  // Servers before actualbudget/actual#9710 ignore the role on create, so save() sets it after
+  private suspend fun create(
+    sheet: EditUser,
+    name: String,
+    display: String?,
+    enabled: Boolean,
+    role: PossibleRole,
+  ): UserItem? {
+    val response =
+      request("creating") { api.create(CreateUserRequest(name, display, enabled, role)) }
+    if (response !is Success) {
+      mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
+      return null
+    }
+    return UserItem(
+      id = response.data,
+      userName = name,
+      displayName = display,
+      role = null,
+      isEnabled = enabled,
+      isOwner = false,
+      isCurrentUser = false,
+    )
+  }
+
+  private suspend fun <T> request(
+    action: String,
+    block: suspend () -> AdminResponse<T>,
+  ): AdminResponse<T>? =
+    runCatchingCancellable(
+      attempt = { block() },
+      onFailure = { e ->
+        log.e(e) { "Failed $action user" }
+        null
+      },
+    )
 
   fun delete(user: UserItem) {
     mutableSheet.update { DeleteUser(user) }
