@@ -1,5 +1,6 @@
 package aktual.users.vm
 
+import aktual.api.model.account.FailureReason
 import aktual.api.model.admin.UserId
 import aktual.core.model.PossibleRole
 import androidx.compose.runtime.Immutable
@@ -29,3 +30,21 @@ data object Unsupported : UsersState
 data object Empty : UsersState
 
 @JvmInline value class Loaded(val users: ImmutableList<UserItem>) : UsersState
+
+@Immutable sealed interface UsersSheet
+
+// A null user adds a new one
+data class EditUser(
+  val user: UserItem? = null,
+  val isBusy: Boolean = false,
+  val failure: ChangeFailure? = null,
+) : UsersSheet
+
+data class DeleteUser(
+  val user: UserItem,
+  val isBusy: Boolean = false,
+  val failure: ChangeFailure? = null,
+) : UsersSheet
+
+// A null reason means the request didn't reach the server or it didn't say why
+@JvmInline value class ChangeFailure(val reason: FailureReason?)
