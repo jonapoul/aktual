@@ -10,6 +10,7 @@ import aktual.core.model.Protocol
 import aktual.core.model.ServerUrl
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.isMissingFor
+import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppScope
 import aktual.di.RunLevelController
@@ -39,8 +40,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,8 +75,7 @@ internal constructor(
   val protocol: StateFlow<Protocol> = mutableProtocol.asStateFlow()
   val isLoading: StateFlow<Boolean> = mutableIsLoading.asStateFlow()
 
-  val isEnabled: StateFlow<Boolean> =
-    baseUrl.map { it.isNotBlank() }.stateIn(viewModelScope, Eagerly, initialValue = false)
+  val isEnabled: StateFlow<Boolean> = baseUrl.mapState { it.isNotBlank() }
 
   val navDestination: ReceiveChannel<NavDestination> = mutableNavDestination
 

@@ -204,10 +204,9 @@ internal constructor(
 
   // An account's list shows a running balance if its option says so. Other lists that have a
   // balance always show it
-  val showRunningBalance: StateFlow<Boolean> =
-    accountOptions
-      .map { options -> options?.showRunningBalance ?: (accountId == null) }
-      .stateIn(viewModelScope, Eagerly, initialValue = accountId == null)
+  val showRunningBalance: StateFlow<Boolean> = accountOptions.mapState { options ->
+    options?.showRunningBalance ?: (accountId == null)
+  }
 
   private val accountClearedBalances: StateFlow<ClearedBalances?> =
     if (accountId == null) {
@@ -238,15 +237,12 @@ internal constructor(
     combine(accountOptions, mutableReconcileTarget, ::hideReconciled)
       .stateIn(viewModelScope, Eagerly, initialValue = false)
 
-  val canBankSync: StateFlow<Boolean> =
-    mutableLoadedAccount
-      .map { it is SpecificAccount && it.account.isLinked() && canBankSyncBudget }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+  val canBankSync: StateFlow<Boolean> = mutableLoadedAccount.mapState {
+    it is SpecificAccount && it.account.isLinked() && canBankSyncBudget
+  }
 
   val isBankSyncing: StateFlow<Boolean> =
-    bankSyncController.progress
-      .map { it.isRunning && accountId in it.pending }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+    bankSyncController.progress.mapState { it.isRunning && accountId in it.pending }
 
   val bankSyncFinished: Flow<BankSyncSummary> =
     bankSyncController.finished.mapNotNull { results ->
@@ -298,10 +294,7 @@ internal constructor(
       )
 
   // A filtered or searched list only holds part of each account, so it has no balance to show
-  val showBalance: StateFlow<Boolean> =
-    activeSearch
-      .map(::hasBalance)
-      .stateIn(viewModelScope, Eagerly, initialValue = hasBalance(activeSearch.value))
+  val showBalance: StateFlow<Boolean> = activeSearch.mapState(::hasBalance)
 
   val balance: StateFlow<Amount?> =
     if (spec.isAccountList) {
