@@ -26,7 +26,7 @@ class AppLockManagerTest {
 
   private fun runManagerTest(
     enabled: Boolean,
-    timeout: AppLockTimeout = Default,
+    timeout: AppLockTimeout = Immediately,
     testBody: suspend TestScope.(AppLockManager) -> Unit,
   ): TestResult = runTest {
     preferences = SecurityPreferencesImpl(buildPreferences(unconfinedDispatcher))
