@@ -169,6 +169,7 @@ include(
   ":aktual-about:model",
   ":aktual-about:ui",
   ":aktual-about:vm",
+  ":aktual-account:components",
   ":aktual-account:ui",
   ":aktual-account:vm",
   ":aktual-api",

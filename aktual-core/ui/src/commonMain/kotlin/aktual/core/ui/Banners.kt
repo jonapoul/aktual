@@ -56,6 +56,7 @@ fun WarningBanner(
   text: String,
   modifier: Modifier = Modifier,
   icon: ImageVector? = AktualIcons.AlertTriangle,
+  onClick: (() -> Unit)? = null,
 ) =
   Banner(
     text = text,
@@ -63,6 +64,7 @@ fun WarningBanner(
     background = colors.warningBackground,
     content = colors.warningTextDark,
     modifier = modifier,
+    onClick = onClick,
   )
 
 @Composable

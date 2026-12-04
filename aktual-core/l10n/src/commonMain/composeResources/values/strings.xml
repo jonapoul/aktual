@@ -800,6 +800,13 @@
   <string name="home_recent_row_detail">%1$s, %2$s</string>
   <string name="home_recent_failed">Couldn't load recent transactions</string>
 
+  <!-- password-warning -->
+  <string name="password_warning_title">Outdated password protection</string>
+  <string name="password_warning_message">The server stores your password the way older versions of Actual did, which protects it less strongly. Sign out and sign in again to upgrade it: your password stays the same.</string>
+  <string name="password_warning_sign_out">Sign out</string>
+  <string name="password_warning_cancel">Not now</string>
+  <string name="password_warning_short">Warning</string>
+
   <!-- budget-list -->
   <string name="list_budgets_toolbar">Budgets</string>
   <string name="list_budgets_menu">Menu</string>
@@ -809,10 +816,6 @@
   <string name="list_budgets_about">About</string>
   <string name="list_budgets_create">Create</string>
   <string name="list_budgets_import">Import budget</string>
-  <string name="list_budgets_password_warning">Outdated password protection</string>
-  <string name="list_budgets_password_warning_message">The server stores your password the way older versions of Actual did, which protects it less strongly. Sign out and sign in again to upgrade it: your password stays the same.</string>
-  <string name="list_budgets_password_warning_sign_out">Sign out</string>
-  <string name="list_budgets_password_warning_cancel">Not now</string>
   <string name="budget_create_title">Create budget</string>
   <string name="budget_create_placeholder">Budget name</string>
   <string name="budget_create_sync">Sync with server</string>

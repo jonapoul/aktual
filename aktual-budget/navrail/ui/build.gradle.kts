@@ -13,6 +13,7 @@ kotlin {
     implementation(libs.compose.runtime)
     implementation(libs.compose.viewmodelNavigation3)
     implementation(libs.kotlinx.serialization.json)
+    implementation(project(":aktual-account:components"))
     implementation(project(":aktual-budget:accounts:components"))
     implementation(project(":aktual-budget:demo"))
     implementation(project(":aktual-core:icons"))
