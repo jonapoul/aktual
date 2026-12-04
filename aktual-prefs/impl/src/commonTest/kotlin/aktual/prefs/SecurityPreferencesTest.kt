@@ -26,7 +26,7 @@ class SecurityPreferencesTest {
     val preferences = SecurityPreferencesImpl(buildPreferences(unconfinedDispatcher))
     with(preferences.appLockTimeout) {
       asFlow().test {
-        assertThatNextEmissionIsEqualTo(Immediately)
+        assertThatNextEmissionIsEqualTo(Minutes1)
         set(Minutes5)
         assertThatNextEmissionIsEqualTo(Minutes5)
         cancelAndIgnoreRemainingEvents()

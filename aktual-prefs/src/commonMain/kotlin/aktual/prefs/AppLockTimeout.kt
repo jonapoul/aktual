@@ -12,6 +12,6 @@ enum class AppLockTimeout(val duration: Duration) {
   Minutes15(15.minutes);
 
   companion object {
-    val Default = Immediately
+    val Default = Minutes1
   }
 }
