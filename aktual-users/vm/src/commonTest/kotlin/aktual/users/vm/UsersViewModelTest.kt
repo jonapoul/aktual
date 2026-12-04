@@ -290,6 +290,35 @@ class UsersViewModelTest {
   }
 
   @Test
+  fun `A failure after dismissing doesn't reopen the sheet`() = runTest {
+    api.updateResponse = AdminResponse.Failed(reason = null)
+    val viewModel = createViewModel()
+
+    viewModel.edit(CAROL_ITEM)
+    viewModel.save("carol", displayName = "Carol", role = Basic, isEnabled = true)
+    viewModel.dismissSheet()
+    advanceUntilIdle()
+
+    viewModel.sheet.test { assertThatNextEmissionIsEqualTo(null) }
+  }
+
+  @Test
+  fun `A new user shows in the list even if setting their role fails`() = runTest {
+    api.updateResponse = AdminResponse.Failed(reason = null)
+    val viewModel = createViewModel()
+
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(Loading)
+      assertThatNextEmissionIsEqualTo(Empty)
+
+      api.listResponse = AdminResponse.Success(listOf(CAROL))
+      viewModel.add()
+      viewModel.save("carol", displayName = "Carol", role = Basic, isEnabled = true)
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(CAROL_ITEM)))
+    }
+  }
+
+  @Test
   fun `Failing to delete a user keeps the sheet open`() = runTest {
     api.deleteResponse = AdminResponse.Failed(NotAllDeleted)
     val viewModel = createViewModel()

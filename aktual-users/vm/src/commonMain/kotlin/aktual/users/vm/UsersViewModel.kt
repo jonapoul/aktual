@@ -102,8 +102,8 @@ internal constructor(
         refresh()
       } else {
         // After a create this edits the new user, so a retry doesn't add them again
-        val failure = ChangeFailure((response as? Failed)?.reason)
-        mutableSheet.update { EditUser(target, failure = failure) }
+        showFailure(EditUser(target, failure = ChangeFailure((response as? Failed)?.reason)))
+        if (user == null) refresh()
       }
     }
   }
@@ -119,7 +119,7 @@ internal constructor(
     val response =
       request("creating") { api.create(CreateUserRequest(name, display, enabled, role)) }
     if (response !is Success) {
-      mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
+      showFailure(sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)))
       return null
     }
     return UserItem(
@@ -170,13 +170,18 @@ internal constructor(
         mutableState.update { state -> state.without(sheet.user.id) }
         refresh()
       } else {
-        mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
+        showFailure(sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)))
       }
     }
   }
 
   fun dismissSheet() {
     mutableSheet.update { null }
+  }
+
+  // Leaves the sheet closed if it was dismissed while the request ran
+  private fun showFailure(sheet: UsersSheet) {
+    mutableSheet.update { current -> current?.let { sheet } }
   }
 
   private suspend fun fetch(): UsersState =
