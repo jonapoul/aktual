@@ -77,13 +77,12 @@ private fun movedCategory(
   dragged: CategoryId?,
 ): List<ReorderGroup>? {
   if (rows.firstOrNull() !is HeaderRow) return null
-  val result = mutableListOf<ReorderGroup>()
+  val result: MutableList<ReorderGroup> = []
   for (row in rows) {
     when (row) {
       is HeaderRow -> {
         val group = row.group
-        val unseen =
-          if (group.id in collapsed) group.categories.filter { it.id != dragged } else emptyList()
+        val unseen = if (group.id in collapsed) group.categories.filter { it.id != dragged } else []
         result += group.copy(categories = unseen.toImmutableList())
       }
 

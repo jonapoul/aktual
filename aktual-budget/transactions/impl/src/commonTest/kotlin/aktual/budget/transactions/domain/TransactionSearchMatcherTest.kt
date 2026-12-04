@@ -51,7 +51,7 @@ class TransactionSearchMatcherTest {
   @Test
   fun `Conditions must match as well as the text`() {
     val food = Condition(Category, Is, JsonPrimitive("food"))
-    val search = TransactionSearch(text = "tesco", conditions = ConditionSet(listOf(food)))
+    val search = TransactionSearch(text = "tesco", conditions = ConditionSet([food]))
     val matcher = TransactionSearchMatcher(search)
 
     assertThat(matcher.matches(row(payeeName = "Tesco", category = "food"))).isTrue()
@@ -62,8 +62,7 @@ class TransactionSearchMatcherTest {
   @Test
   fun `Conditions alone filter without text`() {
     val food = Condition(Category, Is, JsonPrimitive("food"))
-    val matcher =
-      TransactionSearchMatcher(TransactionSearch(conditions = ConditionSet(listOf(food))))
+    val matcher = TransactionSearchMatcher(TransactionSearch(conditions = ConditionSet([food])))
 
     assertThat(matcher.matches(row(category = "food"))).isTrue()
     assertThat(matcher.matches(row(category = "fuel"))).isFalse()

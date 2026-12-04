@@ -117,7 +117,7 @@ internal class AccountOptionsTest : TransactionsViewModelTestBase() {
       insertTransaction(id = "a", account = "a", category = "a", payee = "a", date = DATE_1)
       insertTransaction(id = "b", account = "a", category = "b", payee = "b", date = DATE_2)
     }
-    sync.sendMessages(listOf(localChange("transactions", row = "a", "reconciled", true)))
+    sync.sendMessages([localChange("transactions", row = "a", "reconciled", true)])
     advanceUntilIdle()
     assertThat(viewModel.pagingData.asSnapshot().map { it.id.toString() }).containsExactly("b", "a")
 
@@ -141,10 +141,10 @@ internal class AccountOptionsTest : TransactionsViewModelTestBase() {
       insertTransaction(id = "b", account = "a", category = "b", payee = "b", amount = -23.45)
     }
     sync.sendMessages(
-      listOf(
+      [
         localChange("transactions", row = "a", "cleared", true),
         localChange("transactions", row = "b", "cleared", false),
-      ),
+      ],
     )
     advanceUntilIdle()
     viewModel.clearedBalances.test { assertThatNextEmissionIsEqualTo(null) }

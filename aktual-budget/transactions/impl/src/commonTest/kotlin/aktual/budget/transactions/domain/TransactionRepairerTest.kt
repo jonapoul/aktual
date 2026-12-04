@@ -22,18 +22,18 @@ internal class TransactionRepairerTest {
   @Test
   fun `Nothing to repair`() = runWriterTest {
     insertAccount(ACCOUNT)
-    insertSplit(amount = -100, parts = listOf(-60, -40))
+    insertSplit(amount = -100, parts = [-60, -40])
 
     val result = repairer().repair()
 
-    assertThat(result).isEqualTo(RepairResult(0, 0, 0, 0, 0, 0, mismatchedSplits = emptyList()))
+    assertThat(result).isEqualTo(RepairResult(0, 0, 0, 0, 0, 0, mismatchedSplits = []))
   }
 
   @Test
   fun `Split parts get the parent's payee and cleared flag`() = runWriterTest {
     insertAccount(ACCOUNT)
     val payee = writer.write { insertPayee("Tesco") }
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val (parent, parts) = insertSplit(amount = -100, parts = [-60, -40])
     writer.write {
       update(TransactionUpdate(parent, payee = Patch.To(payee), cleared = false))
       update(TransactionUpdate(parts[1], payee = Patch.To(payee), cleared = false))
@@ -54,8 +54,8 @@ internal class TransactionRepairerTest {
   @Test
   fun `Parts of a deleted parent are deleted`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
-    invoke(listOf(localChange(TRANSACTIONS, parent.value, "tombstone", 1L)))
+    val (parent, parts) = insertSplit(amount = -100, parts = [-60, -40])
+    invoke([localChange(TRANSACTIONS, parent.value, "tombstone", 1L)])
 
     val result = repairer().repair()
 
@@ -69,15 +69,15 @@ internal class TransactionRepairerTest {
   fun `A deleted parent's transfer part keeps its other side`() = runWriterTest {
     insertAccount(ACCOUNT)
     insertAccount(OTHER)
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-100))
+    val (parent, parts) = insertSplit(amount = -100, parts = [-100])
     val other = writer.write {
       insert(NewTransaction(OTHER, DATE, Amount(100), transferId = parts[0]))
     }
     invoke(
-      listOf(
+      [
         localChange(TRANSACTIONS, parts[0].value, "transferred_id", other.value),
         localChange(TRANSACTIONS, parent.value, "tombstone", 1L),
-      ),
+      ],
     )
 
     repairer().repair()
@@ -92,7 +92,7 @@ internal class TransactionRepairerTest {
   @Test
   fun `Splits that don't add up are reported`() = runWriterTest {
     insertAccount(ACCOUNT)
-    insertSplit(amount = -100, parts = listOf(-60, -30))
+    insertSplit(amount = -100, parts = [-60, -30])
 
     val result = repairer().repair()
 
@@ -107,10 +107,10 @@ internal class TransactionRepairerTest {
     val from = writer.write { insert(NewTransaction(ACCOUNT, DATE, Amount(-100))) }
     val to = writer.write { insert(NewTransaction(OTHER, DATE, Amount(100), transferId = from)) }
     invoke(
-      listOf(
+      [
         localChange(TRANSACTIONS, from.value, "transferred_id", to.value),
         localChange(TRANSACTIONS, from.value, "category", GROCERIES.value),
-      ),
+      ],
     )
 
     val result = repairer().repair()
@@ -123,13 +123,13 @@ internal class TransactionRepairerTest {
   fun `Errors are cleared from non-parents and categories from parents`() = runWriterTest {
     insertAccount(ACCOUNT)
     insertCategory(GROCERIES, name = "Groceries")
-    val (parent, _) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val (parent, _) = insertSplit(amount = -100, parts = [-60, -40])
     val plain = writer.write { insert(NewTransaction(ACCOUNT, DATE, Amount(-5))) }
     invoke(
-      listOf(
+      [
         localChange(TRANSACTIONS, plain.value, "error", SPLIT_ERROR),
         localChange(TRANSACTIONS, parent.value, "category", GROCERIES.value),
-      ),
+      ],
     )
 
     val result = repairer().repair()
@@ -146,7 +146,7 @@ internal class TransactionRepairerTest {
   fun `Split parts keep a payee of their own`() = runWriterTest {
     insertAccount(ACCOUNT)
     val (tesco, aldi) = writer.write { insertPayee("Tesco") to insertPayee("Aldi") }
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val (parent, parts) = insertSplit(amount = -100, parts = [-60, -40])
     writer.write {
       update(TransactionUpdate(parent, payee = Patch.To(tesco)))
       update(TransactionUpdate(parts[0], payee = Patch.To(aldi)))
@@ -167,7 +167,7 @@ internal class TransactionRepairerTest {
   @Test
   fun `Split parts stay blank when the parent has no payee`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (_, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val (_, parts) = insertSplit(amount = -100, parts = [-60, -40])
 
     val result = repairer().repair()
 
@@ -178,12 +178,12 @@ internal class TransactionRepairerTest {
   @Test
   fun `Parts already deleted aren't counted again`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, parts) = insertSplit(amount = -100, parts = listOf(-60, -40))
+    val (parent, parts) = insertSplit(amount = -100, parts = [-60, -40])
     invoke(
-      listOf(
+      [
         localChange(TRANSACTIONS, parent.value, "tombstone", 1L),
         localChange(TRANSACTIONS, parts[0].value, "tombstone", 1L),
-      ),
+      ],
     )
 
     val result = repairer().repair()
@@ -201,10 +201,10 @@ internal class TransactionRepairerTest {
       insert(NewTransaction(OFF_BUDGET, DATE, Amount(100), transferId = from))
     }
     invoke(
-      listOf(
+      [
         localChange(TRANSACTIONS, from.value, "transferred_id", to.value),
         localChange(TRANSACTIONS, from.value, "category", GROCERIES.value),
-      ),
+      ],
     )
 
     val result = repairer().repair()
@@ -219,8 +219,8 @@ internal class TransactionRepairerTest {
   @Test
   fun `Split parents keep their error`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, _) = insertSplit(amount = -100, parts = listOf(-60, -40))
-    invoke(listOf(localChange(TRANSACTIONS, parent.value, "error", SPLIT_ERROR)))
+    val (parent, _) = insertSplit(amount = -100, parts = [-60, -40])
+    invoke([localChange(TRANSACTIONS, parent.value, "error", SPLIT_ERROR)])
 
     val result = repairer().repair()
 

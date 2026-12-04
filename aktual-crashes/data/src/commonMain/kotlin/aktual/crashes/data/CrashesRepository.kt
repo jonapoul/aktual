@@ -22,7 +22,7 @@ internal constructor(
   suspend fun reports(): List<CrashReport> =
     withContext(contexts.io) {
       val dir = storage.crashDirectory()
-      if (!fileSystem.exists(dir)) return@withContext emptyList()
+      if (!fileSystem.exists(dir)) return@withContext []
       fileSystem
         .list(dir)
         .asSequence()

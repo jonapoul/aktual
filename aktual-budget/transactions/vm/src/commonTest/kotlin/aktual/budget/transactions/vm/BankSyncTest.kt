@@ -40,7 +40,7 @@ internal class BankSyncTest : TransactionsViewModelTestBase() {
     val all = factory.create(TransactionsSpec(AllAccounts))
 
     // The account query runs off the test scheduler, so wait for it before advancing
-    listOf(viewModel, unlinked, all).forEach { vm -> vm.loadedAccount.first { it != Loading } }
+    [viewModel, unlinked, all].forEach { vm -> vm.loadedAccount.first { it != Loading } }
     advanceUntilIdle()
 
     // then
@@ -82,13 +82,13 @@ internal class BankSyncTest : TransactionsViewModelTestBase() {
       assertThatNextEmissionIsEqualTo(false)
 
       // when
-      bankSync.running(pending = listOf(AccountId("a"), LINKED))
+      bankSync.running(pending = [AccountId("a"), LINKED])
 
       // then
       assertThatNextEmissionIsEqualTo(true)
 
       // when
-      bankSync.running(pending = listOf(AccountId("a")))
+      bankSync.running(pending = [AccountId("a")])
 
       // then
       assertThatNextEmissionIsEqualTo(false)
@@ -104,8 +104,8 @@ internal class BankSyncTest : TransactionsViewModelTestBase() {
       BankSyncResult.Synced(
         LINKED,
         "Linked",
-        added = listOf(TransactionId("t")),
-        updated = emptyList(),
+        added = [TransactionId("t")],
+        updated = [],
       )
 
     viewModel.bankSyncFinished.test {

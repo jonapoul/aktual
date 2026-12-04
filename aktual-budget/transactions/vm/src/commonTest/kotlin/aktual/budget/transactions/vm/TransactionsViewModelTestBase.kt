@@ -98,7 +98,7 @@ internal abstract class TransactionsViewModelTestBase {
       )
 
     with(appGraph.runLevelController) {
-      init(listOf(appGraph))
+      init([appGraph])
       onServerChosen(Demo)
       onLoggedIn(TOKEN)
       val budgetGraph = onBudget(BUDGET_ID, METADATA)

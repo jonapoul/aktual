@@ -14,16 +14,16 @@ import kotlinx.serialization.json.JsonObject
 
 // Answers each account by its provider ID, from [responses], or throws [error] if set
 internal class FakeBankSyncApi : BankSyncApi {
-  val requests = mutableListOf<Pair<AccountSyncSource, BankSyncTransactionsRequest>>()
-  val batchRequests = mutableListOf<SimpleFinBatchRequest>()
+  val requests: MutableList<Pair<AccountSyncSource, BankSyncTransactionsRequest>> = []
+  val batchRequests: MutableList<SimpleFinBatchRequest> = []
   val responses = mutableMapOf<String, BankSyncTransactionsResponse>()
   var batchResponse: SimpleFinBatchResponse? = null
   val accounts = mutableMapOf<AccountSyncSource, BankSyncAccountsResponse>()
-  val removedRequisitions = mutableListOf<String>()
+  val removedRequisitions: MutableList<String> = []
   var removeError: Exception? = null
   var error: Exception? = null
   val pollResponses = ArrayDeque<GoCardlessAccountsResponse>()
-  val polled = mutableListOf<String>()
+  val polled: MutableList<String> = []
   var pendingForever = false
 
   override suspend fun status(source: AccountSyncSource): BankSyncStatusResponse =

@@ -28,7 +28,7 @@ internal class SchedulePoster(
 
   inner class Batch {
     private var rules: LoadedRules? = null
-    private val transactions = mutableListOf<RuleTransaction>()
+    private val transactions: MutableList<RuleTransaction> = []
 
     // What will be posted after the rules ran, or null if a rule deleted it
     suspend fun add(transaction: RuleTransaction): RuleTransaction? {
@@ -40,8 +40,8 @@ internal class SchedulePoster(
     }
 
     // Gives the IDs of the posted transactions, without split children. [changes] go out with them
-    suspend fun post(changes: List<LocalChange> = emptyList()): List<TransactionId> {
-      if (transactions.isEmpty() && changes.isEmpty()) return emptyList()
+    suspend fun post(changes: List<LocalChange> = []): List<TransactionId> {
+      if (transactions.isEmpty() && changes.isEmpty()) return []
       val rows = transactions.flatMap {
         it.toNewTransactions(newId = { uuidGenerator(::TransactionId) })
       }

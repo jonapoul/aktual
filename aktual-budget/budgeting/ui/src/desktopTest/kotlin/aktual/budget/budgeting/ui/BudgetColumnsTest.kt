@@ -29,7 +29,7 @@ import kotlinx.datetime.YearMonth
 
 @OptIn(ExperimentalTestApi::class)
 class BudgetColumnsTest {
-  private val actions = mutableListOf<BudgetAction>()
+  private val actions: MutableList<BudgetAction> = []
   private val september = YearMonth(2026, 9)
   private val october = YearMonth(2026, 10)
 

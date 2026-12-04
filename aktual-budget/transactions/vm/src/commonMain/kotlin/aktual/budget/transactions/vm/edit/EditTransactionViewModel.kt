@@ -226,7 +226,7 @@ internal constructor(
   private var restoredBase: TransactionDraft? = null
   // Fields of a new transaction that the user emptied, which rules mustn't fill back in. As
   // upstream's clearedFields
-  private var emptied = emptySet<TransactionField>()
+  private var emptied: Set<TransactionField> = []
   private var hasUncommittedAmount = false
 
   private val mutableEvents =
@@ -907,13 +907,13 @@ internal constructor(
     payeeDao.name(id)?.let { EntityOption(id, it) }
 
   private fun TransactionDraft.payees(): Set<PayeeId> =
-    (listOf(fields.payee) + parts.map { it.payee }).filterNotNullTo(LinkedHashSet())
+    ([fields.payee] + parts.map { it.payee }).filterNotNullTo(LinkedHashSet())
 
   private fun TransactionDraft.changedPayees(before: TransactionDraft): List<PayeeId> {
     val oldParts = before.parts.associate { it.id to it.payee }
     val parent = fields.payee.takeIf { it != before.fields.payee }
     val parts = parts.filter { it.payee != oldParts[it.id] }.map { it.payee }
-    return (listOf(parent) + parts).filterNotNull()
+    return ([parent] + parts).filterNotNull()
   }
 
   // Merges the unused payees, and if asked adds a rule renaming them when they're imported again
@@ -1112,5 +1112,5 @@ internal constructor(
 // Where the user last looked for nearby payees
 private data class LocationSearch(
   val isWorking: Boolean = false,
-  val nearby: List<NearbyPayee> = emptyList(),
+  val nearby: List<NearbyPayee> = [],
 )

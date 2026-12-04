@@ -45,8 +45,7 @@ class BudgetReconcilerTest {
   fun `Server file with matching local groupId is Synced`() = runReconcilerTest {
     seedLocal(BudgetId("a"), groupId = "g1", name = "Main")
 
-    val result =
-      reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+    val result = reconciler.reconcile(remote = [userFile(id = "a", groupId = "g1", name = "Main")])
 
     assertThat(result)
       .containsExactly(
@@ -66,8 +65,7 @@ class BudgetReconcilerTest {
   fun `Server file with mismatched local groupId is Detached`() = runReconcilerTest {
     seedLocal(BudgetId("a"), groupId = "g1", name = "Main")
 
-    val result =
-      reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g2", name = "Main")))
+    val result = reconciler.reconcile(remote = [userFile(id = "a", groupId = "g2", name = "Main")])
 
     assertThat(result)
       .containsExactly(
@@ -85,8 +83,7 @@ class BudgetReconcilerTest {
 
   @Test
   fun `Server file with no local copy is Remote`() = runReconcilerTest {
-    val result =
-      reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+    val result = reconciler.reconcile(remote = [userFile(id = "a", groupId = "g1", name = "Main")])
 
     assertThat(result)
       .containsExactly(
@@ -105,7 +102,7 @@ class BudgetReconcilerTest {
   fun `Local with cloud metadata but missing from server is Broken`() = runReconcilerTest {
     seedLocal(BudgetId("a"), groupId = "g1", name = "Orphan")
 
-    val result = reconciler.reconcile(remote = emptyList())
+    val result = reconciler.reconcile(remote = [])
 
     assertThat(result)
       .containsExactly(
@@ -124,7 +121,7 @@ class BudgetReconcilerTest {
   fun `Local without cloud metadata is Local`() = runReconcilerTest {
     files.directory(BudgetId("a"), mkdirs = true)
 
-    val result = reconciler.reconcile(remote = emptyList())
+    val result = reconciler.reconcile(remote = [])
 
     assertThat(result)
       .containsExactly(
@@ -159,8 +156,7 @@ class BudgetReconcilerTest {
     // a Local sharing the same directoryId
     files.directory(BudgetId("a"), mkdirs = true)
 
-    val result =
-      reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+    val result = reconciler.reconcile(remote = [userFile(id = "a", groupId = "g1", name = "Main")])
 
     val expected =
       Budget.Detached(
@@ -179,8 +175,7 @@ class BudgetReconcilerTest {
   fun `Local copy keeps its own directory when created on this device`() = runReconcilerTest {
     seedLocal(BudgetId("My-Budget-0123456"), groupId = "g1", name = "Main", cloudFileId = "a")
 
-    val result =
-      reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+    val result = reconciler.reconcile(remote = [userFile(id = "a", groupId = "g1", name = "Main")])
 
     assertThat(result)
       .containsExactly(
@@ -200,7 +195,7 @@ class BudgetReconcilerTest {
   fun `Server file marked deleted is filtered out`() = runReconcilerTest {
     val result =
       reconciler.reconcile(
-        remote = listOf(userFile(id = "a", groupId = "g1", name = "Gone").copy(deleted = 1)),
+        remote = [userFile(id = "a", groupId = "g1", name = "Gone").copy(deleted = 1)],
       )
 
     assertThat(result).isEmpty()
@@ -212,9 +207,9 @@ class BudgetReconcilerTest {
       val result =
         reconciler.reconcile(
           remote =
-            listOf(
+            [
               userFile(id = "a", groupId = "g1", name = "Main", encryptKeyId = KeyId("key-1")),
-            ),
+            ],
         )
 
       assertThat(result)

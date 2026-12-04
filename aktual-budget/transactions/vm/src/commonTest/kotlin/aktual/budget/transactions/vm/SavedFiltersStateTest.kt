@@ -36,7 +36,7 @@ internal class SavedFiltersStateTest : TransactionsViewModelTestBase() {
           prop(SavedFiltersState::applied).isEqualTo(saved.filters.single())
           prop(SavedFiltersState::isModified).isFalse()
         }
-        assertThat(saved.applied?.conditions).isEqualTo(ConditionSet(listOf(PAYEE)))
+        assertThat(saved.applied?.conditions).isEqualTo(ConditionSet([PAYEE]))
       }
 
     // when
@@ -52,7 +52,7 @@ internal class SavedFiltersStateTest : TransactionsViewModelTestBase() {
     state
       .dropWhile { it.isModified }
       .test {
-        assertThat(awaitItem().applied?.conditions).isEqualTo(ConditionSet(listOf(PAYEE, NOTES)))
+        assertThat(awaitItem().applied?.conditions).isEqualTo(ConditionSet([PAYEE, NOTES]))
       }
 
     // when

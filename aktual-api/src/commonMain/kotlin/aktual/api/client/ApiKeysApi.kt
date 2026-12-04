@@ -19,7 +19,7 @@ interface ApiKeysApi {
   suspend fun create(
     name: String,
     budgets: List<BudgetId>,
-    permissions: List<ApiKeyPermission> = emptyList(),
+    permissions: List<ApiKeyPermission> = [],
   ): ApiKeysResponse<CreatedApiKey>
 
   suspend fun revoke(id: ApiKeyId): ApiKeysResponse<Unit>

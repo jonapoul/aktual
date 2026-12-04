@@ -212,7 +212,7 @@ private fun CountryPicker(
       string = { countryName(it) },
       leadingContent = { Flag(it) },
       searchPlaceholder = Strings.bankSyncLinkLoginCountrySearch,
-      searchTerms = { listOf(it) },
+      searchTerms = { [it] },
     )
   }
 }

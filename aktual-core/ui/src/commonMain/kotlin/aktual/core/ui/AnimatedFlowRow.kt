@@ -105,7 +105,7 @@ private data class Entry(
 )
 
 private class AnimatedFlowRowScopeImpl : AnimatedFlowRowScope {
-  val entries = mutableListOf<Entry>()
+  val entries: MutableList<Entry> = []
   private val occurrences = HashMap<Any, Int>()
 
   override fun item(key: Any?, weight: Float?, content: @Composable () -> Unit) {
@@ -124,7 +124,7 @@ private class AnimatedFlowRowState {
   var isFirstComposition = true
     private set
 
-  private var previous = emptyList<Entry>()
+  private var previous: List<Entry> = []
   private val exits = mutableIntStateOf(0)
 
   fun merge(current: List<Entry>): List<Entry> {

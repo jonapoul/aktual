@@ -164,7 +164,7 @@ private fun taggedText(
   defaultBackground: Color,
   defaultText: Color,
 ): TaggedText {
-  val chips = mutableListOf<Chip>()
+  val chips: MutableList<Chip> = []
   val text = buildAnnotatedString {
     var index = 0
     tagRangesInNotes(notes).fastForEach { range ->

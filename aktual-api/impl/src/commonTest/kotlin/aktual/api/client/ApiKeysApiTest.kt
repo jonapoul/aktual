@@ -60,15 +60,15 @@ class ApiKeysApiTest {
     assertThat(response)
       .isEqualTo(
         ApiKeysResponse.Success(
-          listOf(
+          [
             ApiKey(
               id = KEY_ID,
               name = "Home Assistant",
-              budgets = listOf(KEY_BUDGET),
+              budgets = [KEY_BUDGET],
               createdAtSeconds = 1793059200,
-              permissions = listOf(BankSyncGlobal),
+              permissions = [BankSyncGlobal],
             ),
-          ),
+          ],
         ),
       )
   }
@@ -83,14 +83,14 @@ class ApiKeysApiTest {
       .isInstanceOf<ApiKeysResponse.Success<List<ApiKey>>>()
       .prop(ApiKeysResponse.Success<List<ApiKey>>::data)
       .transform { keys -> keys.map(ApiKey::permissions) }
-      .isEqualTo(listOf(emptyList()))
+      .isEqualTo([emptyList()])
   }
 
   @Test
   fun `Create key`() = runTest {
     mockEngine += { respondJson(ApiKeysResponses.CREATE_SUCCESS_201, status = Created) }
 
-    val response = api.create(name = "Home Assistant", budgets = listOf(KEY_BUDGET))
+    val response = api.create(name = "Home Assistant", budgets = [KEY_BUDGET])
 
     assertThat(mockEngine.latestRequest().method).isEqualTo(Post)
     assertThat(mockEngine.latestRequestUrl()).isEqualTo("https://test.server.com/api-keys")
@@ -104,7 +104,7 @@ class ApiKeysApiTest {
           CreatedApiKey(
             id = KEY_ID,
             name = "Home Assistant",
-            budgets = listOf(KEY_BUDGET),
+            budgets = [KEY_BUDGET],
             createdAtSeconds = 1793059200,
             key = Token("actual_q7Xc2mVb9LpR4tYw8NzK3hJf6Gd1Sa5Ue0Io-_TnBvM"),
           ),
@@ -119,8 +119,8 @@ class ApiKeysApiTest {
     val response =
       api.create(
         name = "Home Assistant",
-        budgets = listOf(KEY_BUDGET),
-        permissions = listOf(BankSyncGlobal),
+        budgets = [KEY_BUDGET],
+        permissions = [BankSyncGlobal],
       )
 
     assertThat(mockEngine.latestRequest().body)
@@ -133,14 +133,14 @@ class ApiKeysApiTest {
       .isInstanceOf<ApiKeysResponse.Success<CreatedApiKey>>()
       .prop(ApiKeysResponse.Success<CreatedApiKey>::data)
       .prop(CreatedApiKey::permissions)
-      .isEqualTo(listOf(BankSyncGlobal))
+      .isEqualTo([BankSyncGlobal])
   }
 
   @Test
   fun `Create refusal`() = runTest {
     mockEngine += { respondJson(ApiKeysResponses.CREATE_INVALID_400, status = BadRequest) }
 
-    val response = api.create(name = "", budgets = emptyList())
+    val response = api.create(name = "", budgets = [])
 
     assertThat(response).isEqualTo(ApiKeysResponse.Failed(InvalidApiKey))
   }

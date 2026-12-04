@@ -21,12 +21,12 @@ import kotlin.test.Test
 
 class AnimatedFlowRowTest {
   private val items = mutableStateListOf<String>()
-  private val clicks = mutableListOf<String>()
+  private val clicks: MutableList<String> = []
 
   @Test
   fun `Items with equal keys are all shown`() = runComposeUiTest {
     // given
-    items += listOf("a", "a", "b")
+    items.addAll(["a", "a", "b"])
 
     // when
     setPreviewContent { Chips() }
@@ -39,7 +39,7 @@ class AnimatedFlowRowTest {
   @Test
   fun `A removed item ignores taps while it animates out`() = runComposeUiTest {
     // given
-    items += listOf("a", "b")
+    items.addAll(["a", "b"])
     setPreviewContent { Chips() }
     val bounds = onNodeWithText("b").getBoundsInRoot()
     mainClock.autoAdvance = false

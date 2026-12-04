@@ -15,4 +15,4 @@ fun List<Schedule>.upcoming(today: LocalDate, length: UpcomingLength): Immutable
     .toImmutableList()
 }
 
-private val UpcomingStatuses = setOf<ScheduleStatus>(Missed, Due, Upcoming)
+private val UpcomingStatuses: Set<ScheduleStatus> = [Missed, Due, Upcoming]

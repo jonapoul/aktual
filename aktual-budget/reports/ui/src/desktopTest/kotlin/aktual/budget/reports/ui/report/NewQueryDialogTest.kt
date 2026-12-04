@@ -15,7 +15,7 @@ import kotlin.test.Test
 import kotlinx.collections.immutable.persistentSetOf
 
 class NewQueryDialogTest {
-  private val created = mutableListOf<String>()
+  private val created: MutableList<String> = []
 
   @Test
   fun `A new name creates the query`() = runComposeUiTest {

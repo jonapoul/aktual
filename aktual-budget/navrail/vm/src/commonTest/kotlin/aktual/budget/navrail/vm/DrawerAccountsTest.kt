@@ -19,30 +19,30 @@ class DrawerAccountsTest {
   @Test
   fun `Ungrouped accounts come first, then groups in their order`() {
     val accounts =
-      listOf(row("a", group = "second"), row("b"), row("c", group = "first"), row("d"))
-        .toDrawerAccounts(groups = listOf(group("first"), group("second")))
+      [row("a", group = "second"), row("b"), row("c", group = "first"), row("d")].toDrawerAccounts(
+        groups = [group("first"), group("second")],
+      )
 
     assertThat(accounts.onBudget.buckets.map { it.group?.name to it.names() })
       .containsExactly(
-        null to listOf("b", "d"),
-        "first" to listOf("c"),
-        "second" to listOf("a"),
+        null to ["b", "d"],
+        "first" to ["c"],
+        "second" to ["a"],
       )
   }
 
   @Test
   fun `Accounts in a missing group are ungrouped`() {
-    val accounts = listOf(row("a", group = "gone"), row("b")).toDrawerAccounts()
+    val accounts = [row("a", group = "gone"), row("b")].toDrawerAccounts()
 
     assertThat(accounts.onBudget.buckets.map { it.group to it.names() })
-      .containsExactly(null to listOf("a", "b"))
+      .containsExactly(null to ["a", "b"])
   }
 
   @Test
   fun `Groups without accounts on a side are left out of it`() {
     val accounts =
-      listOf(row("on", group = "g"), row("off", offBudget = true))
-        .toDrawerAccounts(groups = listOf(group("g")))
+      [row("on", group = "g"), row("off", offBudget = true)].toDrawerAccounts(groups = [group("g")])
 
     assertThat(accounts.onBudget.buckets.map { it.group?.name }).containsExactly("g")
     assertThat(accounts.offBudget.buckets.map { it.group?.name }).containsExactly(null)
@@ -50,22 +50,21 @@ class DrawerAccountsTest {
 
   @Test
   fun `Closed accounts aren't grouped`() {
-    val accounts =
-      listOf(row("a", group = "g", closed = true)).toDrawerAccounts(groups = listOf(group("g")))
+    val accounts = [row("a", group = "g", closed = true)].toDrawerAccounts(groups = [group("g")])
 
     assertThat(accounts.closed.buckets.map { it.group to it.names() })
-      .containsExactly(null to listOf("a"))
+      .containsExactly(null to ["a"])
   }
 
   @Test
   fun `Sections and buckets count failed syncs and sum balances`() {
     val accounts =
-      listOf(
+      [
           row("a", balance = 100, failed = true),
           row("b", balance = 50, group = "g", failed = true),
           row("c", balance = -20, group = "g"),
-        )
-        .toDrawerAccounts(groups = listOf(group("g")))
+        ]
+        .toDrawerAccounts(groups = [group("g")])
 
     assertThat(accounts.onBudget).all {
       prop(DrawerAccountSection::total).isEqualTo(Amount(130L))
@@ -79,14 +78,14 @@ class DrawerAccountsTest {
   @Test
   fun `Searching matches account or group names and keeps totals`() {
     val accounts =
-      listOf(
+      [
           row("Current"),
           row("Joint", group = "Household"),
           row("Bills", group = "Household"),
           row("Savings", balance = 10),
           row("Old current", closed = true),
-        )
-        .toDrawerAccounts(groups = listOf(group("Household")))
+        ]
+        .toDrawerAccounts(groups = [group("Household")])
 
     val byAccount = accounts.filter(" current ")
     assertThat(byAccount.onBudget.names()).containsExactly("Current")
@@ -97,7 +96,7 @@ class DrawerAccountsTest {
     }
 
     assertThat(accounts.filter("house").onBudget.buckets.map { it.group?.name to it.names() })
-      .containsExactly("Household" to listOf("Joint", "Bills"))
+      .containsExactly("Household" to ["Joint", "Bills"])
 
     assertThat(accounts.filter("nothing").onBudget.buckets).isEmpty()
     assertThat(accounts.filter("  ")).isEqualTo(accounts)
@@ -106,8 +105,9 @@ class DrawerAccountsTest {
   @Test
   fun `Expand all covers sides and groups but not closed accounts`() {
     val accounts =
-      listOf(row("a", group = "g"), row("b", group = "g", offBudget = true), row("c"))
-        .toDrawerAccounts(groups = listOf(group("g")))
+      [row("a", group = "g"), row("b", group = "g", offBudget = true), row("c")].toDrawerAccounts(
+        groups = [group("g")],
+      )
 
     assertThat(accounts.toggleableSections().map { it.key })
       .containsExactly("onbudget", "offbudget", "group-g-on", "group-g-off")

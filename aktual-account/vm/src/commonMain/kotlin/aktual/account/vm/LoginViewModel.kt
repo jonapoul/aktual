@@ -83,8 +83,7 @@ class LoginViewModel(
     viewModelScope.launch {
       val availableLoginMethods = loginRequester.fetchLoginMethods().filter { it.method != Unknown }
       // Servers don't list API keys as a login method, so always offer it
-      val serverMethods =
-        availableLoginMethods.map { it.method }.ifEmpty { listOf(LoginMethod.Password) }
+      val serverMethods = availableLoginMethods.map { it.method }.ifEmpty { [LoginMethod.Password] }
       val loginMethods = (serverMethods + LoginMethod.ApiKey).distinct().toImmutableList()
       mutableLoginMethods.update { loginMethods }
       val firstActive = availableLoginMethods.firstOrNull { it.isActive }

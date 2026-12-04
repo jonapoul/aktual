@@ -22,7 +22,7 @@ internal const val BALANCE_COLUMN = "balance"
 
 // In their default order
 private val COLUMN_IDS =
-  listOf(
+  [
     "date",
     "account",
     "payee",
@@ -33,7 +33,7 @@ private val COLUMN_IDS =
     "deposit",
     BALANCE_COLUMN,
     "cleared",
-  )
+  ]
 
 private val AMOUNT_COLUMNS = setOf("payment", "deposit")
 
@@ -75,7 +75,7 @@ internal fun List<TransactionTableColumn>.encode(): String = buildJsonArray {
   .toString()
 
 private fun savedColumns(raw: String?): List<TransactionTableColumn> {
-  if (raw.isNullOrEmpty()) return emptyList()
+  if (raw.isNullOrEmpty()) return []
   val array =
     try {
       Json.parseToJsonElement(raw) as? JsonArray

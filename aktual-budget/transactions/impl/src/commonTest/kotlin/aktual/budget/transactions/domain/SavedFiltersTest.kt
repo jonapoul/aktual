@@ -28,19 +28,18 @@ class SavedFiltersTest {
       assertThat(awaitItem()).isEmpty()
 
       // when
-      val created = filters.create(" Groceries ", ConditionSet(listOf(PAYEE)))
+      val created = filters.create(" Groceries ", ConditionSet([PAYEE]))
 
       // then
       assertThat(created).isEqualTo(SaveFilterResult.Saved(ID_1))
-      assertThat(awaitItem())
-        .containsExactly(SavedFilter(ID_1, "Groceries", ConditionSet(listOf(PAYEE))))
+      assertThat(awaitItem()).containsExactly(SavedFilter(ID_1, "Groceries", ConditionSet([PAYEE])))
 
       // when
-      filters.update(ID_1, "Food", ConditionSet(listOf(PAYEE, NOTES), Or))
+      filters.update(ID_1, "Food", ConditionSet([PAYEE, NOTES], Or))
 
       // then
       assertThat(awaitItem())
-        .containsExactly(SavedFilter(ID_1, "Food", ConditionSet(listOf(PAYEE, NOTES), Or)))
+        .containsExactly(SavedFilter(ID_1, "Food", ConditionSet([PAYEE, NOTES], Or)))
 
       // when
       filters.delete(ID_1)
@@ -52,30 +51,30 @@ class SavedFiltersTest {
 
   @Test
   fun `A name is required`() = runSavedFiltersTest { filters ->
-    assertThat(filters.create("  ", ConditionSet(listOf(PAYEE)))).isEqualTo(NameRequired)
+    assertThat(filters.create("  ", ConditionSet([PAYEE]))).isEqualTo(NameRequired)
   }
 
   @Test
   fun `Names are unique, except against the filter itself`() = runSavedFiltersTest { filters ->
     // given
-    filters.create("Groceries", ConditionSet(listOf(PAYEE)))
+    filters.create("Groceries", ConditionSet([PAYEE]))
 
     // then
-    assertThat(filters.create("Groceries", ConditionSet(listOf(NOTES))))
+    assertThat(filters.create("Groceries", ConditionSet([NOTES])))
       .isEqualTo(SaveFilterResult.NameTaken("Groceries"))
-    assertThat(filters.update(ID_1, "Groceries", ConditionSet(listOf(NOTES))))
+    assertThat(filters.update(ID_1, "Groceries", ConditionSet([NOTES])))
       .isEqualTo(SaveFilterResult.Saved(ID_1))
   }
 
   @Test
   fun `The same conditions can't be saved twice`() = runSavedFiltersTest { filters ->
     // given
-    filters.create("Groceries", ConditionSet(listOf(PAYEE, NOTES)))
+    filters.create("Groceries", ConditionSet([PAYEE, NOTES]))
 
     // then, in any order
-    assertThat(filters.create("Other", ConditionSet(listOf(NOTES, PAYEE))))
+    assertThat(filters.create("Other", ConditionSet([NOTES, PAYEE])))
       .isEqualTo(SaveFilterResult.ConditionsTaken("Groceries"))
-    assertThat(filters.create("Other", ConditionSet(listOf(NOTES, PAYEE), Or)))
+    assertThat(filters.create("Other", ConditionSet([NOTES, PAYEE], Or)))
       .isEqualTo(SaveFilterResult.Saved(ID_3))
   }
 
@@ -83,10 +82,10 @@ class SavedFiltersTest {
   fun `List values never count as the same, as upstream compares them by reference`() =
     runSavedFiltersTest { filters ->
       // given
-      filters.create("Groceries", ConditionSet(listOf(ONE_OF)))
+      filters.create("Groceries", ConditionSet([ONE_OF]))
 
       // then
-      assertThat(filters.create("Other", ConditionSet(listOf(ONE_OF))))
+      assertThat(filters.create("Other", ConditionSet([ONE_OF])))
         .isEqualTo(SaveFilterResult.Saved(ID_2))
     }
 
@@ -115,6 +114,6 @@ class SavedFiltersTest {
     val ID_3 = TransactionFilterId("filter-3")
     val PAYEE = Condition(Payee, Is, JsonPrimitive("a"))
     val NOTES = Condition(Notes, Contains, JsonPrimitive("lunch"))
-    val ONE_OF = Condition(Payee, OneOf, JsonArray(listOf(JsonPrimitive("a"))))
+    val ONE_OF = Condition(Payee, OneOf, JsonArray([JsonPrimitive("a")]))
   }
 }

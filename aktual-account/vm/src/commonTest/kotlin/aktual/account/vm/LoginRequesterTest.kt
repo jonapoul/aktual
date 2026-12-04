@@ -250,7 +250,7 @@ internal class LoginRequesterTest {
       respondJson("false")
     }
 
-    assertThat(loginRequester.openIdFirstLogin(listOf(PASSWORD_METHOD, OPENID_METHOD)))
+    assertThat(loginRequester.openIdFirstLogin([PASSWORD_METHOD, OPENID_METHOD]))
       .isEqualTo(FirstWithPassword)
   }
 
@@ -258,14 +258,14 @@ internal class LoginRequesterTest {
   fun `First OpenID login without password login`() = runRequesterTest {
     mockEngine += { respondJson("false") }
 
-    assertThat(loginRequester.openIdFirstLogin(listOf(OPENID_METHOD))).isEqualTo(First)
+    assertThat(loginRequester.openIdFirstLogin([OPENID_METHOD])).isEqualTo(First)
   }
 
   @Test
   fun `OpenID login once there's an owner`() = runRequesterTest {
     mockEngine += { respondJson("true") }
 
-    assertThat(loginRequester.openIdFirstLogin(listOf(PASSWORD_METHOD, OPENID_METHOD)))
+    assertThat(loginRequester.openIdFirstLogin([PASSWORD_METHOD, OPENID_METHOD]))
       .isEqualTo(NotFirst)
   }
 
@@ -274,7 +274,7 @@ internal class LoginRequesterTest {
     runRequesterTest(
       accountApi = mockk { coEvery { ownerCreated() } throws IOException(ERROR_MESSAGE) },
     ) {
-      assertThat(loginRequester.openIdFirstLogin(listOf(PASSWORD_METHOD, OPENID_METHOD)))
+      assertThat(loginRequester.openIdFirstLogin([PASSWORD_METHOD, OPENID_METHOD]))
         .isEqualTo(NotFirst)
     }
 

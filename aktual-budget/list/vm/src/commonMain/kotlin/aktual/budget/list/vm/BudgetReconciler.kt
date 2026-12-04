@@ -41,8 +41,8 @@ internal constructor(
       return locals.map { it.toOfflineBudget() }.sortedBy { it.name }
     }
 
-    val matchedLocalIds = mutableSetOf<BudgetId>()
-    val out = mutableListOf<Budget>()
+    val matchedLocalIds: MutableSet<BudgetId> = []
+    val out: MutableList<Budget> = []
 
     for (file in remote.filter { it.deleted == 0 }) {
       val local = localsByCloudId[file.fileId] ?: localsById[file.fileId]

@@ -46,7 +46,7 @@ internal class TransactionFilterDaoTest {
     Transaction_filters(
       id = TransactionFilterId(id),
       name = name,
-      conditions = listOf(Condition(Payee, Is, JsonPrimitive("p"))),
+      conditions = [Condition(Payee, Is, JsonPrimitive("p"))],
       conditions_op = And,
       tombstone = tombstone,
     )

@@ -21,7 +21,7 @@ import aktual.log
 class RulesEngine(
   rules: List<TransactionRule>,
   scheduleRules: Map<ScheduleId, RuleId> = emptyMap(),
-  completedScheduleRules: Set<RuleId> = emptySet(),
+  completedScheduleRules: Set<RuleId> = [],
   idMappings: Map<String, String> = emptyMap(),
 ) {
   private val compiled: List<CompiledRule>
@@ -32,7 +32,7 @@ class RulesEngine(
   val invalidRules: List<RuleId>
 
   init {
-    val invalid = mutableListOf<RuleId>()
+    val invalid: MutableList<RuleId> = []
     val valid = rules.mapNotNull { rule ->
       try {
         CompiledRule.compile(rule, idMappings)
@@ -222,7 +222,7 @@ internal class CompiledRule(
     val values =
       when (val v = condition.value) {
         is TextList -> v.values
-        is Text -> listOf(v.value)
+        is Text -> [v.value]
         is Between,
         is ConditionValue.Number,
         is DateMatch,
@@ -245,7 +245,7 @@ internal class CompiledRule(
   companion object {
     private const val PERCENT = 100.0
     private const val WILDCARD = "*"
-    private val INDEXED_OPS = setOf<Operator>(Is, IsNot, OneOf, NotOneOf)
+    private val INDEXED_OPS: Set<Operator> = [Is, IsNot, OneOf, NotOneOf]
 
     fun compile(rule: TransactionRule, idMappings: Map<String, String>): CompiledRule =
       CompiledRule(

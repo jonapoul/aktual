@@ -107,7 +107,7 @@ internal class BankSyncProviderSetupTest {
   }
 
   private class FakeEnableBankingApi : EnableBankingApi {
-    val configured = mutableListOf<Pair<String, String>>()
+    val configured: MutableList<Pair<String, String>> = []
 
     override suspend fun configure(applicationId: String, secretKey: String): SecretResponse {
       configured += applicationId to secretKey

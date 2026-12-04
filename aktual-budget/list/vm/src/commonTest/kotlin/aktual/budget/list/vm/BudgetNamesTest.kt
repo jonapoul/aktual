@@ -9,23 +9,23 @@ import kotlin.test.Test
 class BudgetNamesTest {
   @Test
   fun `Valid name`() {
-    assertThat(validateBudgetName("  Household ", existing = listOf("Other"))).isNull()
+    assertThat(validateBudgetName("  Household ", existing = ["Other"])).isNull()
   }
 
   @Test
   fun `Blank name`() {
-    assertThat(validateBudgetName("   ", existing = emptyList())).isEqualTo(Blank)
+    assertThat(validateBudgetName("   ", existing = [])).isEqualTo(Blank)
   }
 
   @Test
   fun `Too long name`() {
     val name = "a".repeat(MAX_BUDGET_NAME_LENGTH + 1)
-    assertThat(validateBudgetName(name, existing = emptyList())).isEqualTo(TooLong)
+    assertThat(validateBudgetName(name, existing = [])).isEqualTo(TooLong)
   }
 
   @Test
   fun `Taken name`() {
-    assertThat(validateBudgetName("Household ", existing = listOf("Household")))
+    assertThat(validateBudgetName("Household ", existing = ["Household"]))
       .isEqualTo(BudgetNameError.Taken("Household"))
   }
 

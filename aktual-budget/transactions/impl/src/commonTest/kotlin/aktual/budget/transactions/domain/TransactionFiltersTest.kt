@@ -73,7 +73,7 @@ class TransactionFiltersTest {
       filters.setQuery("x")
 
       // then
-      assertThat(awaitItem()).isEqualTo(TransactionSearch("x", ConditionSet(listOf(PAYEE))))
+      assertThat(awaitItem()).isEqualTo(TransactionSearch("x", ConditionSet([PAYEE])))
     }
   }
 
@@ -89,8 +89,7 @@ class TransactionFiltersTest {
       filters.setConditionsOp(Or)
 
       // then
-      assertThat(awaitItem())
-        .isEqualTo(TransactionSearch(conditions = ConditionSet(listOf(PAYEE), Or)))
+      assertThat(awaitItem()).isEqualTo(TransactionSearch(conditions = ConditionSet([PAYEE], Or)))
     }
   }
 

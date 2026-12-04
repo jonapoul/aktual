@@ -19,7 +19,7 @@ import assertk.assertions.isEmpty
 import kotlin.test.Test
 
 class SheetHostTest {
-  private val events = mutableListOf<String>()
+  private val events: MutableList<String> = []
   private var page by mutableStateOf(Page.First)
   private var isShowing by mutableStateOf(true)
 

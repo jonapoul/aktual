@@ -75,14 +75,13 @@ internal class RulesTest {
     db.insertRule(
       id = ID,
       conditions =
-        listOf(
+        [
           Condition(field = Payee, operator = Is, value = JsonPrimitive("p")),
           Condition(field = Account, operator = Is, value = JsonPrimitive("a")),
           Condition(field = ImportedPayee, operator = Contains, value = JsonPrimitive("x")),
           Condition(field = Category, operator = Is, value = JsonPrimitive("c")),
-        ),
-      actions =
-        listOf(RuleAction(value = JsonPrimitive("p"), op = RuleAction.Op.Set, field = Payee)),
+        ],
+      actions = [RuleAction(value = JsonPrimitive("p"), op = RuleAction.Op.Set, field = Payee)],
     )
 
     val (conditions, actions) = driver.rawJsonColumns()

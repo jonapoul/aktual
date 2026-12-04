@@ -15,7 +15,7 @@ internal constructor(
   private val driverFactory: SqlDriverFactory,
 ) : RunLevelInitialiser {
   override suspend operator fun invoke(appGraph: AppGraph) {
-    val graphs = mutableListOf<AktualGraph>(appGraph)
+    val graphs: MutableList<AktualGraph> = [appGraph]
     graphs.addFrom(appGraph)
     runLevelController.init(graphs)
   }

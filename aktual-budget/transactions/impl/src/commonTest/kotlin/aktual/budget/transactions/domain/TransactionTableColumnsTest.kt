@@ -37,7 +37,7 @@ class TransactionTableColumnsTest {
 
     assertThat(ids)
       .isEqualTo(
-        listOf(
+        [
           "account",
           "payee",
           "notes",
@@ -48,7 +48,7 @@ class TransactionTableColumnsTest {
           "balance",
           "cleared",
           "date",
-        ),
+        ],
       )
   }
 
@@ -65,7 +65,7 @@ class TransactionTableColumnsTest {
     val columns = parseTransactionTableColumns(raw)
 
     assertThat(columns.filter { it.id == "payment" || it.id == "deposit" }.map { it.hidden })
-      .isEqualTo(listOf(false, false))
+      .isEqualTo([false, false])
   }
 
   @Test
@@ -76,7 +76,7 @@ class TransactionTableColumnsTest {
 
   private companion object {
     val DEFAULTS =
-      listOf(
+      [
         TransactionTableColumn("date", hidden = false),
         TransactionTableColumn("account", hidden = false),
         TransactionTableColumn("payee", hidden = false),
@@ -87,6 +87,6 @@ class TransactionTableColumnsTest {
         TransactionTableColumn("deposit", hidden = false),
         TransactionTableColumn("balance", hidden = true),
         TransactionTableColumn("cleared", hidden = false),
-      )
+      ]
   }
 }

@@ -149,7 +149,7 @@ private fun buildCustomColors(
   val backgroundSelected = "backgroundSelected".attrOr("tableRowBackgroundHighlight", accentSubtle)
 
   fun accentTextOn(token: String, default: Color, builtIn: Color, contrast: Double): Color =
-    nearestWithContrast(derivedAccent.accent, listOf(surface(token, default, builtIn)), contrast)
+    nearestWithContrast(derivedAccent.accent, [surface(token, default, builtIn)], contrast)
 
   // And the status colours, from the borders that now follow them
   val success = "success".attrOr("noticeBorder", fallback.success)
@@ -581,7 +581,7 @@ private fun parsePropertyPair(declaration: String): Pair<String, String>? {
 // Follows var() references to other properties, returning null if one is missing or circular
 private fun Map<String, String>.resolveColor(
   value: String,
-  seen: Set<String> = emptySet(),
+  seen: Set<String> = [],
 ): Color? {
   val match = VarRegex.matchEntire(value) ?: return value.parseColorOrNull()
   val (_, name, fallback) = match.groupValues

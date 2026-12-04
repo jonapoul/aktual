@@ -42,14 +42,14 @@ class BankSyncSettingsLoaderImpl(private val preferences: PreferencesDao) : Bank
 class BankSyncSettingsWriterImpl(private val budgetSync: BudgetSync) : BankSyncSettingsWriter {
   override suspend fun save(account: AccountId, settings: BankSyncSettings) {
     budgetSync(
-      listOf(
+      [
         change(CustomSyncMappings(account), settings.mappings.encode()),
         change(SyncImportPending(account), settings.importPending),
         change(SyncImportNotes(account), settings.importNotes),
         change(SyncReimportDeleted(account), settings.reimportDeleted),
         change(SyncImportTransactions(account), settings.importTransactions),
         change(SyncUpdateDates(account), settings.updateDates),
-      ),
+      ],
     )
   }
 

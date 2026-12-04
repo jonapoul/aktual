@@ -314,7 +314,7 @@ private fun SankeyHit.labelledNodes(data: SankeyData): Set<Int> =
     is Node ->
       data.links
         .filter { it.source == index || it.target == index }
-        .flatMapTo(mutableSetOf(index)) { listOf(it.source, it.target) }
+        .flatMapTo(mutableSetOf(index)) { [it.source, it.target] }
     is Link -> data.links[index].let { setOf(it.source, it.target) }
   }
 
@@ -424,7 +424,7 @@ private fun SankeyColor.resolve(theme: Colors): Color =
     Neutral -> theme.reportsGray
     is Palette ->
       with(theme) {
-        listOf(
+        [
             chartQual1,
             chartQual2,
             chartQual3,
@@ -434,7 +434,7 @@ private fun SankeyColor.resolve(theme: Colors): Color =
             chartQual7,
             chartQual8,
             chartQual9,
-          )
+          ]
           .getOrElse(index) { chartQual1 }
       }
   }

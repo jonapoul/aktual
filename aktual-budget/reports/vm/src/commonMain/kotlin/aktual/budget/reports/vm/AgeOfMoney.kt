@@ -35,7 +35,7 @@ internal fun calculateAges(transactions: List<AgeOfMoneyTransaction>): ExpenseAg
       .toList()
   val expenses = transactions.filter { it.amount < 0 }.sortedBy { it.date }
 
-  val ages = mutableListOf<ExpenseAge>()
+  val ages: MutableList<ExpenseAge> = []
   var bucketIndex = 0
   var insufficientData = false
 
@@ -86,7 +86,7 @@ internal fun calculateGraphData(
     }
 
   val agesByPeriod = ages.groupBy({ it.date.periodStart(granularity) }, { it.age })
-  val agesSoFar = mutableListOf<Int>()
+  val agesSoFar: MutableList<Int> = []
   val result = linkedMapOf<LocalDate, Int>()
 
   var period = start.firstDay.periodStart(granularity)

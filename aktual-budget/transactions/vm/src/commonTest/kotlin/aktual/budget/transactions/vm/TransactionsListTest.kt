@@ -384,7 +384,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
 
     // when
     val edit = localChange("transactions", row = "a", column = "notes", "New")
-    sync.sendMessages(listOf(edit))
+    sync.sendMessages([edit])
     advanceUntilIdle()
 
     // then

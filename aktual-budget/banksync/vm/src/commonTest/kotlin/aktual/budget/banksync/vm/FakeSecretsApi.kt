@@ -5,7 +5,7 @@ import aktual.api.model.banksync.BankSyncSecret
 import aktual.api.model.banksync.SecretResponse
 
 internal class FakeSecretsApi : SecretsApi {
-  val set = mutableListOf<Pair<BankSyncSecret, String?>>()
+  val set: MutableList<Pair<BankSyncSecret, String?>> = []
   var response: SecretResponse = SecretResponse.Success
 
   override suspend fun set(secret: BankSyncSecret, value: String?): SecretResponse {

@@ -21,7 +21,7 @@ import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 
 class FormulaFieldScreenTest {
-  private val changes = mutableListOf<String>()
+  private val changes: MutableList<String> = []
   private var closed = false
 
   @Test

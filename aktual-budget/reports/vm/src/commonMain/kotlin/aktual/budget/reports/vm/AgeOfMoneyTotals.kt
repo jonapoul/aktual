@@ -51,5 +51,5 @@ private fun TransactionFilterCompiler.counterpartFilter(
   return compile(accountConditions, op)
 }
 
-private val INVERTIBLE =
-  setOf<Operator>(Is, IsNot, OneOf, NotOneOf, OnBudget, OffBudget, Contains, DoesNotContain)
+private val INVERTIBLE: Set<Operator> =
+  [Is, IsNot, OneOf, NotOneOf, OnBudget, OffBudget, Contains, DoesNotContain]

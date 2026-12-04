@@ -39,7 +39,7 @@ internal constructor(
   suspend fun files(): List<LogFile> =
     withContext(contexts.io) {
       val dir = storage.directory()
-      if (!fileSystem.exists(dir)) return@withContext emptyList()
+      if (!fileSystem.exists(dir)) return@withContext []
 
       fileSystem
         .list(dir)
@@ -57,14 +57,14 @@ internal constructor(
   suspend fun dates(): List<LocalDate> =
     withContext(contexts.io) {
       val dir = storage.directory()
-      if (!fileSystem.exists(dir)) return@withContext emptyList()
+      if (!fileSystem.exists(dir)) return@withContext []
       fileSystem.list(dir).mapNotNull { LogFileFormat.parseFileName(it.name) }.sortedDescending()
     }
 
   // Emits every line in the date's file, then again whenever it grows. Only today's file grows
   fun watch(date: LocalDate): Flow<List<LogLine>> = flow {
     val path = path(date)
-    val lines = mutableListOf<LogLine>()
+    val lines: MutableList<LogLine> = []
     var offset = 0L
     var first = true
 
@@ -138,6 +138,6 @@ internal constructor(
     val POLL_INTERVAL = 1.seconds
     const val TIMESTAMP_LENGTH = 23
     val NEWLINE = "\n".encodeUtf8()
-    val ERROR_MARKERS = listOf(" / E / ", " / A / ")
+    val ERROR_MARKERS = [" / E / ", " / A / "]
   }
 }

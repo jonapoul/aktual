@@ -465,7 +465,7 @@ class EditTransactionViewModelTest {
           .containsExactlyInAnyOrder("Amex", "Barclays", "Chase", "Mortgage")
         prop(TransactionOptions::categoryGroups)
           .extracting { group -> group.categories.map { it.name } }
-          .containsExactly(listOf("Additional", "Building", "Car"))
+          .containsExactly(["Additional", "Building", "Car"])
       }
       cancelAndIgnoreRemainingEvents()
     }
@@ -561,11 +561,11 @@ class EditTransactionViewModelTest {
       }
       assertThat(sync.calls)
         .containsExactly(
-          listOf(
+          [
             LocalChange(TRANSACTIONS, "t", "category", Null),
             LocalChange(TRANSACTIONS, "t", "amount", MessageValue.Number(-2500)),
             LocalChange(TRANSACTIONS, "t", "notes", MessageValue.String("Lunch")),
-          ),
+          ],
         )
     }
   }
@@ -620,7 +620,7 @@ class EditTransactionViewModelTest {
     }
     assertThat(sync.calls)
       .containsExactly(
-        listOf(LocalChange(TRANSACTIONS, "t", "schedule", MessageValue.String("rent"))),
+        [LocalChange(TRANSACTIONS, "t", "schedule", MessageValue.String("rent"))],
       )
   }
 
@@ -671,7 +671,7 @@ class EditTransactionViewModelTest {
         val merged = awaitItem()
         assertThat(merged).isInstanceOf<MergedPayees>().prop(MergedPayees::payees).isEqualTo(unused)
         assertThat(viewModel.unusedPayees.value).isNull()
-        assertThat(renames.added).containsExactly(listOf("Argos") to PayeeId("b"))
+        assertThat(renames.added).containsExactly(["Argos"] to PayeeId("b"))
         assertThat(PayeeDao(this@runSyncedTest).unused()).doesNotContain(PayeeId("a"))
         assertThat(PayeeDao(this@runSyncedTest)[PayeeId("a")]?.tombstone).isEqualTo(true)
 
@@ -839,7 +839,7 @@ class EditTransactionViewModelTest {
         while (loaded.isWorking || loaded.mode.form.hasChanges) loaded = awaitLoaded()
         assertThat(sync.calls)
           .containsExactly(
-            listOf(LocalChange(TRANSACTIONS, "t", "notes", MessageValue.String("Lunch"))),
+            [LocalChange(TRANSACTIONS, "t", "notes", MessageValue.String("Lunch"))],
           )
         cancelAndIgnoreRemainingEvents()
       }
@@ -916,7 +916,7 @@ class EditTransactionViewModelTest {
       viewModel.delete()
 
       assertThatNextEmissionIsEqualTo(Deleted)
-      assertThat(sync.calls).containsExactly(listOf(tombstone(TRANSACTIONS, "t")))
+      assertThat(sync.calls).containsExactly([tombstone(TRANSACTIONS, "t")])
     }
   }
 
@@ -933,7 +933,7 @@ class EditTransactionViewModelTest {
         viewModel.setNotes("Lunch")
         awaitEdit()
 
-        elsewhere.sendMessages(listOf(localChange(TRANSACTIONS, "t", "amount", -5000L)))
+        elsewhere.sendMessages([localChange(TRANSACTIONS, "t", "amount", -5000L)])
         scope.advanceUntilIdle()
 
         // The draft follows what it hasn't changed
@@ -951,7 +951,7 @@ class EditTransactionViewModelTest {
         scope.advanceUntilIdle()
         assertThat(sync.calls)
           .containsExactly(
-            listOf(LocalChange(TRANSACTIONS, "t", "notes", MessageValue.String("Lunch"))),
+            [LocalChange(TRANSACTIONS, "t", "notes", MessageValue.String("Lunch"))],
           )
         cancelAndIgnoreRemainingEvents()
       }
@@ -969,7 +969,7 @@ class EditTransactionViewModelTest {
         viewModel.setPayee(PayeeId("b"))
         awaitEdit()
 
-        elsewhere.sendMessages(listOf(localChange(TRANSACTIONS, "t", "description", "c")))
+        elsewhere.sendMessages([localChange(TRANSACTIONS, "t", "description", "c")])
         scope.advanceUntilIdle()
 
         var loaded = awaitLoaded()
@@ -1035,7 +1035,7 @@ class EditTransactionViewModelTest {
         viewModel.setNotes("Lunch")
         awaitEdit()
 
-        elsewhere.sendMessages(listOf(tombstone(TRANSACTIONS, "t")))
+        elsewhere.sendMessages([tombstone(TRANSACTIONS, "t")])
         scope.advanceUntilIdle()
 
         var loaded = awaitLoaded()
@@ -1074,7 +1074,7 @@ class EditTransactionViewModelTest {
       viewModel.state.test {
         awaitEdit()
 
-        elsewhere.sendMessages(listOf(tombstone(TRANSACTIONS, "t")))
+        elsewhere.sendMessages([tombstone(TRANSACTIONS, "t")])
         scope.advanceUntilIdle()
 
         var state = awaitItem()
@@ -1231,10 +1231,10 @@ class EditTransactionViewModelTest {
       while (loaded.isWorking || loaded.mode.form.hasChanges) loaded = awaitLoaded()
       assertThat(sync.calls)
         .containsExactly(
-          listOf(
+          [
             localChange(TRANSACTIONS, "p", "isParent", false),
             tombstone(TRANSACTIONS, "p1"),
-          ),
+          ],
         )
       cancelAndIgnoreRemainingEvents()
     }
@@ -1379,11 +1379,11 @@ class EditTransactionViewModelTest {
       assertThatNextEmissionIsEqualTo(Deleted)
       assertThat(sync.calls)
         .containsExactly(
-          listOf(tombstone(TRANSACTIONS, "t")),
-          listOf(
+          [tombstone(TRANSACTIONS, "t")],
+          [
             tombstone(TRANSACTIONS, "o"),
             LocalChange(TRANSACTIONS, "t", "transferred_id", Null),
-          ),
+          ],
         )
     }
   }
@@ -1402,7 +1402,7 @@ class EditTransactionViewModelTest {
     scope.testScheduler.advanceUntilIdle()
 
     assertThat(sync.calls)
-      .containsExactly(listOf(localChange(PREFERENCES, "sync-transfer-date", "value", "true")))
+      .containsExactly([localChange(PREFERENCES, "sync-transfer-date", "value", "true")])
   }
 
   @Test
@@ -1427,8 +1427,8 @@ class EditTransactionViewModelTest {
         assertThatNextEmissionIsEqualTo(Saved)
         assertThat(sync.calls)
           .containsExactly(
-            listOf(localChange(TRANSACTIONS, "t", "date", 20250602L)),
-            listOf(localChange(TRANSACTIONS, "o", "date", 20250602L)),
+            [localChange(TRANSACTIONS, "t", "date", 20250602L)],
+            [localChange(TRANSACTIONS, "o", "date", 20250602L)],
           )
       }
     }
@@ -1615,7 +1615,7 @@ class EditTransactionViewModelTest {
   @Test
   fun `Saving a new transaction learns its category`() = runDatabaseTest { scope ->
     insertEntities()
-    val learned = mutableListOf<Set<TransactionId>>()
+    val learned: MutableList<Set<TransactionId>> = []
     val target = EditTransactionTarget.New(AccountId("a"))
     val viewModel = createViewModel(scope, target = target, learner = { learned += it.toSet() })
 
@@ -1638,7 +1638,7 @@ class EditTransactionViewModelTest {
   fun `Saving an edited category learns it`() = runDatabaseTest { scope ->
     insertEntities()
     TransactionDao(this).insertTransaction("t", account = "a", category = "a", payee = "a")
-    val learned = mutableListOf<Set<TransactionId>>()
+    val learned: MutableList<Set<TransactionId>> = []
     val viewModel = createViewModel(scope, id = "t", learner = { learned += it.toSet() })
 
     viewModel.events.test {
@@ -1797,13 +1797,13 @@ class EditTransactionViewModelTest {
       assertThat(tags.map { it.name to it.color }).containsExactly("food" to null)
       assertThat(sync.calls)
         .containsExactly(
-          listOf(
+          [
             LocalChange(TAGS, "tag", "id", MessageValue.String("tag")),
             LocalChange(TAGS, "tag", "tag", MessageValue.String("food")),
             LocalChange(TAGS, "tag", "color", Null),
             LocalChange(TAGS, "tag", "description", Null),
             LocalChange(TAGS, "tag", "tombstone", MessageValue.Number(0)),
-          ),
+          ],
         )
       cancelAndIgnoreRemainingEvents()
     }
@@ -1863,7 +1863,7 @@ class EditTransactionViewModelTest {
         prop(TransactionOptions::showHiddenCategories).isFalse()
         prop(TransactionOptions::categoryGroups)
           .extracting { group -> group.categories.map { it.name } }
-          .containsExactly(listOf("Additional", "Building", "Car"))
+          .containsExactly(["Additional", "Building", "Car"])
       }
 
       viewModel.toggleHiddenCategories()
@@ -1873,7 +1873,7 @@ class EditTransactionViewModelTest {
       assertThat(form.options.categoryGroups)
         .extracting { group -> group.categories.map { it.name to it.isHidden } }
         .containsExactly(
-          listOf("Additional" to false, "Building" to false, "Car" to false, "Drinks" to true),
+          ["Additional" to false, "Building" to false, "Car" to false, "Drinks" to true],
         )
       cancelAndIgnoreRemainingEvents()
     }
@@ -2001,7 +2001,7 @@ class EditTransactionViewModelTest {
   fun `A saved state that can't be read is ignored`() = runDatabaseTest { scope ->
     insertEntities()
     TransactionDao(this).insertTransaction("t", account = "a", category = "a", payee = "a")
-    val savedState = SavedStateHandle(mapOf("draft" to encodeToSavedState(listOf("junk"))))
+    val savedState = SavedStateHandle(mapOf("draft" to encodeToSavedState(["junk"])))
     val viewModel = createViewModel(scope, id = "t", savedState = savedState)
 
     viewModel.state.test {
@@ -2107,12 +2107,11 @@ class EditTransactionViewModelTest {
         Rules(
           id = RuleId("rule"),
           stage = null,
-          conditions =
-            listOf(Condition(field = Payee, operator = Is, value = JsonPrimitive(payee))),
+          conditions = [Condition(field = Payee, operator = Is, value = JsonPrimitive(payee))],
           actions =
-            listOf(
+            [
               RuleAction(value = JsonPrimitive(category), op = RuleAction.Op.Set, field = Category),
-            ),
+            ],
           tombstone = false,
           conditions_op = And,
         ),
@@ -2126,9 +2125,9 @@ class EditTransactionViewModelTest {
           id = RuleId("split"),
           stage = null,
           conditions =
-            listOf(Condition(field = Category, operator = Is, value = JsonPrimitive(category))),
+            [Condition(field = Category, operator = Is, value = JsonPrimitive(category))],
           actions =
-            listOf(
+            [
               RuleAction(
                 value = JsonPrimitive(50),
                 op = SetSplitAmount,
@@ -2139,7 +2138,7 @@ class EditTransactionViewModelTest {
                 op = SetSplitAmount,
                 options = RuleAction.Options(method = Remainder, splitIndex = 2),
               ),
-            ),
+            ],
           tombstone = false,
           conditions_op = And,
         ),
@@ -2231,8 +2230,8 @@ class EditTransactionViewModelTest {
   }
 
   private class FakePayeeRenameRules(private val failure: Exception? = null) : PayeeRenameRules {
-    val added = mutableListOf<Pair<Collection<String>, PayeeId>>()
-    val undone = mutableListOf<PayeeRename>()
+    val added: MutableList<Pair<Collection<String>, PayeeId>> = []
+    val undone: MutableList<PayeeRename> = []
 
     override suspend fun add(fromNames: Collection<String>, to: PayeeId): PayeeRename {
       failure?.let { throw it }
@@ -2310,7 +2309,7 @@ class EditTransactionViewModelTest {
     private val gate: CompletableDeferred<Unit>? = null,
     private val appliedTo: SyncDao? = null,
   ) : BudgetSync {
-    val calls = mutableListOf<List<LocalChange>>()
+    val calls: MutableList<List<LocalChange>> = []
 
     override suspend fun invoke(changes: List<LocalChange>) {
       appliedTo?.sendMessages(changes)
@@ -2346,12 +2345,12 @@ class EditTransactionViewModelTest {
     // Food has 50.00 budgeted in June 2025
     @Suppress("MaxLineLength")
     val BUDGET =
-      listOf(
+      [
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('usual', 'Usual', 0, 1), ('income', 'Income', 1, 2)",
         "INSERT INTO categories(id, name, is_income, cat_group, sort_order) VALUES ('food', 'Food', 0, 'usual', 1), ('rent', 'Rent', 0, 'usual', 2), ('salary', 'Salary', 1, 'income', 1)",
         "INSERT INTO category_mapping(id, transferId) VALUES ('food', 'food'), ('rent', 'rent'), ('salary', 'salary')",
         "INSERT INTO zero_budgets(id, month, category, amount) VALUES ('202506-food', 202506, 'food', 5000)",
-      )
+      ]
 
     // What insertTransaction() gives a row on DATE_1
     val SORT_ORDER = DATE_1.toEpochDays().days.inWholeMilliseconds

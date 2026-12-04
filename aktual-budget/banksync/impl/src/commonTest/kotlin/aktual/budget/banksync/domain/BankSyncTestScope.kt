@@ -70,7 +70,7 @@ internal class BankSyncTestScope(
 ) : BudgetSync {
   private val backgroundScope = testScope.backgroundScope
 
-  val syncCalls = mutableListOf<List<LocalChange>>()
+  val syncCalls: MutableList<List<LocalChange>> = []
   var syncError: Exception? = null
   // How many invoke() calls succeed before [syncError] is thrown
   var syncErrorAfter = 0

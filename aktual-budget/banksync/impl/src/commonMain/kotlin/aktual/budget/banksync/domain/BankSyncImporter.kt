@@ -96,9 +96,9 @@ internal constructor(
         // it's only saved with the rest of the batch
         val startingBalance = insertStartingBalance(account, balance, date)
         val reconciled = reconcile(download.transactions, options, setAccount = false)
-        reconciled.copy(added = listOf(startingBalance) + reconciled.added)
+        reconciled.copy(added = [startingBalance] + reconciled.added)
       } else {
-        val transactions = if (settings.importTransactions) download.transactions else emptyList()
+        val transactions = if (settings.importTransactions) download.transactions else []
         val reconciled = reconcile(transactions, options, setAccount = true)
         download.currentBalance?.let { balance ->
           updateAccount(AccountUpdate(account, balanceCurrent = Patch.To(balance)))
@@ -122,8 +122,8 @@ internal constructor(
     }
     val matched = match(normalized, options, rules)
 
-    val inserts = mutableListOf<NewTransaction>()
-    val updates = mutableListOf<TransactionUpdate>()
+    val inserts: MutableList<NewTransaction> = []
+    val updates: MutableList<TransactionUpdate> = []
     for (transaction in matched) {
       val match = transaction.match
       when {
@@ -228,8 +228,8 @@ internal constructor(
     options: Options,
     rules: LoadedRules,
   ): List<Matched> {
-    val hasMatched = mutableSetOf<TransactionId>()
-    val exactMatchedParents = mutableSetOf<TransactionId>()
+    val hasMatched: MutableSet<TransactionId> = []
+    val exactMatchedParents: MutableSet<TransactionId> = []
 
     // Run the rules, then match on imported_id, the most reliable match
     val matched = normalized.map { n ->
@@ -242,8 +242,7 @@ internal constructor(
         hasMatched += exact.id
         if (exact.isParent) exactMatchedParents += exact.id
       }
-      val fuzzy =
-        if (exact == null) fuzzyCandidates(transaction, n.importedId, options) else emptyList()
+      val fuzzy = if (exact == null) fuzzyCandidates(transaction, n.importedId, options) else []
       Matched(transaction, n.importedId, n.rawSyncedData, fuzzy, exact)
     }
 
@@ -308,7 +307,7 @@ internal constructor(
         date = date?.takeIf { it != existing.date },
       )
 
-    val updates = mutableListOf<TransactionUpdate>()
+    val updates: MutableList<TransactionUpdate> = []
     if (update != TransactionUpdate(existing.id)) updates += update
 
     // A split's children follow the parent's cleared flag and date

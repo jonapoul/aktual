@@ -27,7 +27,7 @@ internal class Transfers(
   // Whether the other side follows a changed date, see TransactionWriter.write
   private val syncDates: Boolean = false,
 ) {
-  private val movedSplits = mutableSetOf<TransactionId>()
+  private val movedSplits: MutableSet<TransactionId> = []
 
   suspend fun run(touched: TouchedTransactions) {
     for (id in touched.added) transactionDao.row(id)?.let { onInsert(it) }
@@ -128,7 +128,7 @@ internal class Transfers(
   // Upstream leaves the other parts behind. Their own transfers don't follow
   private suspend fun moveSplit(parent: TransactionId?, moved: TransactionId, date: LocalDate?) {
     if (parent == null || date == null || !movedSplits.add(parent)) return
-    for (id in listOf(parent) + transactionDao.childIds(listOf(parent)) - moved) {
+    for (id in [parent] + transactionDao.childIds([parent]) - moved) {
       val row = transactionDao.row(id)?.takeIf { it.tombstone != true } ?: continue
       if (row.date != date) batch.update(TransactionUpdate(id = id, date = date))
     }

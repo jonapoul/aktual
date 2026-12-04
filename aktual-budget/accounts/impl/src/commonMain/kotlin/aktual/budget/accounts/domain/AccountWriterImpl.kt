@@ -59,8 +59,8 @@ class AccountWriterImpl(
   ): AccountUndo {
     val account = checkNotNull(accountDao[id]) { "Account $id not found" }
     val oldNotes = if (notes is To) notes(id) else null
-    val changes = mutableListOf<LocalChange>()
-    val undo = mutableListOf<LocalChange>()
+    val changes: MutableList<LocalChange> = []
+    val undo: MutableList<LocalChange> = []
     if (name is To) {
       changes += localChange(ACCOUNTS, id.value, "name", name.value)
       undo += localChange(ACCOUNTS, id.value, "name", account.name)
@@ -83,7 +83,7 @@ class AccountWriterImpl(
 
   override suspend fun reopen(id: AccountId): AccountUndo {
     sync(localChange(ACCOUNTS, id.value, CLOSED, false))
-    return AccountUndo(listOf(localChange(ACCOUNTS, id.value, CLOSED, true)))
+    return AccountUndo([localChange(ACCOUNTS, id.value, CLOSED, true)])
   }
 
   override suspend fun close(
@@ -99,7 +99,7 @@ class AccountWriterImpl(
     val properties = accountDao.properties(id)
     if (properties.transactionCount == 0L) {
       sync(tombstone(ACCOUNTS, id.value))
-      return CloseOutcome(Deleted, AccountUndo(listOf(untombstone(ACCOUNTS, id.value))))
+      return CloseOutcome(Deleted, AccountUndo([untombstone(ACCOUNTS, id.value)]))
     }
 
     val balance = properties.balance
@@ -108,7 +108,7 @@ class AccountWriterImpl(
 
     val closing =
       writer.write(runTransfers = true) {
-        add(listOf(localChange(ACCOUNTS, id.value, CLOSED, true)))
+        add([localChange(ACCOUNTS, id.value, CLOSED, true)])
         if (balance != Zero && transferTo != null) {
           val payee =
             checkNotNull(payeeDao.transferPayee(transferTo)) { "No transfer payee for $transferTo" }
@@ -126,8 +126,7 @@ class AccountWriterImpl(
           null
         }
       }
-    val undo =
-      AccountUndo(listOf(localChange(ACCOUNTS, id.value, CLOSED, false)), setOfNotNull(closing))
+    val undo = AccountUndo([localChange(ACCOUNTS, id.value, CLOSED, false)], setOfNotNull(closing))
     return CloseOutcome(Closed, undo)
   }
 
@@ -171,10 +170,10 @@ class AccountWriterImpl(
     val id = uuidGenerator(::AccountGroupId)
     val sortOrder = (groupDao.maxSortOrder() ?: 0.0) + SORT_INCREMENT
     sync(
-      listOf(
+      [
         localChange(ACCOUNT_GROUPS, id.value, "name", name),
         sortOrder(ACCOUNT_GROUPS, id.value, sortOrder),
-      ),
+      ],
     )
     return id
   }
@@ -184,7 +183,7 @@ class AccountWriterImpl(
     checkNotNull(group) { "Account group $id not found" }
     checkGroupName(name, except = id)
     sync(localChange(ACCOUNT_GROUPS, id.value, "name", name))
-    return AccountUndo(listOf(localChange(ACCOUNT_GROUPS, id.value, "name", group.name)))
+    return AccountUndo([localChange(ACCOUNT_GROUPS, id.value, "name", group.name)])
   }
 
   override suspend fun deleteGroup(id: AccountGroupId): AccountUndo {
@@ -240,7 +239,7 @@ class AccountWriterImpl(
     if (existing != null) throw GroupNameTakenException(existing.name.orEmpty())
   }
 
-  private suspend fun sync(change: LocalChange) = sync(listOf(change))
+  private suspend fun sync(change: LocalChange) = sync([change])
 
   private suspend fun sync(changes: List<LocalChange>) = budgetSync(changes)
 

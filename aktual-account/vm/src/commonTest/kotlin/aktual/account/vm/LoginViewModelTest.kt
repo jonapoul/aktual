@@ -158,10 +158,10 @@ internal class LoginViewModelTest {
   @Test
   fun `Unknown login methods are filtered out`() = runLoginTest {
     coEvery { loginRequester.fetchLoginMethods() } returns
-      listOf(
+      [
         AvailableLoginMethod(method = Unknown, displayName = "SAML", isActive = true),
         AvailableLoginMethod(method = Header, displayName = "Header", isActive = true),
-      )
+      ]
 
     viewModel.loginMethods.test {
       assertThat(awaitItem()).isEmpty()
@@ -177,7 +177,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `API key is offered alongside password when the server lists no methods`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+    coEvery { loginRequester.fetchLoginMethods() } returns []
 
     viewModel.loginMethods.test {
       assertThat(awaitItem()).isEmpty()

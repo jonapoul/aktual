@@ -29,7 +29,7 @@ class ForecastContributorsTest {
         startingBalances = mapOf(CHECKING to 100_000L),
         dailyTotals = mapOf(LocalDate(2026, 1, 1) to 10_000L, LocalDate(2026, 3, 31) to -5_000L),
         occurrences =
-          listOf(
+          [
             occurrence(SALARY, LocalDate(2026, 1, 1), 50_000),
             occurrence(RENT, LocalDate(2026, 1, 1), -30_000),
             occurrence(SALARY, LocalDate(2026, 2, 1), 50_000),
@@ -37,7 +37,7 @@ class ForecastContributorsTest {
             occurrence(BILL, LocalDate(2026, 2, 15), -1_000),
             // Outside the range
             occurrence(BILL, LocalDate(2026, 4, 15), -1_000),
-          ),
+          ],
       )
 
     assertThat(data.contributors).isNotNull().all {
@@ -72,7 +72,7 @@ class ForecastContributorsTest {
       )
     val occurrences =
       buildScheduleOccurrences(
-        schedules = listOf(schedule),
+        schedules = [schedule],
         end = LocalDate(2026, 3, 31),
         transferAccounts = mapOf(SAVINGS_PAYEE to SAVINGS),
         postedDates = emptyMap(),
@@ -111,7 +111,7 @@ class ForecastContributorsTest {
         accounts = setOf(CHECKING, null),
         startingBalances = emptyMap(),
         dailyTotals = emptyMap(),
-        occurrences = listOf(occurrence(BILL, LocalDate(2026, 2, 1), -40, account = null)),
+        occurrences = [occurrence(BILL, LocalDate(2026, 2, 1), -40, account = null)],
       )
 
     assertThat(data.contributors?.outflows)
@@ -127,7 +127,7 @@ class ForecastContributorsTest {
         accounts = emptySet(),
         startingBalances = emptyMap(),
         dailyTotals = emptyMap(),
-        occurrences = emptyList(),
+        occurrences = [],
       )
     val tracking =
       calculateTrackingBudgetForecast(

@@ -564,23 +564,23 @@ private fun changesBetween(form: ScheduleForm, saved: ScheduleForm): Changes {
 private val ScheduleAmount.values: List<Amount>
   get() =
     when (this) {
-      is Exactly -> listOf(amount)
-      is Approximately -> listOf(amount)
-      is Between -> listOf(from, to)
+      is Exactly -> [amount]
+      is Approximately -> [amount]
+      is Between -> [from, to]
     }
 
 private val RecurConfig.repeatKey: List<Any?>
-  get() = listOf(frequency, interval ?: 1, patterns)
+  get() = [frequency, interval ?: 1, patterns]
 
 // Unknown modes are shown as never ending, so they compare the same
 private val RecurConfig.endKey: List<Any?>
   get() =
     when (endMode) {
-      AfterNOccurrences -> listOf(endMode, endOccurrences)
-      OnDate -> listOf(endMode, endDate)
+      AfterNOccurrences -> [endMode, endOccurrences]
+      OnDate -> [endMode, endDate]
       Never,
       Unknown,
-      null -> emptyList()
+      null -> []
     }
 
 @Composable

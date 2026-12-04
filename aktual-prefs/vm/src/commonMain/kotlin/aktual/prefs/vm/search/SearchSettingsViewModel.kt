@@ -76,7 +76,7 @@ internal constructor(
     if (!isShown(page)) {
       emptyList()
     } else {
-      buildList { addEntry(page, entry, path = emptyList(), isPage = true, flag = null) }
+      buildList { addEntry(page, entry, path = [], isPage = true, flag = null) }
     }
 
   private fun isShown(page: SettingsPage): Boolean =

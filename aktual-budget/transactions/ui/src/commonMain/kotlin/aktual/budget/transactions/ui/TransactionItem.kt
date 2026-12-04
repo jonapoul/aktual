@@ -762,13 +762,13 @@ private fun textStyle(fontSize: TextUnit, fontWeight: FontWeight? = null): TextS
 private data class ShimmerRowWidths(val payee: Float, val category: Float, val amount: Float)
 
 private val ShimmerWidths =
-  listOf(
+  [
     ShimmerRowWidths(payee = 0.45f, category = 0.3f, amount = 0.8f),
     ShimmerRowWidths(payee = 0.7f, category = 0.25f, amount = 1f),
     ShimmerRowWidths(payee = 0.35f, category = 0.4f, amount = 0.7f),
     ShimmerRowWidths(payee = 0.55f, category = 0.2f, amount = 0.9f),
     ShimmerRowWidths(payee = 0.6f, category = 0.35f, amount = 0.75f),
-  )
+  ]
 
 private val ShimmerDayWidth = 20.dp
 private val ShimmerMonthWidth = 24.dp

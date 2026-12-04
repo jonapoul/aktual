@@ -50,8 +50,8 @@ private data class DemoLink(
 )
 
 private val DemoLinks =
-  listOf(
+  [
     DemoLink(account = "Bank of America", bank = "Bank of America", source = SimpleFin),
     DemoLink(account = "HSBC", bank = "HSBC", source = SimpleFin),
     DemoLink(account = "Deutsche Bank", bank = "Deutsche Bank", source = GoCardless),
-  )
+  ]

@@ -59,7 +59,7 @@ internal suspend fun BudgetDatabase.insertLocation(
 internal class FakeAddressLookup : AddressLookup {
   val enabled = MutableStateFlow(false)
   val book = MutableStateFlow(AddressBook.Empty)
-  val requests = mutableListOf<Coordinates>()
+  val requests: MutableList<Coordinates> = []
 
   override val isEnabled: Flow<Boolean> = enabled
   override val addresses: Flow<AddressBook> = book

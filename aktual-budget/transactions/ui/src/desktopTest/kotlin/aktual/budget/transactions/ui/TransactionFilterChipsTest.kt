@@ -26,7 +26,7 @@ class TransactionFilterChipsTest {
   @Test
   fun `Adding a filter picks a field, then adds the condition on Done`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent {
       TransactionFilterChips(
         conditions = ConditionSet(emptyList()),
@@ -49,10 +49,10 @@ class TransactionFilterChipsTest {
   @Test
   fun `Unsaved conditions are saved under a new name`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent {
       TransactionFilterChips(
-        conditions = ConditionSet(listOf(newCondition(Cleared))),
+        conditions = ConditionSet([newCondition(Cleared)]),
         entities = ENTITIES,
         saved = SavedFiltersState(),
         onAction = { actions += it },
@@ -73,12 +73,12 @@ class TransactionFilterChipsTest {
   @Test
   fun `A modified saved filter can be updated`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     val filter =
-      SavedFilter(TransactionFilterId("f"), "Groceries", ConditionSet(listOf(newCondition(Payee))))
+      SavedFilter(TransactionFilterId("f"), "Groceries", ConditionSet([newCondition(Payee)]))
     setPreviewContent {
       TransactionFilterChips(
-        conditions = ConditionSet(listOf(newCondition(Cleared))),
+        conditions = ConditionSet([newCondition(Cleared)]),
         entities = ENTITIES,
         saved = SavedFiltersState(persistentListOf(filter), applied = filter, isModified = true),
         onAction = { actions += it },

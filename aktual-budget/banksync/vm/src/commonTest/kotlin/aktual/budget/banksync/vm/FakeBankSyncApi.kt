@@ -16,14 +16,14 @@ import aktual.budget.model.AccountSyncSource
 internal class FakeBankSyncApi(vararg statuses: Pair<AccountSyncSource, BankSyncStatusResponse>) :
   BankSyncApi {
   val statuses = statuses.toMap().toMutableMap()
-  val requested = mutableListOf<AccountSyncSource>()
+  val requested: MutableList<AccountSyncSource> = []
   val accounts = mutableMapOf<AccountSyncSource, BankSyncAccountsResponse>()
-  val listed = mutableListOf<AccountSyncSource>()
-  val removedRequisitions = mutableListOf<String>()
+  val listed: MutableList<AccountSyncSource> = []
+  val removedRequisitions: MutableList<String> = []
   val banks = mutableMapOf<String, GoCardlessBanksResponse>()
-  val bankRequests = mutableListOf<String>()
+  val bankRequests: MutableList<String> = []
   var login: GoCardlessLoginResponse? = null
-  val logins = mutableListOf<String>()
+  val logins: MutableList<String> = []
   val polls = ArrayDeque<GoCardlessAccountsResponse>()
 
   override suspend fun status(source: AccountSyncSource): BankSyncStatusResponse {

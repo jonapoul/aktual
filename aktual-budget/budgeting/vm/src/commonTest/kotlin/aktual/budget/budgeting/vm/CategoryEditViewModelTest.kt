@@ -49,7 +49,7 @@ class CategoryEditViewModelTest {
     viewModel.startAdd()
     viewModel.createCategory(USUAL, "Rent")
 
-    assertThat(writer.calls).containsExactly(listOf("createCategory", USUAL, "Rent"))
+    assertThat(writer.calls).containsExactly(["createCategory", USUAL, "Rent"])
     assertThat(viewModel.dialog.value).isNull()
   }
 
@@ -58,7 +58,7 @@ class CategoryEditViewModelTest {
     viewModel.startAdd()
     viewModel.createGroup("Bills")
 
-    assertThat(writer.calls).containsExactly(listOf("createGroup", "Bills"))
+    assertThat(writer.calls).containsExactly(["createGroup", "Bills"])
   }
 
   @Test
@@ -81,7 +81,7 @@ class CategoryEditViewModelTest {
     viewModel.startRename(CategoryTarget.Group(USUAL, "Usual"))
     viewModel.rename("Everyday")
 
-    assertThat(writer.calls).containsExactly(listOf("renameGroup", USUAL, "Everyday"))
+    assertThat(writer.calls).containsExactly(["renameGroup", USUAL, "Everyday"])
     assertThat(viewModel.dialog.value).isNull()
   }
 
@@ -153,14 +153,14 @@ class CategoryEditViewModelTest {
 
       val event = awaitItem()
       assertThat(event).isInstanceOf<CategoryEditEvent.Deleted>()
-      assertThat(writer.calls.last()).isEqualTo(listOf("deleteCategory", FOOD, FUN))
+      assertThat(writer.calls.last()).isEqualTo(["deleteCategory", FOOD, FUN])
       assertThat(viewModel.dialog.value).isNull()
 
       val token = event.token
       viewModel.undo(token)
       viewModel.undo(token)
       runCurrent()
-      assertThat(budgetWriter.calls).containsExactly(listOf("undo", token))
+      assertThat(budgetWriter.calls).containsExactly(["undo", token])
     }
   }
 
@@ -170,7 +170,7 @@ class CategoryEditViewModelTest {
       viewModel.setGroupHidden(USUAL, hidden = true)
 
       assertThat(awaitItem()).isInstanceOf<CategoryEditEvent.Updated>()
-      assertThat(writer.calls).containsExactly(listOf("setGroupHidden", USUAL, true))
+      assertThat(writer.calls).containsExactly(["setGroupHidden", USUAL, true])
     }
   }
 
@@ -187,7 +187,7 @@ class CategoryEditViewModelTest {
   }
 
   private class FakeCategoryWriter : CategoryWriter {
-    val calls = mutableListOf<List<Any?>>()
+    val calls: MutableList<List<Any?>> = []
     var nameResult: NameResult<Unit> = NameResult.Saved(Unit)
     var transferRequired = false
     var fail = false
@@ -234,23 +234,22 @@ class CategoryEditViewModelTest {
 
   private object FakeCategoryOrder : CategoryOrder {
     override suspend fun load() =
-      listOf(
+      [
         OrderedGroup(
           id = USUAL,
           name = "Usual",
           isIncome = false,
           isHidden = false,
-          categories =
-            listOf(OrderedCategory(FOOD, "Food", false), OrderedCategory(FUN, "Fun", false)),
+          categories = [OrderedCategory(FOOD, "Food", false), OrderedCategory(FUN, "Fun", false)],
         ),
         OrderedGroup(
           id = INCOME,
           name = "Income",
           isIncome = true,
           isHidden = false,
-          categories = listOf(OrderedCategory(SALARY, "Salary", false)),
+          categories = [OrderedCategory(SALARY, "Salary", false)],
         ),
-      )
+      ]
 
     override suspend fun save(groups: List<OrderedGroup>) = Unit
   }

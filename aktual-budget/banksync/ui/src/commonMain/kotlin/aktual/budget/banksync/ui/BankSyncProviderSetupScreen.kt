@@ -261,14 +261,14 @@ private fun CredentialField(
 }
 
 // The Enable Banking key is a whole .pem file, so it's shown to check it pasted in properly
-private val SecretCredentials =
-  setOf<ProviderCredential>(
+private val SecretCredentials: Set<ProviderCredential> =
+  [
     GoCardlessSecretKey,
     SimpleFinToken,
     PluggyAiClientSecret,
     AkahuAppToken,
     AkahuUserToken,
-  )
+  ]
 
 @Composable
 private fun credentialLabel(credential: ProviderCredential): String =

@@ -172,7 +172,7 @@ private fun networkDays(
     ?.let {
       return it
     }
-  val days = mutableSetOf<Double>()
+  val days: MutableSet<Double> = []
   for (value in values) {
     if (value is NumberValue) {
       days += truncate(value.value)

@@ -130,12 +130,12 @@ internal constructor(
 
     // Payees from the demo budget, so the rules give them their usual categories. Ranges in cents
     val Payments =
-      listOf(
+      [
         "Kroger" to 1500..12000,
         "Publix" to 1500..9000,
         "Home Depot" to 1000..25000,
         "Movies" to 1200..4000,
         "Online store" to 1000..15000,
-      )
+      ]
   }
 }

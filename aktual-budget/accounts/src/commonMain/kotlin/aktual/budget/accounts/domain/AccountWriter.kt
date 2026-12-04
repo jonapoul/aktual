@@ -87,7 +87,7 @@ interface AccountWriter {
 // The values a change replaced and the transactions it added, for [AccountWriter.undo]
 data class AccountUndo(
   val changes: List<LocalChange>,
-  val deleteTransactions: Set<TransactionId> = emptySet(),
+  val deleteTransactions: Set<TransactionId> = [],
 )
 
 data class CloseOutcome(val result: CloseResult, val undo: AccountUndo)

@@ -56,7 +56,7 @@ class BalanceForecastLoaderTest {
         date = 20260501,
       )
 
-      loader.balanceForecast(meta(accounts = listOf(AccountId("savings")))).test {
+      loader.balanceForecast(meta(accounts = [AccountId("savings")])).test {
         assertThat(awaitItem()).isInstanceOf<BalanceForecastData>().all {
           prop(BalanceForecastData::items).key(MAY.firstDay).isEqualTo(Amount(1000L))
           prop(BalanceForecastData::scheduledCount).isZero()
@@ -68,7 +68,7 @@ class BalanceForecastLoaderTest {
   fun `Starting today replaces the saved range`() = runLoaderTest { loader, sync ->
     sync.row(ACCOUNTS, "checking", "name" to "Checking", "offbudget" to false)
     val meta =
-      meta(accounts = listOf(AccountId("checking")))
+      meta(accounts = [AccountId("checking")])
         .copy(granularity = Daily, monthsFromToday = 2, yAxisBase = ZeroBased)
 
     loader.balanceForecast(meta).test {

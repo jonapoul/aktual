@@ -78,7 +78,7 @@ internal class BankSyncControllerImplTest {
     insertLinkedAccount(A, source = GoCardless, bankId = "requisition-1")
     insertLinkedAccount(B, source = EnableBanking, bankName = "ASPSP")
     insertLinkedAccount(C, source = Akahu)
-    api.responses += listOf("a", "b", "c").associate { "provider-$it" to success() }
+    api.responses += ["a", "b", "c"].associate { "provider-$it" to success() }
 
     controller(api).sync()
 
@@ -344,7 +344,7 @@ internal class BankSyncControllerImplTest {
       // Already running
       assertThat(controller.start()).isFalse()
 
-      assertThat(awaitItem()).isEqualTo(BankSyncProgress(isRunning = true, pending = listOf(A, B)))
+      assertThat(awaitItem()).isEqualTo(BankSyncProgress(isRunning = true, pending = [A, B]))
       var progress = awaitItem()
       while (progress.isRunning) progress = awaitItem()
 

@@ -22,7 +22,7 @@ private class MaterialIconsProvider :
 
 private val materialIcons =
   with(MaterialIcons) {
-    listOf(
+    [
       Apps,
       Archive,
       ArrowDownward,
@@ -83,5 +83,5 @@ private val materialIcons =
       Undo,
       Window,
       ZoomOut,
-    )
+    ]
   }

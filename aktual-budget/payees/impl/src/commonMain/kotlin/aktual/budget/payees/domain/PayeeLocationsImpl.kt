@@ -34,7 +34,7 @@ class PayeeLocationsImpl(
   override suspend fun save(payee: PayeeId, coordinates: Coordinates): PayeeLocationId {
     val id = uuidGenerator(::PayeeLocationId)
     budgetSync(
-      listOf(
+      [
         localChange(PAYEE_LOCATIONS, id.value, "payee_id", payee.value),
         localChange(PAYEE_LOCATIONS, id.value, "latitude", coordinates.latitude),
         localChange(PAYEE_LOCATIONS, id.value, "longitude", coordinates.longitude),
@@ -44,17 +44,17 @@ class PayeeLocationsImpl(
           "created_at",
           clock.now().toEpochMilliseconds(),
         ),
-      ),
+      ],
     )
     return id
   }
 
   override suspend fun delete(id: PayeeLocationId) {
-    budgetSync(listOf(tombstone(PAYEE_LOCATIONS, id.value)))
+    budgetSync([tombstone(PAYEE_LOCATIONS, id.value)])
   }
 
   override suspend fun restore(id: PayeeLocationId) {
-    budgetSync(listOf(untombstone(PAYEE_LOCATIONS, id.value)))
+    budgetSync([untombstone(PAYEE_LOCATIONS, id.value)])
   }
 
   override suspend fun forPayee(payee: PayeeId): List<PayeeLocation> =

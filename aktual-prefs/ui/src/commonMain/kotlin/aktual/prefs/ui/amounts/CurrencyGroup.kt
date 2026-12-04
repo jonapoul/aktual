@@ -30,7 +30,7 @@ internal fun CurrencyGroup(state: AmountSettingsState) =
       title = Strings.settingsCurrencyDefault,
       subtitle = null,
       searchPlaceholder = Strings.settingsCurrencySearch,
-      searchTerms = { c -> listOf(c.code, c.symbol) },
+      searchTerms = { c -> [c.code, c.symbol] },
       optionPrefix = { c ->
         // ISO 4217 codes start with the issuing country's ISO 3166 code, or EU for the euro
         Flag(if (c == None || c == Unknown) null else c.code.take(2))

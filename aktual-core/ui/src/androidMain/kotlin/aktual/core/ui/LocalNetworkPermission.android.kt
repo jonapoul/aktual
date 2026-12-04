@@ -11,7 +11,7 @@ actual fun rememberLocalNetworkPermissionRequest(
 ): () -> Unit {
   val request =
     rememberPermissionRequest(
-      permissions = arrayOf(ACCESS_LOCAL_NETWORK),
+      permissions = [ACCESS_LOCAL_NETWORK],
       openSettingsIfBlocked = openSettingsIfBlocked,
       onResult = onResult,
     )

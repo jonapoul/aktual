@@ -28,7 +28,7 @@ internal val ActualBudget =
     artifactId = "actual",
     version = "",
     name = "Actual Budget",
-    spdxLicenses = setOf(Mit),
+    spdxLicenses = [Mit],
     scm = ArtifactScm(url = "https://github.com/actualbudget/actual"),
   )
 
@@ -38,7 +38,7 @@ internal val Flagpack =
     artifactId = "flagpack-core",
     version = "2.1.0",
     name = "Flagpack",
-    spdxLicenses = setOf(Mit),
+    spdxLicenses = [Mit],
     scm = ArtifactScm(url = "https://github.com/Yummygum/flagpack-core"),
   )
 
@@ -48,7 +48,7 @@ internal val InterFont =
     artifactId = "inter",
     version = "3.19",
     name = "Inter",
-    spdxLicenses = setOf(OpenFont),
+    spdxLicenses = [OpenFont],
     scm = ArtifactScm(url = "https://github.com/rsms/inter"),
   )
 
@@ -58,7 +58,7 @@ internal val MaterialDesignIcons =
     artifactId = "material-design-icons",
     version = "",
     name = "Material Design Icons",
-    spdxLicenses = setOf(Apache2),
+    spdxLicenses = [Apache2],
     scm = ArtifactScm(url = "https://github.com/google/material-design-icons"),
   )
 
@@ -68,7 +68,7 @@ internal val ObtainiumBadge =
     artifactId = "obtainium",
     version = "",
     name = "Obtainium badge",
-    spdxLicenses = setOf(Gpl3),
+    spdxLicenses = [Gpl3],
     scm = ArtifactScm(url = "https://github.com/ImranR98/Obtainium"),
   )
 
@@ -78,17 +78,17 @@ internal val RedactedScriptFont =
     artifactId = "redacted-font",
     version = "1.001",
     name = "Redacted Script",
-    spdxLicenses = setOf(OpenFont),
+    spdxLicenses = [OpenFont],
     scm = ArtifactScm(url = "https://github.com/christiannaths/redacted-font"),
   )
 
 // Copied or ported into the app rather than pulled in as dependencies, so licensee can't see them
 internal val NonLibraryArtifacts =
-  listOf(
+  [
     ActualBudget,
     Flagpack,
     InterFont,
     MaterialDesignIcons,
     ObtainiumBadge,
     RedactedScriptFont,
-  )
+  ]

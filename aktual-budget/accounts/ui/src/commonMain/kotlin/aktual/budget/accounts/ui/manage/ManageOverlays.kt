@@ -134,11 +134,11 @@ private fun AccountMenuSheet(
             }
           val count = account.transactionCount.toInt()
           val details =
-            listOf(
+            [
               groupName ?: Strings.accountsManageUngrouped,
               budget,
               Plurals.accountsManageTransactionCount(count, count),
-            )
+            ]
           Text(
             text = details.joinToString(),
             style = typography.bodyMedium,

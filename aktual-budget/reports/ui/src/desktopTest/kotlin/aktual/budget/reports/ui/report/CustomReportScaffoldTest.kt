@@ -27,7 +27,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Viewing offers settings, without showing them`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(state = state(isEditing = false), onAction = { actions += it })
     }
@@ -44,7 +44,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Revert sends its action`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(
         state = state(isEditing = false, hasChanges = true),
@@ -62,7 +62,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Done closes the settings sheet`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(state = state(isEditing = true), onAction = { actions += it })
     }
@@ -78,7 +78,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Saving is offered once there are changes`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(
         state = state(isEditing = false, hasChanges = true),
@@ -105,7 +105,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `New reports can be saved before any changes`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(
         state = state(isEditing = false).copy(name = "", isNew = true),
@@ -124,7 +124,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Picking a graph applies its rules`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(state = state(isEditing = true), onAction = { actions += it })
     }
@@ -157,7 +157,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Switches toggle their option`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(state = state(isEditing = true), onAction = { actions += it })
     }
@@ -173,7 +173,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Menu renames the report, but not to a taken name`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
+    val actions: MutableList<CustomReportAction> = []
     setPreviewContent {
       CustomReportScaffold(
         state = state(isEditing = false),

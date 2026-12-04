@@ -170,7 +170,7 @@ private fun sankeyData(
   val full = graph(params.topN)
 
   // Stops at the first limit that groups nothing, since every larger one gives the same graph
-  val reduced = mutableListOf<SankeyGraph>()
+  val reduced: MutableList<SankeyGraph> = []
   for (topN in MIN_SANKEY_NODES until params.topN) {
     val smaller = graph(topN)
     if (smaller == full) break
@@ -253,7 +253,7 @@ private fun TransferGraph.cancelCycles() {
 // Searches depth-first in key order, so the same transfers always cancel the same way
 private fun TransferGraph.findCycle(): List<Pair<String, String>>? {
   val visited = HashSet<String>()
-  val path = mutableListOf<String>()
+  val path: MutableList<String> = []
 
   fun visit(key: String): List<Pair<String, String>>? {
     val index = path.indexOf(key)
@@ -657,13 +657,13 @@ private fun GroupedItems.itemsFor(
     .toImmutableList()
 }
 
-private val SOURCE_COLORED =
-  setOf<SankeyLayer>(
+private val SOURCE_COLORED: Set<SankeyLayer> =
+  [
     IncomePayee,
     IncomeCategory,
     Account,
     CategoryGroup,
-  )
+  ]
 
 // addColors() in sankey-spreadsheet.ts
 private fun nodeColor(key: String, node: GraphNode): SankeyColor =

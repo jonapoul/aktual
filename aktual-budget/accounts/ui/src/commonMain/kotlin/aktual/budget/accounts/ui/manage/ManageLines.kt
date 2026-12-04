@@ -88,7 +88,7 @@ internal fun movedAccount(
   if (lines.getOrNull(from) !is AccountLine || to !in lines.indices || from == to) return null
   val moved = lines.toMutableList().apply { add(to, removeAt(from)) }
   if (moved.first() !is GroupLine) return null
-  val result = mutableListOf<Pair<ManagedGroup, MutableList<ManagedAccount>>>()
+  val result: MutableList<Pair<ManagedGroup, MutableList<ManagedAccount>>> = []
   for (line in moved) {
     when (line) {
       is GroupLine -> result += line.group to mutableListOf()

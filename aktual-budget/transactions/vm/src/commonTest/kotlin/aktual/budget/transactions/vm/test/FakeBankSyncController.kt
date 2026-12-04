@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.update
 internal class FakeBankSyncController : BankSyncController {
   override val progress = MutableStateFlow(BankSyncProgress())
   override val finished = MutableSharedFlow<List<BankSyncResult>>(extraBufferCapacity = 1)
-  val started = mutableListOf<Set<AccountId>>()
+  val started: MutableList<Set<AccountId>> = []
 
   override fun start(accounts: Set<AccountId>): Boolean {
     started += accounts

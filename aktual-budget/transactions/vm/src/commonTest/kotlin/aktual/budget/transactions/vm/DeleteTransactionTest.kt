@@ -52,7 +52,7 @@ internal class DeleteTransactionTest : TransactionsViewModelTestBase() {
       // then
       assertThat(awaitItem()).isEqualTo(TransactionDeleted)
     }
-    for (id in listOf("p", "p1", "p2")) {
+    for (id in ["p", "p1", "p2"]) {
       assertThat(transactions.row(TransactionId(id))?.tombstone).isNotNull().isTrue()
     }
   }

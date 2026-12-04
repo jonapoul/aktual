@@ -74,7 +74,7 @@ import org.jetbrains.compose.resources.StringResource
 // flag, and everything in it, only shows while the open budget has that flag on
 internal data class SettingsIndexEntry(
   val title: StringResource,
-  val children: List<SettingsIndexEntry> = emptyList(),
+  val children: List<SettingsIndexEntry> = [],
   val needsLocation: Boolean = false,
   val flag: FeatureFlag? = null,
 )
@@ -132,10 +132,10 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
         SettingsIndexEntry(
           title = Res.string.settings_security_locations,
           children =
-            listOf(
+            [
               entry(Res.string.settings_security_auto_save_locations),
               entry(Res.string.settings_security_look_up_addresses),
-            ),
+            ],
           needsLocation = true,
         ),
       ),
@@ -161,11 +161,11 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
         SettingsIndexEntry(
           title = Res.string.settings_currency,
           children =
-            listOf(
+            [
               entry(Res.string.settings_currency_default),
               entry(Res.string.settings_currency_symbol_position),
               entry(Res.string.settings_currency_add_space),
-            ),
+            ],
           flag = CurrencySupport,
         ),
       ),

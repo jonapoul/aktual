@@ -49,8 +49,8 @@ internal class RuleMatcherTest {
   @Test
   fun `No conditions match nothing`() = runWriterTest {
     insert(notes = "weekly shop")
-    val matches = matcher().find(rule(SET_GROCERIES).copy(conditions = emptyList()))
-    assertThat(matches?.matches).isEqualTo(emptyList())
+    val matches = matcher().find(rule(SET_GROCERIES).copy(conditions = []))
+    assertThat(matches?.matches).isEqualTo([])
   }
 
   @Test
@@ -81,7 +81,7 @@ internal class RuleMatcherTest {
   fun `Applying a split rule splits the transaction`() = runWriterTest {
     val shop = insert(notes = "weekly shop", amount = Amount(-1000))
     val split =
-      listOf(
+      [
         RuleAction(
           value = JsonPrimitive(400),
           op = SetSplitAmount,
@@ -93,12 +93,12 @@ internal class RuleMatcherTest {
           op = SetSplitAmount,
           options = RuleAction.Options(method = Remainder, splitIndex = 2),
         ),
-      )
+      ]
 
     assertThat(matcher().apply(rule(*split.toTypedArray()), setOf(shop))).isEqualTo(1)
 
     assertThat(transactionDao.row(shop)).isNotNull().prop(Transactions::isParent).isEqualTo(true)
-    val children = transactionDao.childIds(listOf(shop)).mapNotNull { transactionDao.row(it) }
+    val children = transactionDao.childIds([shop]).mapNotNull { transactionDao.row(it) }
     assertThat(children).hasSize(2)
     assertThat(children.map { it.amount }.toSet()).isEqualTo(setOf(Amount(400), Amount(-1400)))
   }
@@ -144,7 +144,7 @@ internal class RuleMatcherTest {
   private fun rule(vararg actions: RuleAction) =
     TransactionRule(
       id = RuleId("r"),
-      conditions = listOf(SHOP),
+      conditions = [SHOP],
       actions = actions.toList(),
     )
 

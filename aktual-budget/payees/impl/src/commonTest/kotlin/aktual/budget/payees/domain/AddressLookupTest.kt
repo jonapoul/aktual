@@ -61,7 +61,7 @@ class AddressLookupTest {
   @Test
   fun `Lookups are at least a second apart`() = runTest {
     preferences.lookUpPayeeAddresses.set(true)
-    val times = mutableListOf<Long>()
+    val times: MutableList<Long> = []
     val api = FakeOpenStreetMapApi(onCall = { times += testScheduler.currentTime })
     val lookup = lookup(api)
 
@@ -119,7 +119,7 @@ class AddressLookupTest {
     OpenStreetMapAddressLookup(api, preferences, BudgetCoroutineScope(backgroundScope))
 
   private class FakeOpenStreetMapApi(private val onCall: () -> Unit = {}) : OpenStreetMapApi {
-    val calls = mutableListOf<Coordinates>()
+    val calls: MutableList<Coordinates> = []
 
     override suspend fun reverse(coordinates: Coordinates, language: String): Place {
       calls += coordinates
