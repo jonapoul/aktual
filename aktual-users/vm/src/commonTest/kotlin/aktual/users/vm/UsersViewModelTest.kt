@@ -206,6 +206,41 @@ class UsersViewModelTest {
   }
 
   @Test
+  fun `Deleting a user removes them without reloading`() = runTest {
+    api.listResponse = AdminResponse.Success(listOf(BOB, CAROL))
+    val viewModel = createViewModel()
+
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(Loading)
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(BOB_ITEM, CAROL_ITEM)))
+
+      api.listResponse = AdminResponse.Success(listOf(CAROL))
+      viewModel.delete(BOB_ITEM)
+      viewModel.confirmDelete()
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(CAROL_ITEM)))
+      expectNoEvents()
+    }
+  }
+
+  @Test
+  fun `Saving a user refreshes without reloading`() = runTest {
+    api.listResponse = AdminResponse.Success(listOf(CAROL))
+    val viewModel = createViewModel()
+
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(Loading)
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(CAROL_ITEM)))
+
+      api.listResponse = AdminResponse.Success(listOf(CAROL.copy(displayName = "Caz")))
+      viewModel.edit(CAROL_ITEM)
+      viewModel.save("carol", displayName = "Caz", role = Basic, isEnabled = true)
+      assertThatNextEmissionIsEqualTo(
+        Loaded(persistentListOf(CAROL_ITEM.copy(displayName = "Caz"))),
+      )
+    }
+  }
+
+  @Test
   fun `Failing to delete a user keeps the sheet open`() = runTest {
     api.deleteResponse = AdminResponse.Failed(NotAllDeleted)
     val viewModel = createViewModel()

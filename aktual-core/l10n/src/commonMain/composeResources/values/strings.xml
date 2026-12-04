@@ -2828,7 +2828,7 @@
   <string name="users_add_title">Add user</string>
   <string name="users_edit_title">Edit user</string>
   <string name="users_edit_click_label">Edit user</string>
-  <string name="users_user_name">Username</string>
+  <string name="users_user_name">Username (required)</string>
   <string name="users_user_name_message">The username registered with the OpenID provider.</string>
   <string name="users_owner_warning">This is the server owner, so change the username with caution. The owner is always an enabled admin.</string>
   <string name="users_display_name">Display name (optional)</string>

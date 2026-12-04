@@ -5,6 +5,7 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
+import aktual.api.model.admin.UserId
 import aktual.core.model.PossibleRole
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
@@ -51,11 +52,16 @@ internal constructor(
     reload()
   }
 
-  fun reload() {
+  fun reload() = load(showLoading = true)
+
+  // Without the loading state, so a change doesn't flash shimmers over the list
+  private fun refresh() = load(showLoading = false)
+
+  private fun load(showLoading: Boolean) {
     loadJob?.cancel()
     loadJob = viewModelScope.launch {
-      mutableState.update { Loading }
-      val state = load()
+      if (showLoading) mutableState.update { Loading }
+      val state = fetch()
       mutableState.update { state }
     }
   }
@@ -102,7 +108,7 @@ internal constructor(
           currentUser.update { it?.copy(userName = name, displayName = display, role = savedRole) }
         }
         mutableSheet.update { null }
-        reload()
+        refresh()
       } else {
         mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
       }
@@ -130,7 +136,9 @@ internal constructor(
 
       if (response is Success) {
         mutableSheet.update { null }
-        reload()
+        // Drop them straight away so the row animates out, then catch up with the server
+        mutableState.update { state -> state.without(sheet.user.id) }
+        refresh()
       } else {
         mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
       }
@@ -141,7 +149,7 @@ internal constructor(
     mutableSheet.update { null }
   }
 
-  private suspend fun load(): UsersState =
+  private suspend fun fetch(): UsersState =
     runCatchingCancellable(
       attempt = {
         when (val response = api.list()) {
@@ -159,6 +167,12 @@ internal constructor(
         Failure(e.requireMessage())
       },
     )
+
+  private fun UsersState.without(id: UserId): UsersState {
+    if (this !is Loaded) return this
+    val remaining = users.filterNot { it.id == id }
+    return if (remaining.isEmpty()) Empty else Loaded(remaining.toImmutableList())
+  }
 
   private fun User.toItem() =
     UserItem(

@@ -42,8 +42,8 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
+import aktual.core.ui.scrollbar
 import aktual.core.ui.transparentTopAppBarColors
-import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import aktual.users.vm.Empty
 import aktual.users.vm.Failure
@@ -54,7 +54,6 @@ import aktual.users.vm.UserItem
 import aktual.users.vm.UsersState
 import aktual.users.vm.UsersViewModel
 import alakazam.compose.VerticalSpacer
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,7 +65,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -92,7 +94,6 @@ import com.valentinilk.shimmer.ShimmerBounds.Window
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -135,13 +136,13 @@ private fun UsersScaffold(
   modifier: Modifier = Modifier,
 ) {
   val hazeState = rememberHazedTopBarState()
-  val scrollState = rememberScrollState()
+  val listState = rememberLazyListState()
 
   Scaffold(
     modifier = modifier.fillMaxSize(),
     topBar = {
       TopAppBar(
-        modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton(onClick = { onAction(NavBack) }) },
         title = { Text(text = Strings.usersTitle) },
@@ -154,7 +155,7 @@ private fun UsersScaffold(
       UsersContent(
         modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
         state = state,
-        scrollState = scrollState,
+        listState = listState,
         contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
         onAction = onAction,
       )
@@ -165,7 +166,7 @@ private fun UsersScaffold(
             text = Strings.usersFabAdd,
             icon = AktualIcons.Add,
             isVisible = state is Loaded || state is Empty,
-            isExpanded = scrollState.isScrollingUp(),
+            isExpanded = listState.isScrollingUp(),
             onClick = { onAction(AddUser) },
           )
         },
@@ -177,7 +178,7 @@ private fun UsersScaffold(
 @Composable
 private fun UsersContent(
   state: UsersState,
-  scrollState: ScrollState,
+  listState: LazyListState,
   contentPadding: PaddingValues,
   onAction: OnAction<UsersAction>,
   modifier: Modifier = Modifier,
@@ -219,70 +220,91 @@ private fun UsersContent(
 
     Loading,
     is Loaded -> {
-      Column(
+      // Only one row may be swiped open at a time
+      var openId by remember { mutableStateOf<UserId?>(null) }
+      val shimmer = rememberShimmer(Window)
+
+      LazyColumn(
         modifier =
           modifier
             .fillMaxSize()
-            .verticalScrollWithBar(scrollState, contentPadding)
-            .padding(contentPadding)
-            .padding(Dimens.ScreenPadding),
+            .padding(horizontal = Dimens.ScreenPadding)
+            .scrollbar(listState, contentPadding),
+        state = listState,
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
       ) {
-        NoticeBanner(
-          text = Strings.usersMessage,
-          onClick = { onAction(LearnMore) },
-        )
-
-        if (state is Loaded) {
-          UsersList(users = state.users, onAction = onAction)
-        } else {
-          val shimmer = rememberShimmer(Window)
-          repeat(times = 3) { ShimmerUserRow(shimmer) }
+        item(key = "banner") {
+          NoticeBanner(
+            modifier = Modifier.padding(top = Dimens.ScreenPadding),
+            text = Strings.usersMessage,
+            onClick = { onAction(LearnMore) },
+          )
         }
 
-        VerticalSpacer(FabClearance)
-        BottomSpacing()
+        if (state is Loaded) {
+          items(state.users, key = { it.id.value }) { user ->
+            SwipeableUserRow(
+              modifier = Modifier.animateItem(),
+              user = user,
+              isOpen = openId == user.id,
+              onOpenChange = { open ->
+                openId =
+                  when {
+                    open -> user.id
+                    openId == user.id -> null
+                    else -> openId
+                  }
+              },
+              onAction = onAction,
+            )
+          }
+        } else {
+          items(count = 3) { ShimmerUserRow(shimmer) }
+        }
+
+        item(key = "footer") {
+          Column {
+            VerticalSpacer(FabClearance)
+            BottomSpacing()
+          }
+        }
       }
     }
   }
 }
 
 @Composable
-private fun UsersList(users: ImmutableList<UserItem>, onAction: OnAction<UsersAction>) {
-  // Only one row may be swiped open at a time
-  var openId by remember { mutableStateOf<UserId?>(null) }
+private fun SwipeableUserRow(
+  user: UserItem,
+  isOpen: Boolean,
+  onOpenChange: (Boolean) -> Unit,
+  onAction: OnAction<UsersAction>,
+  modifier: Modifier = Modifier,
+) {
+  // The server won't delete its owner, and deleting yourself would end your own session
+  if (user.isOwner || user.isCurrentUser) {
+    UserRow(modifier = modifier, user = user, onClick = { onAction(Edit(user)) })
+    return
+  }
 
-  for (user in users) {
-    // The server won't delete its owner, and deleting yourself would end your own session
-    if (user.isOwner || user.isCurrentUser) {
-      UserRow(user = user, onClick = { onAction(Edit(user)) })
-      continue
-    }
-
-    val deleteBackground = colors.errorText
-    SwipeToReveal(
-      actions =
-        persistentListOf(
-          SwipeAction(
-            text = Strings.usersDelete,
-            icon = AktualIcons.Trash,
-            background = deleteBackground,
-            foreground = deleteBackground.contrastingTextColor(),
-            onClick = { onAction(Delete(user)) },
-          ),
+  val deleteBackground = colors.errorText
+  SwipeToReveal(
+    modifier = modifier,
+    actions =
+      persistentListOf(
+        SwipeAction(
+          text = Strings.usersDelete,
+          icon = AktualIcons.Trash,
+          background = deleteBackground,
+          foreground = deleteBackground.contrastingTextColor(),
+          onClick = { onAction(Delete(user)) },
         ),
-      isOpen = openId == user.id,
-      onOpenChange = { open ->
-        openId =
-          when {
-            open -> user.id
-            openId == user.id -> null
-            else -> openId
-          }
-      },
-    ) {
-      UserRow(user = user, onClick = { onAction(Edit(user)) })
-    }
+      ),
+    isOpen = isOpen,
+    onOpenChange = onOpenChange,
+  ) {
+    UserRow(user = user, onClick = { onAction(Edit(user)) })
   }
 }
 
