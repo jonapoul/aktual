@@ -48,6 +48,7 @@ import aktual.core.model.BudgetServer
 import aktual.core.utils.combineStates
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.stateInCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -162,11 +163,9 @@ internal constructor(
     tagsDao
       .observeTags()
       .map { rows -> rows.toTagLabels() }
-      .catch { e ->
+      .stateInCatching(viewModelScope, persistentListOf()) { e ->
         log.w(e) { "Failed loading tags" }
-        emit(persistentListOf())
       }
-      .stateIn(viewModelScope, Eagerly, persistentListOf())
 
   val alternateRowColours: StateFlow<Boolean> =
     transactionPreferences.alternateRowColours.asStateFlow(viewModelScope)
@@ -196,11 +195,9 @@ internal constructor(
       accountDao
         .observeAllActive()
         .map { rows -> rows.map { AccountChoice(it.id, it.name) }.toImmutableList() }
-        .catch { e ->
+        .stateInCatching(viewModelScope, persistentListOf()) { e ->
           log.w(e) { "Failed loading accounts" }
-          emit(persistentListOf())
         }
-        .stateIn(viewModelScope, Eagerly, initialValue = persistentListOf())
     }
 
   // An account's list shows a running balance if its option says so. Other lists that have a

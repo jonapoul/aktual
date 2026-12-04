@@ -13,6 +13,7 @@ import aktual.budget.rules.domain.CategoryLearningPref
 import aktual.budget.utils.BudgetSync
 import aktual.core.model.Coordinates
 import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.stateInCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -106,11 +107,9 @@ internal constructor(
           }
           .toImmutableList()
       }
-      .catch { e ->
+      .stateInCatching(viewModelScope, persistentListOf()) { e ->
         log.e(e) { "Failed loading locations of $payeeId" }
-        emit(persistentListOf())
       }
-      .stateIn(viewModelScope, Eagerly, initialValue = persistentListOf())
 
   val hasUnsavedChanges: StateFlow<Boolean> =
     combine(loaded, mutableName, mutableFavorite, mutableLearnCategories) { l, name, favorite, learn
