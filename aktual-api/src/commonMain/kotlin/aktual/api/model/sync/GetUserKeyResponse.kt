@@ -1,6 +1,7 @@
 package aktual.api.model.sync
 
 import aktual.api.model.account.FailureReason
+import aktual.core.model.KeyDerivationAlgorithm
 import aktual.core.model.KeyId
 import aktual.core.model.SerializableByteString
 import aktual.core.model.base64
@@ -38,6 +39,14 @@ sealed interface GetUserKeyResponse {
   data class Test(
     @SerialName("value") val value: SerializableByteString,
     @SerialName("meta") val meta: EncryptMeta,
+    // Missing for keys made before upstream stored how they were derived
+    @SerialName("kdf") val kdf: KeyDerivation? = null,
+  )
+
+  @Serializable
+  data class KeyDerivation(
+    @SerialName("algorithm") val algorithm: KeyDerivationAlgorithm,
+    @SerialName("iterations") val iterations: Long,
   )
 
   object Serializer : KSerializer<Success> {
