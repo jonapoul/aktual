@@ -4,8 +4,8 @@ import aktual.api.client.AccountApi
 import aktual.api.model.account.NeedsBootstrapResponse
 import aktual.api.model.account.ValidateResponse
 import aktual.core.model.PingStateHolder
-import aktual.core.model.PossibleRole
 import aktual.core.model.Token
+import aktual.core.model.UserRole
 import aktual.di.LoggedInCoroutineScope
 import aktual.test.assertThatNextEmissionIsEqualTo
 import alakazam.test.TestCoroutineContexts
@@ -146,7 +146,7 @@ internal class CurrentUserLoaderTest {
       )
   }
 
-  private fun validUser(permission: PossibleRole? = Admin) =
+  private fun validUser(permission: UserRole? = Admin) =
     ValidateResponse.Success(
       ValidateResponse.Data(
         loginMethod = OpenId,

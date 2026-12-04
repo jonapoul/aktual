@@ -2,7 +2,7 @@ package aktual.users.ui
 
 import aktual.api.model.admin.UserId
 import aktual.core.l10n.Strings
-import aktual.core.model.PossibleRole
+import aktual.core.model.UserRole
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTextField
@@ -53,7 +53,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun UsersSheets(
   sheet: UsersSheet?,
-  onSave: (userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) -> Unit,
+  onSave: (userName: String, displayName: String, role: UserRole, isEnabled: Boolean) -> Unit,
   onConfirmDelete: () -> Unit,
   onDismiss: () -> Unit,
 ) {
@@ -94,7 +94,7 @@ internal fun UsersSheets(
 @Composable
 private fun EditUserSheet(
   sheet: EditUser,
-  onSave: (userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) -> Unit,
+  onSave: (userName: String, displayName: String, role: UserRole, isEnabled: Boolean) -> Unit,
   onCancel: () -> Unit,
 ) {
   val user = sheet.user
@@ -118,11 +118,11 @@ private fun EditUserSheetContent(
   sheet: EditUser,
   userName: TextFieldState,
   displayName: TextFieldState,
-  role: PossibleRole,
-  onRoleChange: (PossibleRole) -> Unit,
+  role: UserRole,
+  onRoleChange: (UserRole) -> Unit,
   isEnabled: Boolean,
   onEnabledChange: (Boolean) -> Unit,
-  onSave: (userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) -> Unit,
+  onSave: (userName: String, displayName: String, role: UserRole, isEnabled: Boolean) -> Unit,
   onCancel: () -> Unit,
 ) {
   val user = sheet.user
@@ -329,7 +329,7 @@ private fun ChangeFailure.text(): String =
   }
 
 // Users without a known role edit as Basic, like upstream
-private fun PossibleRole?.editable(): PossibleRole =
+private fun UserRole?.editable(): UserRole =
   when (this) {
     Admin -> Admin
     Basic,
@@ -337,7 +337,7 @@ private fun PossibleRole?.editable(): PossibleRole =
     null -> Basic
   }
 
-private val EditableRoles = persistentListOf<PossibleRole>(Basic, Admin)
+private val EditableRoles = persistentListOf<UserRole>(Basic, Admin)
 
 private val SheetPadding = 20.dp
 private val SheetSpacing = 16.dp

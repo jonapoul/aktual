@@ -6,7 +6,7 @@ import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
 import aktual.api.model.admin.UserId
-import aktual.core.model.PossibleRole
+import aktual.core.model.UserRole
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
@@ -74,7 +74,7 @@ internal constructor(
     mutableSheet.update { EditUser(user) }
   }
 
-  fun save(userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) {
+  fun save(userName: String, displayName: String, role: UserRole, isEnabled: Boolean) {
     val sheet = mutableSheet.value as? EditUser ?: return
     if (sheet.isBusy) return
     mutableSheet.update { sheet.copy(isBusy = true, failure = null) }
@@ -84,7 +84,7 @@ internal constructor(
     val name = userName.trim()
     val display = displayName.trim().ifEmpty { null }
     // The server owner stays an enabled admin
-    val savedRole = if (isOwner) PossibleRole.Admin else role
+    val savedRole = if (isOwner) UserRole.Admin else role
     val enabled = isOwner || isEnabled
 
     viewModelScope.launch {
@@ -114,7 +114,7 @@ internal constructor(
     name: String,
     display: String?,
     enabled: Boolean,
-    role: PossibleRole,
+    role: UserRole,
   ): UserItem? {
     val response =
       request("creating") { api.create(CreateUserRequest(name, display, enabled, role)) }

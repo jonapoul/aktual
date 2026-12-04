@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class PossibleRole {
+enum class UserRole {
   @SerialName("ADMIN") Admin,
   @SerialName("BASIC") Basic,
   @Fallback Unknown,
