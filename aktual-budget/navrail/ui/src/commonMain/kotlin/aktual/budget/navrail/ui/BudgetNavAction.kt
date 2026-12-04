@@ -15,11 +15,15 @@ internal data object OpenApiKeys : BudgetMenuAction
 
 internal data object OpenNightlyUpdate : BudgetMenuAction
 
+internal data object OpenPasswordWarning : BudgetMenuAction
+
 @Immutable internal sealed interface BudgetNavAction : BudgetMenuAction
 
 internal data object SwitchFile : BudgetNavAction
 
 internal data object LogOut : BudgetNavAction
+
+internal data object SignOut : BudgetNavAction
 
 internal data object ExitDemo : BudgetNavAction
 

@@ -18,8 +18,13 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal actual fun TopBarActions(
   canManageUsers: Boolean,
+  passwordNeedsUpgrade: Boolean,
   onAction: OnAction<ListBudgetsAction>,
 ) = Row {
+  if (passwordNeedsUpgrade) {
+    PasswordWarningButton(modifier = Modifier.padding(horizontal = 5.dp), onAction = onAction)
+  }
+
   AktualIconButton(
     kind = Normal,
     modifier = Modifier.padding(horizontal = 5.dp),

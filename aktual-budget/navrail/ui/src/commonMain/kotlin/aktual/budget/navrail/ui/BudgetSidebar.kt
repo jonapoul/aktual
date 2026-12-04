@@ -68,6 +68,7 @@ import aktual.core.ui.NoticeBanner
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.WarningBanner
 import aktual.core.ui.bareIconButton
 import aktual.core.ui.disabled
 import aktual.core.ui.formattedText
@@ -182,6 +183,14 @@ internal fun ColumnScope.BudgetSidebarContent(
       onAction = onAction,
       modifier = Modifier.padding(bottom = 12.dp),
     )
+
+    if (headerState.passwordNeedsUpgrade) {
+      WarningBanner(
+        modifier = Modifier.padding(bottom = 12.dp),
+        text = Strings.passwordWarningTitle,
+        onClick = { onAction(OpenPasswordWarning) },
+      )
+    }
 
     if (hasNightlyUpdate) {
       NoticeBanner(

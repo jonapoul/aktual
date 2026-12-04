@@ -78,6 +78,7 @@ internal constructor(
       displayName = data.displayName,
       role = data.permission ?: Unknown,
       isMultiUser = accountApi.needsBootstrap().data.isMultiUser,
+      passwordNeedsUpgrade = data.passwordNeedsUpgrade,
     )
   }
 }

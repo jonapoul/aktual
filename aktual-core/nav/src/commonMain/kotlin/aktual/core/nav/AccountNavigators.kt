@@ -9,6 +9,11 @@ class LoginNavigator(private val stack: NavStack<NavKey>) {
 }
 
 @Immutable
+class SignOutNavigator(private val stack: NavStack<NavKey>) {
+  operator fun invoke() = stack.replaceAll(LoginNavRoute())
+}
+
+@Immutable
 class ServerUrlNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.replaceAll(ServerUrlNavRoute)
 }

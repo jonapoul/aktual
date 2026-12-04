@@ -20,7 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-internal expect fun TopBarActions(canManageUsers: Boolean, onAction: OnAction<ListBudgetsAction>)
+internal expect fun TopBarActions(
+  canManageUsers: Boolean,
+  passwordNeedsUpgrade: Boolean,
+  onAction: OnAction<ListBudgetsAction>,
+)
 
 @Composable
 internal fun SettingsButton(onAction: OnAction<ListBudgetsAction>, modifier: Modifier = Modifier) =

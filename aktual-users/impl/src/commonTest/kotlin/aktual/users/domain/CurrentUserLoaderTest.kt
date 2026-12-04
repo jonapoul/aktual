@@ -81,6 +81,19 @@ internal class CurrentUserLoaderTest {
     }
 
   @Test
+  fun `Password needs upgrade`() =
+    runTest(UnconfinedTestDispatcher()) {
+      givenServer(validate = validUser(passwordNeedsUpgrade = true), isMultiUser = false)
+      loader().initialize()
+
+      holder.test {
+        assertThatNextEmissionIsEqualTo(null)
+        pingState.update { Success }
+        assertThatNextEmissionIsEqualTo(ADMIN.copy(passwordNeedsUpgrade = true))
+      }
+    }
+
+  @Test
   fun `Nothing loaded for API keys`() =
     runTest(UnconfinedTestDispatcher()) {
       pingState.update { Success }
@@ -146,7 +159,7 @@ internal class CurrentUserLoaderTest {
       )
   }
 
-  private fun validUser(permission: UserRole? = Admin) =
+  private fun validUser(permission: UserRole? = Admin, passwordNeedsUpgrade: Boolean = false) =
     ValidateResponse.Success(
       ValidateResponse.Data(
         loginMethod = OpenId,
@@ -154,6 +167,7 @@ internal class CurrentUserLoaderTest {
         permission = permission,
         userId = "user-1",
         displayName = "Alice",
+        passwordNeedsUpgrade = passwordNeedsUpgrade,
       ),
     )
 

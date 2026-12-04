@@ -10,6 +10,7 @@ kotlin {
     api(project(":aktual-budget:list:vm"))
     api(project(":aktual-core:nav"))
     implementation(libs.shimmer)
+    implementation(project(":aktual-account:components"))
     implementation(project(":aktual-budget:sync:components"))
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))

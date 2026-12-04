@@ -82,6 +82,7 @@ internal constructor(
         canManageApiKeys = remote != null && !remote.token.isApiKey && cloudFileId != null,
         // Upstream offers it from the user menu, so it doesn't need the budget on the server
         canManageUsers = remote != null && user?.canManageUsers == true,
+        passwordNeedsUpgrade = remote != null && user?.passwordNeedsUpgrade == true,
         canUpload = remote != null && cloudFileId == null,
         syncStatus =
           syncStatus(hasServer = remote != null, isSynced = cloudFileId != null, syncState),

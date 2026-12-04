@@ -9,6 +9,7 @@ import aktual.core.nav.NavEntryContributor
 import aktual.core.nav.NavStack
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
+import aktual.core.nav.SignOutNavigator
 import aktual.core.nav.UsersNavigator
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppScope
@@ -35,6 +36,7 @@ class BudgetListNavEntryContributor internal constructor(private val runLevelSta
           toMetrics = MetricsNavigator(stack),
           toUsers = UsersNavigator(stack),
           logOut = ServerUrlNavigator(stack),
+          signOut = SignOutNavigator(stack),
           toBudget = BudgetNavRailNavigator(stack),
         )
       }

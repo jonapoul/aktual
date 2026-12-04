@@ -141,6 +141,16 @@ class BudgetNavRailViewModelTest {
   }
 
   @Test
+  fun `Warn when the password needs upgrading`() = runDatabaseTest { scope ->
+    viewModel(REMOTE, scope).headerState.test {
+      assertThat(awaitItem().passwordNeedsUpgrade).isFalse()
+
+      currentUser.update { ADMIN.copy(passwordNeedsUpgrade = true) }
+      assertThat(awaitItem().passwordNeedsUpgrade).isTrue()
+    }
+  }
+
+  @Test
   fun `The name is kept if the server rejects the rename`() = runDatabaseTest { scope ->
     api.failure = IOException("Offline")
     val viewModel = viewModel(REMOTE, scope)

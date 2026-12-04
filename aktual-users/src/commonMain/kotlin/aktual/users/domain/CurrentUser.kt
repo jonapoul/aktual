@@ -12,6 +12,8 @@ data class CurrentUser(
   val role: UserRole,
   // Only OpenID servers support more than one user
   val isMultiUser: Boolean,
+  // The server still stores the password with the legacy hash. Logging in again upgrades it
+  val passwordNeedsUpgrade: Boolean = false,
 ) {
   val isAdmin: Boolean
     get() = role == Admin

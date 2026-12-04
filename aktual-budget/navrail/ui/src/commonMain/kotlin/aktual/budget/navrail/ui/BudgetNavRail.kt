@@ -1,9 +1,11 @@
 package aktual.budget.navrail.ui
 
+import aktual.account.components.PasswordWarningDialog
 import aktual.budget.model.BudgetTab
 import aktual.budget.navrail.vm.BudgetNavRailViewModel
 import aktual.budget.navrail.vm.DrawerHeaderState
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.Calendar3
 import aktual.core.icons.Code
 import aktual.core.icons.Cog
@@ -180,6 +182,7 @@ internal fun BudgetNavRail(
       UploadBudget -> dialog = Upload
       OpenApiKeys -> activeStack.push(ApiKeysNavRoute)
       OpenNightlyUpdate -> dialog = NightlyUpdate
+      OpenPasswordWarning -> dialog = PasswordWarning
       is BudgetNavAction -> onAction(action)
     }
   }
@@ -253,6 +256,10 @@ internal fun BudgetNavRail(
     onDismiss = { dialog = null },
     onPostSchedules = viewModel::postUnpostedSchedules,
     onDismissSchedules = viewModel::dismissUnpostedSchedules,
+    onSignOut = {
+      dialog = null
+      onAction(SignOut)
+    },
   )
 
   MissingBudgetDialog(onClose = { onAction(SwitchFile) })
@@ -263,6 +270,7 @@ private enum class NavRailDialog {
   Export,
   Upload,
   NightlyUpdate,
+  PasswordWarning,
 }
 
 @Composable
@@ -275,6 +283,7 @@ private fun BudgetNavRailDialogs(
   onDismiss: () -> Unit,
   onPostSchedules: () -> Unit,
   onDismissSchedules: () -> Unit,
+  onSignOut: () -> Unit,
 ) {
   if (dialog == Rename) {
     RenameBudgetDialog(
@@ -296,6 +305,10 @@ private fun BudgetNavRailDialogs(
 
   if (dialog == NightlyUpdate && nightlyUpdate is Available) {
     NightlyUpdateDialog(state = nightlyUpdate, onDismiss = onDismiss)
+  }
+
+  if (dialog == PasswordWarning) {
+    PasswordWarningDialog(onSignOut = onSignOut, onDismiss = onDismiss)
   }
 
   if (hasUnpostedSchedules) {
@@ -457,7 +470,17 @@ private fun SideNavLayout(
   var showMenu by remember { mutableStateOf(false) }
   Row(modifier = modifier.fillMaxSize()) {
     Box(modifier = Modifier.zIndex(1f), contentAlignment = TopStart) {
-      SideNavRail(selectedTab, onSelectTab, onMenuClick = { showMenu = true })
+      SideNavRail(
+        selectedTab = selectedTab,
+        onSelectTab = onSelectTab,
+        onMenuClick = { showMenu = true },
+        onPasswordWarningClick =
+          if (headerState.passwordNeedsUpgrade) {
+            { onAction(OpenPasswordWarning) }
+          } else {
+            null
+          },
+      )
       BudgetMenu(
         expanded = showMenu,
         isDemo = headerState.isDemo,
@@ -577,6 +600,7 @@ private fun SideNavRail(
   selectedTab: BudgetTab,
   onSelectTab: (BudgetTab) -> Unit,
   onMenuClick: () -> Unit,
+  onPasswordWarningClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) = ProvideSidebarColors {
   NavigationRail(
@@ -608,6 +632,22 @@ private fun SideNavRail(
         onClick = onMenuClick,
         colors = colors.navRailItem(),
       )
+      if (onPasswordWarningClick != null) {
+        NavigationRailItem(
+          icon = {
+            Icon(
+              AktualIcons.AlertTriangle,
+              contentDescription = Strings.passwordWarningTitle,
+              tint = colors.warningText,
+            )
+          },
+          label = { Text(text = Strings.passwordWarningShort, color = colors.warningText) },
+          alwaysShowLabel = true,
+          selected = false,
+          onClick = onPasswordWarningClick,
+          colors = colors.navRailItem(),
+        )
+      }
     }
   }
 }
@@ -814,7 +854,12 @@ private fun BudgetMenu(
 private fun PreviewSideNavRail(@PreviewParameter(ColorParameters::class) colors: Colors) {
   PreviewWithColors(colors) {
     Row(modifier = Modifier.fillMaxSize()) {
-      SideNavRail(selectedTab = Transactions, onSelectTab = {}, onMenuClick = {})
+      SideNavRail(
+        selectedTab = Transactions,
+        onSelectTab = {},
+        onMenuClick = {},
+        onPasswordWarningClick = {},
+      )
       PreviewContent(modifier = Modifier.weight(1f))
     }
   }
