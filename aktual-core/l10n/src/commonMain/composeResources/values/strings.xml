@@ -809,6 +809,10 @@
   <string name="list_budgets_about">About</string>
   <string name="list_budgets_create">Create</string>
   <string name="list_budgets_import">Import budget</string>
+  <string name="list_budgets_password_warning">Outdated password protection</string>
+  <string name="list_budgets_password_warning_message">The server stores your password the way older versions of Actual did, which protects it less strongly. Sign out and sign in again to upgrade it: your password stays the same.</string>
+  <string name="list_budgets_password_warning_sign_out">Sign out</string>
+  <string name="list_budgets_password_warning_cancel">Not now</string>
   <string name="budget_create_title">Create budget</string>
   <string name="budget_create_placeholder">Budget name</string>
   <string name="budget_create_sync">Sync with server</string>

@@ -16,6 +16,7 @@ import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.utils.UuidGenerator
+import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
 import aktual.di.RunLevelController
@@ -40,12 +41,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,10 +73,13 @@ internal constructor(
 
   val serverUrl: StateFlow<ServerUrl?> = preferences.serverUrl.asStateFlow(viewModelScope)
 
-  val canManageUsers: StateFlow<Boolean> =
-    currentUser
-      .map { user -> user?.canManageUsers == true }
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+  val canManageUsers: StateFlow<Boolean> = currentUser.mapState { user ->
+    user?.canManageUsers == true
+  }
+
+  val passwordNeedsUpgrade: StateFlow<Boolean> = currentUser.mapState { user ->
+    user?.passwordNeedsUpgrade == true
+  }
 
   private val mutableState =
     MutableStateFlow<ListBudgetsState>(Loading(preferences.mostRecentNumBudgets.default))
@@ -277,11 +278,16 @@ internal constructor(
     if (it is Failed) Idle else it
   }
 
-  fun logOut() {
+  fun logOut() = clearToken(LogOut)
+
+  // Keeps the server, so the user can log straight back in
+  fun signOut() = clearToken(SignOut)
+
+  private fun clearToken(event: ListBudgetsEvent) {
     viewModelScope.launch {
       preferences.token.delete()
       runLevels.onLoggedOut()
-      mutableEvent.emit(LogOut)
+      mutableEvent.emit(event)
     }
   }
 

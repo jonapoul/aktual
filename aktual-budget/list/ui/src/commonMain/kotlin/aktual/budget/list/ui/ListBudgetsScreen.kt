@@ -21,6 +21,7 @@ import aktual.core.nav.InfoNavigator
 import aktual.core.nav.MetricsNavigator
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
+import aktual.core.nav.SignOutNavigator
 import aktual.core.nav.UsersNavigator
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
@@ -70,6 +71,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 @Composable
 fun ListBudgetsScreen(
   toInfo: InfoNavigator,
@@ -78,6 +80,7 @@ fun ListBudgetsScreen(
   toMetrics: MetricsNavigator,
   toUsers: UsersNavigator,
   logOut: ServerUrlNavigator,
+  signOut: SignOutNavigator,
   toBudget: BudgetNavRailNavigator,
   viewModel: ListBudgetsViewModel = metroViewModel(),
 ) {
@@ -85,6 +88,7 @@ fun ListBudgetsScreen(
   val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val canManageUsers by viewModel.canManageUsers.collectAsStateWithLifecycle()
+  val passwordNeedsUpgrade by viewModel.passwordNeedsUpgrade.collectAsStateWithLifecycle()
 
   var budgetToSync by remember { mutableStateOf<BudgetId?>(null) }
   var showImport by remember { mutableStateOf(false) }
@@ -99,6 +103,7 @@ fun ListBudgetsScreen(
           toBudget()
         }
         ListBudgetsEvent.LogOut -> logOut()
+        ListBudgetsEvent.SignOut -> signOut()
         is ShowSyncDialog -> budgetToSync = event.id
       }
     }
@@ -163,6 +168,7 @@ fun ListBudgetsScreen(
   ListBudgetsScaffold(
     state = state,
     canManageUsers = canManageUsers,
+    passwordNeedsUpgrade = passwordNeedsUpgrade,
     onAction = { action ->
       when (action) {
         CreateBudget -> {
@@ -179,6 +185,7 @@ fun ListBudgetsScreen(
         OpenSettings -> toSettings()
         OpenServerMetrics -> toMetrics()
         OpenUsers -> toUsers()
+        SignOut -> viewModel.signOut()
         OpenInBrowser -> serverUrl?.openIn(uriHandler)
         Reload -> viewModel.retry()
         is Delete -> budgetToDelete = action.budget
@@ -261,6 +268,7 @@ internal fun ListBudgetsScaffold(
   state: ListBudgetsState,
   onAction: OnAction<ListBudgetsAction>,
   canManageUsers: Boolean = false,
+  passwordNeedsUpgrade: Boolean = false,
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
@@ -272,7 +280,7 @@ internal fun ListBudgetsScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         title = { ScaffoldTitle() },
-        actions = { TopBarActions(canManageUsers, onAction) },
+        actions = { TopBarActions(canManageUsers, passwordNeedsUpgrade, onAction) },
       )
     },
   ) { innerPadding ->

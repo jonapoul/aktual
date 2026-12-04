@@ -40,6 +40,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -69,6 +70,8 @@ class ListBudgetsViewModelTest {
       every { uploader } returns BudgetUploader { uploadResult.also { uploads++ } }
     }
 
+  private var loggedOut = false
+
   private val runLevels =
     object : RunLevelController {
       override fun onBudget(id: BudgetId, metadata: DbMetadata): BudgetGraph {
@@ -86,7 +89,9 @@ class ListBudgetsViewModelTest {
 
       override fun onBudgetClosed() = error("Unused")
 
-      override fun onLoggedOut() = error("Unused")
+      override fun onLoggedOut() {
+        loggedOut = true
+      }
 
       override fun onServerCleared() = error("Unused")
 
@@ -122,6 +127,29 @@ class ListBudgetsViewModelTest {
       currentUser.update { ADMIN.copy(isMultiUser = false) }
       expectNoEvents()
     }
+  }
+
+  @Test
+  fun `Warn when the password needs upgrading`() = runVmTest { viewModel ->
+    viewModel.passwordNeedsUpgrade.test {
+      assertThat(awaitItem()).isFalse()
+
+      currentUser.update { ADMIN.copy(passwordNeedsUpgrade = true) }
+      assertThat(awaitItem()).isTrue()
+    }
+  }
+
+  @Test
+  fun `Sign out keeps the server`() = runVmTest { viewModel ->
+    preferences.token.set(TOKEN)
+
+    viewModel.event.test {
+      viewModel.signOut()
+      assertThat(awaitItem()).isEqualTo(SignOut)
+    }
+
+    assertThat(preferences.token.get()).isNull()
+    assertThat(loggedOut).isTrue()
   }
 
   @Test

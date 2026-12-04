@@ -18,5 +18,6 @@ sealed interface ValidateResponse {
     @SerialName("permission") val permission: UserRole? = null,
     @SerialName("userId") val userId: String? = null,
     @SerialName("displayName") val displayName: String? = null,
+    @SerialName("passwordNeedsUpgrade") val passwordNeedsUpgrade: Boolean = false,
   )
 }

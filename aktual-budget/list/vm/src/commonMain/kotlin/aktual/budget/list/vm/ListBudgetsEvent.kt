@@ -7,5 +7,7 @@ sealed interface ListBudgetsEvent {
 
   data object LogOut : ListBudgetsEvent
 
+  data object SignOut : ListBudgetsEvent
+
   data class ShowSyncDialog(val id: BudgetId) : ListBudgetsEvent
 }
