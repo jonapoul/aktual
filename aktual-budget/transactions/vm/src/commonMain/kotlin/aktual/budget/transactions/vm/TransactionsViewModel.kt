@@ -45,6 +45,7 @@ import aktual.budget.transactions.vm.LoadedAccount.SpecificTag
 import aktual.budget.transactions.vm.LoadedAccount.Uncategorised
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.model.BudgetServer
+import aktual.core.utils.combineStates
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope
@@ -220,22 +221,23 @@ internal constructor(
 
   // Shown while reconciling too, for the cleared balance being matched
   val clearedBalances: StateFlow<ClearedBalances?> =
-    combine(accountClearedBalances, accountOptions, mutableReconcileTarget, ::balances)
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(accountClearedBalances, accountOptions, mutableReconcileTarget, ::balances)
 
   val reconciling: StateFlow<Reconciling?> =
-    combine(mutableReconcileTarget, accountClearedBalances, mutableReconcileBusy, ::reconciling)
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(
+      mutableReconcileTarget,
+      accountClearedBalances,
+      mutableReconcileBusy,
+      ::reconciling,
+    )
 
   // Null until the account and its cleared balance have loaded
   val reconcileStart: StateFlow<ReconcileStart?> =
-    combine(mutableLoadedAccount, accountClearedBalances, ::reconcileStart)
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(mutableLoadedAccount, accountClearedBalances, ::reconcileStart)
 
   // Reconciled rows show while reconciling, as upstream's do
   private val hideReconciled: StateFlow<Boolean> =
-    combine(accountOptions, mutableReconcileTarget, ::hideReconciled)
-      .stateIn(viewModelScope, Eagerly, initialValue = false)
+    combineStates(accountOptions, mutableReconcileTarget, ::hideReconciled)
 
   val canBankSync: StateFlow<Boolean> = mutableLoadedAccount.mapState {
     it is SpecificAccount && it.account.isLinked() && canBankSyncBudget

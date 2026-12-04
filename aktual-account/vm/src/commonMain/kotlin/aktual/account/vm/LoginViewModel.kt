@@ -6,6 +6,7 @@ import aktual.core.model.BuildConfig
 import aktual.core.model.LoginMethod
 import aktual.core.model.Password
 import aktual.core.model.Token
+import aktual.core.utils.combineStates
 import aktual.di.ServerChosenScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -30,9 +31,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -74,8 +73,9 @@ class LoginViewModel(
   val openIdFirstLogin: StateFlow<OpenIdFirstLogin> = mutableOpenIdFirstLogin.asStateFlow()
 
   val loginFailure: StateFlow<LoginResult.Failure?> =
-    combine(mutableLoginFailure, isLoading) { failure, loading -> if (loading) null else failure }
-      .stateIn(viewModelScope, Eagerly, initialValue = null)
+    combineStates(mutableLoginFailure, isLoading) { failure, loading ->
+      if (loading) null else failure
+    }
 
   val token: Flow<Token> = preferences.token.asFlow().filterNotNull()
 

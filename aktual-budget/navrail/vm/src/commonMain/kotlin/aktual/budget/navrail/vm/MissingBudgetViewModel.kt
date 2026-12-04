@@ -10,6 +10,7 @@ import aktual.budget.utils.BudgetUploader
 import aktual.budget.utils.SyncStateHolder
 import aktual.budget.utils.UploadResult
 import aktual.core.model.BudgetServer
+import aktual.core.utils.combineStates
 import aktual.core.utils.mapState
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -23,8 +24,6 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -49,12 +48,7 @@ internal constructor(
   private val isEncrypted = localPreferences.observe(EncryptKeyId).mapState { it != null }
 
   val state: StateFlow<MissingBudgetState> =
-    combine(syncStateHolder, upload, isEncrypted, ::state)
-      .stateIn(
-        viewModelScope,
-        Eagerly,
-        initialValue = state(syncStateHolder.value, upload.value, isEncrypted.value),
-      )
+    combineStates(syncStateHolder, upload, isEncrypted, ::state)
 
   fun reupload() {
     if (upload.value is Uploading || isEncrypted.value) return
