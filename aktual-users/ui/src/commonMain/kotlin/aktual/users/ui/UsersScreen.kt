@@ -1,11 +1,13 @@
 package aktual.users.ui
 
 import aktual.api.model.admin.UserId
+import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
 import aktual.core.l10n.Strings
 import aktual.core.model.PossibleRole
 import aktual.core.nav.BackNavigator
+import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
@@ -16,7 +18,9 @@ import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.CornerFabs
 import aktual.core.ui.Dimens
+import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.NavBackIconButton
@@ -32,6 +36,7 @@ import aktual.core.ui.ShimmerLine
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
@@ -44,6 +49,7 @@ import aktual.users.vm.Unsupported
 import aktual.users.vm.UserItem
 import aktual.users.vm.UsersState
 import aktual.users.vm.UsersViewModel
+import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +95,7 @@ internal fun UsersScreen(
   viewModel: UsersViewModel = metroViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val sheet by viewModel.sheet.collectAsStateWithLifecycle()
   val uriHandler = LocalUriHandler.current
 
   UsersScaffold(
@@ -99,8 +106,18 @@ internal fun UsersScreen(
         NavBack -> back()
         Retry -> viewModel.reload()
         LearnMore -> uriHandler.openUri(DOCS_URL)
+        AddUser -> viewModel.add()
+        is Edit -> viewModel.edit(action.user)
       }
     },
+  )
+
+  UsersSheets(
+    sheet = sheet,
+    onSave = viewModel::save,
+    onDelete = viewModel::delete,
+    onConfirmDelete = viewModel::confirmDelete,
+    onDismiss = viewModel::dismissSheet,
   )
 }
 
@@ -133,6 +150,18 @@ private fun UsersScaffold(
         scrollState = scrollState,
         contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
         onAction = onAction,
+      )
+
+      CornerFabs(
+        end = {
+          AktualFab(
+            text = Strings.usersFabAdd,
+            icon = AktualIcons.Add,
+            isVisible = state is Loaded || state is Empty,
+            isExpanded = scrollState.isScrollingUp(),
+            onClick = { onAction(AddUser) },
+          )
+        },
       )
     }
   }
@@ -198,12 +227,13 @@ private fun UsersContent(
         )
 
         if (state is Loaded) {
-          UsersList(users = state.users)
+          UsersList(users = state.users, onAction = onAction)
         } else {
           val shimmer = rememberShimmer(Window)
           repeat(times = 3) { ShimmerUserRow(shimmer) }
         }
 
+        VerticalSpacer(FabClearance)
         BottomSpacing()
       }
     }
@@ -211,17 +241,19 @@ private fun UsersContent(
 }
 
 @Composable
-private fun UsersList(users: ImmutableList<UserItem>) {
+private fun UsersList(users: ImmutableList<UserItem>, onAction: OnAction<UsersAction>) {
   for (user in users) {
-    UserRow(user = user)
+    UserRow(user = user, onClick = { onAction(Edit(user)) })
   }
 }
 
 /** Keep in sync with [ShimmerUserRow] */
 @Composable
-private fun UserRow(user: UserItem, modifier: Modifier = Modifier) {
+private fun UserRow(user: UserItem, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
   CardRow(
     modifier = modifier.fillMaxWidth(),
+    onClick = onClick,
+    onClickLabel = Strings.usersEditClickLabel,
     contentPadding = RowPadding,
     horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
@@ -304,7 +336,7 @@ private val ChipTextStyle
   @Composable @ReadOnlyComposable get() = typography.labelMedium
 
 @Composable
-private fun PossibleRole?.label(): String =
+internal fun PossibleRole?.label(): String =
   when (this) {
     Admin -> Strings.usersRoleAdmin
     Basic -> Strings.usersRoleBasic

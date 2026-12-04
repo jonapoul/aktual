@@ -1,5 +1,6 @@
 package aktual.users.ui
 
+import aktual.users.vm.UserItem
 import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface UsersAction
@@ -9,3 +10,7 @@ internal data object NavBack : UsersAction
 internal data object Retry : UsersAction
 
 internal data object LearnMore : UsersAction
+
+internal data object AddUser : UsersAction
+
+@JvmInline internal value class Edit(val user: UserItem) : UsersAction

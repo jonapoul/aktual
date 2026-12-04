@@ -2,7 +2,10 @@ package aktual.users.vm
 
 import aktual.api.client.UsersApi
 import aktual.api.model.admin.AdminResponse
+import aktual.api.model.admin.CreateUserRequest
+import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
+import aktual.core.model.PossibleRole
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
@@ -24,7 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The server's users, for admins on multi-user servers.
+ * The server's users, for admins on multi-user servers to add, edit or delete.
  *
  * See packages/desktop-client/src/components/admin/UserDirectory/UserDirectory.tsx
  */
@@ -38,9 +41,11 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableState = MutableStateFlow<UsersState>(Loading)
+  private val mutableSheet = MutableStateFlow<UsersSheet?>(null)
   private var loadJob: Job? = null
 
   val state: StateFlow<UsersState> = mutableState.asStateFlow()
+  val sheet: StateFlow<UsersSheet?> = mutableSheet.asStateFlow()
 
   init {
     reload()
@@ -53,6 +58,87 @@ internal constructor(
       val state = load()
       mutableState.update { state }
     }
+  }
+
+  fun add() {
+    mutableSheet.update { EditUser() }
+  }
+
+  fun edit(user: UserItem) {
+    mutableSheet.update { EditUser(user) }
+  }
+
+  fun save(userName: String, displayName: String, role: PossibleRole, isEnabled: Boolean) {
+    val sheet = mutableSheet.value as? EditUser ?: return
+    if (sheet.isBusy) return
+    mutableSheet.update { sheet.copy(isBusy = true, failure = null) }
+
+    val user = sheet.user
+    val isOwner = user?.isOwner == true
+    val name = userName.trim()
+    val display = displayName.trim().ifEmpty { null }
+    // The server owner stays an enabled admin
+    val savedRole = if (isOwner) PossibleRole.Admin else role
+    val enabled = isOwner || isEnabled
+
+    viewModelScope.launch {
+      val response =
+        runCatchingCancellable(
+          attempt = {
+            if (user == null) {
+              api.create(CreateUserRequest(name, display, enabled, savedRole))
+            } else {
+              api.update(UpdateUserRequest(user.id, name, display, enabled, savedRole))
+            }
+          },
+          onFailure = { e ->
+            log.e(e) { "Failed saving user" }
+            null
+          },
+        )
+
+      if (response is Success) {
+        if (user?.isCurrentUser == true) {
+          currentUser.update { it?.copy(userName = name, displayName = display, role = savedRole) }
+        }
+        mutableSheet.update { null }
+        reload()
+      } else {
+        mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
+      }
+    }
+  }
+
+  fun delete(user: UserItem) {
+    mutableSheet.update { DeleteUser(user) }
+  }
+
+  fun confirmDelete() {
+    val sheet = mutableSheet.value as? DeleteUser ?: return
+    if (sheet.isBusy) return
+    mutableSheet.update { sheet.copy(isBusy = true, failure = null) }
+
+    viewModelScope.launch {
+      val response =
+        runCatchingCancellable(
+          attempt = { api.delete(listOf(sheet.user.id)) },
+          onFailure = { e ->
+            log.e(e) { "Failed deleting user" }
+            null
+          },
+        )
+
+      if (response is Success) {
+        mutableSheet.update { null }
+        reload()
+      } else {
+        mutableSheet.update { sheet.copy(failure = ChangeFailure((response as? Failed)?.reason)) }
+      }
+    }
+  }
+
+  fun dismissSheet() {
+    mutableSheet.update { null }
   }
 
   private suspend fun load(): UsersState =
