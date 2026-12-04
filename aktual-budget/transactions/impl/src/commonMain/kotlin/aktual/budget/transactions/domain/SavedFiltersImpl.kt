@@ -38,7 +38,7 @@ internal constructor(
     val failure = validate(id = null, name.trim(), conditions)
     if (failure != null) return failure
     budgetSync(
-      listOf(localChange(TRANSACTION_FILTERS, id.value, "id", id.value)) +
+      [localChange(TRANSACTION_FILTERS, id.value, "id", id.value)] +
         changes(id, name.trim(), conditions) +
         localChange(TRANSACTION_FILTERS, id.value, "tombstone", false),
     )
@@ -57,7 +57,7 @@ internal constructor(
   }
 
   override suspend fun delete(id: TransactionFilterId) =
-    budgetSync(listOf(tombstone(TRANSACTION_FILTERS, id.value)))
+    budgetSync([tombstone(TRANSACTION_FILTERS, id.value)])
 
   private suspend fun validate(
     id: TransactionFilterId?,
@@ -72,7 +72,7 @@ internal constructor(
   }
 
   private fun changes(id: TransactionFilterId, name: String, conditions: ConditionSet) =
-    listOf(
+    [
       localChange(TRANSACTION_FILTERS, id.value, "name", name),
       localChange(
         TRANSACTION_FILTERS,
@@ -81,7 +81,7 @@ internal constructor(
         DbJson.encodeToString(conditions.conditions),
       ),
       localChange(TRANSACTION_FILTERS, id.value, "conditions_op", conditions.op),
-    )
+    ]
 
   private fun Transaction_filters.toSavedFilter() =
     SavedFilter(

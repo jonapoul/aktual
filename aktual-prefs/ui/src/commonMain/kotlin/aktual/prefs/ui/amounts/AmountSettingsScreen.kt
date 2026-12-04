@@ -134,7 +134,7 @@ private fun Amount.color(): Color =
   }
 
 private val LargeAmount = Amount(1_234_567.89)
-private val SmallAmounts = listOf(Amount(42.5), Amount(-1_250.0), Amount.Zero)
+private val SmallAmounts = [Amount(42.5), Amount(-1_250.0), Amount.Zero]
 
 @PortraitPreview
 @Composable

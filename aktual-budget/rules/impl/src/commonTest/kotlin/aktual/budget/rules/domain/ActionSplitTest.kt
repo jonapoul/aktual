@@ -19,7 +19,7 @@ class ActionSplitTest {
   private val category1 = set(Category, "household", splitIndex = 1)
   private val amount2 = splitAmount(2, Remainder)
   private val category2 = set(Category, "groceries", splitIndex = 2)
-  private val actions = listOf(payee, amount1, category1, amount2, category2)
+  private val actions = [payee, amount1, category1, amount2, category2]
 
   @Test
   fun `Actions group by split with their positions`() {
@@ -50,9 +50,8 @@ class ActionSplitTest {
   fun `Adding an action keeps the list grouped by split`() {
     val added = actions.addAction(actions.nextAction(1))
     assertThat(added[3]).isEqualTo(newAction(Payee, splitIndex = 1))
-    assertThat(added.splits()[1].actions.map { it.value.field }).isEqualTo(listOf(Category, Payee))
-    assertThat(listOf(payee).addAction(listOf(payee).nextAction(0)).last().field)
-      .isEqualTo(Category)
+    assertThat(added.splits()[1].actions.map { it.value.field }).isEqualTo([Category, Payee])
+    assertThat([payee].addAction([payee].nextAction(0)).last().field).isEqualTo(Category)
   }
 
   @Test
@@ -74,7 +73,7 @@ class ActionSplitTest {
 
   @Test
   fun `The first split is number one`() {
-    val split = listOf(payee).addSplit().splits()[1]
+    val split = [payee].addSplit().splits()[1]
     assertThat(split.amount?.value?.splitIndex).isEqualTo(1)
   }
 

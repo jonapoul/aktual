@@ -122,7 +122,7 @@ internal constructor(
 
     // The rows in upstream's packages/loot-core/default-db.sqlite, with the same IDs
     val STARTER_CATEGORIES =
-      listOf(
+      [
         """
         INSERT INTO category_groups (id, name, is_income, sort_order, tombstone) VALUES
           ('fc3825fd-b982-4b72-b768-5b30844cf832', 'Usual Expenses', 0, 16384.0, 0),
@@ -146,6 +146,6 @@ internal constructor(
           SELECT id, id FROM categories
         """
           .trimIndent(),
-      )
+      ]
   }
 }

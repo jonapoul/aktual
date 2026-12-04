@@ -33,7 +33,7 @@ class FormulaReportScaffoldTest {
   @Test
   fun `Save, revert and close send their actions while editing`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<FormulaReportAction>()
+    val actions: MutableList<FormulaReportAction> = []
     setPreviewContent {
       FormulaReportScaffold(state = state(hasChanges = true), onAction = { actions += it })
     }
@@ -55,7 +55,7 @@ class FormulaReportScaffoldTest {
   @Test
   fun `Tapping show title turns it off`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<FormulaReportAction>()
+    val actions: MutableList<FormulaReportAction> = []
     setPreviewContent {
       FormulaReportScaffold(state = state(hasChanges = false), onAction = { actions += it })
     }
@@ -71,7 +71,7 @@ class FormulaReportScaffoldTest {
   @Test
   fun `Setting rows open their editors`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<FormulaReportAction>()
+    val actions: MutableList<FormulaReportAction> = []
     setPreviewContent {
       FormulaReportScaffold(state = state(hasChanges = false), onAction = { actions += it })
     }
@@ -108,7 +108,7 @@ class FormulaReportScaffoldTest {
   @Test
   fun `Query rows open their query while editing`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<FormulaReportAction>()
+    val actions: MutableList<FormulaReportAction> = []
     setPreviewContent {
       FormulaReportScaffold(state = state(hasChanges = false), onAction = { actions += it })
     }
@@ -134,7 +134,7 @@ class FormulaReportScaffoldTest {
   @Test
   fun `Add query sends its action while editing`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<FormulaReportAction>()
+    val actions: MutableList<FormulaReportAction> = []
     setPreviewContent {
       FormulaReportScaffold(
         state = state(hasChanges = false),

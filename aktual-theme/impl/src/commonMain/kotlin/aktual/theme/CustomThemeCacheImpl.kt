@@ -68,7 +68,7 @@ internal constructor(
   override suspend fun summaries(): List<CustomThemeSummary> {
     val exists = withContext(contexts.io) { fileSystem.exists(summariesFile) }
     if (!exists) {
-      return emptyList()
+      return []
     }
 
     return try {

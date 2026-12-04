@@ -35,7 +35,7 @@ fun RuleTransaction.toNewTransactions(
       error = splitError(),
       rawSyncedData = rawSyncedData,
     )
-  return listOf(parent) + newChildren(id, newId)
+  return [parent] + newChildren(id, newId)
 }
 
 // The rows to insert for the children a rule split this into

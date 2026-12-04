@@ -30,7 +30,7 @@ class ApiKeysViewModelTest {
   @Test
   fun `Lists only this budget's keys`() = runTest {
     api.listResponse =
-      ApiKeysResponse.Success(listOf(key(KEY_ID, BUDGET), key(ApiKeyId("other"), BudgetId("b2"))))
+      ApiKeysResponse.Success([key(KEY_ID, BUDGET), key(ApiKeyId("other"), BudgetId("b2"))])
     val viewModel = createViewModel()
 
     viewModel.state.test {
@@ -78,7 +78,7 @@ class ApiKeysViewModelTest {
     val viewModel = createViewModel()
     api.createResponse =
       ApiKeysResponse.Success(
-        CreatedApiKey(KEY_ID, "Importer", listOf(BUDGET), CREATED_AT, Token("actual_abc")),
+        CreatedApiKey(KEY_ID, "Importer", [BUDGET], CREATED_AT, Token("actual_abc")),
       )
 
     viewModel.sheet.test {
@@ -90,7 +90,7 @@ class ApiKeysViewModelTest {
       assertThat(awaitItem()).isEqualTo(CreatedKey(Token("actual_abc")))
     }
     assertThat(api.created)
-      .containsExactly(FakeApiKeysApi.Created("Importer", listOf(BUDGET), emptyList()))
+      .containsExactly(FakeApiKeysApi.Created("Importer", [BUDGET], emptyList()))
   }
 
   @Test
@@ -102,7 +102,7 @@ class ApiKeysViewModelTest {
 
     assertThat(api.created)
       .containsExactly(
-        FakeApiKeysApi.Created("Importer", listOf(BUDGET), listOf(BankSyncGlobal)),
+        FakeApiKeysApi.Created("Importer", [BUDGET], [BankSyncGlobal]),
       )
   }
 
@@ -110,7 +110,7 @@ class ApiKeysViewModelTest {
   fun `Shows which keys can sync shared banks`() = runTest {
     api.listResponse =
       ApiKeysResponse.Success(
-        listOf(key(KEY_ID, BUDGET, permissions = listOf(BankSyncGlobal))),
+        [key(KEY_ID, BUDGET, permissions = [BankSyncGlobal])],
       )
 
     createViewModel().state.test {
@@ -205,12 +205,12 @@ class ApiKeysViewModelTest {
   private fun key(
     id: ApiKeyId,
     budget: BudgetId,
-    permissions: List<ApiKeyPermission> = emptyList(),
+    permissions: List<ApiKeyPermission> = [],
   ) =
     ApiKey(
       id = id,
       name = "Importer",
-      budgets = listOf(budget),
+      budgets = [budget],
       createdAtSeconds = CREATED_AT,
       permissions = permissions,
     )

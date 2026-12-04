@@ -49,7 +49,7 @@ class BudgetNavKeyStackSaverTest {
   @Test
   fun `Stack with every route type survives saving and restoring`() {
     val keys =
-      listOf(
+      [
         HomeNavRoute,
         TransactionsNavRoute,
         TransactionsWithTagNavRoute(TagId("tag")),
@@ -58,7 +58,7 @@ class BudgetNavKeyStackSaverTest {
         UncategorisedTransactionsNavRoute,
         CategoryTransactionsNavRoute(CategoryId("category"), YearMonth(2026, 10)),
         ScheduleTransactionsNavRoute("Rent", ScheduleId("schedule")),
-        SyncedTransactionsNavRoute(listOf(TransactionId("a"), TransactionId("b")), total = 3),
+        SyncedTransactionsNavRoute([TransactionId("a"), TransactionId("b")], total = 3),
         TransactionNavRoute(TransactionId("transaction")),
         CreateTransactionNavRoute(AccountId("account"), CategoryId("category")),
         CreateTransactionNavRoute(),
@@ -81,7 +81,7 @@ class BudgetNavKeyStackSaverTest {
         EditPayeeNavRoute(PayeeId("payee")),
         ListPayeeLocationsNavRoute,
         SearchPayeeLocationsNavRoute,
-      )
+      ]
     val saver = budgetNavKeyStackSaver()
     val stack = NavStackImpl(appCloser = null, stack = keys.toMutableStateList())
 

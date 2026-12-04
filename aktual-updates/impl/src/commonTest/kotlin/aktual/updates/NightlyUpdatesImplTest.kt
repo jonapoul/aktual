@@ -67,11 +67,11 @@ class NightlyUpdatesImplTest {
 
     assertThat(mockEngine.requestHistory.map { it.url.toString() })
       .isEqualTo(
-        listOf(
+        [
           "https://api.github.com/repos/jonapoul/aktual/actions/workflows/nightly.yml/runs" +
             "?branch=main&status=success&per_page=1",
           "https://api.github.com/repos/jonapoul/aktual/compare/abcd1234...$NIGHTLY_SHA?per_page=1",
-        ),
+        ],
       )
   }
 

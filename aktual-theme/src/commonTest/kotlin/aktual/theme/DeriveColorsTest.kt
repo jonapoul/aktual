@@ -107,18 +107,18 @@ class DeriveColorsTest {
   }
 
   private fun textOn(theme: Colors, surface: Color, contrast: Double) =
-    nearestWithContrast(theme.accent, listOf(surface), contrast)
+    nearestWithContrast(theme.accent, [surface], contrast)
 
   private fun Colors.surfaces() = Surfaces(tableBackground, pageBackground, mobilePageBackground)
 
   private companion object {
-    val BuiltIn = listOf(LightColors, DarkColors, MidnightColors)
+    val BuiltIn = [LightColors, DarkColors, MidnightColors]
 
     val Summary =
       CustomThemeSummary(
         name = "Test",
         repo = CustomThemeRepo(userName = "user", repoName = "test"),
-        colors = emptyList(),
+        colors = [],
         mode = Dark,
       )
   }

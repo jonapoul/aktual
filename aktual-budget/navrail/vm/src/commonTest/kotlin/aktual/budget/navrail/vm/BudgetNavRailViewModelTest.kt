@@ -449,7 +449,7 @@ class BudgetNavRailViewModelTest {
   }
 
   private class TestBudgetSyncApi : BudgetSyncApi {
-    val renames = mutableListOf<Pair<BudgetId, String>>()
+    val renames: MutableList<Pair<BudgetId, String>> = []
     var failure: Exception? = null
 
     override suspend fun syncBudget(requestBody: ByteString): SyncResponse = error("Unused")

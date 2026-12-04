@@ -78,14 +78,14 @@ class TransactionRuleChangesTest {
 
     assertThat(TransactionField.entries.filter(DRAFT::isEmpty))
       .isEqualTo(
-        listOf(
+        [
           TransactionField.Amount,
           Category,
           Notes,
           Cleared,
-        ),
+        ],
       )
-    assertThat(TransactionField.entries.filter(filled::isEmpty)).isEqualTo(listOf(Notes))
+    assertThat(TransactionField.entries.filter(filled::isEmpty)).isEqualTo([Notes])
   }
 
   private companion object {

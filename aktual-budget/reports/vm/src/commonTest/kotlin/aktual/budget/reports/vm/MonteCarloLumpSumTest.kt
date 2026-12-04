@@ -29,7 +29,7 @@ class MonteCarloLumpSumTest {
     val rows =
       run(
         lumpSum = McLumpSum(id = "l", age = 60, amount = 1_000_000.0, sourcePotId = "b"),
-        pots = listOf(pot("a", 5_000_000.0), pot("b", 5_000_000.0)),
+        pots = [pot("a", 5_000_000.0), pot("b", 5_000_000.0)],
       )
     assertThat(rows[0].potLumpSums).containsExactly(0L, 1_000_000L)
   }
@@ -39,7 +39,7 @@ class MonteCarloLumpSumTest {
     val rows =
       run(
         lumpSum = McLumpSum(id = "l", age = 60, amount = 1_000_000.0, sourcePotId = "b"),
-        pots = listOf(pot("a", 5_000_000.0), pot("b", 5_000_000.0).copy(accessAge = 70)),
+        pots = [pot("a", 5_000_000.0), pot("b", 5_000_000.0).copy(accessAge = 70)],
       )
     assertThat(rows[0].potLumpSums).containsExactly(1_000_000L, 0L)
   }
@@ -49,7 +49,7 @@ class MonteCarloLumpSumTest {
     val config =
       config(
         lumpSum = McLumpSum(id = "l", age = 62, amount = 2_000_000.0),
-        pots = listOf(pot("a", 1_000_000.0)),
+        pots = [pot("a", 1_000_000.0)],
       )
     val result = runMonteCarlo(config, deflate = false, captureRunDetail = 0)
     assertThat(result.successRate).isEqualTo(0.0)
@@ -65,10 +65,10 @@ class MonteCarloLumpSumTest {
     val meta =
       MonteCarloReportMeta(
         lumpSums =
-          listOf(
+          [
             LumpSum(id = "a", name = "House", age = 65, amount = 5_000_000, sourcePotId = "p"),
             LumpSum(id = "b", amount = 100),
-          ),
+          ],
       )
     val config = meta.toConfig()
     assertThat(config.lumpSums)
@@ -116,7 +116,7 @@ class MonteCarloLumpSumTest {
 
   private fun run(
     lumpSum: McLumpSum,
-    pots: List<McPot> = listOf(pot("a", 10_000_000.0)),
+    pots: List<McPot> = [pot("a", 10_000_000.0)],
   ): List<McRunDetailRow> =
     runMonteCarlo(config(lumpSum, pots), deflate = false, captureRunDetail = 0).runDetail.orEmpty()
 }

@@ -37,7 +37,7 @@ class MessageValueTest {
 
   @Test
   fun `Real survives a round trip`() {
-    for (value in listOf("N:51.5074", "N:-179.999999", "N:0.000123", "N:1.5e-7")) {
+    for (value in ["N:51.5074", "N:-179.999999", "N:0.000123", "N:1.5e-7"]) {
       assertThat(decode(value).encode()).isEqualTo(value)
     }
   }

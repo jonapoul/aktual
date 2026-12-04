@@ -347,7 +347,7 @@ private fun PreviewReportDashboardItem(
         modifier = Modifier.padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        for (isOpen in listOf(false, true)) {
+        for (isOpen in [false, true]) {
           DashboardItem(
             item = item,
             chartData = chartData,

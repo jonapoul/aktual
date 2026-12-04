@@ -574,20 +574,20 @@ private fun SummarySheet(
 private fun BudgetSummary.rows(): List<Pair<String, Amount>> =
   when (this) {
     is Envelope ->
-      listOf(
+      [
         Strings.budgetingSummaryAvailable to available,
         Strings.budgetingSummaryOverspent to overspentLastMonth,
         Strings.budgetingBudgeted to -budgeted,
         Strings.budgetingSummaryHeld to -held,
-      )
+      ]
 
     is Tracking ->
-      listOf(
+      [
         Strings.budgetingSummaryIncomeBudgeted to incomeBudgeted,
         Strings.budgetingSummaryIncomeReceived to received,
         Strings.budgetingSummaryExpensesBudgeted to budgeted,
         Strings.budgetingSummaryExpensesSpent to spent,
-      )
+      ]
   }
 
 @Composable

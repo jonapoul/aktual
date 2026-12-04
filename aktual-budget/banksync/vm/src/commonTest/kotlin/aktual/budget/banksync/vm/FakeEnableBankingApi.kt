@@ -11,11 +11,11 @@ import kotlinx.coroutines.awaitCancellation
 
 internal class FakeEnableBankingApi : EnableBankingApi {
   val banks = mutableMapOf<String, EnableBankingBanksResponse>()
-  val bankRequests = mutableListOf<String>()
+  val bankRequests: MutableList<String> = []
   var login: EnableBankingLoginResponse? = null
-  val logins = mutableListOf<Pair<EnableBankingBank, EnableBankingAccountType>>()
+  val logins: MutableList<Pair<EnableBankingBank, EnableBankingAccountType>> = []
   val polls = ArrayDeque<EnableBankingAccountsResponse>()
-  val configured = mutableListOf<Pair<String, String>>()
+  val configured: MutableList<Pair<String, String>> = []
   var configureResponse: SecretResponse = SecretResponse.Success
 
   override suspend fun configure(applicationId: String, secretKey: String): SecretResponse {

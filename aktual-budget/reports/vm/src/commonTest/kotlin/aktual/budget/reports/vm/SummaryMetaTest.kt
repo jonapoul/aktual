@@ -40,10 +40,10 @@ class SummaryMetaTest {
     val condition = Condition(Notes, Contains, JsonPrimitive("rent"))
     val meta = SummaryReportMeta(content = """{"type":"percentage"}""")
 
-    val edited = meta.withDivisorConditions(listOf(condition), Or)
+    val edited = meta.withDivisorConditions([condition], Or)
 
     assertThat(edited.summaryType).isEqualTo(Percentage)
-    assertThat(edited.divisorConditions).isEqualTo(ConditionSet(listOf(condition), Or))
+    assertThat(edited.divisorConditions).isEqualTo(ConditionSet([condition], Or))
   }
 
   @Test

@@ -75,10 +75,10 @@ class ReportsSearchTest {
     viewModel.state.test {
       assertThat(awaitResults())
         .isEqualTo(
-          listOf(
+          [
             SearchReportsGroup(PAGE_1, persistentListOf(item(NET_WORTH, NetWorth, "Net worth"))),
             SearchReportsGroup(PAGE_2, persistentListOf(item(SPENDING, Spending, "NETFLIX"))),
-          ),
+          ],
         )
     }
   }
@@ -99,12 +99,12 @@ class ReportsSearchTest {
     viewModel.state.test {
       assertThat(awaitResults())
         .isEqualTo(
-          listOf(
+          [
             SearchReportsGroup(
               PAGE_1,
               persistentListOf(item(TEXT, Markdown, name = null, content = "Save for a Holiday")),
             ),
-          ),
+          ],
         )
     }
   }
@@ -126,12 +126,12 @@ class ReportsSearchTest {
     viewModel.state.test {
       assertThat(awaitResults())
         .isEqualTo(
-          listOf(
+          [
             SearchReportsGroup(
               PAGE_2,
               persistentListOf(item(CUSTOM, Custom, "Groceries by month")),
             ),
-          ),
+          ],
         )
     }
   }
@@ -146,9 +146,9 @@ class ReportsSearchTest {
     viewModel.state.test {
       assertThat(awaitResults())
         .isEqualTo(
-          listOf(
+          [
             SearchReportsGroup(PAGE_1, persistentListOf(item(CASH_FLOW, CashFlow, name = null))),
-          ),
+          ],
         )
     }
   }

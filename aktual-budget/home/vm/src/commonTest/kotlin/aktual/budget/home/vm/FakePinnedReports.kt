@@ -13,12 +13,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 internal class FakePinnedReports(
-  reports: List<PinnedReport> = emptyList(),
+  reports: List<PinnedReport> = [],
   choices: ImmutableList<ReportPage> = persistentListOf(),
 ) : PinnedReports {
   val reports = MutableStateFlow(reports)
   val choices = MutableStateFlow(choices)
-  val calls = mutableListOf<String>()
+  val calls: MutableList<String> = []
 
   override val ids: Flow<List<WidgetId>> = this.reports.map { list -> list.map { it.summary.id } }
 

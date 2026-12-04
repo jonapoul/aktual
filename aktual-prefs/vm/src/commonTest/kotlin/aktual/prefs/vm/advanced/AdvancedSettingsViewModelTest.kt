@@ -119,7 +119,7 @@ class AdvancedSettingsViewModelTest {
         transfers = 0,
         nonParentErrors = 0,
         categorisedParents = 3,
-        mismatchedSplits = listOf(DATE),
+        mismatchedSplits = [DATE],
       )
   }
 }

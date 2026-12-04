@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
 @ContributesBinding(BudgetScope::class, replaces = [NewTransactionsImpl::class])
 internal class FakeNewTransactions : NewTransactions {
   override val counts = MutableStateFlow<Map<AccountId, Int>>(emptyMap())
-  val seen = mutableListOf<AccountId>()
+  val seen: MutableList<AccountId> = []
 
   override suspend fun imported(account: AccountId, ids: List<TransactionId>) = error("Not used")
 

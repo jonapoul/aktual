@@ -12,7 +12,7 @@ data class LoadedTransaction(
   val children: List<TransactionRow>,
   val balanceAfter: Long,
   // The children again, as their editor holds them
-  val parts: List<SplitPart> = emptyList(),
+  val parts: List<SplitPart> = [],
   // Whether it, or a part of it, is a transfer whose other side is reconciled
   val hasReconciledTransfer: Boolean = false,
 ) {

@@ -194,7 +194,7 @@ data class ForecastSeries(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String,
   @SerialName("accounts") val accounts: List<AccountId>? = null,
-  @SerialName("conditions") val conditions: List<Condition> = emptyList(),
+  @SerialName("conditions") val conditions: List<Condition> = [],
   @SerialName("conditionsOp") val conditionsOp: ConditionOp? = null,
 )
 

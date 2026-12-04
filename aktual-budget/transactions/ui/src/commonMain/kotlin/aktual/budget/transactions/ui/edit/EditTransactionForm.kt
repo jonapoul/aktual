@@ -772,5 +772,5 @@ private val ShimmerLabelWidth = 56.dp
 private val ShimmerSwitchWidth = 52.dp
 private val ShimmerSwitchHeight = 32.dp
 // Payee, category, account, date, schedule and notes, as fractions of the value's width
-private val SHIMMER_VALUE_WIDTHS = listOf(0.6f, 0.45f, 0.5f, 0.7f, 0.3f, 0.4f)
+private val SHIMMER_VALUE_WIDTHS = [0.6f, 0.45f, 0.5f, 0.7f, 0.3f, 0.4f]
 private const val NOTES_ROW = 5

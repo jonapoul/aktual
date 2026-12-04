@@ -42,7 +42,7 @@ class BankAccountLinkerImpl(
     external: ExternalBankAccount,
   ) {
     checkNotNull(accountDao[account]) { "Account $account not found" }
-    val changes = mutableListOf<LocalChange>()
+    val changes: MutableList<LocalChange> = []
     changes.addLink(account, source, external)
     budgetSync(changes)
     scope.launch { bankSync.sync(setOf(account)) }
@@ -67,7 +67,7 @@ class BankAccountLinkerImpl(
     val row = checkNotNull(accountDao[account]) { "Account $account not found" }
     val bank = row.bank ?: return true
     val columns =
-      listOf(
+      [
         "account_id",
         "bank",
         "balance_current",
@@ -75,7 +75,7 @@ class BankAccountLinkerImpl(
         "balance_limit",
         "account_sync_source",
         "bank_sync_status",
-      )
+      ]
     budgetSync(columns.map { LocalChange(ACCOUNTS, account.value, it, Null) })
 
     if (row.account_sync_source != GoCardless || dao.bankUsers(bank) > 0) return true

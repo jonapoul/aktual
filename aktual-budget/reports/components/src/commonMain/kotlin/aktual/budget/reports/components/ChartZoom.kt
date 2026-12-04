@@ -214,7 +214,7 @@ class ChartZoomState {
         LinearGradientShader(
           from = Offset(edge, 0f),
           to = Offset(inner, 0f),
-          colors = listOf(edgeColor, Transparent),
+          colors = [edgeColor, Transparent],
         )
       canvas.drawRect(min(edge, inner), bounds.top, max(edge, inner), bounds.bottom, edgePaint)
     }

@@ -71,12 +71,11 @@ internal constructor(
     val budget = localPreferences[CloudFileId] ?: return
     if ((mutableSheet.value as? CreateKey)?.isBusy == true) return
     mutableSheet.update { CreateKey(isBusy = true) }
-    val permissions =
-      if (canSyncSharedBanks) listOf(ApiKeyPermission.BankSyncGlobal) else emptyList()
+    val permissions = if (canSyncSharedBanks) [ApiKeyPermission.BankSyncGlobal] else []
     viewModelScope.launch {
       val response =
         runCatchingCancellable(
-          attempt = { api.create(name.trim(), listOf(budget), permissions) },
+          attempt = { api.create(name.trim(), [budget], permissions) },
           onFailure = { e ->
             log.e(e) { "Failed creating API key" }
             null

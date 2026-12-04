@@ -40,10 +40,10 @@ internal class WriterTestScope(
   val payeeDao: PayeeDao,
   val transactionDao: TransactionDao,
 ) : BudgetSync {
-  val syncCalls = mutableListOf<List<LocalChange>>()
+  val syncCalls: MutableList<List<LocalChange>> = []
 
   // The ids of each CategoryLearner.learn() call
-  val learnCalls = mutableListOf<Set<TransactionId>>()
+  val learnCalls: MutableList<Set<TransactionId>> = []
 
   private var nextId = 1
 

@@ -38,15 +38,15 @@ class ManageAccountsViewModelTest {
         prop(AccountSection::groups)
           .transform { groups -> groups.map { it.id to it.accounts.map(ManagedAccount::id) } }
           .containsExactly(
-            null to listOf(cash),
-            everyday to listOf(current),
+            null to [cash],
+            everyday to [current],
             empty to emptyList<AccountId>(),
           )
       }
       assertThat(state.offBudget.groups.map { it.id to it.accounts.map(ManagedAccount::id) })
         .containsExactly(
           null to emptyList<AccountId>(),
-          everyday to listOf(pension),
+          everyday to [pension],
           empty to emptyList<AccountId>(),
         )
       assertThat(state.onBudget.groups[1].total).isEqualTo(Amount(120_433))
@@ -93,14 +93,14 @@ class ManageAccountsViewModelTest {
     }
     scope.advanceUntilIdle()
     assertThat(viewModel.groupedIds())
-      .containsExactly(null to emptyList<AccountId>(), group to listOf(b, a))
+      .containsExactly(null to emptyList<AccountId>(), group to [b, a])
 
     viewModel.events.test {
       viewModel.undo(event.undo)
       scope.advanceUntilIdle()
       expectNoEvents()
     }
-    assertThat(viewModel.groupedIds()).containsExactly(null to listOf(b), group to listOf(a))
+    assertThat(viewModel.groupedIds()).containsExactly(null to [b], group to [a])
   }
 
   @Test
@@ -180,7 +180,7 @@ class ManageAccountsViewModelTest {
       assertThat(event.name).isEqualTo("Old card")
       scope.advanceUntilIdle()
       assertThat(viewModel.successState().closed).isEqualTo(emptyList<ManagedAccount>())
-      assertThat(viewModel.groupedIds()).containsExactly(null to listOf(id))
+      assertThat(viewModel.groupedIds()).containsExactly(null to [id])
 
       viewModel.undo(event.undo)
       scope.advanceUntilIdle()

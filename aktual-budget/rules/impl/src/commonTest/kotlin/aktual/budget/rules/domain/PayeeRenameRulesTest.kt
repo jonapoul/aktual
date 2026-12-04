@@ -28,13 +28,13 @@ class PayeeRenameRulesTest {
   @Test
   fun `Adds a pre rule renaming the names to the payee`() = runRenameTest {
     // when
-    renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
+    renames.add(["Kroger #1", "Kroger #2"], to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row }.distinct()).isEqualTo(listOf("new-rule"))
+    assertThat(sync.changes.map { it.row }.distinct()).isEqualTo(["new-rule"])
     assertThat(sync.value("stage")).isEqualTo("pre")
-    assertThat(sync.conditions()).isEqualTo(listOf(importedOneOf("Kroger #1", "Kroger #2")))
-    assertThat(sync.actions()).isEqualTo(listOf(setPayee(KROGER)))
+    assertThat(sync.conditions()).isEqualTo([importedOneOf("Kroger #1", "Kroger #2")])
+    assertThat(sync.actions()).isEqualTo([setPayee(KROGER)])
   }
 
   @Test
@@ -45,41 +45,38 @@ class PayeeRenameRulesTest {
     rule("existing", RuleStage.Pre, importedOneOf("Kroger", "Kroger #1"), setPayee(KROGER))
 
     // when
-    renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
+    renames.add(["Kroger #1", "Kroger #2"], to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
-      .isEqualTo(listOf("existing" to "conditions"))
-    assertThat(sync.conditions())
-      .isEqualTo(listOf(importedOneOf("Kroger", "Kroger #1", "Kroger #2")))
+    assertThat(sync.changes.map { it.row to it.column }).isEqualTo(["existing" to "conditions"])
+    assertThat(sync.conditions()).isEqualTo([importedOneOf("Kroger", "Kroger #1", "Kroger #2")])
   }
 
   @Test
   fun `Undoing a new rule deletes it`() = runRenameTest {
     // given
-    val rename = renames.add(listOf("Kroger #1"), to = KROGER)
+    val rename = renames.add(["Kroger #1"], to = KROGER)
     sync.changes.clear()
 
     // when
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
-      .isEqualTo(listOf("new-rule" to "tombstone"))
+    assertThat(sync.changes.map { it.row to it.column }).isEqualTo(["new-rule" to "tombstone"])
   }
 
   @Test
   fun `Undoing an extended rule puts its names back`() = runRenameTest {
     // given
     rule("existing", RuleStage.Pre, importedOneOf("Kroger"), setPayee(KROGER))
-    val rename = renames.add(listOf("Kroger #1"), to = KROGER)
+    val rename = renames.add(["Kroger #1"], to = KROGER)
     sync.changes.clear()
 
     // when
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.conditions()).isEqualTo(listOf(importedOneOf("Kroger")))
+    assertThat(sync.conditions()).isEqualTo([importedOneOf("Kroger")])
   }
 
   @Test
@@ -88,7 +85,7 @@ class PayeeRenameRulesTest {
     rule("existing", RuleStage.Pre, importedOneOf("Kroger"), setPayee(KROGER))
 
     // when
-    val rename = renames.add(listOf("Kroger"), to = KROGER)
+    val rename = renames.add(["Kroger"], to = KROGER)
 
     // then
     assertThat(rename).isNull()
@@ -98,7 +95,7 @@ class PayeeRenameRulesTest {
   @Test
   fun `Empty names add nothing`() = runRenameTest {
     // when
-    renames.add(listOf(""), to = KROGER)
+    renames.add([""], to = KROGER)
 
     // then
     assertThat(sync.changes).isEmpty()
@@ -119,8 +116,8 @@ class PayeeRenameRulesTest {
           Rules(
             id = RuleId(id),
             stage = stage,
-            conditions = listOf(condition),
-            actions = listOf(action),
+            conditions = [condition],
+            actions = [action],
             tombstone = false,
             conditions_op = And,
           ),

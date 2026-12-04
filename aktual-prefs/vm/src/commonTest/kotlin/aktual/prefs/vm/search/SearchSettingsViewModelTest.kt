@@ -120,7 +120,7 @@ class SearchSettingsViewModelTest {
     viewModel.setQuery("security")
 
     viewModel.state.test {
-      val results = if (ShouldShowSecuritySettings) awaitResults() else emptyList()
+      val results = if (ShouldShowSecuritySettings) awaitResults() else []
       assertThat(results.filter { "location" in it.title }).isEmpty()
       cancelAndIgnoreRemainingEvents()
     }
@@ -301,7 +301,7 @@ class SearchSettingsViewModelTest {
     locationSupported: Boolean = true,
     budgetName: String? = null,
     updatesSupported: Boolean = false,
-    flags: Set<FeatureFlag> = emptySet(),
+    flags: Set<FeatureFlag> = [],
   ) =
     SearchSettingsViewModel(
       savedState = SavedStateHandle(),

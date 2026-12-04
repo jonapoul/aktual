@@ -29,7 +29,7 @@ internal class ReorderListState(
     private set
 
   // The groups from the view model, kept up to date by the screen
-  var groups: List<ReorderGroup> = emptyList()
+  var groups: List<ReorderGroup> = []
 
   private var draft by mutableStateOf<List<ReorderGroup>?>(null)
   private var draggedRow by mutableStateOf<ReorderRow?>(null)

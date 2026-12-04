@@ -31,7 +31,7 @@ internal data class ScheduleConditions(
   val date: Condition?,
 )
 
-private fun ScheduleConditions.asList(): List<Condition?> = listOf(payee, account, amount, date)
+private fun ScheduleConditions.asList(): List<Condition?> = [payee, account, amount, date]
 
 // packages/loot-core/src/shared/schedules.ts extractScheduleConds()
 internal fun List<Condition>.scheduleConditions(): ScheduleConditions =
@@ -46,8 +46,8 @@ internal fun List<Condition>.scheduleConditions(): ScheduleConditions =
     date = firstOrNull { it.field == Date && it.operator in DATE_OPERATORS },
   )
 
-private val AMOUNT_OPERATORS = setOf<Operator>(Is, IsApprox, IsBetween)
-private val DATE_OPERATORS = setOf<Operator>(Is, IsApprox)
+private val AMOUNT_OPERATORS: Set<Operator> = [Is, IsApprox, IsBetween]
+private val DATE_OPERATORS: Set<Operator> = [Is, IsApprox]
 
 // packages/desktop-client/src/components/schedules/schedule-edit-utils.ts
 // updateScheduleConditions(). Existing conditions keep their operator and only take the new

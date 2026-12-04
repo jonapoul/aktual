@@ -103,7 +103,7 @@ private val DATE_OPERATORS =
 
 private val FLAG_OPERATORS = persistentListOf<Operator>(Is)
 
-private val RECUR_OPERATORS = setOf<Operator>(Is, IsApprox)
+private val RECUR_OPERATORS: Set<Operator> = [Is, IsApprox]
 
 fun filterOperators(field: Field): ImmutableList<Operator> =
   when (field) {
@@ -306,7 +306,7 @@ private fun JsonElement.convert(
     when (this) {
         is JsonArray -> map { it.content() }
         is JsonPrimitive -> listOfNotNull(contentOrNull)
-        is JsonObject -> emptyList()
+        is JsonObject -> []
       }
       .let { if (from in ID_KINDS && to !in ID_KINDS) it.mapNotNull(names::get) else it }
       .filter { it.isNotEmpty() }
@@ -325,7 +325,7 @@ private fun JsonElement.convert(
   }
 }
 
-private val ID_KINDS = setOf<ConditionValueKind>(Entity, EntityList)
+private val ID_KINDS: Set<ConditionValueKind> = [Entity, EntityList]
 
 private val STRING_KINDS = ID_KINDS + setOf<ConditionValueKind>(Text, TextList)
 
@@ -368,6 +368,6 @@ fun dayRange(start: JsonElement, end: JsonElement): JsonObject =
 
 const val DAY_RANGE_START = "num1"
 const val DAY_RANGE_END = "num2"
-private val DAY_RANGE_KEYS = listOf(DAY_RANGE_START, DAY_RANGE_END)
+private val DAY_RANGE_KEYS = [DAY_RANGE_START, DAY_RANGE_END]
 
 private fun JsonElement.content(): String = (this as JsonPrimitive).content

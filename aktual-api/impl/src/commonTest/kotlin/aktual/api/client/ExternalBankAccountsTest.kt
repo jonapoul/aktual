@@ -60,7 +60,7 @@ class ExternalBankAccountsTest {
   @Test
   fun `Parses string balances, treating blank or invalid ones as unknown`() {
     val accounts =
-      listOf(
+      [
           JsonPrimitive("-100"),
           JsonPrimitive("   "),
           JsonPrimitive("abc"),
@@ -68,7 +68,7 @@ class ExternalBankAccountsTest {
           JsonPrimitive("100d"),
           JsonPrimitive("0x1p4"),
           JsonPrimitive(" 12.5 "),
-        )
+        ]
         .plus(JsonNull)
         .mapIndexed { i, balance ->
           buildJsonObject {
@@ -88,7 +88,7 @@ class ExternalBankAccountsTest {
   fun `Reads Pluggy ai balances, treating oversized ones as unknown`() {
     val accounts =
       JsonArray(
-        listOf(
+        [
           buildJsonObject {
             put("id", "bank")
             put("type", "BANK")
@@ -110,7 +110,7 @@ class ExternalBankAccountsTest {
             put("type", "CREDIT")
             put("balance", -12.34)
           },
-        ),
+        ],
       )
 
     val balances = externalAccounts(PluggyAi, accounts).map { it.balance }
@@ -122,7 +122,7 @@ class ExternalBankAccountsTest {
   fun `Reads Akahu balances, treating missing ones as unknown`() {
     val accounts =
       JsonArray(
-        listOf(
+        [
           buildJsonObject {
             put("_id", "valid")
             put("balance", buildJsonObject { put("current", 50.5) })
@@ -135,7 +135,7 @@ class ExternalBankAccountsTest {
             put("_id", "invalid")
             put("balance", buildJsonObject { put("current", "abc") })
           },
-        ),
+        ],
       )
 
     val balances = externalAccounts(Akahu, accounts).map { it.balance }
@@ -147,7 +147,7 @@ class ExternalBankAccountsTest {
   fun `Reads Enable Banking balances, treating partial cents as unknown`() {
     val accounts =
       JsonArray(
-        listOf(
+        [
           buildJsonObject {
             put("account_id", "whole")
             put("balance", 12345)
@@ -160,7 +160,7 @@ class ExternalBankAccountsTest {
             put("account_id", "huge")
             put("balance", 1e300)
           },
-        ),
+        ],
       )
 
     val balances = enableBankingAccounts(accounts).map { it.balance }

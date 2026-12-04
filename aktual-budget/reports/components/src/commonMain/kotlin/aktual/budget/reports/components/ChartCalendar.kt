@@ -469,8 +469,8 @@ private fun Density.dayTextStyle(
 }
 
 private fun CalendarMonth.toWeeks(): ImmutableList<ImmutableList<CalendarDay>> {
-  val weeks = mutableListOf<ImmutableList<CalendarDay>>()
-  val currentWeek = mutableListOf<CalendarDay>()
+  val weeks: MutableList<ImmutableList<CalendarDay>> = []
+  val currentWeek: MutableList<CalendarDay> = []
   for (day in days) {
     currentWeek.add(day)
     if (currentWeek.size == DAYS_PER_WEEK) {

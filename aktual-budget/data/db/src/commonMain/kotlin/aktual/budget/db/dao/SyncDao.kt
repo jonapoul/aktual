@@ -82,7 +82,7 @@ class SyncDao(
   ): ApplyResult {
     val compared = compareMessages(envelopes)
     val sorted = compared.sortedBy { (envelope, _) -> envelope.timestamp.toString() }
-    val affectedTables = mutableSetOf<String>()
+    val affectedTables: MutableSet<String> = []
     var merkle = currentMerkle
 
     database.transaction {

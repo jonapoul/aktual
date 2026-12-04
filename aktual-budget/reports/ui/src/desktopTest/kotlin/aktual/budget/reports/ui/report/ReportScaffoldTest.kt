@@ -98,7 +98,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet edits the net worth mode`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = STATE, onAction = { actions += it }) }
 
     // when
@@ -112,7 +112,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet edits the net worth interval`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = STATE, onAction = { actions += it }) }
 
     // when
@@ -129,7 +129,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet edits the net worth time frame`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent {
       ReportScaffold(state = STATE, editorData = PREVIEW_QUERY_DATA, onAction = { actions += it })
     }
@@ -171,7 +171,7 @@ class ReportScaffoldTest {
   fun `Back goes from a condition's entity list to the condition, then the settings`() =
     runComposeUiTest {
       // given
-      val state = ANALYSIS.copy(draft = ANALYSIS_META.copy(conditions = listOf(CATEGORY_CONDITION)))
+      val state = ANALYSIS.copy(draft = ANALYSIS_META.copy(conditions = [CATEGORY_CONDITION]))
       setPreviewContent {
         ReportScaffold(state = state, editorData = PREVIEW_QUERY_DATA, onAction = {})
       }
@@ -205,7 +205,7 @@ class ReportScaffoldTest {
   @Test
   fun `Unsaved changes swap back for discard and show revert and save`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = CHANGED, onAction = { actions += it }) }
     onNodeWithText("Unsaved changes").assertExists()
 
@@ -231,7 +231,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet picks a summary type`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = SUMMARY, onAction = { actions += it }) }
 
     // when
@@ -249,7 +249,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet picks a budget analysis graph`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = ANALYSIS, onAction = { actions += it }) }
 
     // when
@@ -267,7 +267,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet toggles budget analysis switches`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = ANALYSIS, onAction = { actions += it }) }
 
     // when
@@ -285,7 +285,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet hides the cash flow balance`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = CASH_FLOW, onAction = { actions += it }) }
 
     // when
@@ -303,7 +303,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet turns on crossover custom growth at 6 percent`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = CROSSOVER, onAction = { actions += it }) }
 
     // when
@@ -320,7 +320,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet picks a crossover projection type`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = CROSSOVER, onAction = { actions += it }) }
 
     // when
@@ -339,7 +339,7 @@ class ReportScaffoldTest {
   fun `Settings sheet switching sankey to budgeted moves the layers off payees`() =
     runComposeUiTest {
       // given
-      val actions = mutableListOf<Action>()
+      val actions: MutableList<Action> = []
       setPreviewContent { ReportScaffold(state = SANKEY, onAction = { actions += it }) }
 
       // when
@@ -357,7 +357,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet picks a sankey category limit`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = SANKEY, onAction = { actions += it }) }
 
     // when
@@ -375,7 +375,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet picks a daily balance forecast`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = FORECAST, onAction = { actions += it }) }
 
     // when
@@ -392,7 +392,7 @@ class ReportScaffoldTest {
   @Test
   fun `Settings sheet picks an age of money granularity`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = AGE_OF_MONEY, onAction = { actions += it }) }
 
     // when
@@ -413,7 +413,7 @@ class ReportScaffoldTest {
   @Test
   fun `Menu renames the report`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<Action>()
+    val actions: MutableList<Action> = []
     setPreviewContent { ReportScaffold(state = STATE, onAction = { actions += it }) }
 
     // when
@@ -455,7 +455,7 @@ class ReportScaffoldTest {
     val ANALYSIS_META =
       BudgetAnalysisReportMeta(
         timeFrame = TimeFrame(YearMonth(2025, 1), YearMonth(2025, 6), Static),
-        conditions = emptyList(),
+        conditions = [],
         conditionsOp = And,
         graphType = Bar,
         showBalance = true,

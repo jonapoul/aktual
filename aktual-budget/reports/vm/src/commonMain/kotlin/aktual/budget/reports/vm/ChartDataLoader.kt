@@ -430,7 +430,7 @@ internal class ChartDataLoader(
     val conditions = ConditionSet(meta.conditions.orEmpty(), meta.conditionsOp ?: And)
     val divisorConditions =
       ConditionSet(
-        if (content.type == Percentage) content.divisorConditions.orEmpty() else emptyList(),
+        if (content.type == Percentage) content.divisorConditions.orEmpty() else [],
         content.divisorOp,
       )
     val filter = compiler.compile(conditions.conditions, conditions.op)
@@ -562,7 +562,7 @@ internal class ChartDataLoader(
     filter: TransactionFilter,
     months: Set<YearMonth>,
   ): Flow<Map<LocalDate, Long>> {
-    val runs = mutableListOf<MutableList<YearMonth>>()
+    val runs: MutableList<MutableList<YearMonth>> = []
     for (month in months.sorted()) {
       val run = runs.lastOrNull()
       if (run != null && run.last().plusMonth() == month) {
@@ -877,7 +877,7 @@ internal class ChartDataLoader(
       return dao
         .observeFilteredTransactions(filter, start, end)
         .map { rows ->
-          sankeyCategoryTotals(rows) to if (showTransfers) sankeyTransfers(rows) else emptyList()
+          sankeyCategoryTotals(rows) to if (showTransfers) sankeyTransfers(rows) else []
         }
         .flowOn(contexts.default)
     }
@@ -907,7 +907,7 @@ internal class ChartDataLoader(
       .distinctBy { it.category }
       .sortedWith(compareBy({ it.group_sort_order }, { it.category_sort_order }))
       .groupBy { it.category_group }
-      .flatMap { (group, categories) -> listOf(group.value) + categories.map { it.category.value } }
+      .flatMap { (group, categories) -> [group.value] + categories.map { it.category.value } }
 
   // packages/desktop-client/src/components/reports/reports/BalanceForecastCard.tsx
   fun balanceForecast(meta: BalanceForecastReportMeta): Flow<ChartData> =

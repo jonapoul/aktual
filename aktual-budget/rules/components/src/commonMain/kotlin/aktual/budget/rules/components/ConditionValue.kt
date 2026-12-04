@@ -401,7 +401,7 @@ fun EntitySheet(
     val id = value.jsonPrimitive.contentOrNull
     EntitySheet(
       selected = entities.firstOrNull { it.id == id } ?: NOTHING,
-      options = remember(entities) { (listOf(NOTHING) + entities).toImmutableList() },
+      options = remember(entities) { ([NOTHING] + entities).toImmutableList() },
       onSelect = { entity ->
         onChange(if (entity == NOTHING) JsonNull else JsonPrimitive(entity.id))
       },

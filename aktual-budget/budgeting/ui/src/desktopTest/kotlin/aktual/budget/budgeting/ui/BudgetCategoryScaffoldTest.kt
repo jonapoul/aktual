@@ -14,8 +14,8 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class BudgetCategoryScaffoldTest {
-  private val hidden = mutableListOf<Boolean>()
-  private val edits = mutableListOf<String>()
+  private val hidden: MutableList<Boolean> = []
+  private val edits: MutableList<String> = []
 
   @Test
   fun `Hides the category from its menu`() =

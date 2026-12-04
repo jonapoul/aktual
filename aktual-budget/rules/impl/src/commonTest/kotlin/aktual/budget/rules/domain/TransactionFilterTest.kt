@@ -46,7 +46,7 @@ class TransactionFilterTest {
     val row = row(notes = null)
     assertThat(filter(cond(Notes, IsNot, "x")).matches(row)).isTrue()
     assertThat(filter(cond(Notes, DoesNotContain, "x")).matches(row)).isTrue()
-    assertThat(filter(cond(ImportedPayee, NotOneOf, listOf("x"))).matches(row)).isTrue()
+    assertThat(filter(cond(ImportedPayee, NotOneOf, ["x"])).matches(row)).isTrue()
     assertThat(filter(cond(Payee, IsNot, "shop")).matches(row)).isTrue()
     assertThat(filter(cond(Payee, IsNot, null)).matches(row)).isFalse()
   }
@@ -185,7 +185,7 @@ class TransactionFilterTest {
   fun `Bounds narrow by every condition together`() {
     val filter =
       filter(
-        cond(Account, OneOf, listOf("a", "b")),
+        cond(Account, OneOf, ["a", "b"]),
         cond(Account, Is, "b"),
         cond(Category, Is, "food"),
         cond(Date, GreaterThanOrEquals, "2020-01-01"),
@@ -227,7 +227,7 @@ class TransactionFilterTest {
     val filter =
       filter(
         cond(Category, Is, null),
-        cond(Payee, OneOf, listOf("a", null)),
+        cond(Payee, OneOf, ["a", null]),
         cond(Account, IsNot, "a"),
         cond(Date, Is, "2020-08"),
       )

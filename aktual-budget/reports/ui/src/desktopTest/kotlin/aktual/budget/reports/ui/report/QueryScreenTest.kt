@@ -39,7 +39,7 @@ import kotlinx.serialization.json.JsonPrimitive
 class QueryScreenTest {
   private var query by mutableStateOf(QUERY)
   private var closed = false
-  private val renames = mutableListOf<String>()
+  private val renames: MutableList<String> = []
   private var deleted = false
 
   @Test
@@ -90,7 +90,7 @@ class QueryScreenTest {
   @Test
   fun `Conditions the editor can't handle only show a message`() = runComposeUiTest {
     // given
-    query = QUERY.copy(conditions = listOf(Condition(Date, Is, JsonObject(emptyMap()))))
+    query = QUERY.copy(conditions = [Condition(Date, Is, JsonObject(emptyMap()))])
     setScreen()
 
     // when
@@ -250,7 +250,7 @@ class QueryScreenTest {
     val PAYEE_CONDITION = Condition(Payee, Is, JsonPrimitive("employer"), type = Id)
     val QUERY =
       FormulaQuery(
-        conditions = listOf(PAYEE_CONDITION),
+        conditions = [PAYEE_CONDITION],
         conditionsOp = And,
         timeFrame = TimeFrame(MONTH, MONTH, SlidingWindow),
       )

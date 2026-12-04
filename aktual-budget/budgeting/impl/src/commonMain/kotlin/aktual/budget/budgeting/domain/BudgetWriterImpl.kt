@@ -55,7 +55,7 @@ internal constructor(
   // SidebarCategory.tsx toggle-visibility
   override suspend fun setCategoryHidden(category: CategoryId, hidden: Boolean): UndoToken {
     budgetSync(localChange(CATEGORIES, category.value, "hidden", hidden))
-    return UndoToken(listOf(localChange(CATEGORIES, category.value, "hidden", !hidden)))
+    return UndoToken([localChange(CATEGORIES, category.value, "hidden", !hidden)])
   }
 
   // setCategoryCarryover()
@@ -325,7 +325,7 @@ internal constructor(
   }
 
   private inner class Batch(private val type: BudgetType) {
-    val changes = mutableListOf<LocalChange>()
+    val changes: MutableList<LocalChange> = []
 
     // The first value seen for each cell, since nothing is applied until the batch is sent
     val previous = linkedMapOf<Triple<String, String, String>, LocalChange>()

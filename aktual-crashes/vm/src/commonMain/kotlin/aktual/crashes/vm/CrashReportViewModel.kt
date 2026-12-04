@@ -67,7 +67,7 @@ internal constructor(
       val crash = repository.read(file).orEmpty()
       val text =
         if (includeLogs) {
-          crash + "\n" + logsRepository.read(listOf(report.time.date))
+          crash + "\n" + logsRepository.read([report.time.date])
         } else {
           crash
         }

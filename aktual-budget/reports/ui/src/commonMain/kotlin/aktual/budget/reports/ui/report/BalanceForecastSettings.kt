@@ -214,7 +214,7 @@ private val GRANULARITIES = persistentListOf<ForecastGranularity>(Monthly, Daily
 private val Y_AXIS_BASES = persistentListOf<YAxisBase>(Auto, ZeroBased)
 
 // Upstream's "from today" presets
-private val FROM_TODAY_MONTHS = listOf(3, 6, 12)
+private val FROM_TODAY_MONTHS = [3, 6, 12]
 
 @Preview
 @Composable

@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.update
 
 class FakeCustomThemeCache : CustomThemeCache {
   private val storedThemes = MutableStateFlow(emptyMap<CustomThemeRepo, CustomColors>())
-  private var storedSummaries: List<CustomThemeSummary> = emptyList()
-  val savedThemes = mutableListOf<CustomColors>()
+  private var storedSummaries: List<CustomThemeSummary> = []
+  val savedThemes: MutableList<CustomColors> = []
 
   fun putTheme(theme: CustomColors) {
     storedThemes.update { it + (theme.repo to theme) }
@@ -49,6 +49,6 @@ class FakeCustomThemeCache : CustomThemeCache {
   override suspend fun clear() {
     storedThemes.update { themes -> themes.filterKeys { it.isLocal } }
     savedThemes.clear()
-    storedSummaries = emptyList()
+    storedSummaries = []
   }
 }

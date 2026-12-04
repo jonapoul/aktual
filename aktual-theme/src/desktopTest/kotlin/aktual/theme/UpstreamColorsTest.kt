@@ -47,6 +47,6 @@ class UpstreamColorsTest {
     val Themes = mapOf("light" to LightColors, "dark" to DarkColors, "midnight" to MidnightColors)
 
     // Colours aktual deliberately keeps different from upstream, as (theme, token)
-    val Allowed = emptySet<Pair<String, String>>()
+    val Allowed: Set<Pair<String, String>> = []
   }
 }

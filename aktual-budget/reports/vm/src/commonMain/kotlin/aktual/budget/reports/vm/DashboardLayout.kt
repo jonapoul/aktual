@@ -24,7 +24,7 @@ private fun List<WidgetBox>.fits(): Boolean =
 // Each widget goes in the first free place after the one before it, reading left to right and
 // then down
 private fun pack(ordered: List<WidgetBox>): List<WidgetBox> {
-  val placed = mutableListOf<WidgetBox>()
+  val placed: MutableList<WidgetBox> = []
   var x = 0L
   var y = 0L
   for (box in ordered) {

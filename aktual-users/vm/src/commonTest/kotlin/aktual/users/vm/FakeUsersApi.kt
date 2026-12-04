@@ -13,9 +13,9 @@ internal class FakeUsersApi : UsersApi {
   var updateResponse: AdminResponse<UserId>? = null
   var deleteResponse: AdminResponse<Unit> = AdminResponse.Success(Unit)
 
-  val created = mutableListOf<CreateUserRequest>()
-  val updated = mutableListOf<UpdateUserRequest>()
-  val deleted = mutableListOf<List<UserId>>()
+  val created: MutableList<CreateUserRequest> = []
+  val updated: MutableList<UpdateUserRequest> = []
+  val deleted: MutableList<List<UserId>> = []
 
   override suspend fun list() = listResponse
 

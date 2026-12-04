@@ -13,7 +13,7 @@ import kotlinx.coroutines.test.runTest
 class RemoveKeysTest {
   private val removed = stringPreferencesKey("removed")
   private val kept = intPreferencesKey("kept")
-  private val migration = RemoveKeys(listOf(removed))
+  private val migration = RemoveKeys([removed])
 
   @Test
   fun `Removes listed keys and keeps the rest`() = runTest {

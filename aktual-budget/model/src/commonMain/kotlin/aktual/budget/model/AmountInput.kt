@@ -65,7 +65,7 @@ private sealed interface Token {
 }
 
 private fun tokenise(text: String): List<Token>? {
-  val tokens = mutableListOf<Token>()
+  val tokens: MutableList<Token> = []
   val number = StringBuilder()
   fun flush(): Boolean {
     if (number.isEmpty()) return true

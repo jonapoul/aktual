@@ -55,7 +55,7 @@ internal class AccountsTestScope(
   val transactionDao = TransactionDao(database)
   private val payeeDao = PayeeDao(database)
   private var nextId = 1
-  private val viewModels = mutableListOf<ViewModel>()
+  private val viewModels: MutableList<ViewModel> = []
 
   val transactions =
     TransactionWriterImpl(
@@ -117,11 +117,11 @@ internal class AccountsTestScope(
   // Linked through SimpleFIN, so unlinking never calls the bank sync API
   suspend fun link(id: AccountId) =
     invoke(
-      listOf(
+      [
         localChange(ACCOUNTS, id.value, "account_id", "ACT-1"),
         localChange(ACCOUNTS, id.value, "bank", uuid()),
         localChange(ACCOUNTS, id.value, "account_sync_source", AccountSyncSource.SimpleFin.value),
-      ),
+      ],
     )
 
   fun close() = viewModels.forEach { it.viewModelScope.cancel() }

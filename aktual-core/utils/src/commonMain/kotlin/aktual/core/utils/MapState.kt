@@ -23,7 +23,7 @@ private class MappedStateFlow<T, R>(
     get() = transform(source.value)
 
   override val replayCache: List<R>
-    get() = listOf(value)
+    get() = [value]
 
   override suspend fun collect(collector: FlowCollector<R>): Nothing {
     source.map(transform).distinctUntilChanged().collect(collector)

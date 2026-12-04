@@ -159,7 +159,7 @@ private fun Chart(
             ),
           marker = if (compact) null else rememberMarker(rememberMarkerFormatter(xAxisFormatter())),
           markerVisibilityListener = rememberMarkerHaptics(),
-          decorations = listOf(rememberChartZoomDecoration(zoom)),
+          decorations = [rememberChartZoomDecoration(zoom)],
         ),
     )
   }
@@ -266,8 +266,8 @@ private suspend fun CartesianChartModelProducer.populate(data: SpendingData, zoo
     }
 
     // Vico can't draw an empty series, so a month that hasn't started yet is a point at zero
-    val targetAmounts = days.mapNotNull { it.target?.toDouble() }.ifEmpty { listOf(0.0) }
-    val comparisonAmounts = days.mapNotNull { it.comparison?.toDouble() }.ifEmpty { listOf(0.0) }
+    val targetAmounts = days.mapNotNull { it.target?.toDouble() }.ifEmpty { [0.0] }
+    val comparisonAmounts = days.mapNotNull { it.comparison?.toDouble() }.ifEmpty { [0.0] }
 
     runTransaction {
       zoomTo(zoom)

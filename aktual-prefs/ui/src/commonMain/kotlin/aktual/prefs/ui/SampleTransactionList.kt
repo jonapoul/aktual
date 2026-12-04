@@ -166,7 +166,7 @@ private val PartIndent = 52.dp
 @Composable
 @ReadOnlyComposable
 private fun swatches(): List<Color> =
-  listOf(colors.chartQual1, colors.chartQual2, colors.chartQual3, colors.chartQual4)
+  [colors.chartQual1, colors.chartQual2, colors.chartQual3, colors.chartQual4]
 
 private enum class SamplePayee {
   Groceries,
@@ -210,7 +210,7 @@ private data class SampleTransaction(
   val payee: SamplePayee,
   val date: LocalDate,
   val amount: Amount,
-  val parts: List<SamplePart> = emptyList(),
+  val parts: List<SamplePart> = [],
 )
 
 private data class SamplePart(val category: SampleCategory, val amount: Amount)
@@ -226,7 +226,7 @@ private fun sample(payee: SamplePayee, day: Int, amount: Double, vararg parts: S
 private fun part(category: SampleCategory, amount: Double) = SamplePart(category, Amount(amount))
 
 private val SampleTransactions =
-  listOf(
+  [
     sample(Groceries, day = 28, amount = -64.99),
     sample(Salary, day = 27, amount = 2_450.0),
     sample(
@@ -242,7 +242,7 @@ private val SampleTransactions =
     sample(Refund, day = 19, amount = 35.0),
     sample(Restaurant, day = 17, amount = -42.0),
     sample(Insurance, day = 14, amount = -58.2),
-  )
+  ]
 
 @Preview
 @Composable

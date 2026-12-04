@@ -20,7 +20,7 @@ class BankSyncSummaryTest {
 
   @Test
   fun `One account`() = runTest {
-    assertThat(BankSyncSummary.of(listOf(synced("a", added = 2, updated = 1)), ::asIs))
+    assertThat(BankSyncSummary.of([synced("a", added = 2, updated = 1)], ::asIs))
       .isEqualTo(
         Synced(
           name = "a",
@@ -29,13 +29,13 @@ class BankSyncSummaryTest {
           linked = LinkedTransactions(ids("a-added-0", "a-added-1"), total = 2),
         ),
       )
-    assertThat(BankSyncSummary.of(listOf(failed("a")), ::asIs)).isEqualTo(Failed(name = "a"))
+    assertThat(BankSyncSummary.of([failed("a")], ::asIs)).isEqualTo(Failed(name = "a"))
   }
 
   @Test
   fun `Several accounts total those that synced and link everything they added`() = runTest {
     val results =
-      listOf(synced("a", added = 2, updated = 1), failed("b"), synced("c", added = 1, updated = 0))
+      [synced("a", added = 2, updated = 1), failed("b"), synced("c", added = 1, updated = 0)]
 
     assertThat(BankSyncSummary.of(results, ::asIs))
       .isEqualTo(
@@ -52,7 +52,7 @@ class BankSyncSummaryTest {
   @Test
   fun `Only the newest added transactions are linked`() = runTest {
     // given
-    val results = listOf(synced("a", added = MAX_LINKED + 2, updated = 0))
+    val results = [synced("a", added = MAX_LINKED + 2, updated = 0)]
 
     // when
     val summary = BankSyncSummary.of(results) { it.asReversed() }
@@ -66,7 +66,7 @@ class BankSyncSummaryTest {
 
   @Test
   fun `Nothing is linked when what was added has since gone`() = runTest {
-    val results = listOf(synced("a", added = 1, updated = 0))
+    val results = [synced("a", added = 1, updated = 0)]
 
     assertThat(BankSyncSummary.of(results) { emptyList() })
       .isEqualTo(Synced(name = "a", added = 1, updated = 0, linked = null))

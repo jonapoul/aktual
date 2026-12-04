@@ -63,12 +63,12 @@ class ScheduleTransactionPosterImpl(
     return if (after != null) {
       MoveOn(scheduleDao.localNextDateChanges(id, after), movedFrom = nextDate)
     } else {
-      MoveOn(listOf(completedChange(id, completed = true)), completed = true)
+      MoveOn([completedChange(id, completed = true)], completed = true)
     }
   }
 
   private data class MoveOn(
-    val changes: List<LocalChange> = emptyList(),
+    val changes: List<LocalChange> = [],
     val movedFrom: LocalDate? = null,
     val completed: Boolean = false,
   )

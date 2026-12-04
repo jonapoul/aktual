@@ -239,7 +239,7 @@ private fun totalRules(graph: GraphType): GraphRules =
       GraphRules(
         disabledGroupBys = GroupBy.entries.toSet() - GroupBy.Interval,
         defaultGroupBy = GroupBy.Interval,
-        disabledBalanceTypes = emptySet(),
+        disabledBalanceTypes = [],
         defaultSort = Desc,
         disableSort = true,
       )
@@ -313,13 +313,13 @@ private fun DateRangeType.intervals(): Set<Interval> =
     Unknown -> emptySet()
   }
 
-private val NOT_BUDGETED_GROUP_BYS = setOf<GroupBy>(Payee, Account, Tag)
+private val NOT_BUDGETED_GROUP_BYS: Set<GroupBy> = [Payee, Account, Tag]
 
 // disabledList.ts currentIntervalOptions lists the ranges that can't include the current period
-private val INCLUDE_CURRENT_RANGES =
-  setOf<DateRangeType>(
+private val INCLUDE_CURRENT_RANGES: Set<DateRangeType> =
+  [
     LastWeek,
     Last3Months,
     Last6Months,
     Last12Months,
-  )
+  ]

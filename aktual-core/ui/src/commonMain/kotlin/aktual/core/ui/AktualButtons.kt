@@ -561,8 +561,8 @@ private fun PreviewButtons(@PreviewParameter(ColorParameters::class) colors: Col
       ButtonKind.entries.fastForEach { kind ->
         ButtonVariant.entries.fastForEach { variant ->
           AnimatedFlowRow {
-            for (isEnabled in listOf(true, false)) {
-              for (isLoading in listOf(false, true)) {
+            for (isEnabled in [true, false]) {
+              for (isLoading in [false, true]) {
                 item {
                   AktualButton(
                     text = kind.name,
@@ -599,7 +599,7 @@ private fun PreviewIconButtons(@PreviewParameter(ColorParameters::class) colors:
     Column(modifier = Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       ButtonKind.entries.fastForEach { kind ->
         AnimatedFlowRow {
-          for (isEnabled in listOf(true, false)) {
+          for (isEnabled in [true, false]) {
             item {
               AktualIconButton(
                 imageVector = AktualIcons.Check,
@@ -631,7 +631,7 @@ private fun PreviewDialogTextButtons(@PreviewParameter(ColorParameters::class) c
     Column(modifier = Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       DialogButtonKind.entries.fastForEach { kind ->
         AnimatedFlowRow {
-          for (isEnabled in listOf(true, false)) {
+          for (isEnabled in [true, false]) {
             item {
               DialogTextButton(
                 text = kind.name,

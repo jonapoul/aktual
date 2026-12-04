@@ -51,7 +51,7 @@ internal class ZipBudgetImporter(
 
   private companion object {
     // An imported budget is local-only until it's uploaded
-    val CLEARED_KEYS = listOf(CloudFileId, GroupId, LastUploaded, EncryptKeyId)
+    val CLEARED_KEYS = [CloudFileId, GroupId, LastUploaded, EncryptKeyId]
   }
 }
 

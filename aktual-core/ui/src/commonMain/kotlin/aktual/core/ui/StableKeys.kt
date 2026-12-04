@@ -17,8 +17,8 @@ fun <T> rememberStableKeys(items: ImmutableList<T>): ImmutableList<Int> {
 }
 
 internal class StableKeys<T> {
-  private var items = emptyList<T>()
-  private var keys = emptyList<Int>()
+  private var items: List<T> = []
+  private var keys: List<Int> = []
   private var nextKey = 0
 
   fun update(newItems: List<T>): ImmutableList<Int> {

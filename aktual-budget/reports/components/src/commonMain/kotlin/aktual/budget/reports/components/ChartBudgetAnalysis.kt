@@ -186,7 +186,7 @@ private fun layers(data: BudgetAnalysisData): Layers {
     } else {
       listOf<Series>(Budgeted, Spent, Overspending)
     }
-  val balances = if (data.showBalance || data.balanceOnly) listOf(Series.Balance) else emptyList()
+  val balances = if (data.showBalance || data.balanceOnly) [Series.Balance] else []
   return if (data.graphType == Bar && !data.balanceOnly) {
     Layers(categories.toImmutableList(), balances.toImmutableList())
   } else {
@@ -279,7 +279,7 @@ private fun rememberChart(layers: Layers, zoom: ChartZoomState): CartesianChart 
   val marker =
     if (compact) null else rememberMarker(rememberMarkerFormatter(yearMonthXAxisFormatter()))
   val markerListener = rememberMarkerHaptics()
-  val decorations = listOf(rememberChartZoomDecoration(zoom))
+  val decorations = [rememberChartZoomDecoration(zoom)]
 
   // Vico takes layers as varargs, and there's always at least one of them
   return when {

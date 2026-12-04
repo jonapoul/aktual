@@ -278,7 +278,7 @@ private fun blurStyle(
       val p = currentProgress()
       blurRadius(radius * p)
       backgroundColor(color.copy(alpha = color.alpha * p))
-      colorEffects(listOf(HazeColorEffect.tint(color.copy(alpha = alpha * p))))
+      colorEffects([HazeColorEffect.tint(color.copy(alpha = alpha * p))])
     }
   }
 }

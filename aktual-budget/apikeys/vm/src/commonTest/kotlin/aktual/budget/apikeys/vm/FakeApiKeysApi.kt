@@ -13,8 +13,8 @@ internal class FakeApiKeysApi : ApiKeysApi {
   var createResponse: ApiKeysResponse<CreatedApiKey> = ApiKeysResponse.Failed(reason = null)
   var revokeResponse: ApiKeysResponse<Unit> = ApiKeysResponse.Success(Unit)
 
-  val created = mutableListOf<Created>()
-  val revoked = mutableListOf<ApiKeyId>()
+  val created: MutableList<Created> = []
+  val revoked: MutableList<ApiKeyId> = []
 
   override suspend fun list() = listResponse
 

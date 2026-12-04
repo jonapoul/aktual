@@ -90,10 +90,10 @@ internal constructor(
               RULES,
               rule.id.value,
               "actions",
-              DbJson.encodeToString(RuleJson.actions, listOf(action)),
+              DbJson.encodeToString(RuleJson.actions, [action]),
             )
           }
-      rules.any { it.isOneOfSetter(payee, category) } -> emptyList()
+      rules.any { it.isOneOfSetter(payee, category) } -> []
       else -> newRule(payee, category)
     }
   }
@@ -114,19 +114,19 @@ internal constructor(
         field = Category,
         type = Id,
       )
-    return listOf(
+    return [
       localChange(RULES, row, "id", row),
       localChange(RULES, row, "stage", null as String?),
       localChange(
         RULES,
         row,
         "conditions",
-        DbJson.encodeToString(RuleJson.conditions, listOf(condition)),
+        DbJson.encodeToString(RuleJson.conditions, [condition]),
       ),
-      localChange(RULES, row, "actions", DbJson.encodeToString(RuleJson.actions, listOf(action))),
+      localChange(RULES, row, "actions", DbJson.encodeToString(RuleJson.actions, [action])),
       localChange(RULES, row, "tombstone", false),
       localChange(RULES, row, "conditions_op", ConditionOp.And),
-    )
+    ]
   }
 }
 
