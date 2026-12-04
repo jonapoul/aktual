@@ -355,7 +355,7 @@ private fun PossibleRole?.editable(): PossibleRole =
     null -> Basic
   }
 
-private val EditableRoles = persistentListOf(PossibleRole.Basic, PossibleRole.Admin)
+private val EditableRoles = persistentListOf<PossibleRole>(Basic, Admin)
 
 private val SheetPadding = 20.dp
 private val SheetSpacing = 16.dp
