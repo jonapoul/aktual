@@ -315,6 +315,7 @@ class ListBudgetsViewModelTest {
           files = files,
           keyPreferences = mockk { coEvery { contains(any()) } returns false },
           contexts = contexts,
+          accessChecker = BudgetAccessChecker(TOKEN, syncApi, contexts),
         ),
       files = files,
       contexts = contexts,
