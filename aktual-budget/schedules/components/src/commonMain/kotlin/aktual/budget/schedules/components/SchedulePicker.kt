@@ -278,7 +278,7 @@ private fun ScheduleAmount(schedule: Schedule) =
 private fun PreviewSchedulePicker(
   @PreviewParameter(SchedulePickerProvider::class) params: ColorParams<SchedulePickerPreview>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     SchedulePickerContent(
       selected = selected,
       options = options,

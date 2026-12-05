@@ -106,4 +106,6 @@ private fun Colors.option(): ListItemColors =
 @Preview
 @Composable
 private fun PreviewAddAccountSheet(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) { AddAccountSheetContent(onCreateLocal = {}, onBankSync = {}) }
+  PreviewWithColors(colors, isModal = true) {
+    AddAccountSheetContent(onCreateLocal = {}, onBankSync = {})
+  }

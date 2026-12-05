@@ -101,11 +101,12 @@ fun PreviewWithColors(
   colors: Colors,
   modifier: Modifier = Modifier,
   isPrivacyEnabled: Boolean = false,
+  isModal: Boolean = false,
   content: @Composable () -> Unit,
 ) =
   WithCompositionLocals(isPrivacyEnabled = isPrivacyEnabled) {
     AktualTheme(colors) {
-      Surface(modifier = modifier, color = colors.backgroundPage, content = content)
+      Surface(modifier = modifier, color = colors.previewBackground(isModal), content = content)
     }
   }
 
@@ -114,13 +115,18 @@ fun <T> PreviewWithColorParams(
   params: ColorParams<T>,
   modifier: Modifier = Modifier,
   isPrivacyEnabled: Boolean = false,
+  isModal: Boolean = false,
   content: @Composable T.() -> Unit,
 ) {
   WithCompositionLocals(isPrivacyEnabled = isPrivacyEnabled) {
     AktualTheme(params.colors) {
-      Surface(modifier = modifier, color = params.colors.backgroundPage) {
+      Surface(modifier = modifier, color = params.colors.previewBackground(isModal)) {
         with(params.data) { content() }
       }
     }
   }
 }
+
+/** Sheet content sits on [Colors.modalBackground], so pass `isModal` to preview it on that */
+private fun Colors.previewBackground(isModal: Boolean) =
+  if (isModal) modalBackground else backgroundPage

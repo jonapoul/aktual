@@ -175,7 +175,7 @@ private val SPLIT_METHODS =
 @Preview
 @Composable
 private fun PreviewSplitContent(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       SplitContent(
         action =
@@ -192,7 +192,7 @@ private fun PreviewSplitContent(@PreviewParameter(ColorParameters::class) colors
 @Preview
 @Composable
 private fun PreviewPercentSplitContent(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       SplitContent(
         action =
@@ -209,7 +209,7 @@ private fun PreviewPercentSplitContent(@PreviewParameter(ColorParameters::class)
 @Preview
 @Composable
 private fun PreviewFormulaSplitContent(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       SplitContent(
         action =

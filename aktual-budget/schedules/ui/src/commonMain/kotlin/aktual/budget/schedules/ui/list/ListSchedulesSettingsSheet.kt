@@ -61,7 +61,7 @@ private fun ListSchedulesSettingsContent(
 private fun PreviewListSchedulesSettings(
   @PreviewParameter(ListSchedulesSettingsProvider::class) params: ColorParams<Boolean>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     ListSchedulesSettingsContent(showCompleted = this, onAction = {})
   }
 

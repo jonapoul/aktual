@@ -117,7 +117,10 @@ private fun DownloadFilter.string(): String =
 @Composable
 private fun PreviewCatalogOptionsContent(
   @PreviewParameter(CatalogOptionsProvider::class) params: ColorParams<CatalogOptions>,
-) = PreviewWithColorParams(params) { CatalogOptionsContent(options = this, onAction = {}) }
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    CatalogOptionsContent(options = this, onAction = {})
+  }
 
 private class CatalogOptionsProvider :
   ColorParamsProvider<CatalogOptions>(

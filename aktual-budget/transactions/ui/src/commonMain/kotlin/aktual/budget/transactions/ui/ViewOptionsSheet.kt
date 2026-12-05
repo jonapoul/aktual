@@ -208,7 +208,10 @@ private fun TransactionsDensity.string(): String =
 @Composable
 private fun PreviewViewOptions(
   @PreviewParameter(ViewOptionsProvider::class) params: ColorParams<ViewOptions>,
-) = PreviewWithColorParams(params) { ViewOptionsContent(options = this, onAction = {}) }
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    ViewOptionsContent(options = this, onAction = {})
+  }
 
 private class ViewOptionsProvider :
   ColorParamsProvider<ViewOptions>(

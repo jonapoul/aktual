@@ -206,7 +206,10 @@ private val TimeFormat = LocalTime.Format {
 @Composable
 private fun PreviewSyncStatusSheet(
   @PreviewParameter(SyncStatusProvider::class) params: ColorParams<SyncStatus>,
-) = PreviewWithColorParams(params) { SyncStatusSheetContent(status = this, onSync = {}) }
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    SyncStatusSheetContent(status = this, onSync = {})
+  }
 
 private class SyncStatusProvider :
   ColorParamsProvider<SyncStatus>(

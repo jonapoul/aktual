@@ -245,7 +245,7 @@ private const val LOADING_WIDTH = 0.5f
 @Preview
 @Composable
 private fun PreviewMatchesSheet(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     MatchesSheetContent(
       state =
         RuleMatchesState.Loaded(
@@ -282,7 +282,7 @@ private fun PreviewMatchesSheet(@PreviewParameter(ColorParameters::class) colors
 @Preview
 @Composable
 private fun PreviewEmptyMatchesSheet(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     MatchesSheetContent(
       state = RuleMatchesState.Loaded(0, 0, persistentListOf()),
       isEnabled = true,

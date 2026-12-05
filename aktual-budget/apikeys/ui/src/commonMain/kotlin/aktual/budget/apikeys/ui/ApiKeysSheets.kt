@@ -318,7 +318,7 @@ private const val MAX_NAME_LENGTH = 100
 private fun PreviewCreateKeySheet(
   @PreviewParameter(CreateKeyProvider::class) params: ColorParams<CreateKey>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     CreateKeySheetContent(
       sheet = this,
       state = rememberTextFieldState("Transaction importer"),
@@ -340,7 +340,7 @@ private class CreateKeyProvider :
 @Preview
 @Composable
 private fun PreviewCreatedKeySheet(@PreviewParameter(ColorParameters::class) params: Colors) =
-  PreviewWithColors(params) {
+  PreviewWithColors(params, isModal = true) {
     CreatedKeySheetContent(
       key = Token("actual_q7Xc2mVb9LpR4tYw8NzK3hJf6Gd1Sa5Ue0Io-_TnBvM"),
       onCopy = {},
@@ -353,7 +353,7 @@ private fun PreviewCreatedKeySheet(@PreviewParameter(ColorParameters::class) par
 private fun PreviewRevokeKeySheet(
   @PreviewParameter(RevokeKeyProvider::class) params: ColorParams<RevokeKey>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     RevokeKeySheetContent(sheet = this, onConfirm = {}, onCancel = {})
   }
 

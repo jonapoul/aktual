@@ -189,7 +189,7 @@ private fun TextFieldState.applyEdit(change: NotesEdit) = edit {
 private fun PreviewNotesSheet(
   @PreviewParameter(NotesSheetProvider::class) params: ColorParams<String>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     NotesSheetContent(
       text = rememberTextFieldState(initialText = this),
       tags = PREVIEW_TAGS,

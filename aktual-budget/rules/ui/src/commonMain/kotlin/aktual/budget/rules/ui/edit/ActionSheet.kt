@@ -276,7 +276,7 @@ private fun RuleAction.Op.string(): String =
 @Preview
 @Composable
 private fun PreviewActionContent(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       val action =
         RuleAction(
@@ -300,7 +300,7 @@ private fun PreviewActionContent(@PreviewParameter(ColorParameters::class) color
 @Preview
 @Composable
 private fun PreviewNotesActionContent(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       val action = RuleAction(value = JsonPrimitive("#online"), op = AppendNotes, field = Notes)
       ActionContent(
@@ -320,7 +320,7 @@ private fun PreviewNotesActionContent(@PreviewParameter(ColorParameters::class) 
 private fun PreviewUnsupportedActionContent(
   @PreviewParameter(ColorParameters::class) colors: Colors,
 ) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
       val action =
         RuleAction(

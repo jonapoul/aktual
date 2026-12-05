@@ -296,7 +296,7 @@ private val CHEVRON_PADDING = 4.dp
 private fun PreviewForecastContributorsList(
   @PreviewParameter(ForecastContributorsProvider::class) params: ColorParams<ForecastContributors>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     ForecastContributorsList(
       modifier = Modifier.background(colors.background, CardShape).width(400.dp).padding(5.dp),
       contributors = this,

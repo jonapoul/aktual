@@ -132,7 +132,7 @@ private fun LogExportScope.label(today: LocalDate?): String =
 @Preview
 @Composable
 private fun PreviewLogExportSheet(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     LogExportSheetContent(
       scopes =
         persistentListOf<LogExportScope>(
