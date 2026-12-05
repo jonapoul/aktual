@@ -2,6 +2,7 @@ package aktual.budget.sync.vm
 
 import aktual.api.client.SyncApi
 import aktual.api.client.SyncApiImpl
+import aktual.api.model.account.FailureReason
 import aktual.budget.encryption.BufferDecrypter
 import aktual.budget.encryption.BufferDecrypterImpl
 import aktual.budget.model.BudgetId
@@ -20,6 +21,9 @@ import alakazam.test.standardDispatcher
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -104,6 +108,26 @@ class KeyFetcherTest {
 
     // then
     assertThat(result).isEqualTo(FetchKeyResult.UnsupportedKey)
+  }
+
+  @Test
+  fun `HTML failure body`() = runTest {
+    buildKeyFetcher()
+
+    // given
+    mockEngine += {
+      respond(
+        content = "<html>Forbidden</html>",
+        status = Forbidden,
+        headers = headersOf(HttpHeaders.ContentType, "text/html"),
+      )
+    }
+
+    // when
+    val result = keyFetcher(BUDGET_ID, CORRECT_PASSWORD)
+
+    // then
+    assertThat(result).isEqualTo(FetchKeyResult.ResponseFailure(FailureReason("http-403")))
   }
 
   private companion object {
