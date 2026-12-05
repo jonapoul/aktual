@@ -4,6 +4,7 @@ import aktual.budget.model.BudgetId
 import aktual.core.model.CrashFile
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.tls.TrustedCertificate
 import aktual.di.AppScope
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -48,5 +49,14 @@ class AppPreferencesImpl(dataStore: DataStore<Preferences>) : AppPreferences {
   override val checkForNightlyUpdates: Preference<Boolean> =
     dataStore
       .boolean(key = booleanPreferencesKey("checkForNightlyUpdates"), default = false)
+      .required()
+
+  override val trustedCertificates: Preference<List<TrustedCertificate>> =
+    dataStore
+      .translated(
+        key = stringPreferencesKey("trustedCertificates"),
+        default = emptyList(),
+        translator = TrustedCertificatesTranslator,
+      )
       .required()
 }
