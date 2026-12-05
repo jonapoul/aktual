@@ -1,6 +1,6 @@
 package aktual.users.vm
 
-import aktual.api.model.admin.UserId
+import aktual.core.model.UserId
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 
@@ -41,6 +41,15 @@ data class GrantAccess(
 
 data class RevokeAccess(
   val user: AccessItem,
+  val isBusy: Boolean = false,
+  val failure: ChangeFailure? = null,
+) : UserAccessSheet
+
+data class TransferOwnership(
+  val candidates: ImmutableList<AccessItem>,
+  // Owners who aren't admins can't open the budget or manage its access once it's someone else's
+  val losesAccess: Boolean,
+  val selectedId: UserId? = null,
   val isBusy: Boolean = false,
   val failure: ChangeFailure? = null,
 ) : UserAccessSheet

@@ -4,6 +4,7 @@ import aktual.budget.encryption.Meta
 import aktual.budget.model.BudgetId
 import aktual.core.model.KeyId
 import aktual.core.model.SerializableByteString
+import aktual.core.model.UserId
 import dev.zacsweers.redacted.annotations.Redacted
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,14 +16,14 @@ data class UserFile(
   @SerialName("groupId") val groupId: String,
   @SerialName("name") val name: String,
   @SerialName("encryptKeyId") val encryptKeyId: KeyId? = null,
-  @SerialName("owner") val owner: String? = null,
+  @SerialName("owner") val owner: UserId? = null,
   @SerialName("encryptMeta") val encryptMeta: EncryptMeta? = null,
   @SerialName("usersWithAccess") val usersWithAccess: List<UserWithAccess> = emptyList(),
 )
 
 @Serializable
 data class UserWithAccess(
-  @SerialName("userId") val userId: String,
+  @SerialName("userId") val userId: UserId,
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String,
   @SerialName("owner") val isOwner: Boolean,

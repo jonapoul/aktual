@@ -15,6 +15,7 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
 import aktual.core.l10n.Strings
 import aktual.core.model.ServerUrl
+import aktual.core.model.UserId
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.nav.ChangePasswordNavigator
 import aktual.core.nav.InfoNavigator
@@ -88,6 +89,7 @@ fun ListBudgetsScreen(
   val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val canManageUsers by viewModel.canManageUsers.collectAsStateWithLifecycle()
+  val currentUserId by viewModel.currentUserId.collectAsStateWithLifecycle()
   val passwordNeedsUpgrade by viewModel.passwordNeedsUpgrade.collectAsStateWithLifecycle()
 
   var budgetToSync by remember { mutableStateOf<BudgetId?>(null) }
@@ -167,6 +169,7 @@ fun ListBudgetsScreen(
 
   ListBudgetsScaffold(
     state = state,
+    currentUserId = currentUserId,
     canManageUsers = canManageUsers,
     passwordNeedsUpgrade = passwordNeedsUpgrade,
     onAction = { action ->
@@ -267,6 +270,7 @@ private fun ServerUrl.openIn(uriHandler: UriHandler) = uriHandler.openUri(toStri
 internal fun ListBudgetsScaffold(
   state: ListBudgetsState,
   onAction: OnAction<ListBudgetsAction>,
+  currentUserId: UserId? = null,
   canManageUsers: Boolean = false,
   passwordNeedsUpgrade: Boolean = false,
 ) {
@@ -297,6 +301,7 @@ internal fun ListBudgetsScaffold(
       ) { padding ->
         StateContent(
           state = state,
+          currentUserId = currentUserId,
           onAction = onAction,
           listState = listState,
           contentPadding = padding,
@@ -331,6 +336,7 @@ private fun ScaffoldTitle() {
 @Composable
 private fun StateContent(
   state: ListBudgetsState,
+  currentUserId: UserId?,
   onAction: OnAction<ListBudgetsAction>,
   listState: LazyListState,
   contentPadding: PaddingValues,
@@ -340,6 +346,7 @@ private fun StateContent(
     // under it
     ContentSuccess(
       budgets = state.budgets,
+      currentUserId = currentUserId,
       listState = listState,
       contentPadding = contentPadding,
       onClickOpen = { budget -> onAction(Open(budget)) },

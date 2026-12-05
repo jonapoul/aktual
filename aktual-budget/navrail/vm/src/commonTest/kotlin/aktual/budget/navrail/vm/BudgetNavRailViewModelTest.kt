@@ -5,7 +5,6 @@ import aktual.api.client.UserAccessApi
 import aktual.api.model.admin.AccessUser
 import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.UserAccess
-import aktual.api.model.admin.UserId
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
@@ -28,6 +27,7 @@ import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.model.UserId
 import aktual.prefs.SystemUiPreferences
 import aktual.prefs.SystemUiPreferencesImpl
 import aktual.test.TestBudgetLocalPreferences
@@ -38,6 +38,7 @@ import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
 import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
+import aktual.users.domain.OwnershipChanges
 import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
@@ -73,6 +74,7 @@ class BudgetNavRailViewModelTest {
   private val formatPreferences = FakeBudgetFormatPreferences()
   private val syncStateHolder = SyncStateHolder()
   private val currentUser = CurrentUserHolder()
+  private val ownershipChanges = OwnershipChanges()
 
   @Test
   fun `Renaming updates the server, the local name and the sync log`() = runDatabaseTest { scope ->
@@ -180,6 +182,20 @@ class BudgetNavRailViewModelTest {
       expectNoEvents()
     }
     assertThat(userAccessApi.listed).containsExactly(BUDGET_ID)
+  }
+
+  @Test
+  fun `Giving the budget away asks the server again`() = runDatabaseTest { scope ->
+    currentUser.update { ADMIN.copy(role = Basic) }
+    viewModel(REMOTE, scope).canManageAccess().test {
+      assertThatNextEmissionIsEqualTo(false)
+      assertThatNextEmissionIsEqualTo(true)
+
+      userAccessApi.listResponse = AdminResponse.Failed(Forbidden)
+      ownershipChanges.onTransferred()
+      assertThatNextEmissionIsEqualTo(false)
+    }
+    assertThat(userAccessApi.listed).containsExactly(BUDGET_ID, BUDGET_ID)
   }
 
   @Test
@@ -514,6 +530,7 @@ class BudgetNavRailViewModelTest {
       unpostedSchedules = unpostedSchedules,
       systemUiPreferences = systemUiPreferences,
       currentUser = currentUser,
+      ownershipChanges = ownershipChanges,
       viewModelContext = scope.viewModelContext,
     )
 
@@ -566,7 +583,7 @@ class BudgetNavRailViewModelTest {
   private companion object {
     val ADMIN =
       CurrentUser(
-        userId = "user-1",
+        userId = UserId("user-1"),
         userName = "alice",
         displayName = null,
         role = Admin,

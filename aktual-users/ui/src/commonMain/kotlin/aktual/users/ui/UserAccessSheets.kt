@@ -1,9 +1,10 @@
 package aktual.users.ui
 
-import aktual.api.model.admin.UserId
 import aktual.core.l10n.Strings
+import aktual.core.model.UserId
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualProgressIndicator
+import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -11,14 +12,17 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
+import aktual.core.ui.radioButton
 import aktual.users.vm.AccessItem
 import aktual.users.vm.ChangeFailure
 import aktual.users.vm.GrantAccess
 import aktual.users.vm.RevokeAccess
+import aktual.users.vm.TransferOwnership
 import aktual.users.vm.UserAccessSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +43,8 @@ internal fun UserAccessSheets(
   sheet: UserAccessSheet?,
   onGrant: (AccessItem) -> Unit,
   onConfirmRevoke: () -> Unit,
+  onSelectOwner: (AccessItem) -> Unit,
+  onConfirmTransfer: () -> Unit,
   onDismiss: () -> Unit,
 ) {
   // Keeps the last sheet on screen while it slides away after the VM clears it, e.g. on granting
@@ -68,6 +74,16 @@ internal fun UserAccessSheets(
       is RevokeAccess ->
         HostedSheet(onDismiss = host.dismiss) {
           RevokeAccessSheetContent(current, onConfirmRevoke, onCancel = { close() })
+        }
+
+      is TransferOwnership ->
+        HostedSheet(onDismiss = host.dismiss) {
+          TransferOwnershipSheetContent(
+            sheet = current,
+            onSelect = onSelectOwner,
+            onConfirm = onConfirmTransfer,
+            onCancel = { close() },
+          )
         }
     }
   }
@@ -145,6 +161,59 @@ private fun RevokeAccessSheetContent(
   }
 
 @Composable
+private fun TransferOwnershipSheetContent(
+  sheet: TransferOwnership,
+  onSelect: (AccessItem) -> Unit,
+  onConfirm: () -> Unit,
+  onCancel: () -> Unit,
+) =
+  UsersSheetPage(
+    title = Strings.userAccessTransferTitle,
+    buttons = {
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.userAccessCancel,
+        variant = Secondary,
+        onClick = onCancel,
+      )
+      if (sheet.candidates.isNotEmpty()) {
+        AktualButton(
+          modifier = Modifier.weight(1f),
+          kind = Destructive,
+          text = Strings.userAccessTransferConfirm,
+          isEnabled = sheet.selectedId != null,
+          isLoading = sheet.isBusy,
+          onClick = onConfirm,
+        )
+      }
+    },
+  ) {
+    if (sheet.candidates.isEmpty()) {
+      Text(text = Strings.userAccessTransferEmpty, style = typography.bodyMedium)
+    } else {
+      HintText(Strings.userAccessTransferMessage)
+      Column(verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
+        sheet.candidates.fastForEach { user ->
+          AccessRow(
+            user = user,
+            onClick = { onSelect(user) }.takeIf { !sheet.isBusy },
+            trailing = {
+              RadioButton(
+                selected = sheet.selectedId == user.id,
+                onClick = null,
+                colors = colors.radioButton(),
+              )
+            },
+          )
+        }
+      }
+      ErrorText(Strings.userAccessTransferWarning)
+      if (sheet.losesAccess) ErrorText(Strings.userAccessTransferLosesAccess)
+    }
+    sheet.failure?.let { ErrorText(it.accessText()) }
+  }
+
+@Composable
 private fun ChangeFailure.accessText(): String =
   when (val reason = reason) {
     null -> Strings.usersFailureNoReason
@@ -155,6 +224,7 @@ private fun ChangeFailure.accessText(): String =
     InvalidFileId -> Strings.userAccessFailureInvalidFile
     UserCantBeEmpty -> Strings.userAccessFailureUserEmpty
     NotAllDeleted -> Strings.userAccessFailureNotAllRevoked
+    NewUserNotFound -> Strings.userAccessFailureNewUserNotFound
     else -> Strings.usersFailureOther(reason.reason)
   }
 
@@ -189,6 +259,34 @@ private class RevokeAccessProvider :
     RevokeAccess(PREVIEW_ACCESS_USER),
     RevokeAccess(PREVIEW_ACCESS_USER, isBusy = true),
     RevokeAccess(PREVIEW_ACCESS_USER, failure = ChangeFailure(reason = null)),
+  )
+
+@Preview
+@Composable
+private fun PreviewTransferOwnershipSheet(
+  @PreviewParameter(TransferOwnershipProvider::class) params: ColorParams<TransferOwnership>,
+) =
+  PreviewWithColorParams(params) {
+    TransferOwnershipSheetContent(sheet = this, onSelect = {}, onConfirm = {}, onCancel = {})
+  }
+
+private class TransferOwnershipProvider :
+  ColorParamsProvider<TransferOwnership>(
+    TransferOwnership(PREVIEW_AVAILABLE, losesAccess = false),
+    TransferOwnership(PREVIEW_AVAILABLE, losesAccess = true, selectedId = UserId("3")),
+    TransferOwnership(
+      PREVIEW_AVAILABLE,
+      losesAccess = false,
+      selectedId = UserId("3"),
+      isBusy = true,
+    ),
+    TransferOwnership(
+      PREVIEW_AVAILABLE,
+      losesAccess = false,
+      selectedId = UserId("3"),
+      failure = ChangeFailure(NewUserNotFound),
+    ),
+    TransferOwnership(persistentListOf(), losesAccess = false),
   )
 
 private val PREVIEW_AVAILABLE =

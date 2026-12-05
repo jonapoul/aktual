@@ -1,5 +1,6 @@
 package aktual.budget.list.ui
 
+import aktual.budget.list.vm.BudgetOwner
 import aktual.budget.model.Budget
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Key
@@ -17,7 +18,6 @@ import aktual.core.ui.RowShape
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,6 +44,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun BudgetListItem(
   budget: Budget,
+  owner: BudgetOwner?,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
   onClickOpen: () -> Unit,
@@ -72,6 +73,7 @@ internal fun BudgetListItem(
   ) {
     BudgetListItemRow(
       budget = budget,
+      owner = owner,
       onClick = { if (isOpen) onOpenChange(false) else onClickOpen() },
     )
   }
@@ -80,6 +82,7 @@ internal fun BudgetListItem(
 @Composable
 private fun BudgetListItemRow(
   budget: Budget,
+  owner: BudgetOwner?,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -100,6 +103,16 @@ private fun BudgetListItemRow(
       )
 
       BudgetStateText(state = budget.state)
+
+      if (owner != null) {
+        Text(
+          modifier = Modifier.padding(top = 4.dp),
+          text = Strings.listBudgetsOwner(ownerName(owner)),
+          style = typography.bodySmall,
+          color = colors.textSecondary,
+          fontSize = textSizes.small,
+        )
+      }
 
       Text(
         modifier = Modifier.padding(top = 4.dp),
@@ -123,6 +136,14 @@ private fun BudgetListItemRow(
 }
 
 @Composable
+private fun ownerName(owner: BudgetOwner) =
+  when (owner) {
+    is Named -> owner.name
+    Server -> Strings.listBudgetsOwnerServer
+    Unassigned -> Strings.listBudgetsOwnerUnassigned
+  }
+
+@Composable
 private fun budgetDescription(budget: Budget) =
   when {
     budget is Unknown -> Strings.listBudgetsOffline
@@ -140,6 +161,7 @@ private fun PreviewBudgetListItem(
     BudgetListItem(
       modifier = width?.let { w -> Modifier.width(w) } ?: Modifier.fillMaxWidth(),
       budget = budget,
+      owner = owner,
       isOpen = false,
       onOpenChange = {},
       onClickOpen = {},
@@ -147,11 +169,16 @@ private fun PreviewBudgetListItem(
     )
   }
 
-private data class BudgetListItemParams(val budget: Budget, val width: Dp? = null)
+private data class BudgetListItemParams(
+  val budget: Budget,
+  val width: Dp? = null,
+  val owner: BudgetOwner? = null,
+)
 
 private class BudgetListItemProvider :
   ColorParamsProvider<BudgetListItemParams>(
     BudgetListItemParams(PreviewBudgetSynced),
     BudgetListItemParams(PreviewBudgetSynced, width = 300.dp),
     BudgetListItemParams(PreviewBudgetBroken),
+    BudgetListItemParams(PreviewBudgetSynced, owner = BudgetOwner.Named("Bob Smith")),
   )

@@ -2,14 +2,15 @@ package aktual.users.vm
 
 import aktual.api.model.admin.AccessUser
 import aktual.api.model.admin.AdminResponse
-import aktual.api.model.admin.UserId
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.core.model.UserId
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
 import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
+import aktual.users.domain.OwnershipChanges
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.runTest
 class UserAccessViewModelTest {
   private val api = FakeUserAccessApi()
   private val currentUser = CurrentUserHolder()
+  private val ownershipChanges = OwnershipChanges()
 
   @Test
   fun `Owner first, then users with access, the rest available`() = runTest {
@@ -171,11 +173,115 @@ class UserAccessViewModelTest {
     }
   }
 
+  @Test
+  fun `Transfer candidates are everyone but the owner`() = runTest {
+    api.usersResponse = AdminResponse.Success(listOf(ALICE, BOB, CAROL))
+    currentUser.update { ME }
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.sheet.test {
+      assertThatNextEmissionIsEqualTo(null)
+      viewModel.transfer()
+      assertThatNextEmissionIsEqualTo(
+        TransferOwnership(persistentListOf(BOB_ITEM, CAROL_ITEM), losesAccess = false),
+      )
+    }
+  }
+
+  @Test
+  fun `Admins stay on the screen after transferring`() = runTest {
+    api.usersResponse = AdminResponse.Success(listOf(ALICE, BOB))
+    currentUser.update { ME }
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+    api.usersResponse =
+      AdminResponse.Success(listOf(ALICE.copy(isOwner = false), BOB.copy(isOwner = true)))
+
+    viewModel.sheet.test {
+      assertThatNextEmissionIsEqualTo(null)
+      viewModel.transfer()
+      val sheet = TransferOwnership(persistentListOf(BOB_ITEM), losesAccess = false)
+      assertThatNextEmissionIsEqualTo(sheet)
+      viewModel.selectOwner(BOB_ITEM)
+      assertThatNextEmissionIsEqualTo(sheet.copy(selectedId = BOB_ITEM.id))
+      viewModel.confirmTransfer()
+      assertThatNextEmissionIsEqualTo(sheet.copy(selectedId = BOB_ITEM.id, isBusy = true))
+      assertThatNextEmissionIsEqualTo(null)
+    }
+
+    assertThat(api.transferred).containsExactly(BUDGET to BOB_ITEM.id)
+    ownershipChanges.test { assertThatNextEmissionIsEqualTo(1) }
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(
+        AccessLoaded(
+          users = persistentListOf(BOB_ITEM.copy(isOwner = true)),
+          available = persistentListOf(ALICE_ITEM.copy(isOwner = false, isCurrentUser = true)),
+        ),
+      )
+    }
+    viewModel.lostAccess.test { expectNoEvents() }
+  }
+
+  @Test
+  fun `Owners who aren't admins lose access after transferring`() = runTest {
+    api.usersResponse = AdminResponse.Success(listOf(ALICE, BOB))
+    currentUser.update { ME.copy(role = Basic) }
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.sheet.test {
+      assertThatNextEmissionIsEqualTo(null)
+      viewModel.transfer()
+      assertThatNextEmissionIsEqualTo(
+        TransferOwnership(persistentListOf(BOB_ITEM), losesAccess = true),
+      )
+      viewModel.selectOwner(BOB_ITEM)
+      skipItems(1)
+      viewModel.confirmTransfer()
+      skipItems(1)
+      assertThatNextEmissionIsEqualTo(null)
+    }
+
+    viewModel.lostAccess.test { awaitItem() }
+    ownershipChanges.test { assertThatNextEmissionIsEqualTo(1) }
+  }
+
+  @Test
+  fun `Failed transfer shows why`() = runTest {
+    api.usersResponse = AdminResponse.Success(listOf(ALICE, BOB))
+    api.transferResponse = AdminResponse.Failed(NewUserNotFound)
+    currentUser.update { ME }
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.sheet.test {
+      assertThatNextEmissionIsEqualTo(null)
+      viewModel.transfer()
+      skipItems(1)
+      viewModel.selectOwner(BOB_ITEM)
+      skipItems(1)
+      viewModel.confirmTransfer()
+      skipItems(1)
+      assertThatNextEmissionIsEqualTo(
+        TransferOwnership(
+          persistentListOf(BOB_ITEM),
+          losesAccess = false,
+          selectedId = BOB_ITEM.id,
+          failure = ChangeFailure(NewUserNotFound),
+        ),
+      )
+    }
+
+    ownershipChanges.test { assertThatNextEmissionIsEqualTo(0) }
+  }
+
   private fun TestScope.createViewModel(budget: BudgetId? = BUDGET) =
     UserAccessViewModel(
       api = api,
       localPreferences = TestBudgetLocalPreferences(DbMetadata(cloudFileId = budget)),
       currentUser = currentUser,
+      ownershipChanges = ownershipChanges,
       viewModelContext = viewModelContext,
     )
 
@@ -196,7 +302,7 @@ class UserAccessViewModelTest {
 
     val ME =
       CurrentUser(
-        userId = "a",
+        userId = UserId("a"),
         userName = "alice",
         displayName = "Alice",
         role = Admin,

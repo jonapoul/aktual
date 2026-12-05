@@ -6,10 +6,10 @@ import aktual.api.model.admin.DeleteUsersData
 import aktual.api.model.admin.DeleteUsersRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
-import aktual.api.model.admin.UserId
 import aktual.api.model.admin.UserIdData
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.model.UserId
 import aktual.di.LoggedInScope
 import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.HttpClient

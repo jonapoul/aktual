@@ -1,6 +1,7 @@
 package aktual.api.model.admin
 
 import aktual.budget.model.BudgetId
+import aktual.core.model.UserId
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

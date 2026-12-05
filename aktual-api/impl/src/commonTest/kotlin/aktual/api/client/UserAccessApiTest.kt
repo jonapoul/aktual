@@ -3,10 +3,10 @@ package aktual.api.client
 import aktual.api.model.admin.AccessUser
 import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.UserAccess
-import aktual.api.model.admin.UserId
 import aktual.budget.model.BudgetId
 import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
+import aktual.core.model.UserId
 import aktual.test.AdminResponses
 import aktual.test.emptyMockEngine
 import aktual.test.latestRequest

@@ -1,6 +1,7 @@
 package aktual.api.model.account
 
 import aktual.core.model.LoginMethod
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -16,7 +17,7 @@ sealed interface ValidateResponse {
     @SerialName("loginMethod") val loginMethod: LoginMethod,
     @SerialName("userName") val userName: String? = null,
     @SerialName("permission") val permission: UserRole? = null,
-    @SerialName("userId") val userId: String? = null,
+    @SerialName("userId") val userId: UserId? = null,
     @SerialName("displayName") val displayName: String? = null,
     @SerialName("passwordNeedsUpgrade") val passwordNeedsUpgrade: Boolean = false,
   )

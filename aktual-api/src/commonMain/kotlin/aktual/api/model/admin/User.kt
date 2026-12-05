@@ -1,15 +1,9 @@
 package aktual.api.model.admin
 
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
-import kotlin.jvm.JvmInline
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-
-@JvmInline
-@Serializable
-value class UserId(val value: String) {
-  override fun toString(): String = value
-}
 
 @Serializable
 data class User(

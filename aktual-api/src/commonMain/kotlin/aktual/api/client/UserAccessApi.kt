@@ -3,8 +3,8 @@ package aktual.api.client
 import aktual.api.model.admin.AccessUser
 import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.UserAccess
-import aktual.api.model.admin.UserId
 import aktual.budget.model.BudgetId
+import aktual.core.model.UserId
 
 /**
  * Lists and changes who can open a budget on the server, and who owns it. Only the budget's owner

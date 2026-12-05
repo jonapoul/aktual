@@ -89,6 +89,7 @@ private fun PreviewShimmerVsReal() =
       BudgetListItem(
         modifier = Modifier.weight(1f),
         budget = PreviewBudgetSynced,
+        owner = null,
         isOpen = false,
         onOpenChange = {},
         onClickOpen = {},

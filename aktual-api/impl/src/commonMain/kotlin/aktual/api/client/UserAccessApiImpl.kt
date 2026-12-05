@@ -7,9 +7,9 @@ import aktual.api.model.admin.DeleteUsersRequest
 import aktual.api.model.admin.GrantAccessRequest
 import aktual.api.model.admin.TransferOwnershipRequest
 import aktual.api.model.admin.UserAccess
-import aktual.api.model.admin.UserId
 import aktual.budget.model.BudgetId
 import aktual.core.model.BudgetServer
+import aktual.core.model.UserId
 import aktual.di.BudgetScope
 import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.HttpClient
