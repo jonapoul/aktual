@@ -41,12 +41,18 @@ internal fun rememberSlices(
   remember(state, storageColors) {
     buildList {
       state.budgets.forEachIndexed { index, budget ->
-        add(PieSlice(budget.size.numBytes.toFloat(), storageColors.budgets[index]))
+        add(PieSlice(budget.id, budget.size.numBytes.toFloat(), storageColors.budgets[index]))
       }
-      add(PieSlice(state.logsSize.numBytes.toFloat(), storageColors.logs))
-      add(PieSlice(state.cacheSize.numBytes.toFloat(), storageColors.cache))
-      add(PieSlice(state.preferencesSize.numBytes.toFloat(), storageColors.preferences))
-      add(PieSlice(state.otherSize.numBytes.toFloat(), storageColors.other))
+      add(PieSlice("logs", state.logsSize.numBytes.toFloat(), storageColors.logs))
+      add(PieSlice("cache", state.cacheSize.numBytes.toFloat(), storageColors.cache))
+      add(
+        PieSlice(
+          "preferences",
+          state.preferencesSize.numBytes.toFloat(),
+          storageColors.preferences,
+        ),
+      )
+      add(PieSlice("other", state.otherSize.numBytes.toFloat(), storageColors.other))
     }
       .toImmutableList()
   }
