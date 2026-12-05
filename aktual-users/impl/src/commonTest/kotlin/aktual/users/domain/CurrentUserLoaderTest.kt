@@ -5,6 +5,7 @@ import aktual.api.model.account.NeedsBootstrapResponse
 import aktual.api.model.account.ValidateResponse
 import aktual.core.model.PingStateHolder
 import aktual.core.model.Token
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.di.LoggedInCoroutineScope
 import aktual.test.assertThatNextEmissionIsEqualTo
@@ -139,7 +140,7 @@ internal class CurrentUserLoaderTest {
       val old = loader()
       old.initialize()
 
-      val newUser = ADMIN.copy(userId = "other")
+      val newUser = ADMIN.copy(userId = UserId("other"))
       holder.update { newUser }
       old.close()
 
@@ -165,7 +166,7 @@ internal class CurrentUserLoaderTest {
         loginMethod = OpenId,
         userName = "alice",
         permission = permission,
-        userId = "user-1",
+        userId = UserId("user-1"),
         displayName = "Alice",
         passwordNeedsUpgrade = passwordNeedsUpgrade,
       ),
@@ -176,7 +177,7 @@ internal class CurrentUserLoaderTest {
 
     val ADMIN =
       CurrentUser(
-        userId = "user-1",
+        userId = UserId("user-1"),
         userName = "alice",
         displayName = "Alice",
         role = Admin,

@@ -1,7 +1,7 @@
 package aktual.users.vm
 
 import aktual.api.model.account.FailureReason
-import aktual.api.model.admin.UserId
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList

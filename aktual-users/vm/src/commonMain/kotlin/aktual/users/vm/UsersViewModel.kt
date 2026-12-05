@@ -5,7 +5,7 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
-import aktual.api.model.admin.UserId
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
@@ -217,7 +217,7 @@ internal constructor(
       role = role,
       isEnabled = isEnabled,
       isOwner = isOwner,
-      isCurrentUser = id.value == currentUser.value?.userId,
+      isCurrentUser = id == currentUser.value?.userId,
     )
 
   private companion object {

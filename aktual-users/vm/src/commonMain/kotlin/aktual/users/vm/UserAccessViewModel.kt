@@ -12,6 +12,7 @@ import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.users.domain.CurrentUserHolder
+import aktual.users.domain.OwnershipChanges
 import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
@@ -21,9 +22,13 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -40,14 +45,19 @@ internal constructor(
   private val api: UserAccessApi,
   private val localPreferences: BudgetLocalPreferences,
   private val currentUser: CurrentUserHolder,
+  private val ownershipChanges: OwnershipChanges,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableState = MutableStateFlow<UserAccessState>(AccessLoading)
   private val mutableSheet = MutableStateFlow<UserAccessSheet?>(null)
+  private val lostAccessChannel = Channel<Unit>(BUFFERED)
   private var loadJob: Job? = null
 
   val state: StateFlow<UserAccessState> = mutableState.asStateFlow()
   val sheet: StateFlow<UserAccessSheet?> = mutableSheet.asStateFlow()
+
+  // Emits when the user can no longer open the budget, after giving it away
+  val lostAccess: Flow<Unit> = lostAccessChannel.receiveAsFlow()
 
   init {
     reload()
@@ -79,7 +89,7 @@ internal constructor(
     mutableSheet.update { sheet.copy(busyId = user.id, failure = null) }
 
     viewModelScope.launch {
-      val response = request("granting") { api.grant(budget, user.id) }
+      val response = request("granting access") { api.grant(budget, user.id) }
       // Already having access means someone else got there first, which is what was wanted
       if (response is Success || response is Failed && response.reason == UserAlreadyHasAccess) {
         mutableSheet.update { null }
@@ -103,12 +113,47 @@ internal constructor(
     mutableSheet.update { sheet.copy(isBusy = true, failure = null) }
 
     viewModelScope.launch {
-      val response = request("revoking") { api.revoke(budget, listOf(sheet.user.id)) }
+      val response = request("revoking access") { api.revoke(budget, listOf(sheet.user.id)) }
       if (response is Success) {
         mutableSheet.update { null }
         // Drop them straight away so the row animates out, then catch up with the server
         mutableState.update { state -> state.without(sheet.user) }
         refresh()
+      } else {
+        showFailure(
+          sheet.copy(isBusy = false, failure = ChangeFailure((response as? Failed)?.reason)),
+        )
+      }
+    }
+  }
+
+  fun transfer() {
+    val state = mutableState.value as? AccessLoaded ?: return
+    val candidates =
+      (state.users + state.available).filterNot { it.isOwner }.sortedWith(ORDER).toImmutableList()
+    val losesAccess = currentUser.value?.isAdmin != true
+    mutableSheet.update { TransferOwnership(candidates, losesAccess) }
+  }
+
+  fun selectOwner(user: AccessItem) {
+    mutableSheet.update { sheet ->
+      if (sheet is TransferOwnership && !sheet.isBusy) sheet.copy(selectedId = user.id) else sheet
+    }
+  }
+
+  fun confirmTransfer() {
+    val sheet = mutableSheet.value as? TransferOwnership ?: return
+    val newOwner = sheet.selectedId ?: return
+    if (sheet.isBusy) return
+    val budget = localPreferences[CloudFileId] ?: return
+    mutableSheet.update { sheet.copy(isBusy = true, failure = null) }
+
+    viewModelScope.launch {
+      val response = request("transferring ownership") { api.transferOwnership(budget, newOwner) }
+      if (response is Success) {
+        mutableSheet.update { null }
+        ownershipChanges.onTransferred()
+        if (sheet.losesAccess) lostAccessChannel.send(Unit) else refresh()
       } else {
         showFailure(
           sheet.copy(isBusy = false, failure = ChangeFailure((response as? Failed)?.reason)),
@@ -133,7 +178,7 @@ internal constructor(
     runCatchingCancellable(
       attempt = { block() },
       onFailure = { e ->
-        log.e(e) { "Failed $action access" }
+        log.e(e) { "Failed $action" }
         null
       },
     )
@@ -173,7 +218,7 @@ internal constructor(
       userName = userName,
       displayName = displayName?.takeIf { it.isNotBlank() },
       isOwner = isOwner,
-      isCurrentUser = userId.value == currentUser.value?.userId,
+      isCurrentUser = userId == currentUser.value?.userId,
     )
 
   private fun UserAccessState.without(user: AccessItem): UserAccessState {

@@ -10,6 +10,7 @@ import aktual.api.model.sync.UserWithAccess
 import aktual.budget.model.BudgetId
 import aktual.core.model.AktualJson
 import aktual.core.model.KeyId
+import aktual.core.model.UserId
 import aktual.core.model.base64
 import aktual.test.CoTemporaryFolder
 import aktual.test.SyncResponses
@@ -112,7 +113,7 @@ class SyncApiTest {
     // then
     val user =
       UserWithAccess(
-        userId = "b3166dc3-0eda-42ca-83e1-b1ccce06a60b",
+        userId = UserId("b3166dc3-0eda-42ca-83e1-b1ccce06a60b"),
         displayName = "",
         userName = "",
         isOwner = true,

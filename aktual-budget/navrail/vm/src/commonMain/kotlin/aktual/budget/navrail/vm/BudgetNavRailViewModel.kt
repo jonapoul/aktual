@@ -27,6 +27,7 @@ import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.SystemUiPreferences
 import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
+import aktual.users.domain.OwnershipChanges
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -68,6 +69,7 @@ internal constructor(
   private val unpostedSchedules: UnpostedSchedules,
   systemUiPreferences: SystemUiPreferences,
   currentUser: CurrentUserHolder,
+  ownershipChanges: OwnershipChanges,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   val budgetNavEntryContributors: ImmutableSet<BudgetNavEntryContributor> =
@@ -80,8 +82,9 @@ internal constructor(
       val syncState by syncStateHolder.collectAsState()
       val user by currentUser.collectAsState()
       val remote = server as? Remote
+      val ownershipVersion by ownershipChanges.collectAsState()
       val canManageAccess by
-        produceState(initialValue = false, remote, cloudFileId, user) {
+        produceState(initialValue = false, remote, cloudFileId, user, ownershipVersion) {
           value = canManageAccess(remote, cloudFileId, user)
         }
       DrawerHeaderState(

@@ -5,7 +5,7 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
-import aktual.api.model.admin.UserId
+import aktual.core.model.UserId
 
 internal class FakeUsersApi : UsersApi {
   var listResponse: AdminResponse<List<User>> = AdminResponse.Success(emptyList())

@@ -1,7 +1,7 @@
 package aktual.users.ui
 
-import aktual.api.model.admin.UserId
 import aktual.core.l10n.Strings
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualSlidingToggleButton

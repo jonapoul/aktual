@@ -13,4 +13,6 @@ internal data object AccessLearnMore : UserAccessAction
 
 internal data object Grant : UserAccessAction
 
+internal data object Transfer : UserAccessAction
+
 @JvmInline internal value class Revoke(val user: AccessItem) : UserAccessAction

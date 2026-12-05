@@ -4,7 +4,7 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
-import aktual.api.model.admin.UserId
+import aktual.core.model.UserId
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
 import aktual.users.domain.CurrentUser
@@ -402,7 +402,7 @@ class UsersViewModelTest {
 
     val ME =
       CurrentUser(
-        userId = "alice-id",
+        userId = UserId("alice-id"),
         userName = "alice",
         displayName = "Alice",
         role = Admin,

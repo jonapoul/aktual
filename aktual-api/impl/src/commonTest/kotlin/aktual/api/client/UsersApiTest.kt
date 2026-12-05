@@ -4,8 +4,8 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
-import aktual.api.model.admin.UserId
 import aktual.core.model.AktualJson
+import aktual.core.model.UserId
 import aktual.test.AdminResponses
 import aktual.test.emptyMockEngine
 import aktual.test.latestRequest

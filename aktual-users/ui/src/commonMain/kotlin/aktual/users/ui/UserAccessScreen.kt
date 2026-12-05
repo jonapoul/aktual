@@ -1,13 +1,18 @@
 package aktual.users.ui
 
-import aktual.api.model.admin.UserId
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.LockClosed
 import aktual.core.icons.Refresh
 import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
+import aktual.core.model.UserId
 import aktual.core.nav.BackNavigator
+import aktual.core.ui.AktualDropdownMenu
+import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualFab
+import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardRow
@@ -64,9 +69,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -84,12 +91,16 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun UserAccessScreen(
   back: BackNavigator,
+  closeBudget: () -> Unit,
   modifier: Modifier = Modifier,
   viewModel: UserAccessViewModel = metroViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val sheet by viewModel.sheet.collectAsStateWithLifecycle()
   val uriHandler = LocalUriHandler.current
+
+  val currentCloseBudget by rememberUpdatedState(closeBudget)
+  LaunchedEffect(viewModel) { viewModel.lostAccess.collect { currentCloseBudget() } }
 
   UserAccessScaffold(
     modifier = modifier,
@@ -100,6 +111,7 @@ internal fun UserAccessScreen(
         AccessRetry -> viewModel.reload()
         AccessLearnMore -> uriHandler.openUri(ACCESS_DOCS_URL)
         Grant -> viewModel.grant()
+        Transfer -> viewModel.transfer()
         is Revoke -> viewModel.revoke(action.user)
       }
     },
@@ -109,6 +121,8 @@ internal fun UserAccessScreen(
     sheet = sheet,
     onGrant = viewModel::confirmGrant,
     onConfirmRevoke = viewModel::confirmRevoke,
+    onSelectOwner = viewModel::selectOwner,
+    onConfirmTransfer = viewModel::confirmTransfer,
     onDismiss = viewModel::dismissSheet,
   )
 }
@@ -130,6 +144,9 @@ private fun UserAccessScaffold(
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton(onClick = { onAction(AccessNavBack) }) },
         title = { Text(text = Strings.userAccessTitle) },
+        actions = {
+          if (state is AccessLoaded) MoreMenu(onAction)
+        },
       )
     },
   ) { innerPadding ->
@@ -153,6 +170,30 @@ private fun UserAccessScaffold(
             isExpanded = listState.isScrollingUp(),
             onClick = { onAction(Grant) },
           )
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun MoreMenu(onAction: OnAction<UserAccessAction>) {
+  var showMenu by remember { mutableStateOf(false) }
+
+  Box {
+    AktualIconButton(
+      imageVector = AktualIcons.DotsHorizontalTriple,
+      contentDescription = Strings.userAccessMenu,
+      onClick = { showMenu = true },
+    )
+
+    AktualDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+      AktualDropdownMenuItem(
+        text = Strings.userAccessTransfer,
+        leadingIcon = AktualIcons.LockClosed,
+        onClick = {
+          showMenu = false
+          onAction(Transfer)
         },
       )
     }

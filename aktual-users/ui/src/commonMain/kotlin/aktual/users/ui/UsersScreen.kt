@@ -1,11 +1,11 @@
 package aktual.users.ui
 
-import aktual.api.model.admin.UserId
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
 import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
+import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualFab

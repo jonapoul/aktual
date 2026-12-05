@@ -1,8 +1,10 @@
 package aktual.budget.list.ui
 
+import aktual.budget.list.vm.otherOwner
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.budget.model.directoryId
+import aktual.core.model.UserId
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
@@ -32,6 +34,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 internal fun ContentSuccess(
   budgets: ImmutableList<Budget>,
+  currentUserId: UserId?,
   onClickOpen: (Budget) -> Unit,
   onClickDelete: (Budget) -> Unit,
   modifier: Modifier = Modifier,
@@ -51,6 +54,7 @@ internal fun ContentSuccess(
       BudgetListItem(
         modifier = Modifier.animateItem(),
         budget = budget,
+        owner = budget.otherOwner(currentUserId),
         isOpen = openBudgetId == budget.directoryId,
         onOpenChange = { open ->
           openBudgetId =
@@ -76,6 +80,7 @@ private fun PreviewContentSuccess(@PreviewParameter(ColorParameters::class) colo
     ContentSuccess(
       modifier = Modifier.background(colors.backgroundPage),
       budgets = persistentListOf(PreviewBudgetSynced, PreviewBudgetSynced, PreviewBudgetSynced),
+      currentUserId = null,
       onClickOpen = {},
       onClickDelete = {},
     )

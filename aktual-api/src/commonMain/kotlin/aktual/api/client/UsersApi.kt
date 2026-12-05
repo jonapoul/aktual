@@ -4,7 +4,7 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.CreateUserRequest
 import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
-import aktual.api.model.admin.UserId
+import aktual.core.model.UserId
 
 /**
  * Lists and manages the server's users. Any signed-in user can list them, but only admins can

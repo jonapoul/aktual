@@ -15,6 +15,7 @@ import aktual.budget.utils.ImportResult
 import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.model.UserId
 import aktual.core.utils.UuidGenerator
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
@@ -75,6 +76,11 @@ internal constructor(
 
   val canManageUsers: StateFlow<Boolean> = currentUser.mapState { user ->
     user?.canManageUsers == true
+  }
+
+  // Only set on multi-user servers, where budgets can belong to someone else
+  val currentUserId: StateFlow<UserId?> = currentUser.mapState { user ->
+    user?.takeIf { it.isMultiUser }?.userId
   }
 
   val passwordNeedsUpgrade: StateFlow<Boolean> = currentUser.mapState { user ->

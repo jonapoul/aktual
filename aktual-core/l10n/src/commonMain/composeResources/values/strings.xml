@@ -845,6 +845,9 @@
   <string name="list_budgets_offline">This is a cloud-based file but its state is unknown because you are offline.</string>
   <string name="list_budgets_unencrypted">This file is unencrypted.</string>
   <string name="list_budgets_refresh">Refresh</string>
+  <string name="list_budgets_owner">Owner: %1$s</string>
+  <string name="list_budgets_owner_server">Server</string>
+  <string name="list_budgets_owner_unassigned">Unassigned</string>
 
   <string name="budget_state_local">Local</string>
   <string name="budget_state_remote">Remote</string>
@@ -2888,4 +2891,13 @@
   <string name="user_access_failure_invalid_file">This budget isn’t on the server.</string>
   <string name="user_access_failure_user_empty">Select a user.</string>
   <string name="user_access_failure_not_all_revoked">Access wasn’t revoked. Please try again.</string>
+  <string name="user_access_menu">More options</string>
+  <string name="user_access_transfer">Transfer ownership</string>
+  <string name="user_access_transfer_title">Transfer ownership</string>
+  <string name="user_access_transfer_message">Select a user from the directory to designate as the new budget owner.</string>
+  <string name="user_access_transfer_empty">No users available</string>
+  <string name="user_access_transfer_warning">This can’t be undone. Only the new owner or a server admin can transfer it again.</string>
+  <string name="user_access_transfer_loses_access">You’ll lose access to this budget, and your API keys for only this budget will stop working. It closes once the transfer is done.</string>
+  <string name="user_access_transfer_confirm">Transfer</string>
+  <string name="user_access_failure_new_user_not_found">The new owner wasn’t found on the server.</string>
 </resources>

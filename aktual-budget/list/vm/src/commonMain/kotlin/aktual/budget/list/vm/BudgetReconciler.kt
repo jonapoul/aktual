@@ -61,7 +61,7 @@ internal constructor(
               encryptKeyId = encryptKeyId,
               cloudFileId = file.fileId,
               groupId = file.groupId,
-              owner = file.owner,
+              owner = file.owner?.value,
               usersWithAccess = users,
               localId = local.id,
             )
@@ -72,7 +72,7 @@ internal constructor(
               encryptKeyId = encryptKeyId,
               cloudFileId = file.fileId,
               groupId = file.groupId,
-              owner = file.owner,
+              owner = file.owner?.value,
               usersWithAccess = users,
               localId = local.id,
             )
@@ -84,7 +84,7 @@ internal constructor(
             encryptKeyId = encryptKeyId,
             cloudFileId = file.fileId,
             groupId = file.groupId,
-            owner = file.owner,
+            owner = file.owner?.value,
             usersWithAccess = users,
           )
         }
@@ -139,7 +139,7 @@ internal constructor(
 
 private fun List<UserWithAccess>.toModelList(): ImmutableList<BudgetUserWithAccess> = map { user ->
   BudgetUserWithAccess(
-    userId = user.userId,
+    userId = user.userId.value,
     userName = user.userName,
     displayName = user.displayName,
     isOwner = user.isOwner,

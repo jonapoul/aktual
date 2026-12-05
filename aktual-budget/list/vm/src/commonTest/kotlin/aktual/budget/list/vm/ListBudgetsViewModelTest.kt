@@ -15,6 +15,7 @@ import aktual.budget.utils.BudgetUploader
 import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.model.UserId
 import aktual.core.utils.UuidGenerator
 import aktual.di.AktualGraph
 import aktual.di.BudgetGraph
@@ -126,6 +127,19 @@ class ListBudgetsViewModelTest {
 
       currentUser.update { ADMIN.copy(isMultiUser = false) }
       expectNoEvents()
+    }
+  }
+
+  @Test
+  fun `Only expose the current user on multi-user servers`() = runVmTest { viewModel ->
+    viewModel.currentUserId.test {
+      assertThat(awaitItem()).isNull()
+
+      currentUser.update { ADMIN }
+      assertThat(awaitItem()).isEqualTo(UserId("user-1"))
+
+      currentUser.update { ADMIN.copy(isMultiUser = false) }
+      assertThat(awaitItem()).isNull()
     }
   }
 
@@ -318,7 +332,7 @@ class ListBudgetsViewModelTest {
     val TOKEN = Token("token")
     val ADMIN =
       CurrentUser(
-        userId = "user-1",
+        userId = UserId("user-1"),
         userName = "alice",
         displayName = null,
         role = Admin,
