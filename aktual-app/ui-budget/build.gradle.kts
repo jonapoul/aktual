@@ -17,5 +17,6 @@ kotlin {
     api(project(":aktual-budget:schedules:ui"))
     api(project(":aktual-budget:tags:ui"))
     api(project(":aktual-budget:transactions:ui"))
+    api(project(":aktual-users:ui"))
   }
 }

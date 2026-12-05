@@ -10,10 +10,8 @@ import aktual.core.model.UserRole
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardRow
-import aktual.core.ui.Chip
 import aktual.core.ui.ChipColors
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParameters
@@ -79,11 +77,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontWeight.Companion.W600
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -319,7 +315,7 @@ private fun UserRow(user: UserItem, modifier: Modifier = Modifier, onClick: (() 
     horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
-    Avatar(user)
+    UserAvatar(name = user.displayName ?: user.userName, isEnabled = user.isEnabled)
 
     Column(
       modifier = Modifier.weight(1f),
@@ -362,26 +358,6 @@ private fun UserRow(user: UserItem, modifier: Modifier = Modifier, onClick: (() 
 }
 
 @Composable
-private fun Avatar(user: UserItem, modifier: Modifier = Modifier) {
-  Box(
-    modifier = modifier.size(AvatarSize).background(colors.border, CircleShape),
-    contentAlignment = Center,
-  ) {
-    Text(
-      text = (user.displayName ?: user.userName).take(1).uppercase(),
-      style = typography.titleMedium,
-      color = if (user.isEnabled) colors.pillText else colors.textTertiary,
-    )
-  }
-}
-
-@Composable
-private fun UserChip(
-  text: String,
-  chipColors: ChipColors = ChipDefaults.colors(background = colors.border),
-) = Chip(text = text, size = Small, textStyle = ChipTextStyle, colors = chipColors)
-
-@Composable
 @ReadOnlyComposable
 private fun UserRole?.chipColors(): ChipColors =
   with(colors) {
@@ -392,9 +368,6 @@ private fun UserRole?.chipColors(): ChipColors =
       null -> ChipDefaults.colors(background = border, content = textTertiary)
     }
   }
-
-private val ChipTextStyle
-  @Composable @ReadOnlyComposable get() = typography.labelMedium
 
 @Composable
 internal fun UserRole?.label(): String =
@@ -429,15 +402,6 @@ private fun ShimmerUserRow(shimmer: Shimmer, modifier: Modifier = Modifier) {
 }
 
 private const val DOCS_URL = "https://actualbudget.org/docs/config/multi-user/"
-
-private val RowPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
-private val AvatarSize = 36.dp
-
-private val NameStyle
-  @Composable @ReadOnlyComposable get() = typography.bodyLarge.copy(fontWeight = W600)
-
-private val UserNameStyle
-  @Composable @ReadOnlyComposable get() = typography.bodySmall
 
 @Preview
 @Composable
