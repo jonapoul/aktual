@@ -1,0 +1,106 @@
+###
+# @name admin/users-list
+GET {{ACTUAL_BASE_URL}}/admin/users
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+
+<> users-list.200.json
+
+###
+# @name admin/users-create
+POST {{ACTUAL_BASE_URL}}/admin/users
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+Content-Type: application/json
+
+{
+    "userName": "bob",
+    "enabled": true,
+    "role": "BASIC"
+}
+
+<> users-create.200.json
+<> users-create-exists.400.json
+<> users-forbidden.403.json
+
+###
+# @name admin/users-update
+PATCH {{ACTUAL_BASE_URL}}/admin/users
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+Content-Type: application/json
+
+{
+    "id": "{{ACTUAL_USER_ID}}",
+    "userName": "bob",
+    "displayName": "Bob",
+    "enabled": false,
+    "role": "ADMIN"
+}
+
+<> users-update.200.json
+<> users-update-missing.400.json
+
+###
+# @name admin/users-delete
+DELETE {{ACTUAL_BASE_URL}}/admin/users
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+Content-Type: application/json
+
+{"ids": ["{{ACTUAL_USER_ID}}"]}
+
+<> users-delete.200.json
+<> users-delete-partial.400.json
+
+###
+# @name admin/access-list
+GET {{ACTUAL_BASE_URL}}/admin/access?fileId={{ACTUAL_MAIN_FILE_ID}}
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+
+<> access-list.200.json
+<> access-forbidden.403.json
+<> access-invalid-file.404.json
+
+###
+# @name admin/access-users
+GET {{ACTUAL_BASE_URL}}/admin/access/users?fileId={{ACTUAL_MAIN_FILE_ID}}
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+
+<> access-users.200.json
+<> access-file-denied.400.json
+
+###
+# @name admin/access-grant
+POST {{ACTUAL_BASE_URL}}/admin/access
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+Content-Type: application/json
+
+{
+    "fileId": "{{ACTUAL_MAIN_FILE_ID}}",
+    "userId": "{{ACTUAL_USER_ID}}"
+}
+
+<> access-ok.200.json
+<> access-already-granted.400.json
+
+###
+# @name admin/access-revoke
+DELETE {{ACTUAL_BASE_URL}}/admin/access?fileId={{ACTUAL_MAIN_FILE_ID}}
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+Content-Type: application/json
+
+{"ids": ["{{ACTUAL_USER_ID}}"]}
+
+<> access-delete.200.json
+<> access-delete-partial.400.json
+
+###
+# @name admin/access-transfer-ownership
+POST {{ACTUAL_BASE_URL}}/admin/access/transfer-ownership
+X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
+Content-Type: application/json
+
+{
+    "fileId": "{{ACTUAL_MAIN_FILE_ID}}",
+    "newUserId": "{{ACTUAL_USER_ID}}"
+}
+
+<> access-ok.200.json
+<> access-transfer-missing-user.400.json
