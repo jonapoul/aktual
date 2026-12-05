@@ -96,6 +96,7 @@ class ConventionKotlinBase : ProjectPlugin {
         "-Xintrinsic-const-evaluation", // https://kotlinlang.org/docs/whatsnew24.html#improved-compile-time-constants
         "-opt-in=kotlin.RequiresOptIn",
         "-opt-in=kotlin.contracts.ExperimentalContracts",
+        "-opt-in=kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi",
       )
   }
 }

@@ -1,6 +1,5 @@
 package aktual.budget.formula
 
-import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
 import kotlin.coroutines.debug.StackTraceRecoverable
 
 internal enum class TokenType {
@@ -34,7 +33,6 @@ internal enum class TokenType {
 
 internal data class Token(val type: TokenType, val image: String, val offset: Int)
 
-@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
 internal class FormulaParseException(
   val reason: ErrorReason,
   val subject: String? = null,

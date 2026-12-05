@@ -7,7 +7,6 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.TransactionId
 import aktual.budget.transactions.domain.Patch
 import aktual.budget.transactions.domain.Patch.Keep
-import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
 import kotlin.coroutines.debug.StackTraceRecoverable
 
 /**
@@ -98,7 +97,6 @@ enum class CloseResult {
   Unchanged,
 }
 
-@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
 class GroupNameTakenException(val existing: String, cause: Throwable? = null) :
   IllegalArgumentException("An '$existing' account group already exists", cause),
   StackTraceRecoverable<GroupNameTakenException> {

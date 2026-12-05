@@ -12,7 +12,6 @@ import dev.zacsweers.metro.ContributesBinding
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
 import kotlin.coroutines.debug.StackTraceRecoverable
 import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
@@ -146,7 +145,6 @@ internal const val AES_GCM_CIPHER_TRANSFORMATION = "AES/GCM/NoPadding"
 internal const val AUTH_TAG_LENGTH = 128
 internal const val CIPHER_ALGORITHM = "AES"
 
-@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
 class UnknownAlgorithmException(val algorithm: String, cause: Throwable? = null) :
   IOException(null, cause), StackTraceRecoverable<UnknownAlgorithmException> {
   override fun copyForStackTraceRecovery() = UnknownAlgorithmException(algorithm, cause = this)
