@@ -146,15 +146,23 @@
   <string name="licenses_sort_by_license">Sort by license</string>
 
   <string name="storage_toolbar">Manage storage</string>
-  <string name="storage_total">Total Storage</string>
+  <string name="storage_used">used</string>
+  <string name="storage_total_used">%1$s used</string>
   <string name="storage_percent">%1$s of your device storage</string>
   <string name="storage_budgets">Budgets</string>
+  <string name="storage_no_budgets">No budgets</string>
+  <string name="storage_app_data">App data</string>
   <string name="storage_cache">Cache</string>
   <string name="storage_logs">Logs</string>
+  <string name="storage_preferences">Preferences</string>
   <string name="storage_other">Other</string>
-  <string name="storage_clear_all_files">Clear All Files</string>
-  <string name="storage_clear_cache">Clear Cache</string>
-  <string name="storage_clear_preferences">Clear Preferences</string>
+  <string name="storage_share">%1$s of total</string>
+  <string name="storage_empty">Empty</string>
+  <string name="storage_swipe_hint">Swipe a row left to delete or clear it</string>
+  <string name="storage_menu">More options</string>
+  <string name="storage_clear_all_files">Delete all files</string>
+  <string name="storage_clear_logs_title">Clear logs?</string>
+  <string name="storage_clear_logs_message">This will delete all log files.</string>
   <string name="storage_clear_all_files_title">Clear All Files?</string>
   <string name="storage_clear_all_files_message">This will delete all budgets, cache, and app data files. This action cannot be undone.</string>
   <string name="storage_clear_budget_title">Delete %1$s?</string>

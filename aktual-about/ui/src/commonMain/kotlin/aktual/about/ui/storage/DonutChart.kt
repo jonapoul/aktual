@@ -1,158 +1,71 @@
 package aktual.about.ui.storage
 
-import aktual.core.model.Percent
-import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-internal fun PieChart(
-  slices: ImmutableList<PieSlice>,
-  modifier: Modifier = Modifier,
-  strokeWidth: Dp = Unspecified, // use Unspecified for 18% of chart size, 0.dp for filled pie
-  fontSize: TextUnit = textSizes.small,
-) {
-  require(slices.isNotEmpty()) { "slices must not be empty" }
-
-  val total =
-    remember(slices) {
-      slices.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(minimumValue = 0.0001f)
-    }
-
-  val textMeasurer = rememberTextMeasurer()
+internal fun DonutChart(slices: ImmutableList<PieSlice>, modifier: Modifier = Modifier) {
+  val visible = remember(slices) { slices.filter { it.value > 0f }.toImmutableList() }
+  val total = remember(visible) { visible.sumOf { it.value.toDouble() }.toFloat() }
 
   Canvas(modifier = modifier) {
-    drawPie(
-      slices = slices,
-      total = total,
-      strokeWidthPx =
-        if (strokeWidth == Unspecified) {
-          min(size.width, size.height) * 0.18f
-        } else {
-          strokeWidth.toPx()
-        },
-      fontSize = fontSize,
-      textMeasurer = textMeasurer,
-    )
+    if (total > 0f) drawDonut(visible, total)
   }
 }
 
-internal data class PieSlice(val value: Float, val color: Color)
+@Immutable internal data class PieSlice(val value: Float, val color: Color)
 
-private fun DrawScope.drawPie(
-  slices: ImmutableList<PieSlice>,
-  total: Float,
-  strokeWidthPx: Float,
-  fontSize: TextUnit,
-  textMeasurer: TextMeasurer,
-) {
-  val radius = min(size.width, size.height) / 2f
-  val inset = if (strokeWidthPx > 0f) strokeWidthPx / 2f else 0f
+private fun DrawScope.drawDonut(slices: ImmutableList<PieSlice>, total: Float) {
+  val strokeWidthPx = min(size.width, size.height) * STROKE_FRACTION
+  val inset = strokeWidthPx / 2f
   val rect =
     Rect(left = inset, top = inset, right = size.width - inset, bottom = size.height - inset)
+  val gap = if (slices.size > 1) GAP_DEGREES else 0f
   var startAngle = -90f
 
   slices.fastForEach { slice ->
-    val percent = Percent(numerator = slice.value, denominator = total)
     val sweep = 360f * slice.value / total
-    val midAngle = startAngle + sweep / 2f
-    val rad = Math.toRadians(midAngle.toDouble())
-
-    if (strokeWidthPx > 0f) {
-      drawArc(
-        color = slice.color,
-        startAngle = startAngle,
-        sweepAngle = sweep,
-        useCenter = false,
-        topLeft = rect.topLeft,
-        size = rect.size,
-        style = Stroke(width = strokeWidthPx),
-      )
-    } else {
-      drawArc(
-        color = slice.color,
-        startAngle = startAngle,
-        sweepAngle = sweep,
-        useCenter = true,
-        topLeft = rect.topLeft,
-        size = rect.size,
-      )
-    }
-
-    val labelRadius =
-      if (strokeWidthPx > 0f) {
-        radius - strokeWidthPx + strokeWidthPx / 2f
-      } else {
-        radius * 0.6f
-      }
-
-    val centerX = size.width / 2f
-    val centerY = size.height / 2f
-    val lx = centerX + cos(rad).toFloat() * labelRadius
-    val ly = centerY + sin(rad).toFloat() * labelRadius
-
-    val layout =
-      textMeasurer.measure(
-        text = percent.toString(decimalPlaces = 0),
-        style = TextStyle(color = Black, fontSize = fontSize, fontWeight = Normal),
-      )
-
-    drawText(
-      textLayoutResult = layout,
-      topLeft = Offset(x = lx - layout.size.width / 2f, y = ly - layout.size.height / 2f),
+    drawArc(
+      color = slice.color,
+      startAngle = startAngle + gap / 2f,
+      sweepAngle = (sweep - gap).coerceAtLeast(MIN_SWEEP_DEGREES),
+      useCenter = false,
+      topLeft = rect.topLeft,
+      size = rect.size,
+      style = Stroke(width = strokeWidthPx),
     )
-
     startAngle += sweep
   }
 }
 
-@Preview
-@Composable
-private fun PreviewPieWithHole(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
-    val pieColors = rememberDistinctColors(count = 5)
-    PieChart(
-      modifier = Modifier.size(240.dp),
-      strokeWidth = Unspecified,
-      slices =
-        pieColors
-          .mapIndexed { index, color -> PieSlice((index + 1).toFloat(), color) }
-          .toImmutableList(),
-    )
-  }
+private const val STROKE_FRACTION = 0.13f
+private const val GAP_DEGREES = 2f
+private const val MIN_SWEEP_DEGREES = 0.5f
 
 @Preview
 @Composable
-private fun PreviewPieFull(@PreviewParameter(ColorParameters::class) colors: Colors) =
+private fun PreviewDonutChart(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
-    val pieColors = rememberDistinctColors(count = 10)
-    PieChart(
+    val pieColors = rememberDistinctColors(count = 5)
+    DonutChart(
       modifier = Modifier.size(240.dp),
       slices =
         pieColors

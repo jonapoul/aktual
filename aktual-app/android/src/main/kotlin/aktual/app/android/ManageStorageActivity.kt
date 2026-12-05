@@ -77,6 +77,7 @@ class ManageStorageActivity(override val defaultViewModelProviderFactory: MetroV
                     .consumeWindowInsets(WindowInsets.navigationBars)
                     .hazeSource(hazeState),
                 navBack = { closeApp() },
+                toLogs = null, // no stack to push onto
                 onStorageNavEvent = {}, // no stack to modify
               )
             }

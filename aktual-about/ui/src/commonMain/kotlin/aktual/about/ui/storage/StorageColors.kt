@@ -1,0 +1,52 @@
+package aktual.about.ui.storage
+
+import aktual.about.vm.ManageStorageState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+
+@Immutable
+internal data class StorageColors(
+  val budgets: ImmutableList<Color>,
+  val logs: Color,
+  val cache: Color,
+  val preferences: Color,
+  val other: Color,
+)
+
+@Composable
+internal fun rememberStorageColors(budgetCount: Int): StorageColors {
+  val budgets = rememberDistinctColors(count = budgetCount.coerceAtLeast(1))
+  // Muted, so app data reads as secondary to budgets in the donut
+  val appData = rememberDistinctColors(count = 4, saturation = 0.25f)
+  return remember(budgets, appData) {
+    StorageColors(
+      budgets = budgets,
+      logs = appData[0],
+      cache = appData[1],
+      preferences = appData[2],
+      other = appData[3],
+    )
+  }
+}
+
+@Composable
+internal fun rememberSlices(
+  state: ManageStorageState.Loaded,
+  storageColors: StorageColors,
+): ImmutableList<PieSlice> =
+  remember(state, storageColors) {
+    buildList {
+      state.budgets.forEachIndexed { index, budget ->
+        add(PieSlice(budget.size.numBytes.toFloat(), storageColors.budgets[index]))
+      }
+      add(PieSlice(state.logsSize.numBytes.toFloat(), storageColors.logs))
+      add(PieSlice(state.cacheSize.numBytes.toFloat(), storageColors.cache))
+      add(PieSlice(state.preferencesSize.numBytes.toFloat(), storageColors.preferences))
+      add(PieSlice(state.otherSize.numBytes.toFloat(), storageColors.other))
+    }
+      .toImmutableList()
+  }

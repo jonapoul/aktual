@@ -54,6 +54,7 @@ class AboutNavEntryContributor : NavEntryContributor {
     entry<ManageStorageNavRoute> {
       ManageStorageScreen(
         navBack = BackNavigator(stack),
+        toLogs = LogsNavigator(stack),
         onStorageNavEvent = { event -> adjustStackIfInvalidated(stack, event) },
       )
     }
