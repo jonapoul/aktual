@@ -56,6 +56,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -114,7 +115,13 @@ fun SyncBudgetSheet(
     onDismissRequest()
   }
 
-  AktualModalBottomSheet(onDismissRequest = cancel, isDismissible = false) {
+  // Gestures are off, so a half-open sheet couldn't be dragged up to show the password field
+  AktualModalBottomSheet(
+    onDismissRequest = cancel,
+    sheetState =
+      rememberBottomSheetState(initialValue = Hidden, enabledValues = setOf(Hidden, Expanded)),
+    isDismissible = false,
+  ) {
     SyncBudgetSheetContent(
       budgetName = budgetName,
       serverUrl = serverUrl,
