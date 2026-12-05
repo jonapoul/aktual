@@ -15,7 +15,6 @@ import aktual.budget.utils.BudgetSync
 import aktual.budget.utils.BudgetSyncResetter
 import aktual.budget.utils.BudgetUploader
 import aktual.budget.utils.ResetSyncResult
-import aktual.budget.utils.UploadResult
 import aktual.core.model.BudgetServer
 import aktual.core.model.KeyId
 import aktual.core.utils.EncryptionKeys
@@ -46,8 +45,12 @@ internal constructor(
     if (server !is Remote || cloudFileId == null) return NoServer
 
     // Never upload with an outdated key, or unencrypted when the server expects a key
-    checkKey(cloudFileId)?.let { return it }
-    resetOnServer(cloudFileId)?.let { return it }
+    checkKey(cloudFileId)?.let {
+      return it
+    }
+    resetOnServer(cloudFileId)?.let {
+      return it
+    }
 
     sync.cancel()
     val dropped = syncDao.resetSync(node = Timestamp.clientId(uuids()))
@@ -56,8 +59,8 @@ internal constructor(
     preferences.update { previous -> previous - listOf(GroupId, LastSyncedTimestamp, LastUploaded) }
 
     return when (val result = uploader.upload()) {
-      UploadResult.Success -> ResetSyncResult.Success(droppedMessages = dropped > 0)
-      is UploadResult.Failure -> ResetSyncResult.UploadFailed(result)
+      Success -> ResetSyncResult.Success(droppedMessages = dropped > 0)
+      is Failure -> ResetSyncResult.UploadFailed(result)
     }
   }
 

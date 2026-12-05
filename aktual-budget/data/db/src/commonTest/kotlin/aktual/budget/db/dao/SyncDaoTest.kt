@@ -200,7 +200,7 @@ internal class SyncDaoTest {
         sql = sql,
         mapper = { cursor ->
           QueryResult.Value(
-            buildList { while (cursor.next().value) add(requireNotNull(cursor.getString(0))) }
+            buildList { while (cursor.next().value) add(requireNotNull(cursor.getString(0))) },
           )
         },
         parameters = 0,

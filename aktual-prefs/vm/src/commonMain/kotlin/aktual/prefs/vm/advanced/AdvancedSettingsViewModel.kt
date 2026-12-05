@@ -21,10 +21,10 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 @Stable
@@ -39,7 +39,7 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val repair = MutableStateFlow<RepairState>(Idle)
-  private val resetSync = MutableStateFlow<ResetSyncState>(ResetSyncState.Idle)
+  private val resetSync = MutableStateFlow<ResetSyncState>(Idle)
 
   val state: StateFlow<AdvancedSettingsState> =
     combineStates(localPreferences, repair, resetSync) { metadata, repair, resetSync ->
@@ -52,10 +52,12 @@ internal constructor(
       )
     }
 
+  private val ResetSyncState.isBusy: Boolean
+    get() = this == Confirming || this == Running
+
   fun requestResetSync() = resetSync.update { if (it.isBusy) it else Confirming }
 
-  fun dismissResetSync() =
-    resetSync.update { if (it == Confirming) Idle else it }
+  fun dismissResetSync() = resetSync.update { if (it == Confirming) Idle else it }
 
   fun confirmResetSync() {
     if (resetSync.value != Confirming) return
@@ -76,13 +78,10 @@ internal constructor(
     }
   }
 
-  private val ResetSyncState.isBusy: Boolean
-    get() = this == Confirming || this == Running
-
   private fun ResetSyncResult.toState(): ResetSyncState =
     when (this) {
-      is ResetSyncResult.Success -> ResetSyncState.Done(droppedMessages)
-      is ResetSyncResult.Failure -> ResetSyncState.Failed(toError())
+      is Success -> ResetSyncState.Done(droppedMessages)
+      is Failure -> ResetSyncState.Failed(toError())
     }
 
   private fun ResetSyncResult.Failure.toError(): ResetSyncError =

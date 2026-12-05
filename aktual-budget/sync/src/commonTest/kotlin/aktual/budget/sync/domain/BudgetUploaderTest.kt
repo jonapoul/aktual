@@ -120,7 +120,7 @@ class BudgetUploaderTest {
 
     val result = uploader(prefs, encrypter = { _, _, _ -> EncryptResult.MissingKey }).upload()
 
-    assertThat(result).isEqualTo(UploadResult.MissingKey)
+    assertThat(result).isEqualTo(MissingKey)
     assertThat(api.uploads).isEmpty()
     assertThat(zipPath()).doesNotExistOn(files.fileSystem)
   }

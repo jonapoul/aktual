@@ -12,7 +12,7 @@ data class AdvancedSettingsState(
   val syncId: String?,
   val repair: RepairState,
   val canResetSync: Boolean = false,
-  val resetSync: ResetSyncState = ResetSyncState.Idle,
+  val resetSync: ResetSyncState = Idle,
 )
 
 @Immutable

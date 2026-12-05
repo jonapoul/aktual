@@ -19,6 +19,8 @@ import aktual.prefs.ui.SettingsListScaffold
 import aktual.prefs.vm.advanced.AdvancedSettingsState
 import aktual.prefs.vm.advanced.AdvancedSettingsViewModel
 import aktual.prefs.vm.advanced.RepairState
+import aktual.prefs.vm.advanced.ResetSyncError
+import aktual.prefs.vm.advanced.ResetSyncState
 import aktual.theme.Colors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -65,7 +67,12 @@ fun AdvancedSettingsScreen(
     onBack = back::invoke,
     onCopy = { text -> scope.launch { clipboard.setClipEntry(plainTextClipEntry(text)) } },
     onRepair = viewModel::repairTransactions,
+    onResetSync = viewModel::requestResetSync,
   )
+
+  if (state.resetSync == Confirming) {
+    ResetSyncSheet(onConfirm = viewModel::confirmResetSync, onDismiss = viewModel::dismissResetSync)
+  }
 }
 
 @Composable
@@ -74,6 +81,7 @@ private fun AdvancedSettingsScaffold(
   onBack: () -> Unit,
   onCopy: (String) -> Unit,
   onRepair: () -> Unit,
+  onResetSync: () -> Unit,
   highlight: SettingsHighlight? = null,
 ) {
   SettingsListScaffold(
@@ -107,7 +115,7 @@ private fun AdvancedSettingsScaffold(
     item {
       PreferenceGroup(title = Strings.settingsAdvancedTroubleshooting) {
         // Upstream only offers it for a budget on a server
-        if (state.syncId != null) ResetSyncItem()
+        if (state.canResetSync) ResetSyncItem(state.resetSync, onResetSync)
         RepairItem(state.repair, onRepair)
       }
     }
@@ -136,37 +144,67 @@ private fun IdItem(title: String, subtitle: String, id: String?, onCopy: (String
   )
 }
 
-// Needs the budget file upload that Aktual doesn't have yet
 @Composable
-private fun ResetSyncItem() {
+private fun ResetSyncItem(state: ResetSyncState, onResetSync: () -> Unit) {
   BasicPreferenceItem(
     title = Strings.settingsAdvancedResetSync,
     subtitle = Strings.settingsAdvancedResetSyncDesc,
     icon = null,
     onClick = null,
-    enabled = false,
     bottomContent = {
-      Row(
+      Column(
         modifier = Modifier.padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         AktualButton(
           text = Strings.settingsAdvancedResetSyncButton,
           kind = Destructive,
           variant = Secondary,
-          onClick = {},
-          isEnabled = false,
+          onClick = onResetSync,
+          isLoading = state == Running,
         )
-        Text(
-          text = Strings.settingsAdvancedUnsupported,
-          style = typography.labelLarge,
-          color = colors.settingsCardTextSubdued,
-        )
+        ResetSyncResults(state)
       }
     },
   )
 }
+
+@Composable
+private fun ResetSyncResults(state: ResetSyncState) {
+  when (state) {
+    Idle,
+    Confirming,
+    Running -> Unit
+    is Done ->
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+          text = Strings.settingsAdvancedResetSyncDone,
+          style = typography.labelLarge,
+          color = colors.noticeTextLight,
+        )
+        if (state.droppedMessages) {
+          Text(
+            text = Strings.settingsAdvancedResetSyncDropped,
+            style = typography.labelLarge,
+            color = colors.warningText,
+          )
+        }
+      }
+    is Failed ->
+      Text(text = state.error.message(), style = typography.labelLarge, color = colors.errorText)
+  }
+}
+
+@Composable
+private fun ResetSyncError.message(): String =
+  when (this) {
+    NotLoggedIn -> Strings.settingsAdvancedResetSyncNotLoggedIn
+    NotAllowed -> Strings.settingsAdvancedResetSyncNotAllowed
+    Unreachable -> Strings.settingsAdvancedResetSyncUnreachable
+    FileHasNewKey -> Strings.settingsAdvancedResetSyncNewKey
+    UploadFailed -> Strings.settingsAdvancedResetSyncUploadFailed
+    is Other -> Strings.settingsAdvancedResetSyncFailed(reason)
+  }
 
 @Composable
 private fun RepairItem(state: RepairState, onRepair: () -> Unit) {
@@ -307,9 +345,12 @@ private fun PreviewAdvancedSettingsScaffold(
               categorisedParents = 0,
               mismatchedSplits = persistentListOf(LocalDate(2026, 10, 1)),
             ),
+          canResetSync = true,
+          resetSync = ResetSyncState.Failed(UploadFailed),
         ),
       onBack = {},
       onCopy = {},
       onRepair = {},
+      onResetSync = {},
     )
   }

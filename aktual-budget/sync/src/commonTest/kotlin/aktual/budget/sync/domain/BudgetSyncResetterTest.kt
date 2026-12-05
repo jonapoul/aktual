@@ -108,7 +108,7 @@ class BudgetSyncResetterTest {
 
     val result = resetter(TestBudgetLocalPreferences(SYNCED)).reset()
 
-    assertThat(result).isEqualTo(ResetSyncResult.Unreachable)
+    assertThat(result).isEqualTo(Unreachable)
     assertThat(api.resets).isEmpty()
   }
 
@@ -127,8 +127,7 @@ class BudgetSyncResetterTest {
 
   @Test
   fun `Upload failure`() = runTest {
-    val result = resetter(TestBudgetLocalPreferences(SYNCED), upload = UploadResult.Unreachable)
-      .reset()
+    val result = resetter(TestBudgetLocalPreferences(SYNCED), upload = Unreachable).reset()
 
     assertThat(result).isEqualTo(ResetSyncResult.UploadFailed(UploadResult.Unreachable))
   }
@@ -152,7 +151,7 @@ class BudgetSyncResetterTest {
     prefs: TestBudgetLocalPreferences,
     server: BudgetServer = BudgetServer.Remote(Demo, Token("token")),
     keys: Map<KeyId, ByteString> = emptyMap(),
-    upload: UploadResult = UploadResult.Success,
+    upload: UploadResult = Success,
   ) =
     BudgetSyncResetterImpl(
       server = server,

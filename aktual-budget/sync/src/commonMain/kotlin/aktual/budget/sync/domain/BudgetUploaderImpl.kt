@@ -3,7 +3,6 @@ package aktual.budget.sync.domain
 import aktual.api.client.BudgetSyncApi
 import aktual.api.client.UploadRejectedException
 import aktual.api.model.sync.EncryptMeta
-import aktual.budget.encryption.EncryptResult
 import aktual.budget.encryption.FileEncrypter
 import aktual.budget.encryption.Meta
 import aktual.budget.model.BudgetId
@@ -59,13 +58,13 @@ internal constructor(
         var meta: EncryptMeta? = null
         if (keyId != null) {
           when (val result = encrypter(cloudFileId, keyId, zipPath)) {
-            is EncryptResult.EncryptedFile -> {
+            is EncryptedFile -> {
               uploadPath = result.path.also(tempFiles::add)
               meta = result.meta.toApi()
             }
-            is EncryptResult.EncryptedBuffer -> error("Expected a file, got $result")
-            MissingKey -> return@runCatchingCancellable UploadResult.MissingKey
-            is EncryptResult.Failure -> {
+            is EncryptedBuffer -> error("Expected a file, got $result")
+            MissingKey -> return@runCatchingCancellable MissingKey
+            is Failure -> {
               log.w { "Failed encrypting $cloudFileId: $result" }
               return@runCatchingCancellable EncryptFailed
             }

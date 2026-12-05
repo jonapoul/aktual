@@ -1,7 +1,7 @@
 package aktual.prefs.vm.advanced
 
-import aktual.budget.model.DbMetadata
 import aktual.budget.model.BudgetId
+import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.DbMetadataKey.Companion.Id
@@ -131,14 +131,14 @@ class AdvancedSettingsViewModelTest {
     val viewModel = viewModel(resetter = { result.await() })
 
     viewModel.state.test {
-      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Idle)
+      assertThat(awaitItem().resetSync).isEqualTo(Idle)
       viewModel.confirmResetSync()
       expectNoEvents()
 
       viewModel.requestResetSync()
-      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Confirming)
+      assertThat(awaitItem().resetSync).isEqualTo(Confirming)
       viewModel.confirmResetSync()
-      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Running)
+      assertThat(awaitItem().resetSync).isEqualTo(Running)
 
       result.complete(ResetSyncResult.Success(droppedMessages = true))
       assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Done(droppedMessages = true))
@@ -154,9 +154,9 @@ class AdvancedSettingsViewModelTest {
     viewModel.state.test {
       skipItems(1)
       viewModel.requestResetSync()
-      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Confirming)
+      assertThat(awaitItem().resetSync).isEqualTo(Confirming)
       viewModel.dismissResetSync()
-      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Idle)
+      assertThat(awaitItem().resetSync).isEqualTo(Idle)
       cancelAndIgnoreRemainingEvents()
     }
     assertThat(resets).isEqualTo(0)
@@ -181,7 +181,7 @@ class AdvancedSettingsViewModelTest {
         viewModel.requestResetSync()
         skipItems(1)
         viewModel.confirmResetSync()
-        assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Running)
+        assertThat(awaitItem().resetSync).isEqualTo(Running)
         assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Failed(error))
         cancelAndIgnoreRemainingEvents()
       }

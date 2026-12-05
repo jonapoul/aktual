@@ -19,10 +19,10 @@ import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.statement.HttpResponse
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -100,7 +100,7 @@ internal constructor(
           setBody(zip)
         }
       } catch (e: ClientRequestException) {
-        throw UploadRejectedException(e.response.failureReason(), e)
+        throw UploadRejectedException(failureReason(e.response), e)
       }
     return response.body<UploadUserFileResponse>().groupId
   }
@@ -127,13 +127,13 @@ internal constructor(
         setBody(ResetUserFileRequest(id, remote.token))
       }
     } catch (e: ClientRequestException) {
-      throw ResetRejectedException(e.response.failureReason(), e)
+      throw ResetRejectedException(failureReason(e.response), e)
     }
   }
 
   // Session errors come as JSON with a reason, file errors as plain text
-  private suspend fun HttpResponse.failureReason(): FailureReason {
-    val text = bodyAsText()
+  private suspend fun failureReason(response: HttpResponse): FailureReason {
+    val text = response.bodyAsText()
     // SerializationException and the JsonElement casts both throw IllegalArgumentException
     val reason =
       try {

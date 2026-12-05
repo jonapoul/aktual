@@ -136,7 +136,8 @@ class SyncDao(
     database.transaction {
       // Stale ones were overwritten anyway, so only the rest count as lost
       driver.await(identifier = null, sql = DELETE_STALE_PENDING_MESSAGES, parameters = 0)
-      dropped = driver.await(identifier = null, sql = "DELETE FROM messages_pending", parameters = 0)
+      dropped =
+        driver.await(identifier = null, sql = "DELETE FROM messages_pending", parameters = 0)
       driver.await(identifier = null, sql = "DELETE FROM messages_crdt", parameters = 0)
       for (table in TOMBSTONED_TABLES) {
         driver.await(

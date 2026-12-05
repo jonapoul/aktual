@@ -164,7 +164,7 @@ class BudgetSyncApiTest {
     assertFailure { api.uploadBudget(BUDGET_ID, "My Budget", groupId = null, zip = byteArrayOf()) }
       .isInstanceOf<UploadRejectedException>()
       .prop(UploadRejectedException::reason)
-      .isEqualTo(FailureReason.Unauthorized)
+      .isEqualTo(Unauthorized)
   }
 
   @Test
@@ -200,7 +200,9 @@ class BudgetSyncApiTest {
 
   @Test
   fun `Reset rejection`() = runTest {
-    mockEngine += { respond(content = SyncResponses.RESET_USER_FILE_NOT_OWNER_403, status = Forbidden) }
+    mockEngine += {
+      respond(content = SyncResponses.RESET_USER_FILE_NOT_OWNER_403, status = Forbidden)
+    }
 
     assertFailure { api.resetBudget(BUDGET_ID) }
       .isInstanceOf<ResetRejectedException>()
