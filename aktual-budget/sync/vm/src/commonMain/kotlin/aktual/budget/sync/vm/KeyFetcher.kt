@@ -1,6 +1,7 @@
 package aktual.budget.sync.vm
 
 import aktual.api.client.SyncApi
+import aktual.api.model.account.FailureReason
 import aktual.api.model.sync.GetUserKeyRequest
 import aktual.api.model.sync.GetUserKeyResponse
 import aktual.budget.encryption.BufferDecrypter
@@ -41,9 +42,8 @@ internal constructor(
         },
         onFailure = { e ->
           if (e is ResponseException) {
-            val failure = e.response.body<GetUserKeyResponse.Failure>()
-            log.e(e) { "Failure = $failure" }
-            return FetchKeyResult.ResponseFailure(failure.reason)
+            log.e(e) { "Failed fetching key for $budgetId" }
+            return e.parseFailure()
           }
           log.e(e) { "Failed fetching key for $budgetId" }
           return FetchKeyResult.IOFailure(e.requireMessage())
@@ -84,4 +84,15 @@ internal constructor(
 
     return FetchKeyResult.Success(key.encoded)
   }
+
+  // The body isn't always JSON, e.g. a 403 comes back as HTML
+  private suspend fun ResponseException.parseFailure(): FetchKeyResult =
+    runCatchingCancellable(
+      attempt = {
+        FetchKeyResult.ResponseFailure(response.body<GetUserKeyResponse.Failure>().reason)
+      },
+      onFailure = {
+        FetchKeyResult.ResponseFailure(FailureReason("http-${response.status.value}"))
+      },
+    )
 }

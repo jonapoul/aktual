@@ -6,13 +6,13 @@ import aktual.api.model.sync.GetUserFileInfoResponse
 import aktual.api.model.sync.UserFile
 import aktual.budget.model.BudgetId
 import aktual.core.model.Token
+import aktual.core.utils.runCatchingCancellable
 import aktual.log
 import alakazam.kotlin.CoroutineContexts
 import alakazam.kotlin.requireMessage
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
-import io.ktor.serialization.JsonConvertException
 import java.io.IOException
 import kotlinx.coroutines.withContext
 
@@ -56,13 +56,10 @@ internal constructor(
     return Result.Success(response.data)
   }
 
-  private suspend fun ResponseException.parseFailure(): Result {
-    val body =
-      try {
-        response.body<GetUserFileInfoResponse.Failure>()
-      } catch (_: JsonConvertException) {
-        return Result.HttpFailure(FailureReason("http-${response.status.value}"))
-      }
-    return Result.HttpFailure(body.reason)
-  }
+  // The body isn't always JSON, e.g. a 403 comes back as HTML
+  private suspend fun ResponseException.parseFailure(): Result =
+    runCatchingCancellable(
+      attempt = { Result.HttpFailure(response.body<GetUserFileInfoResponse.Failure>().reason) },
+      onFailure = { Result.HttpFailure(FailureReason("http-${response.status.value}")) },
+    )
 }

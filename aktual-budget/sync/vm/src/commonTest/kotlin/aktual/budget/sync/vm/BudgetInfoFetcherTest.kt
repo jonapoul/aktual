@@ -1,6 +1,7 @@
 package aktual.budget.sync.vm
 
 import aktual.api.client.SyncApiImpl
+import aktual.api.model.account.FailureReason
 import aktual.api.model.sync.EncryptMeta
 import aktual.api.model.sync.UserFile
 import aktual.budget.model.BudgetId
@@ -19,6 +20,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.matchesPredicate
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
 import java.net.NoRouteToHostException
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -125,6 +129,21 @@ class BudgetInfoFetcherTest {
     assertThatFetchResult().isInstanceOf<Result.HttpFailure>().matchesPredicate {
       it.failureReason.reason.startsWith("http-")
     }
+  }
+
+  @Test
+  fun `Handle HTML failure body`() = runFetcherTest {
+    // given
+    mockEngine += {
+      respond(
+        content = "<html>Forbidden</html>",
+        status = Forbidden,
+        headers = headersOf(HttpHeaders.ContentType, "text/html"),
+      )
+    }
+
+    // then
+    assertThatFetchResult().isEqualTo(Result.HttpFailure(FailureReason("http-403")))
   }
 
   @Test
