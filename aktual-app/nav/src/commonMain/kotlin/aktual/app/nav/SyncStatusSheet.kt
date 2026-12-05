@@ -130,7 +130,7 @@ private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
           Strings.syncSheetLastSuccess(lastSuccess.formattedTime())
         },
       style = typography.bodyMedium.tabular(),
-      color = colors.pageTextSubdued,
+      color = colors.textSecondary,
     )
   }
 }
@@ -152,7 +152,7 @@ private fun LastFailure(failure: SyncFailure) {
         Text(
           text = reason.cause,
           style = typography.bodySmall,
-          color = colors.pageTextSubdued,
+          color = colors.textSecondary,
         )
       }
     }
