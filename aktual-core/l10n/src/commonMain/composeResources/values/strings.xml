@@ -2215,14 +2215,36 @@
   <string name="sync_cancel">Cancel</string>
   <string name="sync_retry">Retry</string>
 
-  <string name="sync_step_fetching_info">Fetching File Info</string>
-  <string name="sync_step_downloading">Downloading Database</string>
-  <string name="sync_step_validating">Validating Database</string>
+  <string name="sync_download_title">Downloading budget</string>
+  <string name="sync_download_title_opening">Opening budget</string>
+  <string name="sync_download_title_password">Unlock budget</string>
+  <string name="sync_download_title_failed">Couldn't download budget</string>
+  <string name="sync_download_title_done">Budget ready</string>
+  <string name="sync_download_subtitle">%1$s on %2$s</string>
 
-  <string name="sync_password_confirm">Confirm</string>
-  <string name="sync_password_show_password">Show password</string>
-  <string name="sync_password_placeholder">Enter key password</string>
-  <string name="sync_password_text">Couldn't find a key matching the key ID of this budget file. Enter the encryption password below to update your key.</string>
+  <string name="sync_download_step_info">Get budget details</string>
+  <string name="sync_download_step_download">Download</string>
+  <string name="sync_download_step_open">Unlock and open</string>
+
+  <string name="sync_download_waiting">Waiting</string>
+  <string name="sync_download_failed">Failed</string>
+  <string name="sync_download_info_active">Asking the server</string>
+  <string name="sync_download_info_done">Found on server</string>
+  <string name="sync_download_starting">Starting</string>
+  <string name="sync_download_progress">%1$s of %2$s</string>
+  <string name="sync_download_done">Downloaded</string>
+  <string name="sync_download_open_waiting">After the download</string>
+  <string name="sync_download_open_active">Checking and importing</string>
+  <string name="sync_download_open_password">Needs your key password</string>
+  <string name="sync_download_open_done">Ready</string>
+  <string name="sync_download_error_title">What went wrong</string>
+
+  <string name="sync_password_unlock">Unlock</string>
+  <string name="sync_password_show">Show password</string>
+  <string name="sync_password_hide">Hide password</string>
+  <string name="sync_password_placeholder">Key password</string>
+  <string name="sync_password_text">This budget is end-to-end encrypted, and this device doesn't have its key yet. Enter the password that was used to encrypt it.</string>
+  <string name="sync_password_wrong">That password didn't unlock the budget. Check it and try again.</string>
   <string name="sync_password_learn_more">Learn more</string>
 
   <!-- budget-tags -->

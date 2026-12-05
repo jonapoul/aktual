@@ -7,43 +7,50 @@ import aktual.budget.sync.vm.SyncOverallState
 import aktual.budget.sync.vm.SyncStep
 import aktual.budget.sync.vm.SyncStepState
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CheckCircle1
 import aktual.core.icons.ExclamationOutline
+import aktual.core.icons.LockClosed
+import aktual.core.icons.ViewHide
+import aktual.core.icons.ViewShow
 import aktual.core.l10n.Strings
 import aktual.core.model.Password
-import aktual.core.ui.AktualAlertDialog
-import aktual.core.ui.AktualAlertDialogContent
-import aktual.core.ui.AktualProgressIndicator
+import aktual.core.model.ServerUrl
+import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualIconButton
+import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
-import aktual.core.ui.DialogTextButton
-import aktual.core.ui.MY_PHONE_WIDTH_DP
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PasswordTransformation
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.checkbox
+import aktual.core.ui.RounderCardShape
+import aktual.core.ui.highlighted
 import aktual.core.ui.keyboardFocusRequester
+import aktual.core.ui.padding
+import aktual.core.ui.tabular
 import aktual.theme.Colors
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -53,8 +60,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +67,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -71,29 +78,22 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.first
 
 @Composable
-fun SyncBudgetDialog(
+fun SyncBudgetSheet(
   budgetId: BudgetId,
+  budgetName: String,
+  serverUrl: ServerUrl?,
   onSyncComplete: () -> Unit,
   onDismissRequest: () -> Unit,
-  modifier: Modifier = Modifier,
   viewModel: SyncBudgetViewModel = syncBudgetViewModel(budgetId),
 ) {
-  val invalidateAndDismiss = {
-    viewModel.clearBudget()
-    onDismissRequest()
-  }
-
   val uriHandler = LocalUriHandler.current
   val stepStates by viewModel.stepStates.collectAsStateWithLifecycle()
   val passwordState by viewModel.passwordState.collectAsStateWithLifecycle()
@@ -105,68 +105,25 @@ fun SyncBudgetDialog(
     currentOnSyncComplete()
   }
 
-  SyncBudgetDialog(
-    modifier = modifier,
-    overallState = overallState,
-    stepStates = stepStates,
-    passwordState = passwordState,
-    onAction = { action ->
-      when (action) {
-        Retry -> viewModel.start()
-        ConfirmKeyPassword -> viewModel.confirmKeyPassword()
-        is EnterKeyPassword -> viewModel.enterKeyPassword(action.input)
-        LearnMore -> uriHandler.openUri(LEARN_MORE_URL)
-        Cancel -> invalidateAndDismiss()
-      }
-    },
-  )
-}
+  val cancel = {
+    viewModel.clearBudget()
+    onDismissRequest()
+  }
 
-@Composable
-private fun SyncBudgetDialog(
-  overallState: SyncOverallState,
-  stepStates: ImmutableMap<SyncStep, SyncStepState>,
-  passwordState: KeyPasswordState,
-  onAction: OnAction<SyncBudgetAction>,
-  modifier: Modifier = Modifier,
-) {
-  AktualAlertDialog(
-    modifier = modifier,
-    onDismissRequest = { onAction(Cancel) },
-    properties =
-      DialogProperties(
-        dismissOnBackPress = false,
-        dismissOnClickOutside = false,
-        usePlatformDefaultWidth = true,
-      ),
-  ) {
-    AktualAlertDialogContent(
-      title = null,
-      highlight = if (overallState == Failed) colors.errorText else null,
-      content = {
-        SyncBudgetDialogContent(
-          stepStates = stepStates,
-          passwordState = passwordState,
-          onAction = onAction,
-        )
-      },
-      buttons = {
-        DialogTextButton(text = Strings.syncCancel, onClick = { onAction(Cancel) })
-        when {
-          passwordState is Active -> {
-            DialogTextButton(
-              kind = Primary,
-              text = Strings.syncPasswordConfirm,
-              isEnabled = passwordState.input.isNotEmpty(),
-              onClick = { onAction(ConfirmKeyPassword) },
-            )
-          }
-          overallState == Failed ->
-            DialogTextButton(
-              kind = Primary,
-              text = Strings.syncRetry,
-              onClick = { onAction(Retry) },
-            )
+  AktualModalBottomSheet(onDismissRequest = cancel, isDismissible = false) {
+    SyncBudgetSheetContent(
+      budgetName = budgetName,
+      serverUrl = serverUrl,
+      overallState = overallState,
+      stepStates = stepStates,
+      passwordState = passwordState,
+      onAction = { action ->
+        when (action) {
+          Retry -> viewModel.start()
+          ConfirmKeyPassword -> viewModel.confirmKeyPassword()
+          is EnterKeyPassword -> viewModel.enterKeyPassword(action.input)
+          LearnMore -> uriHandler.openUri(LEARN_MORE_URL)
+          Cancel -> cancel()
         }
       },
     )
@@ -181,128 +138,261 @@ private fun syncBudgetViewModel(budgetId: BudgetId): SyncBudgetViewModel =
   )
 
 @Composable
-@Suppress("UnusedReceiverParameter")
-private fun ColumnScope.SyncBudgetDialogContent(
+private fun SyncBudgetSheetContent(
+  budgetName: String,
+  serverUrl: ServerUrl?,
+  overallState: SyncOverallState,
   stepStates: ImmutableMap<SyncStep, SyncStepState>,
   passwordState: KeyPasswordState,
   onAction: OnAction<SyncBudgetAction>,
   modifier: Modifier = Modifier,
 ) {
-  val stateList = remember(stepStates) { stepStates.toList().toImmutableList() }
-
-  Row(
-    modifier = modifier.padding(12.dp).fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = CenterHorizontally),
-    verticalAlignment = Alignment.Top,
-  ) {
-    stateList.fastForEach { (_, state) ->
-      SyncStepState(modifier = Modifier.weight(1f), state = state)
-    }
-  }
-
-  val activeStep =
-    remember(stepStates) {
-      stepStates.entries.lastOrNull { it.value !is NotStarted }?.key
-    }
-
-  if (activeStep != null && passwordState !is Active) {
-    Text(
-      text = activeStep.label(),
-      style = MaterialTheme.typography.labelSmall,
-      color = colors.textTertiary,
-      textAlign = Center,
-      modifier = Modifier.fillMaxWidth(),
-    )
-  }
-
-  if (passwordState is Active) {
-    PasswordEntryLayout(password = passwordState.input, onAction = onAction)
-  }
-}
-
-private val ITEM_SIZE = 24.dp
-
-private const val LEARN_MORE_URL =
-  "https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
-
-@Composable
-private fun SyncStepState(state: SyncStepState, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier,
-    horizontalAlignment = CenterHorizontally,
-    verticalArrangement = Arrangement.Top,
+    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge + Dimens.Large),
   ) {
-    when (state) {
-      is NotStarted -> TintedDot(size = 6.dp, color = colors.reportsNumberNeutral)
+    Header(budgetName, serverUrl, overallState, stepStates, passwordState)
 
-      is IndefiniteProgress -> AktualProgressIndicator(size = ITEM_SIZE, color = colors.reportsBlue)
-
-      is DefiniteProgress -> {
-        AktualProgressIndicator(
-          progress = { state.progress.floatValue / 100f },
-          size = ITEM_SIZE,
-          color = colors.reportsBlue,
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+      SyncStep.entries.fastForEach { step ->
+        ProgressSegment(
+          state = stepStates[step] ?: NotStarted,
+          modifier = Modifier.weight(1f),
         )
       }
+    }
 
-      is Succeeded -> TintedDot(size = 12.dp, color = colors.reportsNumberPositive)
+    StepList(stepStates)
 
-      is Failed -> {
-        Icon(
-          imageVector = AktualIcons.ExclamationOutline,
-          contentDescription = state.moreInfo,
-          modifier = Modifier.size(ITEM_SIZE),
-          tint = colors.reportsNumberNegative,
-        )
-      }
+    val failure = stepStates.values.firstNotNullOfOrNull { it as? Failed }
+    if (failure != null) {
+      FailureDetails(failure.moreInfo)
+    }
+
+    if (passwordState is Active) {
+      PasswordEntry(passwordState, onAction)
+    }
+
+    if (overallState != Succeeded) {
+      Buttons(overallState, passwordState, onAction)
     }
   }
 }
 
 @Composable
-private fun TintedDot(size: Dp, color: Color) {
-  Box(modifier = Modifier.size(ITEM_SIZE), contentAlignment = Center) {
-    Box(modifier = Modifier.size(size).clip(CircleShape).background(color, CircleShape))
+private fun Header(
+  budgetName: String,
+  serverUrl: ServerUrl?,
+  overallState: SyncOverallState,
+  stepStates: ImmutableMap<SyncStep, SyncStepState>,
+  passwordState: KeyPasswordState,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+    val title =
+      when {
+        passwordState is Active -> Strings.syncDownloadTitlePassword
+        overallState == Failed -> Strings.syncDownloadTitleFailed
+        overallState == Succeeded -> Strings.syncDownloadTitleDone
+        stepStates[ValidatingDatabase] is InProgress -> Strings.syncDownloadTitleOpening
+        else -> Strings.syncDownloadTitle
+      }
+
+    Text(
+      modifier = Modifier.semantics { heading() },
+      text = title,
+      style = typography.headlineSmall,
+      color = if (overallState == Failed) colors.errorText else colors.text,
+    )
+
+    Text(
+      text =
+        if (serverUrl == null) {
+          budgetName
+        } else {
+          Strings.syncDownloadSubtitle(budgetName, serverUrl.baseUrl)
+        },
+      style = typography.bodyMedium,
+      color = colors.textSecondary,
+    )
   }
 }
 
 @Composable
-private fun SyncStep.label(): String =
-  when (this) {
-    FetchingFileInfo -> Strings.syncStepFetchingInfo
-    DownloadingDatabase -> Strings.syncStepDownloading
-    ValidatingDatabase -> Strings.syncStepValidating
+private fun ProgressSegment(state: SyncStepState, modifier: Modifier = Modifier) {
+  val segmentModifier = modifier.height(SEGMENT_HEIGHT).clip(SegmentShape)
+  val track = colors.tableBorder
+  when (state) {
+    NotStarted -> Box(segmentModifier.background(track))
+
+    IndefiniteProgress ->
+      LinearProgressIndicator(
+        modifier = segmentModifier,
+        color = colors.buttonPrimaryBackground,
+        trackColor = track,
+        gapSize = 0.dp,
+      )
+
+    is DefiniteProgress ->
+      LinearProgressIndicator(
+        progress = { state.progress.floatValue / 100f },
+        modifier = segmentModifier,
+        color = colors.buttonPrimaryBackground,
+        trackColor = track,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+      )
+
+    is Stopped -> Box(segmentModifier.background(state.tint(colors)))
   }
+}
 
 @Composable
-private fun PasswordEntryLayout(
-  password: Password,
-  onAction: OnAction<SyncBudgetAction>,
-  modifier: Modifier = Modifier,
-) {
-  Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = CenterHorizontally) {
-    Text(
-      modifier = Modifier.padding(horizontal = 20.dp),
-      text = buildPasswordText(colors, onAction),
-      fontSize = textSizes.medium,
-    )
+private fun StepList(stepStates: ImmutableMap<SyncStep, SyncStepState>) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RounderCardShape)
+        .background(colors.highlighted(colors.modalBackground), RounderCardShape)
+        .padding(Dimens.Huge.padding),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Huge),
+  ) {
+    SyncStep.entries.fastForEach { step ->
+      StepRow(step = step, state = stepStates[step] ?: NotStarted)
+    }
+  }
+}
 
-    VerticalSpacer(4.dp)
+@Composable
+private fun StepRow(step: SyncStep, state: SyncStepState) {
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge + Dimens.Medium),
+    verticalAlignment = CenterVertically,
+  ) {
+    StepIcon(step, state)
+
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = step.label(),
+        style = typography.bodyLarge,
+        fontWeight = Medium,
+      )
+      Text(
+        text = step.info(state),
+        style = typography.bodyMedium.tabular(),
+        color = if (state is Stopped) state.infoColor(colors) else colors.textSecondary,
+      )
+    }
+
+    if (state is DefiniteProgress) {
+      Text(
+        text = state.progress.toString(),
+        style = typography.bodyMedium.tabular(),
+        fontWeight = SemiBold,
+      )
+    }
+  }
+}
+
+@Composable
+private fun StepIcon(step: SyncStep, state: SyncStepState) {
+  val modifier = Modifier.size(ICON_SIZE)
+  val accent = colors.buttonPrimaryBackground
+  val track = colors.tableBorder
+  when (state) {
+    NotStarted ->
+      Box(
+        modifier = modifier.border(2.dp, track, CircleShape),
+        contentAlignment = Center,
+      ) {
+        Text(text = "${step.ordinal + 1}", style = typography.labelMedium)
+      }
+
+    IndefiniteProgress ->
+      CircularProgressIndicator(
+        modifier = modifier,
+        color = accent,
+        trackColor = track,
+        strokeWidth = STROKE_WIDTH,
+      )
+
+    is DefiniteProgress ->
+      CircularProgressIndicator(
+        progress = { state.progress.floatValue / 100f },
+        modifier = modifier,
+        color = accent,
+        trackColor = track,
+        strokeWidth = STROKE_WIDTH,
+        gapSize = 0.dp,
+      )
+
+    is Failed ->
+      Icon(
+        modifier = modifier,
+        imageVector = AktualIcons.ExclamationOutline,
+        contentDescription = Strings.syncDownloadFailed,
+        tint = colors.errorText,
+      )
+
+    NeedsPassword ->
+      Box(modifier = modifier, contentAlignment = Center) {
+        Icon(
+          modifier = Modifier.size(20.dp),
+          imageVector = AktualIcons.LockClosed,
+          contentDescription = Strings.syncDownloadOpenPassword,
+          tint = colors.warningText,
+        )
+      }
+
+    Succeeded ->
+      Icon(
+        modifier = modifier,
+        imageVector = AktualIcons.CheckCircle1,
+        contentDescription = null,
+        tint = colors.noticeText,
+      )
+  }
+}
+
+@Composable
+private fun FailureDetails(message: String) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RounderCardShape)
+        .background(colors.errorBackground, RounderCardShape)
+        .padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
+    Text(
+      text = Strings.syncDownloadErrorTitle,
+      style = typography.bodyMedium,
+      fontWeight = SemiBold,
+      color = colors.errorText,
+    )
+    SelectionContainer { Text(text = message, style = typography.bodyMedium) }
+  }
+}
+
+@Composable
+private fun PasswordEntry(state: KeyPasswordState.Active, onAction: OnAction<SyncBudgetAction>) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
+    Text(
+      text = buildPasswordText(colors, onAction),
+      style = typography.bodyMedium,
+      color = colors.textSecondary,
+    )
 
     val keyboard = LocalSoftwareKeyboardController.current
     var passwordVisible by remember { mutableStateOf(false) }
-    val passwordTextState = rememberTextFieldState(initialText = password.value)
-    LaunchedEffect(passwordTextState) {
-      snapshotFlow { passwordTextState.text.toString() }
+    val textState = rememberTextFieldState(initialText = state.input.value)
+    LaunchedEffect(textState) {
+      snapshotFlow { textState.text.toString() }
         .collect { text -> onAction(EnterKeyPassword(Password(text))) }
     }
 
     AktualTextField(
-      modifier =
-        Modifier.padding(horizontal = 20.dp)
-          .fillMaxWidth()
-          .focusRequester(keyboardFocusRequester(keyboard)),
-      state = passwordTextState,
+      modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester(keyboard)),
+      state = textState,
       placeholderText = Strings.syncPasswordPlaceholder,
       singleLine = true,
       outputTransformation = if (passwordVisible) null else PasswordTransformation,
@@ -317,22 +407,109 @@ private fun PasswordEntryLayout(
         keyboard?.hide()
         onAction(ConfirmKeyPassword)
       },
+      trailingIcon = {
+        AktualIconButton(
+          imageVector = if (passwordVisible) AktualIcons.ViewHide else AktualIcons.ViewShow,
+          contentDescription =
+            if (passwordVisible) Strings.syncPasswordHide else Strings.syncPasswordShow,
+          onClick = { passwordVisible = !passwordVisible },
+        )
+      },
+      isError = state.isWrong,
+      supportingText =
+        if (state.isWrong) {
+          { Text(text = Strings.syncPasswordWrong, color = colors.errorText) }
+        } else {
+          null
+        },
+    )
+  }
+}
+
+@Composable
+private fun Buttons(
+  overallState: SyncOverallState,
+  passwordState: KeyPasswordState,
+  onAction: OnAction<SyncBudgetAction>,
+) {
+  Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
+    AktualButton(
+      modifier = Modifier.weight(1f),
+      text = Strings.syncCancel,
+      onClick = { onAction(Cancel) },
     )
 
-    Row(
-      modifier = Modifier.clickable { passwordVisible = !passwordVisible },
-      verticalAlignment = CenterVertically,
-    ) {
-      Checkbox(
-        modifier = Modifier.minimumInteractiveComponentSize(),
-        checked = passwordVisible,
-        onCheckedChange = null,
-        colors = colors.checkbox(),
-      )
-      Text(text = Strings.syncPasswordShowPassword)
+    when {
+      passwordState is Active ->
+        AktualButton(
+          modifier = Modifier.weight(1f),
+          text = Strings.syncPasswordUnlock,
+          kind = Primary,
+          isEnabled = passwordState.input.value.isNotEmpty(),
+          onClick = { onAction(ConfirmKeyPassword) },
+        )
+
+      overallState == Failed ->
+        AktualButton(
+          modifier = Modifier.weight(1f),
+          text = Strings.syncRetry,
+          kind = Primary,
+          onClick = { onAction(Retry) },
+        )
     }
   }
 }
+
+@Composable
+private fun SyncStep.label(): String =
+  when (this) {
+    FetchingFileInfo -> Strings.syncDownloadStepInfo
+    DownloadingDatabase -> Strings.syncDownloadStepDownload
+    ValidatingDatabase -> Strings.syncDownloadStepOpen
+  }
+
+@Composable
+private fun SyncStep.info(state: SyncStepState): String =
+  when (state) {
+    is Failed -> Strings.syncDownloadFailed
+    NotStarted ->
+      if (this == ValidatingDatabase) {
+        Strings.syncDownloadOpenWaiting
+      } else {
+        Strings.syncDownloadWaiting
+      }
+    is DefiniteProgress ->
+      Strings.syncDownloadProgress(state.read.toString(), state.total.toString())
+    IndefiniteProgress ->
+      when (this) {
+        FetchingFileInfo -> Strings.syncDownloadInfoActive
+        DownloadingDatabase -> Strings.syncDownloadStarting
+        ValidatingDatabase -> Strings.syncDownloadOpenActive
+      }
+    NeedsPassword -> Strings.syncDownloadOpenPassword
+    Succeeded ->
+      when (this) {
+        FetchingFileInfo -> Strings.syncDownloadInfoDone
+        DownloadingDatabase -> Strings.syncDownloadDone
+        ValidatingDatabase -> Strings.syncDownloadOpenDone
+      }
+  }
+
+@Stable
+private fun SyncStepState.Stopped.tint(colors: Colors): Color =
+  when (this) {
+    is SyncStepState.Failed -> colors.errorText
+    SyncStepState.NeedsPassword -> colors.warningText
+    Succeeded -> colors.buttonPrimaryBackground
+  }
+
+@Stable
+private fun SyncStepState.Stopped.infoColor(colors: Colors): Color =
+  when (this) {
+    is SyncStepState.Failed -> colors.errorText
+    SyncStepState.NeedsPassword -> colors.warningText
+    Succeeded -> colors.textSecondary
+  }
 
 @Stable
 @Composable
@@ -346,23 +523,32 @@ private fun buildPasswordText(
   val style = SpanStyle(color = colors.pageTextLink, textDecoration = Underline)
   val link =
     LinkAnnotation.Clickable(
-      tag = Tags.KeyPasswordDialogLearnMore,
+      tag = Tags.KeyPasswordLearnMore,
       linkInteractionListener = { onAction(LearnMore) },
     )
   withStyle(style) { withLink(link) { append(Strings.syncPasswordLearnMore) } }
 }
 
-@Preview(widthDp = MY_PHONE_WIDTH_DP, heightDp = 500)
+private val ICON_SIZE = 28.dp
+private val STROKE_WIDTH = 3.dp
+private val SEGMENT_HEIGHT = 6.dp
+private val SegmentShape = RoundedCornerShape(3.dp)
+
+private const val LEARN_MORE_URL =
+  "https://actualbudget.org/docs/getting-started/sync/#end-to-end-encryption"
+
+@Preview
 @Composable
-private fun PreviewSyncBudgetDialog(
-  @PreviewParameter(SyncBudgetDialogProvider::class) params: ColorParams<SyncBudgetDialogParams>,
-) {
-  PreviewWithColorParams(params) {
-    SyncBudgetDialog(
+private fun PreviewSyncBudgetSheet(
+  @PreviewParameter(SyncBudgetSheetProvider::class) params: ColorParams<SyncBudgetSheetParams>,
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    SyncBudgetSheetContent(
+      budgetName = "My Finances",
+      serverUrl = ServerUrl("https://budget.example.com"),
       overallState = overallState,
       stepStates = stepStates,
       passwordState = passwordState,
       onAction = {},
     )
   }
-}
