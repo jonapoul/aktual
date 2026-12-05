@@ -108,9 +108,12 @@ internal constructor(
       }
       withContext(contexts.io) {
         // The same budget can be downloaded from more than one server, so clear every copy
-        files.listAllDirectories().filter { it.name == id.value }.forEach { dir ->
-          files.fileSystem.deleteRecursively(dir)
-        }
+        files
+          .listAllDirectories()
+          .filter { it.name == id.value }
+          .forEach { dir ->
+            files.fileSystem.deleteRecursively(dir)
+          }
       }
       log.d { "Cleared budget $id" }
       if (wasActiveBudget) {
@@ -190,7 +193,7 @@ internal constructor(
           BudgetStorageItem(id = BudgetId(name), name = budgetName, size = size)
         }
         .sortedByDescending { it.size }
-      .toImmutableList()
+        .toImmutableList()
 
     val budgetsTotal = budgetItems.sumOf { it.size.numBytes }.bytes
     val cacheSize = (directorySize(tmpDir).numBytes + directorySize(themesDir).numBytes).bytes

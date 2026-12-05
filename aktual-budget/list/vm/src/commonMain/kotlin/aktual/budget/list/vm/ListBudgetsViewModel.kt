@@ -130,7 +130,9 @@ internal constructor(
     val id = budget.directoryId
     viewModelScope.launch {
       val metadata =
-        if (budget.canOpenLocally()) withContext(contexts.io) { files.readMetadata(id, server) } else null
+        budget
+          .takeIf { it.canOpenLocally() }
+          ?.let { withContext(contexts.io) { files.readMetadata(id, server) } }
 
       if (metadata == null) {
         // Downloads by cloud file ID, so encrypted budgets get their key asked for

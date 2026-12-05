@@ -228,7 +228,8 @@ class RunLevelTransitionTest {
     assertThat(budget.id).isEqualTo(Demo)
     assertThat(budget.server).isEqualTo(None)
     assertThat(FileSystem.SYSTEM.exists(demoDir)).isTrue()
-    assertThat(appGraph.budgetFiles.listLocal(server = null).map { it.id }).doesNotContain(BudgetId.Demo)
+    assertThat(appGraph.budgetFiles.listLocal(server = null).map { it.id })
+      .doesNotContain(BudgetId.Demo)
 
     appGraph.demoBudget.close()
     assertThat(appGraph.runLevelState[BudgetGraph::class]).isNull()

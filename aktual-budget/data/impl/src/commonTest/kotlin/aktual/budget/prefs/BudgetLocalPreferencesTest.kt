@@ -141,7 +141,8 @@ class BudgetLocalPreferencesTest {
 
     // then
     advanceUntilIdle()
-    assertThat(files.readMetadata(BUDGET_ID, server = null)?.get(BudgetName)).isEqualTo("Hello World")
+    assertThat(files.readMetadata(BUDGET_ID, server = null)?.get(BudgetName))
+      .isEqualTo("Hello World")
   }
 
   @Test
@@ -162,7 +163,8 @@ class BudgetLocalPreferencesTest {
     override fun sink(file: Path, mustCreate: Boolean): Sink = throw IOException("No such file")
   }
 
-  private fun fileModificationTime(): Long = files.metadata(BUDGET_ID, server = null).toFile().lastModified()
+  private fun fileModificationTime(): Long =
+    files.metadata(BUDGET_ID, server = null).toFile().lastModified()
 
   private companion object {
     val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")

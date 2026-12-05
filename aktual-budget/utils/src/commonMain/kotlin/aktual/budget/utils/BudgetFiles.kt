@@ -88,9 +88,7 @@ class BudgetFiles(val fileSystem: FileSystem, val directoryPath: Path) : Closeab
   /** Every budget directory on the device, whichever server it belongs to. */
   fun listAllDirectories(): List<Path> {
     val serversDir = directoryPath / SERVERS_DIR
-    val servers =
-      if (fileSystem.exists(serversDir)) fileSystem.list(serversDir).filter(::isDirectory)
-      else emptyList()
+    val servers = fileSystem.listOrNull(serversDir).orEmpty().filter(::isDirectory)
     return listBudgetDirs(directoryPath) + servers.flatMap(::listBudgetDirs)
   }
 
@@ -106,7 +104,8 @@ class BudgetFiles(val fileSystem: FileSystem, val directoryPath: Path) : Closeab
     return fileSystem.list(parent).filter { it.name !in HIDDEN_DIRS && isDirectory(it) }
   }
 
-  private fun isDirectory(path: Path): Boolean = fileSystem.metadataOrNull(path)?.isDirectory == true
+  private fun isDirectory(path: Path): Boolean =
+    fileSystem.metadataOrNull(path)?.isDirectory == true
 
   private fun ServerUrl.folderName(): String =
     "$protocol-$baseUrl".lowercase().replace(UNSAFE_CHARS, "_")

@@ -5,6 +5,7 @@ Everything that works on an open budget: its data, sync, and the screens inside 
 ## Modules
 
 - `utils` - shared budget-level types: `BudgetFiles`, `BudgetLocalPreferences`, `BudgetSync`, `SyncEvents`, `SyncStateHolder`.
+  - `BudgetFiles` keeps downloaded budgets in a folder per server (`budgets/servers/<server>/<id>`), so each server only lists its own. Local-only budgets, the demo and older downloads sit in the shared `budgets/<id>`. Path lookups take the `ServerUrl` (null for none) and check its folder before the shared one. `BudgetReconciler` moves an older download into a server's folder once that server lists it.
 - `model` - budget model types and ID value classes.
 - `data:db` - SQLDelight schema, DAOs and migrations. See [data/db](data/db/CLAUDE.md).
 - `data:encryption`, `data:proto`, `data:impl` - encryption, sync protobuf encoding, and their implementations. `data:impl` also holds the database migrations and `AndroidxSqlDriverFactory`.
