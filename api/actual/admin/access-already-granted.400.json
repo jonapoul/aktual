@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "reason": "user-already-have-access",
+  "details": "User already have access"
+}

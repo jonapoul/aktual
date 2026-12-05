@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "reason": "new-user-not-found",
+  "details": "New user not found"
+}

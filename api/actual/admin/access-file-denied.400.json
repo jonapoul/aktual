@@ -1,0 +1,5 @@
+{
+  "status": "error",
+  "reason": "file-denied",
+  "details": "You don't have permissions over this file"
+}
