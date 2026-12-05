@@ -2,6 +2,10 @@ package aktual.budget.sync.domain
 
 import aktual.api.client.BudgetSyncApi
 import aktual.api.client.UploadRejectedException
+import aktual.api.model.sync.EncryptMeta
+import aktual.budget.encryption.EncryptResult
+import aktual.budget.encryption.FileEncrypter
+import aktual.budget.encryption.Meta
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
@@ -12,6 +16,7 @@ import aktual.budget.utils.BudgetSync
 import aktual.budget.utils.BudgetUploader
 import aktual.budget.utils.UploadResult
 import aktual.core.model.BudgetServer
+import aktual.core.model.KeyId
 import aktual.core.utils.Calendar
 import aktual.core.utils.UuidGenerator
 import aktual.core.utils.runCatchingCancellable
@@ -31,6 +36,7 @@ class BudgetUploaderImpl
 internal constructor(
   private val server: BudgetServer,
   private val exporter: BudgetExporter,
+  private val encrypter: FileEncrypter,
   private val api: BudgetSyncApi,
   private val preferences: BudgetLocalPreferences,
   private val files: BudgetFiles,
@@ -43,20 +49,37 @@ internal constructor(
     if (server !is Remote) return NoServer
 
     val metadata = preferences.value
-    if (metadata[EncryptKeyId] != null) return Encrypted
-
+    val keyId = metadata[EncryptKeyId]?.let(::KeyId)
     val cloudFileId = metadata[CloudFileId] ?: uuids(::BudgetId)
-    var zipPath: Path? = null
+    val tempFiles = mutableListOf<Path>()
     return runCatchingCancellable<UploadResult>(
       attempt = {
-        val path = exporter.export().path.also { zipPath = it }
-        val zip = withContext(contexts.io) { files.fileSystem.read(path) { readByteArray() } }
+        val zipPath = exporter.export().path.also(tempFiles::add)
+        var uploadPath = zipPath
+        var meta: EncryptMeta? = null
+        if (keyId != null) {
+          when (val result = encrypter(cloudFileId, keyId, zipPath)) {
+            is EncryptResult.EncryptedFile -> {
+              uploadPath = result.path.also(tempFiles::add)
+              meta = result.meta.toApi()
+            }
+            is EncryptResult.EncryptedBuffer -> error("Expected a file, got $result")
+            MissingKey -> return@runCatchingCancellable UploadResult.MissingKey
+            is EncryptResult.Failure -> {
+              log.w { "Failed encrypting $cloudFileId: $result" }
+              return@runCatchingCancellable EncryptFailed
+            }
+          }
+        }
+
+        val zip = withContext(contexts.io) { files.fileSystem.read(uploadPath) { readByteArray() } }
         val groupId =
           api.uploadBudget(
             id = cloudFileId,
             name = metadata[BudgetName].orEmpty(),
             groupId = metadata[GroupId],
             zip = zip,
+            meta = meta,
           )
         preferences.update { previous ->
           previous
@@ -79,8 +102,13 @@ internal constructor(
         }
       },
       finally = {
-        zipPath?.let { path -> withContext(contexts.io) { files.fileSystem.delete(path) } }
+        withContext(contexts.io) {
+          tempFiles.forEach { path -> files.fileSystem.delete(path, mustExist = false) }
+        }
       },
     )
   }
+
+  private fun Meta.toApi() =
+    EncryptMeta(keyId = keyId, algorithm = algorithm, iv = iv, authTag = authTag)
 }

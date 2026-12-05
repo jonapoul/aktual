@@ -2592,7 +2592,8 @@
   <string name="budget_upload_cancel">Cancel</string>
   <string name="budget_upload_error_rejected">The server refused the upload: %1$s</string>
   <string name="budget_upload_error_unreachable">Couldn’t reach the server.</string>
-  <string name="budget_upload_error_encrypted">Encrypted budgets can’t be uploaded yet.</string>
+  <string name="budget_upload_error_missing_key">This device doesn’t have the budget’s encryption key. Enter your encryption password, then try again.</string>
+  <string name="budget_upload_error_encrypt_failed">Couldn’t encrypt the budget.</string>
   <string name="budget_upload_error_no_server">There’s no server to upload to.</string>
 
   <string name="budget_missing_title">Budget not found</string>

@@ -13,8 +13,10 @@ sealed interface UploadResult {
   // The budget was opened without a server
   data object NoServer : Failure
 
-  // Uploading encrypted budgets isn't supported yet
-  data object Encrypted : Failure
+  // The budget is encrypted with a key this device doesn't have
+  data object MissingKey : Failure
+
+  data object EncryptFailed : Failure
 
   @JvmInline value class Rejected(val reason: String) : Failure
 

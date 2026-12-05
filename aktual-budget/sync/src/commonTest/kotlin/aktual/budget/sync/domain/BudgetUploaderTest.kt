@@ -3,6 +3,8 @@ package aktual.budget.sync.domain
 import aktual.api.client.BudgetSyncApi
 import aktual.api.client.UploadRejectedException
 import aktual.api.model.sync.EncryptMeta
+import aktual.budget.encryption.EncryptResult
+import aktual.budget.encryption.FileEncrypter
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.SyncResponse
@@ -29,6 +31,7 @@ import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import okio.ByteString
+import okio.ByteString.Companion.encodeUtf8
 
 class BudgetUploaderTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
@@ -98,12 +101,38 @@ class BudgetUploaderTest {
   }
 
   @Test
-  fun `Encrypted budgets aren't uploaded`() = runTest {
-    val prefs = TestBudgetLocalPreferences(DbMetadata(encryptKeyId = "key"))
+  fun `Encrypted budgets upload the encrypted zip with its meta`() = runTest {
+    val prefs =
+      TestBudgetLocalPreferences(DbMetadata(budgetName = "Household", encryptKeyId = "key"))
 
     val result = uploader(prefs).upload()
 
-    assertThat(result).isEqualTo(Encrypted)
+    assertThat(result).isEqualTo(Success)
+    assertThat(api.uploads).containsExactly(Upload(CLOUD_ID, "Household", null, ENCRYPTED))
+    assertThat(api.metas).containsExactly(META)
+    assertThat(files.encryptedZip(CLOUD_ID)).doesNotExistOn(files.fileSystem)
+    assertThat(zipPath()).doesNotExistOn(files.fileSystem)
+  }
+
+  @Test
+  fun `Encrypted budgets need the key`() = runTest {
+    val prefs = TestBudgetLocalPreferences(DbMetadata(encryptKeyId = "key"))
+
+    val result = uploader(prefs, encrypter = { _, _, _ -> EncryptResult.MissingKey }).upload()
+
+    assertThat(result).isEqualTo(UploadResult.MissingKey)
+    assertThat(api.uploads).isEmpty()
+    assertThat(zipPath()).doesNotExistOn(files.fileSystem)
+  }
+
+  @Test
+  fun `Encryption failure`() = runTest {
+    val prefs = TestBudgetLocalPreferences(DbMetadata(encryptKeyId = "key"))
+    val encrypter = FileEncrypter { _, _, _ -> EncryptResult.OtherFailure("broken") }
+
+    val result = uploader(prefs, encrypter = encrypter).upload()
+
+    assertThat(result).isEqualTo(EncryptFailed)
     assertThat(api.uploads).isEmpty()
   }
 
@@ -112,6 +141,11 @@ class BudgetUploaderTest {
   private fun uploader(
     prefs: TestBudgetLocalPreferences,
     server: BudgetServer = BudgetServer.Remote(Demo, Token("token")),
+    encrypter: FileEncrypter = FileEncrypter { id, keyId, _ ->
+      val path = files.encryptedZip(id, mkdirs = true)
+      files.fileSystem.write(path) { write(ENCRYPTED) }
+      EncryptResult.EncryptedFile(path, META.copy(keyId = keyId))
+    },
   ) =
     BudgetUploaderImpl(
       server = server,
@@ -119,6 +153,7 @@ class BudgetUploaderTest {
         files.fileSystem.write(zipPath()) { write(ZIP) }
         BudgetExport(zipPath(), "export.zip")
       },
+      encrypter = encrypter,
       api = api,
       preferences = prefs,
       files = files,
@@ -144,6 +179,7 @@ class BudgetUploaderTest {
 
   private class TestBudgetSyncApi : BudgetSyncApi {
     val uploads = mutableListOf<Upload>()
+    val metas = mutableListOf<EncryptMeta>()
     var failure: Exception? = null
 
     override suspend fun syncBudget(requestBody: ByteString): SyncResponse = error("Unused")
@@ -159,6 +195,7 @@ class BudgetUploaderTest {
     ): String {
       failure?.let { throw it }
       uploads += Upload(id, name, groupId, zip)
+      meta?.let(metas::add)
       return GROUP_ID
     }
 
@@ -172,5 +209,13 @@ class BudgetUploaderTest {
     const val GROUP_ID = "group"
     val TODAY = LocalDate(2026, 11, 23)
     val ZIP = byteArrayOf(1, 2, 3)
+    val ENCRYPTED = byteArrayOf(4, 5, 6)
+    val META =
+      EncryptMeta(
+        keyId = KeyId("key"),
+        algorithm = "aes-256-gcm",
+        iv = "iv".encodeUtf8(),
+        authTag = "tag".encodeUtf8(),
+      )
   }
 }
