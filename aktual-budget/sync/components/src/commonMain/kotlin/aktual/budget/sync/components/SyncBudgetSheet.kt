@@ -33,7 +33,11 @@ import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.padding
 import aktual.core.ui.tabular
 import aktual.theme.Colors
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -165,34 +169,19 @@ private fun SyncBudgetSheetContent(
 
     StepList(stepStates)
 
-    // Keep showing the last values while the sections animate out
     val failure = stepStates.values.firstNotNullOfOrNull { it as? Failed }
-    val lastFailure = rememberLastNonNull(failure)
-    AnimatedVisibility(visible = failure != null) {
-      lastFailure?.let { ErrorBanner(text = it.moreInfo) }
+    CapturedAnimatedVisibility(visible = failure != null, enter = Enter, exit = Exit) {
+      failure?.let { ErrorBanner(text = it.moreInfo) }
     }
 
-    val password = passwordState as? Active
-    val lastPassword = rememberLastNonNull(password)
-    AnimatedVisibility(visible = password != null) {
-      lastPassword?.let { PasswordEntry(it, onAction) }
+    CapturedAnimatedVisibility(visible = passwordState is Active, enter = Enter, exit = Exit) {
+      (passwordState as? Active)?.let { PasswordEntry(it, onAction) }
     }
 
-    AnimatedVisibility(visible = overallState != Succeeded) {
+    CapturedAnimatedVisibility(visible = overallState != Succeeded, enter = Enter, exit = Exit) {
       Buttons(overallState, passwordState, onAction)
     }
   }
-}
-
-@Composable
-private fun <T : Any> rememberLastNonNull(value: T?): T? {
-  val last = remember { LastValue<T>() }
-  if (value != null) last.value = value
-  return last.value
-}
-
-private class LastValue<T : Any> {
-  var value: T? = null
 }
 
 @Composable
@@ -524,6 +513,9 @@ private fun buildPasswordText(
     )
   withStyle(style) { withLink(link) { append(Strings.syncPasswordLearnMore) } }
 }
+
+private val Enter = fadeIn() + expandVertically()
+private val Exit = fadeOut() + shrinkVertically()
 
 private val ICON_SIZE = 28.dp
 private val STROKE_WIDTH = 3.dp
