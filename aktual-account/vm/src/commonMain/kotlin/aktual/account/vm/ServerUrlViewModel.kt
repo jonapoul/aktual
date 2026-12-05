@@ -248,12 +248,23 @@ internal constructor(
     isTrustingCertificate.update { true }
     mutableIsLoading.update { true }
     viewModelScope.launch {
-      trustedCertificates.trust(result.hostAndPort, result.certificate)
-      connect(result.url, isPermissionMissing = false)
-      isTrustingCertificate.update { false }
-      if (mutableConfirmResult.value !is UntrustedCertificate) {
-        isCertificateSheetOpen.update { false }
-      }
+      runCatchingCancellable(
+        attempt = {
+          trustedCertificates.trust(result.hostAndPort, result.certificate)
+          connect(result.url, isPermissionMissing = false)
+        },
+        onFailure = { e ->
+          log.e(e) { "Failed trusting certificate for ${result.hostAndPort}" }
+          mutableIsLoading.update { false }
+          mutableConfirmResult.update { ConfirmResult.Failed(reason = e.requireMessage()) }
+        },
+        finally = {
+          isTrustingCertificate.update { false }
+          if (mutableConfirmResult.value !is UntrustedCertificate) {
+            isCertificateSheetOpen.update { false }
+          }
+        },
+      )
     }
   }
 
