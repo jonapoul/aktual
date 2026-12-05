@@ -247,6 +247,7 @@ include(
   ":aktual-core:l10n",
   ":aktual-core:model",
   ":aktual-core:nav",
+  ":aktual-core:tls",
   ":aktual-core:ui",
   ":aktual-core:utils",
   ":aktual-crashes:data",
