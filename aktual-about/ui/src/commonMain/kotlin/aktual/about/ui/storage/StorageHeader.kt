@@ -52,7 +52,7 @@ internal fun StorageHeader(
     val expandedAlpha = (1f - f * 2f).coerceIn(0f, 1f)
     val collapsedAlpha = (f * 2f - 1f).coerceIn(0f, 1f)
 
-    DonutChart(
+    PieChart(
       slices = slices,
       modifier = Modifier.offset(x = donutStart, y = donutTop).size(donutSize),
     )
@@ -106,7 +106,7 @@ internal fun ShimmerStorageHeader(shimmer: Shimmer, modifier: Modifier = Modifie
       modifier =
         Modifier.offset(x = donutStart, y = 0.dp)
           .size(ExpandedDonut)
-          .border(ExpandedDonut * DONUT_STROKE_FRACTION, colors.text, CircleShape),
+          .border(ExpandedDonut * PIE_STROKE_FRACTION, colors.text, CircleShape),
     )
 
     Column(

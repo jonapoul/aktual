@@ -22,19 +22,19 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-internal fun DonutChart(slices: ImmutableList<PieSlice>, modifier: Modifier = Modifier) {
+internal fun PieChart(slices: ImmutableList<PieSlice>, modifier: Modifier = Modifier) {
   val visible = remember(slices) { slices.filter { it.value > 0f }.toImmutableList() }
   val total = remember(visible) { visible.sumOf { it.value.toDouble() }.toFloat() }
 
   Canvas(modifier = modifier) {
-    if (total > 0f) drawDonut(visible, total)
+    if (total > 0f) drawPie(visible, total)
   }
 }
 
 @Immutable internal data class PieSlice(val value: Float, val color: Color)
 
-private fun DrawScope.drawDonut(slices: ImmutableList<PieSlice>, total: Float) {
-  val strokeWidthPx = min(size.width, size.height) * DONUT_STROKE_FRACTION
+private fun DrawScope.drawPie(slices: ImmutableList<PieSlice>, total: Float) {
+  val strokeWidthPx = min(size.width, size.height) * PIE_STROKE_FRACTION
   val inset = strokeWidthPx / 2f
   val rect =
     Rect(left = inset, top = inset, right = size.width - inset, bottom = size.height - inset)
@@ -56,16 +56,16 @@ private fun DrawScope.drawDonut(slices: ImmutableList<PieSlice>, total: Float) {
   }
 }
 
-internal const val DONUT_STROKE_FRACTION = 0.13f
+internal const val PIE_STROKE_FRACTION = 0.13f
 private const val GAP_DEGREES = 2f
 private const val MIN_SWEEP_DEGREES = 0.5f
 
 @Preview
 @Composable
-private fun PreviewDonutChart(@PreviewParameter(ColorParameters::class) colors: Colors) =
+private fun PreviewPieChart(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
     val pieColors = rememberDistinctColors(count = 5)
-    DonutChart(
+    PieChart(
       modifier = Modifier.size(240.dp),
       slices =
         pieColors
