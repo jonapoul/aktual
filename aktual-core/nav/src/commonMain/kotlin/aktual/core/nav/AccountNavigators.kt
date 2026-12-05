@@ -10,7 +10,13 @@ class LoginNavigator(private val stack: NavStack<NavKey>) {
 
 @Immutable
 class SignOutNavigator(private val stack: NavStack<NavKey>) {
-  operator fun invoke() = stack.replaceAll(LoginNavRoute())
+  operator fun invoke() = stack.replaceAllWithLogin()
+}
+
+/** Keeps [ServerUrlNavRoute] below login, so back from login changes the server */
+fun NavStack<NavKey>.replaceAllWithLogin(route: LoginNavRoute = LoginNavRoute()) {
+  replaceAll(ServerUrlNavRoute)
+  push(route)
 }
 
 @Immutable

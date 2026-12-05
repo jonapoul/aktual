@@ -119,8 +119,11 @@ flowchart TD
   login --valid token--> budgetList
   login --tap about--> info
   login --tap change url--> url
+  login --back--> url
+  login --tap settings--> settings
 
   url --tap try demo--> budgetNavRail
+  url --tap settings--> settings
 
   budgetNavRail --back--> budgetList
   budgetNavRail --tap exit demo--> url

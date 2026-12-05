@@ -157,16 +157,16 @@ interface BudgetFormatPreferencesGraph {
 
 @Inject
 class InitialRouteUseCase(private val runLevelState: RunLevelState) {
-  operator fun invoke(scope: CoroutineScope): StateFlow<NavKey?> =
+  operator fun invoke(scope: CoroutineScope): StateFlow<List<NavKey>?> =
     runLevelState
       .all()
       .map { graphs ->
         when (graphs.lastOrNull()) {
           null -> null
-          is AppGraph -> ServerUrlNavRoute
-          is ServerChosenGraph -> LoginNavRoute()
-          is LoggedInGraph -> ListBudgetsNavRoute
-          is BudgetGraph -> BudgetNavRailNavRoute
+          is AppGraph -> listOf(ServerUrlNavRoute)
+          is ServerChosenGraph -> listOf(ServerUrlNavRoute, LoginNavRoute())
+          is LoggedInGraph -> listOf(ListBudgetsNavRoute)
+          is BudgetGraph -> listOf(BudgetNavRailNavRoute)
         }
       }
       .stateIn(scope = scope, started = Eagerly, initialValue = null)
