@@ -165,7 +165,7 @@ private fun SyncBudgetSheetContent(
         .verticalScrollWithBar()
         .padding(horizontal = Dimens.Huge)
         .padding(bottom = 24.dp),
-    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge + Dimens.Large),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Header(budgetName, serverUrl, overallState, stepStates, passwordState)
 
