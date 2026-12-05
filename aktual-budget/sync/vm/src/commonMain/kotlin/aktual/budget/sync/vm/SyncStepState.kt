@@ -1,5 +1,6 @@
 package aktual.budget.sync.vm
 
+import aktual.core.model.Bytes
 import aktual.core.model.Percent
 import androidx.compose.runtime.Immutable
 
@@ -11,11 +12,16 @@ sealed interface SyncStepState {
 
   data object IndefiniteProgress : InProgress
 
-  data class DefiniteProgress(val progress: Percent) : InProgress
+  data class DefiniteProgress(val read: Bytes, val total: Bytes) : InProgress {
+    val progress: Percent
+      get() = Percent(read.numBytes, total.numBytes)
+  }
 
   sealed interface Stopped : SyncStepState
 
   data class Failed(val moreInfo: String) : Stopped
+
+  data object NeedsPassword : Stopped
 
   data object Succeeded : Stopped
 }
