@@ -15,6 +15,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formatted
+import aktual.core.ui.highlighted
 import aktual.core.ui.padding
 import aktual.core.ui.tabular
 import aktual.theme.Colors
@@ -165,7 +166,7 @@ private fun SheetCard(content: @Composable ColumnScope.() -> Unit) =
     modifier =
       Modifier.fillMaxWidth()
         .clip(CardShape)
-        .background(colors.backgroundHover, CardShape)
+        .background(colors.highlighted(colors.modalBackground), CardShape)
         .padding(Dimens.VeryLarge.padding),
     verticalArrangement = Arrangement.spacedBy(Dimens.Large),
     content = content,
