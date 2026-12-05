@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalDensity
  */
 @Stable
 internal class CollapsingHeaderState(private val rangePx: Float) {
-  private var offsetPx by mutableFloatStateOf(0f)
+  /** How far the header has shrunk, in pixels */
+  var offsetPx by mutableFloatStateOf(0f)
+    private set
 
   /** 0 when fully expanded, 1 when fully collapsed. */
   val fraction: Float

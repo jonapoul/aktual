@@ -34,6 +34,7 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isCompactWidth
 import aktual.core.ui.rememberHazedTopBarState
+import aktual.core.ui.topBarHazeOffset
 import aktual.core.ui.transparentTopAppBarColors
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
@@ -66,6 +67,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.rememberShimmer
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -122,17 +124,38 @@ private fun ManageStorageScaffold(
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
+  val headerState = rememberCollapsingHeaderState()
+  val isCompact = isCompactWidth()
+  val loaded = state as? Loaded
+  val storageColors = rememberStorageColors(budgetCount = loaded?.budgets?.size ?: 0)
+  val slices = loaded?.let { rememberSlices(it, storageColors) }
 
   Scaffold(
     modifier = modifier,
     topBar = {
-      TopAppBar(
-        modifier = Modifier.hazedTopBar(hazeState, listState),
-        colors = colors.transparentTopAppBarColors(),
-        navigationIcon = { NavBackIconButton { onAction(NavBack) } },
-        title = { Text(Strings.storageToolbar) },
-        actions = { MoreMenu(onAction) },
-      )
+      // On phones the donut sits in the top bar, so the list scrolls behind both with one haze.
+      // It fades in as the donut starts to shrink.
+      Column(
+        modifier =
+          Modifier.hazedTopBar(
+            hazeState,
+            scrollOffset = {
+              val headerOffset = if (isCompact && loaded != null) headerState.offsetPx else 0f
+              headerOffset + listState.topBarHazeOffset()
+            },
+          ),
+      ) {
+        TopAppBar(
+          colors = colors.transparentTopAppBarColors(),
+          navigationIcon = { NavBackIconButton { onAction(NavBack) } },
+          title = { Text(Strings.storageToolbar) },
+          actions = { MoreMenu(onAction) },
+        )
+
+        if (isCompact && loaded != null && slices != null) {
+          StorageHeader(state = loaded, slices = slices, fraction = { headerState.fraction })
+        }
+      }
     },
   ) { innerPadding ->
     Box {
@@ -149,7 +172,16 @@ private fun ManageStorageScaffold(
           Loading -> ManageStorageShimmer(contentPadding)
 
           is Loaded -> {
-            ManageStorageContent(state, contentPadding, listState, canOpenLogs, onAction)
+            ManageStorageContent(
+              state = state,
+              storageColors = storageColors,
+              slices = slices ?: persistentListOf(),
+              headerState = headerState,
+              contentPadding = contentPadding,
+              listState = listState,
+              canOpenLogs = canOpenLogs,
+              onAction = onAction,
+            )
             StorageDialogs(state.dialog, onAction)
           }
         }
@@ -183,39 +215,34 @@ private fun MoreMenu(onAction: OnAction<ManageStorageAction>) {
   }
 }
 
-/** Keep in sync with [ManageStorageShimmer] */
+/**
+ * Keep in sync with [ManageStorageShimmer]. On phones the header is in the scaffold's top bar, so
+ * only the list is here.
+ */
 @Composable
 private fun ManageStorageContent(
   state: ManageStorageState.Loaded,
+  storageColors: StorageColors,
+  slices: ImmutableList<PieSlice>,
+  headerState: CollapsingHeaderState,
   contentPadding: PaddingValues,
   listState: LazyListState,
   canOpenLogs: Boolean,
   onAction: OnAction<ManageStorageAction>,
 ) {
-  val storageColors = rememberStorageColors(budgetCount = state.budgets.size)
-  val slices = rememberSlices(state, storageColors)
   val listModifier = contentPadding.sidePadding()
   val listPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
 
   if (isCompactWidth()) {
-    val headerState = rememberCollapsingHeaderState()
-    Column(
-      modifier =
-        Modifier.fillMaxSize()
-          .padding(top = contentPadding.calculateTopPadding())
-          .nestedScroll(headerState.connection),
-    ) {
-      StorageHeader(state = state, slices = slices, fraction = { headerState.fraction })
-      StorageList(
-        modifier = listModifier.weight(1f),
-        state = state,
-        storageColors = storageColors,
-        listState = listState,
-        canOpenLogs = canOpenLogs,
-        onAction = onAction,
-        contentPadding = listPadding,
-      )
-    }
+    StorageList(
+      modifier = listModifier.fillMaxSize().nestedScroll(headerState.connection),
+      state = state,
+      storageColors = storageColors,
+      listState = listState,
+      canOpenLogs = canOpenLogs,
+      onAction = onAction,
+      contentPadding = contentPadding.vertical(),
+    )
   } else {
     Row(
       modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()),
@@ -262,6 +289,9 @@ private fun ManageStorageShimmer(contentPadding: PaddingValues) {
     }
   }
 }
+
+private fun PaddingValues.vertical(): PaddingValues =
+  PaddingValues(top = calculateTopPadding(), bottom = calculateBottomPadding())
 
 @Composable
 @ReadOnlyComposable

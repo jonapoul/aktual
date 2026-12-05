@@ -156,7 +156,7 @@ private fun PreviewAnimatedPieChart(@PreviewParameter(ColorParameters::class) co
           .mapIndexedNotNull { index, color ->
             when (step) {
               1 if index == 2 -> null
-              2 if (index == 2 || index == 4) -> null
+              2 if index == 2 || index == 4 -> null
               2 if index == 0 -> PieSlice(index, 0.2f, color)
               else -> PieSlice(index, (index + 1).toFloat(), color)
             }
