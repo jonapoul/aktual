@@ -34,7 +34,7 @@ internal fun DonutChart(slices: ImmutableList<PieSlice>, modifier: Modifier = Mo
 @Immutable internal data class PieSlice(val value: Float, val color: Color)
 
 private fun DrawScope.drawDonut(slices: ImmutableList<PieSlice>, total: Float) {
-  val strokeWidthPx = min(size.width, size.height) * STROKE_FRACTION
+  val strokeWidthPx = min(size.width, size.height) * DONUT_STROKE_FRACTION
   val inset = strokeWidthPx / 2f
   val rect =
     Rect(left = inset, top = inset, right = size.width - inset, bottom = size.height - inset)
@@ -56,7 +56,7 @@ private fun DrawScope.drawDonut(slices: ImmutableList<PieSlice>, total: Float) {
   }
 }
 
-private const val STROKE_FRACTION = 0.13f
+internal const val DONUT_STROKE_FRACTION = 0.13f
 private const val GAP_DEGREES = 2f
 private const val MIN_SWEEP_DEGREES = 0.5f
 

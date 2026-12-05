@@ -21,12 +21,15 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.RowShape
+import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.normalButton
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
+import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -35,10 +38,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -47,6 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +65,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.dp
+import com.valentinilk.shimmer.Shimmer
+import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.persistentListOf
 
+/** Keep in sync with [ShimmerStorageList] */
 @Composable
 internal fun StorageList(
   state: ManageStorageState.Loaded,
@@ -235,28 +244,30 @@ private fun LazyListScope.appDataItems(
   }
 }
 
+/** Keep in sync with [ShimmerSectionHeader] */
 @Composable
 private fun SectionHeader(text: String, total: Bytes, modifier: Modifier = Modifier) =
   Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .padding(start = Dimens.Medium, end = Dimens.Large, top = Dimens.Large),
+    modifier = modifier.sectionHeader(),
     verticalAlignment = Bottom,
   ) {
     Text(
       modifier = Modifier.weight(1f),
       text = text,
-      style = typography.titleMedium,
-      fontWeight = SemiBold,
+      style = SectionTitleStyle,
       color = colors.text,
     )
-    Text(
-      text = total.toString(),
-      style = typography.labelMedium.tabular(),
-      color = colors.textSecondary,
-    )
+    Text(text = total.toString(), style = SectionTotalStyle, color = colors.textSecondary)
   }
+
+private fun Modifier.sectionHeader() =
+  fillMaxWidth().padding(start = Dimens.Medium, end = Dimens.Large, top = Dimens.Large)
+
+private val SectionTitleStyle
+  @Composable @ReadOnlyComposable get() = typography.titleMedium.copy(fontWeight = SemiBold)
+
+private val SectionTotalStyle
+  @Composable @ReadOnlyComposable get() = typography.labelMedium.tabular()
 
 @Composable
 private fun SwipeableStorageRow(
@@ -291,6 +302,7 @@ private fun SwipeableStorageRow(
   }
 }
 
+/** Keep in sync with [ShimmerStorageRow] */
 @Composable
 private fun StorageRow(
   icon: ImageVector,
@@ -302,19 +314,12 @@ private fun StorageRow(
   onClick: (() -> Unit)? = null,
 ) =
   Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .heightIn(min = 64.dp)
-        .normalButton(colors, RowShape)
-        .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
-        .padding(start = Dimens.VeryLarge, end = Dimens.Large),
+    modifier = modifier.storageRow(colors, onClick),
     verticalAlignment = CenterVertically,
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
   ) {
     Box(
-      modifier =
-        Modifier.size(40.dp).background(color.copy(alpha = TILE_ALPHA), RoundedCornerShape(8.dp)),
+      modifier = Modifier.size(TileSize).background(color.copy(alpha = TILE_ALPHA), TileShape),
       contentAlignment = Center,
     ) {
       Icon(
@@ -347,7 +352,7 @@ private fun StorageRow(
     )
 
     if (onClick == null) {
-      Spacer(Modifier.size(24.dp))
+      Spacer(Modifier.size(TrailingIconSize))
     } else {
       Icon(
         imageVector = AktualIcons.CheveronRight,
@@ -367,7 +372,58 @@ private fun shareText(size: Bytes, total: Bytes): String {
   }
 }
 
+private fun Modifier.storageRow(colors: Colors, onClick: (() -> Unit)? = null) =
+  fillMaxWidth()
+    .heightIn(min = RowMinHeight)
+    .normalButton(colors, RowShape)
+    .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+    .padding(start = Dimens.VeryLarge, end = Dimens.Large)
+
+/** Keep in sync with [StorageList] */
+@Composable
+internal fun ShimmerStorageList(shimmer: Shimmer, modifier: Modifier = Modifier) =
+  Column(modifier = modifier.fillMaxSize(), verticalArrangement = spacedBy(Dimens.Large)) {
+    ShimmerSectionHeader(shimmer)
+    repeat(times = SHIMMER_BUDGET_ROWS) { ShimmerStorageRow(shimmer) }
+    ShimmerSectionHeader(shimmer, Modifier.padding(top = Dimens.Huge))
+    repeat(times = APP_DATA_ROWS) { ShimmerStorageRow(shimmer) }
+  }
+
+/** Keep in sync with [SectionHeader] */
+@Composable
+private fun ShimmerSectionHeader(shimmer: Shimmer, modifier: Modifier = Modifier) =
+  Row(modifier = modifier.sectionHeader().shimmer(shimmer), verticalAlignment = Bottom) {
+    ShimmerLine(SectionTitleStyle, Modifier.width(ShimmerTitleWidth))
+    Spacer(Modifier.weight(1f))
+    ShimmerLine(SectionTotalStyle, Modifier.width(ShimmerSizeWidth))
+  }
+
+/** Keep in sync with [StorageRow] */
+@Composable
+private fun ShimmerStorageRow(shimmer: Shimmer) =
+  Row(
+    modifier = Modifier.storageRow(colors).shimmer(shimmer),
+    verticalAlignment = CenterVertically,
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
+  ) {
+    ShimmerBlock(Modifier.size(TileSize), TileShape)
+    Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
+      ShimmerLine(typography.bodyLarge, Modifier.fillMaxWidth(fraction = 0.4f))
+      ShimmerLine(typography.labelMedium, Modifier.fillMaxWidth(fraction = 0.25f))
+    }
+    ShimmerLine(typography.labelMedium.tabular(), Modifier.width(ShimmerSizeWidth))
+    Spacer(Modifier.size(TrailingIconSize))
+  }
+
 private const val TILE_ALPHA = 0.15f
+private const val SHIMMER_BUDGET_ROWS = 2
+private const val APP_DATA_ROWS = 4
+private val RowMinHeight = 64.dp
+private val TileSize = 40.dp
+private val TileShape = RoundedCornerShape(8.dp)
+private val TrailingIconSize = 24.dp
+private val ShimmerTitleWidth = 96.dp
+private val ShimmerSizeWidth = 56.dp
 private const val KEY_LOGS = "logs"
 private const val KEY_CACHE = "cache"
 private const val KEY_PREFERENCES = "preferences"

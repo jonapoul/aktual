@@ -5,24 +5,33 @@ import aktual.core.l10n.Strings
 import aktual.core.model.percent
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.tabular
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import com.valentinilk.shimmer.Shimmer
+import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
 
+/** Keep in sync with [ShimmerStorageHeader] */
 @Composable
 internal fun StorageHeader(
   state: ManageStorageState.Loaded,
@@ -88,6 +97,35 @@ internal fun StorageHeader(
   }
 }
 
+/** Keep in sync with the expanded [StorageHeader] */
+@Composable
+internal fun ShimmerStorageHeader(shimmer: Shimmer, modifier: Modifier = Modifier) {
+  BoxWithConstraints(modifier = modifier.fillMaxWidth().height(ExpandedHeight).shimmer(shimmer)) {
+    val donutStart = (maxWidth - ExpandedDonut) / 2
+    Box(
+      modifier =
+        Modifier.offset(x = donutStart, y = 0.dp)
+          .size(ExpandedDonut)
+          .border(ExpandedDonut * DONUT_STROKE_FRACTION, colors.text, CircleShape),
+    )
+
+    Column(
+      modifier = Modifier.offset(x = donutStart, y = 0.dp).size(ExpandedDonut),
+      horizontalAlignment = CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+      ShimmerLine(typography.headlineSmall, Modifier.width(ShimmerTotalWidth))
+      ShimmerLine(typography.labelMedium, Modifier.width(ShimmerUsedWidth))
+    }
+
+    ShimmerLine(
+      style = typography.labelMedium,
+      modifier =
+        Modifier.align(TopCenter).offset(y = ExpandedDonut + 8.dp).width(ShimmerPercentWidth),
+    )
+  }
+}
+
 @Composable
 private fun percentTotalStorage(state: ManageStorageState.Loaded): String {
   val percent = state.percentTotalStorage
@@ -103,3 +141,6 @@ internal val CollapsedHeight = 72.dp
 private val ExpandedDonut = 180.dp
 private val CollapsedDonut = 52.dp
 private val CollapsedStart = 12.dp
+private val ShimmerTotalWidth = 80.dp
+private val ShimmerUsedWidth = 32.dp
+private val ShimmerPercentWidth = 200.dp

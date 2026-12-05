@@ -23,7 +23,6 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
-import aktual.core.ui.LoadingScreen
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -53,6 +52,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valentinilk.shimmer.rememberShimmer
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
 
@@ -132,11 +133,12 @@ private fun ManageStorageScaffold(
       PullToRefreshBox(
         modifier = Modifier.fillMaxSize().hazedTopBarContent(hazeState, innerPadding),
         onRefresh = { onAction(Reload) },
-        isRefreshing = state is Loading,
+        // The shimmer shows the first load, and reloads keep the old content until they finish
+        isRefreshing = false,
       ) {
         val contentPadding = hazedTopBarContentPadding(hazeState, innerPadding)
         when (state) {
-          Loading -> LoadingScreen(Modifier.padding(contentPadding))
+          Loading -> ManageStorageShimmer(contentPadding)
 
           is Loaded -> {
             ManageStorageContent(state, contentPadding, listState, canOpenLogs, onAction)
@@ -173,6 +175,7 @@ private fun MoreMenu(onAction: OnAction<ManageStorageAction>) {
   }
 }
 
+/** Keep in sync with [ManageStorageShimmer] */
 @Composable
 private fun ManageStorageContent(
   state: ManageStorageState.Loaded,
@@ -183,12 +186,7 @@ private fun ManageStorageContent(
 ) {
   val storageColors = rememberStorageColors(budgetCount = state.budgets.size)
   val slices = rememberSlices(state, storageColors)
-  val layoutDirection = LocalLayoutDirection.current
-  val sidePadding =
-    Modifier.padding(
-      start = contentPadding.calculateStartPadding(layoutDirection) + Dimens.Large,
-      end = contentPadding.calculateEndPadding(layoutDirection) + Dimens.Large,
-    )
+  val listModifier = contentPadding.sidePadding()
   val listPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding())
 
   if (isCompactWidth()) {
@@ -201,7 +199,7 @@ private fun ManageStorageContent(
     ) {
       StorageHeader(state = state, slices = slices, fraction = { headerState.fraction })
       StorageList(
-        modifier = sidePadding.weight(1f),
+        modifier = listModifier.weight(1f),
         state = state,
         storageColors = storageColors,
         listState = listState,
@@ -213,7 +211,7 @@ private fun ManageStorageContent(
   } else {
     Row(
       modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()),
-      horizontalArrangement = spacedBy(16.dp),
+      horizontalArrangement = spacedBy(WideGap),
     ) {
       StorageHeader(
         modifier = Modifier.weight(1f).padding(top = Dimens.Huge),
@@ -222,7 +220,7 @@ private fun ManageStorageContent(
         fraction = { 0f },
       )
       StorageList(
-        modifier = sidePadding.weight(1f),
+        modifier = listModifier.weight(1f),
         state = state,
         storageColors = storageColors,
         listState = listState,
@@ -233,6 +231,41 @@ private fun ManageStorageContent(
     }
   }
 }
+
+/** Keep in sync with [ManageStorageContent] */
+@Composable
+private fun ManageStorageShimmer(contentPadding: PaddingValues) {
+  val shimmer = rememberShimmer(Window)
+  val listModifier =
+    contentPadding.sidePadding().padding(bottom = contentPadding.calculateBottomPadding())
+
+  if (isCompactWidth()) {
+    Column(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
+      ShimmerStorageHeader(shimmer)
+      ShimmerStorageList(shimmer, listModifier.weight(1f))
+    }
+  } else {
+    Row(
+      modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()),
+      horizontalArrangement = spacedBy(WideGap),
+    ) {
+      ShimmerStorageHeader(shimmer, Modifier.weight(1f).padding(top = Dimens.Huge))
+      ShimmerStorageList(shimmer, listModifier.weight(1f))
+    }
+  }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun PaddingValues.sidePadding(): Modifier {
+  val layoutDirection = LocalLayoutDirection.current
+  return Modifier.padding(
+    start = calculateStartPadding(layoutDirection) + Dimens.Large,
+    end = calculateEndPadding(layoutDirection) + Dimens.Large,
+  )
+}
+
+private val WideGap = 16.dp
 
 @Composable
 private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStorageAction>) {
