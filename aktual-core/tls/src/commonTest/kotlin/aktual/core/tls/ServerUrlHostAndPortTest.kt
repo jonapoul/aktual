@@ -24,7 +24,17 @@ class ServerUrlHostAndPortTest {
   }
 
   @Test
+  fun `Strips user info, path, query and fragment, and lowercases the host`() {
+    assertThat(ServerUrl(Https, "user@Budget.Home.lan:5006/a?b=1#c").hostAndPort)
+      .isEqualTo(HostAndPort("budget.home.lan", 5006))
+    assertThat(ServerUrl(Https, "nas?x=1").hostAndPort).isEqualTo(HostAndPort("nas", 443))
+  }
+
+  @Test
   fun `Null for unparseable URLs`() {
     assertThat(ServerUrl(Http, "bad host").hostAndPort).isNull()
+    assertThat(ServerUrl(Http, "host:port").hostAndPort).isNull()
+    assertThat(ServerUrl(Http, "host:70000").hostAndPort).isNull()
+    assertThat(ServerUrl(Http, "[fd00::5").hostAndPort).isNull()
   }
 }

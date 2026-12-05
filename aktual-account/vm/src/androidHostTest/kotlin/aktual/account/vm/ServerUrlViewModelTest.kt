@@ -2,6 +2,11 @@ package aktual.account.vm
 
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.tls.CertificateFingerprint
+import aktual.core.tls.CertificateInfo
+import aktual.core.tls.HostAndPort
+import aktual.core.tls.RejectedCertificates
+import aktual.core.tls.TrustedCertificates
 import aktual.core.utils.LocalNetworkPermission
 import aktual.di.AppGraph
 import aktual.di.AppScope
@@ -27,6 +32,7 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import assertk.assertions.prop
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.DependencyGraph
@@ -37,6 +43,7 @@ import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -320,7 +327,118 @@ class ServerUrlViewModelTest {
     }
   }
 
-  private fun setBootstrapResponse(bootstrapped: Boolean) {
+  @Test
+  fun `Show certificate sheet when the certificate is refused`() = runServerUrlTest {
+    viewModel.certificatePrompt.test(timeout = TURBINE_TIMEOUT) {
+      // Given
+      assertThatNextEmission().isNull()
+      refuseCertificate(CERT)
+
+      // When
+      confirmExampleUrl()
+
+      // Then
+      assertThatNextEmissionIsEqualTo(
+        CertificatePrompt(
+          EXAMPLE_HOST,
+          CERT,
+          previous = null,
+          isTrusting = false,
+          isExpired = false,
+        ),
+      )
+      assertThat(viewModel.error.value).isNull()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Show the previously trusted certificate when it has changed`() = runServerUrlTest {
+    viewModel.certificatePrompt.test(timeout = TURBINE_TIMEOUT) {
+      // Given a different certificate was trusted before
+      assertThatNextEmission().isNull()
+      appGraph.trustedCertificates.trust(EXAMPLE_HOST, OLD_CERT)
+      val previous = appGraph.trustedCertificates[EXAMPLE_HOST]
+      refuseCertificate(CERT)
+
+      // When
+      confirmExampleUrl()
+
+      // Then
+      assertThatNextEmission().isNotNull().prop(CertificatePrompt::previous).isEqualTo(previous)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Trusting the certificate saves it and connects again`() = runServerUrlTest {
+    viewModel.navDestination.receiveAsFlow().test(timeout = TURBINE_TIMEOUT) {
+      viewModel.certificatePrompt.test(timeout = TURBINE_TIMEOUT) {
+        // Given the sheet is showing
+        assertThatNextEmission().isNull()
+        refuseCertificate(CERT)
+        confirmExampleUrl()
+        assertThatNextEmission().isNotNull()
+
+        // When, with a spare response since choosing the server again also sends a request
+        setBootstrapResponse(bootstrapped = true, count = 2)
+        viewModel.onClickTrustCertificate()
+
+        // Then it shows progress, then closes once connected
+        assertThatNextEmission().isNotNull().prop(CertificatePrompt::isTrusting).isTrue()
+        assertThatNextEmission().isNull()
+        assertThat(viewModel.error.value).isNull()
+        cancelAndIgnoreRemainingEvents()
+      }
+
+      assertThat(appGraph.trustedCertificates[EXAMPLE_HOST]?.info).isEqualTo(CERT)
+      assertThatNextEmissionIsEqualTo(ToLogin)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Dismissing the sheet shows a banner that reopens it`() = runServerUrlTest {
+    viewModel.certificatePrompt.test(timeout = TURBINE_TIMEOUT) {
+      // Given the sheet is showing
+      assertThatNextEmission().isNull()
+      refuseCertificate(CERT)
+      confirmExampleUrl()
+      assertThatNextEmission().isNotNull()
+
+      // When
+      viewModel.onDismissCertificate()
+
+      // Then
+      assertThatNextEmission().isNull()
+      assertThat(viewModel.error.value).isEqualTo(ServerUrlError.UntrustedCertificate(EXAMPLE_HOST))
+
+      // When
+      viewModel.onClickViewCertificate()
+
+      // Then
+      assertThatNextEmission().isNotNull()
+      assertThat(viewModel.error.value).isNull()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  // Like the trust manager does during a failed handshake
+  private fun refuseCertificate(info: CertificateInfo) {
+    mockEngine.clear()
+    mockEngine += {
+      appGraph.rejectedCertificates.record(EXAMPLE_HOST, info)
+      throw IOException("Certificate refused")
+    }
+  }
+
+  private fun confirmExampleUrl() {
+    viewModel.onSelectProtocol(EXAMPLE_URL.protocol)
+    viewModel.onEnterUrl(EXAMPLE_URL.baseUrl)
+    viewModel.onClickConfirm()
+  }
+
+  private fun setBootstrapResponse(bootstrapped: Boolean, count: Int = 1) {
     val json =
       """
       {
@@ -341,13 +459,15 @@ class ServerUrlViewModelTest {
     """
         .trimIndent()
     mockEngine.clear()
-    mockEngine += { respondJson(json) }
+    repeat(count) { mockEngine += { respondJson(json) } }
   }
 
   @DependencyGraph(AppScope::class)
   internal interface TestAppGraph : AppGraph {
     val runLevelController: RunLevelController
     val preferences: AppPreferences
+    val trustedCertificates: TrustedCertificates
+    val rejectedCertificates: RejectedCertificates
   }
 
   private class FakeLocalNetworkPermission : LocalNetworkPermission {
@@ -372,6 +492,18 @@ class ServerUrlViewModelTest {
 
   private companion object {
     val EXAMPLE_URL = ServerUrl(Http, "website.com")
+    val EXAMPLE_HOST = HostAndPort("website.com", 80)
+
+    val CERT =
+      CertificateInfo(
+        fingerprint = CertificateFingerprint("AB".repeat(32)),
+        subject = "website.com",
+        issuer = "website.com",
+        isSelfSigned = true,
+        expiresAt = Instant.parse("2027-03-14T00:00:00Z"),
+      )
+
+    val OLD_CERT = CERT.copy(fingerprint = CertificateFingerprint("CD".repeat(32)))
 
     // Turbine's timeout is wall-clock. The first response parsed in a JVM loads Ktor and
     // serialization classes through Robolectric's instrumenting classloader, which can take

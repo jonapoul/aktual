@@ -321,6 +321,23 @@
   <string name="server_url_confirm">Confirm</string>
   <string name="server_url_try_demo">Try the demo budget</string>
   <string name="server_url_local_network_blocked">Couldn’t reach the server on your local network. Give Aktual the Nearby devices permission in system settings, then try again.</string>
+  <string name="server_url_not_trusted">Not connected. This device doesn’t trust the certificate from %1$s. Tap to view it.</string>
+  <string name="server_cert_title_new">Certificate not trusted</string>
+  <string name="server_cert_title_changed">Certificate has changed</string>
+  <string name="server_cert_message_new">This device doesn’t trust the certificate from %1$s. That’s normal if your server uses a self-signed certificate.</string>
+  <string name="server_cert_message_changed">The certificate from %1$s isn’t the one you trusted on %2$s. If you didn’t replace it, someone may be intercepting the connection.</string>
+  <string name="server_cert_fingerprint">SHA-256 fingerprint</string>
+  <string name="server_cert_copy">Copy fingerprint</string>
+  <string name="server_cert_issued_to">Issued to</string>
+  <string name="server_cert_issued_by">Issued by</string>
+  <string name="server_cert_self_signed">%1$s (self-signed)</string>
+  <string name="server_cert_expires">Expires</string>
+  <string name="server_cert_expired">Expired</string>
+  <string name="server_cert_previous">Previously trusted</string>
+  <string name="server_cert_advice">Only trust it if the fingerprint matches your server’s certificate.</string>
+  <string name="server_cert_cancel">Cancel</string>
+  <string name="server_cert_trust">Trust and connect</string>
+  <string name="server_cert_trust_new">Trust new one</string>
 
   <!-- budget-accounts -->
   <string name="accounts_create_title">Create account</string>
