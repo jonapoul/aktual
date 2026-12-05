@@ -142,6 +142,7 @@ Default new code to `commonMain`. Code that only needs JDK APIs (`java.text`, `j
 - [aktual-core/icons](aktual-core/icons/CLAUDE.md) - custom + Material icons, country flags
 - [aktual-core/ui](aktual-core/ui/CLAUDE.md) - `AktualTheme` tokens (colors, typography, text sizes, line heights, letter spacing), cards, buttons, loading shimmers
 - [aktual-prefs](aktual-prefs/CLAUDE.md) - adding a new setting
+- [api](api/CLAUDE.md) - response fixtures and `.rest` request files
 - [aktual-test/api](aktual-test/api/CLAUDE.md) - test HTTP mocks + generated fixtures
 - [aktual-test/smoke](aktual-test/smoke/CLAUDE.md) - VM DI smoke tests
 - [aktual-budget/data/db](aktual-budget/data/db/CLAUDE.md) - database schema, migrations, adapters
