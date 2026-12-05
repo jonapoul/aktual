@@ -35,6 +35,7 @@ abstract class RootViewModel(
   hazeConfigUseCase: HazeConfigUseCase,
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
+  private val syncStatusUseCase: SyncStatusUseCase,
   private val runLevels: RunLevelState,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
@@ -68,6 +69,9 @@ abstract class RootViewModel(
   }
 
   fun onDestroy() = appLifecycleManager.destroy()
+
+  // Built fresh for each opening of the sync sheet, so it never shows a cached state
+  fun syncStatus(): StateFlow<SyncStatus> = syncStatusUseCase()
 
   fun startSync() {
     runLevels[BudgetGraph::class]?.budgetSync?.schedule()

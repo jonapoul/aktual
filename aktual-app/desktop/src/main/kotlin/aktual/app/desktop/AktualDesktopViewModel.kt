@@ -6,6 +6,7 @@ import aktual.app.nav.FormatConfigUseCase
 import aktual.app.nav.HazeConfigUseCase
 import aktual.app.nav.InitialRouteUseCase
 import aktual.app.nav.RootViewModel
+import aktual.app.nav.SyncStatusUseCase
 import aktual.core.nav.NavEntryContributor
 import aktual.di.AppScope
 import aktual.di.RunLevelState
@@ -28,6 +29,7 @@ class AktualDesktopViewModel(
   hazeConfigUseCase: HazeConfigUseCase,
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
+  syncStatusUseCase: SyncStatusUseCase,
   runLevels: RunLevelState,
   viewModelContext: ViewModelContext,
 ) :
@@ -39,6 +41,7 @@ class AktualDesktopViewModel(
     hazeConfigUseCase = hazeConfigUseCase,
     initialRouteUseCase = initialRouteUseCase,
     bottomBarStateUseCase = bottomBarStateUseCase,
+    syncStatusUseCase = syncStatusUseCase,
     runLevels = runLevels,
     viewModelContext = viewModelContext,
   )

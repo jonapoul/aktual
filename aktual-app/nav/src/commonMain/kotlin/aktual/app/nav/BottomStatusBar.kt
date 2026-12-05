@@ -61,7 +61,7 @@ private val PADDING = PaddingValues(vertical = 3.dp, horizontal = 8.dp)
 internal fun BottomStatusBar(
   state: Visible,
   attrs: BottomBarThemeAttrs,
-  onClickSync: () -> Unit,
+  onClickSyncState: () -> Unit,
   onMeasureHeight: (Dp) -> Unit,
   modifier: Modifier = Modifier,
   density: Density = LocalDensity.current,
@@ -85,7 +85,7 @@ internal fun BottomStatusBar(
 
       HorizontalSpacer(weight = 1f)
 
-      state.syncState?.let { SyncState(it, attrs, onClickSync) }
+      state.syncState?.let { SyncState(it, attrs, onClickSyncState) }
     }
 
     HorizontalSpacer(weight = 1f)
@@ -153,7 +153,7 @@ private fun loadedString(budgetName: String): AnnotatedString {
   }
 }
 
-private val SyncAnimationSpec =
+internal val SyncAnimationSpec =
   infiniteRepeatable<Float>(
     animation = tween(durationMillis = 1000, easing = LinearEasing),
     repeatMode = Restart,
@@ -163,7 +163,7 @@ private val SyncAnimationSpec =
 private fun SyncState(
   state: SyncState,
   attrs: BottomBarThemeAttrs,
-  onClickSync: () -> Unit,
+  onClickSyncState: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val text = state.text()
@@ -176,7 +176,7 @@ private fun SyncState(
     modifier =
       modifier
         .padding(horizontal = 4.dp)
-        .clickable(enabled = state is Inactive || state is ClockDrift, onClick = onClickSync),
+        .clickable(onClickLabel = Strings.syncSheetTitle, onClick = onClickSyncState),
     horizontalArrangement = Arrangement.spacedBy(5.dp),
     verticalAlignment = CenterVertically,
   ) {
@@ -192,7 +192,7 @@ private fun SyncState(
 }
 
 @Stable
-private fun SyncState.icon() =
+internal fun SyncState.icon() =
   when (this) {
     NoToken -> AktualIcons.ExclamationOutline
     ClockDrift -> AktualIcons.ExclamationOutline
@@ -203,7 +203,7 @@ private fun SyncState.icon() =
   }
 
 @Composable
-private fun SyncState.text() =
+internal fun SyncState.text() =
   when (this) {
     NoToken -> Strings.syncNoToken
     ClockDrift -> Strings.syncClockDrift
@@ -234,7 +234,7 @@ private fun PreviewBottomBar(
       modifier = Modifier.fillMaxWidth(),
       state = Visible(state, syncState, budgetName),
       onMeasureHeight = {},
-      onClickSync = {},
+      onClickSyncState = {},
       attrs =
         BottomBarThemeAttrs(
           shouldHazeOnRootLevel = true,

@@ -6,6 +6,7 @@ import aktual.app.nav.FormatConfigUseCase
 import aktual.app.nav.HazeConfigUseCase
 import aktual.app.nav.InitialRouteUseCase
 import aktual.app.nav.RootViewModel
+import aktual.app.nav.SyncStatusUseCase
 import aktual.core.nav.NavEntryContributor
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.LocalNetworkPrompt
@@ -39,6 +40,7 @@ class AktualActivityViewModel(
   hazeConfigUseCase: HazeConfigUseCase,
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
+  syncStatusUseCase: SyncStatusUseCase,
   securityPreferences: SecurityPreferences,
   private val appPreferences: AppPreferences,
   private val localNetworkPermission: LocalNetworkPermission,
@@ -54,6 +56,7 @@ class AktualActivityViewModel(
     hazeConfigUseCase = hazeConfigUseCase,
     initialRouteUseCase = initialRouteUseCase,
     bottomBarStateUseCase = bottomBarStateUseCase,
+    syncStatusUseCase = syncStatusUseCase,
     runLevels = runLevels,
     viewModelContext = viewModelContext,
   ) {

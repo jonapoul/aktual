@@ -1,16 +1,29 @@
 package aktual.budget.sync.domain
 
+import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.SyncFailure
+import aktual.budget.model.SyncHistory
+import aktual.budget.model.SyncState
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.budget.utils.SyncEvents
+import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.ForegroundStateHolder
+import aktual.core.model.Token
 import aktual.di.BudgetCoroutineScope
+import aktual.prefs.AppPreferences
+import aktual.test.assertThatNextEmissionIsEqualTo
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
+import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -21,6 +34,9 @@ import kotlinx.coroutines.test.runTest
 class BudgetSyncImplTest {
   private val syncEvents = SyncEvents()
   private val foregroundState = ForegroundStateHolder()
+  private val syncStateHolder = SyncStateHolder()
+  private val syncHistoryHolder = SyncHistoryHolder(FixedClock)
+  private val syncer = mockk<IncrementalSyncer>()
 
   @Test
   fun `Syncs again when the app comes back to the foreground`() = runTest {
@@ -41,20 +57,82 @@ class BudgetSyncImplTest {
     controller.close()
   }
 
-  // A local-only budget, so each sync completes without reaching the server
-  private fun TestScope.controller() =
+  @Test
+  fun `Records the time of a successful sync`() = runTest {
+    coEvery { syncer.sync() } returns SyncResult.Success(affectedTables = emptySet())
+    val controller = controller(SYNCED)
+
+    syncHistoryHolder.test {
+      assertThatNextEmissionIsEqualTo(SyncHistory())
+      controller.schedule()
+      assertThatNextEmissionIsEqualTo(SyncHistory(lastSuccess = NOW))
+    }
+    controller.close()
+  }
+
+  @Test
+  fun `Keeps a failure after the state goes back to inactive`() = runTest {
+    coEvery { syncer.sync() } returns OutOfSyncError
+    val controller = controller(SYNCED)
+
+    val failed = SyncState.SyncFailed(SyncResult.OutOfSyncError.toString())
+
+    syncStateHolder.test {
+      assertThatNextEmissionIsEqualTo(Inactive)
+      controller.schedule()
+      assertThatNextEmissionIsEqualTo(Syncing)
+      assertThatNextEmissionIsEqualTo(failed)
+      assertThatNextEmissionIsEqualTo(Inactive)
+    }
+
+    syncHistoryHolder.test {
+      assertThatNextEmissionIsEqualTo(SyncHistory(lastFailure = SyncFailure(failed, NOW)))
+    }
+    controller.close()
+  }
+
+  @Test
+  fun `Clears the history when the budget closes`() = runTest {
+    coEvery { syncer.sync() } returns OutOfSyncError
+    val controller = controller(SYNCED)
+
+    syncHistoryHolder.test {
+      assertThatNextEmissionIsEqualTo(SyncHistory())
+      controller.schedule()
+      assertThat(awaitItem().lastFailure).isNotNull()
+      controller.close()
+      assertThatNextEmissionIsEqualTo(SyncHistory())
+    }
+  }
+
+  // Local-only by default, so each sync completes without reaching the server
+  private fun TestScope.controller(metadata: DbMetadata = DbMetadata()) =
     BudgetSyncImpl(
-      syncStateHolder = SyncStateHolder(),
-      syncer = mockk(),
+      syncStateHolder = syncStateHolder,
+      syncHistoryHolder = syncHistoryHolder,
+      syncer = syncer,
       scope = BudgetCoroutineScope(backgroundScope),
-      prefs = mockk(),
+      prefs = prefs(),
       syncDao = mockk(relaxed = true),
-      budgetMetadata = TestMetadata(DbMetadata()),
+      budgetMetadata = TestMetadata(metadata),
       syncEvents = syncEvents,
       foregroundState = foregroundState,
     )
 
+  private fun prefs(): AppPreferences = mockk {
+    every { token } returns mockk { coEvery { get() } returns Token("abc") }
+  }
+
+  private object FixedClock : Clock {
+    override fun now(): Instant = NOW
+  }
+
   @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
   private class TestMetadata(initial: DbMetadata) :
     BudgetLocalPreferences, MutableStateFlow<DbMetadata> by MutableStateFlow(initial)
+
+  private companion object {
+    val NOW = Instant.fromEpochSeconds(1_700_000_000)
+    val SYNCED = DbMetadata(cloudFileId = BudgetId("id"))
+  }
 }

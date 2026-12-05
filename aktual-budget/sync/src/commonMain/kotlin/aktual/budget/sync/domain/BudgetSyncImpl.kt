@@ -8,6 +8,7 @@ import aktual.budget.model.SyncState.SyncFailed
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.budget.utils.BudgetSync
 import aktual.budget.utils.SyncEvents
+import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.ForegroundStateHolder
 import aktual.core.utils.runCatchingCancellable
@@ -39,6 +40,7 @@ import kotlinx.coroutines.launch
 class BudgetSyncImpl
 internal constructor(
   private val syncStateHolder: SyncStateHolder,
+  private val syncHistoryHolder: SyncHistoryHolder,
   private val syncer: IncrementalSyncer,
   private val scope: BudgetCoroutineScope,
   private val prefs: AppPreferences,
@@ -89,6 +91,7 @@ internal constructor(
       inactiveJob = null
     }
     update(Inactive)
+    syncHistoryHolder.clear()
   }
 
   private suspend fun scheduleSync() {
@@ -111,6 +114,7 @@ internal constructor(
     when (val result = syncer.sync()) {
       is Success -> {
         update(Inactive)
+        syncHistoryHolder.recordSuccess()
         syncEvents.complete(Succeeded)
       }
 
@@ -139,6 +143,11 @@ internal constructor(
   private fun update(state: SyncState) {
     log.d { "Updating state to $state" }
     syncStateHolder.update { state }
+    when (state) {
+      is Failure -> syncHistoryHolder.recordFailure(state)
+      Inactive,
+      Syncing -> Unit
+    }
   }
 
   private fun scheduleInactive() {

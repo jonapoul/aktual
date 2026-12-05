@@ -6,7 +6,10 @@ import aktual.budget.model.DateFormat
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.model.NumberFormat
+import aktual.budget.model.SyncHistory
+import aktual.budget.model.SyncState
 import aktual.budget.utils.BudgetFiles
+import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.DistanceUnit
 import aktual.core.model.PingStateHolder
@@ -17,6 +20,7 @@ import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.ui.BottomBarState
 import aktual.core.ui.HazeConfig
 import aktual.core.utils.TokenExpiredEvent
+import aktual.core.utils.combineStates
 import aktual.core.utils.flatMapLatestNotNull
 import aktual.di.AppGraph
 import aktual.di.BudgetGraph
@@ -33,6 +37,7 @@ import aktual.prefs.SystemUiPreferences
 import aktual.prefs.asStateFlow
 import aktual.prefs.delete
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -203,6 +208,17 @@ class BottomBarStateUseCase(
       }
     }
   }
+}
+
+@Immutable data class SyncStatus(val state: SyncState, val history: SyncHistory)
+
+@Inject
+class SyncStatusUseCase(
+  private val syncStateHolder: SyncStateHolder,
+  private val syncHistoryHolder: SyncHistoryHolder,
+) {
+  operator fun invoke(): StateFlow<SyncStatus> =
+    combineStates(syncStateHolder, syncHistoryHolder, ::SyncStatus)
 }
 
 private data class OpenBudget(val name: String?, val isLocalOnly: Boolean)
