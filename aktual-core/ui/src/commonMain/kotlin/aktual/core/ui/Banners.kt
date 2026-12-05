@@ -72,6 +72,7 @@ fun ErrorBanner(
   text: String,
   modifier: Modifier = Modifier,
   icon: ImageVector? = AktualIcons.ExclamationOutline,
+  onClick: (() -> Unit)? = null,
 ) =
   Banner(
     text = text,
@@ -79,6 +80,7 @@ fun ErrorBanner(
     background = colors.errorBackground,
     content = colors.errorTextDarker,
     modifier = modifier,
+    onClick = onClick,
   )
 
 @Composable

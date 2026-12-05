@@ -8,6 +8,12 @@ import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.BuildConfig
 import aktual.core.model.Protocol
 import aktual.core.model.ServerUrl
+import aktual.core.tls.CertificateInfo
+import aktual.core.tls.HostAndPort
+import aktual.core.tls.RejectedCertificates
+import aktual.core.tls.TrustedCertificate
+import aktual.core.tls.TrustedCertificates
+import aktual.core.tls.hostAndPort
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.isMissingFor
 import aktual.core.utils.mapState
@@ -23,6 +29,7 @@ import alakazam.kotlin.CoroutineContexts
 import alakazam.kotlin.ResettableStateFlow
 import alakazam.kotlin.collectFlow
 import alakazam.kotlin.requireMessage
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,6 +40,8 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import kotlin.jvm.JvmInline
+import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -45,6 +54,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Stable
+@Suppress("LongParameterList")
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class ServerUrlViewModel
@@ -54,6 +64,9 @@ internal constructor(
   private val runLevelController: RunLevelController,
   private val demoBudget: DemoBudget,
   private val localNetworkPermission: LocalNetworkPermission,
+  private val trustedCertificates: TrustedCertificates,
+  private val rejectedCertificates: RejectedCertificates,
+  clock: Clock,
   versionsStateHolder: AktualVersionsStateHolder,
   buildConfig: BuildConfig,
   viewModelContext: ViewModelContext,
@@ -64,6 +77,8 @@ internal constructor(
   private val mutableConfirmResult = ResettableStateFlow<ConfirmResult?>(value = null)
   private val mutableNavDestination = Channel<NavDestination>()
   private val mutablePermissionRequests = Channel<Unit>(capacity = Channel.CONFLATED)
+  private val isCertificateSheetOpen = ResettableStateFlow(value = false)
+  private val isTrustingCertificate = ResettableStateFlow(value = false)
 
   // The URL confirmed while waiting for a permission result. Null in a new VM after process death
   private val pendingUrl = MutableStateFlow<ServerUrl?>(value = null)
@@ -85,11 +100,33 @@ internal constructor(
   val error: StateFlow<ServerUrlError?> =
     viewModelScope.launchMolecule(Immediate) {
       val confirmResult by mutableConfirmResult.collectAsState()
+      val isSheetOpen by isCertificateSheetOpen.collectAsState()
       when (val result = confirmResult) {
         is Failed -> ServerUrlError.Failed(message = "Failed: ${result.reason}")
         LocalNetworkBlocked -> ServerUrlError.LocalNetworkBlocked
+        is UntrustedCertificate ->
+          if (isSheetOpen) null else ServerUrlError.UntrustedCertificate(result.hostAndPort)
         is Succeeded,
         null -> null
+      }
+    }
+
+  val certificatePrompt: StateFlow<CertificatePrompt?> =
+    viewModelScope.launchMolecule(Immediate) {
+      val confirmResult by mutableConfirmResult.collectAsState()
+      val isSheetOpen by isCertificateSheetOpen.collectAsState()
+      val isTrusting by isTrustingCertificate.collectAsState()
+      val result = confirmResult
+      if (result is UntrustedCertificate && isSheetOpen) {
+        CertificatePrompt(
+          hostAndPort = result.hostAndPort,
+          certificate = result.certificate,
+          previous = result.previous,
+          isTrusting = isTrusting,
+          isExpired = result.certificate.expiresAt < clock.now(),
+        )
+      } else {
+        null
       }
     }
 
@@ -121,6 +158,8 @@ internal constructor(
     mutablePermissionRequests.tryReceive()
     mutableIsLoading.reset()
     mutableConfirmResult.reset()
+    isCertificateSheetOpen.reset()
+    isTrustingCertificate.reset()
   }
 
   fun onEnterUrl(url: String) {
@@ -188,6 +227,9 @@ internal constructor(
       preferences.token.delete()
     }
 
+    // Only a refusal from this attempt should prompt
+    url.hostAndPort?.let(rejectedCertificates::clear)
+
     val serverChosenGraph = runLevelController.onServerChosen(url)
     preferences.serverUrl.set(url)
     val accountApi = serverChosenGraph[AccountApi::class]
@@ -197,6 +239,32 @@ internal constructor(
 
   fun onClickAbout() {
     mutableNavDestination.trySend(ToAbout)
+  }
+
+  fun onClickTrustCertificate() {
+    log.v { "onClickTrustCertificate" }
+    val result = mutableConfirmResult.value as? UntrustedCertificate ?: return
+    if (isTrustingCertificate.value) return
+    isTrustingCertificate.update { true }
+    mutableIsLoading.update { true }
+    viewModelScope.launch {
+      trustedCertificates.trust(result.hostAndPort, result.certificate)
+      connect(result.url, isPermissionMissing = false)
+      isTrustingCertificate.update { false }
+      if (mutableConfirmResult.value !is UntrustedCertificate) {
+        isCertificateSheetOpen.update { false }
+      }
+    }
+  }
+
+  fun onDismissCertificate() {
+    log.v { "onDismissCertificate" }
+    if (!isTrustingCertificate.value) isCertificateSheetOpen.update { false }
+  }
+
+  fun onClickViewCertificate() {
+    log.v { "onClickViewCertificate" }
+    if (mutableConfirmResult.value is UntrustedCertificate) isCertificateSheetOpen.update { true }
   }
 
   private suspend fun checkIfNeedsBootstrap(
@@ -229,13 +297,23 @@ internal constructor(
 
         preferences.serverUrl.delete()
 
+        val hostAndPort = url.hostAndPort
+        val rejected = hostAndPort?.let(rejectedCertificates::get)
         val result =
-          if (isPermissionMissing && !localNetworkPermission.isGranted()) {
-            ConfirmResult.LocalNetworkBlocked
-          } else {
-            ConfirmResult.Failed(reason = e.requireMessage())
+          when {
+            hostAndPort != null && rejected != null ->
+              ConfirmResult.UntrustedCertificate(
+                url = url,
+                hostAndPort = hostAndPort,
+                certificate = rejected,
+                previous = trustedCertificates[hostAndPort],
+              )
+            isPermissionMissing && !localNetworkPermission.isGranted() ->
+              ConfirmResult.LocalNetworkBlocked
+            else -> ConfirmResult.Failed(reason = e.requireMessage())
           }
         mutableConfirmResult.update { result }
+        if (result is UntrustedCertificate) isCertificateSheetOpen.update { true }
       },
     )
   }
@@ -245,6 +323,7 @@ internal constructor(
       null -> null
       is Failed -> null
       LocalNetworkBlocked -> null
+      is UntrustedCertificate -> null
       is Succeeded -> if (isBootstrapped) ToLogin else ToBootstrap
     }
 }
@@ -256,6 +335,14 @@ internal sealed interface ConfirmResult {
 
   // Failed to connect to a local network address without the permission
   data object LocalNetworkBlocked : ConfirmResult
+
+  // The server's certificate was refused, and the user can choose to trust it
+  data class UntrustedCertificate(
+    val url: ServerUrl,
+    val hostAndPort: HostAndPort,
+    val certificate: CertificateInfo,
+    val previous: TrustedCertificate?,
+  ) : ConfirmResult
 }
 
 sealed interface ServerUrlError {
@@ -263,7 +350,20 @@ sealed interface ServerUrlError {
 
   // Failed to connect to a local network address without the permission
   data object LocalNetworkBlocked : ServerUrlError
+
+  // The user closed the certificate sheet without trusting it
+  @JvmInline value class UntrustedCertificate(val hostAndPort: HostAndPort) : ServerUrlError
 }
+
+/** [previous] is the certificate trusted before for this host and port, if it has changed. */
+@Immutable
+data class CertificatePrompt(
+  val hostAndPort: HostAndPort,
+  val certificate: CertificateInfo,
+  val previous: TrustedCertificate?,
+  val isTrusting: Boolean,
+  val isExpired: Boolean,
+)
 
 sealed interface NavDestination {
   data object ToBootstrap : NavDestination

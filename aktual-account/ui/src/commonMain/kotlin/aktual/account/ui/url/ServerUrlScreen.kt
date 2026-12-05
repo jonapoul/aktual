@@ -1,5 +1,6 @@
 package aktual.account.ui.url
 
+import aktual.account.vm.ServerUrlError
 import aktual.account.vm.ServerUrlViewModel
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Cog
@@ -66,6 +67,7 @@ fun ServerUrlScreen(
   val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
   val isEnabled by viewModel.isEnabled.collectAsStateWithLifecycle()
   val error by viewModel.error.collectAsStateWithLifecycle()
+  val certificatePrompt by viewModel.certificatePrompt.collectAsStateWithLifecycle()
 
   val requestLocalNetworkPermission =
     rememberLocalNetworkPermissionRequest(
@@ -94,30 +96,41 @@ fun ServerUrlScreen(
     }
   }
 
+  val onAction: OnAction<ServerUrlAction> = { action ->
+    when (action) {
+      ConfirmUrl -> viewModel.onClickConfirm()
+      OpenAbout -> viewModel.onClickAbout()
+      OpenSettings -> toSettings()
+      is EnterUrl -> viewModel.onEnterUrl(action.url)
+      is SelectProtocol -> viewModel.onSelectProtocol(action.protocol)
+      TryDemo -> viewModel.onClickTryDemo()
+      TrustCertificate -> viewModel.onClickTrustCertificate()
+      DismissCertificate -> viewModel.onDismissCertificate()
+      ViewCertificate -> viewModel.onClickViewCertificate()
+    }
+  }
+
   ServerUrlScaffold(
     url = enteredUrl,
     protocol = protocol,
     versions = versions,
     isEnabled = isEnabled,
     isLoading = isLoading,
-    errorMessage =
-      when (val e = error) {
-        null -> null
-        is Failed -> e.message
-        LocalNetworkBlocked -> Strings.serverUrlLocalNetworkBlocked
-      },
-    onAction = { action ->
-      when (action) {
-        ConfirmUrl -> viewModel.onClickConfirm()
-        OpenAbout -> viewModel.onClickAbout()
-        OpenSettings -> toSettings()
-        is EnterUrl -> viewModel.onEnterUrl(action.url)
-        is SelectProtocol -> viewModel.onSelectProtocol(action.protocol)
-        TryDemo -> viewModel.onClickTryDemo()
-      }
-    },
+    errorMessage = error?.message(),
+    isErrorClickable = error is UntrustedCertificate,
+    onAction = onAction,
   )
+
+  certificatePrompt?.let { prompt -> CertificateSheet(prompt, onAction) }
 }
+
+@Composable
+private fun ServerUrlError.message(): String =
+  when (this) {
+    is Failed -> message
+    LocalNetworkBlocked -> Strings.serverUrlLocalNetworkBlocked
+    is UntrustedCertificate -> Strings.serverUrlNotTrusted(hostAndPort.toString())
+  }
 
 @Composable
 private fun ServerUrlScaffold(
@@ -127,6 +140,7 @@ private fun ServerUrlScaffold(
   isEnabled: Boolean,
   isLoading: Boolean,
   errorMessage: String?,
+  isErrorClickable: Boolean,
   onAction: OnAction<ServerUrlAction>,
 ) {
   Scaffold(
@@ -165,6 +179,7 @@ private fun ServerUrlScaffold(
         isEnabled = isEnabled,
         isLoading = isLoading,
         errorMessage = errorMessage,
+        isErrorClickable = isErrorClickable,
         onAction = onAction,
       )
     }
@@ -180,6 +195,7 @@ private fun ServerUrlContent(
   isEnabled: Boolean,
   isLoading: Boolean,
   errorMessage: String?,
+  isErrorClickable: Boolean,
   onAction: OnAction<ServerUrlAction>,
   modifier: Modifier = Modifier,
 ) {
@@ -231,7 +247,10 @@ private fun ServerUrlContent(
       )
 
       if (errorMessage != null) {
-        ErrorBanner(text = errorMessage)
+        ErrorBanner(
+          text = errorMessage,
+          onClick = { onAction(ViewCertificate) }.takeIf { isErrorClickable },
+        )
       }
     }
 
@@ -259,6 +278,7 @@ private fun PreviewServerUrlScaffold(
       isLoading = isLoading,
       onAction = {},
       errorMessage = errorMessage,
+      isErrorClickable = false,
     )
   }
 

@@ -6,7 +6,7 @@ kotlin {
   commonMainDependencies {
     api(libs.kotlinx.coroutines.core)
     api(project(":aktual-core:model"))
-    implementation(project(":aktual-core:utils"))
+    compileOnly(libs.androidx.compose.annotation)
     implementation(project(":aktual-di:core"))
   }
 }

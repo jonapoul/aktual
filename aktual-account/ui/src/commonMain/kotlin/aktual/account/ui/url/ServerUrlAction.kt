@@ -13,6 +13,12 @@ internal data object OpenAbout : ServerUrlAction
 
 internal data object OpenSettings : ServerUrlAction
 
+internal data object TrustCertificate : ServerUrlAction
+
+internal data object DismissCertificate : ServerUrlAction
+
+internal data object ViewCertificate : ServerUrlAction
+
 internal data class EnterUrl(val url: String) : ServerUrlAction
 
 internal data class SelectProtocol(val protocol: Protocol) : ServerUrlAction
