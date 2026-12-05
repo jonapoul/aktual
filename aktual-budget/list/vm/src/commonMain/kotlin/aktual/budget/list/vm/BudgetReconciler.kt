@@ -26,7 +26,12 @@ internal constructor(
   private val files: BudgetFiles,
   private val keyPreferences: KeyPreferences,
   private val contexts: CoroutineContexts,
+  private val accessChecker: BudgetAccessChecker,
 ) {
+  // Reconcile runs every half second, so only ask the server once per fetched file list
+  private var checkedRemote: List<UserFile>? = null
+  private val deniedByCloudId = mutableMapOf<BudgetId, Boolean>()
+
   suspend fun reconcile(remote: List<UserFile>?): List<Budget> {
     val locals = withContext(contexts.io) { files.listLocal() }
     val localsByCloudId =
@@ -90,14 +95,27 @@ internal constructor(
         }
     }
 
+    if (remote !== checkedRemote) {
+      checkedRemote = remote
+      deniedByCloudId.clear()
+    }
+
     for (local in locals) {
       if (local.id in matchedLocalIds) continue
-      val cloudId = local.metadata?.cloudFileIdOrNull
-      out += if (cloudId != null) local.toBroken(cloudId) else local.toLocal()
+      local.toUnmatched()?.let { out += it }
     }
 
     return out.sortedBy { it.name }
   }
+
+  /** Null when another user of this server downloaded it here, since they still see it. */
+  private suspend fun LocalBudget.toUnmatched(): Budget? {
+    val cloudId = metadata?.cloudFileIdOrNull ?: return toLocal()
+    return if (isDenied(cloudId)) null else toBroken(cloudId)
+  }
+
+  private suspend fun isDenied(cloudId: BudgetId): Boolean =
+    deniedByCloudId.getOrPut(cloudId) { accessChecker.isDenied(cloudId) }
 
   private suspend fun LocalBudget.toOfflineBudget(): Budget {
     val cloudId = metadata?.cloudFileIdOrNull
