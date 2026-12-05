@@ -4,6 +4,7 @@ import aktual.budget.model.BudgetId
 import aktual.core.model.CrashFile
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.tls.TrustedCertificate
 import aktual.prefs.AppPreferences
 import aktual.prefs.NullablePreference
 import aktual.prefs.Preference
@@ -20,6 +21,8 @@ internal class FakeAppPreferences(checkForNightlyUpdates: Boolean) : AppPreferen
   override val lastSeenCrash: NullablePreference<CrashFile> = InMemoryNullablePreference()
   override val checkForNightlyUpdates: Preference<Boolean> =
     InMemoryPreference(checkForNightlyUpdates)
+  override val trustedCertificates: Preference<List<TrustedCertificate>> =
+    InMemoryPreference(emptyList())
 }
 
 private class InMemoryPreference<T : Any>(override val default: T) : Preference<T> {

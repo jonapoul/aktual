@@ -1,5 +1,6 @@
 plugins {
   id("aktual.module.kotlin")
+  alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -11,6 +12,7 @@ kotlin {
     api(project(":aktual-prefs"))
     api(project(":aktual-theme:model"))
     implementation(libs.androidx.datastore.prefs)
+    implementation(libs.kotlinx.serialization.json)
     implementation(project(":aktual-di:core"))
   }
 

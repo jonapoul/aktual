@@ -4,6 +4,7 @@ import aktual.budget.model.BudgetId
 import aktual.core.model.CrashFile
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.tls.TrustedCertificate
 
 /** Prefs which are kept on this device, but apply across all budgets */
 interface AppPreferences {
@@ -13,4 +14,5 @@ interface AppPreferences {
   val lastOpenedBudgetId: NullablePreference<BudgetId>
   val lastSeenCrash: NullablePreference<CrashFile>
   val checkForNightlyUpdates: Preference<Boolean>
+  val trustedCertificates: Preference<List<TrustedCertificate>>
 }
