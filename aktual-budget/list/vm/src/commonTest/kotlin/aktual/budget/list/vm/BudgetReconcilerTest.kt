@@ -9,6 +9,7 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.di.BudgetGraph
 import aktual.prefs.KeyPreferences
 import aktual.test.SyncResponses
 import aktual.test.TemporaryFolder
@@ -29,6 +30,7 @@ import io.ktor.http.HttpStatusCode.Companion.BadRequest
 import io.ktor.http.HttpStatusCode.Companion.Forbidden
 import io.ktor.http.HttpStatusCode.Companion.InternalServerError
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -41,6 +43,7 @@ class BudgetReconcilerTest {
   private lateinit var reconciler: BudgetReconciler
   private lateinit var files: BudgetFiles
   private lateinit var keyPreferences: KeyPreferences
+  private var openBudget: BudgetGraph? = null
   private val mockEngine: MockEngine.Queue = emptyMockEngine()
 
   @AfterTest
@@ -65,6 +68,7 @@ class BudgetReconcilerTest {
               syncApi = SyncApiImpl(testHttpClient(mockEngine), SYSTEM, SERVER_URL),
               contexts = contexts,
             ),
+          runLevelState = mockk { every { get(BudgetGraph::class) } answers { openBudget } },
         )
       action()
     }
@@ -204,6 +208,16 @@ class BudgetReconcilerTest {
       assertThat(files.listAllDirectories())
         .containsExactly(files.serverDirectory(SERVER_URL) / "a")
     }
+
+  @Test
+  fun `Open shared budget isn't moved`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Main")
+    openBudget = mockk { every { id } returns BudgetId("a") }
+
+    reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+
+    assertThat(files.listAllDirectories()).containsExactly(files.directoryPath / "a")
+  }
 
   @Test
   fun `Shared budget the server doesn't list stays shared`() = runReconcilerTest {

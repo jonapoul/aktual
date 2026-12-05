@@ -14,6 +14,8 @@ import aktual.budget.model.LocalBudget
 import aktual.budget.utils.BudgetFiles
 import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
+import aktual.di.BudgetGraph
+import aktual.di.RunLevelState
 import aktual.log
 import aktual.prefs.KeyPreferences
 import alakazam.kotlin.CoroutineContexts
@@ -31,6 +33,7 @@ internal constructor(
   private val keyPreferences: KeyPreferences,
   private val contexts: CoroutineContexts,
   private val accessChecker: BudgetAccessChecker,
+  private val runLevelState: RunLevelState,
 ) {
   // Reconcile runs every half second, so only ask the server once per fetched file list
   private var checkedRemote: List<UserFile>? = null
@@ -114,8 +117,9 @@ internal constructor(
   }
 
   // Budgets downloaded before each server got its own folder sit in the shared one, so move them
-  // once their server lists them
+  // once their server lists them. The open budget's database is in use, so it waits until closed
   private suspend fun moveToServer(id: BudgetId) {
+    if (runLevelState[BudgetGraph::class]?.id == id) return
     try {
       val moved = withContext(contexts.io) { files.moveToServer(id, server) }
       if (moved) log.i { "Moved $id into $server's folder" }

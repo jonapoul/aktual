@@ -319,6 +319,7 @@ class ListBudgetsViewModelTest {
           keyPreferences = mockk { coEvery { contains(any()) } returns false },
           contexts = contexts,
           accessChecker = BudgetAccessChecker(TOKEN, syncApi, contexts),
+          runLevelState = mockk { every { get(BudgetGraph::class) } returns null },
         ),
       files = files,
       contexts = contexts,
