@@ -62,6 +62,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.rememberShimmer
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -76,6 +77,13 @@ fun ManageStorageScreen(
   viewModel: ManageStorageViewModel = metroViewModel<ManageStorageViewModel>(),
 ) {
   LaunchedEffect(viewModel) { viewModel.navigationEvents.collect(onStorageNavEvent) }
+
+  // Loads on first show, and picks up files deleted on other screens, like the logs list
+  @Suppress("ComposeViewModelForwarding")
+  LifecycleResumeEffect(viewModel) {
+    viewModel.reload()
+    onPauseOrDispose {}
+  }
 
   val state by viewModel.state.collectAsStateWithLifecycle()
 

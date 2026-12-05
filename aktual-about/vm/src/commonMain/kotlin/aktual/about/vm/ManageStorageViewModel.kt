@@ -66,10 +66,6 @@ internal constructor(
   private val navEventChannel = Channel<StorageNavEvent>(BUFFERED)
   val navigationEvents: Flow<StorageNavEvent> = navEventChannel.receiveAsFlow()
 
-  init {
-    loadStorageInfo()
-  }
-
   fun reload() {
     loadStorageInfo()
   }

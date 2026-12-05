@@ -27,19 +27,20 @@ import okio.Path
 class ManageStorageViewModelTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
 
-  private fun TestScope.buildViewModel(root: Path, logsDir: Path): ManageStorageViewModel {
-    return ManageStorageViewModel(
-      files = testBudgetFiles(SYSTEM, root / "budgets"),
-      appDirectory = AppDirectory { root },
-      logStorage = LogStorage { logsDir },
-      contexts = TestCoroutineContexts(unconfinedDispatcher),
-      customThemeCache = mockk(),
-      runLevelState = mockk(),
-      runLevelController = mockk(),
-      dataStore = mockk(),
-      viewModelContext = unconfinedViewModelContext,
-    )
-  }
+  // The screen calls reload on resume
+  private fun TestScope.buildViewModel(root: Path, logsDir: Path): ManageStorageViewModel =
+    ManageStorageViewModel(
+        files = testBudgetFiles(SYSTEM, root / "budgets"),
+        appDirectory = AppDirectory { root },
+        logStorage = LogStorage { logsDir },
+        contexts = TestCoroutineContexts(unconfinedDispatcher),
+        customThemeCache = mockk(),
+        runLevelState = mockk(),
+        runLevelController = mockk(),
+        dataStore = mockk(),
+        viewModelContext = unconfinedViewModelContext,
+      )
+      .apply { reload() }
 
   @Test
   fun `Logs inside app directory aren't double counted`() = runTest {
