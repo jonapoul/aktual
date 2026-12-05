@@ -18,6 +18,7 @@ import aktual.users.vm.RevokeAccess
 import aktual.users.vm.UserAccessSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.persistentListOf
 
@@ -99,7 +101,11 @@ private fun GrantAccessSheetContent(
             user = user,
             onClick = { onGrant(user) }.takeIf { sheet.busyId == null },
             onClickLabel = Strings.userAccessGrantClickLabel,
-            trailing = { if (isBusy) AktualProgressIndicator() },
+            trailing = {
+              if (isBusy) {
+                AktualProgressIndicator(size = 32.dp)
+              }
+            },
           )
         }
       }
