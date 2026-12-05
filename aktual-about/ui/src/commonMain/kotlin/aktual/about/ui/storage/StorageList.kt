@@ -13,6 +13,7 @@ import aktual.core.icons.material.MaterialIcons
 import aktual.core.l10n.Strings
 import aktual.core.model.Bytes
 import aktual.core.model.Percent
+import aktual.core.model.bytes
 import aktual.core.model.percent
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -51,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment.Companion.Bottom
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -117,7 +119,10 @@ private fun LazyListScope.budgetItems(
   swipe: OpenRowState,
   onAction: OnAction<ManageStorageAction>,
 ) {
-  item { SectionHeader(Strings.storageBudgets) }
+  item {
+    val total = state.budgets.sumOf { it.size.numBytes }.bytes
+    SectionHeader(Strings.storageBudgets, total)
+  }
 
   if (state.budgets.isEmpty()) {
     item {
@@ -156,7 +161,14 @@ private fun LazyListScope.appDataItems(
   canOpenLogs: Boolean,
   onAction: OnAction<ManageStorageAction>,
 ) {
-  item { SectionHeader(Strings.storageAppData, Modifier.padding(top = Dimens.VeryLarge)) }
+  item {
+    val total =
+      with(state) {
+          logsSize.numBytes + cacheSize.numBytes + preferencesSize.numBytes + otherSize.numBytes
+        }
+        .bytes
+    SectionHeader(Strings.storageAppData, total, Modifier.padding(top = Dimens.Huge))
+  }
 
   item(key = KEY_LOGS) {
     val openLogs = { onAction(OpenLogs) }
@@ -224,13 +236,27 @@ private fun LazyListScope.appDataItems(
 }
 
 @Composable
-private fun SectionHeader(text: String, modifier: Modifier = Modifier) =
-  Text(
-    modifier = modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
-    text = text,
-    style = typography.labelLarge,
-    color = colors.textSecondary,
-  )
+private fun SectionHeader(text: String, total: Bytes, modifier: Modifier = Modifier) =
+  Row(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .padding(start = Dimens.Medium, end = Dimens.Large, top = Dimens.Large),
+    verticalAlignment = Bottom,
+  ) {
+    Text(
+      modifier = Modifier.weight(1f),
+      text = text,
+      style = typography.titleMedium,
+      fontWeight = SemiBold,
+      color = colors.text,
+    )
+    Text(
+      text = total.toString(),
+      style = typography.labelMedium.tabular(),
+      color = colors.textSecondary,
+    )
+  }
 
 @Composable
 private fun SwipeableStorageRow(
