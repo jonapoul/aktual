@@ -40,6 +40,12 @@ class BudgetOwnerTest {
   }
 
   @Test
+  fun `Owner's user name with a null display name`() {
+    assertThat(remote(owner = BOB.userId, BOB.copy(displayName = null)).otherOwner(ME))
+      .isEqualTo(BudgetOwner.Named("bob"))
+  }
+
+  @Test
   fun `Anonymous owner is the server`() {
     assertThat(
         remote(owner = "", BOB.copy(userId = "", userName = "")).otherOwner(ME),

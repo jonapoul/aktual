@@ -39,5 +39,5 @@ private fun BudgetUserWithAccess?.toOwner(): BudgetOwner =
   when {
     this == null -> Unassigned
     userName.isEmpty() -> Server
-    else -> BudgetOwner.Named(displayName.ifBlank { userName })
+    else -> BudgetOwner.Named(displayName?.takeIf { it.isNotBlank() } ?: userName)
   }

@@ -25,7 +25,7 @@ data class UserFile(
 data class UserWithAccess(
   @SerialName("userId") val userId: UserId,
   @SerialName("userName") val userName: String,
-  @SerialName("displayName") val displayName: String,
+  @SerialName("displayName") val displayName: String? = null,
   @SerialName("owner") val isOwner: Boolean,
 )
 
