@@ -22,12 +22,14 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.LandscapePreview
+import aktual.core.ui.LocalBottomSpacing
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VersionsText
 import aktual.core.ui.WavyBackground
+import aktual.core.ui.bottomNavBarPadding
 import aktual.core.ui.showWarningSnackbar
 import aktual.core.ui.transparentTopAppBarColors
 import alakazam.compose.VerticalSpacer
@@ -164,7 +166,13 @@ internal fun LoginScaffold(
         scrollBehavior = scrollBehavior,
       )
     },
-    snackbarHost = { SnackbarHost(snackbarHostState, snackbar = ::AktualSnackbar) },
+    snackbarHost = {
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
+        snackbar = ::AktualSnackbar,
+      )
+    },
   ) { innerPadding ->
     Box {
       WavyBackground()
