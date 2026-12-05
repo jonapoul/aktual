@@ -13,12 +13,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
 // Generated with openssl, valid until 2126. SELF_SIGNED and OTHER_SELF_SIGNED are both for
-// budget.home.lan. CA_SIGNED is for budget.example.com, signed by TEST_CA
+// budget.home.lan. CA_SIGNED is for budget.example.com, signed by TEST_CA. EXPIRED is a
+// self-signed certificate for old.home.lan that expired on 1 January 2021
 internal object TestCertificates {
   val SelfSigned = parse(SELF_SIGNED)
   val OtherSelfSigned = parse(OTHER_SELF_SIGNED)
   val TestCa = parse(TEST_CA)
   val CaSigned = parse(CA_SIGNED)
+  val Expired = parse(EXPIRED)
 
   // Trusts only TEST_CA, like the platform would trust a public CA. Not an
   // X509ExtendedTrustManager, so it needs no handshake session
@@ -138,6 +140,21 @@ private val CA_SIGNED =
   +jW7ND7pYvAJnsvgqy8wCgYIKoZIzj0EAwIDSAAwRQIhAMF+yiDhfX6qlfDNNBEX
   I0pl94MseTEA2BOUdUfrK28vAiBzN9yqkxVaZ3+m+Sxhg5HhO/qf7ySkxMh7ou7p
   YIbhhg==
+  -----END CERTIFICATE-----
+  """
+    .trimIndent()
+
+private val EXPIRED =
+  """
+  -----BEGIN CERTIFICATE-----
+  MIIBVzCB/aADAgECAgEBMAoGCCqGSM49BAMCMBcxFTATBgNVBAMMDG9sZC5ob21l
+  LmxhbjAeFw0yMDAxMDEwMDAwMDBaFw0yMTAxMDEwMDAwMDBaMBcxFTATBgNVBAMM
+  DG9sZC5ob21lLmxhbjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABNHbYpH9a+JF
+  kI2Ezixn7mbPQXoRwvazNDpKgfOYf2fu7WA5YuWas/Laxny+uKLizOAIFK+deB6B
+  DjUFCuf67y6jOjA4MBcGA1UdEQQQMA6CDG9sZC5ob21lLmxhbjAdBgNVHQ4EFgQU
+  YVdAsYf87RAglIR15rqJ6XY4ewUwCgYIKoZIzj0EAwIDSQAwRgIhANlT3PcPpnkl
+  U4aSE5luayE0QbCKsK2Et46uxzKG+i8FAiEArJKCR7EQ3KrmDmqSAV8xIaZiOyea
+  v86EKFRi342iJH4=
   -----END CERTIFICATE-----
   """
     .trimIndent()

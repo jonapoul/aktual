@@ -1,6 +1,7 @@
 package aktual.core.tls
 
 import aktual.core.tls.TestCertificates.CaSigned
+import aktual.core.tls.TestCertificates.Expired
 import aktual.core.tls.TestCertificates.SelfSigned
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -43,5 +44,11 @@ class CertificatesTest {
           expiresAt = Instant.parse("2126-11-11T21:36:34Z"),
         ),
       )
+  }
+
+  @Test
+  fun `Expired certificate info`() {
+    assertThat(Expired.toCertificateInfo().expiresAt)
+      .isEqualTo(Instant.parse("2021-01-01T00:00:00Z"))
   }
 }

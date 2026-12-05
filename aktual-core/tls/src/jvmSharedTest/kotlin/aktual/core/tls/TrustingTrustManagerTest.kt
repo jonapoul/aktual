@@ -1,6 +1,7 @@
 package aktual.core.tls
 
 import aktual.core.tls.TestCertificates.CaSigned
+import aktual.core.tls.TestCertificates.Expired
 import aktual.core.tls.TestCertificates.OtherSelfSigned
 import aktual.core.tls.TestCertificates.SelfSigned
 import aktual.core.tls.TestCertificates.engine
@@ -59,6 +60,14 @@ class TrustingTrustManagerTest {
     val otherPort = HOME.copy(port = 443)
     assertFailure { check(SelfSigned, otherPort) }.isInstanceOf<CertificateException>()
     assertThat(rejected.recorded).isEqualTo(mapOf(otherPort to SelfSigned.toCertificateInfo()))
+  }
+
+  @Test
+  fun `Trusted fingerprint passes after the certificate expires`() = runTest {
+    val oldHost = HostAndPort("old.home.lan", 5006)
+    trusted.trust(oldHost, Expired.toCertificateInfo())
+    check(Expired, oldHost)
+    assertThat(rejected.recorded).isEmpty()
   }
 
   @Test
