@@ -2864,4 +2864,28 @@
   <string name="users_failure_role_not_found">The server doesn’t know this role.</string>
   <string name="users_failure_other">Something went wrong (%1$s).</string>
   <string name="users_failure_no_reason">Something went wrong. Please try again.</string>
+
+  <!-- user access -->
+  <string name="user_access_title">User Access</string>
+  <string name="user_access_message">Determine which users can view and manage this budget. Click to learn more.</string>
+  <string name="user_access_failure">Error getting user access</string>
+  <string name="user_access_failure_default">Please try again.</string>
+  <string name="user_access_unsupported">User access isn’t available</string>
+  <string name="user_access_unsupported_message">This server doesn’t support sharing budgets.</string>
+  <string name="user_access_not_synced">This budget isn’t on the server</string>
+  <string name="user_access_not_synced_message">Upload it to the server before sharing it.</string>
+  <string name="user_access_owner">Owner</string>
+  <string name="user_access_fab_add">Give access</string>
+  <string name="user_access_grant_title">Give access</string>
+  <string name="user_access_grant_message">Select a user from the directory.</string>
+  <string name="user_access_grant_empty">No users available to give access</string>
+  <string name="user_access_grant_click_label">Give access</string>
+  <string name="user_access_revoke">Revoke</string>
+  <string name="user_access_revoke_title">Revoke access</string>
+  <string name="user_access_revoke_message">Revoke %1$s’s access to this budget? They won’t be able to open it, and API keys they made only for this budget stop working.</string>
+  <string name="user_access_cancel">Cancel</string>
+  <string name="user_access_failure_forbidden">Only the budget owner or an admin can change who has access.</string>
+  <string name="user_access_failure_invalid_file">This budget isn’t on the server.</string>
+  <string name="user_access_failure_user_empty">Select a user.</string>
+  <string name="user_access_failure_not_all_revoked">Access wasn’t revoked. Please try again.</string>
 </resources>
