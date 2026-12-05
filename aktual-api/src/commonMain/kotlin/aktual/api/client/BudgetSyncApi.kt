@@ -5,7 +5,6 @@ import aktual.api.model.sync.EncryptMeta
 import aktual.budget.model.BudgetId
 import aktual.budget.model.SyncResponse
 import aktual.core.model.KeyId
-import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
 import kotlin.coroutines.debug.StackTraceRecoverable
 import okio.ByteString
 
@@ -35,7 +34,6 @@ interface BudgetSyncApi {
 
 // The sync server rejected the messages with a 400, keeping none of them. See
 // packages/sync-server/src/sync-simple.js upstream
-@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
 class SyncRejectedException(val reason: FailureReason, cause: Throwable? = null) :
   Exception("Sync rejected: ${reason.reason}", cause),
   StackTraceRecoverable<SyncRejectedException> {
@@ -51,7 +49,6 @@ class SyncRejectedException(val reason: FailureReason, cause: Throwable? = null)
 }
 
 // See the upload-user-file handler in packages/sync-server/src/app-sync.ts upstream
-@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
 class UploadRejectedException(val reason: FailureReason, cause: Throwable? = null) :
   Exception("Upload rejected: ${reason.reason}", cause),
   StackTraceRecoverable<UploadRejectedException> {
@@ -59,7 +56,6 @@ class UploadRejectedException(val reason: FailureReason, cause: Throwable? = nul
 }
 
 // See the reset-user-file handler in packages/sync-server/src/app-sync.ts upstream
-@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
 class ResetRejectedException(val reason: FailureReason, cause: Throwable? = null) :
   Exception("Reset rejected: ${reason.reason}", cause),
   StackTraceRecoverable<ResetRejectedException> {
