@@ -4,12 +4,12 @@ import aktual.budget.demo.DemoBudget
 import aktual.core.nav.BudgetNavRailNavRoute
 import aktual.core.nav.InfoNavRoute
 import aktual.core.nav.ListBudgetsNavRoute
-import aktual.core.nav.LoginNavRoute
 import aktual.core.nav.NavEntryContributor
 import aktual.core.nav.NavStack
 import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.nav.SettingsNavRoute
 import aktual.core.nav.UsersNavRoute
+import aktual.core.nav.replaceAllWithLogin
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
@@ -67,7 +67,7 @@ internal constructor(
 
   // Keeps the server, and drops the open budget along with the logged-in graph
   private fun signOut(stack: NavStack<NavKey>) {
-    stack.replaceAll(LoginNavRoute())
+    stack.replaceAllWithLogin()
     scope.launch {
       appPreferences.token.delete()
       runLevelController.onLoggedOut()

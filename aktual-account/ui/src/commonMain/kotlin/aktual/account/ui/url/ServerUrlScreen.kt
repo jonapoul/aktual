@@ -2,6 +2,7 @@ package aktual.account.ui.url
 
 import aktual.account.vm.ServerUrlViewModel
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.Cog
 import aktual.core.icons.InformationOutline
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
@@ -9,6 +10,7 @@ import aktual.core.model.Protocol
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.nav.InfoNavigator
 import aktual.core.nav.LoginNavigator
+import aktual.core.nav.SettingsNavigator
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
@@ -55,6 +57,7 @@ fun ServerUrlScreen(
   toLogin: LoginNavigator,
   toInfo: InfoNavigator,
   toBudget: BudgetNavRailNavigator,
+  toSettings: SettingsNavigator,
   viewModel: ServerUrlViewModel = metroViewModel(),
 ) {
   val versions by viewModel.versions.collectAsStateWithLifecycle()
@@ -107,6 +110,7 @@ fun ServerUrlScreen(
       when (action) {
         ConfirmUrl -> viewModel.onClickConfirm()
         OpenAbout -> viewModel.onClickAbout()
+        OpenSettings -> toSettings()
         is EnterUrl -> viewModel.onEnterUrl(action.url)
         is SelectProtocol -> viewModel.onSelectProtocol(action.protocol)
         TryDemo -> viewModel.onClickTryDemo()
@@ -137,6 +141,14 @@ private fun ServerUrlScaffold(
             onClick = { onAction(OpenAbout) },
             imageVector = AktualIcons.InformationOutline,
             contentDescription = Strings.serverUrlMenuAbout,
+          )
+
+          AktualIconButton(
+            kind = Normal,
+            modifier = Modifier.padding(end = 5.dp),
+            onClick = { onAction(OpenSettings) },
+            imageVector = AktualIcons.Cog,
+            contentDescription = Strings.serverUrlMenuSettings,
           )
         },
       )

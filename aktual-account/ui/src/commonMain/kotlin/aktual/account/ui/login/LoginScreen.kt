@@ -3,6 +3,8 @@ package aktual.account.ui.login
 import aktual.account.vm.LoginResult
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.OpenIdFirstLogin
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.Cog
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
 import aktual.core.model.LoginMethod
@@ -11,6 +13,8 @@ import aktual.core.model.Token
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.ServerUrlNavigator
+import aktual.core.nav.SettingsNavigator
+import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSnackbar
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -18,12 +22,14 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.LandscapePreview
+import aktual.core.ui.LocalBottomSpacing
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VersionsText
 import aktual.core.ui.WavyBackground
+import aktual.core.ui.bottomNavBarPadding
 import aktual.core.ui.showWarningSnackbar
 import aktual.core.ui.transparentTopAppBarColors
 import alakazam.compose.VerticalSpacer
@@ -67,6 +73,7 @@ fun LoginScreen(
   back: BackNavigator,
   toServerUrl: ServerUrlNavigator,
   toListBudgets: ListBudgetsNavigator,
+  toSettings: SettingsNavigator,
   sessionEnded: Boolean = false,
   viewModel: LoginViewModel = metroViewModel(),
 ) {
@@ -116,6 +123,7 @@ fun LoginScreen(
       when (action) {
         ChangeServer -> toServerUrl()
         NavBack -> back()
+        OpenSettings -> toSettings()
         SignIn -> viewModel.onClickSignIn()
         is EnterPassword -> viewModel.onEnterPassword(action.password)
         is EnterApiKey -> viewModel.onEnterApiKey(action.apiKey)
@@ -146,10 +154,25 @@ internal fun LoginScaffold(
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = {},
+        actions = {
+          AktualIconButton(
+            kind = Normal,
+            modifier = Modifier.padding(horizontal = 5.dp),
+            onClick = { onAction(OpenSettings) },
+            imageVector = AktualIcons.Cog,
+            contentDescription = Strings.loginSettings,
+          )
+        },
         scrollBehavior = scrollBehavior,
       )
     },
-    snackbarHost = { SnackbarHost(snackbarHostState, snackbar = ::AktualSnackbar) },
+    snackbarHost = {
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
+        snackbar = ::AktualSnackbar,
+      )
+    },
   ) { innerPadding ->
     Box {
       WavyBackground()

@@ -9,6 +9,7 @@ import aktual.core.model.Token
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.ServerUrlNavigator
+import aktual.core.nav.SettingsNavigator
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.test.TestBuildConfig
@@ -105,6 +106,7 @@ class LoginScreenTest {
         back = BackNavigator(mockk(relaxed = true)),
         toServerUrl = serverUrlNavigator,
         toListBudgets = listBudgetsNavigator,
+        toSettings = SettingsNavigator(mockk(relaxed = true)),
         viewModel = viewModel,
       )
     }
@@ -148,6 +150,7 @@ class LoginScreenTest {
         back = BackNavigator(mockk(relaxed = true)),
         toServerUrl = serverUrlNavigator,
         toListBudgets = listBudgetsNavigator,
+        toSettings = SettingsNavigator(mockk(relaxed = true)),
         viewModel = viewModel,
       )
     }

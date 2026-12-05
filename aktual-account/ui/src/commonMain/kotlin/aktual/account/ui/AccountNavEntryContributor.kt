@@ -14,6 +14,7 @@ import aktual.core.nav.NavEntryContributor
 import aktual.core.nav.NavStack
 import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.nav.ServerUrlNavigator
+import aktual.core.nav.SettingsNavigator
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppScope
 import aktual.di.RunLevelState
@@ -46,6 +47,7 @@ class AccountNavEntryContributor internal constructor(private val runLevelState:
           back = BackNavigator(stack),
           toServerUrl = ServerUrlNavigator(stack),
           toListBudgets = ListBudgetsNavigator(stack),
+          toSettings = SettingsNavigator(stack),
           sessionEnded = route.sessionEnded,
         )
       }
@@ -56,6 +58,7 @@ class AccountNavEntryContributor internal constructor(private val runLevelState:
         toLogin = LoginNavigator(stack),
         toInfo = InfoNavigator(stack),
         toBudget = BudgetNavRailNavigator(stack),
+        toSettings = SettingsNavigator(stack),
       )
     }
   }

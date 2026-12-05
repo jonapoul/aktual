@@ -10,8 +10,8 @@ import aktual.di.newScope
 import aktual.theme.Colors
 import aktual.theme.ThemeResolver
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
@@ -42,7 +42,7 @@ abstract class RootViewModel(
     navEntryContributors.toImmutableSet()
   val formatConfig: StateFlow<FormatConfig> = formatConfigUseCase(viewModelScope)
   val hazeConfig: StateFlow<HazeConfig> = hazeConfigUseCase(viewModelScope)
-  val initialRoute: StateFlow<NavKey?> = initialRouteUseCase(viewModelScope)
+  val initialRoutes: StateFlow<List<NavKey>?> = initialRouteUseCase(viewModelScope)
   val bottomBarState: StateFlow<BottomBarState> = bottomBarStateUseCase(viewModelScope)
   val tokenExpired: Flow<Unit> = appLifecycleManager.tokenExpired
 
@@ -60,8 +60,8 @@ abstract class RootViewModel(
     appLifecycleManager.start(viewModelScope)
   }
 
-  fun getOrCreateBackStack(initialRoute: NavKey): SnapshotStateList<NavKey> =
-    backStack ?: mutableStateListOf(initialRoute).also { backStack = it }
+  fun getOrCreateBackStack(initialRoutes: List<NavKey>): SnapshotStateList<NavKey> =
+    backStack ?: initialRoutes.toMutableStateList().also { backStack = it }
 
   fun updateSystemDarkTheme(isSystemInDarkTheme: Boolean) {
     this.isSystemInDarkTheme.update { isSystemInDarkTheme }

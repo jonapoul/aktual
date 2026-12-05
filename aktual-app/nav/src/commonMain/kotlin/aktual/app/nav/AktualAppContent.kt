@@ -3,6 +3,7 @@ package aktual.app.nav
 import aktual.core.nav.LoginNavRoute
 import aktual.core.nav.NavStack
 import aktual.core.nav.NavStackImpl
+import aktual.core.nav.replaceAllWithLogin
 import aktual.core.ui.AktualTheme
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.DialogBlurOverlay
@@ -43,10 +44,10 @@ import dev.chrisbanes.haze.rememberHazeState
 @Composable
 fun rememberBackStack(viewModel: RootViewModel): NavStack<NavKey>? {
   // don't collectAsStateWithLifecycle, we don't have a lifecycle yet (on desktop)
-  val initialRoute by viewModel.initialRoute.collectAsState()
-  val route = initialRoute ?: return null
+  val initialRoutes by viewModel.initialRoutes.collectAsState()
+  val routes = initialRoutes ?: return null
   val closer = rememberAppCloser()
-  val stack = remember(viewModel) { viewModel.getOrCreateBackStack(route) }
+  val stack = remember(viewModel) { viewModel.getOrCreateBackStack(routes) }
   return remember { NavStackImpl(closer, stack) }
 }
 
@@ -59,8 +60,7 @@ fun AktualAppContent(
 ) {
   LaunchedEffect(viewModel) {
     viewModel.tokenExpired.collect {
-      navStack.clear()
-      navStack.add(LoginNavRoute(sessionEnded = true))
+      navStack.replaceAllWithLogin(LoginNavRoute(sessionEnded = true))
     }
   }
 
