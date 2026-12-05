@@ -115,7 +115,7 @@ metrox-android = { module = "dev.zacsweers.metro:metrox-android", version.ref = 
 metrox-viewmodel = { module = "dev.zacsweers.metro:metrox-viewmodel", version.ref = "metro" }
 metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
 mockk = { module = "io.mockk:mockk", version = "1.14.13" }
-molecule = { module = "app.cash.molecule:molecule-runtime", version = "2.2.0" }
+molecule = { module = "app.cash.molecule:molecule-runtime", version = "2.3.0" }
 okio = { module = "com.squareup.okio:okio", version = "3.18.2" }
 proguard = { module = "com.guardsquare:proguard-gradle", version = "7.10.0" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
