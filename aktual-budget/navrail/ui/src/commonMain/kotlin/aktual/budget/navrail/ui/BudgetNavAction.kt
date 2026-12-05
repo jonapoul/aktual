@@ -13,6 +13,8 @@ internal data object UploadBudget : BudgetMenuAction
 
 internal data object OpenApiKeys : BudgetMenuAction
 
+internal data object OpenUserAccess : BudgetMenuAction
+
 internal data object OpenNightlyUpdate : BudgetMenuAction
 
 internal data object OpenPasswordWarning : BudgetMenuAction

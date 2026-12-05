@@ -1,9 +1,11 @@
 package aktual.budget.navrail.vm
 
 import aktual.api.client.BudgetSyncApi
+import aktual.api.client.UserAccessApi
 import aktual.budget.banksync.domain.NewTransactions
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
+import aktual.budget.model.BudgetId
 import aktual.budget.model.BudgetTab
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
@@ -23,10 +25,12 @@ import aktual.di.newScope
 import aktual.log
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.SystemUiPreferences
+import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -54,6 +58,7 @@ internal constructor(
   private val localPreferences: BudgetLocalPreferences,
   private val server: BudgetServer,
   private val syncApi: BudgetSyncApi,
+  private val userAccessApi: UserAccessApi,
   private val sync: BudgetSync,
   accountDao: AccountDao,
   groupDao: AccountGroupDao,
@@ -75,6 +80,10 @@ internal constructor(
       val syncState by syncStateHolder.collectAsState()
       val user by currentUser.collectAsState()
       val remote = server as? Remote
+      val canManageAccess by
+        produceState(initialValue = false, remote, cloudFileId, user) {
+          value = canManageAccess(remote, cloudFileId, user)
+        }
       DrawerHeaderState(
         budgetName = budgetName,
         serverHost = remote?.url?.baseUrl,
@@ -82,6 +91,7 @@ internal constructor(
         canManageApiKeys = remote != null && !remote.token.isApiKey && cloudFileId != null,
         // Upstream offers it from the user menu, so it doesn't need the budget on the server
         canManageUsers = remote != null && user?.canManageUsers == true,
+        canManageAccess = canManageAccess,
         passwordNeedsUpgrade = remote != null && user?.passwordNeedsUpgrade == true,
         canUpload = remote != null && cloudFileId == null,
         syncStatus =
@@ -166,6 +176,24 @@ internal constructor(
         onFailure = { e -> log.e(e) { "Failed renaming budget" } },
       )
     }
+  }
+
+  // Upstream offers it to admins and the budget's owner. An open budget doesn't know its owner, but
+  // the server only lists access for the owner or an admin, so ask it
+  private suspend fun canManageAccess(
+    remote: BudgetServer.Remote?,
+    budget: BudgetId?,
+    user: CurrentUser?,
+  ): Boolean {
+    if (remote == null || budget == null || user?.isMultiUser != true) return false
+    if (user.isAdmin) return true
+    return runCatchingCancellable(
+      attempt = { userAccessApi.list(budget) is Success },
+      onFailure = { e ->
+        log.w(e) { "Failed checking budget access" }
+        false
+      },
+    )
   }
 
   private fun syncStatus(

@@ -1,6 +1,11 @@
 package aktual.budget.navrail.vm
 
 import aktual.api.client.BudgetSyncApi
+import aktual.api.client.UserAccessApi
+import aktual.api.model.admin.AccessUser
+import aktual.api.model.admin.AdminResponse
+import aktual.api.model.admin.UserAccess
+import aktual.api.model.admin.UserId
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
@@ -47,9 +52,12 @@ import assertk.assertions.prop
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.LocalDate
 import okio.ByteString
 import okio.IOException
@@ -59,6 +67,7 @@ class BudgetNavRailViewModelTest {
     TestBudgetLocalPreferences(DbMetadata(budgetName = "Household", cloudFileId = BUDGET_ID))
   private val sync = TestBudgetSync()
   private val api = TestBudgetSyncApi()
+  private val userAccessApi = TestUserAccessApi()
   private val unpostedSchedules = TestUnpostedSchedules()
   private val newTransactions = FakeNewTransactions()
   private val formatPreferences = FakeBudgetFormatPreferences()
@@ -139,6 +148,63 @@ class BudgetNavRailViewModelTest {
       assertThat(awaitItem().canManageUsers).isFalse()
     }
   }
+
+  @Test
+  fun `Multi-user admins can manage access without asking the server`() = runDatabaseTest { scope ->
+    userAccessApi.listResponse = AdminResponse.Failed(Forbidden)
+    currentUser.update { ADMIN }
+    viewModel(REMOTE, scope).canManageAccess().test {
+      assertThatNextEmissionIsEqualTo(false)
+      assertThatNextEmissionIsEqualTo(true)
+    }
+    assertThat(userAccessApi.listed).isEmpty()
+  }
+
+  @Test
+  fun `Budget owners can manage access`() = runDatabaseTest { scope ->
+    currentUser.update { ADMIN.copy(role = Basic) }
+    viewModel(REMOTE, scope).canManageAccess().test {
+      assertThatNextEmissionIsEqualTo(false)
+      assertThatNextEmissionIsEqualTo(true)
+    }
+    assertThat(userAccessApi.listed).containsExactly(BUDGET_ID)
+  }
+
+  @Test
+  fun `Other users can't manage access`() = runDatabaseTest { scope ->
+    userAccessApi.listResponse = AdminResponse.Failed(Forbidden)
+    currentUser.update { ADMIN.copy(role = Basic) }
+    viewModel(REMOTE, scope).canManageAccess().test {
+      assertThatNextEmissionIsEqualTo(false)
+      scope.advanceUntilIdle()
+      expectNoEvents()
+    }
+    assertThat(userAccessApi.listed).containsExactly(BUDGET_ID)
+  }
+
+  @Test
+  fun `Access can't be managed on single-user servers`() = runDatabaseTest { scope ->
+    currentUser.update { ADMIN.copy(isMultiUser = false) }
+    viewModel(REMOTE, scope).canManageAccess().test {
+      assertThatNextEmissionIsEqualTo(false)
+      scope.advanceUntilIdle()
+      expectNoEvents()
+    }
+  }
+
+  @Test
+  fun `Access can't be managed for local-only budgets`() = runDatabaseTest { scope ->
+    prefs.update { metadata -> metadata - CloudFileId }
+    currentUser.update { ADMIN }
+    viewModel(REMOTE, scope).canManageAccess().test {
+      assertThatNextEmissionIsEqualTo(false)
+      scope.advanceUntilIdle()
+      expectNoEvents()
+    }
+  }
+
+  private fun BudgetNavRailViewModel.canManageAccess() =
+    headerState.map { it.canManageAccess }.distinctUntilChanged()
 
   @Test
   fun `Warn when the password needs upgrading`() = runDatabaseTest { scope ->
@@ -438,6 +504,7 @@ class BudgetNavRailViewModelTest {
       localPreferences = prefs,
       server = server,
       syncApi = api,
+      userAccessApi = userAccessApi,
       sync = sync,
       accountDao = AccountDao(this),
       groupDao = AccountGroupDao(this),
@@ -475,6 +542,25 @@ class BudgetNavRailViewModelTest {
       groupId: String?,
       zip: ByteArray,
     ): String = error("Unused")
+  }
+
+  private class TestUserAccessApi : UserAccessApi {
+    var listResponse: AdminResponse<List<UserAccess>> = AdminResponse.Success(emptyList())
+    val listed = mutableListOf<BudgetId>()
+
+    override suspend fun list(budgetId: BudgetId): AdminResponse<List<UserAccess>> {
+      listed += budgetId
+      return listResponse
+    }
+
+    override suspend fun users(budgetId: BudgetId): AdminResponse<List<AccessUser>> =
+      error("Unused")
+
+    override suspend fun grant(budgetId: BudgetId, userId: UserId) = error("Unused")
+
+    override suspend fun revoke(budgetId: BudgetId, userIds: List<UserId>) = error("Unused")
+
+    override suspend fun transferOwnership(budgetId: BudgetId, newOwner: UserId) = error("Unused")
   }
 
   private companion object {

@@ -58,6 +58,7 @@ import aktual.prefs.vm.transactions.TransactionSettingsViewModel
 import aktual.prefs.vm.updates.UpdateSettingsViewModel
 import aktual.theme.DarkColors
 import aktual.updates.vm.NightlyUpdateViewModel
+import aktual.users.vm.UserAccessViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SAVED_STATE_REGISTRY_OWNER_KEY
@@ -146,6 +147,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
     }
 
   @Test fun apiKeys() = testVm<ApiKeysViewModel>()
+
+  @Test fun userAccess() = testVm<UserAccessViewModel>()
 
   @Test fun bankSync() = testVm<BankSyncViewModel>()
 

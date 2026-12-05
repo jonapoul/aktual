@@ -36,6 +36,7 @@ import aktual.core.icons.Delete
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Download
 import aktual.core.icons.InformationOutline
+import aktual.core.icons.LockClosed
 import aktual.core.icons.Pencil1
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Upload
@@ -961,6 +962,16 @@ private fun DrawerHeader(
             },
           )
         }
+        if (state.canManageAccess) {
+          AktualDropdownMenuItem(
+            text = Strings.userAccessTitle,
+            leadingIcon = AktualIcons.LockClosed,
+            onClick = {
+              showMenu = false
+              onAction(OpenUserAccess)
+            },
+          )
+        }
         if (state.canManageUsers) {
           AktualDropdownMenuItem(
             text = Strings.usersTitle,
@@ -1079,6 +1090,7 @@ private fun PreviewBudgetDrawerSheet(@PreviewParameter(ColorParameters::class) c
             budgetName = "My Budget",
             serverHost = "actual.example.com",
             canManageApiKeys = true,
+            canManageAccess = true,
           ),
         accounts =
           SidebarAccountsState(
