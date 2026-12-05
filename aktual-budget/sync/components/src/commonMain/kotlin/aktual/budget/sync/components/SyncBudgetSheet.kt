@@ -23,6 +23,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.Dimens
+import aktual.core.ui.ErrorBanner
 import aktual.core.ui.OnAction
 import aktual.core.ui.PasswordTransformation
 import aktual.core.ui.PreviewWithColorParams
@@ -32,6 +33,7 @@ import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.padding
 import aktual.core.ui.tabular
 import aktual.theme.Colors
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +48,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -164,19 +165,34 @@ private fun SyncBudgetSheetContent(
 
     StepList(stepStates)
 
+    // Keep showing the last values while the sections animate out
     val failure = stepStates.values.firstNotNullOfOrNull { it as? Failed }
-    if (failure != null) {
-      FailureDetails(failure.moreInfo)
+    val lastFailure = rememberLastNonNull(failure)
+    AnimatedVisibility(visible = failure != null) {
+      lastFailure?.let { ErrorBanner(text = it.moreInfo) }
     }
 
-    if (passwordState is Active) {
-      PasswordEntry(passwordState, onAction)
+    val password = passwordState as? Active
+    val lastPassword = rememberLastNonNull(password)
+    AnimatedVisibility(visible = password != null) {
+      lastPassword?.let { PasswordEntry(it, onAction) }
     }
 
-    if (overallState != Succeeded) {
+    AnimatedVisibility(visible = overallState != Succeeded) {
       Buttons(overallState, passwordState, onAction)
     }
   }
+}
+
+@Composable
+private fun <T : Any> rememberLastNonNull(value: T?): T? {
+  val last = remember { LastValue<T>() }
+  if (value != null) last.value = value
+  return last.value
+}
+
+private class LastValue<T : Any> {
+  var value: T? = null
 }
 
 @Composable
@@ -350,26 +366,6 @@ private fun StepIcon(step: SyncStep, state: SyncStepState) {
         contentDescription = null,
         tint = colors.noticeText,
       )
-  }
-}
-
-@Composable
-private fun FailureDetails(message: String) {
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .clip(RounderCardShape)
-        .background(colors.errorBackground, RounderCardShape)
-        .padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
-    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
-  ) {
-    Text(
-      text = Strings.syncDownloadErrorTitle,
-      style = typography.bodyMedium,
-      fontWeight = SemiBold,
-      color = colors.errorText,
-    )
-    SelectionContainer { Text(text = message, style = typography.bodyMedium) }
   }
 }
 
