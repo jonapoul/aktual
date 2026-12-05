@@ -1,10 +1,16 @@
 package aktual.prefs.vm.advanced
 
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.BudgetId
+import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.DbMetadataKey.Companion.Id
 import aktual.budget.transactions.domain.RepairResult
 import aktual.budget.transactions.domain.TransactionRepairer
+import aktual.budget.utils.BudgetSyncResetter
+import aktual.budget.utils.ResetSyncResult
+import aktual.budget.utils.UploadResult
+import aktual.di.BudgetCoroutineScope
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
@@ -12,7 +18,9 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
@@ -98,12 +106,97 @@ class AdvancedSettingsViewModelTest {
     }
   }
 
+  @Test
+  fun `Reset sync is offered for a budget on a server`() = runTest {
+    val prefs = TestBudgetLocalPreferences(DbMetadata().set(CloudFileId, BudgetId("cloud")))
+    val viewModel = viewModel(prefs = prefs)
+
+    viewModel.state.test {
+      assertThat(awaitItem().canResetSync).isTrue()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Reset sync isn't offered for a local budget`() = runTest {
+    viewModel().state.test {
+      assertThat(awaitItem().canResetSync).isFalse()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Resetting sync asks first, then shows its progress and result`() = runTest {
+    val result = CompletableDeferred<ResetSyncResult>()
+    val viewModel = viewModel(resetter = { result.await() })
+
+    viewModel.state.test {
+      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Idle)
+      viewModel.confirmResetSync()
+      expectNoEvents()
+
+      viewModel.requestResetSync()
+      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Confirming)
+      viewModel.confirmResetSync()
+      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Running)
+
+      result.complete(ResetSyncResult.Success(droppedMessages = true))
+      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Done(droppedMessages = true))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Dismissing the confirmation doesn't reset`() = runTest {
+    var resets = 0
+    val viewModel = viewModel(resetter = { ResetSyncResult.Success(false).also { resets++ } })
+
+    viewModel.state.test {
+      skipItems(1)
+      viewModel.requestResetSync()
+      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Confirming)
+      viewModel.dismissResetSync()
+      assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Idle)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertThat(resets).isEqualTo(0)
+  }
+
+  @Test
+  fun `Reset failures map to errors`() = runTest {
+    val cases =
+      mapOf(
+        ResetSyncResult.Unreachable to ResetSyncError.Unreachable,
+        ResetSyncResult.FileHasNewKey to ResetSyncError.FileHasNewKey,
+        ResetSyncResult.Rejected("unauthorized") to ResetSyncError.NotLoggedIn,
+        ResetSyncResult.Rejected("file-access-not-allowed") to ResetSyncError.NotAllowed,
+        ResetSyncResult.Rejected("other") to ResetSyncError.Other("other"),
+        ResetSyncResult.UploadFailed(UploadResult.Unreachable) to ResetSyncError.UploadFailed,
+      )
+
+    for ((failure, error) in cases) {
+      val viewModel = viewModel(resetter = { failure })
+      viewModel.state.test {
+        skipItems(1)
+        viewModel.requestResetSync()
+        skipItems(1)
+        viewModel.confirmResetSync()
+        assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Running)
+        assertThat(awaitItem().resetSync).isEqualTo(ResetSyncState.Failed(error))
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
+  }
+
   private fun TestScope.viewModel(
     prefs: TestBudgetLocalPreferences = TestBudgetLocalPreferences(),
     repairer: TransactionRepairer = TransactionRepairer { RESULT },
+    resetter: BudgetSyncResetter = BudgetSyncResetter { error("Unused") },
   ) =
     AdvancedSettingsViewModel(
       repairer = repairer,
+      resetter = resetter,
+      budgetScope = BudgetCoroutineScope(backgroundScope),
       localPreferences = prefs,
       viewModelContext = viewModelContext,
     )
