@@ -1,22 +1,36 @@
 package aktual.budget.list.vm
 
+import aktual.api.client.SyncApiImpl
 import aktual.api.model.sync.UserFile
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.utils.BudgetFiles
 import aktual.core.model.KeyId
+import aktual.core.model.ServerUrl
+import aktual.core.model.Token
 import aktual.prefs.KeyPreferences
+import aktual.test.SyncResponses
 import aktual.test.TemporaryFolder
+import aktual.test.emptyMockEngine
+import aktual.test.respondJson
 import aktual.test.testBudgetFiles
+import aktual.test.testHttpClient
 import alakazam.test.TestCoroutineContexts
 import alakazam.test.standardDispatcher
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode.Companion.BadRequest
+import io.ktor.http.HttpStatusCode.Companion.Forbidden
+import io.ktor.http.HttpStatusCode.Companion.InternalServerError
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -27,16 +41,29 @@ class BudgetReconcilerTest {
   private lateinit var reconciler: BudgetReconciler
   private lateinit var files: BudgetFiles
   private lateinit var keyPreferences: KeyPreferences
+  private val mockEngine: MockEngine.Queue = emptyMockEngine()
+
+  @AfterTest
+  fun after() {
+    mockEngine.close()
+  }
 
   private fun runReconcilerTest(hasKeys: Boolean = false, action: suspend TestScope.() -> Unit) =
     runTest {
       files = testBudgetFiles(temporaryFolder)
+      val contexts = TestCoroutineContexts(standardDispatcher)
       keyPreferences = mockk { coEvery { contains(any()) } returns hasKeys }
       reconciler =
         BudgetReconciler(
           files = files,
           keyPreferences = keyPreferences,
-          contexts = TestCoroutineContexts(standardDispatcher),
+          contexts = contexts,
+          accessChecker =
+            BudgetAccessChecker(
+              token = TOKEN,
+              syncApi = SyncApiImpl(testHttpClient(mockEngine), SYSTEM, SERVER_URL),
+              contexts = contexts,
+            ),
         )
       action()
     }
@@ -104,6 +131,7 @@ class BudgetReconcilerTest {
   @Test
   fun `Local with cloud metadata but missing from server is Broken`() = runReconcilerTest {
     seedLocal(BudgetId("a"), groupId = "g1", name = "Orphan")
+    mockEngine += { respondJson(SyncResponses.GET_USER_FILE_INFO_NO_FILE_400, BadRequest) }
 
     val result = reconciler.reconcile(remote = emptyList())
 
@@ -118,6 +146,51 @@ class BudgetReconcilerTest {
           localId = BudgetId("a"),
         ),
       )
+  }
+
+  @Test
+  fun `Local the server refuses access to is hidden`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Someone else's")
+    mockEngine += { respond("file-access-not-allowed", Forbidden) }
+
+    val result = reconciler.reconcile(remote = emptyList())
+
+    assertThat(result).isEmpty()
+  }
+
+  @Test
+  fun `Local stays Broken when the access check fails`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Orphan")
+    mockEngine += { respond("oops", InternalServerError) }
+
+    val result = reconciler.reconcile(remote = emptyList())
+
+    assertThat(result)
+      .containsExactly(
+        Budget.Broken(
+          name = "Orphan",
+          hasKey = false,
+          encryptKeyId = null,
+          cloudFileId = BudgetId("a"),
+          groupId = "g1",
+          localId = BudgetId("a"),
+        ),
+      )
+  }
+
+  @Test
+  fun `Access is checked once per server file list`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Someone else's")
+    mockEngine += { respond("file-access-not-allowed", Forbidden) }
+    mockEngine += { respond("file-access-not-allowed", Forbidden) }
+    val remote = emptyList<UserFile>()
+
+    reconciler.reconcile(remote)
+    reconciler.reconcile(remote)
+    assertThat(mockEngine.requestHistory.size).isEqualTo(1)
+
+    reconciler.reconcile(remote = mutableListOf())
+    assertThat(mockEngine.requestHistory.size).isEqualTo(2)
   }
 
   @Test
@@ -250,4 +323,9 @@ class BudgetReconcilerTest {
       encryptKeyId = encryptKeyId,
       owner = null,
     )
+
+  private companion object {
+    val TOKEN = Token(value = "abc-123")
+    val SERVER_URL = ServerUrl(Https, "test.unused.com")
+  }
 }
