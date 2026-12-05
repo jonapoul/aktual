@@ -7,6 +7,7 @@ import aktual.budget.sync.vm.DownloadState.Done
 import aktual.budget.sync.vm.DownloadState.Failure
 import aktual.budget.sync.vm.DownloadState.InProgress
 import aktual.budget.utils.BudgetFiles
+import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.bytes
 import aktual.log
@@ -27,6 +28,7 @@ internal constructor(
   private val budgetFiles: BudgetFiles,
   private val syncApi: SyncApi,
   private val token: Token,
+  private val server: ServerUrl,
 ) {
   fun download(budgetId: BudgetId): Flow<DownloadState> = flow {
     emitState(budgetId)
@@ -64,7 +66,7 @@ internal constructor(
 
   private fun deleteDir(id: BudgetId) {
     with(budgetFiles) {
-      val dir = directory(id)
+      val dir = directory(id, server)
       fileSystem.deleteRecursively(dir)
     }
   }

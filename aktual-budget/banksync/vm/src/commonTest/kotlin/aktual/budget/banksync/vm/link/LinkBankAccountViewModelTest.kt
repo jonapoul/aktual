@@ -443,7 +443,7 @@ class LinkBankAccountViewModelTest {
     enableBanking: Boolean = false,
     action: suspend TestContext.() -> Unit,
   ) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use { d ->
       val context = TestContext(this, buildDatabase(d), d, goCardless, enableBanking)
       AccountDao(context.database).insert(id = ACCOUNT, name = "Cash")

@@ -1842,7 +1842,7 @@ class EditTransactionViewModelTest {
 
   // Like runDatabaseTest, with a SyncDao that makes changes as a sync would
   private fun runSyncedTest(action: suspend BudgetDatabase.(TestScope, SyncDao) -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       action(database, this, SyncDao(database, driver, Clock.System))
@@ -1882,7 +1882,7 @@ class EditTransactionViewModelTest {
 
   @Test
   fun `Categories show their balance in the transaction's month while they're picked`() = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       BUDGET.forEach { sql -> driver.execute(identifier = null, sql = sql, parameters = 0).await() }

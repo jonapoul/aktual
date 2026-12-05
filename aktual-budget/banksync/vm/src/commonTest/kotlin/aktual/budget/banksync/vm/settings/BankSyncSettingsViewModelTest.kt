@@ -253,7 +253,7 @@ class BankSyncSettingsViewModelTest {
   }
 
   private fun runSettingsTest(action: suspend TestContext.() -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use { d ->
       val context = TestContext(this, buildDatabase(d), d)
       AccountDao(context.database).insert(id = ACCOUNT, name = "Checking")

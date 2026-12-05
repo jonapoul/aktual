@@ -71,7 +71,7 @@ class ListRulesViewModelTest {
 
   @Test
   fun `Retry recovers from a failed load`() = runTest {
-    inMemoryDriverFactory().create(BudgetId("abc-123")).use { driver ->
+    inMemoryDriverFactory().create(BudgetId("abc-123"), server = null).use { driver ->
       val database = buildDatabase(driver)
       driver.run("INSERT INTO rules (id, conditions, actions) VALUES ('a', 'not json', '[]')")
       val viewModel = database.createViewModel(this)

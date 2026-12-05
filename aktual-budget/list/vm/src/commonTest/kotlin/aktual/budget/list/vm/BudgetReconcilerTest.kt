@@ -9,6 +9,7 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.di.BudgetGraph
 import aktual.prefs.KeyPreferences
 import aktual.test.SyncResponses
 import aktual.test.TemporaryFolder
@@ -29,6 +30,7 @@ import io.ktor.http.HttpStatusCode.Companion.BadRequest
 import io.ktor.http.HttpStatusCode.Companion.Forbidden
 import io.ktor.http.HttpStatusCode.Companion.InternalServerError
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -41,6 +43,7 @@ class BudgetReconcilerTest {
   private lateinit var reconciler: BudgetReconciler
   private lateinit var files: BudgetFiles
   private lateinit var keyPreferences: KeyPreferences
+  private var openBudget: BudgetGraph? = null
   private val mockEngine: MockEngine.Queue = emptyMockEngine()
 
   @AfterTest
@@ -55,6 +58,7 @@ class BudgetReconcilerTest {
       keyPreferences = mockk { coEvery { contains(any()) } returns hasKeys }
       reconciler =
         BudgetReconciler(
+          server = SERVER_URL,
           files = files,
           keyPreferences = keyPreferences,
           contexts = contexts,
@@ -64,6 +68,7 @@ class BudgetReconcilerTest {
               syncApi = SyncApiImpl(testHttpClient(mockEngine), SYSTEM, SERVER_URL),
               contexts = contexts,
             ),
+          runLevelState = mockk { every { get(BudgetGraph::class) } answers { openBudget } },
         )
       action()
     }
@@ -194,8 +199,69 @@ class BudgetReconcilerTest {
   }
 
   @Test
+  fun `Shared budget moves into the server's folder once the server lists it`() =
+    runReconcilerTest {
+      seedLocal(BudgetId("a"), groupId = "g1", name = "Main")
+
+      reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+
+      assertThat(files.listAllDirectories())
+        .containsExactly(files.serverDirectory(SERVER_URL) / "a")
+    }
+
+  @Test
+  fun `Open shared budget isn't moved`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Main")
+    openBudget = mockk { every { id } returns BudgetId("a") }
+
+    reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
+
+    assertThat(files.listAllDirectories()).containsExactly(files.directoryPath / "a")
+  }
+
+  @Test
+  fun `Shared budget the server doesn't list stays shared`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Orphan")
+    mockEngine += { respondJson(SyncResponses.GET_USER_FILE_INFO_NO_FILE_400, BadRequest) }
+
+    reconciler.reconcile(remote = emptyList())
+
+    assertThat(files.listAllDirectories()).containsExactly(files.directoryPath / "a")
+  }
+
+  @Test
+  fun `Another server's budgets are hidden`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Elsewhere", server = OTHER_SERVER_URL)
+
+    val result = reconciler.reconcile(remote = emptyList())
+
+    assertThat(result).isEmpty()
+    assertThat(mockEngine.requestHistory).isEmpty()
+  }
+
+  @Test
+  fun `This server's budget missing from its list is Broken`() = runReconcilerTest {
+    seedLocal(BudgetId("a"), groupId = "g1", name = "Orphan", server = SERVER_URL)
+    mockEngine += { respondJson(SyncResponses.GET_USER_FILE_INFO_NO_FILE_400, BadRequest) }
+
+    val result = reconciler.reconcile(remote = emptyList())
+
+    assertThat(result)
+      .containsExactly(
+        Budget.Broken(
+          name = "Orphan",
+          hasKey = false,
+          encryptKeyId = null,
+          cloudFileId = BudgetId("a"),
+          groupId = "g1",
+          localId = BudgetId("a"),
+        ),
+      )
+  }
+
+  @Test
   fun `Local without cloud metadata is Local`() = runReconcilerTest {
-    files.directory(BudgetId("a"), mkdirs = true)
+    files.directory(BudgetId("a"), server = null, mkdirs = true)
 
     val result = reconciler.reconcile(remote = emptyList())
 
@@ -230,7 +296,7 @@ class BudgetReconcilerTest {
     // Mimic a freshly downloaded budget: directory named after the cloud file id, but metadata.json
     // not written yet. This must collapse to a single entry rather than emitting both a Remote and
     // a Local sharing the same directoryId
-    files.directory(BudgetId("a"), mkdirs = true)
+    files.directory(BudgetId("a"), server = null, mkdirs = true)
 
     val result =
       reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
@@ -308,10 +374,12 @@ class BudgetReconcilerTest {
     groupId: String,
     name: String,
     cloudFileId: String = id.value,
+    server: ServerUrl? = null,
   ) {
+    if (server != null) files.createInServer(id, server)
     val metadata =
       DbMetadata(cloudFileId = BudgetId(cloudFileId), groupId = groupId, budgetName = name)
-    files.writeMetadata(id, metadata)
+    files.writeMetadata(id, server, metadata)
   }
 
   private fun userFile(id: String, groupId: String, name: String, encryptKeyId: KeyId? = null) =
@@ -327,5 +395,6 @@ class BudgetReconcilerTest {
   private companion object {
     val TOKEN = Token(value = "abc-123")
     val SERVER_URL = ServerUrl(Https, "test.unused.com")
+    val OTHER_SERVER_URL = ServerUrl(Http, "localhost:5006")
   }
 }

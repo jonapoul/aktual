@@ -16,6 +16,7 @@ import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
 import aktual.core.model.Password
 import aktual.core.model.Percent
+import aktual.core.model.ServerUrl
 import aktual.core.utils.Calendar
 import aktual.di.LoggedInScope
 import aktual.di.RunLevelController
@@ -61,6 +62,7 @@ internal constructor(
   private val infoFetcher: BudgetInfoFetcher,
   private val decrypter: FileDecrypter,
   private val importer: BudgetImporter,
+  private val serverUrl: ServerUrl,
   private val calendar: Calendar,
   private val files: BudgetFiles,
   private val keyFetcher: KeyFetcher,
@@ -291,7 +293,7 @@ internal constructor(
   private suspend fun importDatabase(path: Path, userFile: UserFile) {
     // The stored file on the server might be out-of-date with a few keys
     val result =
-      importer(userFile.fileId, path) { meta ->
+      importer(userFile.fileId, path, serverUrl) { meta ->
         meta
           .set(CloudFileId, userFile.fileId)
           .set(GroupId, userFile.groupId)

@@ -41,7 +41,7 @@ class BudgetCreatorTest {
 
     val expected = DbMetadata(id = BUDGET_ID.value, budgetName = "My Finances")
     assertThat(metadata).isEqualTo(expected)
-    assertThat(files.readMetadata(BUDGET_ID)).isEqualTo(expected)
+    assertThat(files.readMetadata(BUDGET_ID, server = null)).isEqualTo(expected)
   }
 
   @Test
@@ -80,7 +80,7 @@ class BudgetCreatorTest {
 
   @Test
   fun `Delete the directory on failure`() = runTest {
-    val failing = SqlDriverFactory { error("Broken") }
+    val failing = SqlDriverFactory { _, _ -> error("Broken") }
     val creator =
       BudgetCreatorImpl(
         driverFactory = failing,
@@ -88,12 +88,12 @@ class BudgetCreatorTest {
         uuids = UuidGenerator { "id-${nextId++}" },
         contexts = TestCoroutineContexts(EmptyCoroutineContext),
       )
-    files.directory(BUDGET_ID, mkdirs = true)
+    files.directory(BUDGET_ID, server = null, mkdirs = true)
 
     val metadata = creator(BUDGET_ID, "My Finances")
 
     assertThat(metadata).isNull()
-    assertThat(files.directory(BUDGET_ID)).doesNotExistOn(files.fileSystem)
+    assertThat(files.directory(BUDGET_ID, server = null)).doesNotExistOn(files.fileSystem)
   }
 
   private fun creator(uuids: UuidGenerator = UuidGenerator { "id-${nextId++}" }) =
@@ -105,7 +105,7 @@ class BudgetCreatorTest {
     )
 
   private suspend fun openDatabase(block: suspend (SqlDriver, BudgetDatabase) -> Unit) =
-    AndroidxSqlDriverFactory(files).create(BUDGET_ID).use { driver ->
+    AndroidxSqlDriverFactory(files).create(BUDGET_ID, server = null).use { driver ->
       block(driver, buildDatabase(driver))
     }
 

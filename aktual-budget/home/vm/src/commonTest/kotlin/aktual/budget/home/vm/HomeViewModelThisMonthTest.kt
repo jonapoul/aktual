@@ -117,7 +117,7 @@ class HomeViewModelThisMonthTest {
     budget: String,
     action: suspend TestScope.(HomeViewModel, BudgetDatabase) -> Unit,
   ) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       (SETUP + budget).forEach { sql -> driver.run(sql) }

@@ -61,6 +61,7 @@ class BudgetFileDownloaderTest {
         budgetFiles = budgetFiles,
         syncApi = syncApi,
         token = TOKEN,
+        server = SERVER_URL,
       )
     action()
   }

@@ -267,7 +267,7 @@ internal class CategoryWriterTest {
   }
 
   private fun runCategoryTest(action: suspend CategoryTestScope.() -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       val contexts = TestCoroutineContexts(EmptyCoroutineContext)

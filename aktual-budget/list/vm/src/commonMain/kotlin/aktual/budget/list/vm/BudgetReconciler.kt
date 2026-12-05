@@ -13,27 +13,34 @@ import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.LocalBudget
 import aktual.budget.utils.BudgetFiles
 import aktual.core.model.KeyId
+import aktual.core.model.ServerUrl
+import aktual.di.BudgetGraph
+import aktual.di.RunLevelState
+import aktual.log
 import aktual.prefs.KeyPreferences
 import alakazam.kotlin.CoroutineContexts
 import dev.zacsweers.metro.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.withContext
+import okio.IOException
 
 @Inject
 class BudgetReconciler
 internal constructor(
+  private val server: ServerUrl,
   private val files: BudgetFiles,
   private val keyPreferences: KeyPreferences,
   private val contexts: CoroutineContexts,
   private val accessChecker: BudgetAccessChecker,
+  private val runLevelState: RunLevelState,
 ) {
   // Reconcile runs every half second, so only ask the server once per fetched file list
   private var checkedRemote: List<UserFile>? = null
   private val deniedByCloudId = mutableMapOf<BudgetId, Boolean>()
 
   suspend fun reconcile(remote: List<UserFile>?): List<Budget> {
-    val locals = withContext(contexts.io) { files.listLocal() }
+    val locals = withContext(contexts.io) { files.listLocal(server) }
     val localsByCloudId =
       locals.mapNotNull { local -> local.metadata?.cloudFileIdOrNull?.let { it to local } }.toMap()
     // A downloaded budget's directory is named after its cloud file id, so also match locals by
@@ -51,6 +58,7 @@ internal constructor(
 
     for (file in remote.filter { it.deleted == 0 }) {
       val local = localsByCloudId[file.fileId] ?: localsById[file.fileId]
+      if (local != null) moveToServer(local.id)
       val encryptKeyId = file.encryptKeyId?.value
       val hasKey = file.encryptKeyId in keyPreferences
       val users = file.usersWithAccess.toModelList()
@@ -106,6 +114,18 @@ internal constructor(
     }
 
     return out.sortedBy { it.name }
+  }
+
+  // Budgets downloaded before each server got its own folder sit in the shared one, so move them
+  // once their server lists them. The open budget's database is in use, so it waits until closed
+  private suspend fun moveToServer(id: BudgetId) {
+    if (runLevelState[BudgetGraph::class]?.id == id) return
+    try {
+      val moved = withContext(contexts.io) { files.moveToServer(id, server) }
+      if (moved) log.i { "Moved $id into $server's folder" }
+    } catch (e: IOException) {
+      log.w(e) { "Failed moving $id into $server's folder" }
+    }
   }
 
   /** Null when another user of this server downloaded it here, since they still see it. */

@@ -356,7 +356,7 @@ class BudgetViewModelTest {
 
   @Test
   fun `Fails when the database can't be read`() = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("closed"))
+    val driver = inMemoryDriverFactory().create(BudgetId("closed"), server = null)
     driver.close()
     val viewModel = buildDatabase(driver).createViewModel(this, month = null)
     viewModel.state.test {
@@ -369,7 +369,7 @@ class BudgetViewModelTest {
 
   @Test
   fun `Nothing to show without categories`() = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("empty"))
+    val driver = inMemoryDriverFactory().create(BudgetId("empty"), server = null)
     driver.use {
       val viewModel = buildDatabase(driver).createViewModel(this, month = null)
       viewModel.state.test {
@@ -529,7 +529,7 @@ class BudgetViewModelTest {
     extra: List<String> = emptyList(),
     action: suspend TestScope.(BudgetViewModel, BudgetDatabase) -> Unit,
   ) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       (SETUP + extra).forEach { sql -> driver.run(sql) }

@@ -131,7 +131,7 @@ class HomeViewModelAttentionTest {
     before: suspend BudgetDatabase.() -> Unit = {},
     action: suspend TestScope.(HomeViewModel, BudgetDatabase, SqlDriver) -> Unit,
   ) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       (SETUP + setup).forEach { sql -> driver.run(sql) }

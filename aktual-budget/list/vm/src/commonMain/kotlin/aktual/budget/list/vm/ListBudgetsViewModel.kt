@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
 class ListBudgetsViewModel
 internal constructor(
   private val token: Token,
+  private val server: ServerUrl,
   private val preferences: AppPreferences,
   private val budgetListFetcher: BudgetListFetcher,
   private val reconciler: BudgetReconciler,
@@ -129,7 +130,9 @@ internal constructor(
     val id = budget.directoryId
     viewModelScope.launch {
       val metadata =
-        if (budget.canOpenLocally()) withContext(contexts.io) { files.readMetadata(id) } else null
+        budget
+          .takeIf { it.canOpenLocally() }
+          ?.let { withContext(contexts.io) { files.readMetadata(id, server) } }
 
       if (metadata == null) {
         // Downloads by cloud file ID, so encrypted budgets get their key asked for
@@ -174,7 +177,7 @@ internal constructor(
 
     viewModelScope.launch {
       with(files) {
-        val budgetDir = directory(id)
+        val budgetDir = directory(id, server)
         withContext(contexts.io) { fileSystem.deleteRecursively(budgetDir) }
       }
       clearLastOpenedIfMatches(id)
@@ -200,7 +203,7 @@ internal constructor(
     mutableDeletingState.update { DeletingState.Active(deletingLocal = true) }
     viewModelScope.launch {
       with(files) {
-        val budgetDir = directory(id)
+        val budgetDir = directory(id, server)
         if (fileSystem.exists(budgetDir)) {
           withContext(contexts.io) { fileSystem.deleteRecursively(budgetDir) }
         }

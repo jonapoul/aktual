@@ -4,6 +4,7 @@ import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.SqlDriverFactory
 import aktual.budget.db.buildDatabase
 import aktual.budget.model.BudgetId
+import aktual.core.model.ServerUrl
 import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
@@ -22,7 +23,7 @@ fun runDatabaseTest(
   driverFactory: SqlDriverFactory = inMemoryDriverFactory(),
   action: suspend BudgetDatabase.(TestScope) -> Unit,
 ) = runTest {
-  val driver = driverFactory.create(id)
+  val driver = driverFactory.create(id, server = null)
   val database = buildDatabase(driver)
   driver.use { action(database, this) }
 }
@@ -30,7 +31,7 @@ fun runDatabaseTest(
 private class JdbcSqlDriverFactory(private val url: String) : SqlDriverFactory {
   constructor(file: File) : this(url = "jdbc:sqlite:${file.absolutePath}")
 
-  override fun create(budgetId: BudgetId): SqlDriver {
+  override fun create(budgetId: BudgetId, server: ServerUrl?): SqlDriver {
     // A Robolectric test registers the driver from its sandbox classloader, which DriverManager
     // then hides from plain JVM tests in the same process. Loading it here registers it for ours
     Class.forName("org.sqlite.JDBC")

@@ -47,7 +47,7 @@ class DatabaseMigrationTest {
 
   @Test
   fun `Fresh database has all migrations seeded by onCreate`() = runTest {
-    driver = AndroidxSqlDriverFactory(budgetFiles).create(BUDGET_ID)
+    driver = AndroidxSqlDriverFactory(budgetFiles).create(BUDGET_ID, server = null)
     val db = buildDatabase(driver)
     migrateDatabase(driver, db)
 
@@ -57,7 +57,7 @@ class DatabaseMigrationTest {
 
   @Test
   fun `Pre-Aktual migrations all come before Aktual's`() = runTest {
-    driver = AndroidxSqlDriverFactory(budgetFiles).create(BUDGET_ID)
+    driver = AndroidxSqlDriverFactory(budgetFiles).create(BUDGET_ID, server = null)
     assertThat(PreAktualMigrations).isEqualTo(PreAktualMigrations.sorted())
     assertThat(PreAktualMigrations.last() < DatabaseMigrations.first().first).isTrue()
   }
@@ -65,7 +65,7 @@ class DatabaseMigrationTest {
   @Test
   fun `Opening existing file and validate migrations`() = runTest {
     val file = loadDatabaseIntoFile()
-    driver = AndroidxSqlDriverFactory(budgetFiles).create(BUDGET_ID)
+    driver = AndroidxSqlDriverFactory(budgetFiles).create(BUDGET_ID, server = null)
 
     // DB starts at migration number 1738491452000
     val db = buildDatabase(driver)
@@ -185,7 +185,7 @@ class DatabaseMigrationTest {
   }
 
   private fun loadDatabaseIntoFile(): File {
-    val databaseFile = budgetFiles.database(BUDGET_ID, mkdirs = true).toFile()
+    val databaseFile = budgetFiles.database(BUDGET_ID, server = null, mkdirs = true).toFile()
     getResourceAsStream("test-db.sqlite").use { input ->
       databaseFile.outputStream().use { output -> input.copyTo(output) }
     }

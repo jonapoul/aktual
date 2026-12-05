@@ -27,7 +27,7 @@ class ZipBudgetImporterTest {
     var copied: String? = null
     var updated: DbMetadata? = null
     val importer =
-      importer(files) { _, zip, update ->
+      importer(files) { _, zip, _, update ->
         copied = files.fileSystem.read(zip) { readUtf8() }
         val meta = update(CLOUD_METADATA)
         updated = meta
@@ -45,7 +45,7 @@ class ZipBudgetImporterTest {
   @Test
   fun `Failing to read the file is a failure`() = runTest {
     val files = testBudgetFiles(temporaryFolder)
-    val importer = importer(files) { _, _, _ -> error("Shouldn't import") }
+    val importer = importer(files) { _, _, _, _ -> error("Shouldn't import") }
 
     val import = importer.import { throw IOException("Gone") }
 

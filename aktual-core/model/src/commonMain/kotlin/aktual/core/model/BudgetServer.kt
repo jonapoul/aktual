@@ -11,3 +11,6 @@ sealed interface BudgetServer {
 
 val BudgetServer.isApiKeySession: Boolean
   get() = this is Remote && token.isApiKey
+
+val BudgetServer.urlOrNull: ServerUrl?
+  get() = (this as? Remote)?.url
