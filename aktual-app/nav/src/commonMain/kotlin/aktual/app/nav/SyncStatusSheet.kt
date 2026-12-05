@@ -9,19 +9,22 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.CardColumn
+import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formatted
+import aktual.core.ui.padding
 import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,6 +39,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.heading
@@ -98,10 +102,7 @@ private fun SyncStatusSheetContent(
 
 @Composable
 private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
-  CardColumn(
-    modifier = Modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
-  ) {
+  SheetCard {
     val text = if (state is Inactive) Strings.syncSheetIdle else state.text()
     val tint = state.sheetTint(colors)
     val transition = rememberInfiniteTransition(label = "sync")
@@ -135,10 +136,7 @@ private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
 
 @Composable
 private fun LastFailure(failure: SyncFailure) {
-  CardColumn(
-    modifier = Modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
-  ) {
+  SheetCard {
     Text(
       text = Strings.syncSheetLastFailure(failure.time.formattedTime()),
       style = typography.bodyLarge.tabular(),
@@ -159,6 +157,19 @@ private fun LastFailure(failure: SyncFailure) {
     }
   }
 }
+
+// Cards share modalBackground in most themes, so they'd vanish on the sheet
+@Composable
+private fun SheetCard(content: @Composable ColumnScope.() -> Unit) =
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(CardShape)
+        .background(colors.backgroundPage, CardShape)
+        .padding(Dimens.VeryLarge.padding),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+    content = content,
+  )
 
 @Composable
 private fun SyncState.Failure.description(): String =
