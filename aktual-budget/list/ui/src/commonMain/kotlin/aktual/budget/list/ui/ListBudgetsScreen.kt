@@ -9,7 +9,7 @@ import aktual.budget.list.vm.ListBudgetsViewModel
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.budget.model.directoryId
-import aktual.budget.sync.components.SyncBudgetDialog
+import aktual.budget.sync.components.SyncBudgetSheet
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
@@ -92,7 +92,7 @@ fun ListBudgetsScreen(
   val currentUserId by viewModel.currentUserId.collectAsStateWithLifecycle()
   val passwordNeedsUpgrade by viewModel.passwordNeedsUpgrade.collectAsStateWithLifecycle()
 
-  var budgetToSync by remember { mutableStateOf<BudgetId?>(null) }
+  var budgetToSync by remember { mutableStateOf<ListBudgetsEvent.ShowSyncSheet?>(null) }
   var showImport by remember { mutableStateOf(false) }
   var showCreate by remember { mutableStateOf(false) }
 
@@ -106,7 +106,7 @@ fun ListBudgetsScreen(
         }
         ListBudgetsEvent.LogOut -> logOut()
         ListBudgetsEvent.SignOut -> signOut()
-        is ShowSyncDialog -> budgetToSync = event.id
+        is ShowSyncSheet -> budgetToSync = event
       }
     }
   }
@@ -159,10 +159,12 @@ fun ListBudgetsScreen(
     )
   }
 
-  budgetToSync?.let { id ->
-    SyncBudgetDialog(
-      budgetId = id,
-      onSyncComplete = { viewModel.onSyncComplete(id) },
+  budgetToSync?.let { sync ->
+    SyncBudgetSheet(
+      budgetId = sync.id,
+      budgetName = sync.name,
+      serverUrl = serverUrl,
+      onSyncComplete = { viewModel.onSyncComplete(sync.id) },
       onDismissRequest = { budgetToSync = null },
     )
   }

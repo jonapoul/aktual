@@ -235,7 +235,7 @@ class ListBudgetsViewModelTest {
     viewModel.event.test {
       viewModel.openBudget(synced(encryptKeyId = "key"))
       runCurrent()
-      assertThat(awaitItem()).isEqualTo(ListBudgetsEvent.ShowSyncDialog(CLOUD_ID))
+      assertThat(awaitItem()).isEqualTo(ListBudgetsEvent.ShowSyncSheet(CLOUD_ID, "Household"))
     }
 
     assertThat(opened).isEmpty()

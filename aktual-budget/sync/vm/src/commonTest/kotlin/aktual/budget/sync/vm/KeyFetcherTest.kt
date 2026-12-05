@@ -6,7 +6,6 @@ import aktual.api.model.account.FailureReason
 import aktual.budget.encryption.BufferDecrypter
 import aktual.budget.encryption.BufferDecrypterImpl
 import aktual.budget.model.BudgetId
-import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.base64
@@ -107,7 +106,7 @@ class KeyFetcherTest {
     val result = keyFetcher(BUDGET_ID, CORRECT_PASSWORD)
 
     // then
-    assertThat(result).isEqualTo(FetchKeyResult.UnsupportedKey)
+    assertThat(result).isEqualTo(UnsupportedKey)
   }
 
   @Test
@@ -135,22 +134,10 @@ class KeyFetcherTest {
     val TOKEN = Token(value = "xyz-789")
     val SERVER_URL = ServerUrl(Https, "test.server.com")
 
-    val CORRECT_PASSWORD = Password("P@ssw0rd!")
+    val CORRECT_PASSWORD = TEST_KEY_PASSWORD
+    val VALID_RESPONSE = TEST_KEY_RESPONSE
 
-    val VALID_RESPONSE =
-      """
-      {
-        "status": "ok",
-        "data": {
-          "id": "a57fc3bf-fa98-44f2-82b7-54b4755703a9",
-          "salt": "1EqpueIJKQLC8Sbyfr0mH3Am+wyB0J6TTteJg/Yux0I=",
-          "test": "{\"value\":\"CSoGSJ0+CX+sTq4xkaOBIVXoALreifDvbZ9Vwdx5R/yZPwwfoaMViDn/DH6J4mDuebTD5XF13z9PbzMw4hR4DJFD3OJKKtSDen0ozNfGxhQRELkGKLcsWMxzhjWDM1LQjRi9PUi2mEA=\",\"meta\":{\"keyId\":\"a57fc3bf-fa98-44f2-82b7-54b4755703a9\",\"algorithm\":\"aes-256-gcm\",\"iv\":\"dzrtFWZRScdJy6xq\",\"authTag\":\"hJodLzlWpyS4w9ZSn/iyfQ==\"}}"
-        }
-      }
-      """
-        .trimIndent()
-
-    val KDF_RESPONSE =
+    const val KDF_RESPONSE =
       """
       {
         "status": "ok",

@@ -15,7 +15,6 @@ import aktual.budget.sync.vm.SyncStep.ValidatingDatabase
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
 import aktual.core.model.Password
-import aktual.core.model.Percent
 import aktual.core.model.ServerUrl
 import aktual.core.utils.Calendar
 import aktual.di.LoggedInScope
@@ -37,7 +36,6 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
@@ -88,6 +86,7 @@ internal constructor(
         states.all { it == Succeeded } -> Succeeded
         states.any { it is InProgress } -> InProgress
         states.any { it is Failed } -> Failed
+        states.any { it == NeedsPassword } -> NeedsPassword
         else -> InProgress
       }
     }
@@ -124,19 +123,26 @@ internal constructor(
   fun confirmKeyPassword() {
     log.v { "confirmKeyPassword" }
     val state = mutablePasswordState.value
+    if (state !is Active || state.input.value.isEmpty()) return
     dismissKeyPasswordDialog()
     val cachedData = cachedData
     val meta = cachedData?.meta
     val keyId = meta?.keyId
 
     @Suppress("ComplexCondition")
-    if (state !is Active || cachedData == null || meta == null || keyId == null) {
+    if (cachedData == null || meta == null || keyId == null) {
       error("Should never happen? state=$state, cachedData=$cachedData, meta=$meta, keyId=$keyId")
     }
 
     setStepState(ValidatingDatabase, IndefiniteProgress)
     viewModelScope.launch {
       when (val fetched = keyFetcher(budgetId, keyPassword = state.input)) {
+        TestFailure -> {
+          log.w { "Wrong key password" }
+          setStepState(ValidatingDatabase, NeedsPassword)
+          mutablePasswordState.update { KeyPasswordState.Active(state.input, isWrong = true) }
+        }
+
         is FetchKeyResult.Failure -> {
           log.w { "Failed fetching keys: $fetched" }
           handleDecryptFailure(
@@ -226,7 +232,7 @@ internal constructor(
     fileDownloader.download(budgetId).collect { state ->
       val stepState =
         when (state) {
-          is InProgress -> SyncStepState.DefiniteProgress(state.toPercent())
+          is InProgress -> SyncStepState.DefiniteProgress(state.read, state.total)
 
           is Failure -> SyncStepState.Failed(state.message)
 
@@ -239,8 +245,6 @@ internal constructor(
     }
     return downloadedDbPath
   }
-
-  private fun DownloadState.InProgress.toPercent() = Percent(read.numBytes, total.numBytes)
 
   @Suppress("ExplicitCollectionElementAccessMethod")
   private fun setStepState(step: SyncStep, state: SyncStepState) {
@@ -278,13 +282,9 @@ internal constructor(
 
         MissingKey -> {
           cachedData = CachedEncryptedData(encryptedPath, userFile, meta)
-
-          viewModelScope.launch {
-            delay(500.milliseconds)
-            mutablePasswordState.update { KeyPasswordState.Active(Empty) }
-          }
-
-          "Missing key"
+          setStepState(ValidatingDatabase, NeedsPassword)
+          mutablePasswordState.update { KeyPasswordState.Active(Empty) }
+          return
         }
       }
     setStepState(ValidatingDatabase, SyncStepState.Failed(message))

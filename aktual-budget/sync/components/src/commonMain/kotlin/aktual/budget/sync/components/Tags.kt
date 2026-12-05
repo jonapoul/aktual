@@ -1,5 +1,5 @@
 package aktual.budget.sync.components
 
 internal object Tags {
-  const val KeyPasswordDialogLearnMore = "sync:keyDialog:learnMore"
+  const val KeyPasswordLearnMore = "sync:keyPassword:learnMore"
 }

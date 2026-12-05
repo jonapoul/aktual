@@ -12,72 +12,81 @@ import aktual.budget.sync.vm.SyncStepState
 import aktual.budget.sync.vm.SyncStepState.DefiniteProgress
 import aktual.budget.sync.vm.SyncStepState.Failed
 import aktual.budget.sync.vm.SyncStepState.IndefiniteProgress
+import aktual.budget.sync.vm.SyncStepState.NeedsPassword
 import aktual.budget.sync.vm.SyncStepState.NotStarted
 import aktual.budget.sync.vm.SyncStepState.Succeeded
-import aktual.core.model.percent
+import aktual.core.model.MB
+import aktual.core.model.Password
 import aktual.core.ui.ColorParamsProvider
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 
-internal data class SyncBudgetDialogParams(
+internal data class SyncBudgetSheetParams(
   val overallState: SyncOverallState,
   val passwordState: KeyPasswordState,
   val stepStates: ImmutableMap<SyncStep, SyncStepState>,
 )
 
-internal class SyncBudgetDialogProvider :
-  ColorParamsProvider<SyncBudgetDialogParams>(
-    SyncBudgetDialogParams(
-      overallState = SyncOverallState.NotStarted,
-      passwordState = Inactive,
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to NotStarted,
-          DownloadingDatabase to NotStarted,
-          ValidatingDatabase to NotStarted,
-        ),
-    ),
-    SyncBudgetDialogParams(
+internal class SyncBudgetSheetProvider :
+  ColorParamsProvider<SyncBudgetSheetParams>(
+    SyncBudgetSheetParams(
       overallState = InProgress,
       passwordState = Inactive,
       stepStates =
         persistentMapOf(
           FetchingFileInfo to IndefiniteProgress,
-          DownloadingDatabase to DefiniteProgress(50.percent),
+          DownloadingDatabase to DefiniteProgress(read = 0.3.MB, total = 4.2.MB),
           ValidatingDatabase to NotStarted,
         ),
     ),
-    SyncBudgetDialogParams(
-      overallState = SyncOverallState.Succeeded,
+    SyncBudgetSheetParams(
+      overallState = InProgress,
+      passwordState = Inactive,
+      stepStates =
+        persistentMapOf(
+          FetchingFileInfo to Succeeded,
+          DownloadingDatabase to DefiniteProgress(read = 1.9.MB, total = 4.2.MB),
+          ValidatingDatabase to NotStarted,
+        ),
+    ),
+    SyncBudgetSheetParams(
+      overallState = InProgress,
       passwordState = Inactive,
       stepStates =
         persistentMapOf(
           FetchingFileInfo to Succeeded,
           DownloadingDatabase to Succeeded,
-          ValidatingDatabase to Succeeded,
+          ValidatingDatabase to IndefiniteProgress,
         ),
     ),
-    SyncBudgetDialogParams(
+    SyncBudgetSheetParams(
       overallState = SyncOverallState.Failed,
       passwordState = Inactive,
       stepStates =
         persistentMapOf(
-          FetchingFileInfo to Failed("Some error"),
-          DownloadingDatabase to Failed("Whatever"),
-          ValidatingDatabase to
-            Failed(
-              "Another error but this one's a lot longer, to see how it handles wrapping text",
-            ),
+          FetchingFileInfo to Succeeded,
+          DownloadingDatabase to Failed("Server responded with HTTP 502 (Bad Gateway)"),
+          ValidatingDatabase to NotStarted,
         ),
     ),
-    SyncBudgetDialogParams(
-      overallState = SyncOverallState.Failed,
+    SyncBudgetSheetParams(
+      overallState = SyncOverallState.NeedsPassword,
       passwordState = Active(input = Empty),
       stepStates =
         persistentMapOf(
           FetchingFileInfo to Succeeded,
           DownloadingDatabase to Succeeded,
-          ValidatingDatabase to Failed("Missing Key"),
+          ValidatingDatabase to NeedsPassword,
+        ),
+    ),
+    SyncBudgetSheetParams(
+      overallState = SyncOverallState.NeedsPassword,
+      passwordState = Active(input = Password("hunter2"), isWrong = true),
+      stepStates =
+        persistentMapOf(
+          FetchingFileInfo to Succeeded,
+          DownloadingDatabase to Succeeded,
+          ValidatingDatabase to NeedsPassword,
         ),
     ),
   )

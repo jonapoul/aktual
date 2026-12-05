@@ -137,7 +137,7 @@ internal constructor(
       if (metadata == null) {
         // Downloads by cloud file ID, so encrypted budgets get their key asked for
         val cloudId = (budget as? Cloud)?.cloudFileId ?: id
-        mutableEvent.emit(ListBudgetsEvent.ShowSyncDialog(cloudId))
+        mutableEvent.emit(ListBudgetsEvent.ShowSyncSheet(cloudId, budget.name))
         return@launch
       }
 
