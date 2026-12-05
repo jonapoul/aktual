@@ -1,6 +1,7 @@
 package aktual.app.di
 
 import aktual.core.utils.AppDirectory
+import aktual.core.utils.preferencesFile
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
 import aktual.log
@@ -35,7 +36,7 @@ object DataStoreContainer {
           log.e(e) { "Settings file is corrupted, resetting to defaults" }
           emptyPreferences()
         },
-      produceFile = { dir.resolve("settings.preferences_pb") },
+      produceFile = { appDirectory.preferencesFile().toFile() },
       scope = scope + contexts.io,
       migrations = preferenceMigrations(),
     )

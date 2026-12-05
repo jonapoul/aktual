@@ -16,6 +16,7 @@ sealed interface ManageStorageState {
     val budgets: ImmutableList<BudgetStorageItem>,
     val cacheSize: Bytes,
     val logsSize: Bytes,
+    val preferencesSize: Bytes,
     val otherSize: Bytes,
     val dialog: StorageDialog = None,
   ) : ManageStorageState
@@ -32,6 +33,8 @@ sealed interface StorageDialog {
   data class ConfirmClearBudget(val id: BudgetId, val name: String) : StorageDialog
 
   data object ConfirmClearCache : StorageDialog
+
+  data object ConfirmClearLogs : StorageDialog
 
   data object ConfirmClearPreferences : StorageDialog
 }
