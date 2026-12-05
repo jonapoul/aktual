@@ -29,9 +29,9 @@ import aktual.core.ui.PasswordTransformation
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RounderCardShape
 import aktual.core.ui.highlighted
-import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.padding
 import aktual.core.ui.tabular
+import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -68,7 +68,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
@@ -153,7 +152,12 @@ private fun SyncBudgetSheetContent(
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .verticalScrollWithBar()
+        .padding(horizontal = Dimens.Huge)
+        .padding(bottom = 24.dp),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge + Dimens.Large),
   ) {
     Header(budgetName, serverUrl, overallState, stepStates, passwordState)
@@ -376,7 +380,7 @@ private fun PasswordEntry(state: KeyPasswordState.Active, onAction: OnAction<Syn
     }
 
     AktualTextField(
-      modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester(keyboard)),
+      modifier = Modifier.fillMaxWidth(),
       state = textState,
       placeholderText = Strings.syncPasswordPlaceholder,
       singleLine = true,
