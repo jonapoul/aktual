@@ -173,7 +173,7 @@ private fun OptionItem(
 private fun PreviewSystemThemeSheetContent(
   @PreviewParameter(ColorParameters::class) colors: Colors,
 ) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     SystemThemeSheetContent(
       type = DarkTheme,
       customThemeNames = persistentMapOf(),

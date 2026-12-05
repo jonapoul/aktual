@@ -233,7 +233,7 @@ private fun ChangeFailure.accessText(): String =
 private fun PreviewGrantAccessSheet(
   @PreviewParameter(GrantAccessProvider::class) params: ColorParams<GrantAccess>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     GrantAccessSheetContent(sheet = this, onGrant = {}, onCancel = {})
   }
 
@@ -250,7 +250,7 @@ private class GrantAccessProvider :
 private fun PreviewRevokeAccessSheet(
   @PreviewParameter(RevokeAccessProvider::class) params: ColorParams<RevokeAccess>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     RevokeAccessSheetContent(sheet = this, onConfirm = {}, onCancel = {})
   }
 
@@ -266,7 +266,7 @@ private class RevokeAccessProvider :
 private fun PreviewTransferOwnershipSheet(
   @PreviewParameter(TransferOwnershipProvider::class) params: ColorParams<TransferOwnership>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     TransferOwnershipSheetContent(sheet = this, onSelect = {}, onConfirm = {}, onCancel = {})
   }
 

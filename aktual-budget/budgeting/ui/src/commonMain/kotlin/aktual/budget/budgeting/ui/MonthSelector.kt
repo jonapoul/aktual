@@ -353,7 +353,8 @@ private class MonthPickerProvider :
 @Composable
 private fun PreviewMonthPicker(
   @PreviewParameter(MonthPickerProvider::class) params: ColorParams<BudgetState.Loaded>,
-) = PreviewWithColorParams(params) { MonthPickerContent(state = this, onSelect = {}) }
+) =
+  PreviewWithColorParams(params, isModal = true) { MonthPickerContent(state = this, onSelect = {}) }
 
 @Preview(widthDp = 320)
 @Composable

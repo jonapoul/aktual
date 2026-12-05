@@ -157,7 +157,7 @@ private fun EditAccountFields(
 private fun PreviewEditAccount(
   @PreviewParameter(EditAccountStateProvider::class) params: ColorParams<EditAccountState>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     EditAccountContent(
       state = this,
       onName = {},

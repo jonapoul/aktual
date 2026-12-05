@@ -38,6 +38,16 @@
   <string name="sync_clock_drift">Sync failed, check your device time</string>
   <string name="sync_file_not_found">Budget not on server</string>
   <string name="sync_syncing">Syncing…</string>
+  <string name="sync_sheet_title">Sync status</string>
+  <string name="sync_sheet_idle">Idle</string>
+  <string name="sync_sheet_last_success">Last synced: %1$s</string>
+  <string name="sync_sheet_never_synced">Not synced since the budget opened</string>
+  <string name="sync_sheet_last_failure">Last failure: %1$s</string>
+  <string name="sync_sheet_no_token">You aren't logged in to the server.</string>
+  <string name="sync_sheet_clock_drift">The server rejected changes because this device's clock is too far ahead. Fix the device time, then sync again.</string>
+  <string name="sync_sheet_file_not_found">This budget isn't on the server any more.</string>
+  <string name="sync_sheet_failed">Couldn't sync with the server.</string>
+  <string name="sync_sheet_sync_now">Sync now</string>
 
   <string name="month_jan_short">Jan</string>
   <string name="month_feb_short">Feb</string>

@@ -348,7 +348,7 @@ private fun PreviewAttentionCard(
 private fun PreviewOverspentContent(
   @PreviewParameter(OverspentProvider::class) params: ColorParams<AttentionItem.Overspent>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     OverspentContent(categories)
   }
 

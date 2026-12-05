@@ -291,7 +291,7 @@ private fun DeleteAccountMessage(state: Ready) {
 private fun PreviewCloseAccount(
   @PreviewParameter(CloseAccountStateProvider::class) params: ColorParams<CloseAccountState>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     Column {
       CloseAccountContent(
         state = this@PreviewWithColorParams,

@@ -125,4 +125,4 @@ private class QuickActionsProvider : ColorParamsProvider<BudgetType>(Envelope, T
 @Composable
 private fun PreviewQuickActionButtons(
   @PreviewParameter(QuickActionsProvider::class) params: ColorParams<BudgetType>,
-) = PreviewWithColorParams(params) { QuickActionButtons(type = this, onClick = {}) }
+) = PreviewWithColorParams(params, isModal = true) { QuickActionButtons(type = this, onClick = {}) }

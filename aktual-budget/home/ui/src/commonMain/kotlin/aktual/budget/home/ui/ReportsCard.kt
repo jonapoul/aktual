@@ -383,14 +383,17 @@ private fun PreviewReportsCard(
 @Composable
 private fun PreviewPinnedContent(
   @PreviewParameter(PinnedContentProvider::class) params: ColorParams<Loaded>,
-) = PreviewWithColorParams(params) { PinnedContent(state = this, onAction = {}, onPick = {}) }
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    PinnedContent(state = this, onAction = {}, onPick = {})
+  }
 
 @Preview
 @Composable
 private fun PreviewPickerContent(
   @PreviewParameter(PickerContentProvider::class) params: ColorParams<ImmutableList<ReportPage>>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     PickerContent(choices = this, pinned = PREVIEW_REPORTS.reports, onBack = {}, onPick = {})
   }
 

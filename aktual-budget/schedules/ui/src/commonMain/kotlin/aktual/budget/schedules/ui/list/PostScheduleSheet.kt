@@ -95,7 +95,7 @@ private fun Colors.option(): ListItemColors =
 private fun PreviewPostScheduleSheet(
   @PreviewParameter(PostScheduleSheetProvider::class) params: ColorParams<LocalDate>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     PostScheduleSheetContent(schedule = scheduleA, today = this, onPost = {})
   }
 

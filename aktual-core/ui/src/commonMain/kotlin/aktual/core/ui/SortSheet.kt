@@ -69,7 +69,7 @@ private fun <F> SortSheetContent(
 @Preview
 @Composable
 private fun PreviewSortSheet(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     SortSheetContent(
       fields = persistentListOf("Name", "Date"),
       field = "Name",

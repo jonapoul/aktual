@@ -311,7 +311,7 @@ private val HintSpacing = 6.dp
 private fun PreviewEditUserSheet(
   @PreviewParameter(EditUserProvider::class) params: ColorParams<EditUser>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     EditUserSheetContent(
       sheet = this,
       userName = rememberTextFieldState(user?.userName.orEmpty()),
@@ -339,7 +339,7 @@ private class EditUserProvider :
 private fun PreviewDeleteUserSheet(
   @PreviewParameter(DeleteUserProvider::class) params: ColorParams<DeleteUser>,
 ) =
-  PreviewWithColorParams(params) {
+  PreviewWithColorParams(params, isModal = true) {
     DeleteUserSheetContent(sheet = this, onConfirm = {}, onCancel = {})
   }
 

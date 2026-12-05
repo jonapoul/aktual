@@ -127,7 +127,7 @@ internal fun LogLevelRow(
 private fun PreviewLogLevelSheetContent(
   @PreviewParameter(ColorParameters::class) colors: Colors,
 ) =
-  PreviewWithColors(colors) {
+  PreviewWithColors(colors, isModal = true) {
     LogLevelSheetContent(
       filters =
         LogFilters(query = "", priorities = persistentSetOf(INFO, WARN), tags = persistentSetOf()),

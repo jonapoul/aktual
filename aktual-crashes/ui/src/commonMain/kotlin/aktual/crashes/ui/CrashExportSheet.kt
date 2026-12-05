@@ -120,4 +120,6 @@ private fun IncludeChip(text: String, isSelected: Boolean, onClick: () -> Unit) 
 @Preview
 @Composable
 private fun PreviewCrashExportSheet(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) { CrashExportSheetContent(canShare = true, onExport = { _, _ -> }) }
+  PreviewWithColors(colors, isModal = true) {
+    CrashExportSheetContent(canShare = true, onExport = { _, _ -> })
+  }
