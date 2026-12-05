@@ -1,0 +1,12 @@
+package aktual.api.model.sync
+
+import aktual.budget.model.BudgetId
+import aktual.core.model.Token
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class ResetUserFileRequest(
+  @SerialName("fileId") val id: BudgetId,
+  @SerialName("token") val token: Token,
+)

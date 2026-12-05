@@ -1,8 +1,10 @@
 package aktual.api.client
 
 import aktual.api.model.account.FailureReason
+import aktual.api.model.sync.EncryptMeta
 import aktual.budget.model.BudgetId
 import aktual.budget.model.SyncResponse
+import aktual.core.model.KeyId
 import kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi
 import kotlin.coroutines.debug.StackTraceRecoverable
 import okio.ByteString
@@ -13,9 +15,22 @@ interface BudgetSyncApi {
 
   suspend fun renameBudget(id: BudgetId, name: String)
 
-  // Uploads a zip of the budget, returning its group ID. Throws UploadRejectedException if the
-  // server refuses it
-  suspend fun uploadBudget(id: BudgetId, name: String, groupId: String?, zip: ByteArray): String
+  // Uploads a zip of the budget, returning its group ID. Pass meta when the zip is encrypted.
+  // Throws UploadRejectedException if the server refuses it
+  suspend fun uploadBudget(
+    id: BudgetId,
+    name: String,
+    groupId: String?,
+    zip: ByteArray,
+    meta: EncryptMeta? = null,
+  ): String
+
+  // The ID of the key the server encrypts the budget with, or null if it isn't encrypted
+  suspend fun fetchKeyId(id: BudgetId): KeyId?
+
+  // Drops the budget's sync history on the server. Throws ResetRejectedException if the server
+  // refuses it
+  suspend fun resetBudget(id: BudgetId)
 }
 
 // The sync server rejected the messages with a 400, keeping none of them. See
@@ -41,4 +56,12 @@ class UploadRejectedException(val reason: FailureReason, cause: Throwable? = nul
   Exception("Upload rejected: ${reason.reason}", cause),
   StackTraceRecoverable<UploadRejectedException> {
   override fun copyForStackTraceRecovery() = UploadRejectedException(reason, cause = this)
+}
+
+// See the reset-user-file handler in packages/sync-server/src/app-sync.ts upstream
+@OptIn(ExperimentalStdlibCoroutineSupportApi::class)
+class ResetRejectedException(val reason: FailureReason, cause: Throwable? = null) :
+  Exception("Reset rejected: ${reason.reason}", cause),
+  StackTraceRecoverable<ResetRejectedException> {
+  override fun copyForStackTraceRecovery() = ResetRejectedException(reason, cause = this)
 }

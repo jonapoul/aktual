@@ -2,6 +2,7 @@ package aktual.budget.sync.domain
 
 import aktual.api.client.BudgetSyncApi
 import aktual.api.client.UploadRejectedException
+import aktual.api.model.sync.EncryptMeta
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.SyncResponse
@@ -9,6 +10,7 @@ import aktual.budget.utils.BudgetExport
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.UploadResult
 import aktual.core.model.BudgetServer
+import aktual.core.model.KeyId
 import aktual.core.model.Token
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestBudgetLocalPreferences
@@ -153,11 +155,16 @@ class BudgetUploaderTest {
       name: String,
       groupId: String?,
       zip: ByteArray,
+      meta: EncryptMeta?,
     ): String {
       failure?.let { throw it }
       uploads += Upload(id, name, groupId, zip)
       return GROUP_ID
     }
+
+    override suspend fun fetchKeyId(id: BudgetId): KeyId? = error("Unused")
+
+    override suspend fun resetBudget(id: BudgetId) = error("Unused")
   }
 
   private companion object {
