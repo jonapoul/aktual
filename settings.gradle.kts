@@ -44,7 +44,7 @@ plugins {
   id("org.jetbrains.kotlin.jvm") version "2.4.21" apply false
   id("org.jetbrains.kotlin.multiplatform") version "2.4.21" apply false
 
-  id("com.github.burrunan.s3-build-cache") version "1.9.11"
+  id("com.github.burrunan.s3-build-cache") version "1.9.12"
   id("com.gradle.develocity") version "4.6.1"
   id("dev.jonpoulton.atlas") version "0.9.0"
   id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
