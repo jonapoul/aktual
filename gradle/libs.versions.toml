@@ -9,7 +9,7 @@ androidx-sqlite = "2.7.1"
 blueprint = "2.4.2"
 burst = "2.14.0"
 compose = "1.13.0"
-composeAndroidx = "1.13.0"
+composeAndroidx = "1.13.1"
 composeMaterial3 = "1.13.0"
 detekt = "2.0.0-alpha.7"
 haze = "2.2.0"
@@ -30,7 +30,7 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-activity-core = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
 androidx-annotation = { module = "androidx.annotation:annotation", version = "1.11.0" }
-androidx-biometric = { module = "androidx.biometric:biometric", version = "1.4.0-rc01" }
+androidx-biometric = { module = "androidx.biometric:biometric", version = "1.4.0" }
 androidx-compose-annotation = { module = "androidx.compose.runtime:runtime-annotation", version.ref = "composeAndroidx" }
 androidx-compose-lint = { module = "com.slack.lint.compose:compose-lint-checks", version = "1.6.1" }
 androidx-core = { module = "androidx.core:core-ktx", version = "1.19.1" }
@@ -115,7 +115,7 @@ metrox-android = { module = "dev.zacsweers.metro:metrox-android", version.ref = 
 metrox-viewmodel = { module = "dev.zacsweers.metro:metrox-viewmodel", version.ref = "metro" }
 metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
 mockk = { module = "io.mockk:mockk", version = "1.14.13" }
-molecule = { module = "app.cash.molecule:molecule-runtime", version = "2.2.0" }
+molecule = { module = "app.cash.molecule:molecule-runtime", version = "2.3.0" }
 okio = { module = "com.squareup.okio:okio", version = "3.18.2" }
 proguard = { module = "com.guardsquare:proguard-gradle", version = "7.10.0" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
@@ -151,7 +151,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 licensee = { id = "app.cash.licensee", version = "1.14.1" }
 manifestLock = { id = "io.github.gmazzo.android.manifest.lock", version = "1.4.1" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
-redacted = { id = "dev.zacsweers.redacted", version = "1.18.0" }
+redacted = { id = "dev.zacsweers.redacted", version = "1.19.1" }
 sortDependencies = { id = "com.squareup.sort-dependencies", version = "0.21.0" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 straitjacket = { id = "dev.jonpoulton.straitjacket", version = "0.1.0" }
