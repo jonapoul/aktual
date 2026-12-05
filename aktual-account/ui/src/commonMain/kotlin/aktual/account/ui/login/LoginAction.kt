@@ -8,6 +8,8 @@ internal data object ChangeServer : LoginAction
 
 internal data object NavBack : LoginAction
 
+internal data object OpenSettings : LoginAction
+
 internal data object SignIn : LoginAction
 
 @JvmInline internal value class EnterPassword(val password: String) : LoginAction

@@ -3,6 +3,8 @@ package aktual.account.ui.login
 import aktual.account.vm.LoginResult
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.OpenIdFirstLogin
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.Cog
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
 import aktual.core.model.LoginMethod
@@ -11,6 +13,8 @@ import aktual.core.model.Token
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.ServerUrlNavigator
+import aktual.core.nav.SettingsNavigator
+import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSnackbar
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -67,6 +71,7 @@ fun LoginScreen(
   back: BackNavigator,
   toServerUrl: ServerUrlNavigator,
   toListBudgets: ListBudgetsNavigator,
+  toSettings: SettingsNavigator,
   sessionEnded: Boolean = false,
   viewModel: LoginViewModel = metroViewModel(),
 ) {
@@ -116,6 +121,7 @@ fun LoginScreen(
       when (action) {
         ChangeServer -> toServerUrl()
         NavBack -> back()
+        OpenSettings -> toSettings()
         SignIn -> viewModel.onClickSignIn()
         is EnterPassword -> viewModel.onEnterPassword(action.password)
         is EnterApiKey -> viewModel.onEnterApiKey(action.apiKey)
@@ -146,6 +152,15 @@ internal fun LoginScaffold(
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = {},
+        actions = {
+          AktualIconButton(
+            kind = Normal,
+            modifier = Modifier.padding(horizontal = 5.dp),
+            onClick = { onAction(OpenSettings) },
+            imageVector = AktualIcons.Cog,
+            contentDescription = Strings.loginSettings,
+          )
+        },
         scrollBehavior = scrollBehavior,
       )
     },
