@@ -165,7 +165,7 @@ private fun SheetCard(content: @Composable ColumnScope.() -> Unit) =
     modifier =
       Modifier.fillMaxWidth()
         .clip(CardShape)
-        .background(colors.backgroundPage, CardShape)
+        .background(colors.backgroundHover, CardShape)
         .padding(Dimens.VeryLarge.padding),
     verticalArrangement = Arrangement.spacedBy(Dimens.Large),
     content = content,
