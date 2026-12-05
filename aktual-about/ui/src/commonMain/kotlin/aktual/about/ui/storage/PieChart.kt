@@ -1,162 +1,170 @@
 package aktual.about.ui.storage
 
-import aktual.core.model.Percent
-import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import kotlin.math.cos
+import androidx.compose.ui.util.lerp
 import kotlin.math.min
-import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 
 @Composable
-internal fun PieChart(
-  slices: ImmutableList<PieSlice>,
-  modifier: Modifier = Modifier,
-  strokeWidth: Dp = Unspecified, // use Unspecified for 18% of chart size, 0.dp for filled pie
-  fontSize: TextUnit = textSizes.small,
-) {
-  require(slices.isNotEmpty()) { "slices must not be empty" }
+internal fun PieChart(slices: ImmutableList<PieSlice>, modifier: Modifier = Modifier) {
+  val target = remember(slices) { slices.toArcs() }
+  var from by remember { mutableStateOf(target) }
+  var to by remember { mutableStateOf(target) }
+  val progress = remember { Animatable(1f) }
 
-  val total =
-    remember(slices) {
-      slices.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(minimumValue = 0.0001f)
+  // Slices grow, shrink and recolour from wherever the last animation left them
+  LaunchedEffect(target) {
+    if (target == to) return@LaunchedEffect
+    from = blend(from, to, progress.value)
+    to = target
+    progress.snapTo(0f)
+    progress.animateTo(1f, tween(ANIMATION_MILLIS))
+  }
+
+  Canvas(modifier = modifier) { drawPie(blend(from, to, progress.value)) }
+}
+
+/** [key] matches slices across updates so the chart can animate between them */
+@Immutable internal data class PieSlice(val key: Any, val value: Float, val color: Color)
+
+@Immutable private data class Arc(val key: Any, val fraction: Float, val color: Color)
+
+private fun List<PieSlice>.toArcs(): List<Arc> {
+  val total = sumOf { it.value.toDouble() }.toFloat()
+  if (total <= 0f) return emptyList()
+  return map { Arc(it.key, it.value / total, it.color) }
+}
+
+/**
+ * Arcs part way between [from] and [to]. Ones only in [from] shrink to nothing in their old place,
+ * ones only in [to] grow from nothing.
+ */
+private fun blend(from: List<Arc>, to: List<Arc>, t: Float): List<Arc> {
+  if (t >= 1f) return to
+  val toByKey = to.associateBy { it.key }
+  val fromByKey = from.associateBy { it.key }
+  val order = to.map { it.key }.toMutableList()
+  from.forEachIndexed { index, arc ->
+    if (arc.key !in toByKey) {
+      val before = from.subList(0, index).lastOrNull { it.key in order }?.key
+      order.add(if (before == null) 0 else order.indexOf(before) + 1, arc.key)
     }
-
-  val textMeasurer = rememberTextMeasurer()
-
-  Canvas(modifier = modifier) {
-    drawPie(
-      slices = slices,
-      total = total,
-      strokeWidthPx =
-        if (strokeWidth == Unspecified) {
-          min(size.width, size.height) * 0.18f
-        } else {
-          strokeWidth.toPx()
-        },
-      fontSize = fontSize,
-      textMeasurer = textMeasurer,
+  }
+  return order.mapNotNull { key ->
+    val start = fromByKey[key]
+    val end = toByKey[key]
+    val color = end?.color ?: start?.color ?: return@mapNotNull null
+    Arc(
+      key = key,
+      fraction = lerp(start?.fraction ?: 0f, end?.fraction ?: 0f, t),
+      color = lerp(start?.color ?: color, end?.color ?: color, t),
     )
   }
 }
 
-internal data class PieSlice(val value: Float, val color: Color)
-
-private fun DrawScope.drawPie(
-  slices: ImmutableList<PieSlice>,
-  total: Float,
-  strokeWidthPx: Float,
-  fontSize: TextUnit,
-  textMeasurer: TextMeasurer,
-) {
-  val radius = min(size.width, size.height) / 2f
-  val inset = if (strokeWidthPx > 0f) strokeWidthPx / 2f else 0f
+private fun DrawScope.drawPie(arcs: List<Arc>) {
+  val strokeWidthPx = min(size.width, size.height) * PIE_STROKE_FRACTION
+  val inset = strokeWidthPx / 2f
   val rect =
     Rect(left = inset, top = inset, right = size.width - inset, bottom = size.height - inset)
+  val visible = arcs.count { it.fraction > 0f }
+  val gap = if (visible > 1) GAP_DEGREES else 0f
   var startAngle = -90f
 
-  slices.fastForEach { slice ->
-    val percent = Percent(numerator = slice.value, denominator = total)
-    val sweep = 360f * slice.value / total
-    val midAngle = startAngle + sweep / 2f
-    val rad = Math.toRadians(midAngle.toDouble())
-
-    if (strokeWidthPx > 0f) {
+  arcs.fastForEach { arc ->
+    val sweep = 360f * arc.fraction
+    // Scale the gap down with the arc so a slice can shrink smoothly to nothing
+    val arcGap = min(gap, sweep)
+    if (sweep - arcGap > 0f) {
       drawArc(
-        color = slice.color,
-        startAngle = startAngle,
-        sweepAngle = sweep,
+        color = arc.color,
+        startAngle = startAngle + arcGap / 2f,
+        sweepAngle = (sweep - arcGap).coerceAtLeast(MIN_SWEEP_DEGREES),
         useCenter = false,
         topLeft = rect.topLeft,
         size = rect.size,
         style = Stroke(width = strokeWidthPx),
       )
-    } else {
-      drawArc(
-        color = slice.color,
-        startAngle = startAngle,
-        sweepAngle = sweep,
-        useCenter = true,
-        topLeft = rect.topLeft,
-        size = rect.size,
-      )
     }
-
-    val labelRadius =
-      if (strokeWidthPx > 0f) {
-        radius - strokeWidthPx + strokeWidthPx / 2f
-      } else {
-        radius * 0.6f
-      }
-
-    val centerX = size.width / 2f
-    val centerY = size.height / 2f
-    val lx = centerX + cos(rad).toFloat() * labelRadius
-    val ly = centerY + sin(rad).toFloat() * labelRadius
-
-    val layout =
-      textMeasurer.measure(
-        text = percent.toString(decimalPlaces = 0),
-        style = TextStyle(color = Black, fontSize = fontSize, fontWeight = Normal),
-      )
-
-    drawText(
-      textLayoutResult = layout,
-      topLeft = Offset(x = lx - layout.size.width / 2f, y = ly - layout.size.height / 2f),
-    )
-
     startAngle += sweep
   }
 }
 
+internal const val PIE_STROKE_FRACTION = 0.13f
+private const val GAP_DEGREES = 2f
+private const val MIN_SWEEP_DEGREES = 0.5f
+private const val ANIMATION_MILLIS = 500
+
 @Preview
 @Composable
-private fun PreviewPieWithHole(@PreviewParameter(ColorParameters::class) colors: Colors) =
+private fun PreviewPieChart(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
     val pieColors = rememberDistinctColors(count = 5)
     PieChart(
       modifier = Modifier.size(240.dp),
-      strokeWidth = Unspecified,
       slices =
         pieColors
-          .mapIndexed { index, color -> PieSlice((index + 1).toFloat(), color) }
+          .mapIndexed { index, color -> PieSlice(index, (index + 1).toFloat(), color) }
           .toImmutableList(),
     )
   }
 
+/** Run in interactive mode to watch slices get deleted, shrink and come back */
 @Preview
 @Composable
-private fun PreviewPieFull(@PreviewParameter(ColorParameters::class) colors: Colors) =
+private fun PreviewAnimatedPieChart(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
-    val pieColors = rememberDistinctColors(count = 10)
-    PieChart(
-      modifier = Modifier.size(240.dp),
-      slices =
+    val pieColors = rememberDistinctColors(count = 5)
+    var step by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+      while (true) {
+        delay(500.milliseconds)
+        step = (step + 1) % PREVIEW_STEPS
+      }
+    }
+
+    val slices =
+      remember(pieColors, step) {
         pieColors
-          .mapIndexed { index, color -> PieSlice((index + 1).toFloat(), color) }
-          .toImmutableList(),
-    )
+          .mapIndexedNotNull { index, color ->
+            when (step) {
+              1 if index == 2 -> null
+              2 if index == 2 || index == 4 -> null
+              2 if index == 0 -> PieSlice(index, 0.2f, color)
+              else -> PieSlice(index, (index + 1).toFloat(), color)
+            }
+          }
+          .toImmutableList()
+      }
+
+    PieChart(modifier = Modifier.size(240.dp), slices = slices)
   }
+
+private const val PREVIEW_STEPS = 3

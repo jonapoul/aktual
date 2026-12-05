@@ -14,6 +14,8 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isGreaterThan
+import assertk.assertions.isTrue
 import assertk.assertions.prop
 import io.mockk.mockk
 import kotlin.test.Test
@@ -25,19 +27,20 @@ import okio.Path
 class ManageStorageViewModelTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
 
-  private fun TestScope.buildViewModel(root: Path, logsDir: Path): ManageStorageViewModel {
-    return ManageStorageViewModel(
-      files = testBudgetFiles(SYSTEM, root / "budgets"),
-      appDirectory = AppDirectory { root },
-      logStorage = LogStorage { logsDir },
-      contexts = TestCoroutineContexts(unconfinedDispatcher),
-      customThemeCache = mockk(),
-      runLevelState = mockk(),
-      runLevelController = mockk(),
-      dataStore = mockk(),
-      viewModelContext = unconfinedViewModelContext,
-    )
-  }
+  // The screen calls reload on resume
+  private fun TestScope.buildViewModel(root: Path, logsDir: Path): ManageStorageViewModel =
+    ManageStorageViewModel(
+        files = testBudgetFiles(SYSTEM, root / "budgets"),
+        appDirectory = AppDirectory { root },
+        logStorage = LogStorage { logsDir },
+        contexts = TestCoroutineContexts(unconfinedDispatcher),
+        customThemeCache = mockk(),
+        runLevelState = mockk(),
+        runLevelController = mockk(),
+        dataStore = mockk(),
+        viewModelContext = unconfinedViewModelContext,
+      )
+      .apply { reload() }
 
   @Test
   fun `Logs inside app directory aren't double counted`() = runTest {
@@ -76,6 +79,40 @@ class ManageStorageViewModelTest {
     }
   }
 
+  @Test
+  fun `Preferences are counted apart from other files`() = runTest {
+    val root = temporaryFolder.newFolder("app")
+    write(root / "settings.preferences_pb", size = PREFS_SIZE)
+    write(root / "other.txt", size = OTHER_SIZE)
+    val viewModel = buildViewModel(root, logsDir = root / "logs")
+    val rootSize = sizeOnDisk(root)
+
+    viewModel.state.test {
+      assertThat(awaitItem() as Loaded).all {
+        prop(Loaded::preferencesSize).isEqualTo(PREFS_SIZE.bytes)
+        prop(Loaded::otherSize).isEqualTo((rootSize - PREFS_SIZE).bytes)
+      }
+    }
+  }
+
+  @Test
+  fun `Clearing logs deletes only log files`() = runTest {
+    val root = temporaryFolder.newFolder("app")
+    val logsDir = root / "logs"
+    write(logsDir / "log-2026-10-19.log", size = LOGS_SIZE)
+    write(logsDir / "keep.txt", size = OTHER_SIZE)
+    val viewModel = buildViewModel(root, logsDir)
+
+    viewModel.state.test {
+      assertThat((awaitItem() as Loaded).logsSize.numBytes).isGreaterThan(OTHER_SIZE)
+
+      viewModel.clearLogs()
+
+      assertThat(awaitItem() as Loaded).prop(Loaded::logsSize).isEqualTo(sizeOnDisk(logsDir).bytes)
+      assertThat(FileSystem.SYSTEM.exists(logsDir / "keep.txt")).isTrue()
+    }
+  }
+
   private fun write(path: Path, size: Long) {
     path.parent?.let(FileSystem.SYSTEM::createDirectories)
     FileSystem.SYSTEM.write(path) { write(ByteArray(size.toInt())) }
@@ -89,5 +126,6 @@ class ManageStorageViewModelTest {
     const val BUDGET_SIZE = 1000L
     const val LOGS_SIZE = 200L
     const val OTHER_SIZE = 30L
+    const val PREFS_SIZE = 50L
   }
 }

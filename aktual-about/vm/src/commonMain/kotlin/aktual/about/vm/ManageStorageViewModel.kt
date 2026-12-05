@@ -10,6 +10,7 @@ import aktual.core.model.Percent
 import aktual.core.model.bytes
 import aktual.core.model.unaryPlus
 import aktual.core.utils.AppDirectory
+import aktual.core.utils.preferencesFile
 import aktual.di.AppScope
 import aktual.di.BudgetGraph
 import aktual.di.RunLevelController
@@ -17,6 +18,7 @@ import aktual.di.RunLevelState
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
+import aktual.logging.LogFileFormat
 import aktual.logging.LogStorage
 import aktual.theme.CustomThemeCache
 import alakazam.kotlin.CoroutineContexts
@@ -63,10 +65,6 @@ internal constructor(
 
   private val navEventChannel = Channel<StorageNavEvent>(BUFFERED)
   val navigationEvents: Flow<StorageNavEvent> = navEventChannel.receiveAsFlow()
-
-  init {
-    loadStorageInfo()
-  }
 
   fun reload() {
     loadStorageInfo()
@@ -139,6 +137,20 @@ internal constructor(
     }
   }
 
+  fun clearLogs() {
+    viewModelScope.launch {
+      dismissDialog()
+      withContext(contexts.io) {
+        val dir = logStorage.directory()
+        with(files.fileSystem) {
+          if (exists(dir)) list(dir).filter { LogFileFormat.isLogFile(it.name) }.forEach(::delete)
+        }
+      }
+      log.d { "Cleared logs" }
+      loadStorageInfo()
+    }
+  }
+
   fun clearPreferences() {
     viewModelScope.launch {
       dismissDialog()
@@ -192,10 +204,15 @@ internal constructor(
     val logsSize = directorySize(logsDir)
     // On Windows the logs sit in APPDATA, outside the app directory
     val logsOutsideRoot = !logsDir.startsWith(root.normalized())
+    val preferencesSize = fileSize(appDirectory.preferencesFile())
     val rootSize = directorySize(root)
     val totalSize = if (logsOutsideRoot) (rootSize.numBytes + logsSize.numBytes).bytes else rootSize
     val otherSize =
-      (totalSize.numBytes - budgetsTotal.numBytes - cacheSize.numBytes - logsSize.numBytes)
+      (totalSize.numBytes -
+          budgetsTotal.numBytes -
+          cacheSize.numBytes -
+          logsSize.numBytes -
+          preferencesSize.numBytes)
         .coerceAtLeast(0L)
         .bytes
     val deviceTotalStorage = File(root.toString()).totalSpace.bytes
@@ -207,9 +224,13 @@ internal constructor(
       budgets = budgetItems,
       cacheSize = cacheSize,
       logsSize = logsSize,
+      preferencesSize = preferencesSize,
       otherSize = otherSize,
     )
   }
+
+  private fun fileSize(path: Path): Bytes =
+    (files.fileSystem.metadataOrNull(path)?.size ?: 0L).bytes
 
   private fun directorySize(path: Path): Bytes {
     if (!files.fileSystem.exists(path)) return Zero
