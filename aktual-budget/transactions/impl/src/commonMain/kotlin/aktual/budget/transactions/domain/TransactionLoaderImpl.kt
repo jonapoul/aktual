@@ -18,8 +18,7 @@ class TransactionLoaderImpl(private val transactionDao: TransactionDao) : Transa
     val opened = transactionDao.detail(id) ?: return null
     val detail = opened.parent?.let { transactionDao.detail(it) } ?: opened
     val row = detail.row
-    val children =
-      if (row.isParent) transactionDao.childrenOf(listOf(row.id))[row.id].orEmpty() else emptyList()
+    val children = if (row.isParent) transactionDao.childrenOf([row.id])[row.id].orEmpty() else []
     return LoadedTransaction(
       detail = detail,
       children = children,
@@ -33,7 +32,7 @@ class TransactionLoaderImpl(private val transactionDao: TransactionDao) : Transa
     parent: TransactionId,
     children: List<TransactionRow>,
   ): List<SplitPart> {
-    if (children.isEmpty()) return emptyList()
+    if (children.isEmpty()) return []
     val fields = transactionDao.childFields(parent)
     return children.map { child ->
       val ids = fields[child.id]

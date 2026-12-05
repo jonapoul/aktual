@@ -24,7 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 class ForecastFiltersTest {
   @Test
   fun `Account conditions narrow the accounts`() {
-    val filters = ForecastFilters(TransactionFilterCompilerImpl(), listOf(IS_CHECKING), op = null)
+    val filters = ForecastFilters(TransactionFilterCompilerImpl(), [IS_CHECKING], op = null)
 
     assertThat(filters.accounts(ACCOUNTS, selected = null)).containsOnly(CHECKING)
   }
@@ -32,7 +32,7 @@ class ForecastFiltersTest {
   @Test
   fun `Account conditions don't narrow the accounts when any condition can match`() {
     val filters =
-      ForecastFilters(TransactionFilterCompilerImpl(), listOf(IS_CHECKING, IS_EMPLOYER), op = Or)
+      ForecastFilters(TransactionFilterCompilerImpl(), [IS_CHECKING, IS_EMPLOYER], op = Or)
 
     assertThat(filters.accounts(ACCOUNTS, selected = setOf(SAVINGS))).containsOnly(SAVINGS)
   }
@@ -40,7 +40,7 @@ class ForecastFiltersTest {
   @Test
   fun `Account conditions narrow the chosen accounts when all conditions must match`() {
     val filters =
-      ForecastFilters(TransactionFilterCompilerImpl(), listOf(IS_CHECKING, IS_EMPLOYER), op = null)
+      ForecastFilters(TransactionFilterCompilerImpl(), [IS_CHECKING, IS_EMPLOYER], op = null)
 
     assertThat(filters.accounts(ACCOUNTS, selected = setOf(CHECKING, SAVINGS)))
       .containsOnly(CHECKING)
@@ -48,7 +48,7 @@ class ForecastFiltersTest {
 
   @Test
   fun `Schedule occurrences have to match the conditions`() {
-    val filters = ForecastFilters(TransactionFilterCompilerImpl(), listOf(IS_EMPLOYER), op = null)
+    val filters = ForecastFilters(TransactionFilterCompilerImpl(), [IS_EMPLOYER], op = null)
 
     assertThat(filters.matches(occurrence(payee = EMPLOYER), ACCOUNTS, PAYEES)).isTrue()
     assertThat(filters.matches(occurrence(payee = LANDLORD), ACCOUNTS, PAYEES)).isFalse()
@@ -78,7 +78,7 @@ class ForecastFiltersTest {
 
     val occurrences =
       buildScheduleOccurrences(
-        schedules = listOf(schedule),
+        schedules = [schedule],
         end = DATE,
         transferAccounts = mapOf(SAVINGS_PAYEE to SAVINGS),
         postedDates = emptyMap(),
@@ -105,15 +105,15 @@ class ForecastFiltersTest {
     val CHECKING_PAYEE = PayeeId("checking-payee")
     val SAVINGS_PAYEE = PayeeId("savings-payee")
     val ACCOUNTS =
-      listOf(
+      [
         ForecastAccounts(CHECKING, "Checking", false),
         ForecastAccounts(SAVINGS, "Savings", false),
-      )
+      ]
     val PAYEES =
-      listOf(
+      [
         ForecastPayees(EMPLOYER, "Employer", null),
         ForecastPayees(LANDLORD, "Landlord", null),
-      )
+      ]
     val IS_CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
     val IS_EMPLOYER = Condition(field = Payee, operator = Is, value = JsonPrimitive("employer"))
   }

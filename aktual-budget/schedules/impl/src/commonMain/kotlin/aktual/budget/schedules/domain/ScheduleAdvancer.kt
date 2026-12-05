@@ -125,7 +125,7 @@ internal constructor(
   }
 
   private suspend fun advance(row: GetAllActive, run: Run): List<LocalChange> {
-    val nextDate = row.next_date ?: return emptyList()
+    val nextDate = row.next_date ?: return []
     val status = run.status(row, nextDate)
     val date = row.parseDate()
     val recurring = (date as? Recurring)?.config
@@ -133,12 +133,12 @@ internal constructor(
     val posts =
       row.posts_transaction == true && row._account != null && (status != Paid || recurring != null)
     if (posts && status in Postable) return postDue(row, nextDate, status, recurring, run)
-    if (status != Paid) return emptyList()
+    if (status != Paid) return []
 
     return when (date) {
       is Recurring -> moveNextDate(row, nextDate, date.config.nextDate(from = run.today))
-      is Once -> if (date.date < run.today) complete(row) else emptyList()
-      null -> emptyList()
+      is Once -> if (date.date < run.today) complete(row) else []
+      null -> []
     }
   }
 
@@ -196,12 +196,12 @@ internal constructor(
     nextDate: LocalDate,
     newNextDate: LocalDate?,
   ): List<LocalChange> {
-    if (newNextDate == null || newNextDate == nextDate) return emptyList()
+    if (newNextDate == null || newNextDate == nextDate) return []
     return scheduleDao.localNextDateChanges(row.id, newNextDate)
   }
 
   private fun complete(row: GetAllActive): List<LocalChange> =
-    listOf(completedChange(row.id, completed = true))
+    [completedChange(row.id, completed = true)]
 
   // State of one run. Posted transactions only go out at the end, so the transaction dates are
   // kept up to date here as each one is posted
@@ -219,6 +219,6 @@ internal constructor(
   }
 
   private companion object {
-    val Postable = setOf<ScheduleStatus>(Paid, Due, Missed)
+    val Postable: Set<ScheduleStatus> = [Paid, Due, Missed]
   }
 }

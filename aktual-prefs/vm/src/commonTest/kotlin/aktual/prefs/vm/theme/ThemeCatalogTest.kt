@@ -27,7 +27,7 @@ class ThemeCatalogTest {
 
   @Test
   fun `Failed refresh keeps downloaded themes`() = runTest {
-    cache.save(listOf(Remote1, Downloaded1))
+    cache.save([Remote1, Downloaded1])
     cache.save(Downloaded1Colors)
     catalog.load()
     api.failure = IllegalStateException("Offline")
@@ -58,7 +58,7 @@ class ThemeCatalogTest {
       val state = awaitItem()
       assertThat(state.status).isEqualTo(Failed)
       assertThat(state.items.map { it.id to it.download })
-        .isEqualTo(listOf(ThemeId(Downloaded1.repo.id) to DownloadState.Downloaded))
+        .isEqualTo([ThemeId(Downloaded1.repo.id) to DownloadState.Downloaded])
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -67,7 +67,7 @@ class ThemeCatalogTest {
   fun `Refresh updates downloaded themes`() = runTest {
     cache.save(Downloaded1Colors)
     val updated = DarkColors.toCustomColors(Downloaded1.name, Downloaded1.repo)
-    api.catalog = listOf(Remote1, Downloaded1)
+    api.catalog = [Remote1, Downloaded1]
     api.themes = mapOf(Downloaded1.repo to updated)
 
     catalog.refresh()
@@ -78,7 +78,7 @@ class ThemeCatalogTest {
 
   @Test
   fun `Failed download is shown on the item`() = runTest {
-    api.catalog = listOf(Remote1)
+    api.catalog = [Remote1]
     catalog.refresh()
     api.failure = IllegalStateException("Nope")
 
@@ -92,7 +92,7 @@ class ThemeCatalogTest {
   }
 
   private class FakeThemeApi : ThemeApi {
-    var catalog = emptyList<CustomThemeSummary>()
+    var catalog: List<CustomThemeSummary> = []
     var themes = emptyMap<CustomThemeRepo, CustomColors>()
     var failure: Exception? = null
 

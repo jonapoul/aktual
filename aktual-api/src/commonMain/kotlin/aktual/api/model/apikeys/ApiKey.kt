@@ -29,7 +29,7 @@ data class ApiKey(
   @SerialName("name") val name: String,
   @SerialName("fileIds") val budgets: List<BudgetId>,
   @SerialName("createdAt") val createdAtSeconds: Long,
-  @SerialName("permissions") val permissions: List<ApiKeyPermission> = emptyList(),
+  @SerialName("permissions") val permissions: List<ApiKeyPermission> = [],
 )
 
 // The server only returns the key itself once, when it's created
@@ -40,7 +40,7 @@ data class CreatedApiKey(
   @SerialName("fileIds") val budgets: List<BudgetId>,
   @SerialName("createdAt") val createdAtSeconds: Long,
   @SerialName("key") val key: Token,
-  @SerialName("permissions") val permissions: List<ApiKeyPermission> = emptyList(),
+  @SerialName("permissions") val permissions: List<ApiKeyPermission> = [],
 )
 
 @Serializable

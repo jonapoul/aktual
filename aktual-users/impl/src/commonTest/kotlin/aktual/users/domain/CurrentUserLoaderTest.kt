@@ -154,7 +154,7 @@ internal class CurrentUserLoaderTest {
         NeedsBootstrapResponse.Data(
           bootstrapped = true,
           loginMethod = OpenId,
-          availableLoginMethods = emptyList(),
+          availableLoginMethods = [],
           isMultiUser = isMultiUser,
         ),
       )

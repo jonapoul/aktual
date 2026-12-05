@@ -17,7 +17,7 @@ import assertk.assertions.containsExactly
 import kotlin.test.Test
 
 class InfoScaffoldTest {
-  private val actions = mutableListOf<InfoAction>()
+  private val actions: MutableList<InfoAction> = []
 
   @Test
   fun `Clicking the app version opens its source`() = runComposeUiTest {

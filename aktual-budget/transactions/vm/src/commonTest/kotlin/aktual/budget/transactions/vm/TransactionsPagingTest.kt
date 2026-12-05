@@ -194,7 +194,7 @@ internal class TransactionsPagingTest : TransactionsViewModelTestBase() {
       insertTransaction("t5", "c", "c", "c", date = DATE_3, amount = 3.0)
       insertTransaction("t6", "b", "b", "b", date = DATE_3, amount = 1.0)
     }
-    sync.sendMessages(listOf(localChange("transactions", row = "t3", "reconciled", true)))
+    sync.sendMessages([localChange("transactions", row = "t3", "reconciled", true)])
     advanceUntilIdle()
     val sources =
       mapOf(
@@ -236,7 +236,7 @@ internal class TransactionsPagingTest : TransactionsViewModelTestBase() {
     // when an older transaction moves every balance above it
     transactions.insertTransaction("old", "a", "a", "a", date = LocalDate(2025, 5, 1), amount = 5.0)
     advanceUntilIdle()
-    val state = PagingState(listOf(first, second), 2, PagingConfig(pageSize = 2), 0)
+    val state = PagingState([first, second], 2, PagingConfig(pageSize = 2), 0)
     val fresh = pagingSource(AllAccounts)
     val refreshed = fresh.load(LoadParams.Refresh(old.getRefreshKey(state), 2, false)).asPage()
 
@@ -306,8 +306,7 @@ internal class TransactionsPagingTest : TransactionsViewModelTestBase() {
         tagsDao = tags,
         spec =
           TransactionsSpec(
-            filtered =
-              FilteredSpec.SpecificIds("Synced", listOf(TransactionId("a"), TransactionId("d"))),
+            filtered = FilteredSpec.SpecificIds("Synced", [TransactionId("a"), TransactionId("d")]),
           ),
       )
 

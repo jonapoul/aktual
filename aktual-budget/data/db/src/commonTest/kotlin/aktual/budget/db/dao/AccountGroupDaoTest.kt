@@ -39,14 +39,14 @@ internal class AccountGroupDaoTest {
       .observeAllActive()
       .map { rows -> rows.map { it.id.value } }
       .test {
-        assertThatNextEmissionIsEqualTo(listOf("a"))
+        assertThatNextEmissionIsEqualTo(["a"])
 
         // when
         insertGroup("b", sortOrder = 2.0)
         driver.notifyListeners("account_groups")
 
         // then
-        assertThatNextEmissionIsEqualTo(listOf("a", "b"))
+        assertThatNextEmissionIsEqualTo(["a", "b"])
       }
   }
 

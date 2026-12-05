@@ -36,11 +36,11 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
       insertTransaction(id = "c", account = "b", category = "b", payee = "b")
     }
     sync.sendMessages(
-      listOf(
+      [
         localChange("transactions", row = "a", "cleared", true),
         localChange("transactions", row = "b", "cleared", false),
         localChange("transactions", row = "c", "cleared", true),
-      ),
+      ],
     )
     advanceUntilIdle()
 
@@ -71,7 +71,7 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     // given
     buildViewModel(SpecificAccount(AccountId("a")))
     transactions.insertTransaction(id = "a", account = "a", category = "a", payee = "a")
-    sync.sendMessages(listOf(localChange("transactions", row = "a", "cleared", true)))
+    sync.sendMessages([localChange("transactions", row = "a", "cleared", true)])
     advanceUntilIdle()
     viewModel.startReconciling(Amount(100.00))
     viewModel.reconciling.first { it?.cleared == Amount(123.45) }
@@ -89,7 +89,7 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     // given
     buildViewModel(SpecificAccount(AccountId("a")))
     transactions.insertTransaction(id = "a", account = "a", category = "a", payee = "a")
-    sync.sendMessages(listOf(localChange("transactions", row = "a", "cleared", true)))
+    sync.sendMessages([localChange("transactions", row = "a", "cleared", true)])
     advanceUntilIdle()
     viewModel.startReconciling(Amount(100.00))
     viewModel.reconciling
@@ -124,7 +124,7 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     awaitUntil { transactions.row(TransactionId("p2"))?.cleared == false }
 
     // then
-    for (id in listOf("p", "p1", "p2")) {
+    for (id in ["p", "p1", "p2"]) {
       assertThat(transactions.row(TransactionId(id))?.cleared).isNotNull().isFalse()
     }
   }
@@ -138,10 +138,10 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
       insertTransaction(id = "p1", account = "a", category = "a", payee = "a", parent = "p")
     }
     sync.sendMessages(
-      listOf(
+      [
         localChange("transactions", row = "p", "reconciled", true),
         localChange("transactions", row = "p1", "reconciled", true),
-      ),
+      ],
     )
     advanceUntilIdle()
 
@@ -162,7 +162,7 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
       insertTransaction(id = "a", account = "a", category = "a", payee = "a", date = DATE_1)
       insertTransaction(id = "b", account = "a", category = "b", payee = "b", date = DATE_2)
     }
-    sync.sendMessages(listOf(localChange("transactions", row = "a", "reconciled", true)))
+    sync.sendMessages([localChange("transactions", row = "a", "reconciled", true)])
     viewModel.setAccountOption(HideReconciledRows, enabled = true)
     viewModel.accountOptions.first { it?.hideReconciled == true }
     advanceUntilIdle()

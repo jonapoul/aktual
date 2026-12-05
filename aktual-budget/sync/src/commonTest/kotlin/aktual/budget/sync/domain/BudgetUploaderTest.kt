@@ -141,7 +141,7 @@ class BudgetUploaderTest {
   }
 
   private class TestBudgetSyncApi : BudgetSyncApi {
-    val uploads = mutableListOf<Upload>()
+    val uploads: MutableList<Upload> = []
     var failure: Exception? = null
 
     override suspend fun syncBudget(requestBody: ByteString): SyncResponse = error("Unused")

@@ -38,5 +38,5 @@ fun Field?.isIdField(): Boolean {
 }
 
 // Make sure this stays in sync with [aktual.budget.rules.domain.NameFetcherImpl.name]
-private val FIELDS_WITH_IDS =
-  setOf<Field>(Acct, Account, Category, CategoryGroup, Payee, Description)
+private val FIELDS_WITH_IDS: Set<Field> =
+  [Acct, Account, Category, CategoryGroup, Payee, Description]

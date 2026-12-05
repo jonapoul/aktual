@@ -40,7 +40,7 @@ class ReorderCategoriesViewModelTest {
       prop(ReorderCategoriesState.Loaded::hasChanges).isTrue()
       prop(ReorderCategoriesState.Loaded::groups)
         .transform { groups -> groups.map { g -> g.categories.map { it.id } } }
-        .containsExactly(listOf(FUN.id, RENT.id), listOf(FOOD.id), listOf(SALARY.id))
+        .containsExactly([FUN.id, RENT.id], [FOOD.id], [SALARY.id])
     }
   }
 
@@ -135,7 +135,7 @@ class ReorderCategoriesViewModelTest {
   private class FakeCategoryOrder : CategoryOrder {
     var failLoad = false
     var failSave = false
-    val saved = mutableListOf<List<OrderedGroup>>()
+    val saved: MutableList<List<OrderedGroup>> = []
 
     override suspend fun load(): List<OrderedGroup> {
       check(!failLoad) { "Load failed" }

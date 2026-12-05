@@ -59,7 +59,7 @@ class UsersApiTest {
     assertThat(response)
       .isEqualTo(
         AdminResponse.Success(
-          listOf(
+          [
             User(
               id = ALICE,
               userName = "alice",
@@ -76,7 +76,7 @@ class UsersApiTest {
               isOwner = false,
               role = null,
             ),
-          ),
+          ],
         ),
       )
   }
@@ -183,7 +183,7 @@ class UsersApiTest {
   fun `Delete users`() = runTest {
     mockEngine += { respondJson(AdminResponses.USERS_DELETE_200) }
 
-    val response = api.delete(listOf(BOB))
+    val response = api.delete([BOB])
 
     assertThat(mockEngine.latestRequest().method).isEqualTo(Delete)
     assertThat(mockEngine.latestRequestUrl()).isEqualTo("https://test.server.com/admin/users")
@@ -198,7 +198,7 @@ class UsersApiTest {
   fun `Delete including the owner`() = runTest {
     mockEngine += { respondJson(AdminResponses.USERS_DELETE_PARTIAL_400, status = BadRequest) }
 
-    val response = api.delete(listOf(ALICE, BOB))
+    val response = api.delete([ALICE, BOB])
 
     assertThat(response).isEqualTo(AdminResponse.Failed(NotAllDeleted))
   }

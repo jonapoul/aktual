@@ -34,7 +34,7 @@ class LicensesRepositoryTest {
         artifactId = "android-core",
         version = "6.0.0",
         name = "Alakazam Android Core",
-        spdxLicenses = setOf(Apache2),
+        spdxLicenses = [Apache2],
         scm = ArtifactScm(url = "https://github.com/jonapoul/alakazam"),
       )
 
@@ -44,7 +44,7 @@ class LicensesRepositoryTest {
         artifactId = "material-ripple",
         version = "1.7.8",
         name = "Compose Material Ripple",
-        spdxLicenses = setOf(Apache2),
+        spdxLicenses = [Apache2],
         scm = ArtifactScm(url = "https://cs.android.com/androidx/platform/frameworks/support"),
       )
 
@@ -54,7 +54,7 @@ class LicensesRepositoryTest {
         artifactId = "fragment-ktx",
         version = "1.8.6",
         name = "Fragment Kotlin Extensions",
-        spdxLicenses = setOf(Apache2),
+        spdxLicenses = [Apache2],
         scm = ArtifactScm(url = "https://cs.android.com/androidx/platform/frameworks/support"),
       )
 
@@ -65,7 +65,7 @@ class LicensesRepositoryTest {
         version = "2.0.17",
         name = "SLF4J API Module",
         unknownLicenses =
-          setOf(UnknownLicense(name = "MIT", url = "https://opensource.org/license/mit")),
+          [UnknownLicense(name = "MIT", url = "https://opensource.org/license/mit")],
         scm = ArtifactScm(url = "https://github.com/qos-ch/slf4j/slf4j-parent"),
       )
 
@@ -73,7 +73,7 @@ class LicensesRepositoryTest {
       .isDataClassEqualTo(
         LicensesLoadState.Success(
           libraries =
-            listOf(
+            [
               ActualBudget,
               composeMaterialRipple,
               fragmentKtx,
@@ -84,7 +84,7 @@ class LicensesRepositoryTest {
               slf4jApi,
               InterFont,
               Flagpack,
-            ),
+            ],
         ),
       )
   }

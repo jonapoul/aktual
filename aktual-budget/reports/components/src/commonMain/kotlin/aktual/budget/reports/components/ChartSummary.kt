@@ -687,10 +687,10 @@ private val PREVIEW_FILTER =
   SummaryFilter(
     conditions =
       ConditionSet(
-        listOf(
-          Condition(Category, OneOf, JsonArray(listOf(JsonPrimitive("food")))),
+        [
+          Condition(Category, OneOf, JsonArray([JsonPrimitive("food")])),
           Condition(Notes, Contains, JsonPrimitive("weekly shop")),
-        ),
+        ],
         op = Or,
       ),
     names = persistentMapOf("food" to "Food", "spending" to "Spending"),
@@ -700,7 +700,7 @@ private val PREVIEW_DIVISOR_FILTER =
   PREVIEW_FILTER.copy(
     conditions =
       ConditionSet(
-        listOf(Condition(CategoryGroup, OneOf, JsonArray(listOf(JsonPrimitive("spending"))))),
+        [Condition(CategoryGroup, OneOf, JsonArray([JsonPrimitive("spending")]))],
       ),
   )
 
@@ -750,7 +750,7 @@ private val PERCENT_DATA =
 
 val PER_TRANSACTION_META =
   SummaryReportMeta(
-    conditions = emptyList(),
+    conditions = [],
     conditionsOp = And,
     timeFrame =
       TimeFrame(start = YearMonth(2024, JANUARY), end = YearMonth(2025, JULY), mode = Static),

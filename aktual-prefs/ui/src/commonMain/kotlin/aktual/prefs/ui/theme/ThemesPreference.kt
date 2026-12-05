@@ -107,7 +107,7 @@ private fun BuiltInTheme.name(): String =
   }
 
 private val BuiltInThemes: List<BuiltInTheme> by lazy {
-  listOf(LightColors, DarkColors, MidnightColors).map { BuiltInTheme(it.id, it.swatch()) }
+  [LightColors, DarkColors, MidnightColors].map { BuiltInTheme(it.id, it.swatch()) }
 }
 
 @Composable
@@ -195,7 +195,7 @@ private fun ThemeItem(
 
 @Composable
 private fun SwatchDots(swatch: ThemeSwatch, enabled: Boolean) {
-  val dots = remember(swatch) { listOf(swatch.background, swatch.surface, swatch.accent) }
+  val dots = remember(swatch) { [swatch.background, swatch.surface, swatch.accent] }
   val ring = colors.settingsCardBackground
   Row(horizontalArrangement = Arrangement.spacedBy(-DotOverlap)) {
     dots.fastForEach { color ->

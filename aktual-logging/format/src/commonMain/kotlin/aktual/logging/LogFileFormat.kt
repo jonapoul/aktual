@@ -68,7 +68,7 @@ object LogFileFormat {
   // Lines that don't start with a timestamp belong to the previous line's message, e.g. stack
   // traces
   fun parse(text: String): List<LogLine> {
-    val result = mutableListOf<LogLine>()
+    val result: MutableList<LogLine> = []
     for (line in text.lineSequence()) {
       val parsed = parseLine(line)
       if (parsed != null) {

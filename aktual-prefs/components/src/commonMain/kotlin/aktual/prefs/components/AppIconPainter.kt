@@ -112,20 +112,20 @@ private val InkLetter = SolidColor(Color(0xFF1B1726))
 
 private val SunsetGradient =
   Brush.linearGradient(
-    colors = listOf(Color(0xFFFFB443), Color(0xFFFF4F7B)),
+    colors = [Color(0xFFFFB443), Color(0xFFFF4F7B)],
     start = Zero,
     end = Offset(CANVAS, CANVAS),
   )
 
 private val AuroraGradient =
   Brush.linearGradient(
-    colors = listOf(Color(0xFF12C2A9), Color(0xFF7B2FF7)),
+    colors = [Color(0xFF12C2A9), Color(0xFF7B2FF7)],
     start = Offset(0f, CANVAS),
     end = Offset(CANVAS, 0f),
   )
 
-private val GradientStops =
-  arrayOf(0f to Color(0xFFEF5A4C), 0.45f to Color(0xFFC216D6), 1f to Color(0xFF7B2FF7))
+private val GradientStops: Array<Pair<Float, Color>> =
+  [0f to Color(0xFFEF5A4C), 0.45f to Color(0xFFC216D6), 1f to Color(0xFF7B2FF7)]
 
 private val CornerGradient =
   Brush.radialGradient(colorStops = GradientStops, center = Offset(CANVAS, CANVAS), radius = 150f)

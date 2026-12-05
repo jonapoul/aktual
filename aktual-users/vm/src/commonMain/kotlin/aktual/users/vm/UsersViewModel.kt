@@ -157,7 +157,7 @@ internal constructor(
     viewModelScope.launch {
       val response =
         runCatchingCancellable(
-          attempt = { api.delete(listOf(sheet.user.id)) },
+          attempt = { api.delete([sheet.user.id]) },
           onFailure = { e ->
             log.e(e) { "Failed deleting user" }
             null

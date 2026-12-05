@@ -139,9 +139,9 @@ internal inline fun exactNumbers(
     ?.let {
       return it
     }
-  val numbers = mutableListOf<Double>()
+  val numbers: MutableList<Double> = []
   for (value in coerced) {
-    val elements = if (value is ArrayValue) value.rows.flatten() else listOf(value)
+    val elements = if (value is ArrayValue) value.rows.flatten() else [value]
     for (element in elements) {
       if (element is ErrorValue) return element
       if (element is NumberValue) numbers += element.value

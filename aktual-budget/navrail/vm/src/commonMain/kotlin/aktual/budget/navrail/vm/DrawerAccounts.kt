@@ -72,7 +72,7 @@ data class DrawerAccount(
 
 // packages/desktop-client/src/components/sidebar/redesign/useSidebarAccountTree.ts
 internal fun List<GetAllWithBalances>.toDrawerAccounts(
-  groups: List<GetAllActive> = emptyList(),
+  groups: List<GetAllActive> = [],
   newTransactions: Map<AccountId, Int> = emptyMap(),
 ): DrawerAccounts {
   val (closed, open) = partition { it.closed == true }

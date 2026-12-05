@@ -32,7 +32,7 @@ import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 
 class IncrementalSyncerTest {
-  private val requests = mutableListOf<Request>()
+  private val requests: MutableList<Request> = []
   private val responses = ArrayDeque<List<MessageEnvelope>>()
   private val syncDao = mockk<SyncDao>()
   private val syncApi = mockk<BudgetSyncApi>()
@@ -49,7 +49,7 @@ class IncrementalSyncerTest {
     val other = message("other", MessageValue.Number(100), timestamp(minute = 0))
     val later = message("later", MessageValue.Number(200), timestamp(minute = 30))
     responses.addAll(
-      listOf(listOf(envelope(other)), emptyList(), listOf(envelope(later), envelope(other))),
+      [[envelope(other)], emptyList(), [envelope(later), envelope(other)]],
     )
 
     val applied = slot<List<MessageEnvelope>>()
@@ -57,7 +57,7 @@ class IncrementalSyncerTest {
     coEvery { syncDao.getMessagesSince(SINCE) } returns local
     coEvery { syncDao.getCurrentMerkle() } returns MerkleOperations.emptyTrie()
     coEvery { syncDao.applyMessages(capture(applied), any()) } returns
-      ApplyResult(MerkleOperations.emptyTrie(), affectedTables = emptySet())
+      ApplyResult(MerkleOperations.emptyTrie(), affectedTables = [])
     coEvery { syncApi.syncBudget(any<ByteString>()) } answers
       {
         SyncResponse(responses.removeFirst(), Merkle(EMPTY_MERKLE))
@@ -76,7 +76,7 @@ class IncrementalSyncerTest {
   @Test
   fun `Budget deleted from the server`() = runTest {
     coEvery { syncDao.getClockTimestamp() } returns CLOCK
-    coEvery { syncDao.getMessagesSince(SINCE) } returns emptyList()
+    coEvery { syncDao.getMessagesSince(SINCE) } returns []
     coEvery { syncApi.syncBudget(any<ByteString>()) } throws SyncRejectedException(FileNotFound)
 
     assertThat(syncer().sync()).isEqualTo(FileNotFoundError)
@@ -92,9 +92,9 @@ class IncrementalSyncerTest {
     val small = message("small", MessageValue.Number(1), timestamp(minute = 0))
     val huge = message("huge", MessageValue.String("x".repeat(500)), timestamp(minute = 1))
 
-    val batches = splitIntoSyncBatches(listOf(small, huge, small), maxBytes = 300)
+    val batches = splitIntoSyncBatches([small, huge, small], maxBytes = 300)
 
-    assertThat(batches).containsExactly(listOf(small), listOf(huge), listOf(small))
+    assertThat(batches).containsExactly([small], [huge], [small])
   }
 
   @Test

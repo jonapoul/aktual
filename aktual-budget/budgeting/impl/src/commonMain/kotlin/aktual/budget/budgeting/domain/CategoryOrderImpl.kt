@@ -34,7 +34,7 @@ internal constructor(
   override suspend fun save(groups: List<OrderedGroup>) {
     val storedGroups = budgetDao.categoryGroups().associate { it.id to it.sort_order }
     val storedCategories = budgetDao.categoryOrder().associateBy { it.id }
-    val changes = mutableListOf<LocalChange>()
+    val changes: MutableList<LocalChange> = []
 
     // Income groups can't move, so only the expense groups are ordered
     val expenseGroups = groups.mapNotNull { g -> g.id.takeIf { !g.isIncome && it in storedGroups } }

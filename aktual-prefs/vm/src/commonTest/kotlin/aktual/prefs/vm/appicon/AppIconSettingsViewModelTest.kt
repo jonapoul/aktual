@@ -30,7 +30,7 @@ class AppIconSettingsViewModelTest {
 }
 
 private class FakeAppIconController : AppIconController {
-  val requested = mutableListOf<AppIcon>()
+  val requested: MutableList<AppIcon> = []
   private val mutableCurrent = MutableStateFlow(AppIcon.Default)
 
   override val current: StateFlow<AppIcon> = mutableCurrent

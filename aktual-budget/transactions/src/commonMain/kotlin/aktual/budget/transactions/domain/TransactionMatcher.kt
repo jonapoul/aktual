@@ -20,6 +20,6 @@ interface TransactionMatcher {
 
 // The ids to page over, in list order, with the split children to show under them
 data class SearchMatches(
-  val ids: List<TransactionId> = emptyList(),
-  val children: Set<TransactionId> = emptySet(),
+  val ids: List<TransactionId> = [],
+  val children: Set<TransactionId> = [],
 )

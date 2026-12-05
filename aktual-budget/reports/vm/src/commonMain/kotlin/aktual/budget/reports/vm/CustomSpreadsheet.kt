@@ -63,8 +63,8 @@ internal data class CustomReportInputs(
   val payees: List<CustomReportPayees>,
   val accounts: List<CustomReportAccounts>,
   // Only for reports split by tag, which sum these in place of [amounts]
-  val tagged: List<TaggedAmounts> = emptyList(),
-  val tags: List<CustomReportTags> = emptyList(),
+  val tagged: List<TaggedAmounts> = [],
+  val tags: List<CustomReportTags> = [],
 )
 
 /** A transaction's amounts, with the notes its tags are read from */
@@ -132,7 +132,9 @@ internal fun customSpreadsheet(
   val trim =
     calculator.trimRange(
       config.trimIntervals,
-      groups.map { g -> g.intervals.map { it.totals } } + listOf(intervalTotals.map { it.totals }),
+      groups
+        .map { g -> g.intervals.map { it.totals } }
+        .plusElement(intervalTotals.map { it.totals }),
     )
   val comparator = comparator(metric, config.sortBy)
   val trimmedIntervals = intervalTotals.slice(trim)
@@ -237,7 +239,7 @@ private fun categoryGroups(
 
   // Upstream checks the first group's intervals a second time, in place of the report's totals
   val series = groups.flatMap { group ->
-    (listOf(group) + group.categories).map { g -> g.intervals.map { it.totals } }
+    ([group] + group.categories).map { g -> g.intervals.map { it.totals } }
   }
   val trim = calculator.trimRange(trimIntervals, series)
   return groups.map { group ->
@@ -500,7 +502,7 @@ private fun sumTags(
   val tagsByName = scope.associateBy { it.tag }
   val buckets = LinkedHashSet<CustomGroup>()
   if (showEmpty) {
-    scope.forEach { buckets += tagBucket(listOf(it)) }
+    scope.forEach { buckets += tagBucket([it]) }
     buckets += CustomGroup.Untagged
   }
 
@@ -622,7 +624,7 @@ internal fun intervals(
       Yearly -> start.plus(1, YEAR)
     }
 
-  val starts = mutableListOf<LocalDate>()
+  val starts: MutableList<LocalDate> = []
   var start = startOf(range.start)
   val last = startOf(range.endInclusive)
   while (start < last) {

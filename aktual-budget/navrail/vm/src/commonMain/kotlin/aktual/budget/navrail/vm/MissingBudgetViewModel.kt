@@ -106,7 +106,7 @@ internal constructor(
   }
 
   private companion object {
-    val DETACHED_KEYS = listOf(CloudFileId, GroupId, LastSyncedTimestamp)
+    val DETACHED_KEYS = [CloudFileId, GroupId, LastSyncedTimestamp]
   }
 }
 

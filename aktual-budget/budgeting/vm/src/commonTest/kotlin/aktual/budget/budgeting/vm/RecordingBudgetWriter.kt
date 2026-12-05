@@ -8,7 +8,7 @@ import kotlinx.datetime.YearMonth
 
 // Records each call as the method name and its arguments
 internal class RecordingBudgetWriter : BudgetWriter {
-  val calls = mutableListOf<List<Any?>>()
+  val calls: MutableList<List<Any?>> = []
 
   override suspend fun setBudget(month: YearMonth, category: CategoryId, amount: Amount) =
     record("setBudget", month, category, amount)
@@ -61,7 +61,7 @@ internal class RecordingBudgetWriter : BudgetWriter {
     record("setCategoryHidden", category, hidden)
 
   override suspend fun undo(token: UndoToken) {
-    calls += listOf("undo", token)
+    calls.add(["undo", token])
   }
 
   // A new token per call, so tests can tell them apart

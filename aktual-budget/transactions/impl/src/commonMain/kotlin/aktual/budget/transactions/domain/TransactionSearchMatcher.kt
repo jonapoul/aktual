@@ -32,7 +32,7 @@ class TransactionSearchMatcher(search: TransactionSearch) {
   private fun matchesText(row: FilterRow): Boolean {
     if (text.isEmpty()) return true
     val names =
-      listOf(row.payeeName, row.transferAccountName, row.notes, row.categoryName, row.accountName)
+      [row.payeeName, row.transferAccountName, row.notes, row.categoryName, row.accountName]
     if (names.any { it != null && it.contains(text, ignoreCase = true) }) return true
     val amount = amount ?: return false
     val rowAmount = abs(row.amount.toLong())

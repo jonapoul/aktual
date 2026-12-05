@@ -145,7 +145,7 @@ class SpendingLoaderTest {
     sync.insertSpending()
     sync.insertBudgets()
 
-    loader.spending(SpendingReportMeta(mode = Budget, conditions = listOf(FOOD))).test {
+    loader.spending(SpendingReportMeta(mode = Budget, conditions = [FOOD])).test {
       val data = awaitItem() as SpendingData
       assertThat(data.day(15)).isEqualTo(400L to 1500L)
       assertThat(data.difference).isEqualTo(Amount(-1100))
@@ -185,7 +185,7 @@ class SpendingLoaderTest {
   fun `Keeps the transactions matching the filters`() = runLoaderTest { loader, sync ->
     sync.insertSpending()
 
-    loader.spending(SpendingReportMeta(conditions = listOf(FOOD))).test {
+    loader.spending(SpendingReportMeta(conditions = [FOOD])).test {
       val data = awaitItem() as SpendingData
       assertThat(data.day(15)).isEqualTo(400L to 950L)
       assertThat(data.day(END)).isEqualTo(null to 1150L)
@@ -218,7 +218,7 @@ class SpendingLoaderTest {
     row(CATEGORIES, "salary", "name" to "Salary", "cat_group" to "income", "is_income" to true)
     row(CATEGORIES, "food", "name" to "Food", "cat_group" to "bills")
     row(CATEGORIES, "fuel", "name" to "Fuel", "cat_group" to "bills")
-    for (id in listOf("salary", "food", "fuel")) row(CATEGORY_MAPPING, id, "transferId" to id)
+    for (id in ["salary", "food", "fuel"]) row(CATEGORY_MAPPING, id, "transferId" to id)
 
     transaction("march", -300, category = "food", date = 20260305)
     transaction("april", -600, category = "food", date = 20260410)
@@ -266,7 +266,7 @@ class SpendingLoaderTest {
       Condition(
         field = Category,
         operator = OneOf,
-        value = JsonArray(listOf(JsonPrimitive("food"))),
+        value = JsonArray([JsonPrimitive("food")]),
       )
   }
 }

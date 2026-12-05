@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.update
 internal class FakeBankSyncController : BankSyncController {
   override val progress = MutableStateFlow(BankSyncProgress())
   override val finished = MutableSharedFlow<List<BankSyncResult>>(extraBufferCapacity = 1)
-  val started = mutableListOf<Set<AccountId>>()
-  val synced = mutableListOf<Set<AccountId>>()
+  val started: MutableList<Set<AccountId>> = []
+  val synced: MutableList<Set<AccountId>> = []
 
   override fun start(accounts: Set<AccountId>): Boolean {
     if (progress.value.isRunning) return false
@@ -23,7 +23,7 @@ internal class FakeBankSyncController : BankSyncController {
 
   override suspend fun sync(accounts: Set<AccountId>): List<BankSyncResult> {
     synced += accounts
-    return emptyList()
+    return []
   }
 
   fun running(pending: List<AccountId>) = progress.update {

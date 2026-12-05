@@ -68,7 +68,7 @@ internal constructor(
       RULES,
       rule.value,
       "conditions",
-      DbJson.encodeToString(RuleJson.conditions, listOf(condition)),
+      DbJson.encodeToString(RuleJson.conditions, [condition]),
     )
 
   private fun newRule(row: String, names: List<String>, to: PayeeId): List<LocalChange> {
@@ -80,19 +80,19 @@ internal constructor(
         value = JsonArray(names.map(::JsonPrimitive)),
       )
     val action = RuleAction(value = JsonPrimitive(to.value), op = Set, field = Payee, type = Id)
-    return listOf(
+    return [
       localChange(RULES, row, "id", row),
       localChange(RULES, row, "stage", RuleStage.Pre),
       localChange(
         RULES,
         row,
         "conditions",
-        DbJson.encodeToString(RuleJson.conditions, listOf(condition)),
+        DbJson.encodeToString(RuleJson.conditions, [condition]),
       ),
-      localChange(RULES, row, "actions", DbJson.encodeToString(RuleJson.actions, listOf(action))),
+      localChange(RULES, row, "actions", DbJson.encodeToString(RuleJson.actions, [action])),
       localChange(RULES, row, "tombstone", false),
       localChange(RULES, row, "conditions_op", ConditionOp.And),
-    )
+    ]
   }
 
   // getOneOfSetterRules('pre', 'imported_payee', 'payee', { actionValue: to })

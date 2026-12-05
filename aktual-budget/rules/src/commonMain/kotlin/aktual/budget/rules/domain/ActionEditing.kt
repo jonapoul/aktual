@@ -15,7 +15,7 @@ import kotlinx.serialization.json.longOrNull
 val ACTION_FIELDS =
   persistentListOf<Field>(Category, Payee, PayeeName, Notes, Cleared, Account, Date, Amount)
 
-private val PARENT_ONLY_FIELDS = setOf<Field>(Amount, Cleared, Account, Date)
+private val PARENT_ONLY_FIELDS: Set<Field> = [Amount, Cleared, Account, Date]
 
 // Splits can't change what belongs to the whole transaction
 val SPLIT_ACTION_FIELDS: ImmutableList<Field> =

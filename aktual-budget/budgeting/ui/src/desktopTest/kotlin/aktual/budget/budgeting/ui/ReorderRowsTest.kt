@@ -35,7 +35,7 @@ class ReorderRowsTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.categoryIds() }
-      .containsExactly(listOf(FUN.id, FOOD.id), listOf(RENT.id), listOf(SALARY.id))
+      .containsExactly([FUN.id, FOOD.id], [RENT.id], [SALARY.id])
   }
 
   @Test
@@ -45,7 +45,7 @@ class ReorderRowsTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.categoryIds() }
-      .containsExactly(listOf(FOOD.id), listOf(FUN.id, RENT.id), listOf(SALARY.id))
+      .containsExactly([FOOD.id], [FUN.id, RENT.id], [SALARY.id])
   }
 
   @Test
@@ -55,7 +55,7 @@ class ReorderRowsTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.categoryIds() }
-      .containsExactly(listOf(FOOD.id, FUN.id, RENT.id), emptyList<CategoryId>(), listOf(SALARY.id))
+      .containsExactly([FOOD.id, FUN.id, RENT.id], emptyList<CategoryId>(), [SALARY.id])
   }
 
   @Test
@@ -72,7 +72,7 @@ class ReorderRowsTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.categoryIds() }
-      .containsExactly(listOf(FOOD.id), listOf(RENT.id, FUN.id), listOf(SALARY.id))
+      .containsExactly([FOOD.id], [RENT.id, FUN.id], [SALARY.id])
   }
 
   @Test
@@ -127,7 +127,7 @@ class ReorderRowsTest {
     val USUAL = group("usual", FOOD, FUN)
     val BILLS = group("bills", RENT)
     val INCOME = group("income", SALARY, isIncome = true)
-    val GROUPS = listOf(USUAL, BILLS, INCOME)
+    val GROUPS = [USUAL, BILLS, INCOME]
     val ALL = GROUPS.map { it.id }.toSet()
 
     fun group(id: String, vararg categories: ReorderCategory, isIncome: Boolean = false) =

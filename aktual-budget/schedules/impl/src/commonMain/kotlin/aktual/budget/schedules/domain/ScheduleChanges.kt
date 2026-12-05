@@ -24,10 +24,10 @@ internal suspend fun ScheduleDao.localNextDateChanges(
   id: ScheduleId,
   date: LocalDate,
 ): List<LocalChange> {
-  val existing = baseNextDate(id) ?: return emptyList()
+  val existing = baseNextDate(id) ?: return []
   val row = existing.id.toString()
   val timestamp = existing.base_next_date_ts?.toEpochMilliseconds()
-  return listOf(
+  return [
     LocalChange(SCHEDULES_NEXT_DATE, row, "local_next_date", date.messageValue()),
     LocalChange(
       SCHEDULES_NEXT_DATE,
@@ -35,7 +35,7 @@ internal suspend fun ScheduleDao.localNextDateChanges(
       "local_next_date_ts",
       timestamp?.let(MessageValue::Number) ?: MessageValue.Null,
     ),
-  )
+  ]
 }
 
 internal fun completedChange(id: ScheduleId, completed: Boolean): LocalChange =

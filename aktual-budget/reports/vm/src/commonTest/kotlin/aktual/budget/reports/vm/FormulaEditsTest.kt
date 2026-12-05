@@ -54,10 +54,8 @@ class FormulaEditsTest {
 
   private companion object {
     val MONTH = YearMonth(2025, 6)
-    val QUERY =
-      FormulaQuery(listOf(Condition(Payee, Is, JsonNull)), conditionsOp = And, timeFrame = null)
+    val QUERY = FormulaQuery([Condition(Payee, Is, JsonNull)], conditionsOp = And, timeFrame = null)
     val EDITS =
-      FormulaReportMeta(queries = mapOf("a" to QUERY, "b" to QUERY.copy(conditions = emptyList())))
-        .toEdits()
+      FormulaReportMeta(queries = mapOf("a" to QUERY, "b" to QUERY.copy(conditions = []))).toEdits()
   }
 }

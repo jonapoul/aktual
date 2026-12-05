@@ -60,10 +60,10 @@ class ListBudgetsViewModelTest {
   private lateinit var files: BudgetFiles
   private lateinit var preferences: AppPreferences
   private val syncApi = mockk<SyncApi>()
-  private var userFiles = emptyList<UserFile>()
+  private var userFiles: List<UserFile> = []
   private var uploadResult: UploadResult = Success
   private var uploads = 0
-  private val opened = mutableListOf<BudgetId>()
+  private val opened: MutableList<BudgetId> = []
   private val currentUser = CurrentUserHolder()
 
   private val graph =
@@ -271,8 +271,7 @@ class ListBudgetsViewModelTest {
       LOCAL_ID,
       DbMetadata(budgetName = "Household", cloudFileId = CLOUD_ID, groupId = GROUP_ID),
     )
-    userFiles =
-      listOf(UserFile(deleted = 0, fileId = CLOUD_ID, groupId = GROUP_ID, name = "Household"))
+    userFiles = [UserFile(deleted = 0, fileId = CLOUD_ID, groupId = GROUP_ID, name = "Household")]
   }
 
   private fun synced(encryptKeyId: String? = null) =

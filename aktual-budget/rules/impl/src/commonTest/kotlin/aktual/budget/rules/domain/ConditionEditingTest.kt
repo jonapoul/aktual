@@ -64,9 +64,9 @@ class ConditionEditingTest {
   @Test
   fun `Changing operator carries ids between one and a list`() {
     val one = Condition(Payee, Is, JsonPrimitive("payee-1"))
-    assertThat(one.withOperator(OneOf).value).isEqualTo(JsonArray(listOf(JsonPrimitive("payee-1"))))
+    assertThat(one.withOperator(OneOf).value).isEqualTo(JsonArray([JsonPrimitive("payee-1")]))
 
-    val list = Condition(Payee, OneOf, JsonArray(listOf(JsonPrimitive("a"), JsonPrimitive("b"))))
+    val list = Condition(Payee, OneOf, JsonArray([JsonPrimitive("a"), JsonPrimitive("b")]))
     assertThat(list.withOperator(Is).value).isEqualTo(JsonPrimitive("a"))
     assertThat(Condition(Payee, OneOf, JsonArray(emptyList())).withOperator(Is).value)
       .isEqualTo(JsonNull)
@@ -91,9 +91,9 @@ class ConditionEditingTest {
   fun `Text conditions take a list of strings for oneOf`() {
     val condition = Condition(ImportedPayee, Is, JsonPrimitive("abc"))
     assertThat(condition.withOperator(OneOf, RuleConditions).value)
-      .isEqualTo(JsonArray(listOf(JsonPrimitive("abc"))))
+      .isEqualTo(JsonArray([JsonPrimitive("abc")]))
     assertThat(
-        Condition(ImportedPayee, OneOf, JsonArray(listOf(JsonPrimitive("abc"))))
+        Condition(ImportedPayee, OneOf, JsonArray([JsonPrimitive("abc")]))
           .withOperator(Contains, RuleConditions)
           .value,
       )
@@ -138,9 +138,9 @@ class ConditionEditingTest {
     assertThat(Condition(Date, Is, JsonPrimitive("2024-01-05")).editableKind()).isEqualTo(Day)
     assertThat(Condition(Date, Is, JsonPrimitive("")).editableKind()).isEqualTo(Day)
     assertThat(Condition(Amount, GreaterThan, JsonPrimitive(-500)).editableKind()).isEqualTo(Money)
-    assertThat(Condition(Payee, NotOneOf, JsonArray(listOf(JsonPrimitive("a")))).editableKind())
+    assertThat(Condition(Payee, NotOneOf, JsonArray([JsonPrimitive("a")])).editableKind())
       .isEqualTo(EntityList)
-    val names = JsonArray(listOf(JsonPrimitive("Card Factory")))
+    val names = JsonArray([JsonPrimitive("Card Factory")])
     assertThat(Condition(ImportedPayee, OneOf, names).editableKind(RuleConditions))
       .isEqualTo(TextList)
     assertThat(Condition(Notes, HasTags, JsonPrimitive("#a")).editableKind(RuleConditions))

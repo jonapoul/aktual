@@ -120,7 +120,7 @@ class EditAccountViewModelTest {
 
     assertThat(viewModel.editing()).all {
       prop(Editing::name).isEqualTo("Typed")
-      prop(Editing::groups).transform { it.map { g -> g.name } }.isEqualTo(listOf("Everyday"))
+      prop(Editing::groups).transform { it.map { g -> g.name } }.isEqualTo(["Everyday"])
     }
   }
 

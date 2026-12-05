@@ -47,7 +47,7 @@ class MonteCarloBlockBootstrapTest {
 
   @Test
   fun `Matches deterministic growth on a one-year history`() {
-    val history = listOf(HistoricalReturn(2000, stocks = 0.05, bonds = 0.02, cash = 0.01, 0.0))
+    val history = [HistoricalReturn(2000, stocks = 0.05, bonds = 0.02, cash = 0.01, 0.0)]
     val spending = persistentListOf(McSpendingPhase(annualWithdrawal = 300_000.0))
     val blocks =
       runMonteCarlo(

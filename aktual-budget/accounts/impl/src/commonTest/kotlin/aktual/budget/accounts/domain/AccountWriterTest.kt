@@ -367,7 +367,7 @@ internal class AccountWriterTest {
 
   private class WriterTestScope(val database: BudgetDatabase, private val syncDao: SyncDao) :
     BudgetSync {
-    val syncCalls = mutableListOf<List<LocalChange>>()
+    val syncCalls: MutableList<List<LocalChange>> = []
     val accountDao = AccountDao(database)
     val groupDao = AccountGroupDao(database)
     private var nextId = 1
@@ -413,7 +413,7 @@ internal class AccountWriterTest {
       accountDao.observeManageList().first().filter { it.offbudget == offBudget }.map { it.id }
 
     suspend fun setSortOrder(id: AccountId, order: Double) =
-      invoke(listOf(localChange(ACCOUNTS, id.value, "sort_order", order)))
+      invoke([localChange(ACCOUNTS, id.value, "sort_order", order)])
 
     suspend fun sortOrders(): Map<AccountId, Double?> =
       accountDao.observeManageList().first().associate { it.id to it.sort_order }

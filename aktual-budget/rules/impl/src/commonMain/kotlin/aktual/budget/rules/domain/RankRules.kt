@@ -42,7 +42,7 @@ private fun score(operators: List<Operator>): Int {
   return if (operators.all { it in EXACT_OPERATORS }) score * 2 else score
 }
 
-private val EXACT_OPERATORS = setOf<Operator>(Is, IsNot, IsApprox, OneOf, NotOneOf)
+private val EXACT_OPERATORS: Set<Operator> = [Is, IsNot, IsApprox, OneOf, NotOneOf]
 
 // OP_SCORES in rule-utils.ts
 @Suppress("MagicNumber")

@@ -126,28 +126,28 @@ internal class CategoryWriterTest {
 
   @Test
   fun `An unused category needs no transfer`() = runCategoryTest {
-    assertThat(writer.isTransferRequired(listOf(CAT1))).isFalse()
+    assertThat(writer.isTransferRequired([CAT1])).isFalse()
   }
 
   @Test
   fun `A category with transactions needs a transfer`() = runCategoryTest {
     insertTransaction(CAT1)
 
-    assertThat(writer.isTransferRequired(listOf(CAT1))).isTrue()
+    assertThat(writer.isTransferRequired([CAT1])).isTrue()
   }
 
   @Test
   fun `A category with a budgeted amount needs a transfer`() = runCategoryTest {
     insertBudget(JAN, CAT1, 100)
 
-    assertThat(writer.isTransferRequired(listOf(CAT1))).isTrue()
+    assertThat(writer.isTransferRequired([CAT1])).isTrue()
   }
 
   @Test
   fun `Only budgets of the current budget type count`() = runCategoryTest {
     run("INSERT INTO reflect_budgets(id, month, category, amount) VALUES ('r', 202401, 'cat1', 5)")
 
-    assertThat(writer.isTransferRequired(listOf(CAT1))).isFalse()
+    assertThat(writer.isTransferRequired([CAT1])).isFalse()
   }
 
   @Test
@@ -226,7 +226,7 @@ internal class CategoryWriterTest {
     val budgetDao: BudgetDao,
     preferencesDao: PreferencesDao,
   ) : BudgetSync {
-    val syncCalls = mutableListOf<List<LocalChange>>()
+    val syncCalls: MutableList<List<LocalChange>> = []
     private var nextId = 1
     val writer =
       CategoryWriterImpl(
@@ -298,7 +298,7 @@ internal class CategoryWriterTest {
 
     @Suppress("MaxLineLength")
     val SETUP =
-      listOf(
+      [
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('income-group', 'Income', 1, 16384)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('group1', 'Group 1', 0, 16384)",
         "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('group2', 'Group 2', 0, 32768)",
@@ -308,6 +308,6 @@ internal class CategoryWriterTest {
         "INSERT INTO categories(id, name, is_income, cat_group, sort_order) VALUES ('cat3', 'Cat 3', 0, 'group2', 16384)",
         "INSERT INTO category_mapping(id, transferId) VALUES ('income-cat', 'income-cat'), ('cat1', 'cat1'), ('cat2', 'cat2'), ('cat3', 'cat3')",
         "INSERT INTO accounts(id, name, offbudget) VALUES ('account1', 'Account 1', 0)",
-      )
+      ]
   }
 }

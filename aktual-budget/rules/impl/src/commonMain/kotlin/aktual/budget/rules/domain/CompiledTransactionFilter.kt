@@ -458,8 +458,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
     const val RECUR_SEARCH_PERIODS = 2 * RECUR_DATE_BOUNDS
 
     val APPROX_DAYS = DatePeriod(days = 2)
-    val AFTER = setOf<Operator>(Is, GreaterThan, GreaterThanOrEquals)
-    val BEFORE = setOf<Operator>(Is, LessThan, LessThanOrEquals)
+    val AFTER: Set<Operator> = [Is, GreaterThan, GreaterThanOrEquals]
+    val BEFORE: Set<Operator> = [Is, LessThan, LessThanOrEquals]
   }
 }
 

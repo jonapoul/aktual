@@ -11,7 +11,7 @@ actual fun rememberLocationPermissionRequest(
   onResult: (Boolean) -> Unit,
 ): () -> Unit =
   rememberPermissionRequest(
-    permissions = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION),
+    permissions = [ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION],
     openSettingsIfBlocked = openSettingsIfBlocked,
     onResult = onResult,
   )

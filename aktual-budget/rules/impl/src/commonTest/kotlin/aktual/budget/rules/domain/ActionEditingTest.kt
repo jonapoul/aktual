@@ -33,12 +33,12 @@ class ActionEditingTest {
   @Test
   fun `Splits can't set the whole transaction's fields`() {
     assertThat(actionFields(0)).isEqualTo(ACTION_FIELDS)
-    assertThat(actionFields(1)).isEqualTo(listOf(Category, Payee, PayeeName, Notes))
+    assertThat(actionFields(1)).isEqualTo([Category, Payee, PayeeName, Notes])
   }
 
   @Test
   fun `New actions take the first field the split doesn't set yet`() {
-    val actions = listOf(set(Category, "c"), set(Payee, "p"), set(Category, "c", splitIndex = 1))
+    val actions = [set(Category, "c"), set(Payee, "p"), set(Category, "c", splitIndex = 1)]
     assertThat(actions.nextActionField(0)).isEqualTo(PayeeName)
     assertThat(actions.nextActionField(1)).isEqualTo(Payee)
     assertThat(ACTION_FIELDS.map { set(it, null) }.nextActionField(0)).isEqualTo(Category)

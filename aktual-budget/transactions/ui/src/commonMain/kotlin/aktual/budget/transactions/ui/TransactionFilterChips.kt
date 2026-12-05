@@ -264,13 +264,13 @@ private fun PreviewTransactionFilterChips(
 private class FilterChipsProvider :
   ColorParamsProvider<ConditionSet>(
     ConditionSet(emptyList()),
-    ConditionSet(listOf(Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE)))),
+    ConditionSet([Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE))]),
     ConditionSet(
-      listOf(
+      [
         Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE)),
         Condition(Notes, Contains, JsonPrimitive("a deliberately long note to check truncation")),
         Condition(Amount, GreaterThan, JsonPrimitive(PREVIEW_AMOUNT)),
-      ),
+      ],
       op = Or,
     ),
   )

@@ -90,4 +90,4 @@ fun RuleAction.withSplitMethod(method: RuleAction.Method): RuleAction {
 val RuleAction.isEditableSplitAmount: Boolean
   get() = op == SetSplitAmount && options?.method?.let { it in EDITABLE_METHODS } == true
 
-private val EDITABLE_METHODS = setOf<RuleAction.Method>(FixedAmount, FixedPercent, Remainder)
+private val EDITABLE_METHODS: Set<RuleAction.Method> = [FixedAmount, FixedPercent, Remainder]

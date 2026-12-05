@@ -20,20 +20,20 @@ class CustomDonutChartTest {
 
   @Test
   fun `Debts are kept, since they're drawn positive`() {
-    val slices = listOf(bar("A", -10), bar("B", -5)).donutSlices(Debts)
+    val slices = [bar("A", -10), bar("B", -5)].donutSlices(Debts)
     assertThat(slices.map { it.name }).containsExactly("A", "B")
   }
 
   @Test
   fun `Negative and empty totals are left out`() {
-    val slices = listOf(bar("A", 10), bar("B", -5), bar("C", 0), bar("D", 3)).donutSlices(Total)
+    val slices = [bar("A", 10), bar("B", -5), bar("C", 0), bar("D", 3)].donutSlices(Total)
     assertThat(slices.map { it.name }).containsExactly("A", "D")
   }
 
   @Test
   fun `Taps find slices clockwise from the start angle`() {
     val center = Offset(0f, 0f)
-    val values = listOf(1.0, 1.0, 1.0, 1.0)
+    val values = [1.0, 1.0, 1.0, 1.0]
     // From 12 o'clock, the quarters run top right, bottom right, bottom left, top left
     assertThat(sliceAt(Offset(1f, -1f), center, values, startAngle = -90f)).isEqualTo(0)
     assertThat(sliceAt(Offset(1f, 1f), center, values, startAngle = -90f)).isEqualTo(1)
@@ -44,7 +44,7 @@ class CustomDonutChartTest {
   @Test
   fun `Rotating the donut moves which slice is tapped`() {
     val center = Offset(0f, 0f)
-    val values = listOf(1.0, 1.0, 1.0, 1.0)
+    val values = [1.0, 1.0, 1.0, 1.0]
     // Starting from 3 o'clock, the first quarter is bottom right
     assertThat(sliceAt(Offset(1f, 1f), center, values, startAngle = 0f)).isEqualTo(0)
     assertThat(sliceAt(Offset(1f, -1f), center, values, startAngle = 0f)).isEqualTo(3)

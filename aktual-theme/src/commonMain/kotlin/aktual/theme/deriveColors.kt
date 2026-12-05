@@ -70,7 +70,7 @@ internal fun deriveAccent(accent: Color, surfaces: Surfaces): AccentSet {
   val text =
     nearestWithContrast(
       fill,
-      listOf(surfaces.surface, surfaces.page, surfaces.mobilePage, subtle),
+      [surfaces.surface, surfaces.page, surfaces.mobilePage, subtle],
       TEXT_CONTRAST,
     )
   return AccentSet(
@@ -78,8 +78,7 @@ internal fun deriveAccent(accent: Color, surfaces: Surfaces): AccentSet {
     accentContrast = contrast,
     accentHover = hoverFill(fill, contrast),
     accentText = text,
-    accentBorder =
-      nearestWithContrast(fill, listOf(surfaces.surface, surfaces.page), SHAPE_CONTRAST),
+    accentBorder = nearestWithContrast(fill, [surfaces.surface, surfaces.page], SHAPE_CONTRAST),
     accentSubtle = subtle,
     accentSubtleText = text,
   )
@@ -94,22 +93,22 @@ internal fun deriveStatus(status: Color, surfaces: Surfaces): StatusSet {
     fillBase.atLightness(
       if (onLight) FILL_SUBTLE_LIGHTNESS_ON_LIGHT else FILL_SUBTLE_LIGHTNESS_ON_DARK,
     )
-  val backgrounds = listOf(surfaces.surface, surfaces.page, surfaces.mobilePage)
+  val backgrounds = [surfaces.surface, surfaces.page, surfaces.mobilePage]
   val (text, textOnSubtle, textStrong) =
     nearestWithContrasts(
       status,
-      listOf(
+      [
         ContrastGoal(backgrounds + fill, TEXT_CONTRAST),
         ContrastGoal(backgrounds + fillSubtle, TEXT_CONTRAST),
         ContrastGoal(backgrounds + fill, STRONG_TEXT_CONTRAST),
-      ),
+      ],
     )
   return StatusSet(fill, fillSubtle, text, textOnSubtle, textStrong)
 }
 
 /** The colour nearest [color] in lightness that has [target] contrast against all [backgrounds]. */
 internal fun nearestWithContrast(color: Color, backgrounds: List<Color>, target: Double): Color =
-  nearestWithContrasts(color, listOf(ContrastGoal(backgrounds, target))).single()
+  nearestWithContrasts(color, [ContrastGoal(backgrounds, target)]).single()
 
 /** White, or black when white doesn't reach text contrast and black does better. */
 internal fun pickContrast(fill: Color): Color {

@@ -37,7 +37,7 @@ internal sealed interface SankeyHit {
 internal fun SankeyLayout.hitTest(
   point: Offset,
   slop: Float,
-  labels: List<Rect?> = emptyList(),
+  labels: List<Rect?> = [],
 ): SankeyHit? {
   val node =
     nodes.indices.indexOfFirst { i ->

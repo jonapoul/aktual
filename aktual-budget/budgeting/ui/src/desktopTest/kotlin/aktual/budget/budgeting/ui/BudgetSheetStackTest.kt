@@ -23,7 +23,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.YearMonth
 
 class BudgetSheetStackTest {
-  private val actions = mutableListOf<BudgetAction>()
+  private val actions: MutableList<BudgetAction> = []
   private val october = YearMonth(2026, 10)
   private val utilities = CategoryId("Utilities")
   private val balance = SheetRequest.BalanceSheet(october, utilities)

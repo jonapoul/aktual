@@ -39,7 +39,7 @@ class ManageLinesTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.accountIds() }
-      .containsExactly(listOf(WALLET.id), listOf(CREDIT.id, CURRENT.id), emptyList<AccountId>())
+      .containsExactly([WALLET.id], [CREDIT.id, CURRENT.id], emptyList<AccountId>())
   }
 
   @Test
@@ -51,7 +51,7 @@ class ManageLinesTest {
       .transform { it.accountIds() }
       .containsExactly(
         emptyList<AccountId>(),
-        listOf(WALLET.id, CURRENT.id, CREDIT.id),
+        [WALLET.id, CURRENT.id, CREDIT.id],
         emptyList<AccountId>(),
       )
   }
@@ -63,7 +63,7 @@ class ManageLinesTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.accountIds() }
-      .containsExactly(listOf(WALLET.id, CURRENT.id), listOf(CREDIT.id), emptyList<AccountId>())
+      .containsExactly([WALLET.id, CURRENT.id], [CREDIT.id], emptyList<AccountId>())
   }
 
   @Test
@@ -73,7 +73,7 @@ class ManageLinesTest {
     assertThat(moved)
       .isNotNull()
       .transform { it.accountIds() }
-      .containsExactly(listOf(WALLET.id), listOf(CURRENT.id), listOf(CREDIT.id))
+      .containsExactly([WALLET.id], [CURRENT.id], [CREDIT.id])
     assertThat(moved?.map { it.total })
       .isNotNull()
       .containsExactly(Amount(20.0), Amount(100.0), Amount(-50.0))
@@ -93,7 +93,7 @@ class ManageLinesTest {
   fun `A group moves among the headers`() {
     val moved = movedGroup(OnBudget, GROUPS, "on-group-savings", to = 1)
 
-    assertThat(moved?.map { it.id }).isEqualTo(listOf(null, SAVINGS, EVERYDAY))
+    assertThat(moved?.map { it.id }).isEqualTo([null, SAVINGS, EVERYDAY])
   }
 
   @Test
@@ -107,7 +107,7 @@ class ManageLinesTest {
     val other = GROUPS.map { it.copy(accounts = persistentListOf()) }
     val order = movedGroup(OnBudget, GROUPS, "on-group-savings", to = 1)!!
 
-    assertThat(other.inOrderOf(order).map { it.id }).isEqualTo(listOf(null, SAVINGS, EVERYDAY))
+    assertThat(other.inOrderOf(order).map { it.id }).isEqualTo([null, SAVINGS, EVERYDAY])
   }
 
   private fun keys(groups: List<ManagedGroup>) = manageLines(OnBudget, groups).map { it.key }
@@ -123,11 +123,11 @@ class ManageLinesTest {
     val CREDIT = account("credit", -50.0, EVERYDAY)
 
     val GROUPS =
-      listOf(
+      [
         group(null, WALLET),
         group(EVERYDAY, CURRENT, CREDIT),
         group(SAVINGS),
-      )
+      ]
 
     fun account(id: String, balance: Double, group: AccountGroupId?) =
       ManagedAccount(

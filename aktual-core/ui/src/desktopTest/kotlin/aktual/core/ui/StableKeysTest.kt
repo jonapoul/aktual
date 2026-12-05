@@ -9,25 +9,25 @@ class StableKeysTest {
 
   @Test
   fun `Removing an item keeps the others' keys`() {
-    keys.update(listOf("a", "b", "c"))
-    assertThat(keys.update(listOf("a", "c"))).containsExactly(0, 2)
+    keys.update(["a", "b", "c"])
+    assertThat(keys.update(["a", "c"])).containsExactly(0, 2)
   }
 
   @Test
   fun `Adding an item gives it a new key`() {
-    keys.update(listOf("a", "b"))
-    assertThat(keys.update(listOf("x", "a", "b"))).containsExactly(2, 0, 1)
+    keys.update(["a", "b"])
+    assertThat(keys.update(["x", "a", "b"])).containsExactly(2, 0, 1)
   }
 
   @Test
   fun `Editing an item in place keeps its key`() {
-    keys.update(listOf("a", "b", "c"))
-    assertThat(keys.update(listOf("a", "B", "c"))).containsExactly(0, 1, 2)
+    keys.update(["a", "b", "c"])
+    assertThat(keys.update(["a", "B", "c"])).containsExactly(0, 1, 2)
   }
 
   @Test
   fun `Equal items get distinct keys`() {
-    assertThat(keys.update(listOf("a", "a"))).containsExactly(0, 1)
-    assertThat(keys.update(listOf("a"))).containsExactly(0)
+    assertThat(keys.update(["a", "a"])).containsExactly(0, 1)
+    assertThat(keys.update(["a"])).containsExactly(0)
   }
 }

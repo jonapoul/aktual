@@ -239,7 +239,7 @@ class BankSyncSettingsViewModelTest {
     val database: BudgetDatabase,
     val driver: SqlDriver,
   ) : BudgetSync {
-    val syncCalls = mutableListOf<List<LocalChange>>()
+    val syncCalls: MutableList<List<LocalChange>> = []
     val api = FakeBankSyncApi()
     val preferences = PreferencesDao(database, TestCoroutineContexts(EmptyCoroutineContext))
     private val syncDao = SyncDao(database, driver, Clock.System)

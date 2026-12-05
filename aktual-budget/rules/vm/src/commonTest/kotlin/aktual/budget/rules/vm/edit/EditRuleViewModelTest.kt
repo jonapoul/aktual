@@ -465,7 +465,7 @@ class EditRuleViewModelTest {
 
   @Test
   fun `Linking a schedule by hand still lets the rule be deleted`() = runDatabaseTest { scope ->
-    insertRule(SAVED.copy(actions = listOf(LINK)))
+    insertRule(SAVED.copy(actions = [LINK]))
     insertSchedule(id = "s", rule = "other")
     val viewModel = createViewModel(scope, RuleId("a"))
 
@@ -728,8 +728,8 @@ class EditRuleViewModelTest {
       Rules(
         id = RuleId("a"),
         stage = Default,
-        conditions = listOf(NOTES),
-        actions = listOf(CATEGORY),
+        conditions = [NOTES],
+        actions = [CATEGORY],
         tombstone = false,
         conditions_op = And,
       )

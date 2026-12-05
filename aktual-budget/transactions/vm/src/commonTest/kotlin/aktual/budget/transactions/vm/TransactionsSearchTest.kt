@@ -126,7 +126,7 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
     val building = Condition(Category, Is, JsonPrimitive("b"))
 
     // when
-    val search = TransactionSearch(text = "argos", conditions = ConditionSet(listOf(building)))
+    val search = TransactionSearch(text = "argos", conditions = ConditionSet([building]))
 
     // then
     assertThat(searchedIds(AllAccounts, search)).containsExactly("b")
@@ -198,10 +198,10 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
       insertTransaction("b", "a", "a", "b", date = DATE_1)
     }
     sync.sendMessages(
-      listOf(
+      [
         localChange("categories", row = "b", "tombstone", true),
         localChange("payees", row = "b", "tombstone", true),
-      ),
+      ],
     )
     advanceUntilIdle()
 
@@ -225,9 +225,9 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
     val parent = Condition(Parent, Is, JsonPrimitive(true))
 
     // then
-    val byTotal = TransactionSearch(conditions = ConditionSet(listOf(total)))
+    val byTotal = TransactionSearch(conditions = ConditionSet([total]))
     assertThat(searchedIds(AllAccounts, byTotal)).containsExactly("p", "q")
-    val byParent = TransactionSearch(conditions = ConditionSet(listOf(parent)))
+    val byParent = TransactionSearch(conditions = ConditionSet([parent]))
     assertThat(searchedIds(AllAccounts, byParent)).containsExactly("p")
   }
 
@@ -245,7 +245,7 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
     val category = Condition(Category, Is, JsonPrimitive("b"))
 
     // then
-    val search = TransactionSearch(conditions = ConditionSet(listOf(category)))
+    val search = TransactionSearch(conditions = ConditionSet([category]))
     assertThat(searchedIds(AllAccounts, search)).containsExactly("p")
   }
 
@@ -471,7 +471,7 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
 
       // then
       assertThat(expectMostRecentItem())
-        .isEqualTo(TransactionSearch(conditions = ConditionSet(listOf(category, category), Or)))
+        .isEqualTo(TransactionSearch(conditions = ConditionSet([category, category], Or)))
 
       // when
       viewModel.clearFilters()

@@ -26,7 +26,7 @@ class UsersViewModelTest {
 
   @Test
   fun `Owner first, then by name`() = runTest {
-    api.listResponse = AdminResponse.Success(listOf(BOB, CAROL, ALICE))
+    api.listResponse = AdminResponse.Success([BOB, CAROL, ALICE])
     currentUser.update { ME }
 
     createViewModel().state.test {
@@ -78,7 +78,7 @@ class UsersViewModelTest {
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Failure(null))
 
-      api.listResponse = AdminResponse.Success(listOf(BOB))
+      api.listResponse = AdminResponse.Success([BOB])
       viewModel.reload()
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(BOB_ITEM)))
@@ -238,7 +238,7 @@ class UsersViewModelTest {
 
   @Test
   fun `Deleting a user`() = runTest {
-    api.listResponse = AdminResponse.Success(listOf(BOB))
+    api.listResponse = AdminResponse.Success([BOB])
     val viewModel = createViewModel()
 
     viewModel.sheet.test {
@@ -250,20 +250,20 @@ class UsersViewModelTest {
       assertThatNextEmissionIsEqualTo(DeleteUser(BOB_ITEM, isBusy = true))
       assertThatNextEmissionIsEqualTo(null)
     }
-    assertThat(api.deleted).containsExactly(listOf(UserId("bob-id")))
+    assertThat(api.deleted).containsExactly([UserId("bob-id")])
     viewModel.state.test { assertThatNextEmissionIsEqualTo(Empty) }
   }
 
   @Test
   fun `Deleting a user removes them without reloading`() = runTest {
-    api.listResponse = AdminResponse.Success(listOf(BOB, CAROL))
+    api.listResponse = AdminResponse.Success([BOB, CAROL])
     val viewModel = createViewModel()
 
     viewModel.state.test {
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(BOB_ITEM, CAROL_ITEM)))
 
-      api.listResponse = AdminResponse.Success(listOf(CAROL))
+      api.listResponse = AdminResponse.Success([CAROL])
       viewModel.delete(BOB_ITEM)
       viewModel.confirmDelete()
       assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(CAROL_ITEM)))
@@ -273,14 +273,14 @@ class UsersViewModelTest {
 
   @Test
   fun `Saving a user refreshes without reloading`() = runTest {
-    api.listResponse = AdminResponse.Success(listOf(CAROL))
+    api.listResponse = AdminResponse.Success([CAROL])
     val viewModel = createViewModel()
 
     viewModel.state.test {
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(CAROL_ITEM)))
 
-      api.listResponse = AdminResponse.Success(listOf(CAROL.copy(displayName = "Caz")))
+      api.listResponse = AdminResponse.Success([CAROL.copy(displayName = "Caz")])
       viewModel.edit(CAROL_ITEM)
       viewModel.save("carol", displayName = "Caz", role = Basic, isEnabled = true)
       assertThatNextEmissionIsEqualTo(
@@ -311,7 +311,7 @@ class UsersViewModelTest {
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Empty)
 
-      api.listResponse = AdminResponse.Success(listOf(CAROL))
+      api.listResponse = AdminResponse.Success([CAROL])
       viewModel.add()
       viewModel.save("carol", displayName = "Carol", role = Basic, isEnabled = true)
       assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(CAROL_ITEM)))

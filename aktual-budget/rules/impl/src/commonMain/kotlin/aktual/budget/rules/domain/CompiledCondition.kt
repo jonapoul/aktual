@@ -248,11 +248,11 @@ private constructor(
     private val APPROX_DAYS = DatePeriod(days = 2)
     internal val FILTER_TAG = Regex("""#*([^#\s]+)""")
     private val RecurJson = Json { ignoreUnknownKeys = true }
-    private val ID_MAPPED_OPS = setOf<Operator>(Is, IsNot, OneOf, NotOneOf)
+    private val ID_MAPPED_OPS: Set<Operator> = [Is, IsNot, OneOf, NotOneOf]
     private val NON_NULLABLE_TYPES = setOf(FieldType.Date, FieldType.Number, FieldType.Boolean)
 
-    private val NON_EMPTY_OPS =
-      setOf<Operator>(Contains, Matches, DoesNotContain, HasTags, HasAnyTag)
+    private val NON_EMPTY_OPS: Set<Operator> =
+      [Contains, Matches, DoesNotContain, HasTags, HasAnyTag]
 
     /**
      * Validates [condition] the way upstream's `Condition` constructor does, throwing
@@ -401,7 +401,7 @@ private constructor(
     // parseBetweenDate in packages/loot-core/src/server/rules/rule-utils.ts, with the bounds sorted
     private fun parseDateRange(raw: JsonObject): ConditionValue.DateRange? {
       val dates =
-        listOf(raw["num1"], raw["num2"]).map { bound ->
+        [raw["num1"], raw["num2"]].map { bound ->
           val text = (bound?.takeIf { it.isJsString() } as? JsonPrimitive)?.content
           (text?.let(::parseDateString) as? Day)?.date ?: return null
         }

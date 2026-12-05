@@ -44,7 +44,7 @@ internal constructor(
     if (siblings.any { it.name.equals(trimmed, ignoreCase = true) }) return Duplicate
 
     val id = uuidGenerator(::CategoryId)
-    val orders = sortOrders(listOf(id to null) + siblings.map { it.id to it.sort_order })
+    val orders = sortOrders([id to null] + siblings.map { it.id to it.sort_order })
     val row = id.value
     val changes = buildList {
       for ((category, order) in orders) {
@@ -106,7 +106,7 @@ internal constructor(
 
   override suspend fun setGroupHidden(id: CategoryGroupId, hidden: Boolean): UndoToken {
     budgetSync(localChange(CATEGORY_GROUPS, id.value, HIDDEN, hidden))
-    return UndoToken(listOf(localChange(CATEGORY_GROUPS, id.value, HIDDEN, !hidden)))
+    return UndoToken([localChange(CATEGORY_GROUPS, id.value, HIDDEN, !hidden)])
   }
 
   override suspend fun isTransferRequired(categories: Collection<CategoryId>): Boolean {
@@ -117,7 +117,7 @@ internal constructor(
   }
 
   override suspend fun deleteCategory(id: CategoryId, transferTo: CategoryId?): UndoToken =
-    delete(listOf(id), transferTo, group = null)
+    delete([id], transferTo, group = null)
 
   override suspend fun deleteGroup(id: CategoryGroupId, transferTo: CategoryId?): UndoToken {
     val categories = budgetDao.categoryOrder().filter { it.group_id == id }.map { it.id }
@@ -203,8 +203,8 @@ internal constructor(
     BudgetType.from(preferencesDao[SyncedPrefKey.Global.BudgetType]) ?: Envelope
 
   private class Batch {
-    val changes = mutableListOf<LocalChange>()
-    val undo = mutableListOf<LocalChange>()
+    val changes: MutableList<LocalChange> = []
+    val undo: MutableList<LocalChange> = []
 
     fun change(change: LocalChange, previous: LocalChange) {
       changes += change

@@ -39,18 +39,18 @@ internal class TransactionBatchImpl(
   private val uuidGenerator: UuidGenerator,
   private val clock: Clock,
 ) : TransactionBatch {
-  private val changes = mutableListOf<LocalChange>()
+  private val changes: MutableList<LocalChange> = []
   private val offBudget = mutableMapOf<AccountId, Boolean>()
   // The parent each transaction was given in this batch, null if it was detached
   private val batchParents = mutableMapOf<TransactionId, TransactionId?>()
   // The account and isParent flag each transaction was given in this batch
   private val batchAccounts = mutableMapOf<TransactionId, AccountId>()
   private val batchIsParent = mutableMapOf<TransactionId, Boolean>()
-  private val added = mutableSetOf<TransactionId>()
-  private val updated = mutableSetOf<TransactionId>()
-  private val deleted = mutableSetOf<TransactionId>()
+  private val added: MutableSet<TransactionId> = []
+  private val updated: MutableSet<TransactionId> = []
+  private val deleted: MutableSet<TransactionId> = []
   // Added or updated with a category, for category learning
-  private val categorised = mutableSetOf<TransactionId>()
+  private val categorised: MutableSet<TransactionId> = []
   private val newPayees = mutableMapOf<String, PayeeId>()
   private var existingPayees: Map<String, PayeeId>? = null
 
@@ -72,7 +72,7 @@ internal class TransactionBatchImpl(
     val id = t.id ?: uuidGenerator(::TransactionId)
     val category = if (t.isParent || isOffBudget(t.account)) null else t.category
     val columns =
-      listOf(
+      [
         "acct" to t.account.value.messageValue(),
         "category" to category?.value.orSkip(),
         "amount" to t.amount.messageValue(),
@@ -92,7 +92,7 @@ internal class TransactionBatchImpl(
         "isParent" to t.isParent.trueOrSkip(),
         "isChild" to (t.parentId != null).trueOrSkip(),
         "parent_id" to t.parentId?.value.orSkip(),
-      )
+      ]
     addAll(TRANSACTIONS, id.value, columns)
     added += id
     if (category != null) categorised += id
@@ -109,7 +109,7 @@ internal class TransactionBatchImpl(
     // As insert() does, isChild follows parentId unless the caller sets it
     val isChild = u.isChild ?: (u.parentId as? To)?.let { it.value != null }
     val columns =
-      listOf(
+      [
         "acct" to u.account?.value?.messageValue(),
         "category" to category.messageValue { it.value.messageValue() },
         "amount" to u.amount?.messageValue(),
@@ -129,7 +129,7 @@ internal class TransactionBatchImpl(
         "isParent" to u.isParent?.messageValue(),
         "isChild" to isChild?.messageValue(),
         "parent_id" to u.parentId.messageValue { it.value.messageValue() },
-      )
+      ]
     addAll(TRANSACTIONS, u.id.value, columns)
     updated += u.id
     if ((category as? To)?.value != null) categorised += u.id
@@ -144,7 +144,7 @@ internal class TransactionBatchImpl(
     if (changes.deleted.isNotEmpty()) delete(changes.deleted)
   }
 
-  override suspend fun delete(id: TransactionId) = delete(listOf(id))
+  override suspend fun delete(id: TransactionId) = delete([id])
 
   override suspend fun delete(ids: Collection<TransactionId>) {
     val parents = ids.toSet()
@@ -250,7 +250,7 @@ internal class TransactionBatchImpl(
 
   override fun updateAccount(update: AccountUpdate) {
     val columns =
-      listOf(
+      [
         "balance_current" to update.balanceCurrent.messageValue { it.messageValue() },
         // Upstream stores the milliseconds as a string, e.g. new Date().getTime().toString()
         "last_sync" to
@@ -260,7 +260,7 @@ internal class TransactionBatchImpl(
           update.lastReconciled.messageValue {
             it.toEpochMilliseconds().toString().messageValue()
           },
-      )
+      ]
     addAll(ACCOUNTS, update.id.value, columns)
   }
 

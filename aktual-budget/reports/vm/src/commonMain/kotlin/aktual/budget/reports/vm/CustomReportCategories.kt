@@ -129,16 +129,16 @@ private fun JsonElement.ids(): Set<CategoryId> =
   when (this) {
       is JsonArray -> mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString } }
       is JsonPrimitive -> listOfNotNull(takeIf { isString })
-      is JsonObject -> emptyList()
+      is JsonObject -> []
     }
     .map { CategoryId(it.content) }
     .toSet()
 
-private val COMPLEX_OPERATORS =
-  setOf<Operator>(
+private val COMPLEX_OPERATORS: Set<Operator> =
+  [
     Contains,
     DoesNotContain,
     Matches,
     HasTags,
     HasAnyTag,
-  )
+  ]

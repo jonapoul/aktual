@@ -65,7 +65,7 @@ class LoginScreenTest {
     toBudgetListCalled = false
     toServerUrlCalled = false
     loginRequester = mockk {
-      coEvery { fetchLoginMethods() } returns emptyList()
+      coEvery { fetchLoginMethods() } returns []
       every { openIdTokens } returns emptyFlow()
     }
     setLoginResult { LoginResult.Success(TOKEN) }

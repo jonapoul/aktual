@@ -150,7 +150,7 @@ internal class EvaluationScope(
   }
 
   private suspend fun array(node: ArrayNode): FormulaValue {
-    val result = mutableListOf<List<FormulaValue>>()
+    val result: MutableList<List<FormulaValue>> = []
     for (rowNodes in node.rows) {
       var row: List<MutableList<FormulaValue>>? = null
       for (element in rowNodes) {
@@ -161,7 +161,7 @@ internal class EvaluationScope(
             EmptyValue,
             is ErrorValue,
             is NumberValue,
-            is TextValue -> listOf(listOf(value))
+            is TextValue -> [[value]]
           }
         if (row == null) {
           row = block.map { it.toMutableList() }

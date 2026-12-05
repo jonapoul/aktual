@@ -65,14 +65,14 @@ internal constructor(
 
   private companion object {
     // Features Aktual has, so toggling them here does what it says. The rest only sync to upstream
-    val Supported =
-      setOf<FeatureFlag>(
+    val Supported: Set<FeatureFlag> =
+      [
         FormulaMode,
         CurrencySupport,
         SankeyReport,
         BalanceForecastReport,
         BudgetAnalysisReport,
         MonteCarloReport,
-      )
+      ]
   }
 }

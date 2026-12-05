@@ -28,7 +28,7 @@ class AndroidLocationProvider internal constructor(private val context: Context)
   override val isSupported: Boolean = manager != null
 
   override fun hasPermission(): Boolean =
-    listOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION).any {
+    [ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION].any {
       ContextCompat.checkSelfPermission(context, it) == PERMISSION_GRANTED
     }
 

@@ -45,7 +45,7 @@ class RulesWriterImpl(
   private fun insertChanges(rule: Rules): List<LocalChange> {
     val row = rule.id.toString()
     return with(rule) {
-      listOf(
+      [
         localChange(RULES, row, "id", row),
         localChange(RULES, row, "stage", stage),
         localChange(
@@ -62,7 +62,7 @@ class RulesWriterImpl(
         ),
         localChange(RULES, row, "tombstone", tombstone),
         localChange(RULES, row, "conditions_op", conditions_op),
-      )
+      ]
     }
   }
 }
