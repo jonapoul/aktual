@@ -15,7 +15,6 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
 import aktual.core.ui.disabledIf
 import aktual.core.ui.switch
-import aktual.core.ui.verticalScrollWithBar
 import aktual.users.vm.ChangeFailure
 import aktual.users.vm.DeleteUser
 import aktual.users.vm.EditUser
@@ -23,11 +22,8 @@ import aktual.users.vm.UserItem
 import aktual.users.vm.UsersSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -281,37 +277,6 @@ private fun DeleteUserSheetContent(
   }
 
 @Composable
-private fun UsersSheetPage(
-  title: String,
-  buttons: @Composable RowScope.() -> Unit,
-  content: @Composable ColumnScope.() -> Unit,
-) =
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .verticalScrollWithBar()
-        .padding(horizontal = SheetPadding)
-        .padding(bottom = SheetPadding),
-    verticalArrangement = Arrangement.spacedBy(SheetSpacing),
-  ) {
-    Text(text = title, style = typography.headlineSmall)
-    content()
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(ButtonSpacing),
-      content = buttons,
-    )
-  }
-
-@Composable
-private fun HintText(text: String) =
-  Text(text = text, style = typography.bodySmall, color = colors.textTertiary)
-
-@Composable
-private fun ErrorText(text: String) =
-  Text(text = text, style = typography.bodySmall, color = colors.errorText)
-
-@Composable
 private fun ChangeFailure.text(): String =
   when (val reason = reason) {
     null -> Strings.usersFailureNoReason
@@ -339,9 +304,6 @@ private fun UserRole?.editable(): UserRole =
 
 private val EditableRoles = persistentListOf<UserRole>(Basic, Admin)
 
-private val SheetPadding = 20.dp
-private val SheetSpacing = 16.dp
-private val ButtonSpacing = 12.dp
 private val HintSpacing = 6.dp
 
 @Preview

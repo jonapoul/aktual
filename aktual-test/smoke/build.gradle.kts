@@ -32,6 +32,7 @@ kotlin {
     implementation(project(":aktual-prefs:vm"))
     implementation(project(":aktual-test"))
     implementation(project(":aktual-updates:vm"))
+    implementation(project(":aktual-users:vm"))
   }
 
   desktopTestDependencies {

@@ -12,6 +12,7 @@ import aktual.core.icons.Cog
 import aktual.core.icons.Download
 import aktual.core.icons.InformationOutline
 import aktual.core.icons.Library
+import aktual.core.icons.LockClosed
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Reports
 import aktual.core.icons.Tag
@@ -43,6 +44,7 @@ import aktual.core.nav.NavStack
 import aktual.core.nav.NavStackImpl
 import aktual.core.nav.ReportsListNavRoute
 import aktual.core.nav.TransactionsNavRoute
+import aktual.core.nav.UserAccessNavRoute
 import aktual.core.nav.budgetTabOf
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
@@ -181,6 +183,7 @@ internal fun BudgetNavRail(
       ExportBudget -> dialog = Export
       UploadBudget -> dialog = Upload
       OpenApiKeys -> activeStack.push(ApiKeysNavRoute)
+      OpenUserAccess -> activeStack.push(UserAccessNavRoute)
       OpenNightlyUpdate -> dialog = NightlyUpdate
       OpenPasswordWarning -> dialog = PasswordWarning
       is BudgetNavAction -> onAction(action)
@@ -485,6 +488,7 @@ private fun SideNavLayout(
         expanded = showMenu,
         isDemo = headerState.isDemo,
         canManageApiKeys = headerState.canManageApiKeys,
+        canManageAccess = headerState.canManageAccess,
         canManageUsers = headerState.canManageUsers,
         canUpload = headerState.canUpload,
         onSelectTab = onSelectTab,
@@ -722,6 +726,7 @@ private fun BudgetMenu(
   expanded: Boolean,
   isDemo: Boolean,
   canManageApiKeys: Boolean,
+  canManageAccess: Boolean,
   canManageUsers: Boolean,
   canUpload: Boolean,
   onDismissRequest: () -> Unit,
@@ -776,6 +781,16 @@ private fun BudgetMenu(
           onClick = {
             onDismissRequest()
             onAction(OpenApiKeys)
+          },
+        )
+      }
+      if (canManageAccess) {
+        AktualDropdownMenuItem(
+          text = Strings.userAccessTitle,
+          leadingIcon = AktualIcons.LockClosed,
+          onClick = {
+            onDismissRequest()
+            onAction(OpenUserAccess)
           },
         )
       }

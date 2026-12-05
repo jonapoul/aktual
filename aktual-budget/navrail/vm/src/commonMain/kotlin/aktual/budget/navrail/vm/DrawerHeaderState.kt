@@ -8,6 +8,7 @@ data class DrawerHeaderState(
   val serverHost: String?,
   val canManageApiKeys: Boolean = false,
   val canManageUsers: Boolean = false,
+  val canManageAccess: Boolean = false,
   val passwordNeedsUpgrade: Boolean = false,
   val canUpload: Boolean = false,
   val syncStatus: SidebarSyncStatus = Synced,
