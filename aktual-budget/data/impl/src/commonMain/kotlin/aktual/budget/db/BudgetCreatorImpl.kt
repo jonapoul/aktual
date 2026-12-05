@@ -67,7 +67,7 @@ internal constructor(
   // loadClock in packages/loot-core/src/server/db/index.ts, with makeClientId from
   // packages/crdt/src/crdt/timestamp.ts
   private suspend fun SqlDriver.insertClock() {
-    val node = uuids().replace("-", "").takeLast(NODE_LENGTH)
+    val node = Timestamp.clientId(uuids())
     val clock = buildJsonObject {
       put("timestamp", Timestamp.fromMilliseconds(millis = 0, node = node).toString())
       put("merkle", JsonObject(emptyMap()))
@@ -113,7 +113,6 @@ internal constructor(
   private fun JsonObject.long(key: String): Long = getValue(key).jsonPrimitive.int.toLong()
 
   private companion object {
-    const val NODE_LENGTH = 16
     const val DASHBOARD_PAGE_NAME = "Main"
 
     const val INSERT_WIDGET =

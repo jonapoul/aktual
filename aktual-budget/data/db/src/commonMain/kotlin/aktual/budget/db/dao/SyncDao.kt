@@ -126,6 +126,43 @@ class SyncDao(
     driver.notifyListeners(SCHEDULES_JSON_PATHS)
   }
 
+  /**
+   * Drops the CRDT log and tombstoned rows, and starts a new clock on [node], so the budget can be
+   * uploaded as a fresh copy. Returns how many deferred messages from other devices were dropped.
+   * Mirrors resetSync() in packages/loot-core/src/server/sync/reset.ts
+   */
+  suspend fun resetSync(node: String): Long {
+    var dropped = 0L
+    database.transaction {
+      // Stale ones were overwritten anyway, so only the rest count as lost
+      driver.await(identifier = null, sql = DELETE_STALE_PENDING_MESSAGES, parameters = 0)
+      dropped = driver.await(identifier = null, sql = "DELETE FROM messages_pending", parameters = 0)
+      driver.await(identifier = null, sql = "DELETE FROM messages_crdt", parameters = 0)
+      for (table in TOMBSTONED_TABLES) {
+        driver.await(
+          identifier = null,
+          sql = "DELETE FROM $table WHERE tombstone = 1",
+          parameters = 0,
+        )
+      }
+      val timestamp = Timestamp.fromMilliseconds(millis = 0, node = node)
+      clockQueries.insert(
+        buildJsonObject {
+          put(TIMESTAMP_KEY, JsonPrimitive(timestamp.toString()))
+          put(MERKLE_KEY, MerkleOperations.emptyTrie())
+        },
+      )
+    }
+
+    // VACUUM can't run inside a transaction
+    driver.await(identifier = null, sql = "ANALYZE", parameters = 0)
+    driver.await(identifier = null, sql = "VACUUM", parameters = 0)
+
+    // The raw deletes don't notify SQLDelight's query flows by themselves
+    TOMBSTONED_TABLES.forEach(driver::notifyListeners)
+    return dropped
+  }
+
   suspend fun getCurrentMerkle(): JsonObject {
     val row = clockQueries.getFirst().awaitAsOneOrNull() ?: return MerkleOperations.emptyTrie()
     val clock = row.clock ?: return MerkleOperations.emptyTrie()
@@ -261,6 +298,30 @@ class SyncDao(
         AND json_extract(a.value, '$.value') IS NOT NULL
       """
         .trimIndent()
+    // Upstream deletes these by name too. Only ever delete rows with tombstone = 1 here
+    val TOMBSTONED_TABLES =
+      listOf(
+        DatabaseTables.TRANSACTIONS,
+        DatabaseTables.ACCOUNTS,
+        DatabaseTables.PAYEES,
+        DatabaseTables.CATEGORIES,
+        DatabaseTables.CATEGORY_GROUPS,
+        DatabaseTables.SCHEDULES,
+        DatabaseTables.RULES,
+      )
+
+    // deleteStalePendingMessages() in packages/loot-core/src/server/sync/replay.ts
+    const val DELETE_STALE_PENDING_MESSAGES =
+      """
+      DELETE FROM messages_pending
+        WHERE EXISTS
+          (SELECT 1 FROM messages_crdt c
+            WHERE c.dataset = messages_pending.dataset
+              AND c.row = messages_pending.row
+              AND c.column = messages_pending.column
+              AND c.timestamp > messages_pending.timestamp)
+      """
+
     const val MERKLE_KEY = "merkle"
     const val TIMESTAMP_KEY = "timestamp"
     val EPOCH_TIMESTAMP = Timestamp.fromMilliseconds(millis = 0)
