@@ -5,11 +5,13 @@ import aktual.budget.db.Dashboard
 import aktual.budget.db.V_schedules
 import aktual.budget.db.buildDatabase
 import aktual.budget.db.dao.DatabaseTables.DASHBOARD
+import aktual.budget.db.dao.DatabaseTables.PAYEES
 import aktual.budget.db.dao.DatabaseTables.PAYEE_LOCATIONS
 import aktual.budget.db.dao.DatabaseTables.RULES
 import aktual.budget.db.dao.DatabaseTables.SCHEDULES
 import aktual.budget.model.BudgetId
 import aktual.budget.model.LocalChange
+import aktual.budget.model.MerkleOperations
 import aktual.budget.model.Message
 import aktual.budget.model.MessageEnvelope
 import aktual.budget.model.MessageValue
@@ -20,6 +22,7 @@ import aktual.test.inMemoryDriverFactory
 import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
@@ -136,6 +139,73 @@ internal class SyncDaoTest {
         .containsExactly(MessageValue.Real(51.5074))
     }
   }
+
+  @Test
+  fun `Resetting sync drops the log and tombstoned rows`() = runTest {
+    inMemoryDriverFactory().create(BudgetId("abc-123"), server = null).use { driver ->
+      val sync = SyncDao(buildDatabase(driver), driver, Clock.System)
+      sync.sendMessages(
+        listOf(
+          localChange(PAYEES, "kept", "name", "Kept"),
+          localChange(PAYEES, "kept", "tombstone", 0),
+          localChange(PAYEES, "deleted", "name", "Deleted"),
+          localChange(PAYEES, "deleted", "tombstone", 1),
+        ),
+      )
+
+      val dropped = sync.resetSync(NODE)
+
+      assertThat(dropped).isEqualTo(0)
+      assertThat(driver.strings("SELECT id FROM payees")).containsExactly("kept")
+      assertThat(sync.getMessagesSince(Timestamp.fromMilliseconds(millis = 0))).isEmpty()
+      assertThat(sync.getClockTimestamp())
+        .isEqualTo(Timestamp.fromMilliseconds(millis = 0, node = NODE))
+      assertThat(sync.getCurrentMerkle()).isEqualTo(MerkleOperations.emptyTrie())
+    }
+  }
+
+  @Test
+  fun `Resetting sync counts the pending messages it drops`() = runTest {
+    inMemoryDriverFactory().create(BudgetId("abc-123"), server = null).use { driver ->
+      val sync = SyncDao(buildDatabase(driver), driver, Clock.System)
+      sync.sendMessages(listOf(localChange(PAYEES, "payee", "name", "Newer")))
+      // The first is older than the log's change to the same cell, so it's stale
+      driver.insertPending(row = "payee", timestamp = "1970-01-01T00:00:00.000Z-0000-$NODE")
+      driver.insertPending(row = "other", timestamp = "1970-01-01T00:00:00.000Z-0000-$NODE")
+
+      val dropped = sync.resetSync(NODE)
+
+      assertThat(dropped).isEqualTo(1)
+      assertThat(driver.strings("SELECT row FROM messages_pending")).isEmpty()
+    }
+  }
+
+  private suspend fun SqlDriver.insertPending(row: String, timestamp: String) {
+    execute(
+        identifier = null,
+        sql =
+          "INSERT INTO messages_pending (dataset, row, column, timestamp, value) " +
+            "VALUES ('payees', ?, 'name', ?, 'S:Old')",
+        parameters = 2,
+      ) {
+        bindString(0, row)
+        bindString(1, timestamp)
+      }
+      .await()
+  }
+
+  private suspend fun SqlDriver.strings(sql: String): List<String> =
+    executeQuery(
+        identifier = null,
+        sql = sql,
+        mapper = { cursor ->
+          QueryResult.Value(
+            buildList { while (cursor.next().value) add(requireNotNull(cursor.getString(0))) },
+          )
+        },
+        parameters = 0,
+      )
+      .await()
 
   private fun schedule() =
     listOf(

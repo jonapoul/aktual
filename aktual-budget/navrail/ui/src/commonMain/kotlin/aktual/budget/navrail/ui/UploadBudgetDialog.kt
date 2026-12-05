@@ -97,7 +97,8 @@ private fun UploadBudgetDialogContent(
 internal fun UploadResult.Failure.message(): String =
   when (this) {
     NoServer -> Strings.budgetUploadErrorNoServer
-    Encrypted -> Strings.budgetUploadErrorEncrypted
+    MissingKey -> Strings.budgetUploadErrorMissingKey
+    EncryptFailed -> Strings.budgetUploadErrorEncryptFailed
     is Rejected -> Strings.budgetUploadErrorRejected(reason)
     Unreachable -> Strings.budgetUploadErrorUnreachable
   }

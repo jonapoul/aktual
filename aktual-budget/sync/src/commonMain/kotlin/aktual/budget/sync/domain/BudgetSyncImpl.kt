@@ -83,7 +83,7 @@ internal constructor(
     }
   }
 
-  override fun close() {
+  override fun cancel() {
     synchronized(this) {
       syncJob?.cancel()
       syncJob = null
@@ -91,6 +91,10 @@ internal constructor(
       inactiveJob = null
     }
     update(Inactive)
+  }
+
+  override fun close() {
+    cancel()
     syncHistoryHolder.clear()
   }
 

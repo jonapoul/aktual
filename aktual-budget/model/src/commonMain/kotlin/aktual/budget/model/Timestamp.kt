@@ -52,6 +52,9 @@ data class Timestamp(val instant: Instant, val counter: Long, val node: String) 
 
     val MAXIMUM = parse("9999-12-31T23:59:59.999Z-FFFF-FFFFFFFFFFFFFFFF")
 
+    // A node for a new clock, like makeClientId in packages/crdt/src/crdt/timestamp.ts
+    fun clientId(uuid: String): String = uuid.replace("-", "").takeLast(MAX_NODE_LENGTH)
+
     /**
      * Generate a unique, monotonic timestamp for a local change. Mirrors
      * packages/crdt/src/crdt/timestamp.ts#send. Advances [current] so that the logical time never

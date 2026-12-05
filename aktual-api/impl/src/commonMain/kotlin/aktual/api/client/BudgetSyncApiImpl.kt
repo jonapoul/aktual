@@ -1,13 +1,19 @@
 package aktual.api.client
 
 import aktual.api.model.account.FailureReason
+import aktual.api.model.sync.EncryptMeta
+import aktual.api.model.sync.GetUserKeyRequest
+import aktual.api.model.sync.ResetUserFileRequest
 import aktual.api.model.sync.UpdateUserFileNameRequest
 import aktual.api.model.sync.UploadUserFileResponse
+import aktual.api.model.sync.UserKeyIdResponse
 import aktual.budget.model.BudgetId
 import aktual.budget.model.SyncResponse
 import aktual.budget.proto.SyncResponseDecoder
 import aktual.budget.utils.BudgetLocalPreferences
+import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
+import aktual.core.model.KeyId
 import aktual.di.BudgetScope
 import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.HttpClient
@@ -16,12 +22,15 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
 import io.ktor.utils.io.jvm.javaio.toInputStream
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okio.ByteString
 import okio.buffer
 import okio.source
@@ -74,6 +83,7 @@ internal constructor(
     name: String,
     groupId: String?,
     zip: ByteArray,
+    meta: EncryptMeta?,
   ): String {
     val remote = remote()
     val response =
@@ -85,13 +95,53 @@ internal constructor(
           header(AktualHeaders.NAME, name.encodeURLParameter())
           header(AktualHeaders.FORMAT, SYNC_FORMAT)
           groupId?.let { header(AktualHeaders.GROUP_ID, it) }
+          meta?.let { header(AktualHeaders.ENCRYPT_META, AktualJson.encodeToString(it)) }
           contentType(ContentType("application", "encrypted-file"))
           setBody(zip)
         }
       } catch (e: ClientRequestException) {
-        throw UploadRejectedException(FailureReason(e.response.bodyAsText()), e)
+        throw UploadRejectedException(failureReason(e.response), e)
       }
     return response.body<UploadUserFileResponse>().groupId
+  }
+
+  override suspend fun fetchKeyId(id: BudgetId): KeyId? {
+    val remote = remote()
+    return client
+      .post {
+        url(remote.url, "/sync/user-get-key")
+        jsonContentType()
+        setBody(GetUserKeyRequest(id, remote.token))
+      }
+      .body<UserKeyIdResponse>()
+      .data
+      .id
+  }
+
+  override suspend fun resetBudget(id: BudgetId) {
+    val remote = remote()
+    try {
+      client.post {
+        url(remote.url, "/sync/reset-user-file")
+        jsonContentType()
+        setBody(ResetUserFileRequest(id, remote.token))
+      }
+    } catch (e: ClientRequestException) {
+      throw ResetRejectedException(failureReason(e.response), e)
+    }
+  }
+
+  // Session errors come as JSON with a reason, file errors as plain text
+  private suspend fun failureReason(response: HttpResponse): FailureReason {
+    val text = response.bodyAsText()
+    // SerializationException and the JsonElement casts both throw IllegalArgumentException
+    val reason =
+      try {
+        AktualJson.parseToJsonElement(text).jsonObject["reason"]?.jsonPrimitive?.content
+      } catch (_: IllegalArgumentException) {
+        null
+      }
+    return FailureReason(reason ?: text.trim())
   }
 
   private fun remote(): BudgetServer.Remote =

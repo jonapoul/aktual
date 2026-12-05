@@ -1,11 +1,14 @@
 package aktual.api.client
 
 import aktual.api.model.account.FailureReason
+import aktual.api.model.sync.EncryptMeta
 import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
+import aktual.core.model.KeyId
 import aktual.test.SyncResponses
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.emptyMockEngine
+import aktual.test.latestRequest
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
@@ -18,17 +21,20 @@ import assertk.assertions.doesNotContainKey
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.key
 import assertk.assertions.prop
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.content.TextContent
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.fail
 import kotlinx.coroutines.test.runTest
+import okio.ByteString.Companion.encodeUtf8
 
 class BudgetSyncApiTest {
   private lateinit var mockEngine: MockEngine.Queue
@@ -131,5 +137,76 @@ class BudgetSyncApiTest {
       .isInstanceOf<UploadRejectedException>()
       .prop(UploadRejectedException::reason)
       .isEqualTo(FailureReason("file-has-new-key"))
+  }
+
+  @Test
+  fun `Upload sends the encryption meta`() = runTest {
+    mockEngine += { respondJson(SyncResponses.UPLOAD_USER_FILE_SUCCESS_200) }
+    val meta =
+      EncryptMeta(
+        keyId = KeyId("key"),
+        algorithm = "aes-256-gcm",
+        iv = "iv".encodeUtf8(),
+        authTag = "tag".encodeUtf8(),
+      )
+
+    api.uploadBudget(BUDGET_ID, "My Budget", groupId = null, zip = byteArrayOf(), meta = meta)
+
+    assertThat(mockEngine.latestRequestHeaders())
+      .key("X-ACTUAL-ENCRYPT-META")
+      .containsExactly("""{"keyId":"key","algorithm":"aes-256-gcm","iv":"aXY=","authTag":"dGFn"}""")
+  }
+
+  @Test
+  fun `Upload rejection reads the reason from a JSON body`() = runTest {
+    mockEngine += { respondJson(SyncResponses.USER_GET_KEY_UNAUTHORIZED_401, Unauthorized) }
+
+    assertFailure { api.uploadBudget(BUDGET_ID, "My Budget", groupId = null, zip = byteArrayOf()) }
+      .isInstanceOf<UploadRejectedException>()
+      .prop(UploadRejectedException::reason)
+      .isEqualTo(Unauthorized)
+  }
+
+  @Test
+  fun `Fetch key ID`() = runTest {
+    mockEngine += { respondJson(SyncResponses.USER_GET_KEY_SUCCESS_200) }
+
+    val keyId = api.fetchKeyId(BUDGET_ID)
+
+    assertThat(keyId).isEqualTo(KeyId("b98636ab-200f-46be-9763-2af439aa40cb"))
+    assertThat(mockEngine.latestRequestUrl()).isEqualTo("https://test.server.com/sync/user-get-key")
+  }
+
+  @Test
+  fun `Fetch key ID of an unencrypted file`() = runTest {
+    mockEngine += { respondJson(SyncResponses.USER_GET_KEY_NO_KEY_200) }
+
+    assertThat(api.fetchKeyId(BUDGET_ID)).isNull()
+  }
+
+  @Test
+  fun `Reset sends the file and token`() = runTest {
+    mockEngine += { respondJson(SyncResponses.RESET_USER_FILE_SUCCESS_200) }
+
+    api.resetBudget(BUDGET_ID)
+
+    assertThat(mockEngine.latestRequestUrl())
+      .isEqualTo("https://test.server.com/sync/reset-user-file")
+    assertThat(mockEngine.latestRequest().body)
+      .isInstanceOf<TextContent>()
+      .prop(TextContent::text)
+      .isEqualTo("""{"fileId":"${BUDGET_ID.value}","token":"${TOKEN.value}"}""")
+  }
+
+  @Test
+  fun `Reset rejection`() = runTest {
+    mockEngine += {
+      respond(content = SyncResponses.RESET_USER_FILE_NOT_OWNER_403, status = Forbidden)
+    }
+
+    assertFailure { api.resetBudget(BUDGET_ID) }
+      .isInstanceOf<ResetRejectedException>()
+      .prop(ResetRejectedException::reason)
+      .isEqualTo(FailureReason("file-access-not-allowed"))
   }
 }

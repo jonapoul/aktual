@@ -5,6 +5,7 @@ import aktual.api.client.UserAccessApi
 import aktual.api.model.admin.AccessUser
 import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.UserAccess
+import aktual.api.model.sync.EncryptMeta
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
@@ -25,6 +26,7 @@ import aktual.budget.navrail.vm.SidebarAccountsAction.ToggleSection
 import aktual.budget.schedules.domain.UnpostedSchedules
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
+import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
@@ -558,7 +560,12 @@ class BudgetNavRailViewModelTest {
       name: String,
       groupId: String?,
       zip: ByteArray,
+      meta: EncryptMeta?,
     ): String = error("Unused")
+
+    override suspend fun fetchKeyId(id: BudgetId): KeyId? = error("Unused")
+
+    override suspend fun resetBudget(id: BudgetId) = error("Unused")
   }
 
   private class TestUserAccessApi : UserAccessApi {

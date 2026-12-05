@@ -4,13 +4,48 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 
-// syncId is null for a budget that isn't on a server
+// syncId is null for a budget that isn't on a server. canResetSync is false for one that isn't
+// either, and stays true while a reset clears the sync ID
 @Immutable
 data class AdvancedSettingsState(
   val budgetId: String?,
   val syncId: String?,
   val repair: RepairState,
+  val canResetSync: Boolean = false,
+  val resetSync: ResetSyncState = Idle,
 )
+
+@Immutable
+sealed interface ResetSyncState {
+  data object Idle : ResetSyncState
+
+  data object Confirming : ResetSyncState
+
+  data object Running : ResetSyncState
+
+  // droppedMessages is true when changes from other devices that couldn't be applied were lost
+  @JvmInline value class Done(val droppedMessages: Boolean) : ResetSyncState
+
+  @JvmInline value class Failed(val error: ResetSyncError) : ResetSyncState
+}
+
+@Immutable
+sealed interface ResetSyncError {
+  data object NotLoggedIn : ResetSyncError
+
+  // Only the budget's owner or a server admin can reset it
+  data object NotAllowed : ResetSyncError
+
+  data object Unreachable : ResetSyncError
+
+  // The server has a newer encryption key than this device
+  data object FileHasNewKey : ResetSyncError
+
+  // The sync history is already gone, so the reset needs running again
+  data object UploadFailed : ResetSyncError
+
+  @JvmInline value class Other(val reason: String) : ResetSyncError
+}
 
 @Immutable
 sealed interface RepairState {

@@ -8,4 +8,7 @@ interface BudgetSync {
   suspend operator fun invoke(changes: List<LocalChange>)
 
   fun schedule()
+
+  // Stops a sync in progress, if there is one
+  fun cancel() = Unit
 }

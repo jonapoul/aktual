@@ -27,6 +27,19 @@ X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
 <> list-user-files-unauthorized.401.json
 
 ###
+# @name sync/reset-user-file
+POST {{ACTUAL_BASE_URL}}/sync/reset-user-file
+Content-Type: application/json
+
+{
+    "fileId": "{{ACTUAL_MAIN_FILE_ID}}",
+    "token": "{{ACTUAL_TOKEN}}"
+}
+
+<> reset-user-file-not-owner.403.txt
+<> reset-user-file-success.200.json
+
+###
 # @name sync/user-get-key
 POST {{ACTUAL_BASE_URL}}/sync/user-get-key
 Content-Type: application/json
@@ -36,5 +49,6 @@ Content-Type: application/json
     "token": "{{ACTUAL_TOKEN}}"
 }
 
+<> user-get-key-no-key.200.json
 <> user-get-key-success.200.json
 <> user-get-key-unauthorized.401.json
