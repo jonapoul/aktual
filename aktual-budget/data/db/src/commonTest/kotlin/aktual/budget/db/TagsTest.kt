@@ -83,7 +83,7 @@ internal class TagsTest {
   // The hidden/tombstone columns have no insert query, so these tests drop down to the driver to
   // seed them - getTags/getHidden aside, the in-memory setup mirrors runDatabaseTest
   private fun runRawDatabaseTest(action: suspend (SqlDriver, BudgetDatabase) -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     val db = buildDatabase(driver)
     driver.use { action(driver, db) }
   }

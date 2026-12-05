@@ -43,9 +43,9 @@ internal constructor(
     withContext(contexts.io) {
       delete()
       val bytes = Res.readBytes(DEMO_DATABASE_PATH)
-      files.fileSystem.write(files.database(ID, mkdirs = true)) { write(bytes) }
-      files.writeMetadata(ID, metadata)
-      driverFactory.create(ID).use { driver ->
+      files.fileSystem.write(files.database(ID, server = null, mkdirs = true)) { write(bytes) }
+      files.writeMetadata(ID, server = null, metadata)
+      driverFactory.create(ID, server = null).use { driver ->
         driver.shiftDemoDates(from = driver.demoGeneratedOn(), to = calendar.today())
         driver.linkDemoBankAccounts(uuidGenerator)
       }
@@ -60,7 +60,7 @@ internal constructor(
     withContext(contexts.io) { delete() }
   }
 
-  private fun delete() = files.fileSystem.deleteRecursively(files.directory(ID))
+  private fun delete() = files.fileSystem.deleteRecursively(files.directory(ID, server = null))
 
   private companion object {
     val ID = BudgetId.Demo

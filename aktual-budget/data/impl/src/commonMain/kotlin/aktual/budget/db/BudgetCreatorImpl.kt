@@ -43,16 +43,16 @@ internal constructor(
       attempt = { withContext(contexts.io) { create(id, name) } },
       onFailure = { e ->
         log.e(e) { "Failed creating budget $id" }
-        files.fileSystem.deleteRecursively(files.directory(id))
+        files.fileSystem.deleteRecursively(files.directory(id, server = null))
         null
       },
     )
 
   private suspend fun create(id: BudgetId, name: String): DbMetadata {
-    driverFactory.create(id).use { driver -> driver.seed() }
+    driverFactory.create(id, server = null).use { driver -> driver.seed() }
     // getDefaultPrefs in packages/loot-core/src/server/prefs.ts
     val metadata = DbMetadata(id = id.value, budgetName = name)
-    files.writeMetadata(id, metadata)
+    files.writeMetadata(id, server = null, metadata)
     return metadata
   }
 

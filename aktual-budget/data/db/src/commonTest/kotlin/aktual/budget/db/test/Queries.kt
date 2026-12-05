@@ -139,7 +139,7 @@ internal suspend fun BudgetDatabase.insertPayeeMapping(id: String) = insertPayee
 internal fun runDriverTest(action: suspend BudgetDatabase.(SqlDriver, TestScope) -> Unit) {
   val factory = inMemoryDriverFactory()
   lateinit var driver: SqlDriver
-  runDatabaseTest(driverFactory = { id -> factory.create(id).also { driver = it } }) { scope ->
+  runDatabaseTest(driverFactory = { id, server -> factory.create(id, server).also { driver = it } }) { scope ->
     action(driver, scope)
   }
 }

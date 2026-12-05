@@ -6,6 +6,7 @@ import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
 import aktual.budget.utils.ImportResult
 import aktual.core.model.AktualJson
+import aktual.core.model.ServerUrl
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppScope
 import aktual.log
@@ -33,11 +34,12 @@ internal constructor(
   override suspend fun invoke(
     id: BudgetId,
     zipPath: Path,
+    server: ServerUrl?,
     updateMetadata: (DbMetadata) -> DbMetadata,
   ): ImportResult {
     val result =
       runCatchingCancellable(
-        attempt = { withContext(contexts.io) { importImpl(id, zipPath, updateMetadata) } },
+        attempt = { withContext(contexts.io) { importImpl(id, zipPath, server, updateMetadata) } },
         onFailure = { e ->
           log.e(e) { "Unexpected failure importing $id from $zipPath" }
           ImportResult.OtherFailure(e.requireMessage())
@@ -45,7 +47,7 @@ internal constructor(
       )
 
     if (result is Failure) {
-      fileSystem.deleteRecursively(files.directory(id))
+      fileSystem.deleteRecursively(files.directory(id, server))
     }
 
     return result
@@ -54,6 +56,7 @@ internal constructor(
   private fun importImpl(
     id: BudgetId,
     zipPath: Path,
+    server: ServerUrl?,
     updateMetadata: (DbMetadata) -> DbMetadata,
   ): ImportResult {
     val zip =
@@ -64,12 +67,13 @@ internal constructor(
         return NotZipFile
       }
 
-    return zip.use { importFrom(it, id, updateMetadata) }
+    return zip.use { importFrom(it, id, server, updateMetadata) }
   }
 
   private fun importFrom(
     zip: ZipFile,
     id: BudgetId,
+    server: ServerUrl?,
     updateMetadata: (DbMetadata) -> DbMetadata,
   ): ImportResult {
     val names = zip.entries().asSequence().map { it.name }.toList()
@@ -85,14 +89,15 @@ internal constructor(
         return InvalidMetaFile
       }
 
-    val dbPath = files.database(id, mkdirs = true)
+    if (server != null) files.createInServer(id, server)
+    val dbPath = files.database(id, server, mkdirs = true)
     fileSystem.delete(dbPath, mustExist = false)
     zip.getInputStream(zip.getEntry(dir + DB_ENTRY)).use { input ->
       fileSystem.sink(dbPath).buffer().outputStream().use { output -> input.copyTo(output) }
     }
 
     val newMeta = updateMetadata(meta)
-    files.writeMetadata(id, newMeta)
+    files.writeMetadata(id, server, newMeta)
     return ImportResult.Success(newMeta)
   }
 

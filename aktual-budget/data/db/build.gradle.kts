@@ -32,6 +32,7 @@ kotlin {
     api(libs.kotlinx.serialization.json)
     api(libs.okio)
     api(project(":aktual-budget:model"))
+    api(project(":aktual-core:model"))
     compileOnly(libs.androidx.compose.annotation)
     implementation(libs.sqldelight.coroutines)
     implementation(libs.sqldelight.runtime)

@@ -290,7 +290,7 @@ class BankSyncViewModelTest {
   )
 
   private fun runBankSyncTest(action: suspend TestContext.() -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use { action(TestContext(this, buildDatabase(it), it)) }
   }
 

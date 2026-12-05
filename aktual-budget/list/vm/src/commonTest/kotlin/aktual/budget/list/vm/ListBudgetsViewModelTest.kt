@@ -262,13 +262,14 @@ class ListBudgetsViewModelTest {
     viewModel.deleteRemote(synced())
     runCurrent()
 
-    assertThat(files.fileSystem.exists(files.directory(LOCAL_ID))).isFalse()
+    assertThat(files.listAllDirectories()).isEmpty()
     coVerify { syncApi.delete(DeleteUserFileRequest(CLOUD_ID, TOKEN)) }
   }
 
   private fun seedUploaded() {
     files.writeMetadata(
       LOCAL_ID,
+      server = null,
       DbMetadata(budgetName = "Household", cloudFileId = CLOUD_ID, groupId = GROUP_ID),
     )
     userFiles =
@@ -308,10 +309,12 @@ class ListBudgetsViewModelTest {
     val uuids = UuidGenerator { "0123456789" }
     return ListBudgetsViewModel(
       token = TOKEN,
+      server = SERVER_URL,
       preferences = preferences,
       budgetListFetcher = BudgetListFetcher(syncApi, contexts),
       reconciler =
         BudgetReconciler(
+          server = SERVER_URL,
           files = files,
           keyPreferences = mockk { coEvery { contains(any()) } returns false },
           contexts = contexts,
@@ -331,6 +334,7 @@ class ListBudgetsViewModelTest {
 
   private companion object {
     val TOKEN = Token("token")
+    val SERVER_URL = ServerUrl(Https, "test.server.com")
     val ADMIN =
       CurrentUser(
         userId = UserId("user-1"),

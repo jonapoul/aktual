@@ -8,7 +8,6 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.Bytes
 import aktual.core.model.Percent
 import aktual.core.model.bytes
-import aktual.core.model.unaryPlus
 import aktual.core.utils.AppDirectory
 import aktual.core.utils.preferencesFile
 import aktual.di.AppScope
@@ -108,9 +107,9 @@ internal constructor(
         runLevelController.onBudgetClosed()
       }
       withContext(contexts.io) {
-        val budgetDir = files.directory(id)
-        if (files.fileSystem.exists(budgetDir)) {
-          files.fileSystem.deleteRecursively(budgetDir)
+        // The same budget can be downloaded from more than one server, so clear every copy
+        files.listAllDirectories().filter { it.name == id.value }.forEach { dir ->
+          files.fileSystem.deleteRecursively(dir)
         }
       }
       log.d { "Cleared budget $id" }
@@ -173,29 +172,24 @@ internal constructor(
 
   private fun computeStorageInfo(): Loaded {
     val root = appDirectory.get()
-    val budgetsDir = files.directoryPath
     val themesDir = root / "themes"
     val tmpDir = files.tmp()
 
-    val budgetItems = buildList {
-      if (files.fileSystem.exists(budgetsDir)) {
-        for (entry in files.fileSystem.list(budgetsDir)) {
-          val metadata = files.fileSystem.metadataOrNull(entry)
-          if (entry == tmpDir || metadata?.isDirectory != true) continue
-
-          val budgetId = BudgetId(entry.name)
-          val name =
+    val budgetItems =
+      files
+        .listAllDirectories()
+        .groupBy { it.name }
+        .map { (name, dirs) ->
+          val budgetName =
             try {
-              files.readMetadata(budgetId)?.get(BudgetName) ?: entry.name
+              dirs.firstNotNullOfOrNull { files.readMetadataAt(it)?.get(BudgetName) } ?: name
             } catch (_: Exception) {
-              entry.name
+              name
             }
-          val size = directorySize(entry)
-          +BudgetStorageItem(id = budgetId, name = name, size = size)
+          val size = dirs.sumOf { directorySize(it).numBytes }.bytes
+          BudgetStorageItem(id = BudgetId(name), name = budgetName, size = size)
         }
-      }
-    }
-      .sortedByDescending { it.size }
+        .sortedByDescending { it.size }
       .toImmutableList()
 
     val budgetsTotal = budgetItems.sumOf { it.size.numBytes }.bytes

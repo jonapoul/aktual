@@ -30,9 +30,9 @@ internal constructor(
     add(loggedInGraph)
 
     val budgetId = preferences.lastOpenedBudgetId.get() ?: return
-    files.readMetadata(budgetId)?.let { metadata ->
+    files.readMetadata(budgetId, url)?.let { metadata ->
       // only open the driver once we know the metadata exists, otherwise it would leak
-      val driver = driverFactory.create(budgetId)
+      val driver = driverFactory.create(budgetId, url)
       val server = BudgetServer.Remote(url, token)
       add(appGraph.budgetGraphFactory.create(budgetId, server, metadata, driver))
     }

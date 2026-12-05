@@ -140,7 +140,7 @@ internal class AccountsTestScope(
 }
 
 internal fun runAccountsTest(action: suspend AccountsTestScope.() -> Unit) = runTest {
-  val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+  val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
   driver.use {
     val database = buildDatabase(driver)
     val testScope = AccountsTestScope(this, database, SyncDao(database, driver, Clock.System))

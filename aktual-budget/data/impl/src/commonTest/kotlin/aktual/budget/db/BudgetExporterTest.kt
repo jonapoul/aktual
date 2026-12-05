@@ -38,7 +38,7 @@ class BudgetExporterTest {
 
   @Test
   fun `Zip holds the database and metadata asking for a new clock`() = runTest {
-    inMemoryDriverFactory().create(ID).use { driver ->
+    inMemoryDriverFactory().create(ID, server = null).use { driver ->
       driver.execute(null, "INSERT INTO tags(id, tag) VALUES ('t1', 'food')", 0)
       val metadata = DbMetadata(budgetName = "My: Budget", groupId = "group")
 
@@ -58,7 +58,7 @@ class BudgetExporterTest {
 
       val dbFile = temporaryFolder.root / "exported.sqlite"
       files.fileSystem.write(dbFile) { write(entries.getValue(DB_ENTRY)) }
-      fileDriverFactory(dbFile.toFile()).create(ID).use { exported ->
+      fileDriverFactory(dbFile.toFile()).create(ID, server = null).use { exported ->
         assertThat(exported.count("tags")).isEqualTo(1L)
       }
     }

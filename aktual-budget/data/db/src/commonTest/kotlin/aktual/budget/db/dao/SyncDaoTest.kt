@@ -77,7 +77,7 @@ internal class SyncDaoTest {
 
   @Test
   fun `A dashboard change from another device reaches its observers`() = runTest {
-    inMemoryDriverFactory().create(BudgetId("abc-123")).use { driver ->
+    inMemoryDriverFactory().create(BudgetId("abc-123"), server = null).use { driver ->
       val database = buildDatabase(driver)
       val sync = SyncDao(database, driver, Clock.System)
       val contexts = TestCoroutineContexts(StandardTestDispatcher(testScheduler))
@@ -104,7 +104,7 @@ internal class SyncDaoTest {
 
   @Test
   fun `A payee location from another device keeps its fractional coordinates`() = runTest {
-    inMemoryDriverFactory().create(BudgetId("abc-123")).use { driver ->
+    inMemoryDriverFactory().create(BudgetId("abc-123"), server = null).use { driver ->
       val sync = SyncDao(buildDatabase(driver), driver, Clock.System)
       val timestamp = Timestamp(Instant.parse("2026-11-03T12:00:00Z"), 0, NODE)
       val message =
@@ -157,7 +157,7 @@ internal class SyncDaoTest {
     schedulesQueries.getFromVSchedules().awaitAsOne()
 
   private fun runSyncDaoTest(action: suspend SyncDao.(BudgetDatabase) -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       SyncDao(database, driver, Clock.System).action(database)

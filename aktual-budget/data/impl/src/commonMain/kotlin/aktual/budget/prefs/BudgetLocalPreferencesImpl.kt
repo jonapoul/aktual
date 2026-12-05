@@ -4,6 +4,9 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetLocalPreferences
+import aktual.core.model.BudgetServer
+import aktual.core.model.urlOrNull
+import aktual.core.model.ServerUrl
 import aktual.di.AppCoroutineScope
 import aktual.di.BudgetScope
 import aktual.log
@@ -25,6 +28,7 @@ import okio.IOException
 class BudgetLocalPreferencesImpl
 private constructor(
   private val id: BudgetId,
+  private val server: ServerUrl?,
   private val files: BudgetFiles,
   private val coroutineScope: AppCoroutineScope,
   private val contexts: CoroutineContexts,
@@ -36,10 +40,18 @@ private constructor(
   constructor(
     id: BudgetId,
     initial: DbMetadata,
+    server: BudgetServer,
     files: BudgetFiles,
     coroutineScope: AppCoroutineScope,
     contexts: CoroutineContexts,
-  ) : this(id, files, coroutineScope, contexts, delegate = MutableStateFlow(initial))
+  ) : this(
+    id = id,
+    server = server.urlOrNull,
+    files = files,
+    coroutineScope = coroutineScope,
+    contexts = contexts,
+    delegate = MutableStateFlow(initial),
+  )
 
   override fun compareAndSet(expect: DbMetadata, update: DbMetadata): Boolean {
     val updated = delegate.compareAndSet(expect, update)
@@ -47,7 +59,7 @@ private constructor(
       coroutineScope.launch(contexts.io) {
         writeMutex.withLock {
           try {
-            files.writeMetadata(id, update)
+            files.writeMetadata(id, server, update)
           } catch (e: IOException) {
             // The budget's directory can be deleted while this is pending, e.g. closing the demo
             log.e(e) { "Failed writing metadata for $id" }

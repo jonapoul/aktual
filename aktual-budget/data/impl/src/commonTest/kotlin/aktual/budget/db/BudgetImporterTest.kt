@@ -6,6 +6,7 @@ import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.Timestamp
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.ImportResult
+import aktual.core.model.ServerUrl
 import aktual.test.CoTemporaryFolder
 import aktual.test.RESOURCES_DIR
 import aktual.test.copyTo
@@ -55,18 +56,29 @@ class BudgetImporterTest {
   fun `Successfully import`() = runTest {
     val zip = resource("valid.zip")
 
-    val result = importer(BUDGET_ID, zip) { it.set(GroupId, "new-group") }
+    val result = importer(BUDGET_ID, zip, server = null) { it.set(GroupId, "new-group") }
 
     val expected = DB_METADATA.set(GroupId, "new-group")
     assertThat(result).isEqualTo(ImportResult.Success(expected))
 
-    val dbPath = budgetFiles.database(BUDGET_ID)
+    val dbPath = budgetFiles.database(BUDGET_ID, server = null)
     assertThat(dbPath).existsOn(fileSystem)
     assertThat(fileSystem.metadata(dbPath).size).isEqualTo(425_984L)
 
-    val metaPath = budgetFiles.metadata(BUDGET_ID)
+    val metaPath = budgetFiles.metadata(BUDGET_ID, server = null)
     val contentsJson = fileSystem.source(metaPath).buffer().use { it.readUtf8() }
     assertThat(Json.decodeFromString<DbMetadata>(contentsJson)).isEqualTo(expected)
+  }
+
+  @Test
+  fun `Import from a server goes in that server's folder`() = runTest {
+    val zip = resource("valid.zip")
+
+    importer(BUDGET_ID, zip, SERVER_URL) { it }
+
+    assertThat(budgetFiles.serverDirectory(SERVER_URL) / BUDGET_ID.value / DB_ENTRY)
+      .existsOn(fileSystem)
+    assertThat(root / BUDGET_ID.value).doesNotExistOn(fileSystem)
   }
 
   @Test
@@ -74,7 +86,7 @@ class BudgetImporterTest {
     val zip = root / "nested.zip"
     writeZip(zip, "export/$DB_ENTRY" to "db", "export/$METADATA_ENTRY" to """{"budgetName":"A"}""")
 
-    val result = importer(BUDGET_ID, zip) { it }
+    val result = importer(BUDGET_ID, zip, server = null) { it }
 
     assertThat(result).isEqualTo(ImportResult.Success(DbMetadata(budgetName = "A")))
   }
@@ -84,7 +96,7 @@ class BudgetImporterTest {
     val zip = root / "extra-keys.zip"
     writeZip(zip, DB_ENTRY to "db", METADATA_ENTRY to """{"budgetName":"A","somethingNew":1}""")
 
-    val result = importer(BUDGET_ID, zip) { it }
+    val result = importer(BUDGET_ID, zip, server = null) { it }
 
     assertThat(result).isInstanceOf<ImportResult.Success>()
   }
@@ -94,10 +106,10 @@ class BudgetImporterTest {
     val zip = root / "split.zip"
     writeZip(zip, "a/$DB_ENTRY" to "db", "b/$METADATA_ENTRY" to "{}")
 
-    val result = importer(BUDGET_ID, zip) { it }
+    val result = importer(BUDGET_ID, zip, server = null) { it }
 
     assertThat(result).isEqualTo(InvalidZipFile)
-    assertThat(budgetFiles.directory(BUDGET_ID)).doesNotExistOn(fileSystem)
+    assertThat(budgetFiles.directory(BUDGET_ID, server = null)).doesNotExistOn(fileSystem)
   }
 
   @Test
@@ -105,7 +117,7 @@ class BudgetImporterTest {
     val zip = root / "bad-meta.zip"
     writeZip(zip, DB_ENTRY to "db", METADATA_ENTRY to "not json")
 
-    val result = importer(BUDGET_ID, zip) { it }
+    val result = importer(BUDGET_ID, zip, server = null) { it }
 
     assertThat(result).isEqualTo(InvalidMetaFile)
   }
@@ -114,10 +126,10 @@ class BudgetImporterTest {
   fun `Fail on a file that isn't a zip`() = runTest {
     val zip = resource("invalid.zip")
 
-    val result = importer(BUDGET_ID, zip) { it }
+    val result = importer(BUDGET_ID, zip, server = null) { it }
 
     assertThat(result).isEqualTo(NotZipFile)
-    assertThat(budgetFiles.directory(BUDGET_ID)).doesNotExistOn(fileSystem)
+    assertThat(budgetFiles.directory(BUDGET_ID, server = null)).doesNotExistOn(fileSystem)
   }
 
   private fun resource(name: String): Path {
@@ -140,6 +152,7 @@ class BudgetImporterTest {
 
   private companion object {
     val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")
+    val SERVER_URL = ServerUrl(Https, "test.server.com")
 
     // Contents of valid.zip's metadata.json
     val DB_METADATA =

@@ -4,6 +4,7 @@ import aktual.budget.db.SqlDriverFactory
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.core.model.BudgetServer
+import aktual.core.model.urlOrNull
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import alakazam.kotlin.StateHolder
@@ -99,7 +100,7 @@ class RunLevelStateHolder internal constructor(private val driverFactory: SqlDri
     server: BudgetServer,
     crossinline parents: (List<AktualGraph>) -> List<AktualGraph>,
   ): BudgetGraph {
-    val driver = driverFactory.create(id)
+    val driver = driverFactory.create(id, server.urlOrNull)
     val budgetGraph = value[AppGraph::class].budgetGraphFactory.create(id, server, metadata, driver)
     budgetGraph.initialize()
     update { levels -> (parents(levels) + budgetGraph).also(::assertAllDistinct).sorted() }

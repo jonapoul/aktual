@@ -154,7 +154,7 @@ class BudgetCategoryViewModelTest {
     category: CategoryId = FOOD,
     action: suspend TestScope.(BudgetCategoryViewModel, BudgetMonthCalculatorImpl) -> Unit,
   ) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       SETUP.forEach { sql -> driver.run(sql) }

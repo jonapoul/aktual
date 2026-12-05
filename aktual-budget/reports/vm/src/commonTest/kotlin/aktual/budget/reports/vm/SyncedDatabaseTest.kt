@@ -17,7 +17,7 @@ import kotlinx.coroutines.test.runTest
 internal fun runSyncedDatabaseTest(
   action: suspend BudgetDatabase.(TestScope, BudgetSync) -> Unit,
 ) = runTest {
-  val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+  val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
   driver.use {
     val database = buildDatabase(driver)
     val syncDao = SyncDao(database, driver, Clock.System)

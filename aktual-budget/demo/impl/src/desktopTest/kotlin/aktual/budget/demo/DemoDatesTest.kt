@@ -35,8 +35,8 @@ class DemoDatesTest {
     dir = createTempDirectory().toOkioPath()
     val files = BudgetFiles(SYSTEM, dir)
     val bytes = Res.readBytes("files/demo-budget.sqlite")
-    FileSystem.SYSTEM.write(files.database(Demo, mkdirs = true)) { write(bytes) }
-    driver = AndroidxSqlDriverFactory(files).create(Demo)
+    FileSystem.SYSTEM.write(files.database(Demo, server = null, mkdirs = true)) { write(bytes) }
+    driver = AndroidxSqlDriverFactory(files).create(Demo, server = null)
     generatedOn = driver.demoGeneratedOn()
   }
 

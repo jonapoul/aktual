@@ -151,7 +151,7 @@ internal class CategoryOrderTest {
   }
 
   private fun runOrderTest(action: suspend OrderTestScope.() -> Unit) = runTest {
-    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"))
+    val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
       val database = buildDatabase(driver)
       SETUP.forEach { sql -> driver.run(sql) }

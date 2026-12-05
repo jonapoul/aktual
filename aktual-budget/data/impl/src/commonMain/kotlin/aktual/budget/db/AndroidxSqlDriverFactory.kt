@@ -2,6 +2,7 @@ package aktual.budget.db
 
 import aktual.budget.model.BudgetId
 import aktual.budget.utils.BudgetFiles
+import aktual.core.model.ServerUrl
 import aktual.di.AppScope
 import aktual.log
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -15,8 +16,8 @@ import java.io.File
 
 @ContributesBinding(AppScope::class)
 class AndroidxSqlDriverFactory(private val files: BudgetFiles) : SqlDriverFactory {
-  override fun create(budgetId: BudgetId): SqlDriver {
-    val dbFile = files.database(budgetId, mkdirs = true).toFile()
+  override fun create(budgetId: BudgetId, server: ServerUrl?): SqlDriver {
+    val dbFile = files.database(budgetId, server, mkdirs = true).toFile()
     val fileAlreadyExists = dbFile.exists()
     log.d(TAG) { "AndroidxSqlDriverFactory.create $dbFile fileAlreadyExists=$fileAlreadyExists" }
 

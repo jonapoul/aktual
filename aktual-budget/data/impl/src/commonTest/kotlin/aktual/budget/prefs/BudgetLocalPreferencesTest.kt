@@ -50,14 +50,21 @@ class BudgetLocalPreferencesTest {
 
   private fun TestScope.buildPreferences(metadata: DbMetadata) {
     preferences =
-      BudgetLocalPreferencesImpl(BUDGET_ID, metadata, files, AppCoroutineScope(this), contexts)
+      BudgetLocalPreferencesImpl(
+        id = BUDGET_ID,
+        initial = metadata,
+        server = None,
+        files = files,
+        coroutineScope = AppCoroutineScope(this),
+        contexts = contexts,
+      )
   }
 
   @Test
   fun `Not modifying metadata does nothing`() = runTest {
     // given
     val metadata = TEST_METADATA
-    files.writeMetadata(BUDGET_ID, metadata)
+    files.writeMetadata(BUDGET_ID, server = null, metadata)
     val previousWriteTime = fileModificationTime()
 
     // when
@@ -77,7 +84,7 @@ class BudgetLocalPreferencesTest {
   fun `Modifying metadata writes to file`() = runTest {
     // given
     val metadata = TEST_METADATA
-    files.writeMetadata(BUDGET_ID, metadata)
+    files.writeMetadata(BUDGET_ID, server = null, metadata)
     val previousWriteTime = fileModificationTime()
 
     // when
@@ -101,7 +108,7 @@ class BudgetLocalPreferencesTest {
     // given
     val userId = "abc-123"
     val metadata = TEST_METADATA + (UserId to userId)
-    files.writeMetadata(BUDGET_ID, metadata)
+    files.writeMetadata(BUDGET_ID, server = null, metadata)
 
     // when
     buildPreferences(metadata)
@@ -126,7 +133,7 @@ class BudgetLocalPreferencesTest {
   fun `Modifying local-only metadata writes to file`() = runTest {
     // given
     val metadata = TEST_METADATA - CloudFileId
-    files.writeMetadata(BUDGET_ID, metadata)
+    files.writeMetadata(BUDGET_ID, server = null, metadata)
 
     // when
     buildPreferences(metadata)
@@ -134,7 +141,7 @@ class BudgetLocalPreferencesTest {
 
     // then
     advanceUntilIdle()
-    assertThat(files.readMetadata(BUDGET_ID)?.get(BudgetName)).isEqualTo("Hello World")
+    assertThat(files.readMetadata(BUDGET_ID, server = null)?.get(BudgetName)).isEqualTo("Hello World")
   }
 
   @Test
@@ -155,7 +162,7 @@ class BudgetLocalPreferencesTest {
     override fun sink(file: Path, mustCreate: Boolean): Sink = throw IOException("No such file")
   }
 
-  private fun fileModificationTime(): Long = files.metadata(BUDGET_ID).toFile().lastModified()
+  private fun fileModificationTime(): Long = files.metadata(BUDGET_ID, server = null).toFile().lastModified()
 
   private companion object {
     val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")

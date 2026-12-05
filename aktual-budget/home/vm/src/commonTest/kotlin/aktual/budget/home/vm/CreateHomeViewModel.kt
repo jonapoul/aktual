@@ -72,7 +72,7 @@ internal fun BudgetDatabase.createHomeViewModel(
 
 // Every query on this throws
 internal fun closedDatabase(): BudgetDatabase {
-  val driver = inMemoryDriverFactory().create(BudgetId("closed"))
+  val driver = inMemoryDriverFactory().create(BudgetId("closed"), server = null)
   driver.close()
   return buildDatabase(driver)
 }
