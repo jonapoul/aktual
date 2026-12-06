@@ -1,6 +1,5 @@
 package aktual.budget.rules.domain
 
-import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
@@ -20,18 +19,18 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 
-@Suppress("ElseCaseInsteadOfExhaustiveWhen")
 @ContributesBinding(BudgetScope::class)
-class NameFetcherImpl(database: BudgetDatabase) : NameFetcher {
-  private val accounts = AccountDao(database)
-  private val categories = CategoryDao(database)
-  private val categoryGroups = CategoryGroupDao(database)
-  private val payees = PayeeDao(database)
-  private val schedules = ScheduleDao(database)
-
+class NameFetcherImpl(
+  private val accounts: AccountDao,
+  private val categories: CategoryDao,
+  private val categoryGroups: CategoryGroupDao,
+  private val payees: PayeeDao,
+  private val schedules: ScheduleDao,
+) : NameFetcher {
   // Make sure this stays in sync with aktual.budget.model.FieldKt.FIELDS_WITH_IDS
   override fun invoke(field: Field, id: String): Flow<String?> = flow {
     emit(
+      @Suppress("ElseCaseInsteadOfExhaustiveWhen")
       when (field) {
         Acct,
         Account -> accounts.name(AccountId(id))
@@ -63,7 +62,18 @@ class NameFetcherImpl(database: BudgetDatabase) : NameFetcher {
         Description,
         Payee -> payees.names(ids.map(::PayeeId)).toJsonArray()
 
-        else -> buildJsonArray { add(JsonPrimitive("NOT HANDLED YET: $field - $ids")) }
+        Amount,
+        Date,
+        Notes,
+        PayeeName,
+        ImportedDescription,
+        ImportedPayee,
+        Saved,
+        Transfer,
+        Parent,
+        Cleared,
+        Reconciled,
+        Unknown -> buildJsonArray { add(JsonPrimitive("NOT HANDLED YET: $field - $ids")) }
       },
     )
   }
