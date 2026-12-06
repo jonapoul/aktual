@@ -176,6 +176,38 @@ class LoginScreenTest {
     onNodeWithTag(Tags.LoginFailureText).assertTextEquals("Server error 404: It failed")
   }
 
+  @Test
+  fun `Wrong password shows under the field`() = composeRule.runTest {
+    buildViewModel(password = PASSWORD)
+    setLoginScreen()
+    setLoginResult { InvalidPassword }
+
+    onNodeWithTag(Tags.PasswordLoginTextField).performImeAction()
+
+    waitUntilExactlyOneExists(hasTestTag(Tags.LoginFailureText))
+    onNodeWithTag(Tags.LoginFailureText).assertTextEquals("Wrong password. Check it and try again.")
+  }
+
+  @Test
+  fun `Change server navigates to the server URL screen`() = composeRule.runTest {
+    buildViewModel()
+    setLoginScreen()
+
+    onNodeWithTag(Tags.ChangeServerButton).performClick()
+
+    runOnIdle { assertThat(toServerUrlCalled).isTrue() }
+  }
+
+  private fun setLoginScreen() = composeRule.setAndroidThemedContent {
+    LoginScreen(
+      back = BackNavigator(mockk(relaxed = true)),
+      toServerUrl = serverUrlNavigator,
+      toListBudgets = listBudgetsNavigator,
+      toSettings = SettingsNavigator(mockk(relaxed = true)),
+      viewModel = viewModel,
+    )
+  }
+
   private fun setLoginResult(block: suspend () -> LoginResult) {
     coEvery { loginRequester.logIn(any(), any()) } coAnswers { block() }
   }

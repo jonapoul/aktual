@@ -220,8 +220,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Waits for the browser after an OpenID redirect, until cancelled`() = runLoginTest {
-    coEvery { loginRequester.logIn(any(), OpenId) } returns
-      LoginResult.Redirect(REDIRECT_URL)
+    coEvery { loginRequester.logIn(any(), OpenId) } returns LoginResult.Redirect(REDIRECT_URL)
 
     viewModel.openIdRedirectUrl.test {
       assertThat(awaitItem()).isNull()

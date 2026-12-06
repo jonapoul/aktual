@@ -3,27 +3,16 @@ package aktual.account.ui.login
 import aktual.core.l10n.Strings
 import aktual.core.model.Password
 import aktual.core.ui.AktualButton
-import aktual.core.ui.AktualTextField
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
-import aktual.core.ui.PasswordTransformation
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.keyboardFocusRequester
-import alakazam.compose.VerticalSpacer
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -32,22 +21,24 @@ import androidx.compose.ui.unit.dp
 internal fun PasswordLogin(
   isLoading: Boolean,
   enteredPassword: Password,
+  isWrongPassword: Boolean,
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
     PasswordField(
-      modifier = Modifier.testTag(Tags.PasswordLoginTextField).fillMaxWidth(1f),
+      label = Strings.loginPasswordLabel,
+      hintText = Strings.loginPasswordForgot,
+      testTag = Tags.PasswordLoginTextField,
       isLoading = isLoading,
       enteredPassword = enteredPassword,
+      isWrongPassword = isWrongPassword,
       onAction = onAction,
     )
 
-    VerticalSpacer(20.dp)
-
     AktualButton(
       kind = Primary,
-      modifier = Modifier.testTag(Tags.PasswordLoginButton).padding(5.dp).fillMaxWidth(),
+      modifier = Modifier.testTag(Tags.PasswordLoginButton).fillMaxWidth(),
       text = Strings.loginSignIn,
       isLoading = isLoading,
       isEnabled = enteredPassword != Empty,
@@ -58,38 +49,27 @@ internal fun PasswordLogin(
 
 @Composable
 internal fun PasswordField(
+  label: String,
+  hintText: String?,
+  testTag: String,
   isLoading: Boolean,
   enteredPassword: Password,
+  isWrongPassword: Boolean,
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
-) {
-  val keyboard = LocalSoftwareKeyboardController.current
-  val passwordTextState = rememberTextFieldState(initialText = enteredPassword.value)
-
-  LaunchedEffect(passwordTextState) {
-    snapshotFlow { passwordTextState.text.toString() }
-      .collect { password -> onAction(EnterPassword(password)) }
-  }
-
-  AktualTextField(
-    modifier = modifier.focusRequester(keyboardFocusRequester(keyboard)),
-    state = passwordTextState,
-    isEnabled = !isLoading,
+) =
+  SecretField(
+    modifier = modifier,
+    label = label,
+    initialValue = enteredPassword.value,
     placeholderText = Strings.commonPassword,
-    outputTransformation = PasswordTransformation,
-    keyboardOptions =
-      KeyboardOptions(
-        autoCorrectEnabled = false,
-        capitalization = None,
-        keyboardType = KeyboardType.Password,
-        imeAction = Go,
-      ),
-    onKeyboardAction = { _ ->
-      keyboard?.hide()
-      onAction(SignIn)
-    },
+    isEnabled = !isLoading,
+    errorText = if (isWrongPassword) Strings.loginFailurePassword else null,
+    hintText = hintText,
+    testTag = testTag,
+    onValueChange = { password -> onAction(EnterPassword(password)) },
+    onGo = { onAction(SignIn) },
   )
-}
 
 @Preview
 @Composable
@@ -97,14 +77,24 @@ private fun PreviewPasswordLogin(
   @PreviewParameter(PasswordLoginProvider::class) params: ColorParams<PasswordLoginParams>,
 ) =
   PreviewWithColorParams(params) {
-    PasswordLogin(isLoading = isLoading, enteredPassword = password, onAction = {})
+    PasswordLogin(
+      isLoading = isLoading,
+      enteredPassword = password,
+      isWrongPassword = isWrongPassword,
+      onAction = {},
+    )
   }
 
-private data class PasswordLoginParams(val isLoading: Boolean, val password: Password)
+private data class PasswordLoginParams(
+  val isLoading: Boolean,
+  val password: Password,
+  val isWrongPassword: Boolean = false,
+)
 
 private class PasswordLoginProvider :
   ColorParamsProvider<PasswordLoginParams>(
     PasswordLoginParams(password = Dummy, isLoading = true),
     PasswordLoginParams(password = Dummy, isLoading = false),
     PasswordLoginParams(password = Empty, isLoading = false),
+    PasswordLoginParams(password = Dummy, isLoading = false, isWrongPassword = true),
   )
