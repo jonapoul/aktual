@@ -1,7 +1,7 @@
 package aktual.theme
 
 import aktual.test.TemporaryFolder
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import alakazam.test.standardDispatcher
 import app.cash.burst.InterceptTest
 import app.cash.turbine.test

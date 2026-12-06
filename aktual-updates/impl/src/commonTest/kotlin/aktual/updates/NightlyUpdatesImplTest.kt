@@ -3,10 +3,10 @@ package aktual.updates
 import aktual.core.model.BuildConfig
 import aktual.di.AppCoroutineScope
 import aktual.test.TestBuildConfig
+import aktual.test.TestCoroutineContexts
 import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
-import alakazam.test.TestCoroutineContexts
 import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat

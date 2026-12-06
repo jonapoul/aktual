@@ -17,9 +17,9 @@ import aktual.budget.schedules.domain.SchedulesLoaderImpl
 import aktual.core.model.BudgetServer
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
+import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope

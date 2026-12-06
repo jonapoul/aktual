@@ -10,7 +10,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.FirstDayOfWeek
 import aktual.budget.utils.BudgetSync
 import aktual.prefs.BudgetFormatPreferences
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

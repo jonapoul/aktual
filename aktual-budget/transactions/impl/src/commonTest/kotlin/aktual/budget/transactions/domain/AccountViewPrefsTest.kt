@@ -8,9 +8,9 @@ import aktual.budget.model.SyncedPrefKey.PerAccount.HideReconciled
 import aktual.budget.model.SyncedPrefKey.PerAccount.ShowBalances
 import aktual.budget.model.SyncedPrefKey.PerAccount.TransactionTableColumns
 import aktual.test.TestBudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.runDatabaseTest
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

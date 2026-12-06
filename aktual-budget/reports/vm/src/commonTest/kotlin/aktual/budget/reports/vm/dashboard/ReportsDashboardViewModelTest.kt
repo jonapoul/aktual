@@ -21,10 +21,10 @@ import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.search.ReportsSearch
 import aktual.core.utils.Calendar
 import aktual.test.TestBudgetLocalPreferences
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.turbine.test
 import assertk.all

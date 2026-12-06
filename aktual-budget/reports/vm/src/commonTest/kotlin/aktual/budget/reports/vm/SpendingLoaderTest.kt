@@ -11,7 +11,7 @@ import aktual.budget.db.dao.DatabaseTables.ZERO_BUDGETS
 import aktual.budget.model.Amount
 import aktual.budget.model.Condition
 import aktual.budget.utils.BudgetSync
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

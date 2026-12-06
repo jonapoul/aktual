@@ -7,8 +7,8 @@ import aktual.budget.db.dao.DatabaseTables.PAYEE_MAPPING
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.utils.BudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.insertSchedule
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat

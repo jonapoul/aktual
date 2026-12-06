@@ -6,7 +6,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.rules.domain.TransactionFilterCompilerImpl
 import aktual.budget.utils.BudgetSync
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo

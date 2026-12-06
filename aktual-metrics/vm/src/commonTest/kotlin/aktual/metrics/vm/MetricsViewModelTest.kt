@@ -6,9 +6,9 @@ import aktual.core.model.bytes
 import aktual.metrics.vm.MetricsState.Failure
 import aktual.metrics.vm.MetricsState.Success
 import aktual.test.TestClock
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import io.mockk.coEvery
 import io.mockk.coVerify

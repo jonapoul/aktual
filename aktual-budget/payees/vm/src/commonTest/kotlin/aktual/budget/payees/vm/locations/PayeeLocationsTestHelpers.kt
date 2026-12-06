@@ -10,7 +10,7 @@ import aktual.budget.payees.domain.PayeeLocationsImpl
 import aktual.core.model.Coordinates
 import aktual.di.BudgetCoroutineScope
 import aktual.test.TestBudgetSync
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import alakazam.test.standardDispatcher
 import kotlin.time.Clock
 import kotlin.time.Instant

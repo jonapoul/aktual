@@ -6,10 +6,10 @@ import aktual.budget.utils.BudgetFiles
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
+import aktual.test.TestCoroutineContexts
 import aktual.test.fileDriverFactory
 import aktual.test.inMemoryDriverFactory
 import aktual.test.testBudgetFiles
-import alakazam.test.TestCoroutineContexts
 import app.cash.burst.InterceptTest
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver

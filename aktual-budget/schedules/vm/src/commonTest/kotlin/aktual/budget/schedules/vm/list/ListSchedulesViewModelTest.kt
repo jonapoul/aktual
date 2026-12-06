@@ -35,11 +35,11 @@ import aktual.prefs.SchedulePreferencesImpl
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
 import aktual.test.TestClock
+import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.insertSchedule
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all

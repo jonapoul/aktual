@@ -11,10 +11,10 @@ import aktual.budget.model.ScheduleNextDateId
 import aktual.budget.model.SyncedPrefKey.Global.UpcomingScheduledTransactionLength
 import aktual.budget.model.UpcomingLength
 import aktual.core.utils.Calendar
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.insertSchedule
 import aktual.test.runDatabaseTest
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.Assert
 import assertk.assertThat

@@ -7,8 +7,8 @@ import aktual.budget.db.withoutResult
 import aktual.budget.model.DashboardPageId
 import aktual.budget.model.SORT_INCREMENT
 import aktual.budget.model.WidgetId
+import aktual.test.TestCoroutineContexts
 import aktual.test.runDatabaseTest
-import alakazam.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.extracting

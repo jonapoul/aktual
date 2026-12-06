@@ -12,8 +12,8 @@ import aktual.budget.model.CategoryId
 import aktual.budget.model.LocalChange
 import aktual.budget.model.localChange
 import aktual.budget.utils.BudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
-import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.db.SqlDriver
 import assertk.assertThat
 import assertk.assertions.containsExactly

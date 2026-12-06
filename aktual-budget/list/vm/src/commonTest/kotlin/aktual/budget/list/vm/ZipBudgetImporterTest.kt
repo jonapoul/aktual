@@ -6,8 +6,8 @@ import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
 import aktual.budget.utils.ImportResult
 import aktual.test.CoTemporaryFolder
+import aktual.test.TestCoroutineContexts
 import aktual.test.testBudgetFiles
-import alakazam.test.TestCoroutineContexts
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEmpty

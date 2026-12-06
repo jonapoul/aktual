@@ -14,11 +14,11 @@ import aktual.core.utils.UuidGenerator
 import aktual.prefs.TagPreferences
 import aktual.prefs.TagPreferencesImpl
 import aktual.test.TestBudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.buildPreferences
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import alakazam.test.standardDispatcher
 import androidx.compose.ui.graphics.Color
 import app.cash.turbine.ReceiveTurbine

@@ -33,8 +33,8 @@ import aktual.core.model.BudgetServer
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.di.BudgetCoroutineScope
+import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
-import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import kotlin.coroutines.EmptyCoroutineContext

@@ -4,8 +4,8 @@ import aktual.about.data.LogsRepository
 import aktual.about.model.LogExport
 import aktual.about.vm.logs.LogEntriesState.Loaded
 import aktual.logging.LogLine
+import aktual.test.TestCoroutineContexts
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import alakazam.test.standardDispatcher
 import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test

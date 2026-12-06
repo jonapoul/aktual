@@ -5,8 +5,8 @@ import aktual.core.model.bytes
 import aktual.logging.LogLine
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestClock
+import aktual.test.TestCoroutineContexts
 import aktual.test.isEqualToList
-import alakazam.test.TestCoroutineContexts
 import alakazam.test.unconfinedDispatcher
 import app.cash.burst.InterceptTest
 import app.cash.turbine.test

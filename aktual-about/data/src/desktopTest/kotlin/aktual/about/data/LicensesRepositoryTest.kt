@@ -6,7 +6,7 @@ import aktual.about.model.ArtifactScm
 import aktual.about.model.LicensesLoadState
 import aktual.about.model.UnknownLicense
 import aktual.core.utils.Assets
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import alakazam.test.getResourceAsStream
 import alakazam.test.standardDispatcher
 import assertk.assertThat

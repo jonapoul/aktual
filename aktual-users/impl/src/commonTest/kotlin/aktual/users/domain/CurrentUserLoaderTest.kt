@@ -8,8 +8,8 @@ import aktual.core.model.Token
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.di.LoggedInCoroutineScope
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import io.mockk.coEvery
 import io.mockk.coVerify

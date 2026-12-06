@@ -16,8 +16,8 @@ import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
 import aktual.budget.reports.vm.keepsSurplus
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.test.FakeBudgetFeatureFlags
+import aktual.test.TestCoroutineContexts
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all
