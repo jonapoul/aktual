@@ -1,6 +1,5 @@
 package aktual.budget.model
 
-import alakazam.kotlin.SimpleSerializer
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -8,7 +7,11 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /** Corresponds to packages/crdt/src/crdt/timestamp.ts#Timestamp */
 @Serializable(Timestamp.Serializer::class)
@@ -27,8 +30,14 @@ data class Timestamp(val instant: Instant, val counter: Long, val node: String) 
       .joinToString(SEPARATOR)
   }
 
-  internal object Serializer :
-    SimpleSerializer<Timestamp>(serialName = "Timestamp", Timestamp::parse)
+  internal object Serializer : KSerializer<Timestamp> {
+    override val descriptor = PrimitiveSerialDescriptor("Timestamp", STRING)
+
+    override fun serialize(encoder: Encoder, value: Timestamp) =
+      encoder.encodeString(value.toString())
+
+    override fun deserialize(decoder: Decoder) = parse(decoder.decodeString())
+  }
 
   companion object {
     private const val BASE_COUNTER = "0000"
