@@ -67,6 +67,7 @@ class LoginViewModel(
   private var loginJob: Job? = null
   private var methodsJob: Job? = null
   private var timeoutJob: Job? = null
+  private var hasPickedMethod = false
 
   val events: SharedFlow<LoginEvent> = mutableEvents.asSharedFlow()
   val enteredPassword: StateFlow<Password> = mutableEnteredPassword.asStateFlow()
@@ -120,7 +121,8 @@ class LoginViewModel(
       val loginMethods = (serverMethods + LoginMethod.ApiKey).distinct().toImmutableList()
       mutableLoginMethods.update { loginMethods }
       val firstActive = availableLoginMethods.firstOrNull { it.isActive }
-      if (firstActive != null) {
+      val keepPicked = hasPickedMethod && mutableSelectedLoginMethod.value in loginMethods
+      if (firstActive != null && !keepPicked) {
         mutableSelectedLoginMethod.update { firstActive.method }
       }
       if (OpenId in loginMethods) {
@@ -151,6 +153,7 @@ class LoginViewModel(
   }
 
   fun onSelectLoginMethod(method: LoginMethod) {
+    hasPickedMethod = true
     mutableSelectedLoginMethod.update { method }
     mutableLoginFailure.reset()
     mutableOpenIdRedirectUrl.reset()

@@ -219,6 +219,29 @@ internal class LoginViewModelTest {
   }
 
   @Test
+  fun `Retrying keeps the method the user picked`() = runLoginTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns null
+
+    viewModel.serverStatus.test {
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Unreachable)
+
+      viewModel.onSelectLoginMethod(ApiKey)
+      coEvery { loginRequester.fetchLoginMethods() } returns
+        listOf(AvailableLoginMethod(method = Password, displayName = "Password", isActive = true))
+      viewModel.retryConnection()
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Connected)
+      cancelAndIgnoreRemainingEvents()
+    }
+
+    viewModel.selectedLoginMethod.test {
+      assertThat(awaitItem()).isEqualTo(ApiKey)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun `Waits for the browser after an OpenID redirect, until cancelled`() = runLoginTest {
     coEvery { loginRequester.logIn(any(), OpenId) } returns LoginResult.Redirect(REDIRECT_URL)
 
