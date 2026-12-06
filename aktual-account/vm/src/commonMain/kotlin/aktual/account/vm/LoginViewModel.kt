@@ -7,6 +7,7 @@ import aktual.core.model.LoginMethod
 import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.core.utils.ResettableStateFlow
 import aktual.core.utils.combineStates
 import aktual.di.ServerChosenScope
 import aktual.di.ViewModelContext
@@ -14,7 +15,6 @@ import aktual.di.newScope
 import aktual.log
 import aktual.prefs.AppPreferences
 import aktual.prefs.asStateFlow
-import alakazam.kotlin.ResettableStateFlow
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
