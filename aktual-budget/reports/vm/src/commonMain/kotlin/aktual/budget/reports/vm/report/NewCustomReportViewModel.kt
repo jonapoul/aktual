@@ -1,9 +1,7 @@
 package aktual.budget.reports.vm.report
 
 import aktual.budget.db.DbJson
-import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CustomReportsDao
-import aktual.budget.db.dao.TagsDao
 import aktual.budget.model.CustomReportId
 import aktual.budget.model.DashboardPageId
 import aktual.budget.model.WidgetId
@@ -13,7 +11,6 @@ import aktual.budget.reports.vm.CustomReportConfig
 import aktual.budget.reports.vm.CustomReportMeta
 import aktual.budget.reports.vm.CustomReportSync
 import aktual.budget.reports.vm.DashboardSync
-import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.core.utils.UuidGenerator
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -59,10 +56,8 @@ internal constructor(
   private val reports: CustomReportSync,
   private val dashboard: DashboardSync,
   customReportsDao: CustomReportsDao,
-  budgetDao: BudgetDao,
-  tagsDao: TagsDao,
   chartDataLoader: ChartDataLoader,
-  queryEditorDataLoader: QueryEditorDataLoader,
+  editorDataLoader: CustomReportEditorDataLoader,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private var job: Job? = null
@@ -92,8 +87,7 @@ internal constructor(
       .stateIn<CustomReportState>(viewModelScope, Eagerly, Loading)
 
   val editorData: StateFlow<CustomReportEditorData?> =
-    customReportEditorData(queryEditorDataLoader, budgetDao, tagsDao)
-      .stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), null)
+    editorDataLoader.load().stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), null)
 
   // Names the new report can't take
   val takenNames: StateFlow<ImmutableSet<String>> =

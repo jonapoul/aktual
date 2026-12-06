@@ -1,20 +1,12 @@
 package aktual.budget.reports.vm.report
 
-import aktual.budget.db.dao.BudgetDao
-import aktual.budget.db.dao.CustomReportsDao
-import aktual.budget.db.dao.DashboardDao
-import aktual.budget.db.dao.TagsDao
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.ChartData
 import aktual.budget.reports.vm.ChartDataLoader
 import aktual.budget.reports.vm.CustomReportConfig
-import aktual.budget.reports.vm.CustomReportMeta
 import aktual.budget.reports.vm.CustomReportSync
 import aktual.budget.reports.vm.DashboardSync
-import aktual.budget.reports.vm.QueryEditorDataLoader
-import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
 import aktual.budget.reports.vm.report.CustomReportState.Loaded
-import aktual.budget.reports.vm.toConfig
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -40,7 +32,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,28 +41,18 @@ import kotlinx.coroutines.launch
 @Stable
 @AssistedInject
 @OptIn(ExperimentalCoroutinesApi::class)
-@Suppress("LongParameterList")
 class CustomReportViewModel
 internal constructor(
   @Assisted id: WidgetId,
-  dashboardDao: DashboardDao,
-  decoder: DashboardItemDecoder,
-  customReports: CustomReportsDao,
-  budgetDao: BudgetDao,
-  tagsDao: TagsDao,
+  savedReportLoader: SavedReportLoader,
+  editorDataLoader: CustomReportEditorDataLoader,
   private val chartDataLoader: ChartDataLoader,
-  queryEditorDataLoader: QueryEditorDataLoader,
   private val sync: CustomReportSync,
   private val dashboardSync: DashboardSync,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val saved: StateFlow<SavedReport> =
-    dashboardDao
-      .observeById(id)
-      .map { widget -> widget?.let(decoder::decode)?.meta as? CustomReportMeta }
-      .distinctUntilChanged()
-      .flatMapLatest { meta -> toSavedReport(meta, customReports) }
-      .stateIn(viewModelScope, Eagerly, Loading)
+    savedReportLoader.observe(id).stateIn(viewModelScope, Eagerly, Loading)
 
   private val isEditing = MutableStateFlow(false)
 
@@ -90,7 +71,7 @@ internal constructor(
 
   // Other reports' names, which a rename can't take
   val takenNames: StateFlow<ImmutableSet<String>> =
-    combine(saved, customReports.observeNames()) { saved, names ->
+    combine(saved, savedReportLoader.observeNames()) { saved, names ->
         val id = (saved as? Found)?.meta?.id
         names.filterKeys { it != id }.values.toImmutableSet()
       }
@@ -98,8 +79,7 @@ internal constructor(
 
   // Null until loaded, and only loaded while the editor is open
   val editorData: StateFlow<CustomReportEditorData?> =
-    customReportEditorData(queryEditorDataLoader, budgetDao, tagsDao)
-      .stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), null)
+    editorDataLoader.load().stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), null)
 
   init {
     viewModelScope.launch {
@@ -159,22 +139,6 @@ internal constructor(
     return draft.value != saved.config
   }
 
-  private fun toSavedReport(
-    meta: CustomReportMeta?,
-    customReports: CustomReportsDao,
-  ): Flow<SavedReport> =
-    if (meta == null) {
-      flowOf(NotFound)
-    } else {
-      customReports.observe(meta.id).map { row ->
-        if (row == null || row.tombstone == true) {
-          SavedReport.NotFound
-        } else {
-          SavedReport.Found(meta, row.name.orEmpty(), row.toConfig())
-        }
-      }
-    }
-
   private fun toChartData(pair: Pair<SavedReport.Found, CustomReportConfig?>?): Flow<ChartData?> {
     val (saved, draft) = pair ?: return flowOf(null)
     return if (draft == null) {
@@ -208,19 +172,6 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(id: WidgetId): CustomReportViewModel
-  }
-
-  private sealed interface SavedReport {
-    data object Loading : SavedReport
-
-    data object NotFound : SavedReport
-
-    // A null config means the row can't be read
-    data class Found(
-      val meta: CustomReportMeta,
-      val name: String,
-      val config: CustomReportConfig?,
-    ) : SavedReport
   }
 
   private companion object {
