@@ -3,11 +3,11 @@ package aktual.about.vm.logs
 import aktual.about.data.LogsRepository
 import aktual.about.model.LogExport
 import aktual.about.model.LogExportTarget
+import aktual.core.utils.CoroutineContexts
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.logging.LogLine
-import alakazam.kotlin.CoroutineContexts
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

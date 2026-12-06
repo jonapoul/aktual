@@ -6,7 +6,7 @@ import aktual.budget.db.GetForPayee
 import aktual.budget.db.GetInBounds
 import aktual.budget.db.withResult
 import aktual.budget.model.PayeeId
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList

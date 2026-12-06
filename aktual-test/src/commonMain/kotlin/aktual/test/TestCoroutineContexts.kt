@@ -1,6 +1,6 @@
 package aktual.test
 
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 import kotlin.coroutines.CoroutineContext
 
 class TestCoroutineContexts(context: CoroutineContext) : CoroutineContexts {

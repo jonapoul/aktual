@@ -5,7 +5,7 @@ import aktual.budget.db.GetTag
 import aktual.budget.db.GetTags
 import aktual.budget.db.withResult
 import aktual.budget.model.TagId
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow

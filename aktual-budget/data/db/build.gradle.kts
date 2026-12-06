@@ -33,6 +33,7 @@ kotlin {
     api(libs.okio)
     api(project(":aktual-budget:model"))
     api(project(":aktual-core:model"))
+    api(project(":aktual-core:utils"))
     compileOnly(libs.androidx.compose.annotation)
     implementation(libs.sqldelight.coroutines)
     implementation(libs.sqldelight.runtime)

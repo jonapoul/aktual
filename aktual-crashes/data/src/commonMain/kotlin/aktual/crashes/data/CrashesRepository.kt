@@ -1,11 +1,11 @@
 package aktual.crashes.data
 
 import aktual.core.model.CrashFile
+import aktual.core.utils.CoroutineContexts
 import aktual.logging.CrashReport
 import aktual.logging.CrashReportFormat
 import aktual.logging.LogStorage
 import aktual.logging.crashDirectory
-import alakazam.kotlin.CoroutineContexts
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.withContext
 import okio.FileSystem
