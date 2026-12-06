@@ -33,12 +33,13 @@ internal constructor(
   val openIdTokens: Flow<Token>
     get() = openIdRedirects.tokens
 
-  suspend fun fetchLoginMethods(): List<AvailableLoginMethod> =
+  // Null if the server couldn't be reached
+  suspend fun fetchLoginMethods(): List<AvailableLoginMethod>? =
     runCatchingCancellable(
       attempt = { withContext(contexts.io) { accountApi.loginMethods().methods } },
       onFailure = { e ->
         log.w(e) { "Failed to fetch login methods" }
-        emptyList()
+        null
       },
     )
 
