@@ -14,7 +14,6 @@ import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import alakazam.kotlin.ResettableStateFlow
-import alakazam.kotlin.collectFlow
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -114,9 +113,11 @@ internal constructor(
       }
     }
 
-    viewModelScope.collectFlow(mutableConfirmResult) { result ->
-      val navDestination = result.navDestination()
-      if (navDestination != null) mutableNavDestination.send(navDestination)
+    viewModelScope.launch {
+      mutableConfirmResult.collect {result ->
+        val navDestination = result.navDestination()
+        if (navDestination != null) mutableNavDestination.send(navDestination)
+      }
     }
   }
 
