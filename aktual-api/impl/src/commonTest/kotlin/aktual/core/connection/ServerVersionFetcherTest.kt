@@ -7,14 +7,14 @@ import aktual.core.model.AktualVersions
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.ForegroundStateHolder
 import aktual.core.model.PingStateHolder
+import aktual.core.utils.LoopController
 import aktual.di.ServerChosenCoroutineScope
+import aktual.test.FiniteLoopController
+import aktual.test.SingleLoopController
 import aktual.test.TestBuildConfig
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.unconfinedDispatcher
-import alakazam.kotlin.LoopController
-import alakazam.test.FiniteLoopController
-import alakazam.test.SingleLoopController
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo

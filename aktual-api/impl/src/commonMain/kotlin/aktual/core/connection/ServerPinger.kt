@@ -5,13 +5,13 @@ import aktual.core.model.ForegroundStateHolder
 import aktual.core.model.PingState
 import aktual.core.model.PingStateHolder
 import aktual.core.model.ServerUrl
+import aktual.core.utils.LoopController
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.Closeable
 import aktual.di.Initializable
 import aktual.di.ServerChosenCoroutineScope
 import aktual.di.ServerChosenScope
 import aktual.log
-import alakazam.kotlin.LoopController
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.ForScope
 import dev.zacsweers.metro.SingleIn
