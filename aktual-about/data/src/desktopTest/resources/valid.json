@@ -1,9 +1,9 @@
 [
   {
-    "groupId": "dev.jonpoulton.alakazam",
-    "artifactId": "android-core",
-    "version": "6.0.0",
-    "name": "Alakazam Android Core",
+    "groupId": "app.cash.molecule",
+    "artifactId": "molecule-runtime",
+    "version": "2.1.0",
+    "name": "Molecule Runtime",
     "spdxLicenses": [
       {
         "identifier": "Apache-2.0",
@@ -12,7 +12,7 @@
       }
     ],
     "scm": {
-      "url": "https://github.com/jonapoul/alakazam"
+      "url": "https://github.com/cashapp/molecule"
     }
   },
   {

@@ -6,6 +6,7 @@ kotlin {
   commonMainDependencies {
     api(libs.logcat)
     api(libs.okio)
+    api(project(":aktual-core:utils"))
     api(project(":aktual-logging:format"))
     implementation(libs.kermit)
     implementation(libs.kotlinx.datetime)

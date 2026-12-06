@@ -9,12 +9,12 @@ import aktual.budget.sync.vm.SyncStep.FetchingFileInfo
 import aktual.budget.sync.vm.SyncStep.ValidatingDatabase
 import aktual.budget.utils.BudgetFiles
 import aktual.core.model.Password
+import aktual.core.utils.launchInfiniteLoop
 import aktual.di.LoggedInScope
 import aktual.di.RunLevelController
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import alakazam.kotlin.launchInfiniteLoop
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue

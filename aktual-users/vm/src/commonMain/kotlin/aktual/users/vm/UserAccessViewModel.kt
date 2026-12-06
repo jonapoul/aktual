@@ -6,6 +6,7 @@ import aktual.api.model.admin.AdminResponse
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.utils.BudgetLocalPreferences
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -13,7 +14,6 @@ import aktual.di.newScope
 import aktual.log
 import aktual.users.domain.CurrentUserHolder
 import aktual.users.domain.OwnershipChanges
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

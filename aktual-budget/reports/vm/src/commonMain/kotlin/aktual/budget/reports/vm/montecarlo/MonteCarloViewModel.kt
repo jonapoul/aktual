@@ -22,6 +22,7 @@ import aktual.budget.reports.vm.updatePot
 import aktual.budget.reports.vm.withInvestmentPhaseAdded
 import aktual.budget.reports.vm.withLiveBalances
 import aktual.budget.reports.vm.withSurplusKept
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.UuidGenerator
 import aktual.core.utils.flatMapLatestNotNull
 import aktual.di.BudgetScope
@@ -29,7 +30,6 @@ import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.prefs.BudgetFeatureFlags
-import alakazam.kotlin.CoroutineContexts
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue

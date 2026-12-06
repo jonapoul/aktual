@@ -20,7 +20,7 @@ import aktual.budget.model.Field
 import aktual.budget.model.Operator
 import aktual.budget.rules.domain.TransactionFilterCompilerImpl
 import aktual.budget.utils.BudgetSync
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty

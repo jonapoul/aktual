@@ -13,13 +13,13 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.card
 import aktual.core.ui.padding
 import aktual.core.ui.rememberHighlighted
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -248,7 +248,7 @@ private fun PreviewArtifactItem(
 
 private class ArtifactItemProvider :
   ColorParamsProvider<ArtifactDetail>(
-    AlakazamAndroidCore,
+    MoleculeRuntime,
     ComposeMaterialRipple,
     FragmentKtx,
     Slf4jApi,

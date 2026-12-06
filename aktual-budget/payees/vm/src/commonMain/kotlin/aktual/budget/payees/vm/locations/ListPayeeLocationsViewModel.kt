@@ -6,12 +6,12 @@ import aktual.budget.payees.domain.AddressLookup
 import aktual.budget.payees.vm.locations.ListPayeeLocationsState.Failure
 import aktual.budget.payees.vm.locations.ListPayeeLocationsState.Success
 import aktual.core.model.Coordinates
+import aktual.core.utils.requireMessage
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.prefs.PayeeLocationPreferences
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

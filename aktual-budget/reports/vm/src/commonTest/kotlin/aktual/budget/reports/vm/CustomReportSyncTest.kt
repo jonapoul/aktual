@@ -14,8 +14,8 @@ import aktual.budget.model.tombstone
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.test.TestBudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.runDatabaseTest
-import alakazam.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty

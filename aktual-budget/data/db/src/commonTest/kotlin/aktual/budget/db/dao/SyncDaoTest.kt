@@ -18,8 +18,8 @@ import aktual.budget.model.MessageValue
 import aktual.budget.model.Timestamp
 import aktual.budget.model.WidgetId
 import aktual.budget.model.localChange
+import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
-import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver

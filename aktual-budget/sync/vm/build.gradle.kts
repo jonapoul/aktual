@@ -2,7 +2,6 @@ plugins { id("aktual.module.viewmodel") }
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(libs.kotlinx.datetime)
     api(project(":aktual-budget:data:encryption"))
     api(project(":aktual-core:utils"))

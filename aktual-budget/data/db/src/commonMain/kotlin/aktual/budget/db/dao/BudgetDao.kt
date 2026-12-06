@@ -10,7 +10,7 @@ import aktual.budget.db.withResult
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryId
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull

@@ -11,8 +11,8 @@ import aktual.budget.model.TagId
 import aktual.budget.utils.BudgetFiles
 import aktual.test.CoTemporaryFolder
 import aktual.test.contains
+import aktual.test.getResourceAsStream
 import aktual.test.testBudgetFiles
-import alakazam.test.getResourceAsStream
 import app.cash.burst.InterceptTest
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull

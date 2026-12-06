@@ -8,8 +8,8 @@ import aktual.budget.model.SORT_INCREMENT
 import aktual.budget.reports.vm.DashboardSync
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.test.TestBudgetLocalPreferences
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo

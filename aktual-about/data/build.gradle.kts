@@ -4,7 +4,6 @@ plugins {
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(project(":aktual-about:model"))
     api(project(":aktual-core:utils"))
     api(project(":aktual-logging:format"))

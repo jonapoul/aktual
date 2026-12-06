@@ -4,8 +4,8 @@ import aktual.prefs.SystemUiPreferencesImpl
 import aktual.prefs.vm.ListPreference
 import aktual.prefs.vm.SliderPreference
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat

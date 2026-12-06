@@ -2,8 +2,8 @@ package aktual.prefs.vm.systemui
 
 import aktual.prefs.SystemUiPreferencesImpl
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo

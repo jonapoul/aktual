@@ -25,8 +25,8 @@ import aktual.budget.rules.domain.ConditionEntitiesLoaderImpl
 import aktual.core.utils.Calendar
 import aktual.di.BudgetCoroutineScope
 import aktual.test.FakeBudgetFeatureFlags
+import aktual.test.TestCoroutineContexts
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all

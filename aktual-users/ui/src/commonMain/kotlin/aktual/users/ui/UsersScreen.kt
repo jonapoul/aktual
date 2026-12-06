@@ -34,6 +34,7 @@ import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
@@ -51,7 +52,6 @@ import aktual.users.vm.Unsupported
 import aktual.users.vm.UserItem
 import aktual.users.vm.UsersState
 import aktual.users.vm.UsersViewModel
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

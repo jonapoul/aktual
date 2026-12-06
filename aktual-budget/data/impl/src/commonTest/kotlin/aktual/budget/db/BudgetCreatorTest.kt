@@ -5,9 +5,9 @@ import aktual.budget.model.DbMetadata
 import aktual.budget.utils.BudgetFiles
 import aktual.core.utils.UuidGenerator
 import aktual.test.CoTemporaryFolder
+import aktual.test.TestCoroutineContexts
 import aktual.test.doesNotExistOn
 import aktual.test.testBudgetFiles
-import alakazam.test.TestCoroutineContexts
 import app.cash.burst.InterceptTest
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull

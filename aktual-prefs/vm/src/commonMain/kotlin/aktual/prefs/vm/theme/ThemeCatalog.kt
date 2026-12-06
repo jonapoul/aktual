@@ -2,12 +2,12 @@ package aktual.prefs.vm.theme
 
 import aktual.api.client.ThemeApi
 import aktual.core.model.ThemeId
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.log
 import aktual.theme.CustomColors
 import aktual.theme.CustomThemeCache
 import aktual.theme.CustomThemeSummary
-import alakazam.kotlin.requireMessage
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow

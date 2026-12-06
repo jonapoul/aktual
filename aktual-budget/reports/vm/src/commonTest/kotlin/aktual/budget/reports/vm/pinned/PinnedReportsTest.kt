@@ -21,8 +21,8 @@ import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.Preference
 import aktual.test.TestBudgetLocalPreferences
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

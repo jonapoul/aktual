@@ -1,6 +1,5 @@
 package aktual.budget.model
 
-import alakazam.kotlin.SerializableByString
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.toImmutableList
 

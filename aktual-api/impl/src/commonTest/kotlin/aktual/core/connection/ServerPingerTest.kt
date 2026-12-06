@@ -4,8 +4,8 @@ import aktual.api.client.HealthApi
 import aktual.api.model.health.GetHealthResponse
 import aktual.core.model.ForegroundStateHolder
 import aktual.core.model.PingStateHolder
+import aktual.core.utils.InfiniteLoopController
 import aktual.di.ServerChosenCoroutineScope
-import alakazam.kotlin.InfiniteLoopController
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

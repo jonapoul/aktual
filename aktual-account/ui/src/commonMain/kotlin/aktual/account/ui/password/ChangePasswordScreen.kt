@@ -22,9 +22,9 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VersionsText
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.transparentTopAppBarColors
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

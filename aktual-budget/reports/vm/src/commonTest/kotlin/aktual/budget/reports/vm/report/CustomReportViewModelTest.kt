@@ -23,8 +23,8 @@ import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.withMode
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
+import aktual.test.TestCoroutineContexts
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all

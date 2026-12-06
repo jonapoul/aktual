@@ -1,6 +1,5 @@
 package aktual.budget.model
 
-import alakazam.kotlin.SerializableByString
 import kotlinx.collections.immutable.toImmutableList
 
 enum class SortDirection(override val value: String) : SerializableByString {

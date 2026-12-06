@@ -10,7 +10,6 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState

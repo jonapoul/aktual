@@ -2,7 +2,7 @@ package aktual.budget.payees.vm.locations
 
 import aktual.budget.payees.domain.AddressLookup
 import aktual.budget.payees.domain.PayeeLocations
-import alakazam.kotlin.TimeZoneProvider
+import aktual.core.utils.TimeZoneProvider
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

@@ -18,5 +18,6 @@ dependencies {
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.logcat)
   testImplementation(project(":aktual-logging"))
+  testImplementation(project(":aktual-test"))
   testImplementation(kotlin("test"))
 }

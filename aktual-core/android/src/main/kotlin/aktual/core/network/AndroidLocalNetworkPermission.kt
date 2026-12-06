@@ -1,6 +1,7 @@
 package aktual.core.network
 
 import aktual.core.model.ServerUrl
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.host
 import aktual.core.utils.isLocalNetworkAddress
@@ -8,7 +9,6 @@ import aktual.core.utils.isLocalNetworkHost
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppScope
 import aktual.log
-import alakazam.kotlin.CoroutineContexts
 import android.Manifest.permission.ACCESS_LOCAL_NETWORK
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED

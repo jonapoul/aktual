@@ -3,11 +3,11 @@ package aktual.about.data
 import aktual.core.model.BuildConfig
 import aktual.test.GithubResponses
 import aktual.test.TestBuildConfig
+import aktual.test.TestCoroutineContexts
 import aktual.test.emptyMockEngine
 import aktual.test.respondJson
+import aktual.test.standardDispatcher
 import aktual.test.testHttpClient
-import alakazam.test.TestCoroutineContexts
-import alakazam.test.standardDispatcher
 import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEqualTo

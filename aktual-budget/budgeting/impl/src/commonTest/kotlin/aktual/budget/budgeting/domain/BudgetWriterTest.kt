@@ -27,8 +27,8 @@ import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.Preference
+import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
-import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.db.SqlDriver
 import assertk.all
 import assertk.assertThat

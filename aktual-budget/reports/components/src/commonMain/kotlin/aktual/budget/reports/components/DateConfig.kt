@@ -8,10 +8,10 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.VerticalSpacer
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

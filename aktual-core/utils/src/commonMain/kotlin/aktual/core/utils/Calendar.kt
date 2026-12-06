@@ -1,7 +1,6 @@
 package aktual.core.utils
 
 import aktual.di.AppScope
-import alakazam.kotlin.TimeZoneProvider
 import dev.zacsweers.metro.ContributesBinding
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes

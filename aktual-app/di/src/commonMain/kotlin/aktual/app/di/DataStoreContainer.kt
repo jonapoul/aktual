@@ -1,12 +1,12 @@
 package aktual.app.di
 
 import aktual.core.utils.AppDirectory
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.preferencesFile
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
 import aktual.log
 import aktual.prefs.migration.preferenceMigrations
-import alakazam.kotlin.CoroutineContexts
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory

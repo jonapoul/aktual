@@ -20,9 +20,9 @@ import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.toConfig
 import aktual.budget.reports.vm.withMode
 import aktual.core.utils.Calendar
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat

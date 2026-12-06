@@ -7,13 +7,13 @@ import aktual.api.model.admin.UpdateUserRequest
 import aktual.api.model.admin.User
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.users.domain.CurrentUserHolder
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

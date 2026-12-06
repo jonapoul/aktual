@@ -42,6 +42,7 @@ import aktual.core.ui.ScrollToTopOnNewQuery
 import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.StuckHeaders
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
@@ -49,7 +50,6 @@ import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.transparentTopAppBarColors
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

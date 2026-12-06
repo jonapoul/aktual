@@ -12,7 +12,7 @@ import aktual.core.model.base64
 import aktual.core.utils.EncryptionKeys
 import aktual.test.RESOURCES_DIR
 import aktual.test.TestBudgetLocalPreferences
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import io.mockk.every

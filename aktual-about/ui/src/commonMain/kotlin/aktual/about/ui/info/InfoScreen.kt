@@ -26,6 +26,7 @@ import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.HazedTopBarState
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.LandscapePreview
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -43,8 +44,6 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
-import alakazam.kotlin.noOp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
@@ -93,7 +92,7 @@ fun InfoScreen(
   val onCancel = { viewModel.cancelUpdateCheck() }
 
   when (val state = checkUpdatesState) {
-    Inactive -> noOp()
+    Inactive -> Unit
     Checking -> CheckUpdatesLoadingDialog(onCancel)
     NoUpdateFound -> NoUpdateFoundDialog(onCancel)
     is Failed -> UpdateCheckFailedDialog(state.cause, onCancel)

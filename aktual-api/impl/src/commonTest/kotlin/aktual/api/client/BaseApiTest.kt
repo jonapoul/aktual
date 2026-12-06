@@ -3,12 +3,12 @@ package aktual.api.client
 import aktual.api.model.base.Build
 import aktual.api.model.base.InfoResponse
 import aktual.test.BaseResponses
+import aktual.test.assertFailsWith
 import aktual.test.emptyMockEngine
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
-import alakazam.test.assertThrows
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import io.ktor.client.engine.mock.MockEngine
@@ -73,6 +73,6 @@ class BaseApiTest {
     mockEngine += { respondError(BadRequest) }
 
     // when
-    assertThrows<ClientRequestException> { baseApi.fetchInfo() }
+    assertFailsWith<ClientRequestException> { baseApi.fetchInfo() }
   }
 }

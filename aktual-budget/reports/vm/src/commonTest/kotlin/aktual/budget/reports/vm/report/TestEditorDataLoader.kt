@@ -11,7 +11,7 @@ import aktual.budget.db.dao.TagsDao
 import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.budget.rules.domain.ConditionEntitiesLoaderImpl
 import aktual.core.utils.Calendar
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 
 internal fun BudgetDatabase.editorDataLoader(contexts: CoroutineContexts, calendar: Calendar) =
   CustomReportEditorDataLoader(

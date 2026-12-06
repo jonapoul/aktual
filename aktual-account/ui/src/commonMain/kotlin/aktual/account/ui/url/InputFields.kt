@@ -1,6 +1,7 @@
 package aktual.account.ui.url
 
 import aktual.core.model.Protocol
+import aktual.core.model.parse
 import aktual.core.ui.AktualExposedDropDownMenu
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.ColorParams
@@ -8,7 +9,6 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.keyboardFocusRequester
-import alakazam.kotlin.parse
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

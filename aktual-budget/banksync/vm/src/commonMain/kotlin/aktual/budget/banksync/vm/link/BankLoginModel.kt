@@ -3,9 +3,9 @@ package aktual.budget.banksync.vm.link
 import aktual.api.model.banksync.BankSyncTransactionsResponse.Failure
 import aktual.api.model.banksync.BankSyncTransactionsResponse.ProviderError
 import aktual.api.model.banksync.ExternalBankAccount
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.log
-import alakazam.kotlin.requireMessage
 import java.util.Locale
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope

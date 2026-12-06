@@ -20,7 +20,7 @@ import aktual.budget.db.SankeyCategoryTotals
 import aktual.budget.db.SankeyTransfers
 import aktual.budget.db.TransactionDateBounds
 import aktual.budget.model.AccountId
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOne

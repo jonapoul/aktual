@@ -25,8 +25,8 @@ import aktual.budget.model.SyncedPrefKey.Global.LearnCategories
 import aktual.budget.model.TransactionId
 import aktual.test.TestBudgetSync
 import aktual.test.TestCalendar
+import aktual.test.TestCoroutineContexts
 import aktual.test.runDatabaseTest
-import alakazam.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEmpty

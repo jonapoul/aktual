@@ -3,8 +3,8 @@ package aktual.crashes.data
 import aktual.core.model.CrashFile
 import aktual.logging.CrashReport
 import aktual.test.CoTemporaryFolder
-import alakazam.test.TestCoroutineContexts
-import alakazam.test.unconfinedDispatcher
+import aktual.test.TestCoroutineContexts
+import aktual.test.unconfinedDispatcher
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.containsExactly

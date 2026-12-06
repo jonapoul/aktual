@@ -7,7 +7,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.Condition
 import aktual.budget.model.Interval
 import aktual.budget.utils.BudgetSync
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

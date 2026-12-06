@@ -74,7 +74,6 @@ class ModuleKotlin : ProjectPlugin {
       }
 
       commonMainDependencies {
-        implementation(libs["alakazam.kotlin"])
         implementation(libs["kotlinx.coroutines.core"])
       }
 

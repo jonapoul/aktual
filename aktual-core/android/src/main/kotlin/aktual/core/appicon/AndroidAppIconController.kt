@@ -1,9 +1,9 @@
 package aktual.core.appicon
 
+import aktual.core.utils.CoroutineContexts
 import aktual.di.AppScope
 import aktual.prefs.AppIcon
 import aktual.prefs.AppIconController
-import alakazam.kotlin.CoroutineContexts
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT

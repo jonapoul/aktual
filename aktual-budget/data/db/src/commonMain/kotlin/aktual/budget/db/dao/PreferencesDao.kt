@@ -4,7 +4,7 @@ import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.withResult
 import aktual.budget.db.withoutResult
 import aktual.budget.model.SyncedPrefKey
-import alakazam.kotlin.CoroutineContexts
+import aktual.core.utils.CoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow

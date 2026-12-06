@@ -10,7 +10,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryId
 import aktual.budget.model.PayeeId
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import app.cash.sqldelight.db.SqlDriver
 import assertk.assertThat
 import assertk.assertions.isEqualTo

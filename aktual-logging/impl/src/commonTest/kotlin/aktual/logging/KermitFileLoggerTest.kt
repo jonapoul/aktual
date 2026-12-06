@@ -2,9 +2,9 @@ package aktual.logging
 
 import aktual.log
 import aktual.test.TemporaryFolder
+import aktual.test.TestClock
 import aktual.test.atIndex
 import aktual.test.hasSize
-import alakazam.test.TestClock
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo

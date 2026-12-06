@@ -25,8 +25,8 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.transparentTopAppBarColors
-import alakazam.compose.VerticalSpacer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background

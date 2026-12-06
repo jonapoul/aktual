@@ -5,14 +5,14 @@ import aktual.about.model.ArtifactDetail
 import aktual.about.model.ArtifactScm
 import aktual.about.model.UnknownLicense
 
-internal val AlakazamAndroidCore =
+internal val MoleculeRuntime =
   ArtifactDetail(
-    groupId = "dev.jonpoulton.alakazam",
-    artifactId = "android-core",
-    version = "6.0.0",
-    name = "Alakazam Android Core",
+    groupId = "app.cash.molecule",
+    artifactId = "molecule-runtime",
+    version = "2.1.0",
+    name = "Molecule Runtime",
     spdxLicenses = setOf(Apache2),
-    scm = ArtifactScm(url = "https://github.com/jonapoul/alakazam"),
+    scm = ArtifactScm(url = "https://github.com/cashapp/molecule"),
   )
 
 internal val ComposeMaterialRipple =

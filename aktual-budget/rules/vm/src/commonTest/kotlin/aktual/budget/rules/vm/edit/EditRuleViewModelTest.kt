@@ -42,9 +42,9 @@ import aktual.budget.schedules.domain.SchedulesLoaderImpl
 import aktual.budget.transactions.domain.RuleMatcherImpl
 import aktual.budget.transactions.domain.TransactionWriterImpl
 import aktual.test.TestBudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all

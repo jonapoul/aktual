@@ -20,6 +20,7 @@ import aktual.budget.transactions.vm.test.TOKEN
 import aktual.budget.transactions.vm.test.insertAccount
 import aktual.budget.transactions.vm.test.insertCategory
 import aktual.budget.transactions.vm.test.insertPayee
+import aktual.core.utils.CoroutineContexts
 import aktual.di.AppGraph
 import aktual.di.AppScope
 import aktual.di.RunLevelController
@@ -27,8 +28,7 @@ import aktual.di.RunLevelState
 import aktual.test.TestAppDirectoryContainer
 import aktual.test.TestBudgetFilesContainer
 import aktual.test.TestCoroutineContainer
-import alakazam.kotlin.CoroutineContexts
-import alakazam.test.TestCoroutineContexts
+import aktual.test.TestCoroutineContexts
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.createDynamicGraph

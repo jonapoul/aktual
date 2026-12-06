@@ -11,11 +11,11 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.exposedDropDownMenu
 import aktual.core.ui.stringLong
 import aktual.core.ui.stringShort
 import aktual.theme.Colors
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth

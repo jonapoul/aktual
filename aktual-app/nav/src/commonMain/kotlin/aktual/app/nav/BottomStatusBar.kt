@@ -14,10 +14,10 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.BottomBarState.Visible
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.theme.BottomBarThemeAttrs
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable

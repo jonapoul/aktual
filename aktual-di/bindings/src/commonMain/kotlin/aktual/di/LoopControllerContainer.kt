@@ -1,7 +1,7 @@
 package aktual.di
 
-import alakazam.kotlin.InfiniteLoopController
-import alakazam.kotlin.LoopController
+import aktual.core.utils.InfiniteLoopController
+import aktual.core.utils.LoopController
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ContributesTo

@@ -17,9 +17,9 @@ import aktual.core.model.Token
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.doesNotExistOn
 import aktual.test.testBudgetFiles
-import alakazam.test.TestCoroutineContexts
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.containsExactly

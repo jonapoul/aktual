@@ -7,8 +7,8 @@ import aktual.budget.db.test.insertAccounts
 import aktual.budget.db.test.run
 import aktual.budget.db.test.runDriverTest
 import aktual.budget.model.AccountId
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
-import alakazam.test.TestCoroutineContexts
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.test
 import kotlin.test.Test

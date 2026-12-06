@@ -2,8 +2,8 @@ package aktual.about.data
 
 import aktual.about.data.LatestReleaseState.UpdateAvailable
 import aktual.core.model.BuildConfig
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.runCatchingCancellable
-import alakazam.kotlin.CoroutineContexts
 import dev.zacsweers.metro.Inject
 import github.api.GithubApi
 import github.api.model.GithubRelease

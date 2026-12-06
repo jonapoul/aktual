@@ -20,11 +20,11 @@ import aktual.budget.model.SyncedPrefKey.FeatureFlag
 import aktual.budget.rules.domain.ConditionEntitiesLoaderImpl
 import aktual.budget.rules.domain.TransactionFilterCompilerImpl
 import aktual.core.utils.Calendar
+import aktual.core.utils.CoroutineContexts
 import aktual.prefs.BudgetFeatureFlags
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.Preference
 import aktual.test.FakeBudgetFeatureFlags
-import alakazam.kotlin.CoroutineContexts
 import kotlinx.coroutines.flow.flowOf
 
 internal fun BudgetDatabase.chartDataLoader(

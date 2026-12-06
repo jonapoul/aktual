@@ -34,11 +34,11 @@ import aktual.di.BudgetCoroutineScope
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
 import aktual.test.TestCalendar
+import aktual.test.TestClock
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.insertSchedule
 import aktual.test.runDatabaseTest
-import alakazam.test.TestClock
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

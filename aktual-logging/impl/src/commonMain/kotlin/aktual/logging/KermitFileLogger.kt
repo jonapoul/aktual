@@ -1,6 +1,6 @@
 package aktual.logging
 
-import alakazam.kotlin.TimeZoneProvider
+import aktual.core.utils.TimeZoneProvider
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.loggerConfigInit

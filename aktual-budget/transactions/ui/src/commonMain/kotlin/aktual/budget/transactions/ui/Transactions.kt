@@ -20,9 +20,9 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.scrollbar
-import alakazam.compose.VerticalSpacer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

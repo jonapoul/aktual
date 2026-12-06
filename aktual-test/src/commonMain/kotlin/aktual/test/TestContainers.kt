@@ -2,11 +2,9 @@ package aktual.test
 
 import aktual.budget.utils.BudgetFiles
 import aktual.core.utils.AppDirectory
+import aktual.core.utils.CoroutineContexts
 import aktual.di.AppCoroutineScope
 import aktual.di.ViewModelContext
-import alakazam.kotlin.CoroutineContexts
-import alakazam.test.TestCoroutineContexts
-import alakazam.test.standardDispatcher
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import dev.zacsweers.metro.BindingContainer

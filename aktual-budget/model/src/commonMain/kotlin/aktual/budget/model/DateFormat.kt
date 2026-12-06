@@ -1,8 +1,6 @@
 package aktual.budget.model
 
-import alakazam.kotlin.SerializableByString
-
-enum class DateFormat(override val value: String) : SerializableByString {
+enum class DateFormat(val value: String) {
   MmDdYyyy(value = "MM/dd/yyyy"),
   DdMmYyyy(value = "dd/MM/yyyy"),
   YyyyMmDd(value = "yyyy-MM-dd"),

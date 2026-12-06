@@ -2,7 +2,6 @@ plugins { id("aktual.module.viewmodel") }
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(project(":aktual-di:runlevel"))
     implementation(libs.ktor.core)
     implementation(libs.ktor.serialization.core)

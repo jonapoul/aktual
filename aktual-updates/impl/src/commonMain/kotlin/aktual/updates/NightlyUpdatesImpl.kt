@@ -1,12 +1,12 @@
 package aktual.updates
 
 import aktual.core.model.BuildConfig
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
 import aktual.log
 import aktual.prefs.AppPreferences
-import alakazam.kotlin.CoroutineContexts
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

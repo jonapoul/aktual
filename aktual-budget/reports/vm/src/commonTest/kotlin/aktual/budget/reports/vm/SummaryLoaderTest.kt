@@ -18,8 +18,8 @@ import aktual.budget.model.ConditionSet
 import aktual.budget.rules.domain.ConditionEntitiesLoaderImpl
 import aktual.budget.utils.BudgetSync
 import aktual.core.model.percent
+import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
-import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.test
 import kotlin.test.Test
 import kotlinx.coroutines.test.StandardTestDispatcher

@@ -22,11 +22,11 @@ import aktual.core.ui.CardShape
 import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
 import aktual.core.ui.StuckHeaders
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.formattedText
 import aktual.core.ui.scrollbar
 import aktual.core.ui.stringLong
 import aktual.core.ui.stuckHeader
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

@@ -12,12 +12,12 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.buttonTextStyle
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.normalButton
 import aktual.core.ui.redacted
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

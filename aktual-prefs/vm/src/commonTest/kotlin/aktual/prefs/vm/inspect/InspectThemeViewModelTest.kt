@@ -9,6 +9,7 @@ import aktual.prefs.vm.inspect.InspectThemeState.Loaded
 import aktual.prefs.vm.theme.properties
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
+import aktual.test.standardDispatcher
 import aktual.test.viewModelContext
 import aktual.theme.Colors
 import aktual.theme.CustomThemeRepo
@@ -16,7 +17,6 @@ import aktual.theme.LightColors
 import aktual.theme.ThemeResolver
 import aktual.theme.attributes
 import aktual.theme.toCustomColors
-import alakazam.test.standardDispatcher
 import androidx.compose.ui.graphics.Color
 import app.cash.turbine.test
 import assertk.assertThat

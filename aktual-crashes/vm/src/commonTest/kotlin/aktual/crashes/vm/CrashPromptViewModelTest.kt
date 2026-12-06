@@ -7,8 +7,8 @@ import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.unconfinedViewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
