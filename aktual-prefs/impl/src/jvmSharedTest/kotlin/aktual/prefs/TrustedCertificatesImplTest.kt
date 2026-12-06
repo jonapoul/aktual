@@ -5,9 +5,9 @@ import aktual.core.tls.CertificateInfo
 import aktual.core.tls.HostAndPort
 import aktual.core.tls.TrustedCertificate
 import aktual.di.AppCoroutineScope
+import aktual.test.TestClock
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
-import alakazam.test.TestClock
 import alakazam.test.unconfinedDispatcher
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey

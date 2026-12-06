@@ -10,9 +10,9 @@ import aktual.budget.model.ScheduleId
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
 import aktual.test.TestCalendar
+import aktual.test.TestClock
 import aktual.test.insertSchedule
 import aktual.test.runDatabaseTest
-import alakazam.test.TestClock
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull

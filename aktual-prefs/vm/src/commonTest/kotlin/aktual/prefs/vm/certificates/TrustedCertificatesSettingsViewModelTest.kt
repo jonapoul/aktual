@@ -5,8 +5,8 @@ import aktual.core.tls.CertificateInfo
 import aktual.core.tls.HostAndPort
 import aktual.core.tls.TrustedCertificate
 import aktual.core.tls.TrustedCertificates
+import aktual.test.TestClock
 import aktual.test.unconfinedViewModelContext
-import alakazam.test.TestClock
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly

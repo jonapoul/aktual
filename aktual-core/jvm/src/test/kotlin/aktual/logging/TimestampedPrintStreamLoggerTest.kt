@@ -1,7 +1,7 @@
 package aktual.logging
 
 import aktual.log
-import alakazam.test.TestClock
+import aktual.test.TestClock
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import java.io.ByteArrayOutputStream

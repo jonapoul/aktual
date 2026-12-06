@@ -16,8 +16,8 @@ import aktual.budget.model.MessageValue
 import aktual.budget.model.Timestamp
 import aktual.budget.model.TransactionId
 import aktual.budget.utils.BudgetSync
+import aktual.test.TestClock
 import aktual.test.inMemoryDriverFactory
-import alakazam.test.TestClock
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest

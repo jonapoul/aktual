@@ -2,7 +2,7 @@ package aktual.logging
 
 import aktual.core.model.CrashFile
 import aktual.test.TemporaryFolder
-import alakazam.test.TestClock
+import aktual.test.TestClock
 import app.cash.burst.InterceptTest
 import assertk.all
 import assertk.assertThat

@@ -15,11 +15,11 @@ import aktual.budget.schedules.domain.SchedulesLoaderImpl
 import aktual.core.utils.Calendar
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
+import aktual.test.TestClock
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.insertSchedule
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
-import alakazam.test.TestClock
 import alakazam.test.TestCoroutineContexts
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
