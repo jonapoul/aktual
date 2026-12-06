@@ -21,10 +21,10 @@ import aktual.test.TemporaryFolder
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.respondJson
+import aktual.test.standardDispatcher
 import aktual.test.testBudgetFiles
 import aktual.test.testHttpClient
 import aktual.test.viewModelContext
-import alakazam.test.standardDispatcher
 import androidx.lifecycle.viewModelScope
 import app.cash.burst.InterceptTest
 import app.cash.turbine.test

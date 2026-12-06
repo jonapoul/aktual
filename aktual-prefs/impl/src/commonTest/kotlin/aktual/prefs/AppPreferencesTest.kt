@@ -3,7 +3,7 @@ package aktual.prefs
 import aktual.core.model.ServerUrl
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
-import alakazam.test.unconfinedDispatcher
+import aktual.test.unconfinedDispatcher
 import app.cash.turbine.test
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope

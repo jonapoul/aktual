@@ -7,7 +7,7 @@ import aktual.prefs.SecurityPreferencesImpl
 import aktual.test.TestClock
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
-import alakazam.test.unconfinedDispatcher
+import aktual.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isFalse

@@ -8,7 +8,7 @@ import aktual.di.AppCoroutineScope
 import aktual.test.TestClock
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
-import alakazam.test.unconfinedDispatcher
+import aktual.test.unconfinedDispatcher
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test

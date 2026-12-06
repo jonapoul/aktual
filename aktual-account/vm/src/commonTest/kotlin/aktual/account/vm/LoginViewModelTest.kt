@@ -8,8 +8,8 @@ import aktual.prefs.AppPreferencesImpl
 import aktual.test.TestBuildConfig
 import aktual.test.assertThatNextEmission
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEmpty

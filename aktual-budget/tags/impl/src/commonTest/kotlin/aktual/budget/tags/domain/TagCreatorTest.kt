@@ -9,7 +9,7 @@ import aktual.budget.model.TagId
 import aktual.test.TestBudgetSync
 import aktual.test.TestCoroutineContexts
 import aktual.test.runDatabaseTest
-import alakazam.test.standardDispatcher
+import aktual.test.standardDispatcher
 import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo

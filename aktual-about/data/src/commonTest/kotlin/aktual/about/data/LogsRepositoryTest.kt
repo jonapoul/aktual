@@ -7,7 +7,7 @@ import aktual.test.CoTemporaryFolder
 import aktual.test.TestClock
 import aktual.test.TestCoroutineContexts
 import aktual.test.isEqualToList
-import alakazam.test.unconfinedDispatcher
+import aktual.test.unconfinedDispatcher
 import app.cash.burst.InterceptTest
 import app.cash.turbine.test
 import assertk.assertThat

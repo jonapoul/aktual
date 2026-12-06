@@ -11,10 +11,10 @@ import aktual.di.ServerChosenCoroutineScope
 import aktual.test.TestBuildConfig
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.unconfinedDispatcher
 import alakazam.kotlin.LoopController
 import alakazam.test.FiniteLoopController
 import alakazam.test.SingleLoopController
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo

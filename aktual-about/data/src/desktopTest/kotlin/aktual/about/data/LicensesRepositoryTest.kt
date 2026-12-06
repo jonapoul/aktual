@@ -7,8 +7,8 @@ import aktual.about.model.LicensesLoadState
 import aktual.about.model.UnknownLicense
 import aktual.core.utils.Assets
 import aktual.test.TestCoroutineContexts
+import aktual.test.standardDispatcher
 import alakazam.test.getResourceAsStream
-import alakazam.test.standardDispatcher
 import assertk.assertThat
 import assertk.assertions.isDataClassEqualTo
 import kotlin.test.Test

@@ -11,7 +11,7 @@ import aktual.core.model.Coordinates
 import aktual.di.BudgetCoroutineScope
 import aktual.test.TestBudgetSync
 import aktual.test.TestCoroutineContexts
-import alakazam.test.standardDispatcher
+import aktual.test.standardDispatcher
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow

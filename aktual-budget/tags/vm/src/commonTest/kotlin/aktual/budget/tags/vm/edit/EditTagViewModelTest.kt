@@ -18,8 +18,8 @@ import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.buildPreferences
 import aktual.test.runDatabaseTest
+import aktual.test.standardDispatcher
 import aktual.test.viewModelContext
-import alakazam.test.standardDispatcher
 import androidx.compose.ui.graphics.Color
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test

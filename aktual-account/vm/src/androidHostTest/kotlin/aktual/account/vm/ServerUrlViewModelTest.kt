@@ -20,7 +20,7 @@ import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.clear
 import aktual.test.emptyMockEngine
 import aktual.test.respondJson
-import alakazam.test.standardDispatcher
+import aktual.test.standardDispatcher
 import androidx.lifecycle.viewmodel.CreationExtras
 import app.cash.turbine.test
 import assertk.assertThat

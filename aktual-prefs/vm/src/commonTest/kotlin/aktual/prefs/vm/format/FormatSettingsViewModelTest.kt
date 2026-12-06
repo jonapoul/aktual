@@ -3,8 +3,8 @@ package aktual.prefs.vm.format
 import aktual.prefs.FormatPreferences
 import aktual.prefs.FormatPreferencesImpl
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo

@@ -15,8 +15,8 @@ import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.emptyMockEngine
 import aktual.test.respondJson
+import aktual.test.standardDispatcher
 import aktual.test.testHttpClient
-import alakazam.test.standardDispatcher
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import io.ktor.client.engine.mock.MockEngine

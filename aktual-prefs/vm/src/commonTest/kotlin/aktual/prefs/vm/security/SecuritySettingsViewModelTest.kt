@@ -7,8 +7,8 @@ import aktual.prefs.SecurityPreferencesImpl
 import aktual.prefs.vm.BooleanPreference
 import aktual.prefs.vm.ListPreference
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.unconfinedViewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat

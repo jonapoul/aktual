@@ -6,8 +6,8 @@ import aktual.test.TestBuildConfig
 import aktual.test.TestCoroutineContexts
 import aktual.test.emptyMockEngine
 import aktual.test.respondJson
+import aktual.test.standardDispatcher
 import aktual.test.testHttpClient
-import alakazam.test.standardDispatcher
 import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEqualTo

@@ -3,8 +3,8 @@ package aktual.prefs.vm.transactions
 import aktual.prefs.TransactionPreferences
 import aktual.prefs.TransactionPreferencesImpl
 import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isTrue

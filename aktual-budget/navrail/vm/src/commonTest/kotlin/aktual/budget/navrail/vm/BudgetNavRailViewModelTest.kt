@@ -37,11 +37,11 @@ import aktual.test.TestBudgetSync
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
 import aktual.test.runDatabaseTest
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
 import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
 import aktual.users.domain.OwnershipChanges
-import alakazam.test.unconfinedDispatcher
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all

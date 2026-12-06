@@ -19,8 +19,8 @@ import aktual.test.TestBudgetSync
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.runDatabaseTest
+import aktual.test.standardDispatcher
 import aktual.test.unconfinedViewModelContext
-import alakazam.test.standardDispatcher
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import app.cash.turbine.ReceiveTurbine

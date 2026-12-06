@@ -2,7 +2,7 @@ package aktual.prefs
 
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
-import alakazam.test.unconfinedDispatcher
+import aktual.test.unconfinedDispatcher
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
