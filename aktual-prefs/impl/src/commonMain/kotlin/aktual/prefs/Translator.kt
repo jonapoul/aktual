@@ -1,6 +1,6 @@
 package aktual.prefs
 
-import alakazam.kotlin.SerializableByString
+import aktual.budget.model.SerializableByString
 
 interface Translator<Encoded, Decoded> {
   fun encode(value: Decoded): Encoded
