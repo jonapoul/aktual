@@ -118,7 +118,7 @@ Keep each dependency block sorted: all `api` lines before `implementation` lines
 
 ## Multiplatform
 
-KMP modules (`aktual.module.kotlin` and everything built on it) target both android and the JVM (`desktop`). Don't make a shared module JVM-only: the build works, but in Android Studio a module with both targets can't see what a JVM-only dependency exposes through `api`, and a JVM-only module calling a library with a separate android artifact (e.g. the sqldelight androidx driver) crashes the app with `NoClassDefFoundError`. PR CI runs `:aktual-app:android:minifyReleaseWithR8`, which fails on missing classes.
+KMP modules (`aktual.module.kotlin` and everything built on it) target both android and the JVM (`desktop`). Don't make a shared module JVM-only: the build works, but in Android Studio a module with both targets can't see what a JVM-only dependency exposes through `api`, and a JVM-only module calling a library with a separate android artifact (e.g. the sqldelight androidx driver) crashes the app with `NoClassDefFoundError`. PR CI runs `:aktual-app:android:minifyReleaseWithR8` and `:aktual-app:desktop:proguardReleaseJars` when build files or dependencies change, which fail on missing classes.
 
 Platform implementations (`@ContributesBinding` classes needing `Context`, desktop file paths, window state) live in the non-KMP `aktual-core:android` (`aktual.module.android`) and `aktual-core:jvm` (`aktual.module.jvm`), which only the matching app module depends on. Android-only test helpers live in `aktual-test:android`.
 
