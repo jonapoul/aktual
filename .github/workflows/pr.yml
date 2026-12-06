@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dortort/betterleaks-action@a7fd234802174258836b901156ac35c5d692990c # v0.2.0
+      - uses: dortort/betterleaks-action@d3e841507264cb7b91d2afbb410417ab06c16c12 # v0.3.0
         id: betterleaks
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
