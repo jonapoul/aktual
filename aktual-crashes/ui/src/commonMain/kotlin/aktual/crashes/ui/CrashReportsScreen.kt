@@ -339,5 +339,5 @@ private class CrashReportsProvider :
         ),
       ),
     ),
-    CrashReportsState.Empty,
+    Empty,
   )

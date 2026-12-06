@@ -6,4 +6,4 @@ enum class PingState {
   Success,
 }
 
-class PingStateHolder : StateHolder<PingState>(initialState = PingState.Unknown)
+class PingStateHolder : StateHolder<PingState>(initialState = Unknown)

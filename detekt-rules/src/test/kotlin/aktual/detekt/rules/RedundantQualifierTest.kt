@@ -125,6 +125,17 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
     assertReported("fun foo() = listOf<Role>(Role.Admin)", "Role.Admin" to "Admin")
 
   @Test
+  fun `reports enum entry as a super constructor argument`() =
+    assertReported("class AdminUser : User(Role.Admin)", "Role.Admin" to "Admin")
+
+  @Test
+  fun `reports enum entry as a generic super constructor argument with type arguments`() =
+    assertReported(
+      "class RoleHolder : Holder<Role>(initial = Role.Admin)",
+      "Role.Admin" to "Admin",
+    )
+
+  @Test
   fun `reports fully qualified enum entry`() =
     assertReported("fun foo() = takesRole(model.Role.Admin)", "model.Role.Admin" to "Admin")
 
@@ -669,7 +680,9 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
       fun takesPatch(patch: Patch<Int>) = patch
 
-      class User(val role: Role)
+      open class User(val role: Role)
+
+      open class Holder<T>(val initial: T)
 
       interface HasRole {
         val role: Role

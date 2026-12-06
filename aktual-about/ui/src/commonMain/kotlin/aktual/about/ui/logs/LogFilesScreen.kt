@@ -443,6 +443,6 @@ private class LogFilesProvider :
       totalSize = 2_100_000.bytes,
       today = PREVIEW_TODAY,
     ),
-    LogFilesState.Empty,
-    LogFilesState.Loading,
+    Empty,
+    Loading,
   )
