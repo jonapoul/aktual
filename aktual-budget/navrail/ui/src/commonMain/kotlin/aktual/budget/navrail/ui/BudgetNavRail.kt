@@ -50,6 +50,7 @@ import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AnimateScreenTransitions
 import aktual.core.ui.BackHandler
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.LocalNavDrawerOpener
@@ -547,6 +548,8 @@ private fun SidebarNavLayout(
 
 private val SidebarWidth = 300.dp
 
+private val NoTransition = ContentTransform(targetContentEnter = None, initialContentExit = None)
+
 @Composable
 internal fun BudgetNavDisplay(
   contributors: ImmutableSet<BudgetNavEntryContributor>,
@@ -576,14 +579,28 @@ private fun BudgetNavEntries(
     backStack = activeStack,
     onBack = { activeStack.pop() },
     transitionSpec = {
-      if (budgetTabOf(initialState.key) == budgetTabOf(targetState.key)) {
+      if (
+        AnimateScreenTransitions && budgetTabOf(initialState.key) == budgetTabOf(targetState.key)
+      ) {
         slideIntoContainer(towards = Start) togetherWith fadeOut()
       } else {
-        ContentTransform(targetContentEnter = None, initialContentExit = None)
+        NoTransition
       }
     },
-    popTransitionSpec = { slideIntoContainer(towards = End) togetherWith fadeOut() },
-    predictivePopTransitionSpec = { slideIntoContainer(towards = End) togetherWith fadeOut() },
+    popTransitionSpec = {
+      if (AnimateScreenTransitions) {
+        slideIntoContainer(towards = End) togetherWith fadeOut()
+      } else {
+        NoTransition
+      }
+    },
+    predictivePopTransitionSpec = {
+      if (AnimateScreenTransitions) {
+        slideIntoContainer(towards = End) togetherWith fadeOut()
+      } else {
+        NoTransition
+      }
+    },
     entryDecorators =
       listOf(
         rememberSaveableStateHolderNavEntryDecorator(),

@@ -2,6 +2,8 @@ package aktual.app.nav
 
 import aktual.core.nav.NavEntryContributor
 import aktual.core.nav.NavStack
+import aktual.core.ui.AnimateScreenTransitions
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -25,16 +27,13 @@ fun AktualNavHost(
     modifier = modifier,
     onBack = { navStack.pop() },
     transitionSpec = {
-      slideInHorizontally(initialOffsetX = { width -> width }) togetherWith
-        slideOutHorizontally(targetOffsetX = { width -> -width })
+      if (AnimateScreenTransitions) slideIn(fromRight = true) else NoTransition
     },
     popTransitionSpec = {
-      slideInHorizontally(initialOffsetX = { width -> -width }) togetherWith
-        slideOutHorizontally(targetOffsetX = { width -> width })
+      if (AnimateScreenTransitions) slideIn(fromRight = false) else NoTransition
     },
     predictivePopTransitionSpec = {
-      slideInHorizontally(initialOffsetX = { width -> -width }) togetherWith
-        slideOutHorizontally(targetOffsetX = { width -> width })
+      if (AnimateScreenTransitions) slideIn(fromRight = false) else NoTransition
     },
     entryDecorators =
       listOf(
@@ -49,3 +48,15 @@ fun AktualNavHost(
       },
   )
 }
+
+private fun slideIn(fromRight: Boolean): ContentTransform {
+  val sign = if (fromRight) 1 else -1
+  return slideInHorizontally(initialOffsetX = { width -> sign * width }) togetherWith
+    slideOutHorizontally(targetOffsetX = { width -> -sign * width })
+}
+
+private val NoTransition =
+  ContentTransform(
+    targetContentEnter = None,
+    initialContentExit = None,
+  )
