@@ -114,7 +114,7 @@ internal constructor(
     }
 
     viewModelScope.launch {
-      mutableConfirmResult.collect {result ->
+      mutableConfirmResult.collect { result ->
         val navDestination = result.navDestination()
         if (navDestination != null) mutableNavDestination.send(navDestination)
       }

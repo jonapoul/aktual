@@ -9,9 +9,9 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
-import alakazam.compose.HorizontalSpacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

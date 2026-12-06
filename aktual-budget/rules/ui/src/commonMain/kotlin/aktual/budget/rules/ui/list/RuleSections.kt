@@ -10,9 +10,9 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.StuckHeaders
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.stuckHeader
 import aktual.theme.Colors
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

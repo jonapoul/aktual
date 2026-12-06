@@ -1,8 +1,6 @@
 package aktual.core.ui
 
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding

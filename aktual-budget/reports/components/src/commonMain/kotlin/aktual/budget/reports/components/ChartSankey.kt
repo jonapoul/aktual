@@ -16,12 +16,12 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.formattedText
 import aktual.core.ui.stringShort
 import aktual.theme.Colors
-import alakazam.compose.HorizontalSpacer
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box

@@ -5,7 +5,6 @@ import aktual.core.icons.CloudWarning
 import aktual.core.icons.Refresh
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
-import alakazam.compose.VerticalSpacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
