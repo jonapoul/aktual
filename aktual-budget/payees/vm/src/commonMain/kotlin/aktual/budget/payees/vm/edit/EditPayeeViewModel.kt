@@ -12,6 +12,7 @@ import aktual.budget.payees.vm.list.PayeeItem
 import aktual.budget.rules.domain.CategoryLearningPref
 import aktual.budget.utils.BudgetSync
 import aktual.core.model.Coordinates
+import aktual.core.utils.TimeZoneProvider
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.core.utils.stateInCatching
@@ -20,7 +21,6 @@ import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import alakazam.kotlin.TimeZoneProvider
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -1,6 +1,6 @@
 package aktual.di
 
-import alakazam.kotlin.TimeZoneProvider
+import aktual.core.utils.TimeZoneProvider
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides

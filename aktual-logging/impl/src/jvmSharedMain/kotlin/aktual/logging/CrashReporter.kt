@@ -1,7 +1,7 @@
 package aktual.logging
 
+import aktual.core.utils.TimeZoneProvider
 import aktual.log
-import alakazam.kotlin.TimeZoneProvider
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.time.Clock
