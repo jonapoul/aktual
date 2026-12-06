@@ -9,7 +9,6 @@ import org.gradle.api.provider.Provider
 val Project.testLibraries: List<Provider<MinimalExternalModuleDependency>>
   get() =
     listOf(
-        "alakazam.test",
         "assertk",
         "burst",
         "burstCoroutines",
@@ -33,7 +32,6 @@ val Project.androidTestLibraries: List<Provider<MinimalExternalModuleDependency>
 val Project.composeLibraries: List<Provider<MinimalExternalModuleDependency>>
   get() =
     listOf(
-        "alakazam.compose",
         "androidx.lifecycle.runtime.compose",
         "androidx.lifecycle.viewmodel.compose",
         "compose.animation",

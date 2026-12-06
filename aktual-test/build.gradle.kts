@@ -5,8 +5,6 @@ plugins {
 kotlin {
   commonMainDependencies {
     api(kotlin("test"))
-    api(libs.alakazam.kotlin)
-    api(libs.alakazam.test)
     api(libs.androidx.datastore.core)
     api(libs.androidx.datastore.prefs)
     api(libs.androidx.datastore.prefsCore)

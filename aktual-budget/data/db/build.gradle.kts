@@ -26,7 +26,6 @@ tasks.named("prepareKotlinIdeaImport") {
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.serialization.json)

@@ -177,7 +177,6 @@ dependencies {
   implementation(project(":aktual-core:android"))
   implementation(project(":aktual-logging"))
   implementation(project(":aktual-logging:impl"))
-  implementation(libs.alakazam.kotlin)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.activity.core)
   implementation(libs.androidx.activity.ktx)

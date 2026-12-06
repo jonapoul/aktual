@@ -2,7 +2,6 @@ plugins { id("aktual.module.kotlin") }
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(libs.kotlinx.coroutines.core)
     api(project(":aktual-updates"))
     implementation(libs.ktor.core)

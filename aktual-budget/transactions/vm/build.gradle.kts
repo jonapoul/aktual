@@ -17,7 +17,6 @@ buildConfig {
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(libs.androidx.paging.common)
     api(libs.compose.uiGraphics)
     api(libs.kotlinx.datetime)

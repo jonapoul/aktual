@@ -6,7 +6,6 @@ plugins {
 
 kotlin {
   commonMainDependencies {
-    api(libs.alakazam.kotlin)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.immutable)
     api(libs.kotlinx.serialization.json)
