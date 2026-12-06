@@ -1,7 +1,5 @@
 package aktual.budget.list.vm
 
-import aktual.api.client.SyncApi
-import aktual.api.model.sync.DeleteUserFileRequest
 import aktual.api.model.sync.UserFile
 import aktual.budget.list.vm.ListBudgetsState.Failure
 import aktual.budget.list.vm.ListBudgetsState.Loading
@@ -9,16 +7,11 @@ import aktual.budget.list.vm.ListBudgetsState.Success
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.budget.model.directoryId
-import aktual.budget.utils.BudgetCreator
-import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.ImportResult
-import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
-import aktual.core.utils.UuidGenerator
 import aktual.core.utils.mapState
-import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
 import aktual.di.RunLevelController
 import aktual.di.ViewModelContext
@@ -28,7 +21,6 @@ import aktual.prefs.AppPreferences
 import aktual.prefs.asStateFlow
 import aktual.prefs.delete
 import aktual.users.domain.CurrentUserHolder
-import alakazam.kotlin.CoroutineContexts
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -47,26 +39,19 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Stable
 @ViewModelKey
 @ContributesIntoMap(LoggedInScope::class)
-@Suppress("LongParameterList")
 class ListBudgetsViewModel
 internal constructor(
   private val token: Token,
-  private val server: ServerUrl,
   private val preferences: AppPreferences,
   private val budgetListFetcher: BudgetListFetcher,
   private val reconciler: BudgetReconciler,
-  private val files: BudgetFiles,
-  private val contexts: CoroutineContexts,
-  private val syncApi: SyncApi,
   private val runLevels: RunLevelController,
-  private val zipImporter: ZipBudgetImporter,
-  private val budgetCreator: BudgetCreator,
-  private val uuids: UuidGenerator,
+  private val opener: BudgetOpener,
+  private val deleter: BudgetDeleter,
   currentUser: CurrentUserHolder,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
@@ -127,23 +112,14 @@ internal constructor(
 
   fun openBudget(budget: Budget) {
     log.d { "openBudget $budget" }
-    val id = budget.directoryId
     viewModelScope.launch {
-      val metadata =
-        budget
-          .takeIf { it.canOpenLocally() }
-          ?.let { withContext(contexts.io) { files.readMetadata(id, server) } }
-
-      if (metadata == null) {
+      if (opener.openLocally(budget)) {
+        navToBudget(budget.directoryId)
+      } else {
         // Downloads by cloud file ID, so encrypted budgets get their key asked for
-        val cloudId = (budget as? Cloud)?.cloudFileId ?: id
+        val cloudId = (budget as? Cloud)?.cloudFileId ?: budget.directoryId
         mutableEvent.emit(ListBudgetsEvent.ShowSyncSheet(cloudId, budget.name))
-        return@launch
       }
-
-      // Already downloaded, so open it straight away. Opening it syncs any changes since last time
-      runLevels.onBudget(id, metadata)
-      navToBudget(id)
     }
   }
 
@@ -156,44 +132,15 @@ internal constructor(
     mutableEvent.emit(NavToBudget)
   }
 
-  // Encrypted budgets without a stored key go through the full sync so the user gets asked for it.
-  // Local-only budgets are already decrypted on disk, so they never need the key
-  private fun Budget.canOpenLocally(): Boolean =
-    when (this) {
-      is Local -> true
-      is Synced,
-      is Unknown -> encryptKeyId == null || hasKey
-      is Remote,
-      is Detached,
-      is Broken -> false
-    }
-
   fun clearDeletingState() = mutableDeletingState.update { Inactive }
 
   fun deleteRemote(budget: Budget.Cloud) {
-    val id = budget.directoryId
     log.d { "deleteRemote $budget" }
     mutableDeletingState.update { DeletingState.Active(deletingRemote = true) }
-
     viewModelScope.launch {
-      with(files) {
-        val budgetDir = directory(id, server)
-        withContext(contexts.io) { fileSystem.deleteRecursively(budgetDir) }
-      }
-      clearLastOpenedIfMatches(id)
-
-      runCatchingCancellable(
-        attempt = {
-          val request = DeleteUserFileRequest(budget.cloudFileId, token)
-          syncApi.delete(request)
-        },
-        onFailure = { e -> log.e(e) { "Failed deleting $id" } },
-      )
-
-      log.i { "Successfully deleted $id" }
+      deleter.deleteRemote(budget)
       clearDeletingState()
       mutableCloseDialog.emit(true)
-
       fetchState()
     }
   }
@@ -202,18 +149,10 @@ internal constructor(
     log.d { "deleteLocal $id" }
     mutableDeletingState.update { DeletingState.Active(deletingLocal = true) }
     viewModelScope.launch {
-      with(files) {
-        val budgetDir = directory(id, server)
-        if (fileSystem.exists(budgetDir)) {
-          withContext(contexts.io) { fileSystem.deleteRecursively(budgetDir) }
-        }
-
-        log.d { "Successfully deleted $budgetDir" }
-        clearLastOpenedIfMatches(id)
-        clearDeletingState()
-        mutableCloseDialog.emit(true)
-        applyReconcile(lastUserFiles)
-      }
+      deleter.deleteLocal(id)
+      clearDeletingState()
+      mutableCloseDialog.emit(true)
+      applyReconcile(lastUserFiles)
     }
   }
 
@@ -222,13 +161,10 @@ internal constructor(
     if (mutableImportState.value is Importing) return
     mutableImportState.update { Importing }
     viewModelScope.launch {
-      val (id, result) = zipImporter.import(open)
-      log.i { "importZip $id: $result" }
-
+      val (id, result) = opener.importZip(open)
       when (result) {
         is ImportResult.Success -> {
           mutableImportState.update { Idle }
-          runLevels.onBudget(id, result.meta)
           navToBudget(id)
         }
         is ImportResult.Failure ->
@@ -253,23 +189,13 @@ internal constructor(
     if (mutableCreateState.value is Creating) return
     mutableCreateState.update { Creating }
     viewModelScope.launch {
-      val trimmed = name.trim()
-      val id = budgetIdFromName(trimmed, uuids())
-      val metadata = budgetCreator(id, trimmed)
-      log.i { "createBudget $id syncWithServer=$syncWithServer: $metadata" }
-
-      if (metadata == null) {
-        mutableCreateState.update { Failed }
-      } else {
-        val graph = runLevels.onBudget(id, metadata)
-        val result = if (syncWithServer) graph.uploader.upload() else UploadResult.Success
-        log.i { "Upload $id: $result" }
-        if (result is UploadResult.Failure) {
-          // It stays local-only, like upstream, but tell the user before opening it
-          mutableCreateState.update { CreateBudgetState.UploadFailed(id, result) }
-        } else {
+      when (val result = opener.create(name, syncWithServer)) {
+        Failed -> mutableCreateState.update { Failed }
+        is UploadFailed ->
+          mutableCreateState.update { CreateBudgetState.UploadFailed(result.id, result.failure) }
+        is Created -> {
           mutableCreateState.update { Idle }
-          navToBudget(id)
+          navToBudget(result.id)
         }
       }
     }
@@ -333,11 +259,5 @@ internal constructor(
     val current = mutableState.value
     if (current is Success && current.budgets == budgets) return
     mutableState.update { Success(budgets) }
-  }
-
-  private suspend fun clearLastOpenedIfMatches(id: BudgetId) {
-    if (preferences.lastOpenedBudgetId.get() == id) {
-      preferences.lastOpenedBudgetId.delete()
-    }
   }
 }

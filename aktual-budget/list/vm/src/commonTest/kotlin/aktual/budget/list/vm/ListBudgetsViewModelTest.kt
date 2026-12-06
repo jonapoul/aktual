@@ -309,7 +309,6 @@ class ListBudgetsViewModelTest {
     val uuids = UuidGenerator { "0123456789" }
     return ListBudgetsViewModel(
       token = TOKEN,
-      server = SERVER_URL,
       preferences = preferences,
       budgetListFetcher = BudgetListFetcher(syncApi, contexts),
       reconciler =
@@ -321,13 +320,18 @@ class ListBudgetsViewModelTest {
           accessChecker = BudgetAccessChecker(TOKEN, syncApi, contexts),
           runLevelState = mockk { every { get(BudgetGraph::class) } returns null },
         ),
-      files = files,
-      contexts = contexts,
-      syncApi = syncApi,
       runLevels = runLevels,
-      zipImporter = ZipBudgetImporter(mockk(), files, uuids, contexts),
-      budgetCreator = BudgetCreator { _, name -> DbMetadata(budgetName = name) },
-      uuids = uuids,
+      opener =
+        BudgetOpener(
+          server = SERVER_URL,
+          files = files,
+          contexts = contexts,
+          runLevels = runLevels,
+          zipImporter = ZipBudgetImporter(mockk(), files, uuids, contexts),
+          budgetCreator = { _, name -> DbMetadata(budgetName = name) },
+          uuids = uuids,
+        ),
+      deleter = BudgetDeleter(TOKEN, SERVER_URL, preferences, files, contexts, syncApi),
       currentUser = currentUser,
       viewModelContext = viewModelContext,
     )
