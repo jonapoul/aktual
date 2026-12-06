@@ -520,19 +520,21 @@ class BudgetNavRailViewModelTest {
     BudgetNavRailViewModel(
       contributors = emptySet(),
       localPreferences = prefs,
-      server = server,
-      syncApi = api,
-      userAccessApi = userAccessApi,
-      sync = sync,
-      accountDao = AccountDao(this),
-      groupDao = AccountGroupDao(this),
-      newTransactions = newTransactions,
-      syncStateHolder = syncStateHolder,
+      renamer = BudgetRenamer(prefs, server, api, sync),
+      headerLoader =
+        DrawerHeaderLoader(
+          localPreferences = prefs,
+          server = server,
+          userAccessApi = userAccessApi,
+          syncStateHolder = syncStateHolder,
+          currentUser = currentUser,
+          ownershipChanges = ownershipChanges,
+        ),
+      accountsLoader =
+        DrawerAccountsLoader(AccountDao(this), AccountGroupDao(this), newTransactions),
       formatPreferences = formatPreferences,
       unpostedSchedules = unpostedSchedules,
       systemUiPreferences = systemUiPreferences,
-      currentUser = currentUser,
-      ownershipChanges = ownershipChanges,
       viewModelContext = scope.viewModelContext,
     )
 

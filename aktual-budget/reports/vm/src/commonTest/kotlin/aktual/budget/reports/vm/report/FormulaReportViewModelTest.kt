@@ -1,7 +1,11 @@
 package aktual.budget.reports.vm.report
 
 import aktual.budget.db.Dashboard_pages
+import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.CategoryDao
+import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.DashboardDao
+import aktual.budget.db.dao.PayeeDao
 import aktual.budget.db.dao.ReportsDao
 import aktual.budget.db.withoutResult
 import aktual.budget.model.Amount
@@ -203,7 +207,13 @@ class FormulaReportViewModelTest {
         queryEditorDataLoader =
           QueryEditorDataLoader(
             database = this,
-            entityLoader = ConditionEntitiesLoaderImpl(this),
+            entityLoader =
+              ConditionEntitiesLoaderImpl(
+                accounts = AccountDao(this),
+                categories = CategoryDao(this),
+                categoryGroups = CategoryGroupDao(this),
+                payees = PayeeDao(this),
+              ),
             reports = ReportsDao(this, contexts),
             calendar = calendar,
           ),

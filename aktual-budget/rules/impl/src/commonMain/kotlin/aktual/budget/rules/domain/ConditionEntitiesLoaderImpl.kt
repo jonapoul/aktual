@@ -1,6 +1,5 @@
 package aktual.budget.rules.domain
 
-import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
@@ -10,18 +9,17 @@ import dev.zacsweers.metro.ContributesBinding
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @ContributesBinding(BudgetScope::class)
-class ConditionEntitiesLoaderImpl(database: BudgetDatabase) : ConditionEntitiesLoader {
-  private val accounts = AccountDao(database)
-  private val categories = CategoryDao(database)
-  private val categoryGroups = CategoryGroupDao(database)
-  private val payees = PayeeDao(database)
+class ConditionEntitiesLoaderImpl(
+  private val accounts: AccountDao,
+  private val categories: CategoryDao,
+  private val categoryGroups: CategoryGroupDao,
+  private val payees: PayeeDao,
+) : ConditionEntitiesLoader {
 
   override fun observe(): Flow<ConditionEntityLists> =
     combine(

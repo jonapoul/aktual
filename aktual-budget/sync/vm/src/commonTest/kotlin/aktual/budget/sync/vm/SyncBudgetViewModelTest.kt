@@ -79,26 +79,35 @@ class SyncBudgetViewModelTest {
       ImportResult.OtherFailure("Stopped by test")
     }
 
+    val runLevelController = mockk<RunLevelController>()
     val viewModel =
       SyncBudgetViewModel(
         budgetId = BUDGET_ID,
         fileDownloader = BudgetFileDownloader(contexts, files, syncApi, TOKEN, SERVER_URL),
         infoFetcher = BudgetInfoFetcher(TOKEN, syncApi, contexts),
-        decrypter = decrypter,
-        importer = importer,
-        serverUrl = SERVER_URL,
-        calendar = { LocalDate(2026, 1, 1) },
-        files = files,
-        keyFetcher =
-          KeyFetcher(
-            TOKEN,
-            syncApi,
-            contexts,
-            keyPreferences,
-            BufferDecrypterImpl(contexts, keyPreferences),
+        decrypter =
+          BudgetDecrypter(
+            decrypter = decrypter,
+            files = files,
+            keyFetcher =
+              KeyFetcher(
+                TOKEN,
+                syncApi,
+                contexts,
+                keyPreferences,
+                BufferDecrypterImpl(contexts, keyPreferences),
+              ),
+            keyPreferences = keyPreferences,
           ),
-        keyPreferences = keyPreferences,
-        runLevelController = mockk<RunLevelController>(),
+        importer =
+          DownloadedBudgetImporter(
+            importer = importer,
+            serverUrl = SERVER_URL,
+            calendar = { LocalDate(2026, 1, 1) },
+            runLevelController = runLevelController,
+          ),
+        files = files,
+        runLevelController = runLevelController,
         viewModelContext = viewModelContext,
       )
 

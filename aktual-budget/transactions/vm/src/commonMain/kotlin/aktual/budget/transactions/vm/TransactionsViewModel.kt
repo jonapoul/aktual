@@ -1,26 +1,12 @@
 package aktual.budget.transactions.vm
 
-import aktual.budget.banksync.domain.AccountDeleter
-import aktual.budget.banksync.domain.BankSyncController
 import aktual.budget.banksync.domain.BankSyncSummary
-import aktual.budget.banksync.domain.NewTransactions
-import aktual.budget.banksync.domain.canBankSync
 import aktual.budget.db.Accounts
-import aktual.budget.db.dao.AccountDao
-import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.ClearedBalances
-import aktual.budget.db.dao.TagsDao
-import aktual.budget.db.dao.TransactionDao
 import aktual.budget.model.AccountSpec
 import aktual.budget.model.Amount
-import aktual.budget.model.BudgetId
-import aktual.budget.model.CategorySpec
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
-import aktual.budget.model.DbMetadataKey.Companion.TransactionDensity
-import aktual.budget.model.SyncedPrefKey.PerAccount.HideReconciled
-import aktual.budget.model.SyncedPrefKey.PerAccount.ShowExtraBalances
-import aktual.budget.model.TagSpec
 import aktual.budget.model.TransactionId
 import aktual.budget.model.TransactionSearch
 import aktual.budget.model.TransactionsDensity
@@ -28,23 +14,12 @@ import aktual.budget.model.TransactionsSpec
 import aktual.budget.rules.domain.ConditionEntities
 import aktual.budget.rules.domain.ConditionEntitiesLoader
 import aktual.budget.tags.domain.TagLabel
-import aktual.budget.tags.domain.toTagLabels
-import aktual.budget.transactions.domain.AccountViewPrefs
-import aktual.budget.transactions.domain.Reconciler
 import aktual.budget.transactions.domain.SaveFilterResult
 import aktual.budget.transactions.domain.SavedFilter
 import aktual.budget.transactions.domain.SavedFilters
 import aktual.budget.transactions.domain.TransactionFilters
-import aktual.budget.transactions.domain.TransactionMatcher
-import aktual.budget.transactions.domain.TransactionWriter
-import aktual.budget.transactions.vm.LoadedAccount.AllAccounts
 import aktual.budget.transactions.vm.LoadedAccount.Loading
 import aktual.budget.transactions.vm.LoadedAccount.SpecificAccount
-import aktual.budget.transactions.vm.LoadedAccount.SpecificCategory
-import aktual.budget.transactions.vm.LoadedAccount.SpecificTag
-import aktual.budget.transactions.vm.LoadedAccount.Uncategorised
-import aktual.budget.utils.BudgetLocalPreferences
-import aktual.core.model.BudgetServer
 import aktual.core.utils.combineStates
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
@@ -53,7 +28,6 @@ import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import aktual.prefs.TransactionPreferences
 import aktual.prefs.asStateFlow
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
@@ -69,14 +43,12 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -90,10 +62,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -101,29 +71,18 @@ import kotlinx.coroutines.launch
 
 @Stable
 @AssistedInject
-@Suppress("LongParameterList", "TooManyFunctions") // One per list action, search and saved filters
+@Suppress("TooManyFunctions") // One per list action, search and saved filters
 class TransactionsViewModel
 internal constructor(
   @Assisted private val spec: TransactionsSpec,
-  private val prefs: BudgetLocalPreferences,
-  private val accountDao: AccountDao,
-  private val transactionDao: TransactionDao,
-  private val tagsDao: TagsDao,
-  private val matcher: TransactionMatcher,
-  private val categoryDao: CategoryDao,
-  private val bankSyncController: BankSyncController,
-  private val deleter: AccountDeleter,
-  private val reconciler: Reconciler,
-  private val writer: TransactionWriter,
-  private val viewPrefs: AccountViewPrefs,
-  private val transactionPreferences: TransactionPreferences,
+  private val loader: TransactionsLoader,
+  private val display: TransactionsDisplay,
+  private val actions: TransactionsActions,
+  private val bankSync: AccountBankSync,
   private val filters: TransactionFilters,
   private val savedFilters: SavedFilters,
+  loadedAccountLoader: LoadedAccountLoader,
   conditionEntitiesLoader: ConditionEntitiesLoader,
-  newTransactions: NewTransactions,
-  server: BudgetServer,
-  budgetId: BudgetId,
-  private val clock: Clock,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   @AssistedFactory
@@ -137,7 +96,6 @@ internal constructor(
   private val mutableToggledSplits =
     MutableStateFlow<PersistentSet<TransactionId>>(persistentSetOf())
   private val accountId = (spec.accountSpec as? AccountSpec.SpecificAccount)?.id
-  private val canBankSyncBudget = server.canBankSync(budgetId)
   private var currentPagingSource: PagingSource<PageKey, Transaction>? = null
   // Buffered, so an event sent while the screen is being recreated waits for it
   private val mutableEvents = Channel<TransactionsEvent>(Channel.BUFFERED)
@@ -150,41 +108,27 @@ internal constructor(
 
   val loadedAccount: StateFlow<LoadedAccount> = mutableLoadedAccount.asStateFlow()
 
-  // Names a rename can't take, closed accounts included. See upstream's validateAccountName()
-
   val events: Flow<TransactionsEvent> = mutableEvents.receiveAsFlow()
 
-  val density: StateFlow<TransactionsDensity> = prefs.mapState { meta ->
-    meta[TransactionDensity] ?: Default
-  }
+  val density: StateFlow<TransactionsDensity> = display.density
 
   // Colours the #tags in each row's notes
   val tags: StateFlow<ImmutableList<TagLabel>> =
-    tagsDao
-      .observeTags()
-      .map { rows -> rows.toTagLabels() }
-      .stateInCatching(viewModelScope, persistentListOf()) { e ->
-        log.w(e) { "Failed loading tags" }
-      }
+    loader.observeTags().stateInCatching(viewModelScope, persistentListOf()) { e ->
+      log.w(e) { "Failed loading tags" }
+    }
 
   val alternateRowColours: StateFlow<Boolean> =
-    transactionPreferences.alternateRowColours.asStateFlow(viewModelScope)
+    display.alternateRowColours.asStateFlow(viewModelScope)
 
-  val expandSplits: StateFlow<Boolean> =
-    transactionPreferences.expandSplits.asStateFlow(viewModelScope)
+  val expandSplits: StateFlow<Boolean> = display.expandSplits.asStateFlow(viewModelScope)
 
   // Null unless the list is a single account's, the only list these options apply to
   val accountOptions: StateFlow<AccountViewOptions?> =
     if (accountId == null) {
       MutableStateFlow(null)
     } else {
-      combine(
-          viewPrefs.observeRunningBalance(accountId),
-          viewPrefs.observe(HideReconciled(accountId)),
-          viewPrefs.observe(ShowExtraBalances(accountId)),
-          ::AccountViewOptions,
-        )
-        .stateIn(viewModelScope, Eagerly, initialValue = null)
+      display.observeAccountOptions(accountId).stateIn(viewModelScope, Eagerly, initialValue = null)
     }
 
   // Open accounts to switch to. Empty unless the list is a single account's or every account's
@@ -192,12 +136,10 @@ internal constructor(
     if (!spec.isAccountList || spec.accountSpec is Group) {
       MutableStateFlow(persistentListOf())
     } else {
-      accountDao
-        .observeAllActive()
-        .map { rows -> rows.map { AccountChoice(it.id, it.name) }.toImmutableList() }
-        .stateInCatching(viewModelScope, persistentListOf()) { e ->
-          log.w(e) { "Failed loading accounts" }
-        }
+      loadedAccountLoader.observeChoices().stateInCatching(viewModelScope, persistentListOf()) { e
+        ->
+        log.w(e) { "Failed loading accounts" }
+      }
     }
 
   // An account's list shows a running balance if its option says so. Other lists that have a
@@ -210,7 +152,7 @@ internal constructor(
     if (accountId == null) {
       MutableStateFlow(null)
     } else {
-      transactionDao
+      loader
         .observeClearedBalances(accountId)
         .catch { e -> log.w(e) { "Failed loading cleared balances of $accountId" } }
         .stateIn(viewModelScope, Eagerly, initialValue = null)
@@ -237,16 +179,12 @@ internal constructor(
     combineStates(accountOptions, mutableReconcileTarget, ::hideReconciled)
 
   val canBankSync: StateFlow<Boolean> = mutableLoadedAccount.mapState {
-    it is SpecificAccount && it.account.isLinked() && canBankSyncBudget
+    it is SpecificAccount && it.account.isLinked() && bankSync.isAvailable
   }
 
-  val isBankSyncing: StateFlow<Boolean> =
-    bankSyncController.progress.mapState { it.isRunning && accountId in it.pending }
+  val isBankSyncing: StateFlow<Boolean> = bankSync.isSyncing(accountId)
 
-  val bankSyncFinished: Flow<BankSyncSummary> =
-    bankSyncController.finished.mapNotNull { results ->
-      BankSyncSummary.of(results.filter { it.account == accountId }, transactionDao::sortIds)
-    }
+  val bankSyncFinished: Flow<BankSyncSummary> = bankSync.finished(accountId)
 
   // As typed, for the search field and filter chips. Shared by every account list
   val search: StateFlow<TransactionSearch> = filters.search
@@ -297,13 +235,13 @@ internal constructor(
 
   val balance: StateFlow<Amount?> =
     if (spec.isAccountList) {
-      observeBalance().map(::Amount).stateIn(viewModelScope, Eagerly, initialValue = null)
+      loader.observeBalance(spec.accountSpec).stateIn(viewModelScope, Eagerly, initialValue = null)
     } else {
       MutableStateFlow(null)
     }
 
   // A tag list shows the matching parts of each split, with nothing to toggle
-  val splitsPinnedOpen: Boolean = spec.tagSpec is TagSpec.SpecificTag
+  val splitsPinnedOpen: Boolean = spec.tagSpec is SpecificTag
 
   // The splits toggled away from expandSplits: open ones if splits start closed, and closed ones if
   // they start open. Kept out of the paging data so a toggle doesn't reload the page, and survives
@@ -323,45 +261,8 @@ internal constructor(
       .cachedIn(viewModelScope)
 
   init {
-    // A report's drilled down list has the title it was given. A tag-filtered screen titles itself
-    // after the tag, then an uncategorised or category one after that filter; otherwise the title
-    // follows the account.
-    val tagSpec = spec.tagSpec
-    val accountSpec = spec.accountSpec
-    val categorySpec = spec.categorySpec
-    val filtered = spec.filtered
-    when {
-      filtered != null -> mutableLoadedAccount.update { LoadedAccount.Filtered(filtered.title) }
-
-      tagSpec is TagSpec.SpecificTag ->
-        viewModelScope.launch {
-          val name = tagsDao.getTag(tagSpec.id)?.tag
-          mutableLoadedAccount.update { if (name != null) SpecificTag(name) else AllAccounts }
-        }
-
-      spec.categorySpec == CategorySpec.Uncategorised ->
-        mutableLoadedAccount.update { Uncategorised }
-
-      categorySpec is CategorySpec.SpecificCategory ->
-        viewModelScope.launch {
-          val name = categoryDao.name(categorySpec.id)
-          mutableLoadedAccount.update {
-            if (name != null) SpecificCategory(name, categorySpec.month) else AllAccounts
-          }
-        }
-
-      accountSpec is AccountSpec.SpecificAccount ->
-        viewModelScope.launch {
-          // Watched, so a rename from the edit sheet shows in the title
-          accountDao.observe(accountSpec.id).collect { account ->
-            account ?: error("No account matching $accountSpec")
-            mutableLoadedAccount.update { SpecificAccount(account) }
-          }
-        }
-
-      accountSpec is Group -> mutableLoadedAccount.update { LoadedAccount.Group(accountSpec.group) }
-
-      else -> mutableLoadedAccount.update { AllAccounts }
+    viewModelScope.launch {
+      loadedAccountLoader.observe(spec).collect { loaded -> mutableLoadedAccount.update { loaded } }
     }
 
     // Toggles were made against the old default, so they start over with the new one
@@ -377,57 +278,34 @@ internal constructor(
     // Invalidate PagingSource when transaction data changes.
     // Ignore the first item from the flow, that'll be the initial table state.
     viewModelScope.launch {
-      transactionDao.observeChanges().drop(count = 1).collect {
+      loader.observeChanges().drop(count = 1).collect {
         log.d { "Transactions table updated, invalidating paging source..." }
         currentPagingSource?.invalidate()
       }
     }
 
-    // The account's new transactions are seen while it's open, even ones a sync adds meanwhile
     if (accountId != null) {
-      viewModelScope.launch {
-        newTransactions.counts
-          .filter { accountId in it }
-          .collect {
-            runCatchingCancellable(
-              attempt = { newTransactions.markSeen(accountId) },
-              onFailure = { e -> log.w(e) { "Failed marking $accountId seen" } },
-            )
-          }
-      }
+      viewModelScope.launch { bankSync.markSeenWhileOpen(accountId) }
     }
   }
 
-  private fun observeBalance(): Flow<Long> =
-    when (val accountSpec = spec.accountSpec) {
-      AccountSpec.AllAccounts -> transactionDao.observeBalance()
-      is AccountSpec.SpecificAccount -> transactionDao.observeBalance(accountSpec.id)
-      is Group -> transactionDao.observeBalance(accountSpec.group)
-    }
-
   fun setDensity(density: TransactionsDensity) {
-    prefs.update { meta -> meta.set(TransactionDensity, density) }
+    display.setDensity(density)
   }
 
   fun setAlternateRowColours(enabled: Boolean) {
-    viewModelScope.launch { transactionPreferences.alternateRowColours.set(enabled) }
+    viewModelScope.launch { display.alternateRowColours.set(enabled) }
   }
 
   fun setExpandSplits(enabled: Boolean) {
-    viewModelScope.launch { transactionPreferences.expandSplits.set(enabled) }
+    viewModelScope.launch { display.expandSplits.set(enabled) }
   }
 
   fun setAccountOption(option: AccountOption, enabled: Boolean) {
     val account = accountId ?: return
     viewModelScope.launch {
       runCatchingCancellable(
-        attempt = {
-          when (option) {
-            RunningBalance -> viewPrefs.setRunningBalance(account, enabled)
-            HideReconciledRows -> viewPrefs.set(HideReconciled(account), enabled)
-            ExtraBalances -> viewPrefs.set(ShowExtraBalances(account), enabled)
-          }
-        },
+        attempt = { display.setAccountOption(account, option, enabled) },
         onFailure = { e -> log.w(e) { "Failed setting $option" } },
       )
     }
@@ -501,7 +379,7 @@ internal constructor(
 
   fun bankSync() {
     val account = accountId ?: return
-    if (!bankSyncController.start(setOf(account))) log.d { "Bank sync already running" }
+    bankSync.start(account)
   }
 
   fun deleteAccount() {
@@ -510,7 +388,7 @@ internal constructor(
     deleteJob = viewModelScope.launch {
       runCatchingCancellable(
         attempt = {
-          val loginRemoved = deleter.delete(account)
+          val loginRemoved = actions.deleteAccount(account)
           log.i { "Deleted account $account" }
           mutableEvents.trySend(if (loginRemoved) AccountDeleted else AccountDeletedBankLoginKept)
         },
@@ -522,13 +400,12 @@ internal constructor(
     }
   }
 
-  // A split parent takes its parts with it, and a transfer its other side, as in the editor
   fun deleteTransaction(id: TransactionId) {
     if (deleteTransactionJob?.isActive == true) return
     deleteTransactionJob = viewModelScope.launch {
       runCatchingCancellable(
         attempt = {
-          writer.write(runTransfers = true) { delete(id) }
+          actions.deleteTransaction(id)
           log.i { "Deleted transaction $id" }
           mutableEvents.trySend(TransactionDeleted)
         },
@@ -546,10 +423,10 @@ internal constructor(
   }
 
   fun setCleared(id: TransactionId, cleared: Boolean) =
-    reconcile("Failed setting $id cleared") { reconciler.setCleared(id, cleared) }
+    reconcile("Failed setting $id cleared") { actions.setCleared(id, cleared) }
 
   fun unlockTransaction(id: TransactionId) =
-    reconcile("Failed unlocking $id") { reconciler.unlock(id) }
+    reconcile("Failed unlocking $id") { actions.unlock(id) }
 
   // notes is the adjustment's, in the user's language as upstream writes it
   fun createReconcileAdjustment(notes: String) {
@@ -557,7 +434,7 @@ internal constructor(
     val difference = reconciling.value?.difference ?: return
     if (difference == Zero) return
     reconcile("Failed adding adjustment to $account") {
-      reconciler.createAdjustment(account, difference, notes)
+      actions.createAdjustment(account, difference, notes)
     }
   }
 
@@ -565,9 +442,8 @@ internal constructor(
     val account = accountId ?: return
     val target = mutableReconcileTarget.value ?: return
     reconcile("Failed finishing reconciling $account") {
-      reconciler.finish(account, target)
+      val now = actions.finishReconciling(account, target)
       mutableReconcileTarget.update { null }
-      val now = clock.now()
       mutableLoadedAccount.update { loaded ->
         if (loaded is SpecificAccount) {
           SpecificAccount(loaded.account.copy(last_reconciled = now))
@@ -597,15 +473,7 @@ internal constructor(
   private fun hasBalance(search: TransactionSearch?) = spec.isAccountList && search == null
 
   private fun buildPagingSource(search: TransactionSearch?) =
-    TransactionsPagingSource(
-        transactionDao = transactionDao,
-        tagsDao = tagsDao,
-        matcher = matcher,
-        spec = spec,
-        hideReconciled = hideReconciled.value,
-        search = search,
-      )
-      .also { currentPagingSource = it }
+    loader.pagingSource(spec, hideReconciled.value, search).also { currentPagingSource = it }
 
   // As the bank sync screen decides it
   private fun Accounts.isLinked() = account_sync_source != null && account_id != null

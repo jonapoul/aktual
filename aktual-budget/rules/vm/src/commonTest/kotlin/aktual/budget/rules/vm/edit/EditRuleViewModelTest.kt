@@ -6,6 +6,7 @@ import aktual.budget.db.Rules
 import aktual.budget.db.Transactions
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
+import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.DatabaseTables.RULES
 import aktual.budget.db.dao.PayeeDao
 import aktual.budget.db.dao.PreferencesDao
@@ -625,7 +626,13 @@ class EditRuleViewModelTest {
           uuidGenerator = { "id-${nextId++}" },
         ),
       nameFetcher = FakeNameFetcher,
-      conditionEntitiesLoader = ConditionEntitiesLoaderImpl(this),
+      conditionEntitiesLoader =
+        ConditionEntitiesLoaderImpl(
+          accounts = AccountDao(this),
+          categories = CategoryDao(this),
+          categoryGroups = CategoryGroupDao(this),
+          payees = PayeeDao(this),
+        ),
       schedulesLoader =
         SchedulesLoaderImpl(
           scheduleDao = ScheduleDao(this),

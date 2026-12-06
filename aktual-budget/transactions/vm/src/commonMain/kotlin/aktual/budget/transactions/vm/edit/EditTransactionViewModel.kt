@@ -1,44 +1,22 @@
 package aktual.budget.transactions.vm.edit
 
-import aktual.budget.budgeting.domain.BudgetMonthCalculator
-import aktual.budget.db.dao.AccountDao
-import aktual.budget.db.dao.CategoryDao
-import aktual.budget.db.dao.DatabaseTables.PREFERENCES
-import aktual.budget.db.dao.PayeeDao
-import aktual.budget.db.dao.PreferencesDao
-import aktual.budget.db.dao.TagsDao
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
-import aktual.budget.model.DbMetadataKey.Companion.BudgetShowHiddenCategories
 import aktual.budget.model.PayeeId
 import aktual.budget.model.ScheduleId
-import aktual.budget.model.SyncedPrefKey.Global.SyncTransferDate
 import aktual.budget.model.TransactionId
-import aktual.budget.model.localChange
 import aktual.budget.payees.domain.NearbyPayee
-import aktual.budget.payees.domain.PayeeLocations
-import aktual.budget.payees.domain.PayeeMerger
 import aktual.budget.rules.domain.LoadedRules
-import aktual.budget.rules.domain.PayeeRename
-import aktual.budget.rules.domain.PayeeRenameRules
 import aktual.budget.rules.domain.RuleTransaction
-import aktual.budget.rules.domain.TransactionRulesLoader
 import aktual.budget.schedules.domain.Schedule
-import aktual.budget.schedules.domain.SchedulesLoader
-import aktual.budget.tags.domain.TagCreator
 import aktual.budget.tags.domain.TagLabel
-import aktual.budget.tags.domain.toTagLabels
-import aktual.budget.transactions.domain.LastTransaction
 import aktual.budget.transactions.domain.LoadedTransaction
-import aktual.budget.transactions.domain.NewTransaction
 import aktual.budget.transactions.domain.SplitPart
-import aktual.budget.transactions.domain.TransactionBatch
 import aktual.budget.transactions.domain.TransactionDraft
 import aktual.budget.transactions.domain.TransactionField
 import aktual.budget.transactions.domain.TransactionFields
 import aktual.budget.transactions.domain.TransactionLoader
-import aktual.budget.transactions.domain.TransactionWriter
 import aktual.budget.transactions.domain.addPart
 import aktual.budget.transactions.domain.applyRuleChanges
 import aktual.budget.transactions.domain.fillRemaining
@@ -46,28 +24,20 @@ import aktual.budget.transactions.domain.isEmpty
 import aktual.budget.transactions.domain.rebase
 import aktual.budget.transactions.domain.split
 import aktual.budget.transactions.domain.splitDifference
-import aktual.budget.transactions.domain.toNewTransaction
 import aktual.budget.transactions.domain.transactionDiff
 import aktual.budget.transactions.domain.withFields
 import aktual.budget.transactions.domain.withPart
 import aktual.budget.transactions.domain.withoutPart
 import aktual.budget.transactions.vm.edit.EditTransactionState.Failure
 import aktual.budget.transactions.vm.toTransaction
-import aktual.budget.utils.BudgetLocalPreferences
-import aktual.budget.utils.BudgetSync
 import aktual.core.model.Coordinates
-import aktual.core.utils.Calendar
-import aktual.core.utils.LocationProvider
 import aktual.core.utils.UuidGenerator
-import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
 import aktual.core.utils.stateInCatching
-import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import aktual.prefs.SecurityPreferences
 import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -86,7 +56,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -97,13 +66,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-@Suppress("TooManyFunctions", "LongParameterList") // One per editor action, and its sources
+@Suppress("TooManyFunctions") // One per editor action
 @Stable
 @AssistedInject
 class EditTransactionViewModel
@@ -111,27 +79,12 @@ internal constructor(
   @Assisted private val target: EditTransactionTarget,
   @Assisted private val savedState: SavedStateHandle,
   private val loader: TransactionLoader,
-  private val writer: TransactionWriter,
-  private val rulesLoader: TransactionRulesLoader,
-  private val lastTransaction: LastTransaction,
-  private val calendar: Calendar,
-  private val accountDao: AccountDao,
-  private val payeeDao: PayeeDao,
-  private val categoryDao: CategoryDao,
+  private val entitiesLoader: EditorEntitiesLoader,
+  private val saver: TransactionSaver,
+  private val preferences: EditorPreferences,
+  private val locations: TransactionLocations,
+  private val unusedPayeesFinder: UnusedPayeesFinder,
   private val uuidGenerator: UuidGenerator,
-  private val tagCreator: TagCreator,
-  private val localPreferences: BudgetLocalPreferences,
-  private val payeeLocations: PayeeLocations,
-  private val locationProvider: LocationProvider,
-  private val securityPreferences: SecurityPreferences,
-  private val budgetScope: BudgetCoroutineScope,
-  private val budgetSync: BudgetSync,
-  private val payeeMerger: PayeeMerger,
-  private val renameRules: PayeeRenameRules,
-  preferencesDao: PreferencesDao,
-  budgetCalculator: BudgetMonthCalculator,
-  schedulesLoader: SchedulesLoader,
-  tagsDao: TagsDao,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   @AssistedFactory
@@ -165,18 +118,10 @@ internal constructor(
   // A draft kept from before the process was killed
   private val restored: EditorSnapshot? = savedState.restoreEditorSnapshot()
 
-  private val showHiddenCategories: StateFlow<Boolean> = localPreferences.mapState {
-    it[BudgetShowHiddenCategories] == true
-  }
-
-  // upstream's sync-transfer-date synced pref, off unless set to "true"
   private val syncTransferDate: StateFlow<Boolean> =
-    preferencesDao
-      .observe(SyncTransferDate)
-      .map { it == "true" }
-      .stateInCatching(viewModelScope, false) { e ->
-        log.w(e) { "Failed loading sync-transfer-date" }
-      }
+    preferences.observeSyncTransferDate().stateInCatching(viewModelScope, false) { e ->
+      log.w(e) { "Failed loading sync-transfer-date" }
+    }
 
   private val isPickingCategory = MutableStateFlow(false)
 
@@ -189,7 +134,7 @@ internal constructor(
       .distinctUntilChanged()
       .flatMapLatest { (month, isPicking) ->
         if (isPicking) {
-          budgetCalculator.observeBalances(month).map { MonthBalances(month, it) }
+          entitiesLoader.observeBalances(month)
         } else {
           emptyFlow()
         }
@@ -198,16 +143,13 @@ internal constructor(
 
   // Followed, so a tag created from the notes is offered straight away
   private val tags: StateFlow<ImmutableList<TagLabel>> =
-    tagsDao
-      .observeTags()
-      .map { rows -> rows.toTagLabels() }
-      .stateInCatching(viewModelScope, persistentListOf()) { e ->
-        log.w(e) { "Failed loading tags" }
-      }
+    entitiesLoader.observeTags().stateInCatching(viewModelScope, persistentListOf()) { e ->
+      log.w(e) { "Failed loading tags" }
+    }
 
   // Followed, so the schedule row can name the one it's linked to
   private val schedules: StateFlow<ImmutableList<Schedule>> =
-    schedulesLoader.observe().stateInCatching(viewModelScope, persistentListOf()) { e ->
+    entitiesLoader.observeSchedules().stateInCatching(viewModelScope, persistentListOf()) { e ->
       log.w(e) { "Failed loading schedules" }
     }
 
@@ -232,15 +174,11 @@ internal constructor(
   private val mutableLocation = MutableStateFlow(LocationSearch())
 
   val needsLocationPermission: Boolean
-    get() = !locationProvider.hasPermission()
+    get() = !locations.hasPermission()
 
   // Fetched as soon as a new transaction opens, so it's usually ready by the time it's saved
   private val autoLocation: Deferred<Coordinates?>? =
-    if (target is New && locationProvider.hasPermission()) {
-      budgetScope.async { fetchAutoLocation() }
-    } else {
-      null
-    }
+    if (target is New) locations.startAutoLocation() else null
 
   // Set once the saved transaction's payee takes over the location, so closing doesn't cancel it
   private var isAutoLocationClaimed = false
@@ -262,7 +200,7 @@ internal constructor(
       val tagOptions by tags.collectAsState()
       val isGone by mutableIsGone.collectAsState()
       val hasConflicts by mutableHasConflicts.collectAsState()
-      val showHidden by showHiddenCategories.collectAsState()
+      val showHidden by preferences.showHiddenCategories.collectAsState()
       val balances by categoryBalances.collectAsState()
       val scheduleOptions by schedules.collectAsState()
       val location by mutableLocation.collectAsState()
@@ -304,6 +242,7 @@ internal constructor(
       hasUncommittedAmount = hasUncommittedAmount,
     )
 
+  @Suppress("LongParameterList") // One per state input
   private fun buildState(
     saved: Saved?,
     entities: EditorEntities?,
@@ -434,7 +373,7 @@ internal constructor(
   // A payee that's not created yet, or a transfer, has nowhere to save a location against
   private fun locationAction(payee: PayeeId?, entities: EditorEntities): LocationAction? =
     when {
-      !locationProvider.isSupported -> null
+      !locations.isSupported -> null
       payee == null -> FindNearby
       payee in entities.payeeNames && payee !in entities.transferAccounts -> Save
       else -> null
@@ -486,7 +425,7 @@ internal constructor(
   private suspend fun observe() {
     runCatchingCancellable(
       attempt = {
-        val entities = loadEntities()
+        val entities = entitiesLoader.load()
         mutableEntities.update { entities }
         when (target) {
           is New -> startDraft(target, entities)
@@ -501,7 +440,7 @@ internal constructor(
   }
 
   private suspend fun startDraft(target: EditTransactionTarget.New, entities: EditorEntities) {
-    rules = rulesLoader.load()
+    rules = entitiesLoader.loadRules()
     val snapshot = restored
     val restoredDraft = snapshot?.draft
     if (restoredDraft != null) {
@@ -510,7 +449,7 @@ internal constructor(
       emptied = snapshot.emptied
       return
     }
-    val draft = TransactionDraft(newDraft(target, entities))
+    val draft = TransactionDraft(entitiesLoader.newFields(target, entities))
     initial = draft
     mutableDraft.update { draft }
   }
@@ -553,34 +492,11 @@ internal constructor(
     mutableDraft.update { rebased.draft }
   }
 
-  // As upstream's TransactionEdit.tsx, a new transaction takes its date and account from the last
-  // one added, unless the list it was added from has an account of its own
-  private fun newDraft(
-    target: EditTransactionTarget.New,
-    entities: EditorEntities,
-  ): TransactionFields {
-    val last = lastTransaction.fields
-    val account = target.account ?: last?.account
-    return TransactionFields(
-      account = account?.takeIf { id -> entities.options.accounts.any { it.id == id } },
-      date = last?.date ?: calendar.today(),
-      amount = Zero,
-      payee = null,
-      category = target.category?.takeIf { it in entities.categoryNames },
-      notes = null,
-      cleared = false,
-      reconciled = false,
-    )
-  }
-
-  private suspend fun loadEntities() =
-    loadEditorEntities(payeeDao, categoryDao, accountDao, calendar.today())
-
   // A saved transaction only uses the rules' payees, to add one by name, so it's viewed and
   // edited without them if they fail to load
   private suspend fun loadPayeeLookup() {
     runCatchingCancellable(
-      attempt = { rules = rulesLoader.load() },
+      attempt = { rules = entitiesLoader.loadRules() },
       onFailure = { e -> log.w(e) { "Failed loading rules for $target" } },
     )
   }
@@ -619,7 +535,7 @@ internal constructor(
 
   fun findNearbyPayees() = locate { coordinates ->
     val entities = mutableEntities.value ?: return@locate
-    val nearby = payeeLocations.nearby(coordinates)
+    val nearby = locations.nearby(coordinates)
     mutableLocation.update { it.copy(nearby = nearby) }
     val found = nearby.toOptions(entities).isNotEmpty()
     mutableEvents.tryEmit(if (found) NearbyPayeesFound else NoNearbyPayees)
@@ -631,11 +547,10 @@ internal constructor(
     locate { coordinates ->
       runCatchingCancellable(
         attempt = {
-          if (payeeLocations.hasNearby(payee, coordinates)) {
-            mutableEvents.tryEmit(EditTransactionEvent.LocationAlreadySaved(name))
-          } else {
-            payeeLocations.save(payee, coordinates)
+          if (locations.save(payee, coordinates)) {
             mutableEvents.tryEmit(EditTransactionEvent.LocationSaved(name))
+          } else {
+            mutableEvents.tryEmit(EditTransactionEvent.LocationAlreadySaved(name))
           }
         },
         onFailure = { e ->
@@ -652,7 +567,7 @@ internal constructor(
     viewModelScope.launch {
       runCatchingCancellable(
         attempt = {
-          val coordinates = locationProvider.currentLocation()
+          val coordinates = locations.currentLocation()
           if (coordinates == null) {
             mutableEvents.tryEmit(LocationUnavailable)
           } else {
@@ -702,9 +617,7 @@ internal constructor(
   fun setSyncTransferDate(enabled: Boolean) {
     viewModelScope.launch {
       runCatchingCancellable(
-        attempt = {
-          budgetSync(localChange(PREFERENCES, SyncTransferDate.key, "value", enabled.toString()))
-        },
+        attempt = { preferences.setSyncTransferDate(enabled) },
         onFailure = { e -> log.e(e) { "Failed saving sync-transfer-date" } },
       )
     }
@@ -744,11 +657,10 @@ internal constructor(
 
   fun setPartNotes(id: TransactionId, notes: String) = updatePart(id) { it.copy(notes = notes) }
 
-  // As upstream, the tag's created straight away rather than when the transaction's saved
   fun createTag(tag: String) {
     viewModelScope.launch {
       runCatchingCancellable(
-        attempt = { tagCreator.create(tag) },
+        attempt = { saver.createTag(tag) },
         onFailure = { e ->
           log.e(e) { "Failed creating tag $tag" }
           mutableError.update { EditTransactionError.CreatingTag(e.requireMessage()) }
@@ -761,13 +673,7 @@ internal constructor(
 
   fun setPickingCategory(isPicking: Boolean) = isPickingCategory.update { isPicking }
 
-  // Shared with the budget, as upstream's budget.showHiddenCategories
-  fun toggleHiddenCategories() = localPreferences.update { metadata ->
-    metadata.set(
-      BudgetShowHiddenCategories,
-      metadata[BudgetShowHiddenCategories] != true,
-    )
-  }
+  fun toggleHiddenCategories() = preferences.toggleHiddenCategories()
 
   private fun newPartId(): TransactionId = uuidGenerator(::TransactionId)
 
@@ -849,14 +755,11 @@ internal constructor(
     // As upstream, only a date edit moves the other side, not one made before the pref was set
     val syncDates = syncTransferDate.value && draft.fields.date != saved.draft.fields.date
     launchSave {
-      var written = draft
-      writer.write(runTransfers = true, syncTransferDates = syncDates, learnCategories = true) {
-        written = withSavedPayees(draft)
-        transactionDiff(id, saved.draft, written)?.let { write(it) }
-      }
+      val written = saver.saveEdits(id, saved.draft, draft, mutableNewPayees.value, syncDates)
       loader.load(target.id)?.let { reloaded -> mutableSaved.update { reloaded.toSaved() } }
       closeDraft()
-      val unused = findUnusedPayees(before = saved.draft, after = written)
+      val transfers = mutableEntities.value?.transferAccounts.orEmpty()
+      val unused = unusedPayeesFinder.find(before = saved.draft, after = written, transfers)
       if (unused == null) {
         mutableEvents.tryEmit(EditTransactionEvent.Saved)
       } else {
@@ -865,50 +768,6 @@ internal constructor(
     }
   }
 
-  // As upstream's detectOrphanPayees: the old payees with no transactions left, to merge into the
-  // first payee the edit changed to
-  private suspend fun findUnusedPayees(
-    before: TransactionDraft,
-    after: TransactionDraft,
-  ): UnusedPayees? =
-    runCatchingCancellable(
-      attempt = { unusedPayees(before, after) },
-      onFailure = { e ->
-        log.w(e) { "Failed finding unused payees" }
-        null
-      },
-    )
-
-  private suspend fun unusedPayees(
-    before: TransactionDraft,
-    after: TransactionDraft,
-  ): UnusedPayees? {
-    val transfers = mutableEntities.value?.transferAccounts.orEmpty()
-    val target =
-      after.changedPayees(before).firstOrNull()?.takeIf { it !in transfers } ?: return null
-    val old = before.payees() - after.payees()
-    if (old.isEmpty()) return null
-    val unused = payeeDao.unused()
-    val payees = old.filter { it in unused }.mapNotNull { id -> payeeOption(id) }
-    if (payees.isEmpty()) return null
-    val targetOption = payeeOption(target) ?: return null
-    return UnusedPayees(payees.toImmutableList(), targetOption)
-  }
-
-  private suspend fun payeeOption(id: PayeeId): EntityOption<PayeeId>? =
-    payeeDao.name(id)?.let { EntityOption(id, it) }
-
-  private fun TransactionDraft.payees(): Set<PayeeId> =
-    (listOf(fields.payee) + parts.map { it.payee }).filterNotNullTo(LinkedHashSet())
-
-  private fun TransactionDraft.changedPayees(before: TransactionDraft): List<PayeeId> {
-    val oldParts = before.parts.associate { it.id to it.payee }
-    val parent = fields.payee.takeIf { it != before.fields.payee }
-    val parts = parts.filter { it.payee != oldParts[it.id] }.map { it.payee }
-    return (listOf(parent) + parts).filterNotNull()
-  }
-
-  // Merges the unused payees, and if asked adds a rule renaming them when they're imported again
   fun mergeUnusedPayees(addRenameRule: Boolean) {
     val unused = mutableUnusedPayees.value ?: return
     if (mutableIsWorking.value) return
@@ -916,15 +775,8 @@ internal constructor(
     viewModelScope.launch {
       runCatchingCancellable(
         attempt = {
-          val merge = payeeMerger.merge(unused.target.id, unused.payees.map { it.id })
-          val rename = if (merge != null && addRenameRule) addRenameRule(unused) else null
+          val event = unusedPayeesFinder.merge(unused, addRenameRule)
           mutableUnusedPayees.update { null }
-          val event =
-            if (merge == null) {
-              EditTransactionEvent.Saved
-            } else {
-              EditTransactionEvent.MergedPayees(unused, merge, rename)
-            }
           mutableEvents.tryEmit(event)
         },
         onFailure = { e ->
@@ -937,28 +789,8 @@ internal constructor(
     }
   }
 
-  // The merge's already done, so a rule that fails to save is only logged
-  private suspend fun addRenameRule(unused: UnusedPayees): PayeeRename? =
-    runCatchingCancellable(
-      attempt = { renameRules.add(unused.payees.map { it.name }, unused.target.id) },
-      onFailure = { e ->
-        log.w(e) { "Failed adding rename rule to ${unused.target.id}" }
-        null
-      },
-    )
-
   // The undo snackbar outlives the screen, so this can't be tied to viewModelScope
-  fun undoMerge(event: EditTransactionEvent.MergedPayees) {
-    budgetScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          event.rename?.let { renameRules.undo(it) }
-          payeeMerger.undo(event.merge)
-        },
-        onFailure = { e -> log.e(e) { "Failed undoing merge into ${event.payees.target.id}" } },
-      )
-    }
-  }
+  fun undoMerge(event: EditTransactionEvent.MergedPayees) = unusedPayeesFinder.undo(event)
 
   fun keepUnusedPayees() {
     if (mutableUnusedPayees.value == null) return
@@ -969,64 +801,18 @@ internal constructor(
   private fun saveNew(draft: TransactionDraft) {
     val account = draft.fields.account ?: return
     launchSave {
-      var savedPayee: PayeeId? = null
-      writer.write(runTransfers = true, learnCategories = true) {
-        val toSave = withSavedPayees(draft)
-        val fields = toSave.fields
-        val transaction =
-          NewTransaction(
-            account = account,
-            date = fields.date,
-            amount = fields.amount,
-            payee = fields.payee,
-            category = fields.category,
-            notes = fields.notes?.ifEmpty { null },
-            cleared = fields.cleared,
-            isParent = toSave.isSplit,
-            schedule = fields.schedule,
-          )
-        val id = insert(transaction)
-        toSave.parts.forEach { insert(it.toNewTransaction(id, account, fields)) }
-        savedPayee = fields.payee
-      }
-      autoSaveLocation(savedPayee)
-      lastTransaction.set(draft.fields)
+      val payee = saver.saveNew(account, draft, mutableNewPayees.value)
+      autoSaveLocation(payee)
       mutableEvents.tryEmit(EditTransactionEvent.Saved)
     }
   }
 
-  private suspend fun fetchAutoLocation(): Coordinates? =
-    runCatchingCancellable(
-      attempt = {
-        if (securityPreferences.autoSavePayeeLocations.get()) {
-          locationProvider.currentLocation()
-        } else {
-          null
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed getting location to auto-save" }
-        null
-      },
-    )
-
-  // Runs in the budget's scope, since the editor closes straight after saving
   private fun autoSaveLocation(payee: PayeeId?) {
     val location = autoLocation ?: return
     val transfers = mutableEntities.value?.transferAccounts.orEmpty()
     if (payee == null || payee in transfers) return
     isAutoLocationClaimed = true
-    budgetScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val coordinates = location.await()
-          if (coordinates != null && !payeeLocations.hasNearby(payee, coordinates)) {
-            payeeLocations.save(payee, coordinates)
-          }
-        },
-        onFailure = { e -> log.w(e) { "Failed auto-saving location of $payee" } },
-      )
-    }
+    locations.autoSave(location, payee)
   }
 
   override fun onCleared() {
@@ -1047,18 +833,6 @@ internal constructor(
     }
   }
 
-  private suspend fun TransactionBatch.withSavedPayees(draft: TransactionDraft): TransactionDraft =
-    draft.copy(
-      fields = draft.fields.copy(payee = savedPayee(draft.fields.payee)),
-      parts = draft.parts.map { it.copy(payee = savedPayee(it.payee)) },
-    )
-
-  // Creates the payee if it's one of the new ones, unless one with its name has turned up since
-  private suspend fun TransactionBatch.savedPayee(id: PayeeId?): PayeeId? {
-    val name = id?.let(mutableNewPayees.value::get) ?: return id
-    return createPayee(name)
-  }
-
   fun delete() {
     val saved = mutableSaved.value ?: return
     if (mutableIsWorking.value || mutableIsGone.value) return
@@ -1068,7 +842,7 @@ internal constructor(
       runCatchingCancellable(
         attempt = {
           isDeleted = true
-          writer.write(runTransfers = true) { delete(saved.details.transaction.id) }
+          saver.delete(saved.details.transaction.id)
           mutableEvents.tryEmit(Deleted)
         },
         onFailure = { e ->

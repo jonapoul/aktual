@@ -2,9 +2,13 @@ package aktual.budget.reports.vm
 
 import aktual.budget.budgeting.domain.BudgetMonthCalculatorImpl
 import aktual.budget.db.BudgetDatabase
+import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.BudgetDao
+import aktual.budget.db.dao.CategoryDao
+import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.CustomReportsDao
 import aktual.budget.db.dao.FormulaDao
+import aktual.budget.db.dao.PayeeDao
 import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.db.dao.ReportsDao
 import aktual.budget.model.Currency
@@ -45,7 +49,13 @@ internal fun BudgetDatabase.chartDataLoader(
     calendar = calendar,
     contexts = contexts,
     compiler = TransactionFilterCompilerImpl(),
-    entities = ConditionEntitiesLoaderImpl(this),
+    entities =
+      ConditionEntitiesLoaderImpl(
+        accounts = AccountDao(this),
+        categories = CategoryDao(this),
+        categoryGroups = CategoryGroupDao(this),
+        payees = PayeeDao(this),
+      ),
     flags = flags,
   )
 

@@ -3,11 +3,8 @@ package aktual.budget.reports.vm.report
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.Dashboard
 import aktual.budget.db.Dashboard_pages
-import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CustomReportsDao
 import aktual.budget.db.dao.DashboardDao
-import aktual.budget.db.dao.ReportsDao
-import aktual.budget.db.dao.TagsDao
 import aktual.budget.db.withoutResult
 import aktual.budget.model.CustomReportId
 import aktual.budget.model.DashboardPageId
@@ -16,14 +13,12 @@ import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.CustomReportConfig
 import aktual.budget.reports.vm.CustomReportSync
 import aktual.budget.reports.vm.DashboardSync
-import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.budget.reports.vm.chartDataLoader
 import aktual.budget.reports.vm.emptyCustomReport
 import aktual.budget.reports.vm.report.CustomReportState.Loaded
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.toConfig
 import aktual.budget.reports.vm.withMode
-import aktual.budget.rules.domain.ConditionEntitiesLoaderImpl
 import aktual.core.utils.Calendar
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
@@ -122,16 +117,8 @@ class NewCustomReportViewModelTest {
           reports = CustomReportSync(customReports, controller, calendar),
           dashboard = DashboardSync(dashboard, controller),
           customReportsDao = customReports,
-          budgetDao = BudgetDao(this, contexts),
-          tagsDao = TagsDao(this, contexts),
           chartDataLoader = chartDataLoader(contexts, calendar),
-          queryEditorDataLoader =
-            QueryEditorDataLoader(
-              database = this,
-              entityLoader = ConditionEntitiesLoaderImpl(this),
-              reports = ReportsDao(this, contexts),
-              calendar = calendar,
-            ),
+          editorDataLoader = editorDataLoader(contexts, calendar),
           viewModelContext = scope.viewModelContext,
         )
       Harness(this, viewModel, customReports, dashboard, scope).action()

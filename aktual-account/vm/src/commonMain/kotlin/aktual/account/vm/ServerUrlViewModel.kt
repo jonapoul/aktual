@@ -1,35 +1,20 @@
 package aktual.account.vm
 
-import aktual.api.client.AccountApi
-import aktual.api.model.account.NeedsBootstrapResponse
 import aktual.budget.demo.DemoBudget
 import aktual.core.model.AktualVersions
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.BuildConfig
 import aktual.core.model.Protocol
 import aktual.core.model.ServerUrl
-import aktual.core.tls.CertificateInfo
-import aktual.core.tls.HostAndPort
-import aktual.core.tls.RejectedCertificates
-import aktual.core.tls.TrustedCertificate
-import aktual.core.tls.TrustedCertificates
-import aktual.core.tls.hostAndPort
-import aktual.core.utils.LocalNetworkPermission
-import aktual.core.utils.isMissingFor
 import aktual.core.utils.mapState
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppScope
-import aktual.di.RunLevelController
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import aktual.prefs.AppPreferences
-import aktual.prefs.delete
-import alakazam.kotlin.CoroutineContexts
 import alakazam.kotlin.ResettableStateFlow
 import alakazam.kotlin.collectFlow
 import alakazam.kotlin.requireMessage
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,9 +23,6 @@ import androidx.lifecycle.viewModelScope
 import app.cash.molecule.launchMolecule
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import io.ktor.client.call.body
-import io.ktor.client.plugins.ResponseException
-import kotlin.jvm.JvmInline
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -51,21 +33,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Stable
-@Suppress("LongParameterList")
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class ServerUrlViewModel
 internal constructor(
-  private val contexts: CoroutineContexts,
-  private val preferences: AppPreferences,
-  private val runLevelController: RunLevelController,
   private val demoBudget: DemoBudget,
-  private val localNetworkPermission: LocalNetworkPermission,
-  private val trustedCertificates: TrustedCertificates,
-  private val rejectedCertificates: RejectedCertificates,
+  private val connector: ServerConnector,
   clock: Clock,
   versionsStateHolder: AktualVersionsStateHolder,
   buildConfig: BuildConfig,
@@ -132,13 +107,11 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      val savedUrl = preferences.serverUrl.get()
+      val savedUrl = connector.start()
       if (savedUrl != null) {
         mutableBaseUrl.update { savedUrl.baseUrl }
         mutableProtocol.update { savedUrl.protocol }
       }
-
-      preferences.token.delete()
     }
 
     viewModelScope.collectFlow(mutableConfirmResult) { result ->
@@ -198,7 +171,7 @@ internal constructor(
     mutableIsLoading.update { true }
     val url = ServerUrl(mutableProtocol.value, mutableBaseUrl.value)
     permissionCheckJob = viewModelScope.launch {
-      if (localNetworkPermission.isMissingFor(url)) {
+      if (connector.isPermissionMissingFor(url)) {
         pendingUrl.update { url }
         mutablePermissionRequests.send(Unit)
       } else {
@@ -220,21 +193,14 @@ internal constructor(
     viewModelScope.launch { connect(url, isPermissionMissing = true) }
   }
 
-  // isPermissionMissing is what the check before connecting found, so a failure doesn't resolve
-  // the host again
   private suspend fun connect(url: ServerUrl, isPermissionMissing: Boolean) {
-    if (url != preferences.serverUrl.get()) {
-      preferences.token.delete()
-    }
-
-    // Only a refusal from this attempt should prompt
-    url.hostAndPort?.let(rejectedCertificates::clear)
-
-    val serverChosenGraph = runLevelController.onServerChosen(url)
-    preferences.serverUrl.set(url)
-    val accountApi = serverChosenGraph[AccountApi::class]
-    checkIfNeedsBootstrap(url, accountApi, isPermissionMissing)
+    onConfirmResult(connector.connect(url, isPermissionMissing))
     mutableIsLoading.update { false }
+  }
+
+  private fun onConfirmResult(result: ConfirmResult) {
+    mutableConfirmResult.update { result }
+    if (result is UntrustedCertificate) isCertificateSheetOpen.update { true }
   }
 
   fun onClickAbout() {
@@ -250,8 +216,8 @@ internal constructor(
     viewModelScope.launch {
       runCatchingCancellable(
         attempt = {
-          trustedCertificates.trust(result.hostAndPort, result.certificate)
-          connect(result.url, isPermissionMissing = false)
+          onConfirmResult(connector.trustAndConnect(result))
+          mutableIsLoading.update { false }
         },
         onFailure = { e ->
           log.e(e) { "Failed trusting certificate for ${result.hostAndPort}" }
@@ -278,57 +244,6 @@ internal constructor(
     if (mutableConfirmResult.value is UntrustedCertificate) isCertificateSheetOpen.update { true }
   }
 
-  private suspend fun checkIfNeedsBootstrap(
-    url: ServerUrl,
-    accountApi: AccountApi,
-    isPermissionMissing: Boolean,
-  ) {
-    runCatchingCancellable(
-      attempt = {
-        log.v { "checkIfNeedsBootstrap $url" }
-
-        val response =
-          try {
-            withContext(contexts.io) { accountApi.needsBootstrap() }
-          } catch (e: ResponseException) {
-            log.e(e) { "HTTP failure checking bootstrap for $url" }
-            e.response.body<NeedsBootstrapResponse.Failure>()
-          }
-
-        log.v { "response = $response" }
-        val confirmResult =
-          when (response) {
-            is Success -> ConfirmResult.Succeeded(isBootstrapped = response.data.bootstrapped)
-            is Failure -> ConfirmResult.Failed(reason = response.reason.reason)
-          }
-        mutableConfirmResult.update { confirmResult }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed checking bootstrap for $url" }
-
-        preferences.serverUrl.delete()
-
-        val hostAndPort = url.hostAndPort
-        val rejected = hostAndPort?.let(rejectedCertificates::get)
-        val result =
-          when {
-            hostAndPort != null && rejected != null ->
-              ConfirmResult.UntrustedCertificate(
-                url = url,
-                hostAndPort = hostAndPort,
-                certificate = rejected,
-                previous = trustedCertificates[hostAndPort],
-              )
-            isPermissionMissing && !localNetworkPermission.isGranted() ->
-              ConfirmResult.LocalNetworkBlocked
-            else -> ConfirmResult.Failed(reason = e.requireMessage())
-          }
-        mutableConfirmResult.update { result }
-        if (result is UntrustedCertificate) isCertificateSheetOpen.update { true }
-      },
-    )
-  }
-
   private fun ConfirmResult?.navDestination(): NavDestination? =
     when (this) {
       null -> null
@@ -337,51 +252,4 @@ internal constructor(
       is UntrustedCertificate -> null
       is Succeeded -> if (isBootstrapped) ToLogin else ToBootstrap
     }
-}
-
-internal sealed interface ConfirmResult {
-  data class Failed(val reason: String) : ConfirmResult
-
-  data class Succeeded(val isBootstrapped: Boolean) : ConfirmResult
-
-  // Failed to connect to a local network address without the permission
-  data object LocalNetworkBlocked : ConfirmResult
-
-  // The server's certificate was refused, and the user can choose to trust it
-  data class UntrustedCertificate(
-    val url: ServerUrl,
-    val hostAndPort: HostAndPort,
-    val certificate: CertificateInfo,
-    val previous: TrustedCertificate?,
-  ) : ConfirmResult
-}
-
-sealed interface ServerUrlError {
-  data class Failed(val message: String) : ServerUrlError
-
-  // Failed to connect to a local network address without the permission
-  data object LocalNetworkBlocked : ServerUrlError
-
-  // The user closed the certificate sheet without trusting it
-  @JvmInline value class UntrustedCertificate(val hostAndPort: HostAndPort) : ServerUrlError
-}
-
-/** [previous] is the certificate trusted before for this host and port, if it has changed. */
-@Immutable
-data class CertificatePrompt(
-  val hostAndPort: HostAndPort,
-  val certificate: CertificateInfo,
-  val previous: TrustedCertificate?,
-  val isTrusting: Boolean,
-  val isExpired: Boolean,
-)
-
-sealed interface NavDestination {
-  data object ToBootstrap : NavDestination
-
-  data object ToLogin : NavDestination
-
-  data object ToAbout : NavDestination
-
-  data object ToDemo : NavDestination
 }

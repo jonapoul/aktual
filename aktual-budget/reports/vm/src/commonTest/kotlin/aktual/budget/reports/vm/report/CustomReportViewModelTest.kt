@@ -2,12 +2,9 @@ package aktual.budget.reports.vm.report
 
 import aktual.budget.db.CustomReports
 import aktual.budget.db.Dashboard_pages
-import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CustomReportsDao
 import aktual.budget.db.dao.DashboardDao
 import aktual.budget.db.dao.DatabaseTables.CUSTOM_REPORTS
-import aktual.budget.db.dao.ReportsDao
-import aktual.budget.db.dao.TagsDao
 import aktual.budget.db.withoutResult
 import aktual.budget.model.CustomReportId
 import aktual.budget.model.DashboardPageId
@@ -18,14 +15,12 @@ import aktual.budget.reports.vm.CustomData
 import aktual.budget.reports.vm.CustomReportConfig
 import aktual.budget.reports.vm.CustomReportSync
 import aktual.budget.reports.vm.DashboardSync
-import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.budget.reports.vm.chartDataLoader
 import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
 import aktual.budget.reports.vm.emptyCustomReport
 import aktual.budget.reports.vm.report.CustomReportState.Loaded
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.withMode
-import aktual.budget.rules.domain.ConditionEntitiesLoaderImpl
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.test.viewModelContext
@@ -253,19 +248,9 @@ class CustomReportViewModelTest {
     val viewModel =
       CustomReportViewModel(
         id = ID,
-        dashboardDao = dao,
-        decoder = DashboardItemDecoder(),
-        customReports = customReports,
-        budgetDao = BudgetDao(this, contexts),
-        tagsDao = TagsDao(this, contexts),
+        savedReportLoader = SavedReportLoader(dao, DashboardItemDecoder(), customReports),
+        editorDataLoader = editorDataLoader(contexts, calendar),
         chartDataLoader = chartDataLoader(contexts, calendar),
-        queryEditorDataLoader =
-          QueryEditorDataLoader(
-            database = this,
-            entityLoader = ConditionEntitiesLoaderImpl(this),
-            reports = ReportsDao(this, contexts),
-            calendar = calendar,
-          ),
         sync = CustomReportSync(customReports, controller, calendar),
         dashboardSync = dashboardSync,
         viewModelContext = scope.viewModelContext,

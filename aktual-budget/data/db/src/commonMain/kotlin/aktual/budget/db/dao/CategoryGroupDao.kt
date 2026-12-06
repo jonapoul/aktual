@@ -7,9 +7,11 @@ import aktual.budget.model.CategoryGroupId
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+@Inject
 class CategoryGroupDao(database: BudgetDatabase) {
   private val queries = database.categoryGroupsQueries
 
