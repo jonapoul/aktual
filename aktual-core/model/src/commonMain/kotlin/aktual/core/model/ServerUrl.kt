@@ -1,6 +1,5 @@
 package aktual.core.model
 
-import alakazam.kotlin.parse
 import androidx.compose.runtime.Immutable
 
 @Immutable
