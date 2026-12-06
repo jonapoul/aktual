@@ -71,6 +71,6 @@ private fun PreviewOtherLoginMethods(
 
 private class OtherLoginMethodsProvider :
   ColorParamsProvider<ImmutableList<LoginMethod>>(
-    persistentListOf(LoginMethod.ApiKey),
-    persistentListOf<LoginMethod>(Password, OpenId, ApiKey),
+    persistentListOf(ApiKey),
+    persistentListOf(Password, OpenId, ApiKey),
   )
