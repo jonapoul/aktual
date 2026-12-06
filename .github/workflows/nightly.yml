@@ -205,5 +205,5 @@ jobs:
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --body "$BODY"
           else
-            gh issue create --title "$TITLE" --label bug --body "$BODY"
+            gh issue create --title "$TITLE" --type Bug --body "$BODY"
           fi
