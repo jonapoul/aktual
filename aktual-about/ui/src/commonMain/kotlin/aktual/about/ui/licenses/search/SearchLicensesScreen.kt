@@ -1,8 +1,8 @@
 package aktual.about.ui.licenses.search
 
-import aktual.about.ui.licenses.AlakazamAndroidCore
 import aktual.about.ui.licenses.ArtifactItem
 import aktual.about.ui.licenses.ComposeMaterialRipple
+import aktual.about.ui.licenses.MoleculeRuntime
 import aktual.about.vm.SearchLicensesState
 import aktual.about.vm.SearchLicensesState.Results
 import aktual.about.vm.SearchLicensesViewModel
@@ -144,6 +144,6 @@ private class SearchLicensesScaffoldProvider :
     SearchLicensesParams(query = "xyz", state = NoResults),
     SearchLicensesParams(
       query = "core",
-      state = Results("core", persistentListOf(AlakazamAndroidCore, ComposeMaterialRipple)),
+      state = Results("core", persistentListOf(MoleculeRuntime, ComposeMaterialRipple)),
     ),
   )

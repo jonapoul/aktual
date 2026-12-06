@@ -248,7 +248,7 @@ private fun PreviewArtifactItem(
 
 private class ArtifactItemProvider :
   ColorParamsProvider<ArtifactDetail>(
-    AlakazamAndroidCore,
+    MoleculeRuntime,
     ComposeMaterialRipple,
     FragmentKtx,
     Slf4jApi,

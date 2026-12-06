@@ -28,14 +28,14 @@ class LicensesRepositoryTest {
     val state = licensesRepository.loadLicenses()
 
     // Then
-    val alakazamAndroidCore =
+    val moleculeRuntime =
       ArtifactDetail(
-        groupId = "dev.jonpoulton.alakazam",
-        artifactId = "android-core",
-        version = "6.0.0",
-        name = "Alakazam Android Core",
+        groupId = "app.cash.molecule",
+        artifactId = "molecule-runtime",
+        version = "2.1.0",
+        name = "Molecule Runtime",
         spdxLicenses = setOf(Apache2),
-        scm = ArtifactScm(url = "https://github.com/jonapoul/alakazam"),
+        scm = ArtifactScm(url = "https://github.com/cashapp/molecule"),
       )
 
     val composeMaterialRipple =
@@ -77,8 +77,8 @@ class LicensesRepositoryTest {
               ActualBudget,
               composeMaterialRipple,
               fragmentKtx,
+              moleculeRuntime,
               RedactedScriptFont,
-              alakazamAndroidCore,
               MaterialDesignIcons,
               ObtainiumBadge,
               slf4jApi,
