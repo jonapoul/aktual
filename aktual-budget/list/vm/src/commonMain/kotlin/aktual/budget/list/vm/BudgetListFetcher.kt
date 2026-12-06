@@ -4,9 +4,9 @@ import aktual.api.client.SyncApi
 import aktual.api.model.sync.ListUserFilesResponse
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.log
-import alakazam.kotlin.requireMessage
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException

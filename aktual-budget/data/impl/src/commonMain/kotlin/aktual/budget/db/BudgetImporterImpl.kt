@@ -8,10 +8,10 @@ import aktual.budget.utils.ImportResult
 import aktual.core.model.AktualJson
 import aktual.core.model.ServerUrl
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppScope
 import aktual.log
-import alakazam.kotlin.requireMessage
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import java.util.zip.ZipException

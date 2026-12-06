@@ -12,6 +12,7 @@ import aktual.budget.schedules.domain.SchedulesLoader
 import aktual.budget.schedules.vm.edit.ScheduleWriter
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -19,7 +20,6 @@ import aktual.di.newScope
 import aktual.log
 import aktual.prefs.SchedulePreferences
 import aktual.prefs.asStateFlow
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

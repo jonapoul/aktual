@@ -100,7 +100,7 @@ import androidx.lifecycle.viewModelScope
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
-import alakazam.kotlin.requireMessage
+import aktual.core.utils.requireMessage
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.toImmutableList

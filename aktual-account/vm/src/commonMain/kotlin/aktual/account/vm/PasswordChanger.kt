@@ -6,9 +6,9 @@ import aktual.api.model.account.ChangePasswordResponse
 import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.log
-import alakazam.kotlin.requireMessage
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException

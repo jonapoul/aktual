@@ -4,8 +4,8 @@ import aktual.about.model.ArtifactDetail
 import aktual.about.model.LicensesLoadState
 import aktual.core.utils.Assets
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
-import alakazam.kotlin.requireMessage
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer

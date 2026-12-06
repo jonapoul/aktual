@@ -7,11 +7,11 @@ import aktual.budget.payees.vm.locations.SearchPayeeLocationsState.Failure
 import aktual.budget.payees.vm.locations.SearchPayeeLocationsState.Results
 import aktual.budget.rules.domain.normalise
 import aktual.core.model.Coordinates
+import aktual.core.utils.requireMessage
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

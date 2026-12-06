@@ -7,6 +7,7 @@ import aktual.core.model.BuildConfig
 import aktual.core.model.Protocol
 import aktual.core.model.ServerUrl
 import aktual.core.utils.mapState
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
@@ -14,7 +15,6 @@ import aktual.di.newScope
 import aktual.log
 import alakazam.kotlin.ResettableStateFlow
 import alakazam.kotlin.collectFlow
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue

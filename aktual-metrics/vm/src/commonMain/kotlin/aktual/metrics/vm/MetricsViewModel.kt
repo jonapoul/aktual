@@ -2,13 +2,13 @@ package aktual.metrics.vm
 
 import aktual.api.client.MetricsApi
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.metrics.vm.MetricsState.Failure
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -7,12 +7,12 @@ import aktual.budget.model.AccountGroupId
 import aktual.budget.model.evaluateAmountInput
 import aktual.budget.transactions.domain.TransactionWriter
 import aktual.core.utils.Calendar
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue

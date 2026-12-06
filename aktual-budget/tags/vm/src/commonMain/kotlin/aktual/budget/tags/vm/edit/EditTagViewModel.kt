@@ -12,13 +12,13 @@ import aktual.budget.tags.domain.toHex
 import aktual.budget.tags.vm.list.toTagItem
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.UuidGenerator
+import aktual.core.utils.requireMessage
 import aktual.core.utils.runCatchingCancellable
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.prefs.TagPreferences
-import alakazam.kotlin.requireMessage
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
