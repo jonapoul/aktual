@@ -342,9 +342,9 @@ private class SearchQueryProvider : ColorParamsProvider<String>("groceries")
 
 private class TransactionsTitleBarProvider :
   ColorParamsProvider<LoadedAccount>(
-    LoadedAccount.AllAccounts,
-    LoadedAccount.Uncategorised,
-    LoadedAccount.Loading,
+    AllAccounts,
+    Uncategorised,
+    Loading,
     LoadedAccount.SpecificAccount(PREVIEW_ACCOUNT),
     LoadedAccount.Group(OnBudget),
     LoadedAccount.SpecificTag("groceries"),

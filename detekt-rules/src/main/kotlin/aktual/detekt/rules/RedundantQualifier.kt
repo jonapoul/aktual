@@ -1,6 +1,7 @@
 package aktual.detekt.rules
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
@@ -35,6 +36,7 @@ import org.jetbrains.kotlin.psi.KtArrayAccessExpression
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtBinaryExpressionWithTypeRHS
 import org.jetbrains.kotlin.psi.KtBlockExpression
+import org.jetbrains.kotlin.psi.KtCallElement
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
 import org.jetbrains.kotlin.psi.KtCatchClause
@@ -53,6 +55,7 @@ import org.jetbrains.kotlin.psi.KtPackageDirective
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtPropertyAccessor
 import org.jetbrains.kotlin.psi.KtReturnExpression
+import org.jetbrains.kotlin.psi.KtSuperTypeCallEntry
 import org.jetbrains.kotlin.psi.KtTryExpression
 import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.KtUserType
@@ -72,6 +75,7 @@ import org.jetbrains.kotlin.psi.psiUtil.parents
  *
  * Reported:
  * - function and constructor arguments, named or positional: `takesRole(Role.Admin)`
+ * - super constructor arguments: `class AdminHolder : Holder<Role>(Role.Admin)`
  * - `when` branches and equality checks: `when (role) { Role.Admin -> ... }`, `role == Role.Admin`
  * - operator and infix arguments: `amount > Amount.Zero`, `Role.Admin in roles`
  * - typed property initialisers, assignments, default parameter values and return values
@@ -111,12 +115,14 @@ internal class RedundantQualifier(config: Config) :
   ),
   RequiresAnalysisApi {
 
-  private val enabled: Boolean
-    get() = languageVersionSettings.supportsFeature(ContextSensitiveResolutionUsingExpectedType)
+  override fun visitFile(file: PsiFile) {
+    if (languageVersionSettings.supportsFeature(ContextSensitiveResolutionUsingExpectedType)) {
+      super.visitFile(file)
+    }
+  }
 
   override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
     super.visitDotQualifiedExpression(expression)
-    if (!enabled) return
 
     val selector = expression.selectorExpression as? KtNameReferenceExpression ?: return
     val parent = expression.parent
@@ -137,7 +143,7 @@ internal class RedundantQualifier(config: Config) :
 
   override fun visitCallExpression(expression: KtCallExpression) {
     super.visitCallExpression(expression)
-    if (!enabled || expression.typeArgumentList != null) return
+    if (expression.typeArgumentList != null) return
 
     val callee = expression.calleeExpression as? KtNameReferenceExpression ?: return
     val qualified = qualifiedArguments(expression) ?: return
@@ -178,7 +184,6 @@ internal class RedundantQualifier(config: Config) :
 
   override fun visitTypeReference(typeReference: KtTypeReference) {
     super.visitTypeReference(typeReference)
-    if (!enabled) return
 
     val userType = typeReference.typeElement as? KtUserType ?: return
     if (userType.qualifier == null) return
@@ -285,10 +290,18 @@ internal class RedundantQualifier(config: Config) :
 
   private fun KaSession.argumentType(argument: KtValueArgument, expression: KtExpression): KaType? {
     val call = callOf(argument) ?: return expression.expectedType
-    return if (isInferred(call, expression) { type -> type }) {
-      typeFromCallContext(call, expression)
-    } else {
-      expression.expectedType
+    val inferred = isInferred(call, expression) { type -> type }
+    return when (call) {
+      // `class X : Holder<Role>(Role.Admin)` has no expected type, only the substituted parameter
+      is KtSuperTypeCallEntry if !inferred ->
+        call
+          .resolveToCall()
+          ?.successfulFunctionCallOrNull()
+          ?.valueArgumentMapping
+          ?.get(expression)
+          ?.returnType
+      is KtCallExpression if inferred -> typeFromCallContext(call, expression)
+      else -> expression.expectedType.takeUnless { inferred }
     }
   }
 
@@ -392,17 +405,17 @@ internal class RedundantQualifier(config: Config) :
   private fun KaSession.subjectType(whenExpression: KtWhenExpression): KaType? =
     whenExpression.subjectVariable?.returnType ?: whenExpression.subjectExpression?.expressionType
 
-  private fun callOf(argument: KtValueArgument): KtCallExpression? =
+  private fun callOf(argument: KtValueArgument): KtCallElement? =
     when (val parent = argument.parent) {
-      is KtValueArgumentList -> parent.parent as? KtCallExpression
-      else -> parent as? KtCallExpression
+      is KtValueArgumentList -> parent.parent as? KtCallElement
+      else -> parent as? KtCallElement
     }
 
   private fun KaSession.isInferredLambdaResult(expression: KtExpression): Boolean {
     val lambda = lambdaReturning(expression) ?: return false
     // `val f: () -> Role = { Role.Admin }` takes the result type from the declaration
     val argument = lambda.parent as? KtValueArgument ?: return isUntypedDeclaration(lambda)
-    val call = callOf(argument) ?: return true
+    val call = callOf(argument) as? KtCallExpression ?: return true
     return isInferred(call, lambda) { type -> (type as? KaFunctionType)?.returnType }
   }
 
@@ -448,7 +461,7 @@ internal class RedundantQualifier(config: Config) :
       }
 
     return overloadsDisagree ||
-      (call as? KtCallExpression)?.typeArgumentList == null &&
+      (call as? KtCallElement)?.typeArgumentList == null &&
         declared.typeParameters().any { isDecidedByArgument(it, resolved.symbol) }
   }
 

@@ -295,5 +295,5 @@ private fun PreviewCrashReport(
 private class CrashReportProvider :
   ColorParamsProvider<CrashReportState>(
     CrashReportState.Loaded(PREVIEW_REPORT, issueUrl = ""),
-    CrashReportState.Missing,
+    Missing,
   )

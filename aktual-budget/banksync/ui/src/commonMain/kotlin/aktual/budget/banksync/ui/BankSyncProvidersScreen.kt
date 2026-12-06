@@ -302,6 +302,6 @@ private class BankSyncProvidersStateProvider :
   ColorParamsProvider<BankSyncProvidersState>(
     PreviewLoaded,
     PreviewLoaded.copy(resetting = GoCardless),
-    BankSyncProvidersState.NoServer,
-    BankSyncProvidersState.ApiKeySession,
+    NoServer,
+    ApiKeySession,
   )

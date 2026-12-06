@@ -95,7 +95,7 @@ private fun PreviewImportBudgetDialog(
 
 private class ImportBudgetDialogProvider :
   ColorParamsProvider<ImportBudgetState>(
-    ImportBudgetState.Idle,
-    ImportBudgetState.Importing,
+    Idle,
+    Importing,
     ImportBudgetState.Failed(MissingFiles),
   )

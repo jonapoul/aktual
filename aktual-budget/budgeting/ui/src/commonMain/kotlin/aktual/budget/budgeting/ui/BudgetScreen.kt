@@ -647,8 +647,8 @@ private class BudgetStateProvider :
     PREVIEW_ENVELOPE,
     PREVIEW_TRACKING,
     PREVIEW_EMPTY,
-    BudgetState.Loading,
-    BudgetState.Failed,
+    Loading,
+    Failed,
   )
 
 @PortraitPreview

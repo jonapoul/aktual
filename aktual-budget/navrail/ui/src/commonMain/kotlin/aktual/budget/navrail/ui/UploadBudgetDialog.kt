@@ -119,7 +119,7 @@ private fun PreviewUploadBudgetDialog(
 
 private class UploadBudgetDialogProvider :
   ColorParamsProvider<UploadBudgetState>(
-    UploadBudgetState.Idle,
-    UploadBudgetState.Uploading,
+    Idle,
+    Uploading,
     UploadBudgetState.Failed(UploadResult.Rejected("unauthorized")),
   )

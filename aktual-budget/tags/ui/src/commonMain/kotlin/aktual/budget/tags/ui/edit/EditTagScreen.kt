@@ -459,7 +459,7 @@ private fun PreviewEditTagScreen(
 @Suppress("MagicNumber")
 private class EditTagStateProvider :
   ColorParamsProvider<EditTagState>(
-    EditTagState.Loading,
+    Loading,
     EditTagState.Editing(isNew = true),
     EditTagState.Editing(initialTag = "work", isNew = false),
     EditTagState.Editing(

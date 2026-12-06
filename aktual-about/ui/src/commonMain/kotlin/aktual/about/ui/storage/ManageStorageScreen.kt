@@ -395,7 +395,7 @@ private val PreviewLoadedState =
 private class StoragePreviewParams :
   ColorParamsProvider<ManageStorageState>(
     PreviewLoadedState,
-    ManageStorageState.Loading,
+    Loading,
     PreviewLoadedState.copy(budgets = persistentListOf(), cacheSize = 0L.bytes),
     PreviewLoadedState.copy(dialog = StorageDialog.ConfirmClearAllFiles),
   )
