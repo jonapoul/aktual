@@ -3,26 +3,17 @@ package aktual.budget.sync.vm
 import aktual.api.model.sync.EncryptMeta
 import aktual.api.model.sync.UserFile
 import aktual.budget.encryption.DecryptResult
-import aktual.budget.encryption.FileDecrypter
 import aktual.budget.model.BudgetId
-import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
-import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
-import aktual.budget.model.DbMetadataKey.Companion.GroupId
-import aktual.budget.model.DbMetadataKey.Companion.LastUploaded
 import aktual.budget.sync.vm.SyncStep.DownloadingDatabase
 import aktual.budget.sync.vm.SyncStep.FetchingFileInfo
 import aktual.budget.sync.vm.SyncStep.ValidatingDatabase
 import aktual.budget.utils.BudgetFiles
-import aktual.budget.utils.BudgetImporter
 import aktual.core.model.Password
-import aktual.core.model.ServerUrl
-import aktual.core.utils.Calendar
 import aktual.di.LoggedInScope
 import aktual.di.RunLevelController
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import aktual.prefs.KeyPreferences
 import alakazam.kotlin.launchInfiniteLoop
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -52,19 +43,14 @@ import okio.Path
 
 @Stable
 @AssistedInject
-@Suppress("LongParameterList") // One per sync step
 class SyncBudgetViewModel
 internal constructor(
   @Assisted private val budgetId: BudgetId,
   private val fileDownloader: BudgetFileDownloader,
   private val infoFetcher: BudgetInfoFetcher,
-  private val decrypter: FileDecrypter,
-  private val importer: BudgetImporter,
-  private val serverUrl: ServerUrl,
-  private val calendar: Calendar,
+  private val decrypter: BudgetDecrypter,
+  private val importer: DownloadedBudgetImporter,
   private val files: BudgetFiles,
-  private val keyFetcher: KeyFetcher,
-  private val keyPreferences: KeyPreferences,
   private val runLevelController: RunLevelController,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
@@ -136,29 +122,13 @@ internal constructor(
 
     setStepState(ValidatingDatabase, IndefiniteProgress)
     viewModelScope.launch {
-      when (val fetched = keyFetcher(budgetId, keyPassword = state.input)) {
-        TestFailure -> {
-          log.w { "Wrong key password" }
-          setStepState(ValidatingDatabase, NeedsPassword)
-          mutablePasswordState.update { KeyPasswordState.Active(state.input, isWrong = true) }
-        }
-
-        is FetchKeyResult.Failure -> {
-          log.w { "Failed fetching keys: $fetched" }
-          handleDecryptFailure(
-            result = FailedFetchingKey,
-            encryptedPath = cachedData.encryptedPath,
-            userFile = cachedData.userFile,
-            meta = meta,
-          )
-        }
-
-        is FetchKeyResult.Success -> {
-          keyPreferences[keyId] = fetched.key
-
-          val result = decrypter(budgetId, meta, cachedData.encryptedPath)
-          handleDecryptResult(result, cachedData.encryptedPath, meta, cachedData.userFile)
-        }
+      val path = cachedData.encryptedPath
+      val result = decrypter.decrypt(budgetId, state.input, meta, keyId, path)
+      if (result == null) {
+        setStepState(ValidatingDatabase, NeedsPassword)
+        mutablePasswordState.update { KeyPasswordState.Active(state.input, isWrong = true) }
+      } else {
+        handleDecryptResult(result, path, meta, cachedData.userFile)
       }
     }
   }
@@ -192,16 +162,8 @@ internal constructor(
       setStepState(ValidatingDatabase, IndefiniteProgress)
 
       log.i { "Succeeded syncing: $userFile and $downloadedPath" }
-      val meta = userFile.encryptMeta
-      val decryptResult =
-        if (meta != null) {
-          decrypter(userFile.fileId, meta, downloadedPath)
-        } else {
-          val targetPath = files.decryptedZip(budgetId)
-          files.fileSystem.copy(source = downloadedPath, target = targetPath)
-          DecryptResult.NotNeeded(targetPath)
-        }
-      handleDecryptResult(decryptResult, downloadedPath, meta, userFile)
+      val decryptResult = decrypter.decrypt(budgetId, userFile, downloadedPath)
+      handleDecryptResult(decryptResult, downloadedPath, userFile.encryptMeta, userFile)
     }
   }
 
@@ -291,25 +253,9 @@ internal constructor(
   }
 
   private suspend fun importDatabase(path: Path, userFile: UserFile) {
-    // The stored file on the server might be out-of-date with a few keys
-    val result =
-      importer(userFile.fileId, path, serverUrl) { meta ->
-        meta
-          .set(CloudFileId, userFile.fileId)
-          .set(GroupId, userFile.groupId)
-          .set(LastUploaded, calendar.today())
-          .set(EncryptKeyId, userFile.encryptMeta?.keyId?.value)
-      }
-    log.i { "importResult=$result" }
-
-    when (result) {
+    when (val result = importer.import(budgetId, path, userFile)) {
       is Failure -> setStepState(ValidatingDatabase, SyncStepState.Failed(result.toString()))
-
-      is Success -> {
-        runLevelController.onBudget(budgetId, result.meta)
-        log.i { "Built new budget component from $budgetId" }
-        setStepState(ValidatingDatabase, Succeeded)
-      }
+      is Success -> setStepState(ValidatingDatabase, Succeeded)
     }
   }
 
