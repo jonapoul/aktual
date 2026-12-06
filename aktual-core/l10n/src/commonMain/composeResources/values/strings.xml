@@ -2881,6 +2881,13 @@
   <string name="settings_security_timeout_minutes_1">1 minute</string>
   <string name="settings_security_timeout_minutes_5">5 minutes</string>
   <string name="settings_security_timeout_minutes_15">15 minutes</string>
+  <string name="settings_trusted_certs">Trusted certificates</string>
+  <string name="settings_trusted_certs_desc">Certificates you chose to trust when connecting to a server. Each one only applies to its host and port. Swipe one away to stop trusting it.</string>
+  <string name="settings_trusted_certs_empty">You haven’t trusted any certificates yet. You’ll be asked when a server’s certificate isn’t trusted.</string>
+  <string name="settings_trusted_certs_trusted">Trusted %1$s</string>
+  <string name="settings_trusted_certs_expires">Expires %1$s</string>
+  <string name="settings_trusted_certs_expired">Expired %1$s</string>
+  <string name="settings_trusted_certs_remove">Remove</string>
 
   <!-- updates -->
   <string name="updates_nightly_title">Nightly build available</string>

@@ -21,10 +21,11 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RounderCardShape
 import aktual.core.ui.disambiguated
-import aktual.core.ui.formatted
 import aktual.core.ui.highlighted
+import aktual.core.ui.localDate
 import aktual.core.ui.padding
 import aktual.core.ui.plainTextClipEntry
+import aktual.core.ui.stringShort
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,9 +52,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import kotlin.time.Instant
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 @Composable
 internal fun CertificateSheet(prompt: CertificatePrompt, onAction: OnAction<ServerUrlAction>) {
@@ -97,7 +95,7 @@ private fun CertificateSheetContent(
         } else {
           Strings.serverCertMessageChanged(
             prompt.hostAndPort.toString(),
-            previous.trustedAt.localDate().formatted(),
+            previous.trustedAt.localDate().stringShort(),
           )
         },
       style = typography.bodyMedium,
@@ -223,7 +221,7 @@ private fun DetailsCard(
 
     Detail(
       label = if (isExpired) Strings.serverCertExpired else Strings.serverCertExpires,
-      value = certificate.expiresAt.localDate().formatted(),
+      value = certificate.expiresAt.localDate().stringShort(),
       isError = isExpired,
     )
 
@@ -265,8 +263,6 @@ private fun Label(text: String, isError: Boolean = false) {
 
 private fun CertificateFingerprint.inRows(): String =
   bytes.chunked(BYTES_PER_ROW).joinToString(separator = "\n") { it.joinToString(":") }
-
-private fun Instant.localDate(): LocalDate = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 private const val BYTES_PER_ROW = 8
 private val BADGE_SIZE = 40.dp

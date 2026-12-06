@@ -2,6 +2,7 @@ package aktual.prefs.ui.root
 
 import aktual.budget.model.Amount
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.Badge
 import aktual.core.icons.CloudDownload
 import aktual.core.icons.Pylon
 import aktual.core.icons.SearchAlternate
@@ -28,6 +29,7 @@ import aktual.core.nav.SecuritySettingsNavigator
 import aktual.core.nav.SystemUiSettingsNavigator
 import aktual.core.nav.ThemeSettingsNavigator
 import aktual.core.nav.TransactionSettingsNavigator
+import aktual.core.nav.TrustedCertificatesSettingsNavigator
 import aktual.core.nav.UpdateSettingsNavigator
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.ColorParameters
@@ -56,6 +58,7 @@ fun SettingsScreen(
   toThemeSettings: ThemeSettingsNavigator,
   toSystemUiSettings: SystemUiSettingsNavigator,
   toSecuritySettings: SecuritySettingsNavigator,
+  toTrustedCertificatesSettings: TrustedCertificatesSettingsNavigator,
   toFormatSettings: FormatSettingsNavigator,
   toTransactionSettings: TransactionSettingsNavigator,
   toAppIconSettings: AppIconSettingsNavigator,
@@ -77,6 +80,7 @@ fun SettingsScreen(
         NavToThemeSettings -> toThemeSettings()
         NavToSystemUiSettings -> toSystemUiSettings()
         NavToSecuritySettings -> toSecuritySettings()
+        NavToTrustedCertificatesSettings -> toTrustedCertificatesSettings()
         NavToFormatSettings -> toFormatSettings()
         NavToTransactionSettings -> toTransactionSettings()
         NavToAppIconSettings -> toAppIconSettings()
@@ -138,6 +142,11 @@ private fun SettingsScaffold(
             onClick = { onAction(NavToSecuritySettings) },
           )
         }
+        SubSettingsItem(
+          title = Strings.settingsTrustedCerts,
+          icon = AktualIcons.Badge,
+          onClick = { onAction(NavToTrustedCertificatesSettings) },
+        )
         SubSettingsItem(
           title = Strings.settingsFormatGroup,
           icon = MaterialIcons.Numbers,

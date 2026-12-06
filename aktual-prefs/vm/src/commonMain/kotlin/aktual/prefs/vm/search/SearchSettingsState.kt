@@ -19,6 +19,7 @@ enum class SettingsPage {
   Bars,
   Dialogs,
   Security,
+  TrustedCertificates,
   Format,
   Amounts,
   Dates,

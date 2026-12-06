@@ -13,6 +13,20 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.char
 
+// E.g. "Mar 14, 2027", or "14 Mar 2027" when the date format puts the day first
+@Composable
+fun LocalDate.stringShort(format: DateFormat = LocalDateFormat.current): String {
+  val month = month.stringShort()
+  return when (format) {
+    DateFormat.MmDdYyyy,
+    DateFormat.MmDdYyyyDot -> "$month $day, $year"
+    DateFormat.DdMmYyyy,
+    DateFormat.YyyyMmDd,
+    DateFormat.DdMmYyyyDot,
+    DateFormat.DdMmYyyyDash -> "$day $month $year"
+  }
+}
+
 @Composable
 fun YearMonth.stringLong(): String {
   val month = month.stringLong()

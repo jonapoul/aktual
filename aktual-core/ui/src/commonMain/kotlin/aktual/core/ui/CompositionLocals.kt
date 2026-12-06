@@ -36,8 +36,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.util.fastForEach
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.DateTimeFormat
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.Font
 
 val LocalPrivacyEnabled = compositionLocalOf { false }
@@ -115,6 +118,8 @@ val LocalBottomBarThemeAttrs =
     error("No BottomBarThemeAttrsStack value provided")
   }
 
+val LocalDateFormat = compositionLocalOf<DateFormat> { error("No DateFormat value provided") }
+
 val LocalDateFormatter =
   compositionLocalOf<DateTimeFormat<LocalDate>> { error("No LocalDateFormat value provided") }
 
@@ -123,6 +128,14 @@ val LocalDateFormatter =
 @ReadOnlyComposable
 fun LocalDate.formatted(formatter: DateTimeFormat<LocalDate> = LocalDateFormatter.current): String =
   formatter.format(this)
+
+val LocalTimeZone = staticCompositionLocalOf { TimeZone.currentSystemDefault() }
+
+@Stable
+@Composable
+@ReadOnlyComposable
+fun Instant.localDate(timeZone: TimeZone = LocalTimeZone.current): LocalDate =
+  toLocalDateTime(timeZone).date
 
 val LocalNumberFormatConfig =
   compositionLocalOf<NumberFormatConfig> { error("No NumberFormatConfig value provided") }
@@ -223,6 +236,7 @@ fun WithCompositionLocals(
   content: @Composable () -> Unit,
 ) {
   CompositionLocalProvider(
+    LocalDateFormat provides dateFormat,
     LocalDateFormatter provides dateFormat.formatter(),
     LocalNumberFormatConfig provides NumberFormatConfig(format, hideFraction),
     LocalCurrencyConfig provides CurrencyConfig(currency, currencyPosition, addCurrencySpace),

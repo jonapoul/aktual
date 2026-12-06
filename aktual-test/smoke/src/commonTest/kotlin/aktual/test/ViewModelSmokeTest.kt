@@ -43,6 +43,7 @@ import aktual.prefs.vm.advanced.AdvancedSettingsViewModel
 import aktual.prefs.vm.amounts.AmountSettingsViewModel
 import aktual.prefs.vm.appicon.AppIconSettingsViewModel
 import aktual.prefs.vm.bars.BarSettingsViewModel
+import aktual.prefs.vm.certificates.TrustedCertificatesSettingsViewModel
 import aktual.prefs.vm.dates.DateSettingsViewModel
 import aktual.prefs.vm.dialogs.DialogSettingsViewModel
 import aktual.prefs.vm.experimental.ExperimentalSettingsViewModel
@@ -197,6 +198,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun settings() = testVm<SettingsViewModel>()
 
   @Test fun securitySettings() = testVm<SecuritySettingsViewModel>()
+
+  @Test fun trustedCertificatesSettings() = testVm<TrustedCertificatesSettingsViewModel>()
 
   @Test fun systemUiSettings() = testVm<SystemUiSettingsViewModel>()
 

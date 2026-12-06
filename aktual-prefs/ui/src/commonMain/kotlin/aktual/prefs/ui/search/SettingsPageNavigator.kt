@@ -14,6 +14,7 @@ import aktual.core.nav.SettingsHighlight
 import aktual.core.nav.SystemUiSettingsNavRoute
 import aktual.core.nav.ThemeSettingsNavRoute
 import aktual.core.nav.TransactionSettingsNavRoute
+import aktual.core.nav.TrustedCertificatesSettingsNavRoute
 import aktual.core.nav.UpdateSettingsNavRoute
 import aktual.prefs.vm.search.SettingsPage
 import androidx.compose.runtime.Immutable
@@ -30,6 +31,7 @@ internal class SettingsPageNavigator(private val stack: NavStack<NavKey>) {
         Bars -> BarSettingsNavRoute(highlight)
         Dialogs -> DialogSettingsNavRoute(highlight)
         Security -> SecuritySettingsNavRoute(highlight)
+        TrustedCertificates -> TrustedCertificatesSettingsNavRoute(highlight)
         Format -> FormatSettingsNavRoute(highlight)
         Amounts -> AmountSettingsNavRoute(highlight)
         Dates -> DateSettingsNavRoute(highlight)
