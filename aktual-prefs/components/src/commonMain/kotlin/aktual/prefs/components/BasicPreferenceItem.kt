@@ -13,8 +13,8 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ProvideSurfaceColor
 import aktual.core.ui.disabledIf
-import alakazam.kotlin.ifNotNull
-import alakazam.kotlin.ifTrue
+import aktual.core.utils.ifNotNull
+import aktual.core.utils.ifTrue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
