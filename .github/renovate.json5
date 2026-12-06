@@ -34,6 +34,13 @@
     },
   ],
   "packageRules": [
-    // TBC
+    {
+      // 1.19+ pulls in kotlin-stdlib 2.5, whose metadata ProGuard 7.10 can't read. Unpin once on
+      // Kotlin 2.5 with a ProGuard that supports it.
+      "matchPackageNames": [
+        "dev.zacsweers.redacted*",
+      ],
+      "allowedVersions": "<1.19",
+    },
   ]
 }
