@@ -12,12 +12,12 @@ dependencies {
   implementation(project(":aktual-core:l10n"))
   implementation(project(":aktual-di:core"))
   implementation(project(":aktual-prefs:impl"))
-  implementation(project(":aktual-test"))
   implementation(libs.androidx.datastore.core)
   implementation(libs.androidx.datastore.prefsCore)
   implementation(libs.kotlinx.datetime)
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.logcat)
   testImplementation(project(":aktual-logging"))
+  testImplementation(project(":aktual-test"))
   testImplementation(kotlin("test"))
 }
