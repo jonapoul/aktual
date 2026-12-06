@@ -2166,66 +2166,85 @@ class EditTransactionViewModelTest {
     val categoryDao = CategoryDao(this)
     val payeeDao = PayeeDao(this)
     val transactionDao = TransactionDao(this)
+    val budgetScope = BudgetCoroutineScope(scope.backgroundScope)
     var nextPart = 1
     return EditTransactionViewModel(
       target = target,
       savedState = savedState,
       loader = TransactionLoaderImpl(transactionDao),
-      writer =
-        TransactionWriterImpl(
-          budgetSync = sync,
+      entitiesLoader =
+        EditorEntitiesLoader(
           accountDao = accountDao,
+          payeeDao = payeeDao,
           categoryDao = categoryDao,
-          payeeDao = payeeDao,
-          transactionDao = transactionDao,
-          categoryLearner = learner,
-          uuidGenerator = { savedUuid },
-          clock = Clock.System,
+          tagsDao = tags,
+          schedulesLoader =
+            SchedulesLoaderImpl(
+              scheduleDao = ScheduleDao(this),
+              accountDao = accountDao,
+              payeeDao = payeeDao,
+              preferencesDao = PreferencesDao(this, contexts),
+              calendar = TestCalendar(TODAY),
+            ),
+          budgetCalculator =
+            BudgetMonthCalculatorImpl(
+              budgetDao = BudgetDao(this, contexts),
+              preferencesDao = PreferencesDao(this, contexts),
+              calendar = TestCalendar(TODAY),
+              contexts = contexts,
+            ),
+          rulesLoader =
+            TransactionRulesLoaderImpl(
+              rulesDao = RulesDao(this),
+              contextDao = RuleContextDao(this),
+              uuidGenerator = { "uuid" },
+            ),
+          lastTransaction = lastTransaction,
+          calendar = TestCalendar(TODAY),
         ),
-      rulesLoader =
-        TransactionRulesLoaderImpl(
-          rulesDao = RulesDao(this),
-          contextDao = RuleContextDao(this),
-          uuidGenerator = { "uuid" },
+      saver =
+        TransactionSaver(
+          writer =
+            TransactionWriterImpl(
+              budgetSync = sync,
+              accountDao = accountDao,
+              categoryDao = categoryDao,
+              payeeDao = payeeDao,
+              transactionDao = transactionDao,
+              categoryLearner = learner,
+              uuidGenerator = { savedUuid },
+              clock = Clock.System,
+            ),
+          lastTransaction = lastTransaction,
+          tagCreator = TagCreatorImpl(tagsDao = tags, uuidGenerator = { "tag" }, budgetSync = sync),
         ),
-      lastTransaction = lastTransaction,
-      calendar = TestCalendar(TODAY),
-      accountDao = accountDao,
-      payeeDao = payeeDao,
-      categoryDao = categoryDao,
-      uuidGenerator = { "part-${nextPart++}" },
-      tagCreator = TagCreatorImpl(tagsDao = tags, uuidGenerator = { "tag" }, budgetSync = sync),
-      localPreferences = prefs,
-      payeeLocations =
-        PayeeLocationsImpl(
-          dao = PayeeLocationDao(this, contexts),
+      preferences =
+        EditorPreferences(
+          localPreferences = prefs,
+          preferencesDao = PreferencesDao(this, contexts),
           budgetSync = sync,
-          uuidGenerator = { "location" },
-          clock = Clock.System,
         ),
-      locationProvider = location,
-      securityPreferences = security,
-      budgetScope = BudgetCoroutineScope(scope.backgroundScope),
-      budgetSync = sync,
-      payeeMerger = merger ?: PayeeMergerImpl(payeeDao, sync),
-      renameRules = renames,
-      preferencesDao = PreferencesDao(this, contexts),
-      budgetCalculator =
-        BudgetMonthCalculatorImpl(
-          budgetDao = BudgetDao(this, contexts),
-          preferencesDao = PreferencesDao(this, contexts),
-          calendar = TestCalendar(TODAY),
-          contexts = contexts,
+      locations =
+        TransactionLocations(
+          payeeLocations =
+            PayeeLocationsImpl(
+              dao = PayeeLocationDao(this, contexts),
+              budgetSync = sync,
+              uuidGenerator = { "location" },
+              clock = Clock.System,
+            ),
+          locationProvider = location,
+          securityPreferences = security,
+          budgetScope = budgetScope,
         ),
-      schedulesLoader =
-        SchedulesLoaderImpl(
-          scheduleDao = ScheduleDao(this),
-          accountDao = accountDao,
+      unusedPayeesFinder =
+        UnusedPayeesFinder(
           payeeDao = payeeDao,
-          preferencesDao = PreferencesDao(this, contexts),
-          calendar = TestCalendar(TODAY),
+          payeeMerger = merger ?: PayeeMergerImpl(payeeDao, sync),
+          renameRules = renames,
+          budgetScope = budgetScope,
         ),
-      tagsDao = tags,
+      uuidGenerator = { "part-${nextPart++}" },
       viewModelContext = scope.viewModelContext,
     )
   }
