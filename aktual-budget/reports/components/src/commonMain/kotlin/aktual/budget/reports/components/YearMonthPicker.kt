@@ -118,11 +118,11 @@ internal fun PickDateDialogContent(
     modifier = modifier,
     title = Strings.yearMonthPickerTitle,
     buttons = {
-      DialogTextButton(text = Strings.yearMonthPickerCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
 
       DialogTextButton(
         kind = Primary,
-        text = Strings.yearMonthPickerSave,
+        text = Strings.commonSave,
         isEnabled = isWithinRange,
         onClick = { onValueChange(currentValue) },
       )

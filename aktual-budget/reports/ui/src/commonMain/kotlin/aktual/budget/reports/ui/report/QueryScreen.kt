@@ -87,7 +87,7 @@ internal fun QueryScreen(
       NameDialog(
         title = Strings.reportsFormulaQueryRename,
         placeholder = Strings.reportsFormulaQueryName,
-        confirmText = Strings.reportsFormulaQueryRenameConfirm,
+        confirmText = Strings.commonRename,
         initialName = name,
         capitalization = None,
         isValid = { it == name || isNameFree(it) },
@@ -120,15 +120,15 @@ private enum class QueryDialog {
 @Composable
 private fun DeleteQueryDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) =
   AktualAlertDialog(
-    title = Strings.reportsFormulaQueryDeleteTitle(name),
+    title = Strings.commonDeleteTitle(name),
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.reportsFormulaQueryCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         modifier = Modifier.testTag(Tags.ConfirmDeleteQuery),
         kind = Destructive,
-        text = Strings.reportsFormulaQueryDeleteConditionConfirm,
+        text = Strings.commonDelete,
         onClick = onConfirm,
       )
     },

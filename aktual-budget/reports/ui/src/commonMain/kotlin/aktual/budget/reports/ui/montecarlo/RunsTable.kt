@@ -102,7 +102,7 @@ internal fun RunsTable(
       ) {
         GroupHeading(Strings.monteCarloRunsRank, Modifier.width(RANK_WIDTH.dp))
         GroupHeading(Strings.monteCarloRunsOutcome, Modifier.weight(1f))
-        GroupHeading(Strings.monteCarloRunsEnding, Modifier.weight(1f), textAlign = End)
+        GroupHeading(Strings.commonEndingBalance, Modifier.weight(1f), textAlign = End)
         GroupHeading(Strings.monteCarloRunsWithdrawn, Modifier.weight(1f), textAlign = End)
       }
       HorizontalDivider()

@@ -231,26 +231,26 @@ private fun LogDayTopBar(
       } else if (state is Loaded) {
         Text(text = state.date.dayLabel(state.today), maxLines = 1, overflow = Ellipsis)
       } else {
-        Text(text = Strings.logsToolbar, maxLines = 1, overflow = Ellipsis)
+        Text(text = Strings.commonLogs, maxLines = 1, overflow = Ellipsis)
       }
     },
     actions = {
       if (isSearching) {
         AktualIconButton(
           imageVector = AktualIcons.Delete,
-          contentDescription = Strings.logsSearchClose,
+          contentDescription = Strings.commonCloseSearch,
           onClick = onCloseSearch,
         )
       } else {
         AktualIconButton(
           imageVector = AktualIcons.SearchAlternate,
-          contentDescription = Strings.logsSearch,
+          contentDescription = Strings.commonSearch,
           onClick = onSearch,
         )
       }
       AktualIconButton(
         imageVector = MaterialIcons.Share,
-        contentDescription = Strings.logsExport,
+        contentDescription = Strings.commonExport,
         onClick = onExport,
       )
       LogDayMenu(onScrollToTop, onScrollToBottom)
@@ -264,7 +264,7 @@ private fun LogDayMenu(onScrollToTop: () -> Unit, onScrollToBottom: () -> Unit) 
   Box {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.logsMenu,
+      contentDescription = Strings.commonMoreOptions,
       onClick = { expanded = true },
     )
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

@@ -128,16 +128,16 @@ private fun RegularHeader(
       data =
         persistentListOf(
           persistentListOf(
-            Strings.reportsBudgetAnalysisBudgeted,
+            Strings.commonBudgeted,
             data.totalBudgeted.formattedString(),
           ),
-          persistentListOf(Strings.reportsBudgetAnalysisSpent, data.totalSpent.formattedString()),
+          persistentListOf(Strings.commonSpent, data.totalSpent.formattedString()),
           persistentListOf(
             Strings.reportsBudgetAnalysisOverspending,
             data.totalOverspendingAdjustment.formattedString(),
           ),
           persistentListOf(
-            Strings.reportsBudgetAnalysisEndingBalance,
+            Strings.commonEndingBalance,
             data.endingBalance.formattedString(),
           ),
         ),

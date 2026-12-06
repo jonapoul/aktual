@@ -97,7 +97,7 @@ internal fun SplitTotal(
 internal fun SplitFieldsCard(form: TransactionForm, onEdit: (EditField) -> Unit) = DetailCard {
   val date = form.draft.date
   FieldRow(
-    label = Strings.transactionPayee,
+    label = Strings.commonPayee,
     value = form.payeeName,
     showChevron = false,
     minHeight = CompactRowHeight,
@@ -108,14 +108,14 @@ internal fun SplitFieldsCard(form: TransactionForm, onEdit: (EditField) -> Unit)
   Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
     CompactField(
       modifier = Modifier.weight(1f),
-      label = Strings.transactionAccount,
+      label = Strings.commonAccount,
       value = form.accountName,
       onClick = { onEdit(Account) },
     )
     VerticalDivider()
     CompactField(
       modifier = Modifier.weight(1f),
-      label = Strings.transactionDate,
+      label = Strings.commonDate,
       value = "${date.dayOfWeek.stringLong()} ${date.formatted()}",
       onClick = { onEdit(Date) },
     )
@@ -139,7 +139,7 @@ private fun CompactField(
     contentAlignment = CenterStart,
   ) {
     Text(
-      text = value ?: Strings.transactionNone,
+      text = value ?: Strings.commonNone,
       fontSize = CompactValueSize,
       color = if (value == null) colors.textTertiary else colors.text,
       fontStyle = if (value == null) Italic else null,
@@ -214,7 +214,7 @@ private fun AddSplitButton(onClick: () -> Unit) =
     kind = Tonal,
     modifier = Modifier.height(AddSplitHeight),
     icon = AktualIcons.Add,
-    text = Strings.transactionSplitAdd,
+    text = Strings.commonAddSplit,
     contentPadding = AddSplitPadding,
     onClick = onClick,
   )
@@ -239,12 +239,12 @@ private fun PartRow(
       PartText(
         text =
           when {
-            isOffBudget -> Strings.transactionsOffBudget
+            isOffBudget -> Strings.commonOffBudget
             part.isTransfer -> Strings.transactionsTransfer
             else -> part.categoryName
           },
         placeholder = Strings.transactionSplitChooseCategory,
-        label = Strings.transactionCategory,
+        label = Strings.commonCategory,
         fontSize = ValueSize,
         enabled = !isOffBudget && !part.isTransfer,
         onClick = { fieldState.edit(Category, id) },
@@ -253,7 +253,7 @@ private fun PartRow(
         PartText(
           text = part.payeeName,
           placeholder = Strings.transactionSplitAddPayee,
-          label = Strings.transactionPayee,
+          label = Strings.commonPayee,
           fontSize = PartDetailSize,
           onClick = { fieldState.edit(Payee, id) },
         )
@@ -261,7 +261,7 @@ private fun PartRow(
           modifier = Modifier.weight(1f, fill = false),
           text = part.part.notes?.takeIf { it.isNotBlank() },
           placeholder = Strings.transactionSplitAddNote,
-          label = Strings.transactionNotes,
+          label = Strings.commonNotes,
           fontSize = PartDetailSize,
           tags = tags,
           onClick = { fieldState.edit(Notes, id) },
@@ -363,7 +363,7 @@ private fun PartAmount(
         .height(PartAmountHeight)
         .clip(PartAmountShape)
         .then(highlight)
-        .amountClickable(menu, label = Strings.transactionAmount, onClick = onClick)
+        .amountClickable(menu, label = Strings.commonAmount, onClick = onClick)
         .padding(PartAmountPadding),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(CursorGap, Alignment.End),

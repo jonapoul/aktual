@@ -89,7 +89,7 @@ private fun RecentHeader(onSeeAll: () -> Unit, modifier: Modifier = Modifier) {
       overflow = Ellipsis,
     )
 
-    CardLink(text = Strings.homeRecentSeeAll, onClick = onSeeAll)
+    CardLink(text = Strings.commonSeeAll, onClick = onSeeAll)
   }
 }
 
@@ -140,7 +140,7 @@ private fun RecentRow(
 private fun RecentTransaction.payeeLabel(): String =
   when (transfer) {
     To -> Strings.transactionsTransferTo(payee.orEmpty())
-    From -> Strings.transactionsTransferFrom(payee.orEmpty())
+    From -> Strings.commonTransferFrom(payee.orEmpty())
     null -> payee ?: if (isSplit) Strings.transactionsSplitNoPayee else ""
   }
 

@@ -156,7 +156,7 @@ private fun CreateAccountScaffold(
           onDismissRequest = { onAction(DismissSaveError) },
           buttons = {
             DialogTextButton(
-              text = Strings.accountsCreateFailureDismiss,
+              text = Strings.commonOk,
               onClick = { onAction(DismissSaveError) },
             )
           },
@@ -177,7 +177,7 @@ private fun ColumnScope.CreateAccountForm(
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
     Text(
-      text = Strings.accountsCreateName,
+      text = Strings.commonName,
       style = typography.bodyLarge,
     )
     AktualTextField(
@@ -200,7 +200,7 @@ private fun ColumnScope.CreateAccountForm(
   ) {
     Column(modifier = Modifier.weight(1f)) {
       Text(
-        text = Strings.accountsCreateOffBudget,
+        text = Strings.commonOffBudget,
         style = typography.bodyLarge,
       )
       Text(
@@ -220,7 +220,7 @@ private fun ColumnScope.CreateAccountForm(
   if (state.groups.isNotEmpty()) {
     Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
       Text(
-        text = Strings.accountsCreateGroup,
+        text = Strings.commonGroup,
         style = typography.bodyLarge,
       )
       AccountGroupPicker(
@@ -233,7 +233,7 @@ private fun ColumnScope.CreateAccountForm(
 
   Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
     Text(
-      text = Strings.accountsCreateBalance,
+      text = Strings.commonStartingBalance,
       style = typography.bodyLarge,
     )
     Row(
@@ -261,7 +261,7 @@ private fun ColumnScope.CreateAccountForm(
   AktualButton(
     kind = Primary,
     modifier = Modifier.fillMaxWidth(),
-    text = Strings.accountsCreateSubmit,
+    text = Strings.commonCreate,
     isEnabled = state.canCreate,
     isLoading = state.isSaving,
     onClick = { onAction(Create) },

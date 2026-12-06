@@ -267,7 +267,7 @@ private fun LoginWaiting(
         isEnabled = status.link != null,
       )
       AktualButton(
-        text = Strings.bankSyncLinkLoginCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = { onAction(CancelLogin) },
       )
@@ -291,7 +291,7 @@ private fun LoginFailed(status: BankLoginStatus.Failed, modifier: Modifier = Mod
         if (status.isTimeout) {
           Strings.bankSyncLinkLoginTimeout
         } else {
-          status.cause ?: Strings.bankSyncFailureMessage
+          status.cause ?: Strings.commonUnexpectedError
         },
       style = typography.bodySmall,
       color = colors.textTertiary,

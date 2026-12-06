@@ -31,6 +31,7 @@ import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Trash
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
+import aktual.core.l10n.common_undo
 import aktual.core.l10n.transaction_error_merging_payees
 import aktual.core.l10n.transaction_location_already_saved
 import aktual.core.l10n.transaction_location_denied
@@ -40,7 +41,6 @@ import aktual.core.l10n.transaction_location_saved
 import aktual.core.l10n.transaction_location_saved_view
 import aktual.core.l10n.transaction_location_unavailable
 import aktual.core.l10n.transaction_unused_payees_merged
-import aktual.core.l10n.transaction_unused_payees_undo
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListPayeeLocationsNavigator
 import aktual.core.ui.AktualDropdownMenu
@@ -259,7 +259,7 @@ private suspend fun SnackbarHostState.showMerged(
   val result =
     showSnackbar(
       message = getString(Res.string.transaction_unused_payees_merged, event.payees.target.name),
-      actionLabel = getString(Res.string.transaction_unused_payees_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) onUndo(event)
@@ -404,7 +404,7 @@ private fun EditTransactionTopBar(
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = loaded?.mode?.form?.hasChanges == true,
-        discardText = Strings.transactionDiscardConfirm,
+        discardText = Strings.commonDiscard,
         onBack = onBack,
         onDiscard = onBack,
       )
@@ -447,7 +447,7 @@ private fun BoxScope.SaveRevertFabs(
     val hasChanges = mode.form.hasChanges
     val isGone = state.changedElsewhere == Deleted
     EditFabs(
-      saveText = Strings.transactionSave,
+      saveText = Strings.commonSave,
       discardText = Strings.transactionRevert,
       onSave = onSave,
       onDiscard = onRevert,
@@ -478,7 +478,7 @@ private fun TopBarActions(
     )
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       AktualDropdownMenuItem(
-        text = Strings.transactionDelete,
+        text = Strings.commonDelete,
         leadingIcon = AktualIcons.Trash,
         onClick = {
           expanded = false

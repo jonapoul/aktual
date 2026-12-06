@@ -144,7 +144,7 @@ internal fun LazyListScope.conditionsNode(
       hasRail = true,
       node = { IconNode(AktualIcons.Filter, colors.pillBackground, colors.pillText) },
     ) {
-      NodeHeading(Strings.editRuleWhen) {
+      NodeHeading(Strings.commonWhen) {
         ConditionsOpChip(conditionsOp, isEnabled, onSelect = { onAction(SetConditionsOp(it)) })
       }
     }
@@ -340,7 +340,7 @@ internal fun LazyListScope.actionsNode(
         if (actions.isNotEmpty()) {
           AddCard(
             modifier = Modifier.weight(1f),
-            text = Strings.editRuleAddSplit,
+            text = Strings.commonAddSplit,
             isEnabled = isEnabled,
             onClick = { onAction(AddSplit) },
           )
@@ -399,7 +399,7 @@ internal fun RuleAction.splitSummary(): String? =
     FixedAmount,
     FixedPercent -> splitAmountText()
     Remainder -> Strings.editRuleSplitRemainder
-    Formula -> options?.formula ?: Strings.editRuleSplitFormula
+    Formula -> options?.formula ?: Strings.commonFormula
     Unknown,
     null -> null
   }
@@ -537,7 +537,7 @@ private fun ScheduleCard(
 private fun ScheduleSummary(schedule: Schedule, modifier: Modifier = Modifier) =
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
     Text(
-      text = schedule.name ?: Strings.listSchedulesUnnamedSchedule,
+      text = schedule.name ?: Strings.commonUnnamedSchedule,
       style = typography.bodyLarge,
       color = if (schedule.name == null) colors.textTertiary else colors.text,
       maxLines = 2,

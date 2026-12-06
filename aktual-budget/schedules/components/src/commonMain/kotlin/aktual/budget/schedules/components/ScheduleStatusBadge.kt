@@ -44,7 +44,7 @@ fun ScheduleStatus.label(): String =
   when (this) {
     Missed -> Strings.listSchedulesStatusMissed
     Due -> Strings.listSchedulesStatusDue
-    Upcoming -> Strings.listSchedulesStatusUpcoming
+    Upcoming -> Strings.commonUpcoming
     Paid -> Strings.listSchedulesStatusPaid
     Completed -> Strings.listSchedulesStatusCompleted
     Scheduled -> Strings.listSchedulesStatusScheduled

@@ -28,7 +28,7 @@ private fun UnsupportedTypeDialog(onAction: OnAction<ChooseReportTypeAction>) {
     onDismissRequest = { onAction(DismissDialog) },
     buttons = {
       DialogTextButton(
-        text = Strings.reportsChooseTypeDisabledDialogDismiss,
+        text = Strings.commonOk,
         onClick = { onAction(DismissDialog) },
       )
     },

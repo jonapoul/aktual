@@ -252,7 +252,7 @@ private fun EditRuleScaffold(
         is Failure ->
           FailureScreen(
             modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
-            title = Strings.editRuleFailedTitle,
+            title = Strings.commonError,
             reason = state.reason,
             action = null,
           )
@@ -305,10 +305,10 @@ private fun EditRuleScaffold(
 
   if (showDiscardDialog) {
     DiscardChangesDialog(
-      title = Strings.editRuleDiscardTitle,
+      title = Strings.commonDiscardChanges,
       message = Strings.editRuleDiscardMessage,
-      confirm = Strings.editRuleDiscardConfirm,
-      cancel = Strings.editRuleDiscardCancel,
+      confirm = Strings.commonDiscard,
+      cancel = Strings.commonKeepEditing,
       onDiscard = {
         showDiscardDialog = false
         onAction(NavBack)
@@ -334,7 +334,7 @@ private fun EditRuleTopBar(
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = state is Success && state.hasChanges,
-        discardText = Strings.editRuleDiscardConfirm,
+        discardText = Strings.commonDiscard,
         onBack = onBack,
         onDiscard = onDiscard,
       )
@@ -366,8 +366,8 @@ private fun BoxScope.BottomBar(
   Column(modifier = Modifier.align(BottomEnd).fillMaxWidth(), horizontalAlignment = End) {
     val success = state as? Success
     EditFabs(
-      saveText = if (mode == Create) Strings.editRuleCreate else Strings.editRuleSave,
-      discardText = Strings.editRuleDiscardConfirm,
+      saveText = if (mode == Create) Strings.commonCreate else Strings.commonSave,
+      discardText = Strings.commonDiscard,
       onSave = { onAction(Save) },
       onDiscard = { onAction(Revert) },
       isSaveVisible = success?.hasChanges == true,
@@ -396,7 +396,7 @@ private fun MoreMenu(
     onClick = { showMenu = true },
     isEnabled = isEnabled,
     imageVector = AktualIcons.DotsHorizontalTriple,
-    contentDescription = Strings.editRuleMenu,
+    contentDescription = Strings.commonMenu,
   )
 
   AktualDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {

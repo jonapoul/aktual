@@ -134,7 +134,7 @@ private fun LockedContent(onUnlock: () -> Unit) {
     AktualButton(
       kind = Primary,
       modifier = Modifier.fillMaxWidth().height(56.dp),
-      text = Strings.appLockUnlock,
+      text = Strings.commonUnlock,
       shape = RounderCardShape,
       fontSize = textSizes.large,
       onClick = onUnlock,
@@ -167,7 +167,7 @@ private fun AppLockDisabledDialog(onDismiss: () -> Unit) {
 private fun AppLockDisabledDialogContent(onDismiss: () -> Unit) {
   AktualAlertDialogContent(
     title = Strings.appLockDisabledTitle,
-    buttons = { DialogTextButton(text = Strings.appLockDisabledOk, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonOk, onClick = onDismiss) },
   ) {
     Text(Strings.appLockDisabledMessage)
   }

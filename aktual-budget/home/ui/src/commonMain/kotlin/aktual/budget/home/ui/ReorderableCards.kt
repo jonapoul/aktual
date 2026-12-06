@@ -338,12 +338,12 @@ private fun ReorderBar(
 @Composable
 private fun HomeCardType.label(): String =
   when (this) {
-    ThisMonth -> Strings.homeCardThisMonth
+    ThisMonth -> Strings.commonThisMonth
     Attention -> Strings.homeAttentionTitle
-    Upcoming -> Strings.homeCardUpcoming
+    Upcoming -> Strings.commonUpcoming
     Recent -> Strings.homeRecentTitle
-    Accounts -> Strings.homeAccountsTitle
-    Reports -> Strings.homeCardReports
+    Accounts -> Strings.commonAccounts
+    Reports -> Strings.commonReports
   }
 
 // Fills the first column before the second. Empty cards take no space, including their gap. The

@@ -6,18 +6,17 @@ import aktual.budget.accounts.vm.close.CloseAccountEvent
 import aktual.budget.accounts.vm.manage.ManageAccountsEvent
 import aktual.core.l10n.Res
 import aktual.core.l10n.accounts_close_closed
-import aktual.core.l10n.accounts_close_deleted
 import aktual.core.l10n.accounts_close_unlink_failed
 import aktual.core.l10n.accounts_delete_unlink_failed
 import aktual.core.l10n.accounts_manage_action_failed
-import aktual.core.l10n.accounts_manage_group_deleted
 import aktual.core.l10n.accounts_manage_group_moved
 import aktual.core.l10n.accounts_manage_group_name_taken
 import aktual.core.l10n.accounts_manage_group_renamed
 import aktual.core.l10n.accounts_manage_moved
 import aktual.core.l10n.accounts_manage_reopened
-import aktual.core.l10n.accounts_manage_undo
 import aktual.core.l10n.accounts_manage_ungrouped
+import aktual.core.l10n.common_deleted_suffix
+import aktual.core.l10n.common_undo
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
 import aktual.core.ui.showWarningSnackbar
@@ -77,7 +76,7 @@ private suspend fun SnackbarHostState.showGroupDeleted(
   event: ManageAccountsEvent.GroupDeleted,
   undo: (AccountUndo) -> Unit,
 ) {
-  val message = getString(Res.string.accounts_manage_group_deleted, event.name)
+  val message = getString(Res.string.common_deleted_suffix, event.name)
   if (showUndoable(message) == ActionPerformed) undo(event.undo)
 }
 
@@ -99,12 +98,12 @@ internal suspend fun SnackbarHostState.showClosed(
     if (event.unlinkFailed) {
       showWarningSnackbar(
         message = getString(Res.string.accounts_close_unlink_failed, event.name),
-        actionLabel = getString(Res.string.accounts_manage_undo),
+        actionLabel = getString(Res.string.common_undo),
         duration = Long,
       )
     } else {
       val resource =
-        if (event.deleted) Res.string.accounts_close_deleted else Res.string.accounts_close_closed
+        if (event.deleted) Res.string.common_deleted_suffix else Res.string.accounts_close_closed
       showUndoable(getString(resource, event.name))
     }
   if (result == ActionPerformed) undo(event.undo)
@@ -115,6 +114,6 @@ internal suspend fun SnackbarHostState.showDeleted(event: CloseAccountEvent.Dele
     val message = getString(Res.string.accounts_delete_unlink_failed, event.name)
     showWarningSnackbar(message, duration = Long)
   } else {
-    showSuccessSnackbar(getString(Res.string.accounts_close_deleted, event.name))
+    showSuccessSnackbar(getString(Res.string.common_deleted_suffix, event.name))
   }
 }

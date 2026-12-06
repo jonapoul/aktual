@@ -548,7 +548,7 @@ fun NavDrawerIconButton(modifier: Modifier = Modifier) {
   AktualIconButton(
     modifier = modifier,
     imageVector = MaterialIcons.Menu,
-    contentDescription = Strings.budgetNavMenu,
+    contentDescription = Strings.commonMenu,
     onClick = openDrawer,
   )
 }

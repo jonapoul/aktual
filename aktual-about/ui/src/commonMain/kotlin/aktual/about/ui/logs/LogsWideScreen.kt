@@ -145,7 +145,7 @@ private fun WideToolbar(
     NavBackIconButton { onAction(NavBack) }
     Text(
       modifier = Modifier.width(SidebarWidth - 64.dp),
-      text = Strings.logsToolbar,
+      text = Strings.commonLogs,
       style = typography.titleLarge,
     )
     LogSearchField(
@@ -177,7 +177,7 @@ private fun WideToolbar(
 
     AktualButton(
       kind = Primary,
-      text = Strings.logsExport,
+      text = Strings.commonExport,
       onClick = onExport,
       icon = MaterialIcons.Share,
     )
@@ -447,7 +447,7 @@ private fun DetailPane(line: LogLine?) {
           }
           DisableSelection {
             AktualButton(
-              text = Strings.logsCopy,
+              text = Strings.commonCopy,
               onClick = {
                 scope.launch {
                   clipboard.setClipEntry(plainTextClipEntry(LogFileFormat.format(line)))

@@ -164,7 +164,7 @@ internal fun ReorderCategoriesScaffold(
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = hasChanges,
-            discardText = Strings.budgetingReorderDiscard,
+            discardText = Strings.commonDiscard,
             onBack = requestBack,
             onDiscard = requestBack,
           )
@@ -178,9 +178,9 @@ internal fun ReorderCategoriesScaffold(
                 if (allCollapsed) MaterialIcons.UnfoldMore else MaterialIcons.UnfoldLess,
               contentDescription =
                 if (allCollapsed) {
-                  Strings.budgetingReorderExpandAll
+                  Strings.commonExpandAllGroups
                 } else {
-                  Strings.budgetingReorderCollapseAll
+                  Strings.commonCollapseAllGroups
                 },
               onClick = { reorder.setAllCollapsed(!allCollapsed) },
             )
@@ -211,8 +211,8 @@ internal fun ReorderCategoriesScaffold(
 
           Column(modifier = Modifier.align(BottomCenter)) {
             EditFabs(
-              saveText = Strings.budgetingReorderSave,
-              discardText = Strings.budgetingReorderDiscard,
+              saveText = Strings.commonSave,
+              discardText = Strings.commonDiscard,
               onSave = onSave,
               onDiscard = onDiscard,
               isSaveVisible = state.hasChanges,
@@ -272,8 +272,8 @@ private fun ReorderList(
   val density = LocalDensity.current
   val edge = with(density) { AutoScrollEdge.toPx() }
   val speed = with(density) { AutoScrollSpeed.toPx() }
-  val moveUp = Strings.budgetingReorderMoveUp
-  val moveDown = Strings.budgetingReorderMoveDown
+  val moveUp = Strings.commonMoveUp
+  val moveDown = Strings.commonMoveDown
 
   val held = reorder.held
   LaunchedEffect(held) { if (held != null) reorder.autoScroll(held, edge, speed) }
@@ -358,9 +358,9 @@ private fun ReorderHeader(
   val group = row.group
   val label =
     if (row.isCollapsed) {
-      Strings.budgetingGroupExpand(group.name)
+      Strings.commonExpand(group.name)
     } else {
-      Strings.budgetingGroupCollapse(group.name)
+      Strings.commonCollapse(group.name)
     }
 
   Column(modifier = modifier.fillMaxWidth().background(colors.tableRowHeaderBackground)) {
@@ -449,7 +449,7 @@ private fun DragHandle(name: String, modifier: Modifier = Modifier) {
     Icon(
       modifier = Modifier.size(20.dp),
       imageVector = MaterialIcons.DragIndicator,
-      contentDescription = Strings.budgetingReorderDrag(name),
+      contentDescription = Strings.commonDrag(name),
       tint = colors.tableTextSubdued,
     )
   }
@@ -468,14 +468,14 @@ private fun HiddenLabel(modifier: Modifier = Modifier) =
 @Composable
 private fun DiscardDialog(onCancel: () -> Unit, onDiscard: () -> Unit) {
   AktualAlertDialog(
-    title = Strings.budgetingReorderDiscardTitle,
+    title = Strings.commonDiscardChanges,
     highlight = colors.warningText,
     onDismissRequest = onCancel,
     buttons = {
-      DialogTextButton(text = Strings.budgetingReorderKeepEditing, onClick = onCancel)
+      DialogTextButton(text = Strings.commonKeepEditing, onClick = onCancel)
       DialogTextButton(
         kind = Destructive,
-        text = Strings.budgetingReorderDiscard,
+        text = Strings.commonDiscard,
         onClick = onDiscard,
       )
     },

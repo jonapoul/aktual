@@ -85,7 +85,7 @@ fun ChartData.info(): ImmutableList<ChartInfo> =
     is SankeyData ->
       persistentListOf(
         ChartInfo(Strings.reportsSankeyInfoWhatTitle, Strings.reportsSankeyInfoWhat),
-        ChartInfo(Strings.reportsSankeyInfoViewsTitle, Strings.reportsSankeyInfoViews),
+        ChartInfo(Strings.commonViewOptions, Strings.reportsSankeyInfoViews),
         ChartInfo(Strings.reportsSankeyInfoDisclaimerTitle, Strings.reportsSankeyInfoDisclaimer),
       )
 

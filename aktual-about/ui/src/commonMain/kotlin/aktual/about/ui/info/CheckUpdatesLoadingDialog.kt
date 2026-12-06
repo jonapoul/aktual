@@ -57,7 +57,7 @@ internal fun CheckUpdatesLoadingDialogContent(
       }
     },
     buttons = {
-      DialogTextButton(text = Strings.infoCheckingUpdatesCancel, onClick = onCancel)
+      DialogTextButton(text = Strings.commonCancel, onClick = onCancel)
     },
   )
 }

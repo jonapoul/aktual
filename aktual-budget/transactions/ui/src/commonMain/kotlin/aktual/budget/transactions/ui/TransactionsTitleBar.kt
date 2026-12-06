@@ -125,7 +125,7 @@ internal fun TransactionsTitleBar(
         if (searching) {
           AktualIconButton(
             imageVector = AktualIcons.Delete,
-            contentDescription = Strings.transactionsSearchClose,
+            contentDescription = Strings.commonCloseSearch,
             onClick = onCloseSearch,
           )
         } else {
@@ -148,8 +148,8 @@ private const val SEARCH_SLIDE_FRACTION = 8
 private fun LoadedAccount.title(): String =
   when (this) {
     AllAccounts -> Strings.transactionsTitleAll
-    Uncategorised -> Strings.transactionsUncategorisedTitle
-    Loading -> Strings.transactionsTitleLoading
+    Uncategorised -> Strings.commonUncategorized
+    Loading -> Strings.commonLoading
     is SpecificAccount -> account.name ?: Strings.transactionsTitleNone
     is Group ->
       when (group) {
@@ -174,7 +174,7 @@ private fun TransactionsActions(
 ) {
   AktualIconButton(
     imageVector = AktualIcons.Tuning,
-    contentDescription = Strings.transactionsViewOptions,
+    contentDescription = Strings.commonViewOptions,
     onClick = onOpenViewOptions,
   )
 
@@ -231,7 +231,7 @@ private fun TransactionsMenu(
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.transactionsMenu,
+      contentDescription = Strings.commonMenu,
       onClick = { expanded = true },
     )
 
@@ -247,7 +247,7 @@ private fun TransactionsMenu(
         )
       }
       AktualDropdownMenuItem(
-        text = Strings.transactionsEditAccount,
+        text = Strings.commonEditAccount,
         leadingIcon = AktualIcons.Pencil1,
         onClick = {
           expanded = false
@@ -255,7 +255,7 @@ private fun TransactionsMenu(
         },
       )
       AktualDropdownMenuItem(
-        text = Strings.transactionsDeleteAccount,
+        text = Strings.commonDeleteAccount,
         leadingIcon = AktualIcons.Trash,
         onClick = {
           expanded = false
@@ -294,10 +294,10 @@ private fun ConfirmDeleteAccountDialog(onConfirm: () -> Unit, onCancel: () -> Un
     highlight = colors.errorText,
     onDismissRequest = onCancel,
     buttons = {
-      DialogTextButton(text = Strings.transactionsDeleteAccountCancel, onClick = onCancel)
+      DialogTextButton(text = Strings.commonCancel, onClick = onCancel)
       DialogTextButton(
         kind = Destructive,
-        text = Strings.transactionsDeleteAccountConfirm,
+        text = Strings.commonDelete,
         onClick = onConfirm,
       )
     },

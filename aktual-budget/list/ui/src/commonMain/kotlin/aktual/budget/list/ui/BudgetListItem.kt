@@ -56,7 +56,7 @@ internal fun BudgetListItem(
     actions =
       persistentListOf(
         SwipeAction(
-          text = Strings.budgetDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),

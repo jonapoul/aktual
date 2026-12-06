@@ -114,7 +114,7 @@ private fun FormulaFieldScaffold(
           AktualButton(
             kind = Primary,
             modifier = Modifier.padding(end = 8.dp).testTag(Tags.FormulaDone),
-            text = Strings.reportsFormulaEditorDone,
+            text = Strings.commonDone,
             shape = CircleShape,
             onClick = onDone,
           )
@@ -223,7 +223,7 @@ internal enum class FormulaField {
 @Composable
 private fun FormulaField.title(): String =
   when (this) {
-    Formula -> Strings.reportsFormulaEditorFormula
+    Formula -> Strings.commonFormula
     ColorRule -> Strings.reportsFormulaViewerColorRule
   }
 

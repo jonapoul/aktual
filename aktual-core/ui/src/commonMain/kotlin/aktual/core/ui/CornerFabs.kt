@@ -209,7 +209,7 @@ private fun ExpandingSearchFab(
 
         AktualIconButton(
           imageVector = AktualIcons.Close,
-          contentDescription = Strings.searchClose,
+          contentDescription = Strings.commonCloseSearch,
           onClick = {
             focusManager.clearFocus()
             onClose()

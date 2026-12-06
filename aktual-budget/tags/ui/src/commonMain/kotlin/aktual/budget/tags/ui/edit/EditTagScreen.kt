@@ -221,8 +221,8 @@ private fun EditTagScaffold(
       // New tags always show save, since there's nothing saved to compare against
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.tagsCreateSave,
-          discardText = Strings.tagsDiscardConfirm,
+          saveText = Strings.commonSave,
+          discardText = Strings.commonDiscard,
           onSave = { onAction(SaveTag) },
           onDiscard = {
             editing?.let { tag ->
@@ -241,10 +241,10 @@ private fun EditTagScaffold(
 
       if (showDiscardDialog) {
         DiscardChangesDialog(
-          title = Strings.tagsDiscardTitle,
-          message = Strings.tagsDiscardMessage,
-          confirm = Strings.tagsDiscardConfirm,
-          cancel = Strings.tagsDiscardCancel,
+          title = Strings.commonDiscardChanges,
+          message = Strings.commonUnsavedChangesLost,
+          confirm = Strings.commonDiscard,
+          cancel = Strings.commonCancel,
           onDiscard = {
             showDiscardDialog = false
             onAction(NavigateBack)
@@ -275,7 +275,7 @@ private fun EditTagTopBar(
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = hasChanges,
-        discardText = Strings.tagsDiscardConfirm,
+        discardText = Strings.commonDiscard,
         onBack = onBack,
         onDiscard = onDiscard,
       )
@@ -294,7 +294,7 @@ private fun SaveErrorDialog(message: String, onDismiss: () -> Unit) {
     title = Strings.tagsSaveFailureTitle,
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
-    buttons = { DialogTextButton(text = Strings.tagsSaveFailureDismiss, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonOk, onClick = onDismiss) },
     content = { Text(message) },
   )
 }
@@ -322,11 +322,11 @@ private fun EditTagContent(
     verticalArrangement = Arrangement.spacedBy(EditTagDS.fieldSpacing),
   ) {
     EditTagCard {
-      Field(label = Strings.tagsCreateTagLabel, required = true) {
+      Field(label = Strings.commonTag, required = true) {
         val isBlank = tagState.text.isBlank()
         val error =
           when {
-            isBlank -> Strings.tagsCreateTagRequired
+            isBlank -> Strings.commonRequired
             duplicateName == Visible -> Strings.tagsCreateTagDuplicate
             duplicateName == Hidden -> Strings.tagsCreateTagDuplicateHidden
             else -> null

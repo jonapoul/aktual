@@ -61,7 +61,7 @@ internal fun ApiKeyLogin(
           .focusRequester(keyboardFocusRequester(keyboard)),
       state = apiKeyTextState,
       isEnabled = !isLoading,
-      placeholderText = Strings.loginApiKeyHint,
+      placeholderText = Strings.commonApiKey,
       outputTransformation = PasswordTransformation,
       keyboardOptions =
         KeyboardOptions(

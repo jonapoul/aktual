@@ -41,7 +41,7 @@ internal fun LicenseSortingBottomSheet(
 private fun LicenseSorting.string(): String =
   when (this) {
     ByArtifact -> Strings.licensesSortByArtifact
-    ByName -> Strings.licensesSortByName
+    ByName -> Strings.commonSortByName
     ByLicense -> Strings.licensesSortByLicense
   }
 

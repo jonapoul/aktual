@@ -43,7 +43,7 @@ private fun <F> SortSheetContent(
   modifier: Modifier = Modifier,
 ) =
   Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
-    Text(text = Strings.sort, style = typography.headlineSmall)
+    Text(text = Strings.commonSort, style = typography.headlineSmall)
 
     VerticalSpacer(12.dp)
 

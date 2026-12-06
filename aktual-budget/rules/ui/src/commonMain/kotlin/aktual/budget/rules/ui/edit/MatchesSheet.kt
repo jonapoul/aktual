@@ -223,7 +223,7 @@ private fun MatchCard(
 
 @Composable
 private fun MatchChange.string(): String {
-  val none = Strings.editRuleMatchesEmptyValue
+  val none = Strings.commonNone
   return when (this) {
     is Named -> Strings.editRuleMatchesChange(field.label(), from ?: none, to ?: none)
     is Moved -> Strings.editRuleMatchesChange(Field.Date.label(), from.formatted(), to.formatted())

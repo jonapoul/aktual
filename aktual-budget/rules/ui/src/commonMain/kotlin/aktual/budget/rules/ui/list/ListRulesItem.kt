@@ -70,7 +70,7 @@ internal fun ListRulesItem(
     actions =
       persistentListOf(
         SwipeAction(
-          text = Strings.rulesItemDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),

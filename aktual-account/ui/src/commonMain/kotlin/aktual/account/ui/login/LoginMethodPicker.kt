@@ -51,9 +51,9 @@ internal fun LoginMethodPicker(
 @Composable
 private fun LoginMethod.string(): String =
   when (this) {
-    Password -> Strings.loginMethodPassword
+    Password -> Strings.commonPassword
     Header -> Strings.loginMethodHeader
     OpenId -> Strings.loginMethodOpenid
-    ApiKey -> Strings.loginMethodApiKey
-    Unknown -> Strings.loginMethodUnknown
+    ApiKey -> Strings.commonApiKey
+    Unknown -> Strings.commonUnknown
   }

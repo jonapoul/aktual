@@ -167,11 +167,11 @@ private fun ManageAccountsScaffold(
           is Failure ->
             FailureScreen(
               modifier = Modifier.padding(padding),
-              title = Strings.accountsManageFailed,
+              title = Strings.commonLoadAccountsFailed,
               reason = state.message,
               action =
                 FailureAction(
-                  text = { Strings.syncRetry },
+                  text = { Strings.commonRetry },
                   icon = AktualIcons.Refresh,
                   onClick = { onAction(Retry) },
                 ),
@@ -196,7 +196,7 @@ private fun AddMenu(onAction: OnAction<ManageAccountsAction>, modifier: Modifier
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.Add,
-      contentDescription = Strings.accountsManageAdd,
+      contentDescription = Strings.commonAdd,
       onClick = { expanded = true },
     )
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -208,7 +208,7 @@ private fun AddMenu(onAction: OnAction<ManageAccountsAction>, modifier: Modifier
         },
       )
       AktualDropdownMenuItem(
-        text = Strings.accountsManageNewGroup,
+        text = Strings.commonNewGroup,
         onClick = {
           expanded = false
           onAction(Show(CreateGroupDialog))
@@ -256,7 +256,7 @@ private fun AccountsList(
   ) {
     section(
       side = OnBudget,
-      title = { Strings.accountsManageOnBudget },
+      title = { Strings.commonOnBudget },
       section = state.onBudget,
       lines = drag.lines(OnBudget, sections),
       drag = drag,
@@ -264,7 +264,7 @@ private fun AccountsList(
     )
     section(
       side = OffBudget,
-      title = { Strings.accountsManageOffBudget },
+      title = { Strings.commonOffBudget },
       section = state.offBudget,
       lines = drag.lines(OffBudget, sections),
       drag = drag,
@@ -328,8 +328,8 @@ private fun LazyItemScope.DraggableLine(
   }
 
   val haptics = LocalHapticFeedback.current
-  val moveUp = Strings.accountsManageMoveUp
-  val moveDown = Strings.accountsManageMoveDown
+  val moveUp = Strings.commonMoveUp
+  val moveDown = Strings.commonMoveDown
   val isDragged = drag.dragged == line.key
   val elevation by animateDpAsState(if (drag.held == line.key) 8.dp else 0.dp)
   val modifier =

@@ -118,7 +118,7 @@ internal fun CrashReportScaffold(
           if (state is Loaded) {
             AktualIconButton(
               imageVector = AktualIcons.Trash,
-              contentDescription = Strings.crashesDelete,
+              contentDescription = Strings.commonDelete,
               onClick = { showDelete = true },
             )
           }
@@ -258,7 +258,7 @@ private fun CrashReportBottomBar(onReport: () -> Unit, onExport: () -> Unit) =
       AktualButton(
         kind = Primary,
         modifier = Modifier.weight(1f),
-        text = Strings.crashesExport,
+        text = Strings.commonExport,
         onClick = onExport,
         icon = MaterialIcons.Share,
       )
@@ -273,7 +273,7 @@ private fun ReportIssueDialog(onExport: () -> Unit, onOpen: () -> Unit, onDismis
     onDismissRequest = onDismiss,
     icon = MaterialIcons.OpenInNew,
     buttons = {
-      DialogTextButton(text = Strings.crashesCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(text = Strings.crashesReportExport, onClick = onExport)
       DialogTextButton(kind = Primary, text = Strings.crashesReportOpen, onClick = onOpen)
     },

@@ -160,7 +160,7 @@ private fun BankSyncProviderSetupContent(
     providerSite(state.source)?.let { site ->
       AktualButton(
         modifier = Modifier.fillMaxWidth(),
-        text = Strings.bankSyncSetupOpenSite(providerName(state.source)),
+        text = Strings.commonOpen(providerName(state.source)),
         onClick = { onAction(OpenProviderSite(site)) },
       )
     }

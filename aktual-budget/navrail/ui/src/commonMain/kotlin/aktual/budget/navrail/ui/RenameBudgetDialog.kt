@@ -50,10 +50,10 @@ private fun RenameBudgetDialogContent(
   AktualAlertDialogContent(
     title = Strings.budgetNavMenuRenameBudget,
     buttons = {
-      DialogTextButton(text = Strings.budgetNavRenameCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
-        text = Strings.budgetNavRenameConfirm,
+        text = Strings.commonRename,
         isEnabled = enabled,
         onClick = { onConfirm(name) },
       )
@@ -62,7 +62,7 @@ private fun RenameBudgetDialogContent(
       AktualTextField(
         modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester()),
         state = state,
-        placeholderText = Strings.budgetNavRenamePlaceholder,
+        placeholderText = Strings.commonBudgetName,
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = Sentences, imeAction = Done),
         onKeyboardAction = { if (enabled) onConfirm(name) },

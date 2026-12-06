@@ -159,7 +159,7 @@ private fun UpcomingHeader(
       overflow = Ellipsis,
     )
 
-    CardLink(text = Strings.homeUpcomingSeeAll, onClick = onSeeAll)
+    CardLink(text = Strings.commonSeeAll, onClick = onSeeAll)
   }
 }
 
@@ -267,7 +267,7 @@ private fun Schedule.dueString(today: LocalDate): String {
   val days = today.daysUntil(nextDate)
   return when {
     days < 0 -> Strings.homeUpcomingOverdue
-    days == 0 -> Strings.homeUpcomingToday
+    days == 0 -> Strings.commonToday
     days == 1 -> Strings.homeUpcomingTomorrow
     else -> Plurals.homeUpcomingInDays(days, days)
   }

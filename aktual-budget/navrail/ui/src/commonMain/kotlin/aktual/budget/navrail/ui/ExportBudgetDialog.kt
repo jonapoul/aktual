@@ -44,7 +44,7 @@ internal fun ExportBudget(
 ) {
   val state by viewModel.state.collectAsState()
   val handler =
-    rememberFileExportHandler(mimeType = "application/zip", saveTitle = Strings.budgetExportSave)
+    rememberFileExportHandler(mimeType = "application/zip", saveTitle = Strings.commonSaveToFile)
   val currentOnDismiss by rememberUpdatedState(onDismiss)
 
   LaunchedEffect(viewModel, handler) {
@@ -85,7 +85,7 @@ private fun ExportBudgetDialogContent(
 ) =
   AktualAlertDialogContent(
     title = Strings.budgetNavMenuExportBudget,
-    buttons = { DialogTextButton(text = Strings.budgetExportClose, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonClose, onClick = onDismiss) },
     content = {
       Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = spacedBy(Dimens.Large)) {
         Text(
@@ -120,13 +120,13 @@ private fun ExportBudgetDialogContent(
             if (canShare) {
               ExportTargetRow(
                 icon = MaterialIcons.Share,
-                text = Strings.budgetExportShare,
+                text = Strings.commonShare,
                 onClick = { onExport(ExportBudgetTarget.Share) },
               )
             }
             ExportTargetRow(
               icon = MaterialIcons.Save,
-              text = Strings.budgetExportSave,
+              text = Strings.commonSaveToFile,
               onClick = { onExport(ExportBudgetTarget.Save) },
             )
           }

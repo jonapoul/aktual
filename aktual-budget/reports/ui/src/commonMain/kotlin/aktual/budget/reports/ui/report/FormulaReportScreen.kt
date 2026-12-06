@@ -221,7 +221,7 @@ private fun FormulaDialogs(
       NameDialog(
         title = Strings.reportsDashboardRenameReport,
         placeholder = Strings.reportsDashboardReportName,
-        confirmText = Strings.reportsDashboardNameSave,
+        confirmText = Strings.commonSave,
         initialName = loaded?.draft?.name.orEmpty(),
         onConfirm = { name ->
           onEdit { it.copy(name = name) }
@@ -267,7 +267,7 @@ internal fun NewQueryDialog(
   NameDialog(
     title = Strings.reportsFormulaQueryNew,
     placeholder = Strings.reportsFormulaQueryName,
-    confirmText = Strings.reportsFormulaQueryCreate,
+    confirmText = Strings.commonCreate,
     capitalization = None,
     isValid = { it !in queries },
     onDismiss = onDismiss,
@@ -367,7 +367,7 @@ internal fun FormulaReportScaffold(
       // Discard reverts and keeps editing
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.reportsFormulaEditorSave,
+          saveText = Strings.commonSave,
           discardText = Strings.reportsFormulaEditorClose,
           onSave = { onAction(Save) },
           onDiscard = { onAction(Revert) },
@@ -494,8 +494,7 @@ private fun Settings(
     }
 
   Section(
-    label =
-      if (isEditing) Strings.reportsFormulaEditorReport else Strings.reportsFormulaEditorFormula,
+    label = if (isEditing) Strings.reportsFormulaEditorReport else Strings.commonFormula,
   ) {
     AnimatedVisibility(
       visible = isEditing,
@@ -503,7 +502,7 @@ private fun Settings(
       exit = fadeOut() + shrinkVertically(),
     ) {
       Column {
-        ValueRow(label = Strings.reportsFormulaEditorName, onClick = open(EditName)) {
+        ValueRow(label = Strings.commonName, onClick = open(EditName)) {
           Value(
             text =
               draft.name.takeUnless { it.isNullOrBlank() } ?: Strings.reportsFormulaViewerNotSet,
@@ -519,7 +518,7 @@ private fun Settings(
         exit = fadeOut() + shrinkHorizontally(),
       ) {
         Text(
-          text = Strings.reportsFormulaEditorFormula,
+          text = Strings.commonFormula,
           style = typography.bodyLarge,
           color = colors.tableText,
         )

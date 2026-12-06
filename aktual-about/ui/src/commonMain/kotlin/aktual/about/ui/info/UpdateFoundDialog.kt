@@ -63,7 +63,7 @@ internal fun UpdateFoundDialogContent(
       TextContent(Strings.infoUpdateFoundLatest, latestVersion, Tags.UpdateAvailableNewVersion)
     },
     buttons = {
-      DialogTextButton(text = Strings.infoUpdateFoundDismiss, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonDismiss, onClick = onDismiss)
       DialogTextButton(
         modifier = Modifier.testTag(Tags.UpdateAvailableDownloadButton),
         kind = Primary,

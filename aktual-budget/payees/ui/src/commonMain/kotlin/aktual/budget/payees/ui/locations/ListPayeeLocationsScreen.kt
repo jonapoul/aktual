@@ -202,10 +202,10 @@ private fun ListPayeeLocationsContent(
     is Failure ->
       FailureScreen(
         title = Strings.payeesLocationsFailure,
-        reason = state.cause ?: Strings.payeesFailureDefaultMessage,
+        reason = state.cause ?: Strings.commonUnknownCause,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(Retry) },
           ),
@@ -294,13 +294,13 @@ private fun ListPayeeLocationsMenu(onSort: () -> Unit, modifier: Modifier = Modi
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.payeesLocationsMenu,
+      contentDescription = Strings.commonMenu,
       onClick = { expanded = true },
     )
 
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       AktualDropdownMenuItem(
-        text = Strings.sort,
+        text = Strings.commonSort,
         leadingIcon = MaterialIcons.Sort,
         onClick = {
           expanded = false
@@ -314,7 +314,7 @@ private fun ListPayeeLocationsMenu(onSort: () -> Unit, modifier: Modifier = Modi
 @Composable
 private fun PayeeLocationSort.Field.label(): String =
   when (this) {
-    PayeeName -> Strings.payeesLocationsSortPayee
+    PayeeName -> Strings.commonPayee
     DateSaved -> Strings.payeesLocationsSortDateSaved
   }
 

@@ -153,7 +153,7 @@ private fun SettingsScaffold(
           onClick = { onAction(NavToFormatSettings) },
         )
         SubSettingsItem(
-          title = Strings.settingsTransactions,
+          title = Strings.commonTransactions,
           icon = MaterialIcons.ReceiptLong,
           onClick = { onAction(NavToTransactionSettings) },
         )
@@ -176,7 +176,7 @@ private fun BudgetSettingsGroup(budgetName: String?, onAction: OnAction<Settings
   PreferenceGroup(
     title =
       when {
-        budgetName == null -> Strings.settingsBudgetGroup
+        budgetName == null -> Strings.commonBudget
         budgetName.isBlank() -> Strings.settingsBudgetUnnamed
         else -> budgetName
       },
@@ -191,7 +191,7 @@ private fun BudgetSettingsGroup(budgetName: String?, onAction: OnAction<Settings
       onClick = { onAction(NavToAmountSettings) },
     )
     SubSettingsItem(
-      title = Strings.settingsFormatDatesGroup,
+      title = Strings.commonDates,
       subtitle = DatesExample.formatted(),
       icon = MaterialIcons.CalendarViewWeek,
       isEnabled = isBudgetOpen,

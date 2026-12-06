@@ -102,11 +102,11 @@ private fun FontSizeDialogContent(
   AktualAlertDialogContent(
     title = Strings.reportsFormulaEditorFontSize,
     buttons = {
-      DialogTextButton(text = Strings.reportsFormulaEditorCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         modifier = Modifier.testTag(Tags.ApplyFontSize),
         kind = Primary,
-        text = Strings.reportsFormulaEditorApply,
+        text = Strings.commonApply,
         onClick = onApply,
       )
     },

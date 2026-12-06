@@ -231,12 +231,12 @@ private fun HeaderRow(columns: Columns) =
   ) {
     Box(Modifier.width(EXPAND_WIDTH))
     GroupHeading(Strings.monteCarloDetailAge, Modifier.width(AGE_WIDTH))
-    AmountHeading(Strings.monteCarloDetailStart)
+    AmountHeading(Strings.commonStartingBalance)
     if (columns.hasContributions) AmountHeading(Strings.monteCarloDetailContributions)
     if (columns.hasIncome) AmountHeading(Strings.monteCarloDetailIncome)
     AmountHeading(Strings.monteCarloDetailWithdrawal)
     if (columns.hasLumpSums) AmountHeading(Strings.monteCarloDetailLumpSum)
-    AmountHeading(Strings.monteCarloDetailSpent)
+    AmountHeading(Strings.commonSpent)
     AmountHeading(Strings.monteCarloDetailGrowth)
     GroupHeading(
       Strings.monteCarloDetailReturn,
@@ -250,7 +250,7 @@ private fun HeaderRow(columns: Columns) =
         textAlign = End,
       )
     }
-    AmountHeading(Strings.monteCarloDetailEnd)
+    AmountHeading(Strings.commonEndingBalance)
   }
 
 @Composable

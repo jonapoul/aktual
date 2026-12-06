@@ -185,7 +185,7 @@ fun AmountKeypad(
     AktualButton(
       kind = Primary,
       modifier = Modifier.fillMaxWidth().height(AmountFieldDS.keyHeight),
-      text = Strings.inputDone,
+      text = Strings.commonDone,
       isEnabled = canFinish,
       onClick = {
         haptics.performHapticFeedback(Confirm)

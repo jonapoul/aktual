@@ -197,7 +197,7 @@ private fun MoreMenu(onAction: OnAction<ManageStorageAction>) {
   Box {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.storageMenu,
+      contentDescription = Strings.commonMoreOptions,
       onClick = { showMenu = true },
     )
 
@@ -314,16 +314,16 @@ private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStora
       ConfirmDialog(
         title = Strings.storageClearAllFilesTitle,
         message = Strings.storageClearAllFilesMessage,
-        confirmText = Strings.storageConfirmDelete,
+        confirmText = Strings.commonDelete,
         onConfirm = { onAction(ConfirmClearAllFiles) },
         onAction = onAction,
       )
 
     is StorageDialog.ConfirmClearBudget ->
       ConfirmDialog(
-        title = Strings.storageClearBudgetTitle(dialog.name),
+        title = Strings.commonDeleteTitle(dialog.name),
         message = Strings.storageClearBudgetMessage,
-        confirmText = Strings.storageConfirmDelete,
+        confirmText = Strings.commonDelete,
         onConfirm = { onAction(ConfirmClearBudget(dialog.id)) },
         onAction = onAction,
       )
@@ -332,7 +332,7 @@ private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStora
       ConfirmDialog(
         title = Strings.storageClearCacheTitle,
         message = Strings.storageClearCacheMessage,
-        confirmText = Strings.storageConfirmClear,
+        confirmText = Strings.commonClear,
         onConfirm = { onAction(ConfirmClearCache) },
         onAction = onAction,
       )
@@ -341,7 +341,7 @@ private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStora
       ConfirmDialog(
         title = Strings.storageClearLogsTitle,
         message = Strings.storageClearLogsMessage,
-        confirmText = Strings.storageConfirmClear,
+        confirmText = Strings.commonClear,
         onConfirm = { onAction(ConfirmClearLogs) },
         onAction = onAction,
       )
@@ -350,7 +350,7 @@ private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStora
       ConfirmDialog(
         title = Strings.storageClearPrefsTitle,
         message = Strings.storageClearPrefsMessage,
-        confirmText = Strings.storageConfirmClear,
+        confirmText = Strings.commonClear,
         onConfirm = { onAction(ConfirmClearPreferences) },
         onAction = onAction,
       )
@@ -369,7 +369,7 @@ private fun ConfirmDialog(
     title = title,
     onDismissRequest = { onAction(DismissDialog) },
     buttons = {
-      DialogTextButton(text = Strings.storageCancel, onClick = { onAction(DismissDialog) })
+      DialogTextButton(text = Strings.commonCancel, onClick = { onAction(DismissDialog) })
       DialogTextButton(kind = Destructive, text = confirmText, onClick = onConfirm)
     },
   ) {

@@ -207,7 +207,7 @@ private fun TextChartButtons(
       if (hasChanges) {
         AktualButton(
           modifier = Modifier.weight(1f),
-          text = Strings.reportsTextDiscard,
+          text = Strings.commonDiscard,
           kind = Destructive,
           variant = Secondary,
           onClick = onCancel,
@@ -215,7 +215,7 @@ private fun TextChartButtons(
       } else {
         AktualButton(
           modifier = Modifier.weight(1f),
-          text = Strings.reportsTextCancel,
+          text = Strings.commonCancel,
           variant = Secondary,
           onClick = onCancel,
         )
@@ -224,7 +224,7 @@ private fun TextChartButtons(
       AktualButton(
         kind = Primary,
         modifier = Modifier.weight(1f),
-        text = Strings.reportsTextSave,
+        text = Strings.commonSave,
         isEnabled = hasChanges,
         icon = AktualIcons.Check,
         onClick = onSave,

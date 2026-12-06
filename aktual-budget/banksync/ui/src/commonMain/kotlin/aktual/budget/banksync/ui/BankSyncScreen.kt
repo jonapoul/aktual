@@ -229,10 +229,10 @@ private fun BankSyncContent(
       is Failure -> {
         FailureScreen(
           title = Strings.bankSyncFailureTitle,
-          reason = state.cause ?: Strings.bankSyncFailureMessage,
+          reason = state.cause ?: Strings.commonUnexpectedError,
           action =
             FailureAction(
-              text = { Strings.syncRetry },
+              text = { Strings.commonRetry },
               icon = AktualIcons.Refresh,
               onClick = { onAction(Reload) },
             ),

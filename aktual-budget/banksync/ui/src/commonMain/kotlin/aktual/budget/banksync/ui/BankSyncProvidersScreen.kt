@@ -267,7 +267,7 @@ private fun ResetDialog(name: String, onDismiss: () -> Unit, onConfirm: () -> Un
     title = Strings.bankSyncProvidersResetTitle(name),
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.bankSyncProvidersResetCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Destructive,
         text = Strings.bankSyncProvidersResetConfirm,

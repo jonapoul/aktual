@@ -63,7 +63,7 @@ internal fun SwipeablePayeeLocationRow(
     actions =
       persistentListOf(
         SwipeAction(
-          text = Strings.payeesDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),

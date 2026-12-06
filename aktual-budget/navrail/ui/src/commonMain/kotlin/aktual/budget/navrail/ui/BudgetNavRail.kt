@@ -628,8 +628,8 @@ private fun SideNavRail(
         )
       }
       NavigationRailItem(
-        icon = { Icon(MaterialIcons.Menu, contentDescription = Strings.budgetNavMenu) },
-        label = { Text(text = Strings.budgetNavMenu, color = LocalContentColor.current) },
+        icon = { Icon(MaterialIcons.Menu, contentDescription = Strings.commonMenu) },
+        label = { Text(text = Strings.commonMenu, color = LocalContentColor.current) },
         alwaysShowLabel = true,
         // secondary tabs are opened from the menu, so highlight it while one of those is showing
         selected = selectedTab in SecondaryTabs,
@@ -672,12 +672,12 @@ private fun Colors.navRailItem(): NavigationRailItemColors =
 internal fun BudgetTab.label(): String =
   when (this) {
     BudgetTab.Home -> Strings.homeTitle
-    Budget -> Strings.budgetingTitle
-    Transactions -> Strings.transactionsTitle
-    BudgetTab.Reports -> Strings.reportsTitle
-    Schedules -> Strings.listSchedulesTitle
-    Rules -> Strings.rulesTitle
-    Tags -> Strings.tagsTitle
+    Budget -> Strings.commonBudget
+    Transactions -> Strings.commonTransactions
+    BudgetTab.Reports -> Strings.commonReports
+    Schedules -> Strings.commonSchedules
+    Rules -> Strings.commonRules
+    Tags -> Strings.commonTags
     Payees -> Strings.payeesTitle
     BankSync -> Strings.bankSyncTitle
   }
@@ -776,7 +776,7 @@ private fun BudgetMenu(
       }
       if (canManageApiKeys) {
         AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuApiKeys,
+          text = Strings.commonApiKeys,
           leadingIcon = AktualIcons.Code,
           onClick = {
             onDismissRequest()
@@ -836,7 +836,7 @@ private fun BudgetMenu(
           },
         )
         AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuLogOut,
+          text = Strings.commonLogOut,
           leadingIcon = MaterialIcons.Logout,
           onClick = {
             onDismissRequest()
@@ -845,7 +845,7 @@ private fun BudgetMenu(
         )
       }
       AktualDropdownMenuItem(
-        text = Strings.budgetNavMenuSettings,
+        text = Strings.commonSettings,
         leadingIcon = AktualIcons.Cog,
         onClick = {
           onDismissRequest()
@@ -853,7 +853,7 @@ private fun BudgetMenu(
         },
       )
       AktualDropdownMenuItem(
-        text = Strings.budgetNavMenuAbout,
+        text = Strings.commonAbout,
         leadingIcon = AktualIcons.InformationOutline,
         onClick = {
           onDismissRequest()

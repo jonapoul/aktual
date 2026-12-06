@@ -169,7 +169,7 @@ private fun Header(
       VerticalSpacer(4.dp)
 
       Text(
-        text = Strings.reportsBalanceForecastEnding,
+        text = Strings.commonEndingBalance,
         textAlign = End,
         style = typography.bodySmall,
         color = colors.textTertiary,

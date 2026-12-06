@@ -85,12 +85,12 @@ private fun CreateBudgetDialogContent(
   val isCreating = state is Creating
   val enabled = error == null && !isCreating
   AktualAlertDialogContent(
-    title = Strings.budgetCreateTitle,
+    title = Strings.commonCreateBudget,
     buttons = {
-      DialogTextButton(text = Strings.budgetCreateCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
-        text = Strings.budgetCreateConfirm,
+        text = Strings.commonCreate,
         isEnabled = enabled,
         onClick = { onCreate(name) },
       )
@@ -100,7 +100,7 @@ private fun CreateBudgetDialogContent(
         AktualTextField(
           modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester()),
           state = nameState,
-          placeholderText = Strings.budgetCreatePlaceholder,
+          placeholderText = Strings.commonBudgetName,
           singleLine = true,
           keyboardOptions = KeyboardOptions(capitalization = Sentences, imeAction = Done),
           onKeyboardAction = { if (enabled) onCreate(name) },
@@ -126,7 +126,7 @@ private fun CreateBudgetDialogContent(
 @Composable
 private fun UploadFailedDialogContent(failure: UploadResult.Failure, onOpen: () -> Unit) =
   AktualAlertDialogContent(
-    title = Strings.budgetCreateTitle,
+    title = Strings.commonCreateBudget,
     buttons = {
       DialogTextButton(kind = Primary, text = Strings.budgetCreateOpen, onClick = onOpen)
     },

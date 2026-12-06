@@ -118,7 +118,7 @@ private fun ApiKeysScaffold(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton(onClick = { onAction(NavBack) }) },
-        title = { Text(text = Strings.apiKeysTitle) },
+        title = { Text(text = Strings.commonApiKeys) },
       )
     },
   ) { innerPadding ->
@@ -136,7 +136,7 @@ private fun ApiKeysScaffold(
       CornerFabs(
         end = {
           AktualFab(
-            text = Strings.apiKeysFabAdd,
+            text = Strings.commonAdd,
             icon = AktualIcons.Add,
             isVisible = state is Loaded,
             isExpanded = scrollState.isScrollingUp(),
@@ -171,10 +171,10 @@ private fun ApiKeysContent(
       FailureScreen(
         modifier = modifier.padding(contentPadding),
         title = Strings.apiKeysFailure,
-        reason = state.cause ?: Strings.apiKeysFailureDefault,
+        reason = state.cause ?: Strings.commonPleaseTryAgain,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(Retry) },
           ),
@@ -269,7 +269,7 @@ private fun KeyItem(
       }
     }
 
-    AktualButton(text = Strings.apiKeysRevoke, onClick = { onAction(Revoke(key)) })
+    AktualButton(text = Strings.commonRevoke, onClick = { onAction(Revoke(key)) })
   }
 }
 

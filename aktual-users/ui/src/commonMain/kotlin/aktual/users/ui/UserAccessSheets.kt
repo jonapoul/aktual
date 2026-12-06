@@ -100,7 +100,7 @@ private fun GrantAccessSheetContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.userAccessCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
@@ -140,14 +140,14 @@ private fun RevokeAccessSheetContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.userAccessCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
       AktualButton(
         modifier = Modifier.weight(1f),
         kind = Destructive,
-        text = Strings.userAccessRevoke,
+        text = Strings.commonRevoke,
         isLoading = sheet.isBusy,
         onClick = onConfirm,
       )
@@ -172,7 +172,7 @@ private fun TransferOwnershipSheetContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.userAccessCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )

@@ -127,10 +127,10 @@ internal fun FilterNameDialog(
           Strings.transactionsFilterRename
         },
       buttons = {
-        DialogTextButton(text = Strings.transactionsFilterNameCancel, onClick = onDismiss)
+        DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
         DialogTextButton(
           kind = Primary,
-          text = Strings.transactionsFilterNameConfirm,
+          text = Strings.commonSave,
           isEnabled = enabled,
           onClick = { onConfirm(name) },
         )

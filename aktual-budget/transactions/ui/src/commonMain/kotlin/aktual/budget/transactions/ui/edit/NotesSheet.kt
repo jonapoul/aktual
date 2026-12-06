@@ -70,9 +70,9 @@ internal fun NotesSheet(
     rememberTextFieldState(initialText = initial, initialSelection = TextRange(0, initial.length))
 
   EditorSheet(
-    title = Strings.transactionNotes,
-    cancelText = Strings.transactionSheetCancel,
-    confirmText = Strings.transactionSheetDone,
+    title = Strings.commonNotes,
+    cancelText = Strings.commonCancel,
+    confirmText = Strings.commonDone,
     canConfirm = true,
     onDismiss = onDismiss,
     onConfirm = { onSave(text.text.toString()) },
@@ -174,7 +174,7 @@ private fun CreateTagChip(name: String, onClick: () -> Unit) =
       contentDescription = null,
       modifier = Modifier.size(NotesSheetDS.createIconSize),
     )
-    Text(text = Strings.transactionNotesCreateTag, maxLines = 1)
+    Text(text = Strings.commonCreateTag, maxLines = 1)
     TagChip(text = name, color = null, size = Small)
   }
 

@@ -84,7 +84,7 @@ private fun YearBalances(chart: PotBalancesChart, config: McConfig, year: PotBal
       )
     }
     BreakdownRow(
-      label = Strings.monteCarloPotBalancesTotal,
+      label = Strings.commonTotal,
       amount = year.total.money(),
       color = null,
       isBold = true,

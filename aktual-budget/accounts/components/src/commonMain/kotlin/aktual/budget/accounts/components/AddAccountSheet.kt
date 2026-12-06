@@ -60,7 +60,7 @@ private fun AddAccountSheetContent(
   Column(modifier = modifier.fillMaxWidth().padding(bottom = 24.dp)) {
     Text(
       modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
-      text = Strings.accountsAddTitle,
+      text = Strings.commonAddAccount,
       style = typography.headlineSmall,
     )
     AddAccountOption(

@@ -191,7 +191,7 @@ private fun DisplaySection(
     }
     if (draft.groupBy == Tag && editorData != null) {
       SettingDivider()
-      SettingValueRow(Strings.reportsCustomEditorTags, tagScopeLabel(draft, editorData)) {
+      SettingValueRow(Strings.commonTags, tagScopeLabel(draft, editorData)) {
         open(TagScope)
       }
     }
@@ -205,7 +205,7 @@ private fun DisplaySection(
     }
     if (draft.showsSort) {
       SettingDivider()
-      SettingValueRow(Strings.reportsCustomEditorSort, draft.sortBy.label()) {
+      SettingValueRow(Strings.commonSort, draft.sortBy.label()) {
         open(Sort)
       }
     }
@@ -219,7 +219,7 @@ private fun DatesSection(
   edit: ((CustomReportConfig) -> CustomReportConfig) -> Unit,
   open: (CustomSheet) -> Unit,
 ) =
-  Section(label = Strings.reportsCustomEditorDates) {
+  Section(label = Strings.commonDates) {
     val dates = draft.dates
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
       AktualSlidingToggleButton(
@@ -302,8 +302,8 @@ private fun OptionsSection(
   draft: CustomReportConfig,
   edit: ((CustomReportConfig) -> CustomReportConfig) -> Unit,
 ) =
-  Section(label = Strings.reportsCustomEditorOptions) {
-    SwitchRow(Strings.reportsCustomEditorShowHidden, draft.showHidden) { show ->
+  Section(label = Strings.commonOptions) {
+    SwitchRow(Strings.commonShowHiddenCategories, draft.showHidden) { show ->
       edit { it.copy(showHidden = show) }
     }
     SettingDivider()
@@ -358,7 +358,7 @@ private fun CategoriesSection(
       val value =
         when {
           editorData == null -> ""
-          count == all.size -> Strings.reportsCustomEditorCategoriesAll
+          count == all.size -> Strings.commonAll
           else -> Strings.reportsCustomEditorCategoriesSome(count, all.size)
         }
       ValueRow(
@@ -423,7 +423,7 @@ private fun PickerSheet(
       )
     Sort ->
       OptionSheet(
-        title = Strings.reportsCustomEditorSort,
+        title = Strings.commonSort,
         options = CUSTOM_SORT_BYS,
         selected = draft.sortBy,
         isEnabled = { true },

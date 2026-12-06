@@ -389,7 +389,7 @@ private fun SummaryCard(
       if (isCurrent) {
         Text(
           modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-          text = Strings.budgetingThisMonth,
+          text = Strings.commonThisMonth,
           fontSize = textSizes.small,
           fontWeight = Medium,
           color = colors.accentText,
@@ -499,13 +499,13 @@ private fun ColumnHeaders(
     height = BudgetDS.headerHeight,
   ) {
     HeaderLabel(
-      text = Strings.budgetingColumnCategory,
+      text = Strings.commonCategory,
       modifier = Modifier.width(ColumnsDS.categoryWidth),
     )
     Months(columns, layout) {
-      HeaderCell(text = Strings.budgetingColumnBudgeted)
-      HeaderCell(text = Strings.budgetingColumnSpent)
-      HeaderCell(text = Strings.budgetingColumnBalance)
+      HeaderCell(text = Strings.commonBudgeted)
+      HeaderCell(text = Strings.commonSpent)
+      HeaderCell(text = Strings.commonBalance)
     }
   }
 }

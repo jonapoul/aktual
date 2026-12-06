@@ -110,7 +110,7 @@ private fun LicensesScaffold(
           if (state is Loaded) {
             AktualIconButton(
               imageVector = AktualIcons.SearchAlternate,
-              contentDescription = Strings.licensesToolbarSearch,
+              contentDescription = Strings.commonSearch,
               onClick = { onAction(OpenSearch) },
             )
             AktualIconButton(
@@ -169,7 +169,7 @@ private fun LoadingContent(contentPadding: PaddingValues, modifier: Modifier = M
 private fun NoneFoundContent(modifier: Modifier = Modifier) {
   FailureScreen(
     modifier = modifier,
-    title = Strings.licensesError,
+    title = Strings.commonError,
     reason = Strings.licensesNoneFound,
     action = null,
   )
@@ -210,11 +210,11 @@ private fun ErrorContent(
 ) {
   FailureScreen(
     modifier = modifier,
-    title = Strings.licensesError,
+    title = Strings.commonError,
     reason = Strings.licensesFailed(errorMessage),
     action =
       FailureAction(
-        text = { Strings.licensesFailedRetry },
+        text = { Strings.commonRetry },
         onClick = { onAction(Reload) },
         icon = AktualIcons.Refresh,
       ),

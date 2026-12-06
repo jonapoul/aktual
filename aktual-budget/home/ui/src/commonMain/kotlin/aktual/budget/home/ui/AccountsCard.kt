@@ -92,7 +92,7 @@ internal fun AccountsCard(
 ) {
   HomeCard(modifier = modifier.animateContentSize(), isBoxed = isBoxed) {
     HeaderRow(
-      title = Strings.homeAccountsTitle,
+      title = Strings.commonAccounts,
       amount = (state as? Loaded)?.summary?.netWorth,
       style = typography.titleSmall,
     )
@@ -103,7 +103,7 @@ internal fun AccountsCard(
       Failed ->
         CardError(
           modifier = Modifier.padding(top = 4.dp),
-          message = Strings.homeAccountsFailed,
+          message = Strings.commonLoadAccountsFailed,
           onAction = onAction,
         )
       is Loaded -> AccountsContent(state, showAll, onAction)
@@ -125,8 +125,8 @@ private fun ColumnScope.AccountsContent(
       (summary.onBudget.accounts + summary.offBudget.accounts).map { it.id }.toImmutableSet()
     }
 
-  AccountsSection(Strings.homeAccountsOnBudget, state.summary.onBudget, visibleIds, onAction)
-  AccountsSection(Strings.homeAccountsOffBudget, state.summary.offBudget, visibleIds, onAction)
+  AccountsSection(Strings.commonOnBudget, state.summary.onBudget, visibleIds, onAction)
+  AccountsSection(Strings.commonOffBudget, state.summary.offBudget, visibleIds, onAction)
 
   if (recent != null) {
     val allCount = with(state.summary) { onBudget.accounts.size + offBudget.accounts.size }
@@ -328,7 +328,7 @@ private fun AccountsEmpty(onAction: OnAction<HomeAction>, modifier: Modifier = M
 
     AktualButton(
       kind = Primary,
-      text = Strings.homeAccountsEmptyAction,
+      text = Strings.commonAddAccount,
       onClick = { onAction(AddAccount) },
     )
   }

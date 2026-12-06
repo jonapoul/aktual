@@ -35,7 +35,7 @@ private fun SessionEndedDialogContent(
     title = Strings.loginSessionEndedTitle,
     content = { Text(text = Strings.loginSessionEndedMessage) },
     buttons = {
-      DialogTextButton(text = Strings.loginSessionEndedOk, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonOk, onClick = onDismiss)
     },
   )
 }

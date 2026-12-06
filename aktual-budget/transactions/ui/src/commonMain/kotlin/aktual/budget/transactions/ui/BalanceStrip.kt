@@ -44,7 +44,7 @@ internal fun BalanceStrip(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Text(
-        text = Strings.transactionsHeaderBalance,
+        text = Strings.commonBalance,
         fontSize = textSizes.smallPlus,
         color = colors.textSecondary,
       )
@@ -69,7 +69,7 @@ internal fun BalanceStrip(
         verticalAlignment = CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        ExtraBalance(Strings.transactionsHeaderCleared, Amount(clearedBalances.cleared))
+        ExtraBalance(Strings.commonCleared, Amount(clearedBalances.cleared))
         ExtraBalance(Strings.transactionsHeaderUncleared, Amount(clearedBalances.uncleared))
       }
     }

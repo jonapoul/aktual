@@ -63,7 +63,7 @@ private fun swipeActions(
   val deleteBackground = colors.errorText
   val delete =
     SwipeAction(
-      text = Strings.listSchedulesDelete,
+      text = Strings.commonDelete,
       icon = AktualIcons.Trash,
       background = deleteBackground,
       foreground = deleteBackground.contrastingTextColor(),

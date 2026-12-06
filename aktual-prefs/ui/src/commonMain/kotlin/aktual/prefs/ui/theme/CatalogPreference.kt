@@ -151,7 +151,7 @@ private fun FailureRow(onAction: OnAction<ThemeSettingsAction>) {
       color = colors.errorText,
     )
     AktualButton(
-      text = Strings.settingsThemeRefreshRetry,
+      text = Strings.commonRetry,
       variant = Secondary,
       icon = AktualIcons.Refresh,
       onClick = { onAction(RefreshCatalog) },

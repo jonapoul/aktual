@@ -63,7 +63,7 @@ internal fun AmountMenu(menu: AmountMenuState, copyText: String, onPaste: (Strin
   val scope = rememberCoroutineScope()
   AktualDropdownMenu(expanded = menu.isExpanded, onDismissRequest = { menu.isExpanded = false }) {
     AktualDropdownMenuItem(
-      text = Strings.inputCopy,
+      text = Strings.commonCopy,
       enabled = copyText.isNotEmpty(),
       onClick = {
         menu.isExpanded = false

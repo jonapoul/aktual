@@ -59,7 +59,7 @@ internal fun CurrencyGroup(state: AmountSettingsState) =
 @Composable
 private fun Currency.string(): String =
   when (this) {
-    None -> Strings.currencyNone
+    None -> Strings.commonNone
     UaeDirham -> Strings.currencyAed
     ArgentinianPeso -> Strings.currencyArs
     AustralianDollar -> Strings.currencyAud
@@ -105,7 +105,7 @@ private fun Currency.string(): String =
     BangladeshiTaka -> Strings.currencyBdt
     NorwegianKrone -> Strings.currencyNok
     TanzanianShilling -> Strings.currencyTzs
-    Unknown -> Strings.currencyUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 @Composable

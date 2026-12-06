@@ -214,7 +214,7 @@ private fun ListSchedulesScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavDrawerIconButton() },
-        title = { Text(text = Strings.listSchedulesTitle) },
+        title = { Text(text = Strings.commonSchedules) },
         actions = {
           ListSchedulesMenu(
             showSort = successState != null,
@@ -246,7 +246,7 @@ private fun ListSchedulesScaffold(
       SearchCornerFabs(
         isSearching = isSearching,
         query = query,
-        contentDescription = Strings.listSchedulesSearch,
+        contentDescription = Strings.commonSearch,
         placeholder = Strings.listSchedulesSearchPlaceholder,
         onOpenSearch = { onAction(OpenSearch) },
         onCloseSearch = { onAction(CloseSearch) },
@@ -255,7 +255,7 @@ private fun ListSchedulesScaffold(
         isFaded = !isExpanded,
         end = {
           AktualFab(
-            text = Strings.listSchedulesCreate,
+            text = Strings.commonCreate,
             icon = AktualIcons.Add,
             isVisible = state != Empty,
             isExpanded = isExpanded,
@@ -297,7 +297,7 @@ private fun ListSchedulesContent(
           icon = null,
           action =
             FailureAction(
-              text = { Strings.listSchedulesEmptyCreate },
+              text = { Strings.commonCreateNew },
               icon = AktualIcons.Add,
               onClick = { onAction(CreateNew) },
             ),
@@ -306,10 +306,10 @@ private fun ListSchedulesContent(
       is Failure -> {
         FailureScreen(
           title = Strings.listSchedulesFailurePrefix,
-          reason = state.cause ?: Strings.listSchedulesFailureDefaultMessage,
+          reason = state.cause ?: Strings.commonUnknownCause,
           action =
             FailureAction(
-              text = { Strings.syncRetry },
+              text = { Strings.commonRetry },
               icon = AktualIcons.Refresh,
               onClick = { onAction(Retry) },
             ),
@@ -390,7 +390,7 @@ private fun ListSchedulesMenu(
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.listSchedulesMenu,
+      contentDescription = Strings.commonMenu,
       onClick = { expanded = true },
     )
 
@@ -414,13 +414,13 @@ private fun ListSchedulesMenu(
 private fun ListSchedulesMenuItems(showSort: Boolean, onSort: () -> Unit, onSettings: () -> Unit) {
   if (showSort) {
     AktualDropdownMenuItem(
-      text = Strings.sort,
+      text = Strings.commonSort,
       leadingIcon = MaterialIcons.Sort,
       onClick = onSort,
     )
   }
   AktualDropdownMenuItem(
-    text = Strings.listSchedulesSettings,
+    text = Strings.commonSettings,
     leadingIcon = AktualIcons.Cog,
     onClick = onSettings,
   )
@@ -430,10 +430,10 @@ private fun ListSchedulesMenuItems(showSort: Boolean, onSort: () -> Unit, onSett
 private fun ScheduleSort.Field.label(): String =
   when (this) {
     NextDate -> Strings.listSchedulesSortNextDate
-    Name -> Strings.listSchedulesSortName
-    Payee -> Strings.listSchedulesSortPayee
-    Account -> Strings.listSchedulesSortAccount
-    Amount -> Strings.listSchedulesSortAmount
+    Name -> Strings.commonName
+    Payee -> Strings.commonPayee
+    Account -> Strings.commonAccount
+    Amount -> Strings.commonAmount
     Status -> Strings.listSchedulesSortStatus
   }
 

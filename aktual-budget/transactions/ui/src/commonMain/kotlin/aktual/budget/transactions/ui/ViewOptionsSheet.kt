@@ -81,7 +81,7 @@ private fun ViewOptionsContent(
         .padding(bottom = 20.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Text(text = Strings.transactionsViewOptions, style = typography.headlineSmall)
+    Text(text = Strings.commonViewOptions, style = typography.headlineSmall)
 
     AktualSlidingToggleButton(
       selected = options.density,

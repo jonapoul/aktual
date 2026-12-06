@@ -133,8 +133,8 @@ private fun LauncherMask.label(): String =
 private fun AppIcon.label(): String =
   when (this) {
     Default -> Strings.settingsAppIconDefault
-    Light -> Strings.settingsAppIconLight
-    Dark -> Strings.settingsAppIconDark
+    Light -> Strings.commonLight
+    Dark -> Strings.commonDark
     Violet -> Strings.settingsAppIconViolet
     Sunset -> Strings.settingsAppIconSunset
     Aurora -> Strings.settingsAppIconAurora

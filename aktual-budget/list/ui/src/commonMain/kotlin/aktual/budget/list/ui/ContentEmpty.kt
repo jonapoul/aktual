@@ -52,7 +52,7 @@ internal fun ContentEmpty(
 
     AktualButton(
       kind = Primary,
-      text = Strings.budgetSuccessEmptyCreate,
+      text = Strings.commonCreateBudget,
       onClick = onCreateBudget,
     )
 

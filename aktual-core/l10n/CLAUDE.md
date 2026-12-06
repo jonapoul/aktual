@@ -25,6 +25,7 @@ The two override files hold only the strings that differ and must have the same 
 ## Conventions
 
 - XML names are `snake_case` prefixed by feature; generated Kotlin is `camelCase`.
+- Generic text used by more than one feature (`Cancel`, `Save`, `Delete %1$s?`, `Payee`, ...) lives once under `<!-- common -->` as `common_*`. Check there before adding a string, and use a feature string only when the wording or meaning is specific to it.
 - All generated `Strings.*` properties are `@Composable`.
 - Don't escape apostrophes or quotes (`\'`, `\"`). These are Compose resources, not Android `res/`, so the backslash is shown literally. Only `\n`, `\t`, `\uXXXX` and `\\` are unescaped.
 - Generated code lives in `build/generated/kotlin/catalogCommonMain` if you need to read it.

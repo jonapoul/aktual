@@ -37,12 +37,12 @@ private fun DeleteRuleDialogContent(
     modifier = modifier,
     title = Strings.rulesDeleteDialogTitle,
     highlight = colors.errorText,
-    content = { Text(text = Strings.rulesDeleteDialogMessage) },
+    content = { Text(text = Strings.commonCantBeUndone) },
     buttons = {
-      DialogTextButton(text = Strings.rulesDeleteDialogCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Destructive,
-        text = Strings.rulesDeleteDialogConfirm,
+        text = Strings.commonDelete,
         onClick = onConfirm,
       )
     },

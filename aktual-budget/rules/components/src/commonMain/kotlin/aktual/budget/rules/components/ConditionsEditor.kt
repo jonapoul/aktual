@@ -101,7 +101,7 @@ fun ConditionsList(
         onSelect = { op -> onChange(conditions, op) },
         isEnabled = isEnabled,
         string = { op ->
-          if (op == Or) Strings.reportsFormulaQueryMatchAny else Strings.reportsFormulaQueryMatchAll
+          if (op == Or) Strings.commonMatchAny else Strings.commonMatchAll
         },
       )
     }

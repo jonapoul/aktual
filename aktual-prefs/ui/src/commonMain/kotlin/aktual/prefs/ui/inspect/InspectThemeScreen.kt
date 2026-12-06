@@ -167,7 +167,7 @@ private fun InspectThemeScaffold(
 
   val title =
     when (state) {
-      is Loading -> Strings.settingsThemeInspectLoading
+      is Loading -> Strings.commonLoading
       is NotFound -> Strings.settingsThemeInspectNotFound
       is Loaded -> state.displayName
     }
@@ -183,7 +183,7 @@ private fun InspectThemeScaffold(
           if (state is Loaded) {
             AktualIconButton(
               imageVector = AktualIcons.SearchAlternate,
-              contentDescription = Strings.settingsThemeInspectSearch,
+              contentDescription = Strings.commonSearch,
               onClick = { onAction(OpenSearch) },
             )
             MoreMenu(state.source, onAction)
@@ -258,7 +258,7 @@ private fun MoreMenu(source: ThemeSource, onAction: OnAction<InspectThemeAction>
 
   AktualIconButton(
     imageVector = AktualIcons.DotsHorizontalTriple,
-    contentDescription = Strings.settingsThemeInspectMenu,
+    contentDescription = Strings.commonMoreOptions,
     onClick = { showMenu = true },
   )
 
@@ -329,7 +329,7 @@ private fun InspectThemeContent(
         reason = Strings.settingsThemeInspectNotFoundReason(state.id.value),
         action =
           FailureAction(
-            text = { Strings.settingsThemeInspectRetry },
+            text = { Strings.commonRetry },
             onClick = { onAction(Retry) },
             icon = AktualIcons.Refresh,
           ),

@@ -75,7 +75,7 @@ internal fun PasswordField(
     modifier = modifier.focusRequester(keyboardFocusRequester(keyboard)),
     state = passwordTextState,
     isEnabled = !isLoading,
-    placeholderText = Strings.loginPasswordHint,
+    placeholderText = Strings.commonPassword,
     outputTransformation = PasswordTransformation,
     keyboardOptions =
       KeyboardOptions(

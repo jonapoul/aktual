@@ -89,7 +89,7 @@ internal fun Transactions(
         reason = refresh.error.message,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = pagingItems::retry,
           ),
@@ -283,7 +283,7 @@ private fun SwipeToDelete(
   content: @Composable () -> Unit,
 ) {
   val deleteBackground = colors.errorText
-  val text = Strings.transactionDelete
+  val text = Strings.commonDelete
   val fgColor = deleteBackground.contrastingTextColor()
   val actions =
     remember(text, deleteBackground, onDelete) {

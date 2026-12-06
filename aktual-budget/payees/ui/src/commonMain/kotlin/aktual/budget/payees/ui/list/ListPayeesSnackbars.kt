@@ -3,9 +3,9 @@ package aktual.budget.payees.ui.list
 import aktual.budget.payees.vm.list.ListPayeesEvent
 import aktual.budget.payees.vm.list.PayeeItem
 import aktual.core.l10n.Res
+import aktual.core.l10n.common_deleted_prefix
+import aktual.core.l10n.common_undo
 import aktual.core.l10n.payees_delete_failed
-import aktual.core.l10n.payees_deleted
-import aktual.core.l10n.payees_deleted_undo
 import aktual.core.l10n.payees_merge_failed
 import aktual.core.l10n.payees_merged
 import aktual.core.l10n.payees_restore_failed
@@ -21,8 +21,8 @@ internal suspend fun SnackbarHostState.showDeleted(
 ) {
   val result =
     showSnackbar(
-      message = getString(Res.string.payees_deleted, event.payee.name),
-      actionLabel = getString(Res.string.payees_deleted_undo),
+      message = getString(Res.string.common_deleted_prefix, event.payee.name),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {
@@ -37,7 +37,7 @@ internal suspend fun SnackbarHostState.showMerged(
   val result =
     showSnackbar(
       message = getString(Res.string.payees_merged, event.payee.name, event.target.name),
-      actionLabel = getString(Res.string.payees_deleted_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {

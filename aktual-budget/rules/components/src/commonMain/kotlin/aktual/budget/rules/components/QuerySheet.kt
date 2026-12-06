@@ -70,7 +70,7 @@ fun QuerySheetPage(
           kind = Destructive,
           variant = Secondary,
           modifier = Modifier.testTag(ConditionTags.QuerySheetDelete),
-          text = Strings.reportsFormulaQueryDeleteConditionConfirm,
+          text = Strings.commonDelete,
           onClick = { close(onDelete) },
         )
       }
@@ -79,8 +79,8 @@ fun QuerySheetPage(
         modifier = Modifier.weight(1f).testTag(ConditionTags.QuerySheetDone),
         text =
           when (confirm) {
-            Done -> Strings.reportsFormulaEditorDone
-            QuerySheetConfirm.Add -> Strings.reportsFormulaQueryAddConfirm
+            Done -> Strings.commonDone
+            QuerySheetConfirm.Add -> Strings.commonAdd
             Update -> Strings.reportsFormulaQueryUpdateConfirm
           },
         icon =

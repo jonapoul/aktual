@@ -66,7 +66,7 @@ internal fun AmountSheet(
 
   EditorSheet(
     modifier = modifier,
-    title = Strings.editScheduleAmountTitle,
+    title = Strings.commonAmount,
     canConfirm = isUnchanged || result != null,
     onDismiss = onDismiss,
     onConfirm = { (if (isUnchanged) amount else result)?.let(onConfirm) },
@@ -77,7 +77,7 @@ internal fun AmountSheet(
       options = persistentListOf(false, true),
       onSelect = { isDeposit = it },
       string = { deposit ->
-        if (deposit) Strings.editScheduleAmountDeposit else Strings.editScheduleAmountPayment
+        if (deposit) Strings.commonDeposit else Strings.commonPayment
       },
     )
 

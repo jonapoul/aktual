@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun rememberLogExportHandler(): FileExportHandler =
-  rememberFileExportHandler(mimeType = "text/plain", saveTitle = Strings.logsExportSave)
+  rememberFileExportHandler(mimeType = "text/plain", saveTitle = Strings.commonSaveToFile)
 
 @Composable
 fun CollectLogExports(exports: Flow<LogExport>, handler: FileExportHandler) {

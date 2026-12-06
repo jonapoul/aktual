@@ -222,7 +222,7 @@ private fun EditScheduleScaffold(
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = hasChanges,
-            discardText = Strings.editScheduleDiscardConfirm,
+            discardText = Strings.commonDiscard,
             onBack = { onAction(NavigateBack) },
             onDiscard = { dialog = Discard },
           )
@@ -313,8 +313,8 @@ private fun SaveDiscardFabs(
   onAction: OnAction<EditScheduleAction>,
 ) {
   EditFabs(
-    saveText = if (state?.isNew == true) Strings.editScheduleCreate else Strings.editScheduleSave,
-    discardText = Strings.editScheduleDiscardConfirm,
+    saveText = if (state?.isNew == true) Strings.commonCreate else Strings.commonSave,
+    discardText = Strings.commonDiscard,
     onSave = { onAction(SaveSchedule) },
     onDiscard = { onAction(RevertSchedule) },
     isSaveVisible = state != null && (state.isNew || state.hasChanges),
@@ -333,11 +333,11 @@ private fun MoreMenu(isEnabled: Boolean, onDelete: () -> Unit) = Box {
     onClick = { showMenu = true },
     isEnabled = isEnabled,
     imageVector = AktualIcons.DotsHorizontalTriple,
-    contentDescription = Strings.editScheduleMenu,
+    contentDescription = Strings.commonMenu,
   )
 
   AktualDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-    val string = Strings.editScheduleDelete
+    val string = Strings.commonDelete
     val red = colors.errorText
     AktualDropdownMenuItem(
       text = { Text(string, color = red) },
@@ -363,8 +363,8 @@ private fun EditScheduleDialog(
       ConfirmDialog(
         title = Strings.editScheduleDeleteTitle,
         message = Strings.editScheduleDeleteMessage,
-        confirm = Strings.editScheduleDeleteConfirm,
-        cancel = Strings.editScheduleDeleteCancel,
+        confirm = Strings.commonDelete,
+        cancel = Strings.commonCancel,
         highlight = colors.errorText,
         onConfirm = {
           onDismiss()
@@ -375,10 +375,10 @@ private fun EditScheduleDialog(
 
     Discard ->
       DiscardChangesDialog(
-        title = Strings.editScheduleDiscardTitle,
+        title = Strings.commonDiscardChanges,
         message = Strings.editScheduleDiscardMessage,
-        confirm = Strings.editScheduleDiscardConfirm,
-        cancel = Strings.editScheduleDiscardCancel,
+        confirm = Strings.commonDiscard,
+        cancel = Strings.commonKeepEditing,
         onDiscard = {
           onDismiss()
           onAction(NavigateBack)
@@ -421,14 +421,14 @@ private fun EditScheduleContent(
     TransactionSection(state, changes, onAction, onOpenSheet = { sheet = it })
     ScheduleSection(form, changes, onAction, onOpenSheet = { sheet = it })
 
-    Section(label = Strings.editScheduleUpcoming) { UpcomingDates(dates = state.upcomingDates) }
+    Section(label = Strings.commonUpcoming) { UpcomingDates(dates = state.upcomingDates) }
 
     if (!state.isNew) {
-      val title = form.name.ifBlank { Strings.listSchedulesUnnamedSchedule }
+      val title = form.name.ifBlank { Strings.commonUnnamedSchedule }
       Card(modifier = Modifier.padding(top = EditScheduleDS.sectionSpacing)) {
         SettingRow(onClick = { onAction(ViewTransactions(title)) }) {
           Text(
-            text = Strings.editScheduleViewTransactions,
+            text = Strings.commonViewTransactions,
             style = typography.bodyLarge,
             color = colors.tableText,
           )
@@ -453,15 +453,15 @@ private fun TransactionSection(
 ) =
   Section(label = Strings.editScheduleSectionTransaction) {
     ValueRow(
-      label = Strings.editSchedulePayee,
+      label = Strings.commonPayee,
       value = state.payeeName ?: Strings.editSchedulePayeeNone,
       isChanged = changes.payee,
       onClick = { onOpenSheet(Payee) },
     )
     SettingDivider()
     ValueRow(
-      label = Strings.editScheduleAccount,
-      value = state.accountName ?: Strings.editScheduleAccountNone,
+      label = Strings.commonAccount,
+      value = state.accountName ?: Strings.commonChooseAccount,
       isChanged = changes.account,
       onClick = { onOpenSheet(Account) },
     )
@@ -473,7 +473,7 @@ private fun TransactionSection(
     )
     SettingDivider()
     ValueRow(
-      label = Strings.editScheduleAmountTitle,
+      label = Strings.commonAmount,
       value = state.form.amount.text(),
       valueColor = state.form.amount.color(),
       isChanged = changes.amount,
@@ -488,7 +488,7 @@ private fun ScheduleSection(
   onAction: OnAction<EditScheduleAction>,
   onOpenSheet: (ScheduleSheet) -> Unit,
 ) =
-  Section(label = Strings.editScheduleSectionSchedule) {
+  Section(label = Strings.commonSchedule) {
     val recurring = form.date as? Recurring
     ValueRow(
       label = Strings.editScheduleWhenRepeats,
@@ -498,8 +498,7 @@ private fun ScheduleSection(
     )
     SettingDivider()
     ValueRow(
-      label =
-        if (recurring == null) Strings.editScheduleWhenDate else Strings.editScheduleWhenStarts,
+      label = if (recurring == null) Strings.commonDate else Strings.editScheduleWhenStarts,
       value = form.date.start.formatted(),
       isChanged = changes.start,
       onClick = { onOpenSheet(When) },
@@ -848,7 +847,7 @@ private fun EditScheduleSheet(
       EntitySheet(
         selected = state.form.payee ?: PayeeId(""),
         options = state.payees,
-        searchPlaceholder = Strings.searchPayees,
+        searchPlaceholder = Strings.commonSearchPayees,
         onDismiss = onDismiss,
         onSelect = { onAction(SetPayee(it)) },
       )
@@ -953,7 +952,7 @@ private fun ErrorDialog(error: EditScheduleError, onDismiss: () -> Unit) {
       },
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
-    buttons = { DialogTextButton(text = Strings.editScheduleErrorDismiss, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonOk, onClick = onDismiss) },
     content = {
       Text(
         when (error) {

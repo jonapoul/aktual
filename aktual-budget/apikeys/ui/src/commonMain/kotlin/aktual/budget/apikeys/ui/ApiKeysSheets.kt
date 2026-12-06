@@ -142,14 +142,14 @@ private fun CreateKeySheetContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.apiKeysCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
       AktualButton(
         modifier = Modifier.weight(1f),
         kind = Primary,
-        text = Strings.apiKeysCreate,
+        text = Strings.commonCreate,
         isEnabled = enabled,
         isLoading = sheet.isBusy,
         onClick = { onCreate(name, canSyncSharedBanks) },
@@ -232,14 +232,14 @@ private fun CreatedKeySheetContent(key: Token, onCopy: () -> Unit, onDone: () ->
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.apiKeysCopy,
+        text = Strings.commonCopy,
         variant = Secondary,
         onClick = onCopy,
       )
       AktualButton(
         modifier = Modifier.weight(1f),
         kind = Primary,
-        text = Strings.apiKeysDone,
+        text = Strings.commonDone,
         onClick = onDone,
       )
     },
@@ -261,14 +261,14 @@ private fun RevokeKeySheetContent(sheet: RevokeKey, onConfirm: () -> Unit, onCan
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.apiKeysCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
       AktualButton(
         modifier = Modifier.weight(1f),
         kind = Destructive,
-        text = Strings.apiKeysRevoke,
+        text = Strings.commonRevoke,
         isLoading = sheet.isBusy,
         onClick = onConfirm,
       )

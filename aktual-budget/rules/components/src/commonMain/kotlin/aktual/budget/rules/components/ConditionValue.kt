@@ -246,7 +246,7 @@ private fun DayField(
       confirmButton = {
         DialogTextButton(
           kind = Primary,
-          text = Strings.reportsFormulaQueryDateOk,
+          text = Strings.commonOk,
           isEnabled = state.selectedDateMillis != null,
           onClick = {
             state.getSelectedDate()?.let {
@@ -260,7 +260,7 @@ private fun DayField(
         Row {
           if (text.isNotEmpty()) {
             DialogTextButton(
-              text = Strings.reportsFormulaQueryDateClear,
+              text = Strings.commonClear,
               onClick = {
                 onChange(JsonPrimitive(""))
                 showDialog = false
@@ -268,7 +268,7 @@ private fun DayField(
             )
           }
           DialogTextButton(
-            text = Strings.reportsFormulaQueryDateCancel,
+            text = Strings.commonCancel,
             onClick = { showDialog = false },
           )
         }
@@ -322,7 +322,7 @@ private fun EntityListPicker(
             Chip(
               text = name,
               trailingIcon = AktualIcons.Delete,
-              trailingIconDescription = Strings.reportsFormulaQueryRemove(name),
+              trailingIconDescription = Strings.commonRemove(name),
               onClick = { onChange(JsonArray(ids.minus(id).map(::JsonPrimitive))) },
             )
           }
@@ -355,7 +355,7 @@ private fun TextListEditor(
             Chip(
               text = text,
               trailingIcon = AktualIcons.Delete,
-              trailingIconDescription = Strings.reportsFormulaQueryRemove(text),
+              trailingIconDescription = Strings.commonRemove(text),
               onClick = { onChange(JsonArray(texts.minus(text).map(::JsonPrimitive))) },
             )
           }
@@ -430,7 +430,7 @@ private fun EntitySheet(
     AktualTextField(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
       state = search,
-      placeholderText = Strings.reportsFormulaQuerySearch,
+      placeholderText = Strings.commonSearch,
       singleLine = true,
       clearable = true,
       leadingIcon = { Icon(AktualIcons.SearchAlternate, contentDescription = null) },
@@ -449,8 +449,7 @@ private fun EntitySheet(
   }
 
 @Composable
-fun ImmutableMap<String, String>.nameOf(id: String): String =
-  get(id) ?: Strings.reportsFormulaQueryUnknown
+fun ImmutableMap<String, String>.nameOf(id: String): String = get(id) ?: Strings.commonUnknown
 
 private val NOTHING = ConditionEntity(id = "", name = "")
 private val FLAGS = persistentListOf(true, false)

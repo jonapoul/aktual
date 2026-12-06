@@ -154,7 +154,7 @@ private fun ServerUrlScaffold(
             modifier = Modifier.padding(horizontal = 5.dp),
             onClick = { onAction(OpenAbout) },
             imageVector = AktualIcons.InformationOutline,
-            contentDescription = Strings.serverUrlMenuAbout,
+            contentDescription = Strings.commonAbout,
           )
 
           AktualIconButton(
@@ -162,7 +162,7 @@ private fun ServerUrlScaffold(
             modifier = Modifier.padding(end = 5.dp),
             onClick = { onAction(OpenSettings) },
             imageVector = AktualIcons.Cog,
-            contentDescription = Strings.serverUrlMenuSettings,
+            contentDescription = Strings.commonSettings,
           )
         },
       )
@@ -229,7 +229,7 @@ private fun ServerUrlContent(
       AktualButton(
         kind = Primary,
         modifier = Modifier.fillMaxWidth(),
-        text = Strings.serverUrlConfirm,
+        text = Strings.commonConfirm,
         isLoading = isLoading,
         isEnabled = isEnabled,
         onClick = { onAction(ConfirmUrl) },

@@ -180,7 +180,7 @@ private fun ListTagsScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavDrawerIconButton() },
-        title = { Text(text = Strings.tagsTitle) },
+        title = { Text(text = Strings.commonTags) },
         actions = {
           // also shown when empty, since hiding every tag leaves the list empty
           if (successState != null || state == Empty) {
@@ -216,7 +216,7 @@ private fun ListTagsScaffold(
       SearchCornerFabs(
         isSearching = isSearching,
         query = query,
-        contentDescription = Strings.tagsSearch,
+        contentDescription = Strings.commonSearch,
         placeholder = Strings.tagsSearchPlaceholder,
         onOpenSearch = { onAction(OpenSearch) },
         onCloseSearch = { onAction(CloseSearch) },
@@ -225,7 +225,7 @@ private fun ListTagsScaffold(
         isFaded = !isExpanded,
         end = {
           AktualFab(
-            text = Strings.tagsFabCreate,
+            text = Strings.commonCreate,
             icon = AktualIcons.Add,
             isVisible = state != Empty,
             isExpanded = isExpanded,
@@ -256,10 +256,10 @@ private fun ListTagsContent(
     is Failure ->
       FailureScreen(
         title = Strings.tagsFailurePrefix,
-        reason = state.cause ?: Strings.tagsFailureDefaultMessage,
+        reason = state.cause ?: Strings.commonUnknownCause,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(Retry) },
           ),
@@ -272,7 +272,7 @@ private fun ListTagsContent(
         icon = null,
         action =
           FailureAction(
-            text = { Strings.tagsCreate },
+            text = { Strings.commonCreateTag },
             icon = AktualIcons.Add,
             onClick = { onAction(CreateTag) },
           ),
@@ -353,7 +353,7 @@ private fun ListTagsMenu(
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.tagsMenu,
+      contentDescription = Strings.commonMenu,
       onClick = { expanded = true },
     )
 
@@ -382,7 +382,11 @@ private fun ListTagsMenuItems(
   onShowHiddenChange: (Boolean) -> Unit,
 ) {
   if (showSort) {
-    AktualDropdownMenuItem(text = Strings.sort, leadingIcon = MaterialIcons.Sort, onClick = onSort)
+    AktualDropdownMenuItem(
+      text = Strings.commonSort,
+      leadingIcon = MaterialIcons.Sort,
+      onClick = onSort,
+    )
   }
   AktualDropdownMenuItem(
     text = if (showHidden) Strings.tagsDontShowHidden else Strings.tagsShowHidden,
@@ -394,7 +398,7 @@ private fun ListTagsMenuItems(
 @Composable
 private fun TagSort.Field.label(): String =
   when (this) {
-    Name -> Strings.tagsSortFieldName
+    Name -> Strings.commonName
     Usage -> Strings.tagsSortFieldUsage
   }
 

@@ -130,7 +130,7 @@ private fun PingState.text() =
   when (this) {
     Success -> Strings.connectionConnected
     Failure -> Strings.connectionDisconnected
-    Unknown -> Strings.connectionUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 @Stable
@@ -209,7 +209,7 @@ internal fun SyncState.text() =
     ClockDrift -> Strings.syncClockDrift
     FileNotFound -> Strings.syncFileNotFound
     is SyncFailed -> Strings.syncFailed
-    Syncing -> Strings.syncSyncing
+    Syncing -> Strings.commonSyncing
     Inactive -> Strings.sync
   }
 

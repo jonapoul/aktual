@@ -253,7 +253,7 @@ private fun TransactionsEvents(
   val reconcileFailed = Strings.transactionsReconcileFailed
   val saveFilterFailed = Strings.transactionsFilterSaveFailed
   val transactionDeleted = Strings.transactionsDeleteTransactionDone
-  val deleteTransactionFailed = Strings.transactionsDeleteTransactionFailed
+  val deleteTransactionFailed = Strings.commonDeleteTransactionFailed
   val currentOnAccountDelete by rememberUpdatedState(onAccountDelete)
   val currentOnBankLoginKeep by rememberUpdatedState(onBankLoginKeep)
   LaunchedEffect(events) {
@@ -349,7 +349,7 @@ private fun BankLoginKeptDialog(onDismiss: () -> Unit) =
     onDismissRequest = onDismiss,
     buttons = {
       DialogTextButton(
-        text = Strings.transactionsDeleteAccountLoginKeptDismiss,
+        text = Strings.commonOk,
         onClick = onDismiss,
       )
     },
@@ -508,7 +508,7 @@ private fun BoxScope.TransactionsFabs(
   CornerFabs(
     start = {
       SearchFab(
-        contentDescription = Strings.transactionsSearch,
+        contentDescription = Strings.commonSearch,
         isVisible = canSearch && !isSearching,
         isFaded = !isScrollingUp,
         onClick = onSearch,
@@ -516,7 +516,7 @@ private fun BoxScope.TransactionsFabs(
     },
     end = {
       AktualFab(
-        text = Strings.transactionsCreate,
+        text = Strings.commonAdd,
         icon = AktualIcons.Add,
         isVisible = !isSearching,
         isExpanded = isScrollingUp,

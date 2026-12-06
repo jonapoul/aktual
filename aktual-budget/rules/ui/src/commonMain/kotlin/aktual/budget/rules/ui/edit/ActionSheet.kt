@@ -188,7 +188,7 @@ private fun ColumnScope.ActionContent(
 
     if (isLink) {
       Column {
-        SectionLabel(Strings.editRuleActionSchedule)
+        SectionLabel(Strings.commonSchedule)
         val id = action.scheduleId
         val schedule = id?.let { schedules?.firstOrNull { s -> s.id == it } }
         AktualButton(
@@ -198,7 +198,7 @@ private fun ColumnScope.ActionContent(
               schedules == null -> Strings.editRuleSchedulesLoading
               id == null -> Strings.editRulePickSchedule
               schedule == null -> Strings.editRuleScheduleMissing
-              else -> schedule.name ?: Strings.listSchedulesUnnamedSchedule
+              else -> schedule.name ?: Strings.commonUnnamedSchedule
             },
           isEnabled = schedules != null,
           onClick = onPickSchedule,

@@ -93,7 +93,7 @@ internal fun DashboardMenu(
       NameDialog(
         title = Strings.reportsDashboardNewPage,
         placeholder = Strings.reportsDashboardPageName,
-        confirmText = Strings.reportsDashboardNameCreate,
+        confirmText = Strings.commonCreate,
         onConfirm = { name ->
           dialog = null
           onAction(CreatePage(name))
@@ -106,7 +106,7 @@ internal fun DashboardMenu(
         NameDialog(
           title = Strings.reportsDashboardRenamePage,
           placeholder = Strings.reportsDashboardPageName,
-          confirmText = Strings.reportsDashboardNameSave,
+          confirmText = Strings.commonSave,
           initialName = page.name,
           onConfirm = { name ->
             dialog = null
@@ -179,13 +179,13 @@ private fun DeletePageDialogContent(
   onDismiss: () -> Unit,
 ) =
   AktualAlertDialogContent(
-    title = Strings.reportsDashboardDeletePageTitle(page.displayName()),
+    title = Strings.commonDeleteTitle(page.displayName()),
     highlight = colors.errorText,
     buttons = {
-      DialogTextButton(text = Strings.reportsDashboardDeletePageCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Destructive,
-        text = Strings.reportsDashboardDeletePageConfirm,
+        text = Strings.commonDelete,
         onClick = onConfirm,
       )
     },

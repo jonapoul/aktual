@@ -2,6 +2,8 @@ package aktual.prefs.vm.search
 
 import aktual.budget.model.SyncedPrefKey.FeatureFlag
 import aktual.core.l10n.Res
+import aktual.core.l10n.common_dates
+import aktual.core.l10n.common_transactions
 import aktual.core.l10n.settings_advanced
 import aktual.core.l10n.settings_advanced_budget_file
 import aktual.core.l10n.settings_advanced_budget_id
@@ -30,7 +32,6 @@ import aktual.core.l10n.settings_experimental_new_sidebar
 import aktual.core.l10n.settings_experimental_sankey_report
 import aktual.core.l10n.settings_experimental_synced
 import aktual.core.l10n.settings_format_dates
-import aktual.core.l10n.settings_format_dates_group
 import aktual.core.l10n.settings_format_decimal
 import aktual.core.l10n.settings_format_distance
 import aktual.core.l10n.settings_format_distance_group
@@ -51,7 +52,6 @@ import aktual.core.l10n.settings_theme_catalog
 import aktual.core.l10n.settings_theme_list
 import aktual.core.l10n.settings_theme_system_group
 import aktual.core.l10n.settings_theme_use_system
-import aktual.core.l10n.settings_transactions
 import aktual.core.l10n.settings_trusted_certs
 import aktual.core.l10n.settings_ui_bar_effect
 import aktual.core.l10n.settings_ui_bars_title
@@ -151,7 +151,7 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
       ),
     SettingsPage.Dates to
       entry(
-        Res.string.settings_format_dates_group,
+        Res.string.common_dates,
         entry(Res.string.settings_format_dates),
         entry(Res.string.settings_format_first_day),
       ),
@@ -173,7 +173,7 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
       ),
     SettingsPage.Transactions to
       entry(
-        Res.string.settings_transactions,
+        Res.string.common_transactions,
         entry(Res.string.transactions_view_alternate_rows),
         entry(Res.string.transactions_view_expand_splits),
       ),

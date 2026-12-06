@@ -131,14 +131,14 @@ private fun EditUserSheetContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.usersCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
       AktualButton(
         modifier = Modifier.weight(1f),
         kind = Primary,
-        text = if (user == null) Strings.usersAdd else Strings.usersSave,
+        text = if (user == null) Strings.commonAdd else Strings.commonSave,
         isEnabled = canSave,
         isLoading = sheet.isBusy,
         onClick = save,
@@ -256,14 +256,14 @@ private fun DeleteUserSheetContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.usersCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
       AktualButton(
         modifier = Modifier.weight(1f),
         kind = Destructive,
-        text = Strings.usersDelete,
+        text = Strings.commonDelete,
         isLoading = sheet.isBusy,
         onClick = onConfirm,
       )

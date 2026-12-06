@@ -581,9 +581,9 @@ private fun FilterDisplay(filter: SummaryFilter) =
           Text(
             text =
               if (filter.conditions.op == Or) {
-                Strings.reportsFormulaQueryMatchAny
+                Strings.commonMatchAny
               } else {
-                Strings.reportsFormulaQueryMatchAll
+                Strings.commonMatchAll
               },
             style = typography.bodySmall,
             color = colors.textTertiary,

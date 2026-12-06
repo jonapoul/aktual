@@ -79,7 +79,7 @@ private fun NameDialogContent(
   AktualAlertDialogContent(
     title = title,
     buttons = {
-      DialogTextButton(text = Strings.reportsDashboardNameCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
         text = confirmText,
@@ -111,7 +111,7 @@ private fun PreviewNameDialog(
     NameDialogContent(
       title = Strings.reportsDashboardNewPage,
       placeholder = Strings.reportsDashboardPageName,
-      confirmText = Strings.reportsDashboardNameCreate,
+      confirmText = Strings.commonCreate,
       state = rememberTextFieldState(params.data),
       onConfirm = {},
       onDismiss = {},

@@ -16,8 +16,8 @@ import aktual.core.icons.material.DragIndicator
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
-import aktual.core.l10n.budgeting_undo
 import aktual.core.l10n.budgeting_updated
+import aktual.core.l10n.common_undo
 import aktual.core.nav.BudgetCategoryNavigator
 import aktual.core.nav.ReorderCategoriesNavigator
 import aktual.core.nav.TransactionsNavigator
@@ -189,7 +189,7 @@ private fun TopBarActions(
   } else if (state == Loading) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.budgetingMenu,
+      contentDescription = Strings.commonMoreOptions,
       isEnabled = false,
       onClick = {},
     )
@@ -199,7 +199,7 @@ private fun TopBarActions(
 @Composable
 private fun AddFab(isVisible: Boolean, listState: LazyListState?, onClick: () -> Unit) =
   AktualFab(
-    text = Strings.budgetingAdd,
+    text = Strings.commonAdd,
     icon = AktualIcons.Add,
     isVisible = isVisible,
     isExpanded = listState?.isScrollingUp() != false,
@@ -305,7 +305,7 @@ private fun BudgetScaffold(
           } else if (state == Loading) {
             ShimmerMonthSelector(modifier = Modifier.fillMaxWidth())
           } else {
-            Text(text = Strings.budgetingTitle, maxLines = 1, overflow = Ellipsis)
+            Text(text = Strings.commonBudget, maxLines = 1, overflow = Ellipsis)
           }
         },
         actions = { TopBarActions(state, isCompact, handler) },
@@ -440,10 +440,10 @@ private fun BudgetContent(
       FailureScreen(
         modifier = modifier,
         title = Strings.budgetingFailureTitle,
-        reason = Strings.budgetingFailureMessage,
+        reason = Strings.commonUnexpectedError,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(Retry) },
           ),
@@ -579,14 +579,14 @@ private fun BudgetMenu(
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.budgetingMenu,
+      contentDescription = Strings.commonMoreOptions,
       onClick = { expanded = true },
     )
 
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       if (state.month != state.current) {
         AktualDropdownMenuItem(
-          text = Strings.budgetingToday,
+          text = Strings.commonToday,
           leadingIcon = AktualIcons.Calendar3,
           onClick = {
             expanded = false
@@ -596,8 +596,10 @@ private fun BudgetMenu(
       }
 
       val showHidden = state.showHidden
+      val hiddenText =
+        if (showHidden) Strings.commonHideHiddenCategories else Strings.commonShowHiddenCategories
       AktualDropdownMenuItem(
-        text = if (showHidden) Strings.budgetingHideHidden else Strings.budgetingShowHidden,
+        text = hiddenText,
         leadingIcon = if (showHidden) AktualIcons.ViewHide else AktualIcons.ViewShow,
         onClick = {
           expanded = false
@@ -634,7 +636,7 @@ internal suspend fun SnackbarHostState.showUpdated(onUndo: () -> Unit) {
   val result =
     showSnackbar(
       message = getString(Res.string.budgeting_updated),
-      actionLabel = getString(Res.string.budgeting_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) onUndo()

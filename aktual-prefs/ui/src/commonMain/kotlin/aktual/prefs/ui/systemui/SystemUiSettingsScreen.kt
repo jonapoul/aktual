@@ -111,12 +111,12 @@ private fun SystemUiSettingsScaffold(
 private fun BudgetTab.label(): String =
   when (this) {
     BudgetTab.Home -> Strings.homeTitle
-    Budget -> Strings.budgetingTitle
-    Transactions -> Strings.transactionsTitle
-    Reports -> Strings.reportsTitle
-    Schedules -> Strings.listSchedulesTitle
-    Rules -> Strings.rulesTitle
-    Tags -> Strings.tagsTitle
+    Budget -> Strings.commonBudget
+    Transactions -> Strings.commonTransactions
+    Reports -> Strings.commonReports
+    Schedules -> Strings.commonSchedules
+    Rules -> Strings.commonRules
+    Tags -> Strings.commonTags
     Payees -> Strings.payeesTitle
     BankSync -> Strings.bankSyncTitle
   }

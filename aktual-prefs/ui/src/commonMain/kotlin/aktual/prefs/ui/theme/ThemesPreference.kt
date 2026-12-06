@@ -100,8 +100,8 @@ private data class BuiltInTheme(val id: ThemeId, val swatch: ThemeSwatch)
 @Composable
 private fun BuiltInTheme.name(): String =
   when (id) {
-    LightColors.id -> Strings.settingsThemeLight
-    DarkColors.id -> Strings.settingsThemeDark
+    LightColors.id -> Strings.commonLight
+    DarkColors.id -> Strings.commonDark
     MidnightColors.id -> Strings.settingsThemeMidnight
     else -> error("No other built-in themes: $id")
   }
