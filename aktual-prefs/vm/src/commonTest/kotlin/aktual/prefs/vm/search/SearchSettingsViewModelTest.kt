@@ -279,7 +279,7 @@ class SearchSettingsViewModelTest {
             title = "format first day",
             kind = Preference,
             page = Dates,
-            path = persistentListOf("format dates group"),
+            path = persistentListOf("common dates"),
             budgetName = "My Budget",
           ),
         )
