@@ -27,6 +27,7 @@ class PasswordLoginTest {
       PasswordLogin(
         isLoading = true,
         enteredPassword = PASSWORD,
+        isWrongPassword = false,
         onAction = { wasClicked = it == SignIn },
       )
     }
@@ -46,7 +47,12 @@ class PasswordLoginTest {
   fun `Entered password is censored`() = composeRule.runTest {
     // given
     setAndroidThemedContent {
-      PasswordLogin(isLoading = false, enteredPassword = PASSWORD, onAction = {})
+      PasswordLogin(
+        isLoading = false,
+        enteredPassword = PASSWORD,
+        isWrongPassword = false,
+        onAction = {},
+      )
     }
 
     // then the text entry input is blocked out

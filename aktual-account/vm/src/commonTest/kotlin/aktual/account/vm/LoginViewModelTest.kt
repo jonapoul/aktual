@@ -187,6 +187,78 @@ internal class LoginViewModelTest {
   }
 
   @Test
+  fun `Server is connected when login methods load`() = runLoginTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+
+    viewModel.serverStatus.test {
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Connected)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Server is unreachable when login methods fail, and retrying connects`() = runLoginTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns null
+
+    viewModel.serverStatus.test {
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Unreachable)
+
+      coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+      viewModel.retryConnection()
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Connected)
+      cancelAndIgnoreRemainingEvents()
+    }
+
+    viewModel.loginMethods.test {
+      assertThat(awaitItem()).isEqualTo(persistentListOf(Password, ApiKey))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Retrying keeps the method the user picked`() = runLoginTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns null
+
+    viewModel.serverStatus.test {
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Unreachable)
+
+      viewModel.onSelectLoginMethod(ApiKey)
+      coEvery { loginRequester.fetchLoginMethods() } returns
+        listOf(AvailableLoginMethod(method = Password, displayName = "Password", isActive = true))
+      viewModel.retryConnection()
+      assertThat(awaitItem()).isEqualTo(Checking)
+      assertThat(awaitItem()).isEqualTo(Connected)
+      cancelAndIgnoreRemainingEvents()
+    }
+
+    viewModel.selectedLoginMethod.test {
+      assertThat(awaitItem()).isEqualTo(ApiKey)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Waits for the browser after an OpenID redirect, until cancelled`() = runLoginTest {
+    coEvery { loginRequester.logIn(any(), OpenId) } returns LoginResult.Redirect(REDIRECT_URL)
+
+    viewModel.openIdRedirectUrl.test {
+      assertThat(awaitItem()).isNull()
+
+      viewModel.onSelectLoginMethod(OpenId)
+      viewModel.onClickSignIn()
+      assertThat(awaitItem()).isEqualTo(REDIRECT_URL)
+
+      viewModel.onCancelOpenId()
+      assertThat(awaitItem()).isNull()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun `Signing in with an API key`() = runLoginTest {
     coEvery { loginRequester.logIn(any<Token>()) } returns InvalidApiKey
 
@@ -225,5 +297,6 @@ internal class LoginViewModelTest {
 
   private companion object {
     val OPENID_TOKEN = Token("openid-session")
+    const val REDIRECT_URL = "https://auth.example.com/authorize"
   }
 }

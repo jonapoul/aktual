@@ -1,21 +1,27 @@
 package aktual.account.ui.login
 
 import aktual.account.vm.OpenIdFirstLogin
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.OpenInNew
 import aktual.core.l10n.Strings
 import aktual.core.model.Password
 import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
-import alakazam.compose.VerticalSpacer
+import aktual.core.ui.WarningBanner
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,47 +33,83 @@ internal fun OpenIdLogin(
   isLoading: Boolean,
   firstLogin: OpenIdFirstLogin,
   enteredPassword: Password,
+  isWrongPassword: Boolean,
+  redirectUrl: String?,
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier) {
-    Text(
-      text = Strings.loginOpenidMessage,
-      color = colors.tableRowHeaderText,
-      style = typography.bodyMedium,
-    )
-
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
     if (firstLogin != NotFirst) {
-      VerticalSpacer(12.dp)
-
-      Text(
-        text = Strings.loginOpenidFirstOwner,
-        color = colors.warningText,
-        style = typography.bodyMedium,
-      )
+      WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.loginOpenidFirstOwner)
     }
 
     if (firstLogin == FirstWithPassword) {
-      VerticalSpacer(12.dp)
-
       PasswordField(
-        modifier = Modifier.testTag(Tags.OpenIdLoginPasswordField).fillMaxWidth(1f),
-        isLoading = isLoading,
+        label = Strings.loginOpenidPasswordLabel,
+        hintText = null,
+        testTag = Tags.OpenIdLoginPasswordField,
+        isLoading = isLoading || redirectUrl != null,
         enteredPassword = enteredPassword,
+        isWrongPassword = isWrongPassword,
         onAction = onAction,
       )
     }
 
-    VerticalSpacer(20.dp)
+    if (redirectUrl == null) {
+      AktualButton(
+        kind = Primary,
+        modifier = Modifier.testTag(Tags.OpenIdLoginButton).fillMaxWidth(),
+        text = Strings.loginOpenidContinue,
+        icon = MaterialIcons.OpenInNew,
+        isLoading = isLoading,
+        isEnabled = firstLogin != FirstWithPassword || enteredPassword != Empty,
+        onClick = { onAction(SignIn) },
+      )
+    } else {
+      WaitingForBrowser(redirectUrl = redirectUrl, onAction = onAction)
+    }
+  }
+}
 
-    AktualButton(
-      kind = Primary,
-      modifier = Modifier.testTag(Tags.OpenIdLoginButton).padding(5.dp).fillMaxWidth(),
-      text = Strings.loginSignIn,
-      isLoading = isLoading,
-      isEnabled = firstLogin != FirstWithPassword || enteredPassword != Empty,
-      onClick = { onAction(SignIn) },
+@Composable
+private fun WaitingForBrowser(
+  redirectUrl: String,
+  onAction: OnAction<LoginAction>,
+  modifier: Modifier = Modifier,
+) {
+  CardColumn(
+    modifier = modifier.fillMaxWidth(),
+    horizontalAlignment = CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    AktualProgressIndicator(size = 24.dp, color = colors.pageTextLight)
+
+    Text(
+      text = Strings.loginOpenidWaiting,
+      style = typography.bodyMedium,
+      fontWeight = SemiBold,
     )
+
+    Text(
+      text = Strings.loginOpenidWaitingMessage,
+      style = typography.bodySmall,
+      color = colors.pageTextLight,
+      textAlign = Center,
+    )
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.commonCancel,
+        onClick = { onAction(CancelOpenId) },
+      )
+
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.loginOpenidOpenAgain,
+        onClick = { onAction(OpenUrl(redirectUrl)) },
+      )
+    }
   }
 }
 
@@ -81,11 +123,17 @@ private fun PreviewOpenIdLogin(
       isLoading = isLoading,
       firstLogin = firstLogin,
       enteredPassword = Empty,
+      isWrongPassword = false,
+      redirectUrl = redirectUrl,
       onAction = {},
     )
   }
 
-private data class OpenIdLoginParams(val isLoading: Boolean, val firstLogin: OpenIdFirstLogin)
+private data class OpenIdLoginParams(
+  val isLoading: Boolean,
+  val firstLogin: OpenIdFirstLogin,
+  val redirectUrl: String? = null,
+)
 
 private class OpenIdLoginProvider :
   ColorParamsProvider<OpenIdLoginParams>(
@@ -93,4 +141,5 @@ private class OpenIdLoginProvider :
     OpenIdLoginParams(isLoading = true, firstLogin = NotFirst),
     OpenIdLoginParams(isLoading = false, firstLogin = First),
     OpenIdLoginParams(isLoading = false, firstLogin = FirstWithPassword),
+    OpenIdLoginParams(isLoading = false, firstLogin = NotFirst, redirectUrl = "https://a.b"),
   )

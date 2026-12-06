@@ -1,25 +1,27 @@
 package aktual.account.ui.login
 
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.ExclamationOutline
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.RounderCardShape
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
+import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -34,34 +36,60 @@ internal fun HeaderLogin(
 ) {
   SideEffect(Unit) { onAction(SignIn) }
 
-  Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .border(Hairline, colors.pillBorderDark, RounderCardShape)
-        .background(colors.pillBackgroundLight, RounderCardShape)
-        .padding(8.dp),
-    horizontalAlignment = CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    if (isLoading) {
-      AktualProgressIndicator()
-
-      Text(
-        text = Strings.loginHeaderChecking,
-        style = typography.bodyMedium,
-        color = colors.tableRowHeaderText,
-      )
-    }
-
-    if (hasFailure) {
-      AktualButton(
-        text = Strings.loginHeaderFallback,
-        onClick = { onAction(SelectLoginMethod(Password)) },
-      )
+  CardColumn(modifier = modifier.fillMaxWidth()) {
+    if (hasFailure && !isLoading) {
+      HeaderFailed(onAction)
+    } else {
+      HeaderChecking()
     }
   }
 }
+
+@Composable
+private fun HeaderChecking() =
+  Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = CenterVertically) {
+    AktualProgressIndicator(size = 24.dp, color = colors.pageTextLight)
+
+    Column {
+      Text(
+        text = Strings.loginHeaderChecking,
+        style = typography.bodyMedium,
+        fontWeight = SemiBold,
+      )
+
+      Text(
+        text = Strings.loginHeaderCheckingMessage,
+        style = typography.bodySmall,
+        color = colors.pageTextLight,
+      )
+    }
+  }
+
+@Composable
+private fun HeaderFailed(onAction: OnAction<LoginAction>) =
+  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      Icon(
+        modifier = Modifier.size(20.dp),
+        imageVector = AktualIcons.ExclamationOutline,
+        contentDescription = null,
+        tint = colors.errorText,
+      )
+
+      Text(
+        text = Strings.loginHeaderFailed,
+        style = typography.bodySmall,
+        color = colors.errorText,
+      )
+    }
+
+    AktualButton(
+      modifier = Modifier.fillMaxWidth(),
+      kind = Primary,
+      text = Strings.commonRetry,
+      onClick = { onAction(SignIn) },
+    )
+  }
 
 @Preview
 @Composable
@@ -79,8 +107,6 @@ private data class HeaderLoginParams(
 
 private class HeaderLoginProvider :
   ColorParamsProvider<HeaderLoginParams>(
-    HeaderLoginParams(isLoading = false, hasFailure = false),
     HeaderLoginParams(isLoading = true, hasFailure = false),
     HeaderLoginParams(isLoading = false, hasFailure = true),
-    HeaderLoginParams(isLoading = true, hasFailure = true),
   )

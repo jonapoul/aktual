@@ -3,12 +3,14 @@ package aktual.account.ui.login
 import aktual.account.vm.LoginResult
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.OpenIdFirstLogin
+import aktual.account.vm.ServerStatus
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Cog
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
 import aktual.core.model.LoginMethod
 import aktual.core.model.Password
+import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListBudgetsNavigator
@@ -28,18 +30,19 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VersionsText
+import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.bottomNavBarPadding
 import aktual.core.ui.showWarningSnackbar
 import aktual.core.ui.transparentTopAppBarColors
-import alakazam.compose.VerticalSpacer
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -51,10 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
@@ -77,12 +77,9 @@ fun LoginScreen(
   sessionEnded: Boolean = false,
   viewModel: LoginViewModel = metroViewModel(),
 ) {
-  var showSessionEnded by rememberSaveable { mutableStateOf(sessionEnded) }
-  if (showSessionEnded) {
-    SessionEndedDialog(onDismiss = { showSessionEnded = false })
-  }
-
   val versions by viewModel.versions.collectAsStateWithLifecycle()
+  val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
+  val serverStatus by viewModel.serverStatus.collectAsStateWithLifecycle()
   val enteredPassword by viewModel.enteredPassword.collectAsStateWithLifecycle()
   val enteredApiKey by viewModel.enteredApiKey.collectAsStateWithLifecycle()
   val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
@@ -90,6 +87,7 @@ fun LoginScreen(
   val loginMethods by viewModel.loginMethods.collectAsStateWithLifecycle()
   val selectedLoginMethod by viewModel.selectedLoginMethod.collectAsStateWithLifecycle()
   val openIdFirstLogin by viewModel.openIdFirstLogin.collectAsStateWithLifecycle()
+  val openIdRedirectUrl by viewModel.openIdRedirectUrl.collectAsStateWithLifecycle()
 
   LaunchedEffect(viewModel.token) { viewModel.token.collect { toListBudgets() } }
 
@@ -111,6 +109,9 @@ fun LoginScreen(
 
   LoginScaffold(
     versions = versions,
+    serverUrl = serverUrl,
+    serverStatus = serverStatus,
+    sessionEnded = sessionEnded,
     enteredPassword = enteredPassword,
     enteredApiKey = enteredApiKey,
     isLoading = isLoading,
@@ -118,6 +119,7 @@ fun LoginScreen(
     loginMethods = loginMethods,
     selectedLoginMethod = selectedLoginMethod,
     openIdFirstLogin = openIdFirstLogin,
+    openIdRedirectUrl = openIdRedirectUrl,
     snackbarHostState = snackbarHostState,
     onAction = { action ->
       when (action) {
@@ -125,6 +127,9 @@ fun LoginScreen(
         NavBack -> back()
         OpenSettings -> toSettings()
         SignIn -> viewModel.onClickSignIn()
+        RetryConnection -> viewModel.retryConnection()
+        CancelOpenId -> viewModel.onCancelOpenId()
+        is OpenUrl -> uriHandler.openUri(action.url)
         is EnterPassword -> viewModel.onEnterPassword(action.password)
         is EnterApiKey -> viewModel.onEnterApiKey(action.apiKey)
         is SelectLoginMethod -> viewModel.onSelectLoginMethod(action.method)
@@ -136,6 +141,8 @@ fun LoginScreen(
 @Composable
 internal fun LoginScaffold(
   versions: AktualVersions,
+  serverUrl: ServerUrl?,
+  serverStatus: ServerStatus,
   enteredPassword: Password,
   enteredApiKey: Token,
   isLoading: Boolean,
@@ -143,7 +150,9 @@ internal fun LoginScaffold(
   loginMethods: ImmutableList<LoginMethod>,
   selectedLoginMethod: LoginMethod,
   onAction: OnAction<LoginAction>,
+  sessionEnded: Boolean = false,
   openIdFirstLogin: OpenIdFirstLogin = NotFirst,
+  openIdRedirectUrl: String? = null,
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
@@ -180,6 +189,9 @@ internal fun LoginScaffold(
       Content(
         modifier = Modifier.padding(innerPadding),
         versions = versions,
+        serverUrl = serverUrl,
+        serverStatus = serverStatus,
+        sessionEnded = sessionEnded,
         enteredPassword = enteredPassword,
         enteredApiKey = enteredApiKey,
         isLoading = isLoading,
@@ -187,6 +199,7 @@ internal fun LoginScaffold(
         loginMethods = loginMethods,
         selectedLoginMethod = selectedLoginMethod,
         openIdFirstLogin = openIdFirstLogin,
+        openIdRedirectUrl = openIdRedirectUrl,
         onAction = onAction,
       )
     }
@@ -196,48 +209,56 @@ internal fun LoginScaffold(
 @Composable
 private fun Content(
   versions: AktualVersions,
+  serverUrl: ServerUrl?,
+  serverStatus: ServerStatus,
   enteredPassword: Password,
   enteredApiKey: Token,
   isLoading: Boolean,
   loginFailure: LoginResult.Failure?,
   loginMethods: ImmutableList<LoginMethod>,
   selectedLoginMethod: LoginMethod,
-  openIdFirstLogin: OpenIdFirstLogin,
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
+  sessionEnded: Boolean = false,
+  openIdFirstLogin: OpenIdFirstLogin = NotFirst,
+  openIdRedirectUrl: String? = null,
 ) {
-  Column(
-    modifier = modifier.fillMaxSize().padding(16.dp),
-    horizontalAlignment = CenterHorizontally,
-  ) {
+  Column(modifier = modifier.fillMaxSize(), horizontalAlignment = CenterHorizontally) {
     Column(
-      modifier = Modifier.wrapContentWidth().weight(1f),
-      verticalArrangement = Arrangement.spacedBy(16.dp, alignment = Alignment.Top),
-      horizontalAlignment = Alignment.Start,
+      modifier =
+        Modifier.weight(1f)
+          .verticalScrollWithBar()
+          .widthIn(max = MaxContentWidth)
+          .padding(horizontal = 16.dp, vertical = 4.dp),
+      verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-      Text(text = Strings.loginTitle, style = typography.headlineLarge)
-
-      Text(
-        text = Strings.loginMessage,
-        color = colors.tableRowHeaderText,
-        style = typography.bodyLarge,
-      )
-
-      if (loginMethods.size > 1) {
-        LoginMethodPicker(
-          modifier = Modifier.fillMaxWidth(),
-          methods = loginMethods,
-          selectedMethod = selectedLoginMethod,
-          onAction = onAction,
-        )
+      if (sessionEnded) {
+        WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.loginSessionEnded)
       }
 
+      ServerCard(
+        modifier = Modifier.fillMaxWidth(),
+        serverUrl = serverUrl,
+        status = serverStatus,
+        onAction = onAction,
+      )
+
+      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text = Strings.loginTitle, style = typography.headlineLarge)
+
+        selectedLoginMethod.message()?.let { message ->
+          Text(text = message, color = colors.pageTextLight, style = typography.bodyLarge)
+        }
+      }
+
+      val isWrongPassword = loginFailure is InvalidPassword
       when (selectedLoginMethod) {
         LoginMethod.Password -> {
           PasswordLogin(
             modifier = Modifier.fillMaxWidth(),
             isLoading = isLoading,
             enteredPassword = enteredPassword,
+            isWrongPassword = isWrongPassword,
             onAction = onAction,
           )
         }
@@ -257,6 +278,8 @@ private fun Content(
             isLoading = isLoading,
             firstLogin = openIdFirstLogin,
             enteredPassword = enteredPassword,
+            isWrongPassword = isWrongPassword,
+            redirectUrl = openIdRedirectUrl,
             onAction = onAction,
           )
         }
@@ -266,6 +289,7 @@ private fun Content(
             modifier = Modifier.fillMaxWidth(),
             isLoading = isLoading,
             enteredApiKey = enteredApiKey,
+            isInvalidKey = loginFailure is InvalidApiKey,
             onAction = onAction,
           )
         }
@@ -273,18 +297,43 @@ private fun Content(
         Unknown -> {}
       }
 
-      if (loginFailure != null) {
+      // Wrong passwords and keys show under their field instead
+      if (
+        loginFailure != null && loginFailure !is InvalidPassword && loginFailure !is InvalidApiKey
+      ) {
         LoginFailureText(modifier = Modifier.fillMaxWidth(), result = loginFailure)
       }
-    }
 
-    VerticalSpacer(4.dp)
+      val otherMethods =
+        remember(loginMethods, selectedLoginMethod) {
+          (loginMethods - selectedLoginMethod).toImmutableList()
+        }
+      if (otherMethods.isNotEmpty()) {
+        OtherLoginMethods(
+          modifier = Modifier.fillMaxWidth(),
+          methods = otherMethods,
+          onAction = onAction,
+        )
+      }
+    }
 
     VersionsText(modifier = Modifier.align(Alignment.End), versions = versions)
 
     BottomSpacing()
   }
 }
+
+@Composable
+private fun LoginMethod.message(): String? =
+  when (this) {
+    LoginMethod.Password -> Strings.loginMessagePassword
+    Header -> Strings.loginMessageHeader
+    OpenId -> Strings.loginOpenidMessage
+    ApiKey -> Strings.loginMessageApiKey
+    Unknown -> null
+  }
+
+private val MaxContentWidth = 440.dp
 
 @Composable
 @PortraitPreview
@@ -295,6 +344,9 @@ private fun PreviewLoginScaffold(
   PreviewWithColorParams(params) {
     LoginScaffold(
       versions = versions,
+      serverUrl = ServerUrl(protocol = Https, baseUrl = "budget.example.com"),
+      serverStatus = serverStatus,
+      sessionEnded = sessionEnded,
       enteredPassword = password,
       enteredApiKey = apiKey,
       isLoading = isLoading,
@@ -313,6 +365,8 @@ private data class LoginScaffoldParams(
   val loginFailure: LoginResult.Failure? = null,
   val loginMethods: ImmutableList<LoginMethod> = persistentListOf(),
   val selectedLoginMethod: LoginMethod = LoginMethod.Password,
+  val serverStatus: ServerStatus = Connected,
+  val sessionEnded: Boolean = false,
 )
 
 private val ALL_METHODS = (LoginMethod.entries - LoginMethod.Unknown).toImmutableList()
@@ -320,6 +374,7 @@ private val ALL_METHODS = (LoginMethod.entries - LoginMethod.Unknown).toImmutabl
 private class LoginScaffoldProvider :
   ColorParamsProvider<LoginScaffoldParams>(
     LoginScaffoldParams(password = Empty, isLoading = false),
+    LoginScaffoldParams(password = Empty, sessionEnded = true, serverStatus = Unreachable),
     LoginScaffoldParams(
       password = Dummy,
       isLoading = true,

@@ -12,6 +12,12 @@ internal data object OpenSettings : LoginAction
 
 internal data object SignIn : LoginAction
 
+internal data object RetryConnection : LoginAction
+
+internal data object CancelOpenId : LoginAction
+
+@JvmInline internal value class OpenUrl(val url: String) : LoginAction
+
 @JvmInline internal value class EnterPassword(val password: String) : LoginAction
 
 @JvmInline internal value class EnterApiKey(val apiKey: String) : LoginAction

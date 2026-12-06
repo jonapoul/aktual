@@ -8,4 +8,5 @@ internal object Tags {
   const val OpenIdLoginButton = "OpenIdLogin:button"
   const val OpenIdLoginPasswordField = "OpenIdLogin:password"
   const val LoginFailureText = "LoginFailure:text"
+  const val ChangeServerButton = "Login:changeServer"
 }

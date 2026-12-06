@@ -5,6 +5,7 @@ import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.BuildConfig
 import aktual.core.model.LoginMethod
 import aktual.core.model.Password
+import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.utils.combineStates
 import aktual.di.ServerChosenScope
@@ -12,6 +13,7 @@ import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.prefs.AppPreferences
+import aktual.prefs.asStateFlow
 import alakazam.kotlin.ResettableStateFlow
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
@@ -52,6 +54,8 @@ class LoginViewModel(
   private val mutableLoginMethods = MutableStateFlow<ImmutableList<LoginMethod>>(persistentListOf())
   private val mutableSelectedLoginMethod = MutableStateFlow(LoginMethod.Password)
   private val mutableOpenIdFirstLogin = MutableStateFlow(OpenIdFirstLogin.NotFirst)
+  private val mutableServerStatus = MutableStateFlow(ServerStatus.Checking)
+  private val mutableOpenIdRedirectUrl = ResettableStateFlow<String?>(null)
 
   private val mutableEvents =
     MutableSharedFlow<LoginEvent>(
@@ -61,7 +65,9 @@ class LoginViewModel(
     )
 
   private var loginJob: Job? = null
+  private var methodsJob: Job? = null
   private var timeoutJob: Job? = null
+  private var hasPickedMethod = false
 
   val events: SharedFlow<LoginEvent> = mutableEvents.asSharedFlow()
   val enteredPassword: StateFlow<Password> = mutableEnteredPassword.asStateFlow()
@@ -71,6 +77,11 @@ class LoginViewModel(
   val loginMethods: StateFlow<ImmutableList<LoginMethod>> = mutableLoginMethods.asStateFlow()
   val selectedLoginMethod: StateFlow<LoginMethod> = mutableSelectedLoginMethod.asStateFlow()
   val openIdFirstLogin: StateFlow<OpenIdFirstLogin> = mutableOpenIdFirstLogin.asStateFlow()
+  val serverUrl: StateFlow<ServerUrl?> = preferences.serverUrl.asStateFlow(viewModelScope)
+  val serverStatus: StateFlow<ServerStatus> = mutableServerStatus.asStateFlow()
+
+  // Set while waiting for the user to finish an OpenID sign-in in the browser
+  val openIdRedirectUrl: StateFlow<String?> = mutableOpenIdRedirectUrl.asStateFlow()
 
   val loginFailure: StateFlow<LoginResult.Failure?> =
     combineStates(mutableLoginFailure, isLoading) { failure, loading ->
@@ -80,29 +91,43 @@ class LoginViewModel(
   val token: Flow<Token> = preferences.token.asFlow().filterNotNull()
 
   init {
+    fetchLoginMethods()
+
     viewModelScope.launch {
-      val availableLoginMethods = loginRequester.fetchLoginMethods().filter { it.method != Unknown }
+      loginRequester.openIdTokens.collect { token ->
+        mutableOpenIdRedirectUrl.reset()
+        mutableIsLoading.update { true }
+        val result = loginRequester.logIn(token)
+        mutableIsLoading.update { false }
+        if (result is Failure) mutableLoginFailure.update { result }
+      }
+    }
+  }
+
+  fun retryConnection() {
+    if (methodsJob?.isActive == true) return
+    fetchLoginMethods()
+  }
+
+  private fun fetchLoginMethods() {
+    mutableServerStatus.update { Checking }
+    methodsJob = viewModelScope.launch {
+      val fetched = loginRequester.fetchLoginMethods()
+      mutableServerStatus.update { if (fetched == null) Unreachable else Connected }
+      val availableLoginMethods = fetched.orEmpty().filter { it.method != Unknown }
       // Servers don't list API keys as a login method, so always offer it
       val serverMethods =
         availableLoginMethods.map { it.method }.ifEmpty { listOf(LoginMethod.Password) }
       val loginMethods = (serverMethods + LoginMethod.ApiKey).distinct().toImmutableList()
       mutableLoginMethods.update { loginMethods }
       val firstActive = availableLoginMethods.firstOrNull { it.isActive }
-      if (firstActive != null) {
+      val keepPicked = hasPickedMethod && mutableSelectedLoginMethod.value in loginMethods
+      if (firstActive != null && !keepPicked) {
         mutableSelectedLoginMethod.update { firstActive.method }
       }
       if (OpenId in loginMethods) {
         val firstLogin = loginRequester.openIdFirstLogin(availableLoginMethods)
         mutableOpenIdFirstLogin.update { firstLogin }
-      }
-    }
-
-    viewModelScope.launch {
-      loginRequester.openIdTokens.collect { token ->
-        mutableIsLoading.update { true }
-        val result = loginRequester.logIn(token)
-        mutableIsLoading.update { false }
-        if (result is Failure) mutableLoginFailure.update { result }
       }
     }
   }
@@ -112,6 +137,11 @@ class LoginViewModel(
     mutableEnteredApiKey.reset()
     mutableIsLoading.reset()
     mutableLoginFailure.reset()
+    mutableOpenIdRedirectUrl.reset()
+  }
+
+  fun onCancelOpenId() {
+    mutableOpenIdRedirectUrl.reset()
   }
 
   fun onEnterPassword(password: String) {
@@ -123,8 +153,10 @@ class LoginViewModel(
   }
 
   fun onSelectLoginMethod(method: LoginMethod) {
+    hasPickedMethod = true
     mutableSelectedLoginMethod.update { method }
     mutableLoginFailure.reset()
+    mutableOpenIdRedirectUrl.reset()
   }
 
   fun onClickSignIn(loginMethod: LoginMethod = mutableSelectedLoginMethod.value) {
@@ -160,7 +192,11 @@ class LoginViewModel(
 
       when (result) {
         is Failure -> mutableLoginFailure.update { result }
-        is Redirect -> mutableEvents.tryEmit(LoginEvent.Redirect(result.url))
+        is Redirect -> {
+          mutableOpenIdRedirectUrl.update { result.url }
+          mutableEvents.tryEmit(LoginEvent.Redirect(result.url))
+        }
+
         is Success -> Unit // handled via token flow
       }
     }

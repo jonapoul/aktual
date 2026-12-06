@@ -407,7 +407,7 @@ private fun PasswordEntry(state: KeyPasswordState.Active, onAction: OnAction<Syn
         AktualIconButton(
           imageVector = if (passwordVisible) AktualIcons.ViewHide else AktualIcons.ViewShow,
           contentDescription =
-            if (passwordVisible) Strings.syncPasswordHide else Strings.commonShowPassword,
+            if (passwordVisible) Strings.commonHidePassword else Strings.commonShowPassword,
           onClick = { passwordVisible = !passwordVisible },
         )
       },

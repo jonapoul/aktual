@@ -92,6 +92,7 @@
   <string name="common_api_key">API key</string>
   <string name="common_api_keys">API keys</string>
   <string name="common_show_password">Show password</string>
+  <string name="common_hide_password">Hide password</string>
   <string name="common_confirm">Confirm</string>
   <string name="common_add_account">Add account</string>
   <string name="common_new_group">New group</string>
@@ -373,27 +374,42 @@
   <string name="crashes_prompt_view">View report</string>
 
   <!-- account -->
-  <string name="login_title">Sign in to this Aktual instance</string>
-  <string name="login_message">If you lost your password, you likely still have access to your server to manually reset it.</string>
-  <string name="login_sign_in">Sign In</string>
-  <string name="login_failure_password">Invalid password</string>
-  <string name="login_failure_api_key">Invalid API key</string>
+  <string name="login_title">Sign in</string>
+  <string name="login_message_password">Enter the password set on this server.</string>
+  <string name="login_message_header">This server signs you in through your network’s login proxy.</string>
+  <string name="login_message_api_key">Sign in with an API key made for this server.</string>
+  <string name="login_sign_in">Sign in</string>
+  <string name="login_password_label">Server password</string>
+  <string name="login_password_forgot">Forgot it? It can only be reset on the server.</string>
+  <string name="login_api_key_hint">Only opens the budgets the key was made for.</string>
+  <string name="login_failure_password">Wrong password. Check it and try again.</string>
+  <string name="login_failure_api_key">This key isn’t valid on this server. It may have been revoked.</string>
   <string name="login_failure_http">Server error %1$d: %2$s</string>
   <string name="login_failure_network">Network error - %1$s</string>
   <string name="login_failure_token_expired">Login expired, please log in again.</string>
   <string name="login_failure_other">An unknown error occurred - %1$s</string>
-  <string name="login_session_ended_title">Logged out</string>
-  <string name="login_session_ended_message">Your login is no longer valid, so you have been logged out. Log in again to keep syncing.</string>
+  <string name="login_session_ended">You were signed out because your login expired. Sign in again to keep syncing.</string>
   <string name="login_timeout">Login timed out, please try again</string>
-  <string name="login_header_checking">Checking Header Token Login…</string>
-  <string name="login_header_fallback">Log in with password</string>
-  <string name="login_method_select">Login method:</string>
+  <string name="login_server_checking">Connecting…</string>
+  <string name="login_server_connected">Connected</string>
+  <string name="login_server_unreachable">Can’t reach the server</string>
+  <string name="login_server_change">Change</string>
+  <string name="login_header_checking">Checking with the proxy</string>
+  <string name="login_header_checking_message">Nothing to enter here</string>
+  <string name="login_header_failed">The proxy didn’t sign you in. You may not be on the right network.</string>
+  <string name="login_other_methods">Other ways to sign in</string>
+  <string name="login_use_password">Use the server password</string>
+  <string name="login_use_header">Use the login proxy</string>
+  <string name="login_use_openid">Sign in with OpenID</string>
+  <string name="login_use_api_key">Use an API key</string>
   <string name="login_openid_message">Sign in with your OpenID provider in the browser, then come back here.</string>
-  <string name="login_openid_first_owner">The first user to sign in with OpenID becomes the server owner. This can\'t be changed in the app.</string>
+  <string name="login_openid_first_owner">No one has signed in with OpenID yet. The first person to do so becomes the server owner.</string>
+  <string name="login_openid_password_label">Server password, needed once to switch to OpenID</string>
+  <string name="login_openid_continue">Continue in browser</string>
+  <string name="login_openid_waiting">Waiting for your browser</string>
+  <string name="login_openid_waiting_message">Finish signing in there. This screen moves on by itself.</string>
+  <string name="login_openid_open_again">Open again</string>
   <string name="login_openid_done">Signed in to Aktual. You can close this tab.</string>
-  <string name="login_method_header">Header</string>
-  <string name="login_method_openid">OpenID</string>
-  <string name="login_api_key_message">An API key can only download and sync the budgets it was made for.</string>
 
   <string name="password_title">Change Password</string>
   <string name="password_message">This will change the password for this server instance. All existing sessions will stay logged in.</string>
@@ -1958,7 +1974,6 @@
   <string name="sync_download_open_password">Needs your key password</string>
   <string name="sync_download_open_done">Ready</string>
 
-  <string name="sync_password_hide">Hide password</string>
   <string name="sync_password_placeholder">Key password</string>
   <string name="sync_password_text">This budget is end-to-end encrypted, and this device doesn't have its key yet. Enter the password that was used to encrypt it.</string>
   <string name="sync_password_wrong">That password didn't unlock the budget. Check it and try again.</string>
