@@ -1,6 +1,5 @@
 package aktual.core.model
 
-import alakazam.kotlin.StateHolder
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.update
 

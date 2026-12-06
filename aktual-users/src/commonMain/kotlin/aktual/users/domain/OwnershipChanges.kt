@@ -1,7 +1,7 @@
 package aktual.users.domain
 
+import aktual.core.model.StateHolder
 import aktual.di.BudgetScope
-import alakazam.kotlin.StateHolder
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.update
