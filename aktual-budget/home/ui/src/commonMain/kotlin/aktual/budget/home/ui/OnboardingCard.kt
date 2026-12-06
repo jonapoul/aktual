@@ -48,7 +48,7 @@ internal fun OnboardingCard(onAction: OnAction<HomeAction>, modifier: Modifier =
 
       AktualButton(
         kind = Primary,
-        text = Strings.homeAccountsEmptyAction,
+        text = Strings.commonAddAccount,
         onClick = { onAction(AddAccount) },
       )
     }

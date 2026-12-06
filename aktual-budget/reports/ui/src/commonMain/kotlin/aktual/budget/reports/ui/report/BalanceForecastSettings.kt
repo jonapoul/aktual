@@ -52,7 +52,7 @@ internal fun BalanceForecastSettings(
 
   if (pickAccounts && editorData != null) {
     AccountSheet(
-      title = Strings.reportsBalanceForecastAccounts,
+      title = Strings.commonAccounts,
       accounts = editorData.allAccounts,
       selected = meta.selectedAccounts(editorData),
       // Picking every account goes back to unset, which also counts schedules with no account
@@ -165,7 +165,7 @@ private fun ColumnScope.BalanceForecastDisplay(
   if (editorData != null && !isTracking) {
     Section(label = Strings.reportsCustomEditorDisplay) {
       SettingValueRow(
-        Strings.reportsBalanceForecastAccounts,
+        Strings.commonAccounts,
         countLabel(meta.selectedAccounts(editorData).size, editorData.allAccounts.size),
         onClick = onPickAccounts,
       )
@@ -188,15 +188,15 @@ private fun ForecastSource.label(): String =
   when (this) {
     TrackingBudget -> Strings.reportsBalanceForecastSourceTracking
     Schedules,
-    Unknown -> Strings.reportsBalanceForecastSourceSchedules
+    Unknown -> Strings.commonSchedules
   }
 
 @Composable
 private fun ForecastGranularity.label(): String =
   when (this) {
-    Daily -> Strings.reportsBalanceForecastDaily
+    Daily -> Strings.commonDaily
     Monthly,
-    Unknown -> Strings.reportsBalanceForecastMonthly
+    Unknown -> Strings.commonMonthly
   }
 
 @Composable

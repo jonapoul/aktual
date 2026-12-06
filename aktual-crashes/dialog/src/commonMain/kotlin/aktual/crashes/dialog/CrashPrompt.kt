@@ -48,7 +48,7 @@ private fun CrashPromptDialog(report: CrashReport, onView: () -> Unit, onDismiss
     onDismissRequest = onDismiss,
     icon = AktualIcons.AlertTriangle,
     buttons = {
-      DialogTextButton(text = Strings.crashesPromptDismiss, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonDismiss, onClick = onDismiss)
       DialogTextButton(kind = Primary, text = Strings.crashesPromptView, onClick = onView)
     },
   ) {

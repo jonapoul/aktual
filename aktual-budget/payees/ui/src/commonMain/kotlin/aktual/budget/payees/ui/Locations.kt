@@ -9,7 +9,7 @@ import aktual.budget.payees.domain.AddressResult.Loading
 import aktual.budget.payees.domain.AddressResult.NotFound
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
-import aktual.core.l10n.payees_deleted_undo
+import aktual.core.l10n.common_undo
 import aktual.core.l10n.payees_location_delete_failed
 import aktual.core.l10n.payees_location_deleted
 import aktual.core.l10n.payees_location_restore_failed
@@ -48,7 +48,7 @@ internal suspend fun SnackbarHostState.showLocationDeleted(
   val result =
     showSnackbar(
       message = getString(Res.string.payees_location_deleted),
-      actionLabel = getString(Res.string.payees_deleted_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {

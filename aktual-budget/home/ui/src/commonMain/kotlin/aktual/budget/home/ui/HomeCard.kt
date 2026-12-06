@@ -184,6 +184,6 @@ internal fun CardError(
       style = typography.bodyMedium,
     )
 
-    AktualButton(kind = Bare, text = Strings.homeRetry, onClick = { onAction(Retry) })
+    AktualButton(kind = Bare, text = Strings.commonRetry, onClick = { onAction(Retry) })
   }
 }

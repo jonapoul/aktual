@@ -68,7 +68,7 @@ private fun CrashExportSheetContent(
 
     Column(verticalArrangement = spacedBy(Dimens.Large)) {
       Text(
-        text = Strings.crashesExportInclude,
+        text = Strings.commonWhatToInclude,
         style = typography.labelMedium,
         color = colors.textSecondary,
       )
@@ -90,13 +90,13 @@ private fun CrashExportSheetContent(
       if (canShare) {
         ExportTargetRow(
           icon = MaterialIcons.Share,
-          text = Strings.logsExportShare,
+          text = Strings.commonShare,
           onClick = { onExport(includeLogs, LogExportTarget.Share) },
         )
       }
       ExportTargetRow(
         icon = MaterialIcons.Save,
-        text = Strings.logsExportSave,
+        text = Strings.commonSaveToFile,
         onClick = { onExport(includeLogs, LogExportTarget.Save) },
       )
       ExportTargetRow(

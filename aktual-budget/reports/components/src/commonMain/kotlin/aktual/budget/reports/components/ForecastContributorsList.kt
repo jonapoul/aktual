@@ -105,7 +105,7 @@ internal fun ForecastContributorsList(
       includeSign = true,
     )
     AmountRow(
-      name = Strings.reportsBalanceForecastEnding,
+      name = Strings.commonEndingBalance,
       amount = contributors.endingBalance,
       isBold = true,
     )
@@ -187,7 +187,7 @@ private fun ContributorsTable(
 
     HorizontalDivider()
     AmountRow(
-      name = Strings.reportsBalanceForecastTotal,
+      name = Strings.commonTotal,
       amount = contributors.map { it.amount }.sum(),
       isBold = true,
     )
@@ -219,7 +219,7 @@ private fun ContributorRow(contributor: ForecastContributor, onClick: () -> Unit
     if (contributor.isTransfer) add(Strings.reportsBalanceForecastTransfer)
   }
   AmountRow(
-    name = contributor.name?.ifBlank { null } ?: Strings.reportsBalanceForecastUnnamed,
+    name = contributor.name?.ifBlank { null } ?: Strings.commonUnnamedSchedule,
     subtitle = details.joinToString(),
     amount = contributor.amount,
     onClickName = onClick,

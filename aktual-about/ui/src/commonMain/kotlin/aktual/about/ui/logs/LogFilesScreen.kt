@@ -104,7 +104,7 @@ internal fun LogFilesScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
-        title = { Text(text = Strings.logsToolbar, maxLines = 1, overflow = Ellipsis) },
+        title = { Text(text = Strings.commonLogs, maxLines = 1, overflow = Ellipsis) },
       )
     },
     bottomBar = {
@@ -198,7 +198,7 @@ private fun LogFilesSummary(state: LogFilesState.Loaded, modifier: Modifier = Mo
     verticalArrangement = spacedBy(Dimens.Medium),
   ) {
     Text(
-      text = Strings.logsSummaryTitle,
+      text = Strings.commonStoredOnDevice,
       style = typography.labelMedium,
       color = colors.textSecondary,
     )
@@ -235,7 +235,7 @@ private fun SwipeableLogFileItem(
     actions =
       persistentListOf(
         SwipeAction(
-          text = Strings.logsDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
@@ -387,14 +387,14 @@ private fun LogFilesBottomBar(onDelete: () -> Unit, onExport: () -> Unit) =
     ) {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.logsDeleteAll,
+        text = Strings.commonDeleteAll,
         kind = Destructive,
         variant = Secondary,
         onClick = onDelete,
       )
       AktualButton(
         modifier = Modifier.weight(2f),
-        text = Strings.logsExport,
+        text = Strings.commonExport,
         onClick = onExport,
         icon = MaterialIcons.Share,
       )
@@ -409,8 +409,8 @@ private fun DeleteAllDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) =
     onDismissRequest = onDismiss,
     highlight = colors.errorText,
     buttons = {
-      DialogTextButton(text = Strings.logsCancel, onClick = onDismiss)
-      DialogTextButton(kind = Destructive, text = Strings.logsDelete, onClick = onConfirm)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
+      DialogTextButton(kind = Destructive, text = Strings.commonDelete, onClick = onConfirm)
     },
   ) {
     Text(text = Strings.logsDeleteMessage)

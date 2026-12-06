@@ -69,7 +69,7 @@ private fun ReconcileDialogContent(
   AktualAlertDialogContent(
     title = Strings.transactionsReconcile,
     buttons = {
-      DialogTextButton(text = Strings.transactionsReconcileCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
         text = Strings.transactionsReconcileConfirm,

@@ -7,6 +7,7 @@ import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleAction.Op.Set
 import aktual.budget.model.RuleStage
 import aktual.core.l10n.Res
+import aktual.core.l10n.common_unknown
 import aktual.core.l10n.rules_field_account
 import aktual.core.l10n.rules_field_amount
 import aktual.core.l10n.rules_field_amount_inflow
@@ -51,7 +52,6 @@ import aktual.core.l10n.rules_operator_one_of
 import aktual.core.l10n.rules_stage_none
 import aktual.core.l10n.rules_stage_post
 import aktual.core.l10n.rules_stage_pre
-import aktual.core.l10n.rules_stage_unknown
 import org.jetbrains.compose.resources.StringResource
 
 fun Field.label(options: ConditionOptions?): StringResource =
@@ -118,5 +118,5 @@ fun RuleStage.label(): StringResource =
     Pre -> Res.string.rules_stage_pre
     Default -> Res.string.rules_stage_none
     Post -> Res.string.rules_stage_post
-    Unknown -> Res.string.rules_stage_unknown
+    Unknown -> Res.string.common_unknown
   }

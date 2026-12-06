@@ -78,7 +78,7 @@ internal fun rememberStackedMarkerFormatter(
 ): DefaultCartesianMarker.ValueFormatter {
   val colors = colors
   val format = rememberAmountFormatter()
-  val total = Strings.reportsCustomTotal
+  val total = Strings.commonTotal
   val monthStrings = monthStringsMap()
   return remember(data, colors, format, total, monthStrings) {
     DefaultCartesianMarker.ValueFormatter { _, targets ->

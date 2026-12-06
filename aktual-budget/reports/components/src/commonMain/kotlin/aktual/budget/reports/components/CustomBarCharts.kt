@@ -139,7 +139,7 @@ internal fun CustomStackedBarChart(
       ColumnCartesianLayer.ColumnProvider.series(legend.asReversed().map { column(it.color) })
     }
   val format = rememberAmountFormatter()
-  val total = Strings.reportsCustomTotal
+  val total = Strings.commonTotal
   val markerFormatter =
     remember(labels, stacks, format, total) {
       DefaultCartesianMarker.ValueFormatter { _, targets ->
@@ -277,9 +277,9 @@ fun CustomGroup.label(): String =
     is Group -> name
     is Payee -> name
     is Account -> name
-    Uncategorized -> Strings.reportsCustomUncategorised
+    Uncategorized -> Strings.commonUncategorized
     Transfers -> Strings.reportsCustomTransfers
-    OffBudget -> Strings.reportsCustomOffBudget
+    OffBudget -> Strings.commonOffBudget
     UncategorizedAndOffBudget -> Strings.reportsCustomUncategorisedAndOffBudget
     is TagSet -> names.joinToString(" + ") { "#$it" }
     Untagged -> Strings.reportsCustomUntagged

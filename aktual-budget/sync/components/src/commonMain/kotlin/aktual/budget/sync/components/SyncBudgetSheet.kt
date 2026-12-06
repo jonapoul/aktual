@@ -345,7 +345,7 @@ private fun StepIcon(step: SyncStep, state: SyncStepState) {
       Icon(
         modifier = modifier,
         imageVector = AktualIcons.ExclamationOutline,
-        contentDescription = Strings.syncDownloadFailed,
+        contentDescription = Strings.commonFailed,
         tint = colors.errorText,
       )
 
@@ -407,7 +407,7 @@ private fun PasswordEntry(state: KeyPasswordState.Active, onAction: OnAction<Syn
         AktualIconButton(
           imageVector = if (passwordVisible) AktualIcons.ViewHide else AktualIcons.ViewShow,
           contentDescription =
-            if (passwordVisible) Strings.syncPasswordHide else Strings.syncPasswordShow,
+            if (passwordVisible) Strings.syncPasswordHide else Strings.commonShowPassword,
           onClick = { passwordVisible = !passwordVisible },
         )
       },
@@ -431,7 +431,7 @@ private fun Buttons(
   Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     AktualButton(
       modifier = Modifier.weight(1f),
-      text = Strings.syncCancel,
+      text = Strings.commonCancel,
       onClick = { onAction(Cancel) },
     )
 
@@ -439,7 +439,7 @@ private fun Buttons(
       passwordState is Active ->
         AktualButton(
           modifier = Modifier.weight(1f),
-          text = Strings.syncPasswordUnlock,
+          text = Strings.commonUnlock,
           kind = Primary,
           isEnabled = passwordState.input.value.isNotEmpty(),
           onClick = { onAction(ConfirmKeyPassword) },
@@ -448,7 +448,7 @@ private fun Buttons(
       overallState == Failed ->
         AktualButton(
           modifier = Modifier.weight(1f),
-          text = Strings.syncRetry,
+          text = Strings.commonRetry,
           kind = Primary,
           onClick = { onAction(Retry) },
         )
@@ -467,7 +467,7 @@ private fun SyncStep.label(): String =
 @Composable
 private fun SyncStep.info(state: SyncStepState): String =
   when (state) {
-    is Failed -> Strings.syncDownloadFailed
+    is Failed -> Strings.commonFailed
     NotStarted ->
       if (this == ValidatingDatabase) {
         Strings.syncDownloadOpenWaiting
@@ -522,7 +522,7 @@ private fun buildPasswordText(
       tag = Tags.KeyPasswordLearnMore,
       linkInteractionListener = { onAction(LearnMore) },
     )
-  withStyle(style) { withLink(link) { append(Strings.syncPasswordLearnMore) } }
+  withStyle(style) { withLink(link) { append(Strings.commonLearnMore) } }
 }
 
 private val Enter = fadeIn() + expandVertically()

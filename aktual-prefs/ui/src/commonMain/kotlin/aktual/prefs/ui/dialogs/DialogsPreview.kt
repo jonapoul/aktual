@@ -48,7 +48,7 @@ internal fun DialogsPreview(config: HazeConfig, modifier: Modifier = Modifier) {
     AktualAlertDialogContent(
       modifier = Modifier.padding(Dimens.Large),
       title = Strings.settingsUiTestDialogTitle,
-      buttons = { DialogTextButton(text = Strings.settingsUiTestDialogDismiss, onClick = {}) },
+      buttons = { DialogTextButton(text = Strings.commonClose, onClick = {}) },
     ) {
       Text(Strings.settingsUiTestDialogMessage)
     }

@@ -100,7 +100,7 @@ internal fun BudgetAnalysisSettings(
         onEdit { it.copy(balanceOnly = only) }
       }
       SettingDivider()
-      SwitchRow(Strings.reportsCustomEditorShowHidden, settings.showHiddenCategories) { show ->
+      SwitchRow(Strings.commonShowHiddenCategories, settings.showHiddenCategories) { show ->
         onEdit { it.copy(showHiddenCategories = show) }
       }
     }
@@ -130,7 +130,7 @@ private fun GraphType.label(): String =
   when (this) {
     Bar -> Strings.reportsCustomEditorGraphBar
     Line -> Strings.reportsCustomEditorGraphLine
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 private val GRAPH_TYPES = persistentListOf<GraphType>(Bar, Line)

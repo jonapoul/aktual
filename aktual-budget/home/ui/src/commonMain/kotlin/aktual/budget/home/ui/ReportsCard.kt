@@ -143,7 +143,7 @@ private fun ReportsHeader(onManage: (() -> Unit)?, modifier: Modifier = Modifier
   ) {
     Text(
       modifier = Modifier.weight(1f).semantics { heading() },
-      text = Strings.homeCardReports,
+      text = Strings.commonReports,
       style = typography.titleSmall,
       fontWeight = SemiBold,
       color = colors.textTertiary,
@@ -235,7 +235,7 @@ private fun PinnedContent(
 
         AktualIconButton(
           imageVector = AktualIcons.Delete,
-          contentDescription = Strings.homeReportsRemove(name),
+          contentDescription = Strings.commonRemove(name),
           onClick = { onAction(UnpinReport(report.summary.id)) },
         )
       }

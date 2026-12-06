@@ -131,10 +131,10 @@ private fun SearchPayeeLocationsScaffold(
         is Failure ->
           FailureScreen(
             title = Strings.payeesLocationsFailure,
-            reason = animatedState.cause ?: Strings.payeesFailureDefaultMessage,
+            reason = animatedState.cause ?: Strings.commonUnknownCause,
             action =
               FailureAction(
-                text = { Strings.syncRetry },
+                text = { Strings.commonRetry },
                 icon = AktualIcons.Refresh,
                 onClick = { onAction(Retry) },
               ),

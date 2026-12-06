@@ -129,7 +129,7 @@ private fun SchedulePickerContent(
       item(key = "none") {
         BottomSheetListItem(
           modifier = Modifier.animateItem(),
-          label = Strings.transactionNone,
+          label = Strings.commonNone,
           isSelected = false,
           onClick = onUnlink,
         )
@@ -213,7 +213,7 @@ private fun ScheduleItem(
         .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
     content = {
       Text(
-        text = schedule.name ?: Strings.listSchedulesUnnamedSchedule,
+        text = schedule.name ?: Strings.commonUnnamedSchedule,
         color =
           when {
             isSelected -> colors.accentSubtleText

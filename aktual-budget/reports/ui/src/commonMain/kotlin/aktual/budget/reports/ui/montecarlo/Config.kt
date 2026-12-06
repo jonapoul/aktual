@@ -180,7 +180,7 @@ private fun PlanTab(config: McConfig, onAction: OnAction<MonteCarloAction>) {
           max = MAX_INFLATION_MEAN,
           scale = PERCENT_SCALE,
           allowEmpty = true,
-          placeholder = Strings.monteCarloPlaceholderNone,
+          placeholder = Strings.commonNone,
           onCommit = { mean -> onAction.edit { it.copy(inflationMean = mean) } },
         )
       }

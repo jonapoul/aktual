@@ -258,8 +258,8 @@ internal fun ReportsDashboardScaffold(
 
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.reportsDashboardReorderSave,
-          discardText = Strings.reportsDashboardReorderDiscard,
+          saveText = Strings.commonSave,
+          discardText = Strings.commonDiscard,
           onSave = ::save,
           onDiscard = reorder::revert,
           isSaveVisible = reorder.isEditing && reorder.hasChanges,
@@ -352,7 +352,7 @@ private fun BoxScope.DashboardFabs(
     isFaded = !isExpanded,
     end = {
       AktualFab(
-        text = Strings.reportsDashboardFabCreate,
+        text = Strings.commonCreate,
         icon = AktualIcons.Add,
         isVisible = isVisible && canCreate,
         isExpanded = isExpanded,
@@ -370,10 +370,10 @@ private fun SaveOrderDialog(onSave: () -> Unit, onDiscard: () -> Unit, onCancel:
     buttons = {
       DialogTextButton(
         kind = Destructive,
-        text = Strings.reportsDashboardReorderDiscard,
+        text = Strings.commonDiscard,
         onClick = onDiscard,
       )
-      DialogTextButton(kind = Primary, text = Strings.reportsDashboardReorderSave, onClick = onSave)
+      DialogTextButton(kind = Primary, text = Strings.commonSave, onClick = onSave)
     },
     content = { Text(Strings.reportsDashboardReorderSaveMessage) },
   )

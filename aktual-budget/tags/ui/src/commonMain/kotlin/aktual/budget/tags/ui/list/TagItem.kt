@@ -73,7 +73,7 @@ internal fun TagItem(
           },
         ),
         SwipeAction(
-          text = Strings.tagsDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),

@@ -160,7 +160,7 @@ private fun ListRulesScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavDrawerIconButton() },
-        title = { Text(Strings.rulesToolbar) },
+        title = { Text(Strings.commonRules) },
       )
     },
   ) { innerPadding ->
@@ -185,7 +185,7 @@ private fun ListRulesScaffold(
       SearchCornerFabs(
         isSearching = isSearching,
         query = query,
-        contentDescription = Strings.rulesToolbarSearch,
+        contentDescription = Strings.commonSearch,
         placeholder = Strings.rulesSearchPlaceholder,
         onOpenSearch = { onAction(OpenSearch) },
         onCloseSearch = { onAction(CloseSearch) },
@@ -194,7 +194,7 @@ private fun ListRulesScaffold(
         isFaded = !isExpanded,
         end = {
           AktualFab(
-            text = Strings.rulesCreate,
+            text = Strings.commonCreate,
             icon = AktualIcons.Add,
             isVisible = state is Success,
             isExpanded = isExpanded,
@@ -231,10 +231,10 @@ private fun ListRulesContent(
       is Failure -> {
         FailureScreen(
           title = Strings.rulesFailurePrefix,
-          reason = state.cause ?: Strings.rulesFailureDefaultMessage,
+          reason = state.cause ?: Strings.commonUnknownCause,
           action =
             FailureAction(
-              text = { Strings.syncRetry },
+              text = { Strings.commonRetry },
               icon = AktualIcons.Refresh,
               onClick = { onAction(Retry) },
             ),
@@ -247,7 +247,7 @@ private fun ListRulesContent(
           reason = null,
           action =
             FailureAction(
-              text = { Strings.rulesEmptyCreate },
+              text = { Strings.commonCreateNew },
               icon = AktualIcons.Add,
               onClick = { onAction(CreateNew) },
             ),

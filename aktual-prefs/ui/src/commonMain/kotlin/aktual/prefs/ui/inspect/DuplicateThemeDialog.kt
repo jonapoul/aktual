@@ -48,7 +48,7 @@ private fun DuplicateThemeDialogContent(
   AktualAlertDialogContent(
     title = Strings.settingsThemeInspectDuplicate,
     buttons = {
-      DialogTextButton(text = Strings.settingsThemeInspectCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
         text = Strings.settingsThemeInspectDuplicateConfirm,
@@ -82,17 +82,17 @@ private fun DeleteThemeDialogContent(
   onDismiss: () -> Unit,
 ) =
   AktualAlertDialogContent(
-    title = Strings.settingsThemeInspectDeleteTitle(themeName),
+    title = Strings.commonDeleteTitle(themeName),
     highlight = colors.errorText,
     buttons = {
-      DialogTextButton(text = Strings.settingsThemeInspectCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Destructive,
-        text = Strings.settingsThemeInspectDeleteConfirm,
+        text = Strings.commonDelete,
         onClick = onConfirm,
       )
     },
-    content = { Text(Strings.settingsThemeInspectDeleteMessage) },
+    content = { Text(Strings.commonCantBeUndone) },
   )
 
 @Preview

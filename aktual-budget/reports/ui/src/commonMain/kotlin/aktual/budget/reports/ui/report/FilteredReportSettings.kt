@@ -225,10 +225,10 @@ internal fun FilteredReportSettings(
 @Composable
 private fun AgeOfMoneyGranularity.label(): String =
   when (this) {
-    Daily -> Strings.reportsCustomEditorIntervalDaily
-    Weekly -> Strings.reportsCustomEditorIntervalWeekly
-    Monthly -> Strings.reportsCustomEditorIntervalMonthly
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Daily -> Strings.commonDaily
+    Weekly -> Strings.commonWeekly
+    Monthly -> Strings.commonMonthly
+    Unknown -> Strings.commonUnknown
   }
 
 private val NET_WORTH_MODES = persistentListOf<NetWorthMode>(Trend, Stacked)

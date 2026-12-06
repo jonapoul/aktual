@@ -282,7 +282,7 @@ private fun LazyListScope.choosing(
             options = BudgetOptions,
             onSelect = { onAction(SetOffBudget(it)) },
             string = {
-              if (it) Strings.bankSyncLinkNewOffBudget else Strings.bankSyncLinkNewOnBudget
+              if (it) Strings.commonOffBudget else Strings.commonOnBudget
             },
             isEnabled = !state.isLinking,
           )
@@ -361,10 +361,10 @@ internal fun ListingFailure(
   ) {
     FailureCard(
       title = title,
-      reason = cause ?: Strings.bankSyncFailureMessage,
+      reason = cause ?: Strings.commonUnexpectedError,
       action =
         FailureAction(
-          text = { Strings.syncRetry },
+          text = { Strings.commonRetry },
           icon = AktualIcons.Refresh,
           onClick = { onAction(RetryListing) },
         ),

@@ -354,7 +354,7 @@ private fun PayeeText(
 @Composable
 internal fun SpecialCategory.label(): String =
   when (this) {
-    OffBudget -> Strings.transactionsOffBudget
+    OffBudget -> Strings.commonOffBudget
     Transfer -> Strings.transactionsTransfer
   }
 
@@ -362,7 +362,7 @@ internal fun SpecialCategory.label(): String =
 internal fun Transaction.payeeLabel(): String? =
   when (transfer) {
     To -> Strings.transactionsTransferTo(payee.orEmpty())
-    From -> Strings.transactionsTransferFrom(payee.orEmpty())
+    From -> Strings.commonTransferFrom(payee.orEmpty())
     null -> payee
   }
 
@@ -430,7 +430,7 @@ internal fun LedgerTableRow(
       modifier = Modifier.weight(DenseColumns.CATEGORY_WEIGHT),
       transaction = transaction,
       parts = parts,
-      text = categoryText(transaction, parts, needsCategory = Strings.transactionsNoCategory),
+      text = categoryText(transaction, parts, needsCategory = Strings.commonNone),
       dimens = dimens,
     )
 
@@ -553,7 +553,7 @@ private fun SplitChildTableRow(
 
     Text(
       modifier = Modifier.weight(DenseColumns.CATEGORY_WEIGHT),
-      text = categoryText(child, parts = Collapsed, needsCategory = Strings.transactionsNoCategory),
+      text = categoryText(child, parts = Collapsed, needsCategory = Strings.commonNone),
       fontSize = dimens.secondLineSize,
       color = colors.textSecondary,
       overflow = Ellipsis,

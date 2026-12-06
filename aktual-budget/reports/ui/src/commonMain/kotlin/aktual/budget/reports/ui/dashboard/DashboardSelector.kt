@@ -47,7 +47,7 @@ internal fun DashboardSelector(
   modifier: Modifier = Modifier,
 ) {
   if (selected == null) {
-    Text(modifier = modifier, text = Strings.reportsDashboardTitle)
+    Text(modifier = modifier, text = Strings.commonReports)
     return
   }
 

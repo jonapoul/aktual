@@ -137,19 +137,19 @@ private fun GroupMenu(name: String, onRename: () -> Unit, onDelete: () -> Unit) 
   Box {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.accountsManageGroupOptions(name),
+      contentDescription = Strings.commonOptionsFor(name),
       onClick = { expanded = true },
     )
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       AktualDropdownMenuItem(
-        text = Strings.accountsManageGroupRename,
+        text = Strings.commonRenameGroup,
         onClick = {
           expanded = false
           onRename()
         },
       )
       AktualDropdownMenuItem(
-        text = Strings.accountsManageGroupDelete,
+        text = Strings.commonDeleteGroup,
         color = colors.errorText,
         onClick = {
           expanded = false
@@ -241,7 +241,7 @@ private fun DragHandle(name: String, modifier: Modifier = Modifier) {
     Icon(
       modifier = Modifier.size(20.dp),
       imageVector = MaterialIcons.DragIndicator,
-      contentDescription = Strings.accountsManageDrag(name),
+      contentDescription = Strings.commonDrag(name),
       tint = colors.tableTextSubdued,
     )
   }
@@ -254,8 +254,7 @@ internal fun ClosedHeader(
   onToggle: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val label =
-    if (isExpanded) Strings.accountsManageClosedCollapse else Strings.accountsManageClosedExpand
+  val label = if (isExpanded) Strings.commonHideClosedAccounts else Strings.commonShowClosedAccounts
   Row(
     modifier =
       modifier
@@ -275,7 +274,7 @@ internal fun ClosedHeader(
     )
     Text(
       modifier = Modifier.weight(1f),
-      text = Strings.accountsManageClosed,
+      text = Strings.commonClosedAccounts,
       fontSize = textSizes.medium,
       fontWeight = SemiBold,
       color = colors.tableTextSubdued,

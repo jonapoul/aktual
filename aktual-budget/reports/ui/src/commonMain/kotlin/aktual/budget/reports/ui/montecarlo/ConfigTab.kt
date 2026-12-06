@@ -17,9 +17,9 @@ internal fun ConfigTab.string(): String =
   when (this) {
     Plan -> Strings.monteCarloTabPlan
     Pots -> Strings.monteCarloTabPots
-    Income -> Strings.monteCarloTabIncome
+    Income -> Strings.commonIncome
     Contributions -> Strings.monteCarloTabContributions
-    Spending -> Strings.monteCarloTabSpending
+    Spending -> Strings.commonSpending
     Tax -> Strings.monteCarloTabTax
   }
 

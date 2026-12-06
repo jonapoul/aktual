@@ -48,11 +48,11 @@ fun <F> SortDialog(
 
   AktualAlertDialog(
     modifier = modifier,
-    title = Strings.sort,
+    title = Strings.commonSort,
     onDismissRequest = onDismiss,
     buttons = {
       DialogTextButton(
-        text = Strings.sortApply,
+        text = Strings.commonApply,
         onClick = { onConfirm(selectedField, selectedDirection) },
       )
     },
@@ -129,8 +129,8 @@ private fun SortOptionRow(isSelected: Boolean, onClick: () -> Unit, name: String
 @Composable
 internal fun SortDirection.label(): String =
   when (this) {
-    Ascending -> Strings.sortDirectionAscending
-    Descending -> Strings.sortDirectionDescending
+    Ascending -> Strings.commonAscending
+    Descending -> Strings.commonDescending
   }
 
 @Preview

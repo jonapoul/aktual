@@ -41,7 +41,7 @@ internal fun PropertySortingBottomSheet(
 private fun PropertySorting.string(): String =
   when (this) {
     Default -> Strings.settingsThemeInspectSortDefault
-    ByName -> Strings.settingsThemeInspectSortByName
+    ByName -> Strings.commonSortByName
     ByColor -> Strings.settingsThemeInspectSortByColor
   }
 

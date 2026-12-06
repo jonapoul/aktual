@@ -70,7 +70,7 @@ internal fun CustomLineChart(
     remember(legend) { LineProvider.series(legend.map { groupLine(it.color, compact) }) }
   val trendProvider = remember(legend) { LineProvider.series(legend.map { trendLine(it.color) }) }
   val format = rememberAmountFormatter()
-  val total = Strings.reportsCustomTotal
+  val total = Strings.commonTotal
   val markerFormatter =
     remember(labels, stacks, format, total) {
       DefaultCartesianMarker.ValueFormatter { _, targets ->

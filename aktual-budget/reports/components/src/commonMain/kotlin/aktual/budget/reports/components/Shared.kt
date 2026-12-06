@@ -358,7 +358,7 @@ fun DateRangeType.string() =
   when (this) {
     ThisWeek -> Strings.reportsDateTypeThisWeek
     LastWeek -> Strings.reportsDateTypeLastWeek
-    ThisMonth -> Strings.reportsDateTypeThisMonth
+    ThisMonth -> Strings.commonThisMonth
     LastMonth -> Strings.reportsDateTypeLastMonth
     CurrentQuarter -> Strings.reportsDateTypeCurrentQuarter
     PreviousQuarter -> Strings.reportsDateTypePreviousQuarter
@@ -370,7 +370,7 @@ fun DateRangeType.string() =
     LastYear -> Strings.reportsDateTypeLastYear
     PriorYearToDate -> Strings.reportsDateTypePriorYearToDate
     AllTime -> Strings.reportsDateTypeAllTime
-    Unknown -> Strings.reportsDateTypeUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 // Vertical line at an x value, drawn over the chart's layers. Hidden when zoomed out of range

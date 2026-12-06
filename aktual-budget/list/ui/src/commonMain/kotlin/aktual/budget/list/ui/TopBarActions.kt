@@ -33,7 +33,7 @@ internal fun SettingsButton(onAction: OnAction<ListBudgetsAction>, modifier: Mod
     modifier = modifier,
     onClick = { onAction(OpenSettings) },
     imageVector = AktualIcons.Cog,
-    contentDescription = Strings.listBudgetsSettings,
+    contentDescription = Strings.commonSettings,
   )
 
 @Composable
@@ -43,7 +43,7 @@ internal fun MoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
     modifier = modifier,
     onClick = onClick,
     imageVector = AktualIcons.DotsHorizontalTriple,
-    contentDescription = Strings.listBudgetsMenu,
+    contentDescription = Strings.commonMenu,
   )
 
 @Composable
@@ -59,7 +59,7 @@ internal fun MoreMenu(
     expanded = showMenu,
     onDismissRequest = onDismissRequest,
   ) {
-    val importText = Strings.listBudgetsImport
+    val importText = Strings.commonImportBudget
     AktualDropdownMenuItem(
       text = { Text(importText) },
       onClick = {
@@ -69,7 +69,7 @@ internal fun MoreMenu(
       leadingIcon = { Icon(AktualIcons.Upload, contentDescription = importText) },
     )
 
-    val serverText = Strings.listBudgetsChangeServer
+    val serverText = Strings.commonLogOut
     AktualDropdownMenuItem(
       text = { Text(serverText) },
       onClick = {
@@ -111,7 +111,7 @@ internal fun MoreMenu(
       leadingIcon = { Icon(AktualIcons.Reports, contentDescription = metricsText) },
     )
 
-    val aboutText = Strings.listBudgetsAbout
+    val aboutText = Strings.commonAbout
     AktualDropdownMenuItem(
       text = { Text(aboutText) },
       onClick = {

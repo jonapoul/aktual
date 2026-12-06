@@ -203,8 +203,8 @@ private fun ListPayeesScaffold(
       SearchCornerFabs(
         isSearching = isSearching,
         query = query,
-        contentDescription = Strings.payeesSearch,
-        placeholder = Strings.payeesSearchPlaceholder,
+        contentDescription = Strings.commonSearch,
+        placeholder = Strings.commonSearchPayees,
         onOpenSearch = { onAction(OpenSearch) },
         onCloseSearch = { onAction(CloseSearch) },
         onQueryChange = { onAction(SetQuery(it)) },
@@ -251,7 +251,7 @@ private fun ListPayeesMenu(onAction: OnAction<ListPayeesAction>, modifier: Modif
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.payeesMenu,
+      contentDescription = Strings.commonMoreOptions,
       onClick = { expanded = true },
     )
 
@@ -279,12 +279,12 @@ private fun ListPayeesMenu(onAction: OnAction<ListPayeesAction>, modifier: Modif
 @Composable
 private fun DeletePayeeDialog(name: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
   AktualAlertDialog(
-    title = Strings.payeesDeleteConfirmTitle(name),
+    title = Strings.commonDeleteTitle(name),
     highlight = colors.errorText,
     onDismissRequest = onCancel,
     buttons = {
-      DialogTextButton(text = Strings.payeesDeleteCancel, onClick = onCancel)
-      DialogTextButton(kind = Destructive, text = Strings.payeesDeleteConfirm, onClick = onConfirm)
+      DialogTextButton(text = Strings.commonCancel, onClick = onCancel)
+      DialogTextButton(kind = Destructive, text = Strings.commonDelete, onClick = onConfirm)
     },
     content = { Text(Strings.payeesDeleteConfirmMessage) },
   )
@@ -333,10 +333,10 @@ private fun ListPayeesContent(
     is Failure ->
       FailureScreen(
         title = Strings.payeesFailurePrefix,
-        reason = state.cause ?: Strings.payeesFailureDefaultMessage,
+        reason = state.cause ?: Strings.commonUnknownCause,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(Retry) },
           ),

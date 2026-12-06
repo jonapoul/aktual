@@ -254,7 +254,7 @@ private fun ImportBudget(
     rememberFilePicker(
       mimeTypes = ZIP_MIME_TYPES,
       extension = "zip",
-      title = Strings.budgetImportPickerTitle,
+      title = Strings.commonImportBudget,
       onPick = onImport,
     )
   if (isOpen) {
@@ -314,7 +314,7 @@ internal fun ListBudgetsScaffold(
       CornerFabs(
         end = {
           AktualFab(
-            text = Strings.listBudgetsCreate,
+            text = Strings.commonCreate,
             icon = AktualIcons.Add,
             isVisible = state is Success && state.budgets.isNotEmpty(),
             isExpanded = listState.isScrollingUp(),
@@ -329,7 +329,7 @@ internal fun ListBudgetsScaffold(
 @Composable
 private fun ScaffoldTitle() {
   Text(
-    text = Strings.listBudgetsToolbar,
+    text = Strings.commonBudgets,
     maxLines = 1,
     overflow = Ellipsis,
   )
@@ -369,7 +369,7 @@ private fun StateContent(
             reason = state.reason ?: Strings.budgetFailureDefaultMessage,
             action =
               FailureAction(
-                text = { Strings.budgetFailureRetry },
+                text = { Strings.commonRetry },
                 onClick = { onAction(Reload) },
                 icon = AktualIcons.Refresh,
               ),

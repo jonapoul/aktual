@@ -49,7 +49,7 @@ private fun CatalogOptionsContent(
     modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Section(Strings.settingsThemeSort) {
+    Section(Strings.commonSort) {
       AktualSlidingToggleButton(
         selected = options.sorting,
         options = SortingOptions,
@@ -100,7 +100,7 @@ private fun ThemeSorting.string(): String =
 @Composable
 private fun ThemeFilter.string(): String =
   when (this) {
-    All -> Strings.settingsThemeFilterAll
+    All -> Strings.commonAll
     Light -> Strings.settingsThemeFilterLight
     Dark -> Strings.settingsThemeFilterDark
   }
@@ -108,7 +108,7 @@ private fun ThemeFilter.string(): String =
 @Composable
 private fun DownloadFilter.string(): String =
   when (this) {
-    AllThemes -> Strings.settingsThemeFilterAll
+    AllThemes -> Strings.commonAll
     DownloadedOnly -> Strings.settingsThemeFilterDownloaded
     NotDownloaded -> Strings.settingsThemeFilterNotDownloaded
   }

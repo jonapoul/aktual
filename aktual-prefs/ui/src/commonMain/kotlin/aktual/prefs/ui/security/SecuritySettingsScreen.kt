@@ -151,7 +151,7 @@ private fun LocationPermissionItem(hasPermission: Boolean, onRequest: () -> Unit
 @Composable
 private fun AppLockTimeout.string(): String =
   when (this) {
-    Immediately -> Strings.settingsSecurityTimeoutImmediately
+    Immediately -> Strings.commonImmediately
     Seconds30 -> Strings.settingsSecurityTimeoutSeconds30
     Minutes1 -> Strings.settingsSecurityTimeoutMinutes1
     Minutes5 -> Strings.settingsSecurityTimeoutMinutes5

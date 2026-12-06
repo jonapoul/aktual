@@ -5,7 +5,7 @@ import aktual.budget.accounts.vm.edit.EditAccountEvent
 import aktual.core.l10n.Res
 import aktual.core.l10n.accounts_edit_renamed
 import aktual.core.l10n.accounts_edit_saved
-import aktual.core.l10n.accounts_manage_undo
+import aktual.core.l10n.common_undo
 import aktual.core.ui.showSuccessSnackbar
 import androidx.compose.material3.SnackbarDuration.Long
 import androidx.compose.material3.SnackbarHostState
@@ -16,7 +16,7 @@ import org.jetbrains.compose.resources.getString
 suspend fun SnackbarHostState.showUndoable(message: String): SnackbarResult =
   showSuccessSnackbar(
     message = message,
-    actionLabel = getString(Res.string.accounts_manage_undo),
+    actionLabel = getString(Res.string.common_undo),
     duration = Long,
   )
 

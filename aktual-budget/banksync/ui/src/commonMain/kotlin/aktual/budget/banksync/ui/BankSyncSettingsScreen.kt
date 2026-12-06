@@ -163,7 +163,7 @@ private fun BankSyncSettingsScaffold(
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = hasChanges,
-            discardText = Strings.bankSyncSettingsDiscardConfirm,
+            discardText = Strings.commonDiscard,
             onBack = { onAction(NavigateBack) },
             onDiscard = { showDiscardDialog = true },
           )
@@ -216,8 +216,8 @@ private fun BankSyncSettingsScaffold(
 
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.bankSyncSettingsSave,
-          discardText = Strings.bankSyncSettingsDiscardConfirm,
+          saveText = Strings.commonSave,
+          discardText = Strings.commonDiscard,
           onSave = { onAction(SaveSettings) },
           onDiscard = { onAction(RevertSettings) },
           isSaveVisible = hasChanges,
@@ -230,10 +230,10 @@ private fun BankSyncSettingsScaffold(
 
   if (showDiscardDialog) {
     DiscardChangesDialog(
-      title = Strings.bankSyncSettingsDiscardTitle,
+      title = Strings.commonDiscardChanges,
       message = Strings.bankSyncSettingsDiscardMessage,
-      confirm = Strings.bankSyncSettingsDiscardConfirm,
-      cancel = Strings.bankSyncSettingsDiscardCancel,
+      confirm = Strings.commonDiscard,
+      cancel = Strings.commonKeepEditing,
       onDiscard = {
         showDiscardDialog = false
         onAction(NavigateBack)
@@ -371,7 +371,7 @@ private fun UnlinkButton(
       onDismissRequest = { showConfirm = false },
       buttons = {
         DialogTextButton(
-          text = Strings.bankSyncSettingsUnlinkCancel,
+          text = Strings.commonCancel,
           onClick = { showConfirm = false },
         )
         DialogTextButton(
@@ -438,7 +438,7 @@ private fun MappedFieldItem(
         value = row.selected,
         onValueChange = { it?.let(onSelect) },
         options = options,
-        string = { it ?: Strings.bankSyncSettingsUnmapped },
+        string = { it ?: Strings.commonNone },
         isEnabled = options.isNotEmpty(),
       )
     },
@@ -453,7 +453,7 @@ private fun OptionsGroup(
 ) {
   PreferenceGroup(
     modifier = modifier.fillMaxWidth(),
-    title = Strings.bankSyncSettingsOptions,
+    title = Strings.commonOptions,
   ) {
     BooleanPreferenceItem(
       value = state.importPending,
@@ -502,16 +502,16 @@ private val Directions = TransactionDirection.entries.toImmutableList()
 @Composable
 private fun directionString(direction: TransactionDirection): String =
   when (direction) {
-    Payment -> Strings.bankSyncSettingsPayment
-    Deposit -> Strings.bankSyncSettingsDeposit
+    Payment -> Strings.commonPayment
+    Deposit -> Strings.commonDeposit
   }
 
 @Composable
 private fun fieldString(field: MappedField): String =
   when (field) {
-    Date -> Strings.bankSyncSettingsFieldDate
-    Payee -> Strings.bankSyncSettingsFieldPayee
-    Notes -> Strings.bankSyncSettingsFieldNotes
+    Date -> Strings.commonDate
+    Payee -> Strings.commonPayee
+    Notes -> Strings.commonNotes
   }
 
 private fun fieldIcon(field: MappedField): ImageVector =

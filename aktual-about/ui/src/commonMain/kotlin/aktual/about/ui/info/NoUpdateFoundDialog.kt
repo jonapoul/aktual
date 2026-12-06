@@ -36,7 +36,7 @@ internal fun NoUpdateFoundDialogContent(
     title = Strings.infoNoUpdateTitle,
     content = { Text(text = Strings.infoNoUpdateMessage) },
     buttons = {
-      DialogTextButton(text = Strings.infoNoUpdateOk, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonOk, onClick = onDismiss)
     },
   )
 }

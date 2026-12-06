@@ -70,10 +70,10 @@ internal fun EditTransactionDialogs(
 
     ConfirmDiscard ->
       ConfirmDialog(
-        title = Strings.transactionDiscardTitle,
+        title = Strings.commonDiscardChanges,
         message = Strings.transactionDiscardMessage,
-        confirm = Strings.transactionDiscardConfirm,
-        cancel = Strings.transactionDiscardCancel,
+        confirm = Strings.commonDiscard,
+        cancel = Strings.commonKeepEditing,
         highlight = colors.warningText,
         onConfirm = {
           dismiss()
@@ -87,7 +87,7 @@ internal fun EditTransactionDialogs(
         title = Strings.transactionOverwriteTitle,
         message = Strings.transactionOverwriteMessage,
         confirm = Strings.transactionOverwriteConfirm,
-        cancel = Strings.transactionSheetCancel,
+        cancel = Strings.commonCancel,
         highlight = colors.warningText,
         onConfirm = {
           val next = afterOverwrite()
@@ -155,8 +155,8 @@ internal fun ConfirmDeleteDialog(onConfirm: () -> Unit, onCancel: () -> Unit) =
   ConfirmDialog(
     title = Strings.transactionDeleteTitle,
     message = Strings.transactionDeleteMessage,
-    confirm = Strings.transactionDeleteConfirm,
-    cancel = Strings.transactionSheetCancel,
+    confirm = Strings.commonDelete,
+    cancel = Strings.commonCancel,
     highlight = colors.errorText,
     confirmKind = Destructive,
     onConfirm = onConfirm,
@@ -168,8 +168,8 @@ internal fun ReconciledDialog(message: String, onConfirm: () -> Unit, onCancel: 
   ConfirmDialog(
     title = Strings.transactionReconciledTitle,
     message = message,
-    confirm = Strings.transactionReconciledConfirm,
-    cancel = Strings.transactionSheetCancel,
+    confirm = Strings.commonConfirm,
+    cancel = Strings.commonCancel,
     highlight = colors.warningText,
     onConfirm = onConfirm,
     onCancel = onCancel,
@@ -203,12 +203,12 @@ internal fun EditTransactionErrorDialog(error: EditTransactionError, onDismiss: 
     title =
       when (error) {
         is Saving -> Strings.transactionErrorSaving
-        is Deleting -> Strings.transactionErrorDeleting
+        is Deleting -> Strings.commonDeleteTransactionFailed
         is CreatingTag -> Strings.transactionErrorCreatingTag
       },
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
-    buttons = { DialogTextButton(text = Strings.transactionErrorDismiss, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonOk, onClick = onDismiss) },
     content = {
       Text(
         when (error) {
@@ -267,7 +267,7 @@ private fun UnusedPayeesDialogContent(
       )
       DialogTextButton(
         kind = Primary,
-        text = Strings.transactionUnusedPayeesMerge,
+        text = Strings.commonMerge,
         isEnabled = !isWorking,
         isLoading = isWorking,
         onClick = onMerge,

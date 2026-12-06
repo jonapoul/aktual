@@ -101,7 +101,7 @@ private fun ColumnScope.SplitContent(action: RuleAction, onChange: (RuleAction) 
     when (action.options?.method) {
       FixedAmount ->
         Column {
-          SectionLabel(Strings.editRuleSplitAmount)
+          SectionLabel(Strings.commonAmount)
           ConditionValue(
             kind = Money,
             value = JsonPrimitive(action.value?.longOrNull ?: 0L),
@@ -165,7 +165,7 @@ private fun RuleAction.Method.string(): String =
     FixedAmount -> Strings.editRuleSplitFixedAmount
     FixedPercent -> Strings.editRuleSplitFixedPercent
     Remainder -> Strings.editRuleSplitRemainder
-    Formula -> Strings.editRuleSplitFormula
+    Formula -> Strings.commonFormula
     Unknown -> ""
   }
 

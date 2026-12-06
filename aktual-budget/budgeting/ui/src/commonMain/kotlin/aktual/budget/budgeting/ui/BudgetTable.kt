@@ -212,7 +212,7 @@ internal fun BudgetSummary.headline(): SummaryHeadline =
   when (this) {
     is Envelope ->
       SummaryHeadline(
-        label = if (toBudget < Zero) Strings.budgetingOverbudgeted else Strings.budgetingToBudget,
+        label = if (toBudget < Zero) Strings.commonOverbudgeted else Strings.commonToBudget,
         amount = toBudget,
         color =
           when {
@@ -227,7 +227,7 @@ internal fun BudgetSummary.headline(): SummaryHeadline =
         label =
           when {
             isProjected -> Strings.budgetingProjectedSavings
-            saved < Zero -> Strings.budgetingOverspent
+            saved < Zero -> Strings.commonOverspent
             else -> Strings.budgetingSaved
           },
         amount = saved,
@@ -246,11 +246,11 @@ internal fun BudgetSummary.breakdown(): ImmutableList<Pair<String, Amount>> =
     is Envelope ->
       persistentListOf(
         Strings.budgetingAvailable to available,
-        Strings.budgetingBudgeted to budgeted,
+        Strings.commonBudgeted to budgeted,
       )
 
     is Tracking ->
-      persistentListOf(Strings.budgetingBudgeted to budgeted, Strings.budgetingSpent to spent)
+      persistentListOf(Strings.commonBudgeted to budgeted, Strings.commonSpent to spent)
   }
 
 @Composable
@@ -353,7 +353,7 @@ internal fun BannerRow(
     // OverspendingBanner. Tracking budgets can't cover overspending
     val action =
       when (banner) {
-        is Uncategorised -> Strings.budgetingBannerReview to ReviewUncategorised
+        is Uncategorised -> Strings.commonReview to ReviewUncategorised
         is Overspent if type == Envelope ->
           Strings.budgetingBannerCover to OpenSheet(SheetRequest.OverspentSheet(month))
         is Overspent -> null
@@ -381,7 +381,7 @@ private fun ColumnHeader(
     modifier = modifier.background(colors.tableHeaderBackground, TopShape),
     height = BudgetDS.headerHeight,
   ) {
-    HeaderLabel(text = Strings.budgetingColumnCategory, modifier = Modifier.weight(1f))
+    HeaderLabel(text = Strings.commonCategory, modifier = Modifier.weight(1f))
 
     Row(
       modifier =
@@ -396,7 +396,7 @@ private fun ColumnHeader(
       verticalAlignment = CenterVertically,
     ) {
       Text(
-        text = if (showSpent) Strings.budgetingColumnSpent else Strings.budgetingColumnBudgeted,
+        text = if (showSpent) Strings.commonSpent else Strings.commonBudgeted,
         fontSize = textSizes.smallPlus,
         fontWeight = Medium,
         color = colors.accentText,
@@ -410,7 +410,7 @@ private fun ColumnHeader(
     }
 
     HeaderLabel(
-      text = Strings.budgetingColumnBalance,
+      text = Strings.commonBalance,
       modifier = Modifier.width(BudgetDS.balanceWidth),
       textAlign = End,
     )
@@ -426,7 +426,7 @@ private fun IncomeColumnHeader(isTracking: Boolean, modifier: Modifier = Modifie
     Spacer(modifier = Modifier.weight(1f))
     if (isTracking) {
       HeaderLabel(
-        text = Strings.budgetingColumnBudgeted,
+        text = Strings.commonBudgeted,
         modifier = Modifier.width(BudgetDS.valueWidth),
         textAlign = End,
       )
@@ -521,9 +521,9 @@ internal fun GroupHeaderRow(
   val openMenu = onOpenMenu ?: { isMenuOpen = true }
   val label =
     if (group.isCollapsed) {
-      Strings.budgetingGroupExpand(group.name)
+      Strings.commonExpand(group.name)
     } else {
-      Strings.budgetingGroupCollapse(group.name)
+      Strings.commonCollapse(group.name)
     }
 
   Column(modifier = modifier.fillMaxWidth().background(colors.tableRowHeaderBackground)) {
@@ -573,7 +573,7 @@ private fun GroupHeaderContent(
         .combinedClickable(
           onClickLabel = label,
           role = Button,
-          onLongClickLabel = Strings.budgetingGroupOptions(group.name),
+          onLongClickLabel = Strings.commonOptionsFor(group.name),
           onLongClick = onOpenMenu,
         ) {
           onAction(ToggleGroup(group.id))
@@ -690,7 +690,7 @@ internal fun CategoryRowLayout(
   nameWidth: Dp? = null,
   amounts: @Composable RowScope.() -> Unit,
 ) {
-  val openLabel = Strings.budgetingCategoryOpen(category.name)
+  val openLabel = Strings.commonOpen(category.name)
   Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
     HorizontalDivider()
     TableRow(

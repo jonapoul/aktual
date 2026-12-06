@@ -245,7 +245,7 @@ fun ScheduleDateField(
       confirmButton = {
         DialogTextButton(
           kind = Primary,
-          text = Strings.editScheduleDatePickerOk,
+          text = Strings.commonOk,
           isEnabled = state.selectedDateMillis != null,
           onClick = {
             state.getSelectedDate()?.toKotlinLocalDate()?.let(onDateChange)
@@ -255,7 +255,7 @@ fun ScheduleDateField(
       },
       dismissButton = {
         DialogTextButton(
-          text = Strings.editScheduleDatePickerCancel,
+          text = Strings.commonCancel,
           onClick = { showDialog = false },
         )
       },
@@ -267,11 +267,11 @@ fun ScheduleDateField(
 @Composable
 private fun RecurFrequency.string(): String =
   when (this) {
-    Daily -> Strings.editScheduleFrequencyDaily
-    Weekly -> Strings.editScheduleFrequencyWeekly
-    Yearly -> Strings.editScheduleFrequencyYearly
+    Daily -> Strings.commonDaily
+    Weekly -> Strings.commonWeekly
+    Yearly -> Strings.commonYearly
     Monthly,
-    Unknown -> Strings.editScheduleFrequencyMonthly
+    Unknown -> Strings.commonMonthly
   }
 
 @Composable

@@ -65,7 +65,7 @@ internal fun NewCustomReportScreen(
     NameDialog(
       title = Strings.reportsCustomEditorSaveNew,
       placeholder = Strings.reportsDashboardReportName,
-      confirmText = Strings.reportsDashboardNameSave,
+      confirmText = Strings.commonSave,
       error = { name -> if (name in takenNames) Strings.reportsCustomEditorNameTaken else null },
       onConfirm = { name ->
         showSave = false

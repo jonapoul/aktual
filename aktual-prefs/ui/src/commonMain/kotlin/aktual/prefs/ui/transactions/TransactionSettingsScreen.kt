@@ -41,7 +41,7 @@ private fun TransactionSettingsScaffold(
   highlight: SettingsHighlight? = null,
 ) {
   PreviewSettingsScaffold(
-    title = Strings.settingsTransactions,
+    title = Strings.commonTransactions,
     description = Strings.settingsTransactionsDesc,
     onBack = onBack,
     preview = {

@@ -1,43 +1,189 @@
 <resources>
+  <!-- common -->
+  <string name="common_cancel">Cancel</string>
+  <string name="common_delete">Delete</string>
+  <string name="common_save">Save</string>
+  <string name="common_ok">OK</string>
+  <string name="common_create">Create</string>
+  <string name="common_unknown">Unknown</string>
+  <string name="common_discard">Discard</string>
+  <string name="common_search">Search</string>
+  <string name="common_delete_title">Delete %1$s?</string>
+  <string name="common_name">Name</string>
+  <string name="common_discard_changes">Discard changes?</string>
+  <string name="common_payee">Payee</string>
+  <string name="common_menu">Menu</string>
+  <string name="common_category">Category</string>
+  <string name="common_add">Add</string>
+  <string name="common_retry">Retry</string>
+  <string name="common_more_options">More options</string>
+  <string name="common_none">None</string>
+  <string name="common_off_budget">Off budget</string>
+  <string name="common_on_budget">On budget</string>
+  <string name="common_keep_editing">Keep editing</string>
+  <string name="common_close">Close</string>
+  <string name="common_undo">Undo</string>
+  <string name="common_account">Account</string>
+  <string name="common_done">Done</string>
+  <string name="common_about">About</string>
+  <string name="common_settings">Settings</string>
+  <string name="common_group">Group</string>
+  <string name="common_budgeted">Budgeted</string>
+  <string name="common_spent">Spent</string>
+  <string name="common_amount">Amount</string>
+  <string name="common_clear">Clear</string>
+  <string name="common_close_search">Close search</string>
+  <string name="common_copy">Copy</string>
+  <string name="common_today">Today</string>
+  <string name="common_all">All</string>
+  <string name="common_tag">Tag</string>
+  <string name="common_tags">Tags</string>
+  <string name="common_date">Date</string>
+  <string name="common_budget">Budget</string>
+  <string name="common_income">Income</string>
+  <string name="common_total">Total</string>
+  <string name="common_ending_balance">Ending balance</string>
+  <string name="common_unknown_cause">Unknown cause</string>
+  <string name="common_sort">Sort</string>
+  <string name="common_apply">Apply</string>
+  <string name="common_syncing">Syncing…</string>
+  <string name="common_dismiss">Dismiss</string>
+  <string name="common_error">Error</string>
+  <string name="common_password">Password</string>
+  <string name="common_starting_balance">Starting balance</string>
+  <string name="common_closed_accounts">Closed accounts</string>
+  <string name="common_view_transactions">View transactions</string>
+  <string name="common_delete_account">Delete account</string>
+  <string name="common_notes">Notes</string>
+  <string name="common_please_try_again">Please try again.</string>
+  <string name="common_payment">Payment</string>
+  <string name="common_deposit">Deposit</string>
+  <string name="common_show_hidden_categories">Show hidden categories</string>
+  <string name="common_hide_hidden_categories">Hide hidden categories</string>
+  <string name="common_this_month">This month</string>
+  <string name="common_upcoming">Upcoming</string>
+  <string name="common_reports">Reports</string>
+  <string name="common_accounts">Accounts</string>
+  <string name="common_spending">Spending</string>
+  <string name="common_rules">Rules</string>
+  <string name="common_transactions">Transactions</string>
+  <string name="common_rename">Rename</string>
+  <string name="common_formula">Formula</string>
+  <string name="common_daily">Daily</string>
+  <string name="common_weekly">Weekly</string>
+  <string name="common_monthly">Monthly</string>
+  <string name="common_yearly">Yearly</string>
+  <string name="common_schedule">Schedule</string>
+  <string name="common_schedules">Schedules</string>
+  <string name="common_search_payees">Search payees</string>
+  <string name="common_ascending">Ascending</string>
+  <string name="common_descending">Descending</string>
+  <string name="common_unlock">Unlock</string>
+  <string name="common_sort_by_name">Sort by name</string>
+  <string name="common_budgets">Budgets</string>
+  <string name="common_logs">Logs</string>
+  <string name="common_other">Other</string>
+  <string name="common_stored_on_device">Stored on this device</string>
+  <string name="common_delete_all">Delete all</string>
+  <string name="common_export">Export</string>
+  <string name="common_what_to_include">What to include</string>
+  <string name="common_share">Share</string>
+  <string name="common_save_to_file">Save to file</string>
+  <string name="common_api_key">API key</string>
+  <string name="common_api_keys">API keys</string>
+  <string name="common_show_password">Show password</string>
+  <string name="common_confirm">Confirm</string>
+  <string name="common_add_account">Add account</string>
+  <string name="common_new_group">New group</string>
+  <string name="common_options_for">%1$s options</string>
+  <string name="common_show_closed_accounts">Show closed accounts</string>
+  <string name="common_hide_closed_accounts">Hide closed accounts</string>
+  <string name="common_load_accounts_failed">Couldn't load accounts</string>
+  <string name="common_deleted_suffix">%1$s deleted</string>
+  <string name="common_deleted_prefix">Deleted %1$s</string>
+  <string name="common_rename_group">Rename group</string>
+  <string name="common_delete_group">Delete group</string>
+  <string name="common_drag">Drag %1$s</string>
+  <string name="common_move_up">Move up</string>
+  <string name="common_move_down">Move down</string>
+  <string name="common_edit_account">Edit account</string>
+  <string name="common_choose_account">Choose an account</string>
+  <string name="common_choose_category">Choose a category</string>
+  <string name="common_revoke">Revoke</string>
+  <string name="common_unexpected_error">An unexpected error occurred</string>
+  <string name="common_failed">Failed</string>
+  <string name="common_options">Options</string>
+  <string name="common_collapse_all_groups">Collapse all groups</string>
+  <string name="common_expand_all_groups">Expand all groups</string>
+  <string name="common_collapse">Collapse %1$s</string>
+  <string name="common_expand">Expand %1$s</string>
+  <string name="common_open">Open %1$s</string>
+  <string name="common_remove">Remove %1$s</string>
+  <string name="common_to_budget">To budget</string>
+  <string name="common_overbudgeted">Overbudgeted</string>
+  <string name="common_overspent">Overspent</string>
+  <string name="common_available_funds">Available funds</string>
+  <string name="common_balance">Balance</string>
+  <string name="common_review">Review</string>
+  <string name="common_transfer_from">Transfer from %1$s</string>
+  <string name="common_see_all">See all</string>
+  <string name="common_log_out">Log out</string>
+  <string name="common_import_budget">Import budget</string>
+  <string name="common_create_budget">Create budget</string>
+  <string name="common_budget_name">Budget name</string>
+  <string name="common_synced">Synced</string>
+  <string name="common_summary">Summary</string>
+  <string name="common_custom">Custom</string>
+  <string name="common_immediately">Immediately</string>
+  <string name="common_required">Required</string>
+  <string name="common_unsaved_changes_lost">Your unsaved changes will be lost.</string>
+  <string name="common_merge">Merge</string>
+  <string name="common_learn_more">Learn more</string>
+  <string name="common_view_options">View options</string>
+  <string name="common_unnamed_schedule">Unnamed schedule</string>
+  <string name="common_uncategorized">Uncategorized</string>
+  <string name="common_match_all">Match all</string>
+  <string name="common_match_any">Match any</string>
+  <string name="common_expense">Expense</string>
+  <string name="common_dates">Dates</string>
+  <string name="common_create_new">Create new</string>
+  <string name="common_cant_be_undone">This can't be undone.</string>
+  <string name="common_when">When</string>
+  <string name="common_add_split">Add split</string>
+  <string name="common_create_tag">Create tag</string>
+  <string name="common_delete_transaction_failed">Couldn’t delete transaction</string>
+  <string name="common_cleared">Cleared</string>
+  <string name="common_loading">Loading…</string>
+  <string name="common_light">Light</string>
+  <string name="common_dark">Dark</string>
+
   <!-- core -->
   <string name="app_name">Aktual Budget</string>
   <string name="nav_back">Navigate back</string>
 
-  <string name="input_clear">Clear</string>
   <string name="input_invalid">Invalid input</string>
-  <string name="input_close">Close</string>
-  <string name="search_close">Close search</string>
   <string name="input_add">Add</string>
   <string name="input_subtract">Subtract</string>
   <string name="input_multiply">Multiply</string>
   <string name="input_divide">Divide</string>
   <string name="input_backspace">Backspace</string>
-  <string name="input_done">Done</string>
-  <string name="input_copy">Copy</string>
   <string name="input_paste">Paste</string>
 
-  <string name="search_payees">Search payees</string>
   <string name="search_accounts">Search accounts</string>
   <string name="search_no_results">No results</string>
 
-  <string name="sort">Sort</string>
   <string name="sort_field">Sort by</string>
   <string name="sort_direction">Order</string>
-  <string name="sort_direction_ascending">Ascending</string>
-  <string name="sort_direction_descending">Descending</string>
-  <string name="sort_apply">Apply</string>
 
   <string name="budget_loaded">Loaded:</string>
   <string name="connection_connected">Connected</string>
   <string name="connection_disconnected">Disconnected</string>
-  <string name="connection_unknown">Unknown</string>
 
   <string name="sync">Sync</string>
   <string name="sync_no_token">No token</string>
   <string name="sync_failed">Sync failed</string>
   <string name="sync_clock_drift">Sync failed, check your device time</string>
   <string name="sync_file_not_found">Budget not on server</string>
-  <string name="sync_syncing">Syncing…</string>
   <string name="sync_sheet_title">Sync status</string>
   <string name="sync_sheet_idle">Idle</string>
   <string name="sync_sheet_last_success">Last synced: %1$s</string>
@@ -99,24 +245,18 @@
   <string name="week_sunday">Sunday</string>
 
   <string name="year_month_picker_title">Select month</string>
-  <string name="year_month_picker_save">Save</string>
-  <string name="year_month_picker_cancel">Cancel</string>
   <string name="year_month_picker_out_of_range">Out of range: must be from %1$s to %2$s inclusive</string>
 
   <string name="app_lock_title">Aktual is locked</string>
   <string name="app_lock_message">Unlock to see your budget</string>
-  <string name="app_lock_unlock">Unlock</string>
   <string name="app_lock_prompt_title">Unlock Aktual</string>
   <string name="app_lock_prompt_subtitle">Use your fingerprint, face or screen lock</string>
   <string name="app_lock_disabled_title">App lock turned off</string>
   <string name="app_lock_disabled_message">Your device no longer has a screen lock, so the app lock has been turned off. Set up a screen lock to turn it back on.</string>
-  <string name="app_lock_disabled_ok">OK</string>
 
   <!-- about -->
-  <string name="info_toolbar_title">About</string>
   <string name="info_app_version">App Version</string>
   <string name="info_server_version">Server Version</string>
-  <string name="info_server_version_unknown">Unknown</string>
   <string name="info_date">Build Time</string>
   <string name="info_build_type">Build Type</string>
   <string name="info_subtitle1">Jon Poulton, %1$d</string>
@@ -124,24 +264,17 @@
   <string name="info_check_updates">Check for updates</string>
   <string name="info_report_issues">Report issues</string>
   <string name="info_licenses">Third party licenses</string>
-  <string name="info_checking_updates_cancel">Cancel</string>
   <string name="info_checking_updates_loading">Checking for updates…</string>
   <string name="info_no_update_title">No New Updates</string>
   <string name="info_no_update_message">You currently have the latest version installed.</string>
-  <string name="info_no_update_ok">OK</string>
   <string name="info_check_failed_title">Update Check Failed</string>
-  <string name="info_check_failed_ok">OK</string>
   <string name="info_update_found_title">Update Released</string>
   <string name="info_update_found_installed">Installed version:</string>
   <string name="info_update_found_latest">Latest version:</string>
-  <string name="info_update_found_dismiss">Dismiss</string>
   <string name="info_update_found_view">Download</string>
 
   <string name="licenses_toolbar_title">Third-Party Licenses</string>
-  <string name="licenses_toolbar_search">Search</string>
   <string name="licenses_failed">Failed reading licenses: %1$s</string>
-  <string name="licenses_failed_retry">Retry</string>
-  <string name="licenses_error">Error</string>
   <string name="licenses_none_found">No licenses found!</string>
   <string name="licenses_item_artifact">Artifact:</string>
   <string name="licenses_item_version">Version:</string>
@@ -152,55 +285,37 @@
   <string name="licenses_search_no_results">No licenses match “%1$s”</string>
   <string name="licenses_toolbar_sort">Sort licenses</string>
   <string name="licenses_sort_by_artifact">Sort by artifact</string>
-  <string name="licenses_sort_by_name">Sort by name</string>
   <string name="licenses_sort_by_license">Sort by license</string>
 
   <string name="storage_toolbar">Manage storage</string>
   <string name="storage_used">used</string>
   <string name="storage_total_used">%1$s used</string>
   <string name="storage_percent">%1$s of your device storage</string>
-  <string name="storage_budgets">Budgets</string>
   <string name="storage_no_budgets">No budgets</string>
   <string name="storage_app_data">App data</string>
   <string name="storage_cache">Cache</string>
-  <string name="storage_logs">Logs</string>
   <string name="storage_preferences">Preferences</string>
-  <string name="storage_other">Other</string>
   <string name="storage_share">%1$s of total</string>
   <string name="storage_empty">Empty</string>
   <string name="storage_swipe_hint">Swipe a row left to delete or clear it</string>
-  <string name="storage_menu">More options</string>
   <string name="storage_clear_all_files">Delete all files</string>
   <string name="storage_clear_logs_title">Clear logs?</string>
   <string name="storage_clear_logs_message">This will delete all log files.</string>
   <string name="storage_clear_all_files_title">Clear All Files?</string>
   <string name="storage_clear_all_files_message">This will delete all budgets, cache, and app data files. This action cannot be undone.</string>
-  <string name="storage_clear_budget_title">Delete %1$s?</string>
   <string name="storage_clear_budget_message">This will permanently remove the local budget data.</string>
   <string name="storage_clear_cache_title">Clear Cache?</string>
   <string name="storage_clear_cache_message">This will clear temporary files and the theme cache.</string>
   <string name="storage_clear_prefs_title">Clear Preferences?</string>
   <string name="storage_clear_prefs_message">This will reset all app settings, including login credentials. You will need to log in again.</string>
-  <string name="storage_cancel">Cancel</string>
-  <string name="storage_confirm_delete">Delete</string>
-  <string name="storage_confirm_clear">Clear</string>
   <string name="info_logs">App logs</string>
-  <string name="logs_toolbar">Logs</string>
-  <string name="logs_summary_title">Stored on this device</string>
   <string name="logs_summary_retention">Kept for 30 days</string>
   <string name="logs_daily_header">Daily logs</string>
-  <string name="logs_today">Today</string>
   <string name="logs_yesterday">Yesterday</string>
   <string name="logs_empty">No logs yet</string>
-  <string name="logs_delete_all">Delete all</string>
   <string name="logs_delete_title">Delete All Logs?</string>
   <string name="logs_delete_message">This will delete every log file on this device.</string>
-  <string name="logs_cancel">Cancel</string>
-  <string name="logs_delete">Delete</string>
-  <string name="logs_export">Export</string>
-  <string name="logs_search">Search</string>
   <string name="logs_search_placeholder">Search tag or message</string>
-  <string name="logs_search_close">Close search</string>
   <string name="logs_level_verbose">Verbose</string>
   <string name="logs_level_debug">Debug</string>
   <string name="logs_level_info">Info</string>
@@ -214,8 +329,6 @@
   <string name="logs_no_matches">No matching lines</string>
   <string name="logs_files">Files</string>
   <string name="logs_levels">Levels</string>
-  <string name="logs_levels_none">None</string>
-  <string name="logs_levels_all">All</string>
   <string name="logs_levels_summary">Levels: %1$s</string>
   <string name="logs_tags">Tags</string>
   <string name="logs_tags_hint">Click a tag in the table to filter by it</string>
@@ -224,43 +337,31 @@
   <string name="logs_column_level">Level</string>
   <string name="logs_column_tag">Tag</string>
   <string name="logs_column_message">Message</string>
-  <string name="logs_copy">Copy</string>
-  <string name="logs_menu">More options</string>
   <string name="logs_go_to_top">Go to oldest</string>
   <string name="logs_go_to_bottom">Go to newest</string>
   <string name="logs_select_line">Select a line to see it in full</string>
   <string name="logs_export_title">Export Logs</string>
-  <string name="logs_export_include">What to include</string>
   <string name="logs_export_shown">Shown lines</string>
   <string name="logs_export_day">This day</string>
-  <string name="logs_export_today">Today</string>
   <string name="logs_export_last_week">Last 7 days</string>
   <string name="logs_export_all">All (30 days)</string>
-  <string name="logs_export_share">Share</string>
-  <string name="logs_export_save">Save to file</string>
   <string name="logs_export_copy">Copy to clipboard</string>
   <string name="info_crashes">Crash reports</string>
   <string name="crashes_toolbar">Crash Reports</string>
-  <string name="crashes_summary_title">Stored on this device</string>
   <string name="crashes_summary_retention">Kept for 30 days, up to 50 reports</string>
   <string name="crashes_empty">No crashes recorded</string>
-  <string name="crashes_delete_all">Delete all</string>
   <string name="crashes_delete_all_title">Delete All Crash Reports?</string>
   <string name="crashes_delete_all_message">This will delete every crash report on this device. This is not reversible.</string>
   <string name="crashes_delete_title">Delete Crash Report?</string>
   <string name="crashes_delete_message">This will delete this crash report from this device. This is not reversible.</string>
-  <string name="crashes_delete">Delete</string>
-  <string name="crashes_cancel">Cancel</string>
   <string name="crashes_missing">This crash report no longer exists</string>
   <string name="crashes_version">Version</string>
   <string name="crashes_platform">Platform</string>
   <string name="crashes_thread">Thread</string>
   <string name="crashes_time">Time</string>
   <string name="crashes_stack_trace">Stack trace</string>
-  <string name="crashes_export">Export</string>
   <string name="crashes_report">Report on GitHub</string>
   <string name="crashes_export_title">Export Crash Report</string>
-  <string name="crashes_export_include">What to include</string>
   <string name="crashes_export_with_logs">Report and that day's logs</string>
   <string name="crashes_export_report_only">Report only</string>
   <string name="crashes_report_title">Report on GitHub</string>
@@ -269,13 +370,11 @@
   <string name="crashes_report_open">Open GitHub</string>
   <string name="crashes_prompt_title">Aktual Crashed</string>
   <string name="crashes_prompt_message">The app closed unexpectedly last time. You can view the crash report and report it on GitHub to help get it fixed.</string>
-  <string name="crashes_prompt_dismiss">Dismiss</string>
   <string name="crashes_prompt_view">View report</string>
 
   <!-- account -->
   <string name="login_title">Sign in to this Aktual instance</string>
   <string name="login_message">If you lost your password, you likely still have access to your server to manually reset it.</string>
-  <string name="login_password_hint">Password</string>
   <string name="login_sign_in">Sign In</string>
   <string name="login_failure_password">Invalid password</string>
   <string name="login_failure_api_key">Invalid API key</string>
@@ -285,7 +384,6 @@
   <string name="login_failure_other">An unknown error occurred - %1$s</string>
   <string name="login_session_ended_title">Logged out</string>
   <string name="login_session_ended_message">Your login is no longer valid, so you have been logged out. Log in again to keep syncing.</string>
-  <string name="login_session_ended_ok">OK</string>
   <string name="login_timeout">Login timed out, please try again</string>
   <string name="login_header_checking">Checking Header Token Login…</string>
   <string name="login_header_fallback">Log in with password</string>
@@ -293,21 +391,13 @@
   <string name="login_openid_message">Sign in with your OpenID provider in the browser, then come back here.</string>
   <string name="login_openid_first_owner">The first user to sign in with OpenID becomes the server owner. This can\'t be changed in the app.</string>
   <string name="login_openid_done">Signed in to Aktual. You can close this tab.</string>
-  <string name="login_method_password">Password</string>
   <string name="login_method_header">Header</string>
   <string name="login_method_openid">OpenID</string>
-  <string name="login_method_api_key">API key</string>
-  <string name="login_api_key_hint">API key</string>
   <string name="login_api_key_message">An API key can only download and sync the budgets it was made for.</string>
-  <string name="login_method_unknown">Unknown</string>
-  <string name="login_settings">Settings</string>
 
   <string name="password_title">Change Password</string>
   <string name="password_message">This will change the password for this server instance. All existing sessions will stay logged in.</string>
-  <string name="password_input">Password</string>
   <string name="password_input_confirm">Confirm password</string>
-  <string name="password_show">Show password</string>
-  <string name="password_confirm">OK</string>
   <string name="password_success">Password successfully changed</string>
   <string name="password_failure_empty">Password cannot be empty</string>
   <string name="password_failure_match">Passwords do not match</string>
@@ -315,10 +405,7 @@
   <string name="password_failure_other">Internal error</string>
 
   <string name="server_url_title">Where's the server?</string>
-  <string name="server_url_menu_about">About</string>
-  <string name="server_url_menu_settings">Settings</string>
   <string name="server_url_message">There is no server configured. After running the server, specify the URL here to use the app. You can always change this later. We will validate that Actual is running at this URL.</string>
-  <string name="server_url_confirm">Confirm</string>
   <string name="server_url_try_demo">Try the demo budget</string>
   <string name="server_url_local_network_blocked">Couldn’t reach the server on your local network. Give Aktual the Nearby devices permission in system settings, then try again.</string>
   <string name="server_url_not_trusted">Not connected. This device doesn’t trust the certificate from %1$s. Tap to view it.</string>
@@ -335,75 +422,38 @@
   <string name="server_cert_expired">Expired</string>
   <string name="server_cert_previous">Previously trusted</string>
   <string name="server_cert_advice">Only trust it if the fingerprint matches your server’s certificate.</string>
-  <string name="server_cert_cancel">Cancel</string>
   <string name="server_cert_trust">Trust and connect</string>
   <string name="server_cert_trust_new">Trust new one</string>
 
   <!-- budget-accounts -->
   <string name="accounts_create_title">Create account</string>
-  <string name="accounts_create_name">Name</string>
   <string name="accounts_create_name_placeholder">e.g. Bank, Savings, Credit Card, Cash</string>
   <string name="accounts_create_name_duplicate">Name %1$s already exists.</string>
-  <string name="accounts_create_off_budget">Off budget</string>
   <string name="accounts_create_off_budget_hint">Off-budget accounts (like investments, loans, or your house) are tracked but not part of your spending budget. This cannot be changed later.</string>
-  <string name="accounts_create_group">Group</string>
-  <string name="accounts_create_balance">Starting balance</string>
   <string name="accounts_create_balance_invalid">Balance must be a number</string>
-  <string name="accounts_create_submit">Create</string>
   <string name="accounts_create_failure_title">Couldn't create account</string>
-  <string name="accounts_create_failure_dismiss">OK</string>
-  <string name="accounts_add_title">Add account</string>
   <string name="accounts_add_local">Create a local account</string>
   <string name="accounts_add_local_hint">Add transactions manually.</string>
   <string name="accounts_add_bank_sync">Set up bank sync</string>
   <string name="accounts_add_bank_sync_hint">Configure providers and link accounts from the Bank Sync page.</string>
   <string name="accounts_manage_title">Manage accounts</string>
-  <string name="accounts_manage_add">Add</string>
   <string name="accounts_manage_new_account">New account</string>
-  <string name="accounts_manage_new_group">New group</string>
-  <string name="accounts_manage_on_budget">On budget</string>
-  <string name="accounts_manage_off_budget">Off budget</string>
   <string name="accounts_manage_ungrouped">Ungrouped</string>
-  <string name="accounts_manage_group_options">%1$s options</string>
   <string name="accounts_manage_group_empty">No accounts. Drag one here</string>
   <string name="accounts_manage_has_notes">Has notes</string>
-  <string name="accounts_manage_closed">Closed accounts</string>
-  <string name="accounts_manage_closed_expand">Show closed accounts</string>
-  <string name="accounts_manage_closed_collapse">Hide closed accounts</string>
   <string name="accounts_manage_reopen">Reopen</string>
-  <string name="accounts_manage_failed">Couldn't load accounts</string>
   <string name="accounts_manage_reopened">%1$s reopened</string>
   <string name="accounts_manage_moved">%1$s moved to %2$s</string>
   <string name="accounts_manage_group_moved">%1$s moved</string>
   <string name="accounts_manage_group_renamed">%1$s renamed to %2$s</string>
-  <string name="accounts_manage_group_deleted">%1$s deleted</string>
   <string name="accounts_manage_group_name_taken">A group named %1$s already exists</string>
   <string name="accounts_manage_action_failed">Couldn't save the change</string>
-  <string name="accounts_manage_undo">Undo</string>
-  <string name="accounts_manage_cancel">Cancel</string>
   <string name="accounts_manage_menu_edit">Edit name, notes and group</string>
-  <string name="accounts_manage_menu_transactions">View transactions</string>
   <string name="accounts_manage_menu_close">Close account</string>
-  <string name="accounts_manage_menu_delete">Delete account</string>
-  <string name="accounts_manage_group_rename">Rename group</string>
-  <string name="accounts_manage_group_delete">Delete group</string>
-  <string name="accounts_manage_group_name">Name</string>
   <string name="accounts_manage_group_name_placeholder">e.g. Investments</string>
   <string name="accounts_manage_group_name_duplicate">A group with this name already exists</string>
-  <string name="accounts_manage_group_create">Create</string>
-  <string name="accounts_manage_group_save">Save</string>
-  <string name="accounts_manage_group_delete_title">Delete %1$s?</string>
-  <string name="accounts_manage_group_delete_confirm">Delete</string>
   <string name="accounts_manage_group_delete_none">No accounts or transactions are deleted.</string>
-  <string name="accounts_manage_drag">Drag %1$s</string>
-  <string name="accounts_manage_move_up">Move up</string>
-  <string name="accounts_manage_move_down">Move down</string>
-  <string name="accounts_edit_title">Edit account</string>
-  <string name="accounts_edit_name">Name</string>
   <string name="accounts_edit_name_duplicate">An account with this name already exists</string>
-  <string name="accounts_edit_group">Group</string>
-  <string name="accounts_edit_notes">Notes</string>
-  <string name="accounts_edit_save">Save</string>
   <string name="accounts_edit_failed">Couldn't load the account</string>
   <string name="accounts_edit_save_failed">Couldn't save the account</string>
   <string name="accounts_edit_saved">%1$s saved</string>
@@ -411,42 +461,29 @@
   <string name="accounts_close_title">Close %1$s</string>
   <string name="accounts_close_balance">This account has a balance of %1$s. Move it before closing.</string>
   <string name="accounts_close_transfer_to">Transfer balance to</string>
-  <string name="accounts_close_choose_account">Choose an account</string>
-  <string name="accounts_close_category">Category</string>
   <string name="accounts_close_category_hint">Money moving off budget needs a category</string>
-  <string name="accounts_close_choose_category">Choose a category</string>
   <string name="accounts_close_zero">The balance is zero. Its transactions stay in your budget, and you can reopen it at any time.</string>
   <string name="accounts_close_empty">This account has no transactions, so closing it deletes it.</string>
   <string name="accounts_close_linked">Closing also unlinks bank sync. Undo won't relink it.</string>
   <string name="accounts_close_confirm">Close account</string>
-  <string name="accounts_close_delete_empty">Delete account</string>
   <string name="accounts_close_delete_instead">Delete account and transactions instead</string>
   <string name="accounts_close_failed">Couldn't load the account</string>
   <string name="accounts_close_work_failed">Couldn't close the account</string>
   <string name="accounts_close_closed">%1$s closed</string>
-  <string name="accounts_close_deleted">%1$s deleted</string>
   <string name="accounts_close_unlink_failed">%1$s closed, but bank sync couldn't be unlinked</string>
-  <string name="accounts_delete_title">Delete %1$s?</string>
   <string name="accounts_delete_unlink">Bank sync is unlinked</string>
   <string name="accounts_delete_keep_hint">To keep its history, close it instead.</string>
-  <string name="accounts_delete_confirm">Delete</string>
   <string name="accounts_delete_unlink_failed">%1$s deleted, but bank sync couldn't be unlinked</string>
 
   <!-- API keys - packages/desktop-client/src/components/settings/ApiKeys.tsx -->
-  <string name="api_keys_title">API keys</string>
   <string name="api_keys_message">API keys let other tools read and sync this budget without your password.</string>
   <string name="api_keys_add">Add key</string>
-  <string name="api_keys_fab_add">Add</string>
   <string name="api_keys_empty">No API keys found for this budget.</string>
   <string name="api_keys_failure">Failed to load API keys</string>
-  <string name="api_keys_failure_default">Please try again.</string>
   <string name="api_keys_unsupported">API keys aren’t available</string>
   <string name="api_keys_unsupported_message">This server doesn’t support API keys yet.</string>
   <string name="api_keys_created">Created %1$s</string>
-  <string name="api_keys_revoke">Revoke</string>
-  <string name="api_keys_cancel">Cancel</string>
   <string name="api_keys_create_title">New API key</string>
-  <string name="api_keys_create">Create</string>
   <string name="api_keys_name_placeholder">e.g. Transaction importer</string>
   <string name="api_keys_shared_bank_sync">Allow bank sync using shared connections</string>
   <string name="api_keys_shared_bank_sync_message">Allows access to all accounts available through the server’s shared bank connections, including accounts outside this budget.</string>
@@ -455,20 +492,15 @@
   <string name="api_keys_create_no_budget_access">You don’t have access to this budget, so can’t create a key for it</string>
   <string name="api_keys_created_title">API key created</string>
   <string name="api_keys_created_message">Make sure to copy this token now. You won’t be able to see it again.</string>
-  <string name="api_keys_copy">Copy</string>
-  <string name="api_keys_done">Done</string>
   <string name="api_keys_revoke_title">Revoke API key</string>
   <string name="api_keys_revoke_message">Are you sure you want to revoke “%1$s”? Any integrations using it will stop working, but previously downloaded data will not be deleted.</string>
   <string name="api_keys_revoke_failed">Could not revoke the API key</string>
-  <string name="budget_nav_menu_api_keys">API keys</string>
-  <string name="budget_nav_menu_more">More options</string>
 
   <!-- budget-bank-sync -->
   <string name="bank_sync_title">Bank sync</string>
   <string name="bank_sync_notice">Syncing downloads new transactions from your bank through your server.</string>
   <string name="bank_sync_empty">No open accounts</string>
   <string name="bank_sync_failure_title">Couldn’t load bank sync accounts</string>
-  <string name="bank_sync_failure_message">An unexpected error occurred</string>
 
   <string name="bank_sync_unnamed_account">Unnamed account</string>
   <string name="bank_sync_unknown_bank">Unknown bank</string>
@@ -480,7 +512,6 @@
 
   <string name="bank_sync_sync_all">Sync all</string>
   <string name="bank_sync_sync_account">Sync %1$s</string>
-  <string name="bank_sync_syncing">Syncing…</string>
   <string name="bank_sync_result_synced">%1$s: %2$d new, %3$d updated</string>
   <string name="bank_sync_result_failed">Couldn’t sync %1$s</string>
   <string name="bank_sync_result_several">Synced %1$d accounts: %2$d new, %3$d updated</string>
@@ -505,38 +536,24 @@
   <string name="bank_sync_provider_no_server">No server</string>
   <string name="bank_sync_provider_needs_password">Needs password login</string>
 
-  <string name="bank_sync_status_ok">OK</string>
   <string name="bank_sync_status_pending">Pending</string>
   <string name="bank_sync_status_sync_requested">Sync requested</string>
-  <string name="bank_sync_status_failed">Failed</string>
   <string name="bank_sync_status_reauth_required">Re-auth required</string>
   <string name="bank_sync_status_attention_required">Attention required</string>
   <string name="bank_sync_status_rate_limited">Rate limited</string>
   <string name="bank_sync_status_timed_out">Timed out</string>
   <string name="bank_sync_status_account_missing">Account missing</string>
-  <string name="bank_sync_status_unknown">Unknown</string>
 
   <!-- Account settings - packages/desktop-client/src/components/banksync/EditSyncAccount.tsx -->
   <string name="bank_sync_settings_title">Bank sync settings</string>
   <string name="bank_sync_settings_open">Open %1$s’s bank sync settings</string>
-  <string name="bank_sync_settings_save">Save</string>
   <string name="bank_sync_settings_save_failed">Couldn’t save settings: %1$s</string>
-  <string name="bank_sync_settings_discard_title">Discard changes?</string>
   <string name="bank_sync_settings_discard_message">Your changes to these settings will be lost.</string>
-  <string name="bank_sync_settings_discard_confirm">Discard</string>
-  <string name="bank_sync_settings_discard_cancel">Keep editing</string>
   <string name="bank_sync_settings_failure_title">Couldn’t load bank sync settings</string>
   <string name="bank_sync_settings_failure_missing">This account doesn’t exist</string>
   <string name="bank_sync_settings_mapping">Field mapping</string>
-  <string name="bank_sync_settings_payment">Payment</string>
-  <string name="bank_sync_settings_deposit">Deposit</string>
-  <string name="bank_sync_settings_field_date">Date</string>
-  <string name="bank_sync_settings_field_payee">Payee</string>
-  <string name="bank_sync_settings_field_notes">Notes</string>
-  <string name="bank_sync_settings_unmapped">None</string>
   <string name="bank_sync_settings_example">Example: %1$s</string>
   <string name="bank_sync_settings_no_fields">No transactions found with mappable fields, accounts must have been synced at least once for this function to be available.</string>
-  <string name="bank_sync_settings_options">Options</string>
   <string name="bank_sync_settings_import_pending">Import pending transactions</string>
   <string name="bank_sync_settings_import_notes">Import transaction notes</string>
   <string name="bank_sync_settings_reimport_deleted">Reimport deleted transactions</string>
@@ -550,7 +567,6 @@
   <string name="bank_sync_settings_unlink_title">Confirm unlink</string>
   <string name="bank_sync_settings_unlink_message">Are you sure you want to unlink %1$s?</string>
   <string name="bank_sync_settings_unlink_detail">Transactions will no longer be synchronized with this account and must be manually entered. You will not be able to edit the bank sync settings for this account and the settings will close.</string>
-  <string name="bank_sync_settings_unlink_cancel">Cancel</string>
   <string name="bank_sync_settings_unlink_confirm">Unlink</string>
 
   <!-- Linking - packages/desktop-client/src/components/modals/SelectLinkedAccountsModal.tsx -->
@@ -559,8 +575,6 @@
   <string name="bank_sync_link_choose">Choose the account at your bank that %1$s should sync from.</string>
   <string name="bank_sync_link_new_title">Add an account</string>
   <string name="bank_sync_link_new_choose">Choose the account at your bank to add to your budget. It syncs from then on.</string>
-  <string name="bank_sync_link_new_on_budget">On budget</string>
-  <string name="bank_sync_link_new_off_budget">Off budget</string>
   <string name="bank_sync_add_account">Add an account from your bank</string>
   <string name="bank_sync_link_linked_to">Linked to %1$s</string>
   <string name="bank_sync_link_failed">Couldn’t link account: %1$s</string>
@@ -582,7 +596,6 @@
   <string name="bank_sync_link_login_beta">%1$s (beta)</string>
   <string name="bank_sync_link_login_waiting">Log in to %1$s in your browser, then come back here.</string>
   <string name="bank_sync_link_login_reopen">Open again</string>
-  <string name="bank_sync_link_login_cancel">Cancel</string>
   <string name="bank_sync_link_login_failed">Couldn’t log in to your bank</string>
   <string name="bank_sync_link_login_timeout">The login timed out. Try again.</string>
   <string name="bank_sync_providers_title">Bank sync providers</string>
@@ -594,7 +607,6 @@
   <string name="bank_sync_providers_reset">Reset</string>
   <string name="bank_sync_providers_reset_title">Reset %1$s?</string>
   <string name="bank_sync_providers_reset_message">This clears its credentials from your server. Accounts linked through it stop syncing until it’s set up again.</string>
-  <string name="bank_sync_providers_reset_cancel">Cancel</string>
   <string name="bank_sync_providers_reset_confirm">Reset</string>
   <string name="bank_sync_providers_reset_done">Provider reset</string>
   <string name="bank_sync_providers_reset_failed">Couldn’t reset the provider: %1$s</string>
@@ -611,7 +623,6 @@
   <string name="bank_sync_setup_enable_banking_intro">Create an Enable Banking application, then copy its ID and the contents of its private key (.pem) file here.</string>
   <string name="bank_sync_setup_enable_banking_redirect">Add this redirect URL to your Enable Banking application:</string>
   <string name="bank_sync_setup_enable_banking_insecure">Enable Banking only redirects to HTTPS addresses, so your server needs HTTPS.</string>
-  <string name="bank_sync_setup_open_site">Open %1$s</string>
   <string name="bank_sync_setup_gocardless_secret_id">Secret ID</string>
   <string name="bank_sync_setup_gocardless_secret_key">Secret key</string>
   <string name="bank_sync_setup_simplefin_token">Setup token</string>
@@ -624,24 +635,11 @@
   <string name="bank_sync_setup_enable_banking_secret_key">Private key (.pem file contents)</string>
 
   <!-- budget-budgeting -->
-  <string name="budgeting_title">Budget</string>
-  <string name="budgeting_menu">More options</string>
-  <string name="budgeting_show_hidden">Show hidden categories</string>
-  <string name="budgeting_hide_hidden">Hide hidden categories</string>
   <string name="budgeting_reorder">Reorder categories</string>
   <string name="budgeting_reorder_hint">Drag a handle to move a category or group</string>
   <string name="budgeting_reorder_income_locked">Income groups stay below expenses</string>
-  <string name="budgeting_reorder_collapse_all">Collapse all groups</string>
-  <string name="budgeting_reorder_expand_all">Expand all groups</string>
-  <string name="budgeting_reorder_drag">Drag %1$s</string>
-  <string name="budgeting_reorder_move_up">Move up</string>
-  <string name="budgeting_reorder_move_down">Move down</string>
   <string name="budgeting_reorder_hidden">Hidden</string>
-  <string name="budgeting_reorder_save">Save</string>
-  <string name="budgeting_reorder_discard">Discard</string>
-  <string name="budgeting_reorder_discard_title">Discard changes?</string>
   <string name="budgeting_reorder_discard_message">Your new category order hasn’t been saved.</string>
-  <string name="budgeting_reorder_keep_editing">Keep editing</string>
   <string name="budgeting_reorder_save_failed">Couldn’t save the new order</string>
   <string name="budgeting_reorder_failed">Couldn’t load categories</string>
   <string name="budgeting_previous_month">Previous month</string>
@@ -649,38 +647,21 @@
   <string name="budgeting_previous_year">Previous year</string>
   <string name="budgeting_next_year">Next year</string>
   <string name="budgeting_pick_month">Pick a month</string>
-  <string name="budgeting_today">Today</string>
-  <string name="budgeting_this_month">This month</string>
   <string name="budgeting_month_range">%1$s to %2$s</string>
   <string name="budgeting_month_count">Months shown</string>
-  <string name="budgeting_to_budget">To budget</string>
-  <string name="budgeting_overbudgeted">Overbudgeted</string>
   <string name="budgeting_available">Available</string>
-  <string name="budgeting_budgeted">Budgeted</string>
-  <string name="budgeting_spent">Spent</string>
   <string name="budgeting_saved">Saved</string>
-  <string name="budgeting_overspent">Overspent</string>
   <string name="budgeting_projected_savings">Projected savings</string>
-  <string name="budgeting_column_category">Category</string>
-  <string name="budgeting_column_budgeted">Budgeted</string>
-  <string name="budgeting_column_spent">Spent</string>
-  <string name="budgeting_column_balance">Balance</string>
   <string name="budgeting_column_received">Received</string>
   <string name="budgeting_toggle_spent">Show spent</string>
   <string name="budgeting_toggle_budgeted">Show budgeted</string>
-  <string name="budgeting_group_collapse">Collapse %1$s</string>
-  <string name="budgeting_group_expand">Expand %1$s</string>
   <string name="budgeting_rolls_over">Rolls over</string>
-  <string name="budgeting_banner_review">Review</string>
   <string name="budgeting_banner_overbudgeted">You've budgeted more than your available funds</string>
   <string name="budgeting_empty">No categories yet</string>
   <string name="budgeting_failure_title">Couldn't load the budget</string>
-  <string name="budgeting_failure_message">An unexpected error occurred</string>
 
   <string name="budgeting_edit_title">%1$s, %2$s</string>
   <string name="budgeting_edit_subtitle">Spent %1$s, balance %2$s</string>
-  <string name="budgeting_edit_save">Save</string>
-  <string name="budgeting_edit_cancel">Cancel</string>
   <string name="budgeting_edit_budget">Edit budget for %1$s</string>
   <string name="budgeting_edit_options">Budget options for %1$s</string>
   <string name="budgeting_copy_last_month">Copy last month</string>
@@ -689,9 +670,7 @@
   <string name="budgeting_average_12">Yearly average</string>
   <string name="budgeting_copy_year_end">Copy to year end</string>
 
-  <string name="budgeting_category_open">Open %1$s</string>
   <string name="budgeting_category_history">History</string>
-  <string name="budgeting_category_transactions">View transactions</string>
   <string name="budgeting_category_failure">Couldn't load this category</string>
   <string name="budgeting_category_select_month">Show %1$s</string>
   <string name="budgeting_category_menu">Category options</string>
@@ -700,29 +679,16 @@
   <string name="budgeting_category_hidden">Hidden</string>
   <string name="budgeting_category_rename">Rename category</string>
   <string name="budgeting_category_delete">Delete category</string>
-  <string name="budgeting_group_options">%1$s options</string>
-  <string name="budgeting_group_rename">Rename group</string>
   <string name="budgeting_group_hide">Hide group</string>
   <string name="budgeting_group_unhide">Unhide group</string>
-  <string name="budgeting_group_delete">Delete group</string>
-  <string name="budgeting_add">Add</string>
   <string name="budgeting_add_category">New category</string>
-  <string name="budgeting_add_group">New group</string>
-  <string name="budgeting_add_kind_category">Category</string>
-  <string name="budgeting_add_kind_group">Group</string>
   <string name="budgeting_add_in_group">In group</string>
-  <string name="budgeting_add_create">Create</string>
-  <string name="budgeting_name">Name</string>
-  <string name="budgeting_name_save">Save</string>
   <string name="budgeting_name_duplicate_category">This group already has a category with that name</string>
   <string name="budgeting_name_duplicate_group">A group with that name already exists</string>
-  <string name="budgeting_delete_title">Delete %1$s?</string>
   <string name="budgeting_delete_category_unused">Nothing uses this category, so it can be deleted straight away.</string>
   <string name="budgeting_delete_category_transfer">This category has transactions or budgeted amounts. Pick a category to move them to.</string>
   <string name="budgeting_delete_group_unused">This deletes the group and all of its categories.</string>
   <string name="budgeting_delete_group_transfer">Categories in this group have transactions or budgeted amounts. Pick a category to move them to.</string>
-  <string name="budgeting_delete_transfer_choose">Choose a category</string>
-  <string name="budgeting_delete_confirm">Delete</string>
   <string name="budgeting_category_write_failed">Couldn’t save the change</string>
 
   <string name="budgeting_balance_options">Balance options for %1$s</string>
@@ -730,7 +696,6 @@
   <string name="budgeting_balance_cover">Cover overspending</string>
   <string name="budgeting_balance_rollover_on">Rollover overspending</string>
   <string name="budgeting_balance_rollover_off">Remove overspending rollover</string>
-  <string name="budgeting_transfer_title">Transfer from %1$s</string>
   <string name="budgeting_transfer_confirm">Transfer</string>
   <string name="budgeting_transfer_to">To</string>
   <string name="budgeting_cover_title">Cover %1$s</string>
@@ -738,7 +703,6 @@
   <string name="budgeting_cover_from">From</string>
   <string name="budgeting_cover_pick">Cover which category?</string>
   <string name="budgeting_summary_open">Budget summary for %1$s</string>
-  <string name="budgeting_summary_available">Available funds</string>
   <string name="budgeting_summary_overspent">Overspent last month</string>
   <string name="budgeting_summary_held">For next month</string>
   <string name="budgeting_summary_income_budgeted">Income budgeted</string>
@@ -759,30 +723,23 @@
   <string name="budgeting_month_average_6">Set budgets to 6 month average</string>
   <string name="budgeting_month_average_12">Set budgets to yearly average</string>
   <string name="budgeting_month_confirm">This changes the budget of every category in %1$s.</string>
-  <string name="budgeting_month_apply">Apply</string>
   <string name="budgeting_updated">Budget updated</string>
-  <string name="budgeting_undo">Undo</string>
 
   <!-- budget-home -->
   <string name="home_title">Home</string>
-  <string name="home_retry">Retry</string>
   <string name="home_amount_negative">minus %1$s</string>
   <string name="home_reorder">Reorder cards</string>
   <string name="home_reorder_done">Done reordering</string>
   <string name="home_reorder_up">Move %1$s up</string>
   <string name="home_reorder_down">Move %1$s down</string>
-  <string name="home_card_this_month">This month</string>
-  <string name="home_card_upcoming">Upcoming</string>
   <string name="home_attention_hidden">Hidden while nothing needs attention</string>
   <string name="home_upcoming_hidden">Hidden while no schedules are coming up</string>
-  <string name="home_card_reports">Reports</string>
   <string name="home_reports_hidden">Hidden while no reports are pinned. Swipe a report on the reports page to pin it here</string>
   <string name="home_reports_manage">Manage</string>
   <string name="home_reports_failed">Couldn't load pinned reports</string>
   <string name="home_reports_sheet_title">Pinned reports</string>
   <string name="home_reports_add">Add a report</string>
   <string name="home_reports_swap">Swap %1$s for another report</string>
-  <string name="home_reports_remove">Remove %1$s</string>
   <string name="home_reports_choose">Choose a report</string>
   <string name="home_reports_back">Back</string>
   <string name="home_reports_none_to_choose">There are no other reports to pin. Create one on the reports page</string>
@@ -799,7 +756,6 @@
   <string name="home_this_month_failed">Couldn't load this month's budget</string>
   <string name="home_attention_title">Needs attention</string>
   <string name="home_attention_fix">Fix</string>
-  <string name="home_attention_review">Review</string>
   <string name="home_attention_sync_failed">%1$s: bank sync failed</string>
   <string name="home_attention_sync_reauth">%1$s: needs re-authorizing</string>
   <string name="home_attention_sync_attention">%1$s: bank needs attention</string>
@@ -812,19 +768,12 @@
   <string name="home_attention_icon_uncategorised">Uncategorized transactions</string>
   <string name="home_attention_icon_overspent">Overspending</string>
   <string name="home_attention_icon_overdue">Overdue schedules</string>
-  <string name="home_accounts_title">Accounts</string>
-  <string name="home_accounts_on_budget">On budget</string>
-  <string name="home_accounts_off_budget">Off budget</string>
   <string name="home_accounts_show_all">Show all %1$d accounts</string>
   <string name="home_accounts_show_less">Show fewer</string>
   <string name="home_accounts_empty">No accounts yet</string>
-  <string name="home_accounts_empty_action">Add account</string>
-  <string name="home_accounts_failed">Couldn't load accounts</string>
   <string name="home_accounts_new_transaction">New transaction in %1$s</string>
   <string name="home_upcoming_title">Upcoming (%1$s)</string>
   <string name="home_upcoming_window_current_month">this month</string>
-  <string name="home_upcoming_see_all">See all</string>
-  <string name="home_upcoming_today">Today</string>
   <string name="home_upcoming_tomorrow">Tomorrow</string>
   <string name="home_upcoming_overdue">Overdue</string>
   <string name="home_upcoming_row_detail">%1$s, %2$s</string>
@@ -833,7 +782,6 @@
   <string name="home_upcoming_failed">Couldn't load upcoming schedules</string>
   <string name="home_recent_title">Recent transactions</string>
   <string name="home_recent_hidden">Hidden while there are no transactions</string>
-  <string name="home_recent_see_all">See all</string>
   <string name="home_recent_row_detail">%1$s, %2$s</string>
   <string name="home_recent_failed">Couldn't load recent transactions</string>
 
@@ -845,20 +793,9 @@
   <string name="password_warning_short">Warning</string>
 
   <!-- budget-list -->
-  <string name="list_budgets_toolbar">Budgets</string>
-  <string name="list_budgets_menu">Menu</string>
-  <string name="list_budgets_settings">Settings</string>
-  <string name="list_budgets_change_server">Log out</string>
   <string name="list_budgets_change_password">Change password</string>
-  <string name="list_budgets_about">About</string>
-  <string name="list_budgets_create">Create</string>
-  <string name="list_budgets_import">Import budget</string>
-  <string name="budget_create_title">Create budget</string>
-  <string name="budget_create_placeholder">Budget name</string>
   <string name="budget_create_sync">Sync with server</string>
   <string name="budget_create_sync_hint">Upload the budget so your other devices can open it. Turn this off to keep it on this device only.</string>
-  <string name="budget_create_confirm">Create</string>
-  <string name="budget_create_cancel">Cancel</string>
   <string name="budget_create_error_blank">Budget name cannot be blank</string>
   <string name="budget_create_error_too_long">Budget name is too long (max length %1$d)</string>
   <string name="budget_create_error_taken">“%1$s” already exists</string>
@@ -869,8 +806,6 @@
   <string name="budget_import_description">You can import data from another Actual account or instance. First export your data from a different account, and it will give you a compressed file. This file is a simple zip file that contains the db.sqlite and metadata.json files.</string>
   <string name="budget_import_select_hint">Select one of these compressed files and import it here.</string>
   <string name="budget_import_select">Select file</string>
-  <string name="budget_import_close">Close</string>
-  <string name="budget_import_picker_title">Import budget</string>
   <string name="budget_import_error_not_zip">This file is not valid. Please select an unencrypted archive of Actual data.</string>
   <string name="budget_import_error_missing_files">This archive is not a valid Actual export file.</string>
   <string name="budget_import_error_bad_metadata">The metadata file in the given archive is corrupted.</string>
@@ -886,23 +821,16 @@
 
   <string name="budget_state_local">Local</string>
   <string name="budget_state_remote">Remote</string>
-  <string name="budget_state_synced">Synced</string>
   <string name="budget_state_detached">Detached</string>
   <string name="budget_state_broken">Broken</string>
-  <string name="budget_state_unknown">Unknown</string>
-
-  <string name="budget_delete">Delete</string>
 
   <string name="budget_success_empty">No budgets found</string>
   <string name="budget_success_empty_second">Create a budget on this device, or open the server in your browser to create one there.</string>
-  <string name="budget_success_empty_create">Create budget</string>
   <string name="budget_success_empty_launch">Open Browser</string>
 
   <string name="budget_failure_message">Failed syncing the list of budgets</string>
   <string name="budget_failure_default_message">Unknown reason</string>
-  <string name="budget_failure_retry">Retry</string>
 
-  <string name="budget_delete_dialog_dismiss">Dismiss</string>
   <string name="budget_delete_dialog_title">Delete %1$s</string>
   <string name="budget_delete_dialog_hosted_txt_1">This is a</string>
   <string name="budget_delete_dialog_hosted_txt_2">hosted file</string>
@@ -913,12 +841,7 @@
 
   <!-- budget-monte-carlo -->
   <!-- Page -->
-  <string name="monte_carlo_save">Save</string>
-  <string name="monte_carlo_menu">Menu</string>
-  <string name="monte_carlo_discard_title">Discard changes?</string>
   <string name="monte_carlo_discard_message">Your changes to this plan haven’t been saved.</string>
-  <string name="monte_carlo_discard_confirm">Discard</string>
-  <string name="monte_carlo_discard_cancel">Keep editing</string>
   <string name="monte_carlo_todays_money">Show values in today’s money</string>
   <string name="monte_carlo_simulating">Running simulations…</string>
   <string name="monte_carlo_age">Age %1$d</string>
@@ -929,7 +852,6 @@
   <string name="monte_carlo_stat_median_withdrawn">Median total withdrawn</string>
   <string name="monte_carlo_stat_depletion_chance">Chance of running out of money</string>
   <string name="monte_carlo_stat_typical_failure">Typical failure runs out at</string>
-  <string name="monte_carlo_summary_title">Summary</string>
   <string name="monte_carlo_summary">In %1$s of %2$d simulated scenarios, your pot lasted until age %3$d.</string>
 
   <!-- Results views -->
@@ -967,8 +889,6 @@
   <string name="monte_carlo_cashflow_tax">Tax</string>
   <string name="monte_carlo_cashflow_saved_into">Saved into %1$s</string>
   <string name="monte_carlo_cashflow_withdrawals">Withdrawals</string>
-  <string name="monte_carlo_cashflow_income">Income</string>
-  <string name="monte_carlo_cashflow_spending">Spending</string>
   <string name="monte_carlo_cashflow_contributions">Contributions</string>
   <string name="monte_carlo_cashflow_saved">Saved</string>
   <string name="monte_carlo_cashflow_after_depletion">The pots had already run out - this spending went unfunded.</string>
@@ -976,7 +896,6 @@
 
   <!-- Pot balances chart -->
   <string name="monte_carlo_pot_balances_desc">What each pot was worth at the end of every year of this simulated run, stacked to the plan’s total - locked pots and the surplus pot included. Tap a year for its breakdown.</string>
-  <string name="monte_carlo_pot_balances_total">Total</string>
   <string name="monte_carlo_pot_balances_pots">Pots</string>
   <string name="monte_carlo_pot_balances_after_depletion">The pots had run out by this year.</string>
 
@@ -993,7 +912,6 @@
   <string name="monte_carlo_runs_best_first">Best outcomes first</string>
   <string name="monte_carlo_runs_rank">Rank</string>
   <string name="monte_carlo_runs_outcome">Outcome</string>
-  <string name="monte_carlo_runs_ending">Ending balance</string>
   <string name="monte_carlo_runs_withdrawn">Total withdrawn</string>
   <string name="monte_carlo_runs_survived">Survived</string>
   <string name="monte_carlo_runs_ran_out">Ran out at age %1$d</string>
@@ -1016,15 +934,12 @@
   <string name="monte_carlo_detail_income_totals_tax">Income received over this run: %1$s, of which %2$s tax.</string>
   <string name="monte_carlo_detail_income_totals">Income received over this run: %1$s.</string>
   <string name="monte_carlo_detail_age">Age</string>
-  <string name="monte_carlo_detail_start">Starting balance</string>
   <string name="monte_carlo_detail_contributions">Contributions</string>
   <string name="monte_carlo_detail_income">Income (net)</string>
   <string name="monte_carlo_detail_withdrawal">Withdrawal</string>
-  <string name="monte_carlo_detail_spent">Spent</string>
   <string name="monte_carlo_detail_growth">Investment growth</string>
   <string name="monte_carlo_detail_return">Return (%)</string>
   <string name="monte_carlo_detail_inflation">Inflation (%)</string>
-  <string name="monte_carlo_detail_end">Ending balance</string>
   <string name="monte_carlo_detail_show_working">Show the working</string>
   <string name="monte_carlo_detail_hide_working">Hide the working</string>
   <string name="monte_carlo_detail_failed_locked">The plan failed at age %1$d with %2$s still locked in pots that had not reached their access age.</string>
@@ -1128,9 +1043,7 @@
   <string name="monte_carlo_config_title">Configuration</string>
   <string name="monte_carlo_tab_plan">Plan details</string>
   <string name="monte_carlo_tab_pots">Investment pots</string>
-  <string name="monte_carlo_tab_income">Income</string>
   <string name="monte_carlo_tab_contributions">Contributions</string>
-  <string name="monte_carlo_tab_spending">Spending</string>
   <string name="monte_carlo_tab_tax">Tax</string>
   <string name="monte_carlo_desc_plan">Who this plan is for and how the simulation generates market returns.</string>
   <string name="monte_carlo_desc_pots">The invested accounts your plan draws from - each with its own balance, allocation, and return assumptions. Use the arrows to reorder pots; expand a pot for access, tax and fee settings.</string>
@@ -1146,10 +1059,8 @@
   <string name="monte_carlo_field_amount_year">Amount (per year)</string>
   <string name="monte_carlo_field_tax">Tax (%)</string>
   <string name="monte_carlo_field_taxable_portion">Taxable portion (%)</string>
-  <string name="monte_carlo_placeholder_none">None</string>
   <string name="monte_carlo_placeholder_now">Now</string>
   <string name="monte_carlo_placeholder_end">End of plan</string>
-  <string name="monte_carlo_placeholder_immediately">Immediately</string>
 
   <!-- Plan details -->
   <string name="monte_carlo_group_plan">Your plan</string>
@@ -1180,7 +1091,6 @@
 
   <!-- Investment pots -->
   <string name="monte_carlo_field_pot_name">Pot name</string>
-  <string name="monte_carlo_field_starting_balance">Starting balance</string>
   <string name="monte_carlo_field_linked_account">Linked account</string>
   <string name="monte_carlo_help_linked_account">Use an account’s live balance as this pot’s starting balance, so the plan stays up to date on its own.\n\nTyping a starting balance manually unlinks the pot - handy for what-if experiments.</string>
   <string name="monte_carlo_account_closed">%1$s (closed)</string>
@@ -1193,7 +1103,6 @@
   <string name="monte_carlo_preset_equity_40">Stocks 40% / bonds 60%</string>
   <string name="monte_carlo_preset_cash">Cash / money market</string>
   <string name="monte_carlo_preset_custom_mix">Custom mix</string>
-  <string name="monte_carlo_preset_custom">Custom</string>
   <string name="monte_carlo_field_expected_return">Expected return (%)</string>
   <string name="monte_carlo_help_expected_return">The average yearly investment return before inflation. Each simulated year draws a random return around this average.\n\nOnly used by the random model and by Custom pots - under a historical model, pots with an asset mix (a preset or a custom mix) take real returns for it instead, and this shows the mix’s measured historical average.</string>
   <string name="monte_carlo_field_volatility">Volatility (std dev %)</string>
@@ -1342,24 +1251,17 @@
   <!-- budget-payees -->
   <string name="payees_title">Payees</string>
   <string name="payees_failure_prefix">Failed loading payees</string>
-  <string name="payees_failure_default_message">Unknown cause</string>
   <string name="payees_empty">No payees yet</string>
   <string name="payees_transfer">Transfer: %1$s</string>
   <string name="payees_favorite">Favorite</string>
   <string name="payees_create_rule">Create rule</string>
-  <string name="payees_search">Search</string>
-  <string name="payees_search_placeholder">Search payees</string>
   <string name="payees_search_prompt">Enter some text to search payee names</string>
   <string name="payees_search_no_results">No payees match “%1$s”</string>
   <string name="payees_edit_title">Edit payee</string>
-  <string name="payees_edit_name_label">Name</string>
   <string name="payees_edit_name_placeholder">e.g. Netflix</string>
-  <string name="payees_edit_name_required">Required</string>
   <string name="payees_edit_name_duplicate">Another payee already has this name</string>
   <string name="payees_edit_favorite_help">Favorites are suggested first when picking a payee for a transaction.</string>
   <string name="payees_edit_transfer_help">Transfer payees are named after their account, so they can't be edited.</string>
-  <string name="payees_edit_rules_label">Rules</string>
-  <string name="payees_edit_transactions_label">Transactions</string>
   <string name="payees_edit_locations_label">Saved locations</string>
   <string name="payees_edit_locations_help">Used to suggest this payee when you add a transaction nearby.</string>
   <string name="payees_edit_location_coordinates">%1$s, %2$s</string>
@@ -1374,55 +1276,33 @@
   <string name="payees_locations_header_desktop">When you add a transaction near a saved location, its payee is suggested. Locations can only be saved from mobile, by tapping the location button next to a transaction's payee. They sync here once saved.</string>
   <string name="payees_locations_failure">Couldn't load saved locations</string>
   <string name="payees_locations_search">Search locations</string>
-  <string name="payees_locations_menu">Menu</string>
-  <string name="payees_locations_sort_payee">Payee</string>
   <string name="payees_locations_sort_date_saved">Date saved</string>
   <string name="payees_locations_attribution">Addresses © OpenStreetMap contributors</string>
   <string name="payees_locations_search_placeholder">Search by payee</string>
   <string name="payees_locations_search_no_results">No locations match “%1$s”</string>
-  <string name="payees_edit_save">Save</string>
   <string name="payees_edit_failure_prefix">Failed loading payee</string>
   <string name="payees_edit_not_found">This payee no longer exists</string>
   <string name="payees_save_failure_title">Couldn't save payee</string>
-  <string name="payees_save_failure_dismiss">OK</string>
-  <string name="payees_discard_title">Discard changes?</string>
-  <string name="payees_discard_message">Your unsaved changes will be lost.</string>
-  <string name="payees_discard_cancel">Cancel</string>
-  <string name="payees_discard_confirm">Discard</string>
   <string name="payees_unfavorite">Unfavorite</string>
-  <string name="payees_delete">Delete</string>
   <string name="payees_delete_confirm_message">This payee is still used by transactions, which will be left without a payee.</string>
-  <string name="payees_delete_confirm">Delete</string>
-  <string name="payees_delete_cancel">Cancel</string>
-  <string name="payees_deleted_undo">Undo</string>
   <string name="payees_delete_failed">Couldn't delete payee</string>
   <string name="payees_restore_failed">Couldn't restore payee</string>
   <string name="payees_update_failed">Couldn't update payee</string>
-  <string name="payees_delete_confirm_title">Delete %1$s?</string>
-  <string name="payees_deleted">Deleted %1$s</string>
-  <string name="payees_merge">Merge</string>
   <string name="payees_merge_placeholder">Merge %1$s into…</string>
   <string name="payees_merged">Merged %1$s into %2$s</string>
   <string name="payees_merge_failed">Couldn't merge payees</string>
-  <string name="payees_menu">More options</string>
   <string name="payees_learning_off">Category learning off</string>
   <string name="payees_category_learning">Category learning</string>
   <string name="payees_category_learning_message">Category learning works out the best category for a transaction and creates a rule that sets the category for the payee.</string>
-  <string name="payees_category_learning_learn_more">Learn more</string>
   <string name="payees_category_learning_disable_message">Turning it off won't delete any existing rules, but stops new ones being created automatically.</string>
   <string name="payees_category_learning_enable">Enable</string>
   <string name="payees_category_learning_disable">Disable</string>
-  <string name="payees_category_learning_close">Close</string>
   <string name="payees_edit_learn_label">Learn categories</string>
   <string name="payees_edit_learn_help">Lets category learning create rules for this payee.</string>
   <string name="payees_unused_filter">Unused (%1$d)</string>
 
   <!-- budget-reports -->
-  <string name="reports_title">Reports</string>
-  <string name="reports_dashboard_title">Reports</string>
-  <string name="reports_dashboard_rename">Rename</string>
   <string name="reports_report_menu">Report options</string>
-  <string name="reports_dashboard_delete">Delete</string>
   <string name="reports_dashboard_pin">Pin to home</string>
   <string name="reports_dashboard_unpin">Unpin from home</string>
   <string name="reports_dashboard_pinned">Pinned to home</string>
@@ -1431,7 +1311,6 @@
   <string name="reports_reset_zoom">Reset zoom</string>
   <string name="reports_chart_info">About this report</string>
   <string name="reports_dashboard_create">Create new report</string>
-  <string name="reports_dashboard_fab_create">Create</string>
   <string name="reports_dashboard_choose">Choose dashboard</string>
   <string name="reports_dashboard_untitled">Untitled dashboard</string>
   <string name="reports_dashboard_new_page">New dashboard</string>
@@ -1440,28 +1319,17 @@
   <string name="reports_dashboard_page_menu">Dashboard options</string>
   <string name="reports_dashboard_page_name">Dashboard name</string>
   <string name="reports_dashboard_report_name">Report name</string>
-  <string name="reports_dashboard_name_create">Create</string>
-  <string name="reports_dashboard_name_save">Save</string>
-  <string name="reports_dashboard_name_cancel">Cancel</string>
-  <string name="reports_dashboard_delete_report_title">Delete %1$s?</string>
   <string name="reports_dashboard_delete_report_untitled">Delete this report?</string>
-  <string name="reports_dashboard_delete_report_confirm">Delete</string>
-  <string name="reports_dashboard_delete_report_cancel">Cancel</string>
   <string name="reports_dashboard_delete_report_remove">Remove</string>
   <string name="reports_dashboard_delete_report_saved">Delete report</string>
   <string name="reports_dashboard_delete_report_saved_message">Remove takes it off this dashboard and keeps the saved report. Delete report deletes the saved report from every dashboard.</string>
   <string name="reports_dashboard_delete_page">Delete dashboard</string>
-  <string name="reports_dashboard_delete_page_title">Delete %1$s?</string>
   <string name="reports_dashboard_delete_page_message">All reports on this dashboard will be deleted too.</string>
-  <string name="reports_dashboard_delete_page_confirm">Delete</string>
-  <string name="reports_dashboard_delete_page_cancel">Cancel</string>
   <string name="reports_dashboard_search">Search reports</string>
   <string name="reports_dashboard_reorder">Reorder reports</string>
   <string name="reports_dashboard_reorder_cancel">Stop reordering</string>
   <string name="reports_dashboard_reorder_save_title">Save new order?</string>
   <string name="reports_dashboard_reorder_save_message">You’ve moved some reports.</string>
-  <string name="reports_dashboard_reorder_save">Save</string>
-  <string name="reports_dashboard_reorder_discard">Discard</string>
 
   <string name="reports_search_placeholder">Search reports</string>
   <string name="reports_search_no_results">No reports match “%1$s”</string>
@@ -1469,22 +1337,16 @@
   <string name="reports_choose_type_title">Choose report type</string>
   <string name="reports_choose_type_net_worth">Net Worth</string>
   <string name="reports_choose_type_cash_flow">Cash Flow</string>
-  <string name="reports_choose_type_spending">Spending</string>
   <string name="reports_choose_type_markdown">Markdown</string>
-  <string name="reports_choose_type_summary">Summary</string>
   <string name="reports_choose_type_calendar">Calendar</string>
   <string name="reports_choose_type_budget_analysis">Budget Analysis</string>
-  <string name="reports_choose_type_formula">Formula</string>
-  <string name="reports_choose_type_custom">Custom</string>
   <string name="reports_choose_type_crossover">Crossover point</string>
   <string name="reports_choose_type_sankey">Sankey</string>
   <string name="reports_choose_type_balance_forecast">Balance forecast</string>
   <string name="reports_choose_type_age_of_money">Age of Money</string>
   <string name="reports_choose_type_monte_carlo">Monte Carlo analysis</string>
-  <string name="reports_choose_type_unknown">Unknown</string>
   <string name="reports_choose_type_disabled">This report type is not currently supported.</string>
   <string name="reports_choose_type_disabled_dialog_title">Caution</string>
-  <string name="reports_choose_type_disabled_dialog_dismiss">OK</string>
 
   <string name="reports_summary_show_as">Show as:</string>
   <string name="reports_summary_type">Show as</string>
@@ -1523,10 +1385,7 @@
   <string name="reports_age_of_money_how">When you spend money, it’s considered to come from your oldest income first. The age is the difference in days between when you received that income and when you spent it. The displayed value is the average age of your last 10 expenses.</string>
   <string name="reports_age_of_money_granularity">Granularity</string>
 
-  <string name="reports_budget_analysis_budgeted">Budgeted</string>
-  <string name="reports_budget_analysis_spent">Spent</string>
   <string name="reports_budget_analysis_overspending">Overspending adj.</string>
-  <string name="reports_budget_analysis_ending_balance">Ending balance</string>
   <string name="reports_budget_analysis_chart_title">Understanding the chart</string>
   <string name="reports_budget_analysis_chart">Budgeted is the amount you allocated each month, and spent is your actual spending. The overspending adjustment is what was reset from categories without rollover. Balance is your cumulative budget performance, starting with any prior balance, and respects the rollover settings of each category.</string>
   <string name="reports_budget_analysis_summary_title">Understanding the budget summary</string>
@@ -1562,33 +1421,20 @@
   <string name="reports_crossover_what">The crossover point is when your monthly investment income (from selected accounts using the safe withdrawal rate) meets or exceeds your total monthly expenses (from selected categories). The chart projects into the future using your estimated return until the lines cross.</string>
 
   <string name="reports_sankey_spent">%1$s (Spent)</string>
-  <string name="reports_sankey_income">Income</string>
-  <string name="reports_sankey_other">Other</string>
   <string name="reports_sankey_no_payee">(No payee)</string>
-  <string name="reports_sankey_budgeted">Budgeted</string>
-  <string name="reports_sankey_available_funds">Available funds</string>
-  <string name="reports_sankey_to_budget">To budget</string>
-  <string name="reports_sankey_overbudgeted">Overbudgeted</string>
-  <string name="reports_sankey_overspent">Overspent</string>
   <string name="reports_sankey_from">From %1$s</string>
   <string name="reports_sankey_for">For %1$s</string>
   <string name="reports_sankey_mode">Mode</string>
-  <string name="reports_sankey_mode_spent">Spent</string>
   <string name="reports_sankey_mode_help">Spent shows where your money went, from the transactions in the range.\n\nBudgeted shows how you planned it, from the amounts budgeted to each category.</string>
   <string name="reports_sankey_top_categories">Show up to</string>
-  <string name="reports_sankey_top_all">All</string>
   <string name="reports_sankey_sort">Category sort</string>
   <string name="reports_sankey_sort_per_group">Per group</string>
   <string name="reports_sankey_sort_global">All together</string>
   <string name="reports_sankey_sort_budget">As budget</string>
   <string name="reports_sankey_layer_from">From</string>
   <string name="reports_sankey_layer_to">To</string>
-  <string name="reports_sankey_layer_payee">Payee</string>
   <string name="reports_sankey_layer_income_category">Income category</string>
-  <string name="reports_sankey_layer_account">Account</string>
-  <string name="reports_sankey_layer_budget">Budget</string>
   <string name="reports_sankey_layer_category_group">Category group</string>
-  <string name="reports_sankey_layer_category">Category</string>
   <string name="reports_sankey_percentages">Show as percentages</string>
   <string name="reports_sankey_group_accounts">Group accounts</string>
   <string name="reports_sankey_transfers">Show transfers</string>
@@ -1596,25 +1442,19 @@
   <string name="reports_sankey_link">%1$s → %2$s</string>
   <string name="reports_sankey_info_what_title">What is a Sankey plot?</string>
   <string name="reports_sankey_info_what">A Sankey plot visualizes the flow of quantities between multiple categories, emphasizing the distribution and proportional relationships of data streams.</string>
-  <string name="reports_sankey_info_views_title">View options</string>
   <string name="reports_sankey_info_views">• Spent: Displays actual spending by category from transactions.\n• Budgeted: Shows how your budget is allocated across categories.</string>
   <string name="reports_sankey_info_disclaimer_title">Disclaimer</string>
   <string name="reports_sankey_info_disclaimer">A Sankey chart cannot directly represent negative numbers. In some cases, such as when funds are reallocated from categories with negative budgeting (e.g. using savings to cover overspending), the chart structure may differ from the main budget overview. As a result, some category totals and flows in this diagram may not exactly match the summary figures elsewhere in the app.</string>
 
   <string name="reports_balance_forecast_source">Forecast from</string>
-  <string name="reports_balance_forecast_source_schedules">Schedules</string>
   <string name="reports_balance_forecast_source_tracking">Tracking budget</string>
   <string name="reports_balance_forecast_source_help">Schedules adds each upcoming scheduled transaction to its account’s balance.\n\nTracking budget starts from your on-budget balance, then adds each month’s budgeted income and takes away its budgeted expenses.</string>
-  <string name="reports_balance_forecast_accounts">Accounts</string>
   <string name="reports_balance_forecast_granularity">Granularity</string>
-  <string name="reports_balance_forecast_daily">Daily</string>
-  <string name="reports_balance_forecast_monthly">Monthly</string>
   <string name="reports_balance_forecast_y_axis">Y axis</string>
   <string name="reports_balance_forecast_y_axis_auto">Auto</string>
   <string name="reports_balance_forecast_y_axis_zero">Zero-based</string>
   <string name="reports_balance_forecast_start_today">Start today</string>
   <string name="reports_balance_forecast_start_today_note">This range moves forward from today. Monthly points show the balance on the last included day of each month.</string>
-  <string name="reports_balance_forecast_ending">Ending balance</string>
   <string name="reports_balance_forecast_low">Low: %1$s</string>
   <string name="reports_balance_forecast_empty">No accounts are included in this report. Adjust the accounts or date range to see a balance projection.</string>
   <string name="reports_balance_forecast_no_scheduled">No scheduled transactions in this range</string>
@@ -1628,8 +1468,6 @@
   <string name="reports_balance_forecast_inflows">Scheduled inflows</string>
   <string name="reports_balance_forecast_outflows">Scheduled outflows</string>
   <string name="reports_balance_forecast_no_contributors">No scheduled contributions in this direction.</string>
-  <string name="reports_balance_forecast_total">Total</string>
-  <string name="reports_balance_forecast_unnamed">Unnamed schedule</string>
   <string name="reports_balance_forecast_no_account">No account assigned</string>
   <string name="reports_balance_forecast_transfer">Transfer</string>
   <string name="reports_balance_forecast_show_all">Show all</string>
@@ -1661,8 +1499,6 @@
   <string name="reports_unsupported_custom_budgeted">Budgeted reports can only be grouped by category or group, with a monthly or yearly interval</string>
   <string name="reports_unsupported_show_error">Show error</string>
   <string name="reports_unsupported_error_title">Error details</string>
-  <string name="reports_unsupported_error_copy">Copy</string>
-  <string name="reports_unsupported_error_close">Close</string>
 
   <string name="reports_date_config_live">Live</string>
   <string name="reports_date_config_static">Static</string>
@@ -1671,7 +1507,6 @@
 
   <string name="reports_date_type_this_week">This week</string>
   <string name="reports_date_type_last_week">Last week</string>
-  <string name="reports_date_type_this_month">This month</string>
   <string name="reports_date_type_last_month">Last month</string>
   <string name="reports_date_type_current_quarter">Current quarter</string>
   <string name="reports_date_type_previous_quarter">Previous quarter</string>
@@ -1683,7 +1518,6 @@
   <string name="reports_date_type_last_year">Last year</string>
   <string name="reports_date_type_prior_year_to_date">Prior year to date</string>
   <string name="reports_date_type_all_time">All time</string>
-  <string name="reports_date_type_unknown">Unknown</string>
 
   <string name="reports_spending_title">Monthly Spending</string>
   <string name="reports_spending_date_range">Compare %1$s to %2$s</string>
@@ -1693,9 +1527,6 @@
   <string name="reports_spending_footer_title">How are "Average" and "Spent Average MTD" calculated?</string>
   <string name="reports_spending_footer">They are both the average cumulative spending by day for the three months before the selected "compare" month.</string>
 
-  <string name="reports_text_cancel">Cancel</string>
-  <string name="reports_text_discard">Discard</string>
-  <string name="reports_text_save">Save</string>
   <string name="reports_text_edit">Edit text</string>
   <string name="reports_text_placeholder">Write some markdown</string>
   <string name="reports_text_default">### Text widget\n\nEdit this widget to change the **markdown** content.</string>
@@ -1711,17 +1542,11 @@
   <string name="reports_text_align_left">Align left</string>
   <string name="reports_text_align_center">Align center</string>
   <string name="reports_text_align_right">Align right</string>
-  <string name="reports_text_discard_title">Discard changes?</string>
   <string name="reports_text_discard_message">Your unsaved text will be lost.</string>
-  <string name="reports_text_discard_cancel">Keep editing</string>
-  <string name="reports_text_discard_confirm">Discard</string>
 
   <string name="reports_custom_graph_unsupported">This graph type isn't supported yet</string>
   <string name="reports_custom_empty">No transactions in this period</string>
-  <string name="reports_custom_total">Total</string>
-  <string name="reports_custom_uncategorised">Uncategorized</string>
   <string name="reports_custom_transfers">Transfers</string>
-  <string name="reports_custom_off_budget">Off budget</string>
   <string name="reports_custom_uncategorised_and_off_budget">Uncategorized &amp; Off budget</string>
   <string name="reports_custom_untagged">Untagged</string>
   <string name="reports_custom_assets">Assets</string>
@@ -1733,11 +1558,6 @@
   <string name="reports_custom_table_payments">Payments</string>
   <string name="reports_custom_table_totals">Totals</string>
   <string name="reports_custom_table_average">Average</string>
-  <string name="reports_custom_table_category">Category</string>
-  <string name="reports_custom_table_group">Group</string>
-  <string name="reports_custom_table_payee">Payee</string>
-  <string name="reports_custom_table_account">Account</string>
-  <string name="reports_custom_table_tag">Tag</string>
   <string name="reports_custom_table_day">Day</string>
   <string name="reports_custom_table_week">Week</string>
   <string name="reports_custom_table_month">Month</string>
@@ -1785,37 +1605,24 @@
   <string name="reports_formula_internal_error">The formula could not be evaluated because of a bug in Aktual: %1$s</string>
   <string name="reports_formula_warning_unknown_query">No query named %1$s</string>
   <string name="reports_formula_warning_unknown_account">No account named %1$s</string>
-  <string name="reports_formula_editor_formula">Formula</string>
   <string name="reports_formula_editor_font_size">Font size</string>
   <string name="reports_formula_editor_font_dynamic">Dynamic</string>
   <string name="reports_formula_editor_show_title">Show title</string>
-  <string name="reports_formula_editor_save">Save</string>
   <string name="reports_formula_queries">Queries</string>
   <string name="reports_formula_queries_empty">No queries yet</string>
   <string name="reports_formula_query_add">Add query</string>
   <string name="reports_formula_query_new">New query</string>
   <string name="reports_formula_query_name">Query name</string>
-  <string name="reports_formula_query_create">Create</string>
   <string name="reports_formula_query_rename">Rename query</string>
-  <string name="reports_formula_query_rename_confirm">Rename</string>
   <string name="reports_formula_query_delete">Delete query</string>
-  <string name="reports_formula_query_delete_title">Delete %1$s?</string>
-  <string name="reports_formula_query_cancel">Cancel</string>
-  <string name="reports_formula_query_match_all">Match all</string>
-  <string name="reports_formula_query_match_any">Match any</string>
   <string name="reports_formula_query_add_condition">Add condition</string>
   <string name="reports_formula_query_unsupported_condition">This condition can't be edited in Aktual yet: %1$s</string>
   <string name="reports_formula_query_nothing">Nothing</string>
   <string name="reports_formula_query_text">Text</string>
   <string name="reports_formula_query_date">Choose date</string>
-  <string name="reports_formula_query_date_ok">OK</string>
-  <string name="reports_formula_query_date_cancel">Cancel</string>
-  <string name="reports_formula_query_date_clear">Clear</string>
   <string name="reports_formula_query_day_range">%1$s and %2$s</string>
   <string name="reports_formula_query_choose">Choose</string>
   <string name="reports_formula_query_add_text">Add text</string>
-  <string name="reports_formula_query_search">Search</string>
-  <string name="reports_formula_query_unknown">Unknown</string>
   <string name="reports_formula_query_true">True</string>
   <string name="reports_formula_query_false">False</string>
   <string name="reports_formula_query_time_frame">Time frame</string>
@@ -1824,12 +1631,9 @@
   <string name="reports_formula_query_match">Match</string>
   <string name="reports_formula_query_conditions">Conditions</string>
   <string name="reports_formula_query_edit_condition">Edit condition</string>
-  <string name="reports_formula_query_add_confirm">Add</string>
   <string name="reports_formula_query_update_confirm">Update</string>
   <string name="reports_formula_query_field">Field</string>
   <string name="reports_formula_query_operator">Operator</string>
-  <string name="reports_formula_query_delete_condition_confirm">Delete</string>
-  <string name="reports_formula_query_remove">Remove %1$s</string>
   <string name="reports_formula_query_make_positive">Make positive</string>
   <string name="reports_formula_query_make_negative">Make negative</string>
   <string name="reports_formula_query_flow">Direction</string>
@@ -1849,21 +1653,16 @@
   <string name="reports_formula_editor_close">Close editor</string>
   <string name="reports_formula_editor_preview">Preview</string>
   <string name="reports_formula_editor_report">Report</string>
-  <string name="reports_formula_editor_name">Name</string>
   <string name="reports_formula_editor_discard_message">Your changes to this report will be lost.</string>
-  <string name="reports_formula_editor_done">Done</string>
   <string name="reports_formula_editor_formula_placeholder">=SUM(1, 2, 3)</string>
   <string name="reports_formula_editor_evaluates_to">Evaluates to</string>
   <string name="reports_formula_editor_color_formula_help">Returns a color for the result. RESULT is the formula's value, and theme_ names like theme_numberPositive are theme colors.</string>
   <string name="reports_formula_editor_font_static">Static</string>
   <string name="reports_formula_editor_static_size">Size</string>
-  <string name="reports_formula_editor_cancel">Cancel</string>
-  <string name="reports_formula_editor_apply">Apply</string>
   <string name="reports_formula_editor_functions">Functions</string>
   <string name="reports_formula_editor_variables">Variables</string>
   <string name="reports_formula_editor_theme_colors">Theme colors</string>
   <string name="reports_custom_editor_display">Display</string>
-  <string name="reports_custom_editor_mode_total">Total</string>
   <string name="reports_custom_editor_mode_time">Time</string>
   <string name="reports_custom_editor_graph">Graph</string>
   <string name="reports_custom_editor_graph_table">Table</string>
@@ -1874,40 +1673,18 @@
   <string name="reports_custom_editor_graph_donut">Donut</string>
   <string name="reports_custom_editor_graph_bar_line">Bar and line</string>
   <string name="reports_custom_editor_split">Split</string>
-  <string name="reports_custom_editor_split_category">Category</string>
-  <string name="reports_custom_editor_split_group">Group</string>
   <string name="reports_custom_editor_split_category_group">Category and group</string>
-  <string name="reports_custom_editor_split_payee">Payee</string>
-  <string name="reports_custom_editor_split_account">Account</string>
   <string name="reports_custom_editor_split_interval">Interval</string>
-  <string name="reports_custom_editor_split_tag">Tag</string>
   <string name="reports_custom_editor_type">Type</string>
-  <string name="reports_custom_editor_type_payment">Payment</string>
-  <string name="reports_custom_editor_type_deposit">Deposit</string>
   <string name="reports_custom_editor_type_net">Net</string>
   <string name="reports_custom_editor_type_net_payment">Net payment</string>
   <string name="reports_custom_editor_type_net_deposit">Net deposit</string>
-  <string name="reports_custom_editor_type_budgeted">Budgeted</string>
-  <string name="reports_custom_editor_type_expense">Expense</string>
   <string name="reports_custom_editor_interval">Interval</string>
-  <string name="reports_custom_editor_interval_daily">Daily</string>
-  <string name="reports_custom_editor_interval_weekly">Weekly</string>
-  <string name="reports_custom_editor_interval_monthly">Monthly</string>
   <string name="reports_custom_editor_interval_quarterly">Quarterly</string>
-  <string name="reports_custom_editor_interval_yearly">Yearly</string>
-  <string name="reports_custom_editor_sort">Sort</string>
-  <string name="reports_custom_editor_sort_asc">Ascending</string>
-  <string name="reports_custom_editor_sort_desc">Descending</string>
-  <string name="reports_custom_editor_sort_name">Name</string>
-  <string name="reports_custom_editor_sort_budget">Budget</string>
-  <string name="reports_custom_editor_unknown">Unknown</string>
-  <string name="reports_custom_editor_dates">Dates</string>
   <string name="reports_custom_editor_range">Range</string>
   <string name="reports_custom_editor_include_current">Include current period</string>
   <string name="reports_custom_editor_start">Start</string>
   <string name="reports_custom_editor_end">End</string>
-  <string name="reports_custom_editor_options">Options</string>
-  <string name="reports_custom_editor_show_hidden">Show hidden categories</string>
   <string name="reports_custom_editor_show_empty">Show empty rows</string>
   <string name="reports_custom_editor_show_empty_help">Show rows whose totals are zero or blank.</string>
   <string name="reports_custom_editor_show_off_budget">Show off budget</string>
@@ -1916,9 +1693,7 @@
   <string name="reports_custom_editor_show_trend_lines">Show trend lines</string>
   <string name="reports_custom_editor_show_trend_lines_help">Add a trend line for each series. Only for line graphs.</string>
   <string name="reports_custom_editor_categories">Categories</string>
-  <string name="reports_custom_editor_categories_all">All</string>
   <string name="reports_custom_editor_categories_some">%1$d of %2$d</string>
-  <string name="reports_custom_editor_tags">Tags</string>
   <string name="reports_custom_editor_tags_all">All tags</string>
   <string name="reports_custom_editor_tags_some">%1$d tags</string>
   <string name="reports_custom_editor_tags_hint">Leave empty to include all tags.</string>
@@ -1934,29 +1709,19 @@
   <string name="reports_custom_editor_unreadable">This report can't be edited in Aktual</string>
 
   <!-- budget-rules -->
-  <string name="rules_title">Rules</string>
-  <string name="rules_toolbar">Rules</string>
 
-  <string name="rules_toolbar_search">Search</string>
-  <string name="rules_create">Create</string>
   <string name="rules_search_placeholder">Search rules</string>
   <string name="rules_search_no_results">No rules match “%1$s”</string>
   <string name="rules_search_payee_no_results">No rules refer to this payee</string>
   <string name="rules_search_payee_remove">Stop filtering by %1$s</string>
 
   <string name="rules_failure_prefix">Failed loading rules</string>
-  <string name="rules_failure_default_message">Unknown cause</string>
   <string name="rules_empty">No rules found!</string>
-  <string name="rules_empty_create">Create new</string>
 
-  <string name="rules_item_delete">Delete</string>
   <string name="rules_item_conditions_and">and</string>
   <string name="rules_item_conditions_or">or</string>
 
   <string name="rules_delete_dialog_title">Delete rule?</string>
-  <string name="rules_delete_dialog_message">This can't be undone.</string>
-  <string name="rules_delete_dialog_cancel">Cancel</string>
-  <string name="rules_delete_dialog_confirm">Delete</string>
 
   <string name="rules_header_mobile">Rules are always run in the order that you see them. Tap to learn more.</string>
   <string name="rules_header_desktop">Rules are always run in the order that you see them. Click to learn more.</string>
@@ -1964,7 +1729,6 @@
   <string name="rules_stage_pre">Pre</string>
   <string name="rules_stage_none">Default</string>
   <string name="rules_stage_post">Post</string>
-  <string name="rules_stage_unknown">Unknown</string>
   <string name="rules_stage_hint_pre">Run first</string>
   <string name="rules_stage_hint_post">Run last</string>
 
@@ -2020,20 +1784,15 @@
 
   <string name="edit_rule_toolbar_edit">Edit Rule</string>
   <string name="edit_rule_toolbar_create">Create Rule</string>
-  <string name="edit_rule_menu">Menu</string>
   <string name="edit_rule_value_empty">nothing</string>
   <string name="edit_rule_action_delete">Delete Rule</string>
-  <string name="edit_rule_failed_title">Error</string>
   <string name="edit_rule_failed_no_match">No rule found!</string>
   <string name="edit_rule_failed_saving">Couldn't save the rule: %1$s</string>
   <string name="edit_rule_saved">Saved the rule</string>
   <string name="edit_rule_failed_other">Unexpected failure: %1$s</string>
   <string name="edit_rule_stage_desc">The stage of a rule allows you to force a specific order. Pre rules always run first, and post rules always run last. Within each stage rules are automatically ordered from least to most specific.</string>
   <string name="edit_rule_stage">Rule stage</string>
-  <string name="edit_rule_save">Save</string>
-  <string name="edit_rule_create">Create</string>
   <string name="edit_rule_unknown_values">This rule uses values that this version of the app doesn't recognize. Change them before saving.</string>
-  <string name="edit_rule_when">When</string>
   <string name="edit_rule_then">Then</string>
   <string name="edit_rule_match_all">all match</string>
   <string name="edit_rule_match_any">any match</string>
@@ -2047,22 +1806,18 @@
   <string name="edit_rule_op_append_notes">Append notes</string>
   <string name="edit_rule_op_delete_transaction">Delete transaction</string>
   <string name="edit_rule_op_link_schedule">Link schedule</string>
-  <string name="edit_rule_action_schedule">Schedule</string>
   <string name="edit_rule_pick_schedule">Pick a schedule</string>
   <string name="edit_rule_edit_schedule_link">Change schedule link</string>
   <string name="edit_rule_schedule_missing">Schedule not found</string>
   <string name="edit_rule_schedules_loading">Loading schedules…</string>
   <string name="edit_rule_unsupported_action">This action can't be edited in Aktual yet: %1$s</string>
-  <string name="edit_rule_add_split">Add split</string>
   <string name="edit_rule_apply_to_all">Apply to all</string>
   <string name="edit_rule_split">Split %1$d</string>
   <string name="edit_rule_split_allocate">Allocate</string>
-  <string name="edit_rule_split_amount">Amount</string>
   <string name="edit_rule_split_percent">Percent</string>
   <string name="edit_rule_split_fixed_amount">Fixed amount</string>
   <string name="edit_rule_split_fixed_percent">Fixed percent</string>
   <string name="edit_rule_split_remainder">Remainder</string>
-  <string name="edit_rule_split_formula">Formula</string>
   <string name="edit_rule_split_read_only">This split amount can't be edited in Aktual yet</string>
   <string name="edit_rule_matches_show">Show Matches</string>
   <string name="edit_rule_matches_none">No transactions match these conditions</string>
@@ -2074,37 +1829,25 @@
   <string name="edit_rule_matches_apply_failed">Couldn't apply the actions</string>
   <string name="edit_rule_matches_no_changes">No changes</string>
   <string name="edit_rule_matches_change">%1$s: %2$s to %3$s</string>
-  <string name="edit_rule_matches_empty_value">None</string>
   <string name="edit_rule_matches_deleted">Deleted</string>
   <string name="edit_rule_matches_cleared">Marked cleared</string>
   <string name="edit_rule_matches_uncleared">Marked uncleared</string>
-  <string name="edit_rule_discard_title">Discard changes?</string>
   <string name="edit_rule_discard_message">Your changes to this rule will be lost.</string>
-  <string name="edit_rule_discard_cancel">Keep editing</string>
-  <string name="edit_rule_discard_confirm">Discard</string>
-
 
   <!-- budget-schedules -->
-  <string name="list_schedules_title">Schedules</string>
-  <string name="list_schedules_unnamed_schedule">Unnamed schedule</string>
   <string name="list_schedules_label_payee">Payee:</string>
   <string name="list_schedules_label_account">Account:</string>
   <string name="list_schedules_label_amount">Amount:</string>
   <string name="list_schedules_label_next">Next:</string>
   <string name="list_schedules_status_missed">Missed</string>
   <string name="list_schedules_status_due">Due</string>
-  <string name="list_schedules_status_upcoming">Upcoming</string>
   <string name="list_schedules_status_paid">Paid</string>
   <string name="list_schedules_status_completed">Completed</string>
   <string name="list_schedules_status_scheduled">Scheduled</string>
   <string name="list_schedules_empty">No schedules found</string>
-  <string name="list_schedules_empty_create">Create new</string>
   <string name="list_schedules_failure_prefix">Failed loading schedules</string>
-  <string name="list_schedules_failure_default_message">Unknown cause</string>
-  <string name="list_schedules_search">Search</string>
   <string name="list_schedules_search_placeholder">Search schedules</string>
   <string name="list_schedules_search_no_results">No schedules match “%1$s”</string>
-  <string name="list_schedules_delete">Delete</string>
   <string name="list_schedules_post">Post</string>
   <string name="list_schedules_complete">Complete</string>
   <string name="list_schedules_restart">Restart</string>
@@ -2114,49 +1857,28 @@
   <string name="list_schedules_posted">Posted %1$s</string>
   <string name="list_schedules_post_failed">Couldn't post %1$s</string>
   <string name="list_schedules_unpost_failed">Couldn't remove the transaction for %1$s</string>
-  <string name="list_schedules_deleted">Deleted %1$s</string>
-  <string name="list_schedules_deleted_undo">Undo</string>
   <string name="list_schedules_delete_failed">Couldn't delete %1$s</string>
   <string name="list_schedules_restore_failed">Couldn't restore %1$s</string>
   <string name="list_schedules_completed">Completed %1$s</string>
   <string name="list_schedules_complete_failed">Couldn't complete %1$s</string>
   <string name="list_schedules_restart_failed">Couldn't restart %1$s</string>
-  <string name="list_schedules_menu">Menu</string>
-  <string name="list_schedules_settings">Settings</string>
   <string name="list_schedules_settings_title">Schedule settings</string>
   <string name="list_schedules_show_completed">Show completed schedules</string>
   <string name="list_schedules_sort_next_date">Next date</string>
-  <string name="list_schedules_sort_name">Name</string>
-  <string name="list_schedules_sort_payee">Payee</string>
-  <string name="list_schedules_sort_account">Account</string>
-  <string name="list_schedules_sort_amount">Amount</string>
   <string name="list_schedules_sort_status">Status</string>
   <string name="edit_schedule_toolbar_edit">Edit Schedule</string>
   <string name="edit_schedule_toolbar_create">Create Schedule</string>
-  <string name="edit_schedule_save">Save</string>
-  <string name="edit_schedule_create">Create</string>
-  <string name="edit_schedule_delete">Delete</string>
-  <string name="edit_schedule_menu">Menu</string>
   <string name="edit_schedule_saved">Saved the schedule</string>
   <string name="edit_schedule_name_placeholder">Name (optional)</string>
   <string name="edit_schedule_next_due">Next due %1$s</string>
   <string name="edit_schedule_section_transaction">Transaction</string>
-  <string name="edit_schedule_section_schedule">Schedule</string>
-  <string name="edit_schedule_payee">Payee</string>
   <string name="edit_schedule_payee_none">Choose a payee</string>
-  <string name="edit_schedule_account">Account</string>
-  <string name="edit_schedule_account_none">Choose an account</string>
   <string name="edit_schedule_amount_range">%1$s to %2$s</string>
   <string name="edit_schedule_repeats_never">Doesn’t repeat</string>
   <string name="edit_schedule_weekend_before">Friday before</string>
   <string name="edit_schedule_weekend_after">Monday after</string>
-  <string name="edit_schedule_upcoming">Upcoming</string>
   <string name="edit_schedule_upcoming_none">No more dates</string>
   <string name="edit_schedule_posts_transaction">Add transactions automatically</string>
-  <string name="edit_schedule_view_transactions">View transactions</string>
-  <string name="edit_schedule_amount_title">Amount</string>
-  <string name="edit_schedule_amount_payment">Payment</string>
-  <string name="edit_schedule_amount_deposit">Deposit</string>
   <string name="edit_schedule_amount_op_exactly">Exactly</string>
   <string name="edit_schedule_amount_op_approx">About</string>
   <string name="edit_schedule_amount_op_between">Between</string>
@@ -2165,15 +1887,8 @@
   <string name="edit_schedule_amount_hint_between">Matches a transaction anywhere between these amounts.</string>
   <string name="edit_schedule_amount_from">From</string>
   <string name="edit_schedule_amount_to">To</string>
-  <string name="edit_schedule_done">Done</string>
-  <string name="edit_schedule_when_title">When</string>
   <string name="edit_schedule_when_repeats">Repeats</string>
-  <string name="edit_schedule_when_date">Date</string>
   <string name="edit_schedule_when_starts">Starts</string>
-  <string name="edit_schedule_frequency_daily">Daily</string>
-  <string name="edit_schedule_frequency_weekly">Weekly</string>
-  <string name="edit_schedule_frequency_monthly">Monthly</string>
-  <string name="edit_schedule_frequency_yearly">Yearly</string>
   <string name="edit_schedule_interval_decrease">Repeat more often</string>
   <string name="edit_schedule_interval_increase">Repeat less often</string>
   <string name="edit_schedule_patterns_note">Also keeps the specific days set for it elsewhere: %1$s</string>
@@ -2183,23 +1898,14 @@
   <string name="edit_schedule_ends_after">After</string>
   <string name="edit_schedule_ends_on_date">On date</string>
   <string name="edit_schedule_ends_date">End date</string>
-  <string name="edit_schedule_date_picker_ok">OK</string>
-  <string name="edit_schedule_date_picker_cancel">Cancel</string>
   <string name="edit_schedule_delete_title">Delete this schedule?</string>
   <string name="edit_schedule_delete_message">Transactions it already matched are kept, but won’t be linked to a schedule any more.</string>
-  <string name="edit_schedule_delete_confirm">Delete</string>
-  <string name="edit_schedule_delete_cancel">Cancel</string>
-  <string name="edit_schedule_discard_title">Discard changes?</string>
   <string name="edit_schedule_discard_message">Your edits to this schedule will be lost.</string>
-  <string name="edit_schedule_discard_confirm">Discard</string>
-  <string name="edit_schedule_discard_cancel">Keep editing</string>
   <string name="edit_schedule_error_saving">Couldn’t save schedule</string>
   <string name="edit_schedule_error_deleting">Couldn’t delete schedule</string>
   <string name="edit_schedule_error_duplicate">There’s already a schedule called “%1$s”.</string>
-  <string name="edit_schedule_error_dismiss">OK</string>
   <string name="edit_schedule_failure_title">Couldn’t load schedule</string>
   <string name="edit_schedule_failure_not_found">This schedule doesn’t exist any more.</string>
-  <string name="list_schedules_create">Create</string>
   <string name="recur_every_day">Every day</string>
   <string name="recur_every_week">Every week on %1$s</string>
   <string name="recur_every_month">Every month on the %1$s</string>
@@ -2229,8 +1935,6 @@
   <string name="recur_weekend_before">%1$s (before weekend)</string>
 
   <!-- budget-sync -->
-  <string name="sync_cancel">Cancel</string>
-  <string name="sync_retry">Retry</string>
 
   <string name="sync_download_title">Downloading budget</string>
   <string name="sync_download_title_opening">Opening budget</string>
@@ -2244,7 +1948,6 @@
   <string name="sync_download_step_open">Unlock and open</string>
 
   <string name="sync_download_waiting">Waiting</string>
-  <string name="sync_download_failed">Failed</string>
   <string name="sync_download_info_active">Asking the server</string>
   <string name="sync_download_info_done">Found on server</string>
   <string name="sync_download_starting">Starting</string>
@@ -2255,31 +1958,19 @@
   <string name="sync_download_open_password">Needs your key password</string>
   <string name="sync_download_open_done">Ready</string>
 
-  <string name="sync_password_unlock">Unlock</string>
-  <string name="sync_password_show">Show password</string>
   <string name="sync_password_hide">Hide password</string>
   <string name="sync_password_placeholder">Key password</string>
   <string name="sync_password_text">This budget is end-to-end encrypted, and this device doesn't have its key yet. Enter the password that was used to encrypt it.</string>
   <string name="sync_password_wrong">That password didn't unlock the budget. Check it and try again.</string>
-  <string name="sync_password_learn_more">Learn more</string>
 
   <!-- budget-tags -->
-  <string name="tags_title">Tags</string>
   <string name="tags_no_description">No description</string>
   <string name="tags_failure_prefix">Failed loading tags</string>
-  <string name="tags_failure_default_message">Unknown cause</string>
   <string name="tags_empty">No tags yet</string>
-  <string name="tags_search">Search</string>
   <string name="tags_search_placeholder">Search tags</string>
   <string name="tags_search_no_results">No tags match “%1$s”</string>
-  <string name="tags_create">Create tag</string>
-  <string name="tags_fab_create">Create</string>
-  <string name="tags_menu">Menu</string>
-  <string name="tags_sort_field_name">Name</string>
   <string name="tags_sort_field_usage">Number of transactions</string>
-  <string name="tags_delete">Delete</string>
   <string name="tags_deleted">Deleted #%1$s</string>
-  <string name="tags_deleted_undo">Undo</string>
   <string name="tags_delete_failed">Couldn't delete #%1$s</string>
   <string name="tags_delete_failed_unknown">Couldn't delete tag</string>
   <string name="tags_restore_failed">Couldn't restore #%1$s</string>
@@ -2291,9 +1982,7 @@
   <string name="tags_dont_show_hidden">Don't show hidden tags</string>
   <string name="tags_create_title">New tag</string>
   <string name="tags_edit_title">Edit tag</string>
-  <string name="tags_create_tag_label">Tag</string>
   <string name="tags_create_tag_placeholder">e.g. groceries</string>
-  <string name="tags_create_tag_required">Required</string>
   <string name="tags_create_tag_duplicate">A tag with this name already exists</string>
   <string name="tags_create_tag_duplicate_hidden">A hidden tag with this name already exists</string>
   <string name="tags_create_description_label">Description</string>
@@ -2303,40 +1992,19 @@
   <string name="tags_create_color_advanced">Advanced color options</string>
   <string name="tags_create_color_random">Random color</string>
   <string name="tags_create_color_invalid">Invalid color code</string>
-  <string name="tags_create_save">Save</string>
   <string name="tags_save_failure_title">Couldn't save tag</string>
-  <string name="tags_save_failure_dismiss">OK</string>
   <string name="tags_edit_failure_prefix">Failed loading tag</string>
   <string name="tags_edit_not_found">This tag no longer exists</string>
-  <string name="tags_discard_title">Discard changes?</string>
-  <string name="tags_discard_message">Your unsaved changes will be lost.</string>
-  <string name="tags_discard_cancel">Cancel</string>
-  <string name="tags_discard_confirm">Discard</string>
 
   <!-- budget-transactions -->
-  <string name="transactions_title">Transactions</string>
   <string name="transactions_empty">No transactions</string>
-  <string name="transactions_header_date">Date</string>
-  <string name="transactions_header_payee">Payee</string>
-  <string name="transactions_header_category">Category</string>
-  <string name="transactions_header_amount">Amount</string>
-  <string name="transactions_header_balance">Balance</string>
   <string name="transactions_needs_category">Needs category</string>
-  <string name="transactions_no_category">None</string>
-  <string name="transactions_off_budget">Off budget</string>
   <string name="transactions_transfer">Transfer</string>
   <string name="transactions_transfer_to">Transfer to %1$s</string>
-  <string name="transactions_transfer_from">Transfer from %1$s</string>
-  <string name="transactions_view_options">View options</string>
-  <string name="transactions_menu">Menu</string>
-  <string name="transactions_search">Search</string>
   <string name="transactions_search_placeholder">Search transactions</string>
-  <string name="transactions_search_close">Close search</string>
   <string name="transactions_no_matches">No matching transactions</string>
   <string name="transactions_filter_add">Add filter</string>
   <string name="transactions_filter_remove">Remove filter %1$s</string>
-  <string name="transactions_filter_match_all">Match all</string>
-  <string name="transactions_filter_match_any">Match any</string>
   <string name="transactions_filter_saved">Saved filters</string>
   <string name="transactions_filter_unsaved">Unsaved filter</string>
   <string name="transactions_filter_modified">%1$s (modified)</string>
@@ -2347,30 +2015,21 @@
   <string name="transactions_filter_revert">Revert changes</string>
   <string name="transactions_filter_clear">Clear filter</string>
   <string name="transactions_filter_name_placeholder">Filter name</string>
-  <string name="transactions_filter_name_cancel">Cancel</string>
-  <string name="transactions_filter_name_confirm">Save</string>
   <string name="transactions_filter_name_taken">There is already a filter named %1$s</string>
   <string name="transactions_filter_conditions_taken">These conditions are already saved as %1$s</string>
   <string name="transactions_filter_save_failed">Couldn't save the filter</string>
-  <string name="transactions_edit_account">Edit account</string>
-  <string name="transactions_delete_account">Delete account</string>
   <string name="transactions_delete_account_title">Delete account?</string>
   <string name="transactions_delete_account_message">This deletes the account and all of its transactions permanently. Money in it may vanish from your budget. Transfers to other accounts stay there, but are no longer transfers.</string>
-  <string name="transactions_delete_account_confirm">Delete</string>
-  <string name="transactions_delete_account_cancel">Cancel</string>
   <string name="transactions_delete_account_done">Account deleted</string>
   <string name="transactions_delete_account_failed">Couldn’t delete account</string>
   <string name="transactions_delete_account_login_kept_title">Bank login not removed</string>
   <string name="transactions_delete_account_login_kept_message">The account was deleted, but its GoCardless bank login couldn’t be removed from the server.</string>
-  <string name="transactions_delete_account_login_kept_dismiss">OK</string>
   <string name="transactions_delete_transaction_done">Transaction deleted</string>
-  <string name="transactions_delete_transaction_failed">Couldn’t delete transaction</string>
   <string name="transactions_reconcile">Reconcile</string>
   <string name="transactions_reconcile_message">Enter the current balance of your bank account that you want to reconcile with:</string>
   <string name="transactions_reconcile_last_synced">Last balance from bank: %1$s</string>
   <string name="transactions_reconcile_use_last_synced">Use last synced total</string>
   <string name="transactions_reconcile_confirm">Reconcile</string>
-  <string name="transactions_reconcile_cancel">Cancel</string>
   <string name="transactions_reconcile_last_reconciled">Last reconciled on %1$s</string>
   <string name="transactions_reconcile_never">Not yet reconciled</string>
   <string name="transactions_reconcile_balanced">All reconciled!</string>
@@ -2393,19 +2052,16 @@
   <string name="transactions_view_alternate_rows">Alternate row colors</string>
   <string name="transactions_view_alternate_rows_unsupported">Your theme has no alternate row color.</string>
   <string name="transactions_view_expand_splits">Expand split transactions</string>
-  <string name="transactions_header_cleared">Cleared</string>
   <string name="transactions_header_uncleared">Uncleared</string>
   <string name="transactions_load_failed">Failed loading transactions</string>
   <string name="transactions_title_all">All Accounts</string>
   <string name="transactions_title_on_budget">On Budget Accounts</string>
   <string name="transactions_title_off_budget">Off Budget Accounts</string>
   <string name="transactions_title_closed">Closed Accounts</string>
-  <string name="transactions_title_loading">Loading…</string>
   <string name="transactions_title_none">&lt;No title&gt;</string>
   <string name="transactions_title_synced">New from bank sync</string>
   <string name="transactions_title_synced_newest">Newest %1$d of %2$d from bank sync</string>
   <string name="transactions_choose_account">Choose account</string>
-  <string name="transactions_uncategorised_title">Uncategorized</string>
   <string name="transactions_category_title">%1$s, %2$s</string>
   <string name="transactions_split">Split</string>
   <string name="transactions_split_no_payee">Split (no payee)</string>
@@ -2414,14 +2070,8 @@
   <string name="transactions_split_collapsed">Parts hidden</string>
   <string name="transaction_failure_title">Couldn’t load transaction</string>
   <string name="transaction_failure_not_found">This transaction doesn’t exist any more.</string>
-  <string name="transaction_category">Category</string>
-  <string name="transaction_account">Account</string>
-  <string name="transaction_notes">Notes</string>
-  <string name="transaction_none">None</string>
-  <string name="transaction_cleared">Cleared</string>
   <string name="transaction_reconciled">Reconciled</string>
   <string name="transaction_split_into">Split into %1$d</string>
-  <string name="transaction_split_add">Add split</string>
   <string name="transaction_split_remove">Remove split</string>
   <string name="transaction_split_total_expense">Total expense</string>
   <string name="transaction_split_total_income">Total income</string>
@@ -2432,42 +2082,26 @@
   <string name="transaction_split_add_payee">Add payee</string>
   <string name="transaction_split_add_note">Add note</string>
   <string name="transaction_balance_after">Balance after</string>
-  <string name="transaction_payee">Payee</string>
-  <string name="transaction_date">Date</string>
   <string name="transaction_more">More</string>
-  <string name="transaction_delete">Delete</string>
   <string name="transaction_revert">Undo changes</string>
-  <string name="transaction_save">Save</string>
-  <string name="transaction_expense">Expense</string>
-  <string name="transaction_income">Income</string>
-  <string name="transaction_amount">Amount</string>
   <string name="transaction_notes_placeholder">Add a note (optional)</string>
-  <string name="transaction_sheet_done">Done</string>
-  <string name="transaction_sheet_cancel">Cancel</string>
   <string name="transaction_sync_transfer_date">Sync both transfer dates</string>
   <string name="transaction_delete_title">Delete transaction?</string>
   <string name="transaction_delete_message">Are you sure you want to delete the transaction?</string>
-  <string name="transaction_delete_confirm">Delete</string>
-  <string name="transaction_discard_title">Discard changes?</string>
   <string name="transaction_discard_message">Your changes to this transaction will be lost.</string>
-  <string name="transaction_discard_confirm">Discard</string>
-  <string name="transaction_discard_cancel">Keep editing</string>
   <string name="transaction_reconciled_title">Reconciled transaction</string>
   <string name="transaction_reconciled_save">Saving your changes to this reconciled transaction may bring your reconciliation out of balance.</string>
   <string name="transaction_reconciled_unlock">Unlocking this transaction means you won’t be warned about changes that can impact your reconciled balance. (Changes to amount, account, payee, etc).</string>
   <string name="transaction_reconciled_delete">Deleting reconciled transactions may bring your reconciliation out of balance.</string>
   <string name="transaction_reconciled_transfer_save">This transfer has a linked transaction in another account that is reconciled. Editing it may bring that account’s reconciliation out of balance.</string>
   <string name="transaction_reconciled_transfer_delete">This transfer has a linked transaction in another account that is reconciled. Deleting it may bring that account’s reconciliation out of balance.</string>
-  <string name="transaction_reconciled_confirm">Confirm</string>
   <string name="transaction_changed_elsewhere">This transaction was changed elsewhere while you were editing it. Saving replaces some of those changes with yours.</string>
   <string name="transaction_deleted_elsewhere">This transaction was deleted elsewhere while you were editing it, so your changes can’t be saved.</string>
   <string name="transaction_overwrite_title">Overwrite changes?</string>
   <string name="transaction_overwrite_message">This transaction was changed elsewhere since you started editing it. Saving replaces some of those changes with yours.</string>
   <string name="transaction_overwrite_confirm">Overwrite</string>
   <string name="transaction_error_saving">Couldn’t save transaction</string>
-  <string name="transaction_error_deleting">Couldn’t delete transaction</string>
   <string name="transaction_error_creating_tag">Couldn’t create tag</string>
-  <string name="transaction_error_dismiss">OK</string>
   <string name="transaction_error_merging_payees">Couldn’t merge payees</string>
   <string name="transaction_unused_payee_title">Merge unused payee?</string>
   <string name="transaction_unused_payees_title">Merge unused payees?</string>
@@ -2475,11 +2109,8 @@
   <string name="transaction_unused_payees_message">The following payees are not used by transactions any more. Would you like to merge them with %1$s?</string>
   <string name="transaction_unused_payees_info">Merging will remove the payee and transfer any existing rules to the new payee.</string>
   <string name="transaction_unused_payees_rename">Automatically rename these payees in the future</string>
-  <string name="transaction_unused_payees_merge">Merge</string>
   <string name="transaction_unused_payees_keep">Do nothing</string>
   <string name="transaction_unused_payees_merged">Merged into %1$s</string>
-  <string name="transaction_unused_payees_undo">Undo</string>
-  <string name="transactions_create">Add</string>
   <string name="transaction_create_title">New transaction</string>
   <string name="transaction_create_no_accounts_title">No accounts</string>
   <string name="transaction_create_no_accounts">To add a transaction, you need to create an account first.</string>
@@ -2488,15 +2119,9 @@
   <string name="transaction_create_go_to_budget">Go to budget</string>
   <string name="transaction_payee_search">Find or add a payee</string>
   <string name="transaction_category_search">Find a category</string>
-  <string name="transaction_schedule">Schedule</string>
   <string name="transaction_schedule_search">Find a schedule</string>
   <string name="transaction_schedule_empty">No schedules to link to</string>
-  <string name="transaction_account_closed">Closed accounts</string>
-  <string name="transaction_account_show_closed">Show closed accounts</string>
-  <string name="transaction_account_hide_closed">Hide closed accounts</string>
   <string name="transaction_category_hidden">%1$s (hidden)</string>
-  <string name="transaction_category_show_hidden">Show hidden categories</string>
-  <string name="transaction_category_hide_hidden">Hide hidden categories</string>
   <string name="transaction_payee_create">Create payee “%1$s”</string>
   <string name="transaction_payee_suggested">Suggested payees</string>
   <string name="transaction_payee_all">Payees</string>
@@ -2515,10 +2140,8 @@
   <string name="distance_feet">%1$s ft</string>
   <string name="distance_miles">%1$s mi</string>
   <string name="transaction_notes_add_tag">Add tag</string>
-  <string name="transaction_notes_create_tag">Create tag</string>
 
   <!-- currency -->
-  <string name="currency_none">None</string>
   <string name="currency_aed">UAE Dirham</string>
   <string name="currency_ars">Argentinian Peso</string>
   <string name="currency_aud">Australian Dollar</string>
@@ -2564,7 +2187,6 @@
   <string name="currency_uzs">Uzbek Soum</string>
   <string name="currency_vnd">Vietnamese Dong</string>
   <string name="currency_zar">South African Rand</string>
-  <string name="currency_unknown">Unknown</string>
 
   <!-- metrics -->
   <string name="metrics_toolbar">Server Metrics</string>
@@ -2574,7 +2196,6 @@
   <string name="metrics_uptime">Uptime</string>
   <string name="metrics_disconnected">Not currently connected to the server!</string>
   <string name="metrics_failure">Failed fetching metrics</string>
-  <string name="metrics_failure_retry">Retry</string>
 
   <string name="metrics_memory">Memory</string>
   <string name="metrics_memory_rss">RSS</string>
@@ -2584,50 +2205,28 @@
   <string name="metrics_memory_array_buffers">Array Buffers</string>
 
   <!-- other -->
-  <string name="budget_nav_menu">Menu</string>
 
-  <string name="budget_nav_menu_about">About</string>
-  <string name="budget_nav_menu_settings">Settings</string>
   <string name="budget_nav_menu_switch_budget">Switch budget</string>
   <string name="budget_nav_menu_rename_budget">Rename budget</string>
   <string name="budget_nav_menu_export_budget">Export budget</string>
   <string name="budget_nav_menu_upload_budget">Upload to server</string>
-  <string name="budget_nav_menu_log_out">Log out</string>
   <string name="budget_nav_menu_exit_demo">Exit demo</string>
   <string name="budget_nav_menu_privacy_on">Enable privacy mode</string>
   <string name="budget_nav_menu_privacy_off">Disable privacy mode</string>
 
   <string name="budget_nav_nightly_banner">A new nightly build is available</string>
 
-  <string name="budget_nav_accounts">Accounts</string>
-  <string name="budget_nav_accounts_expand_all">Expand all groups</string>
-  <string name="budget_nav_accounts_collapse_all">Collapse all groups</string>
   <string name="budget_nav_accounts_find">Find account</string>
-  <string name="budget_nav_accounts_find_close">Close search</string>
-  <string name="budget_nav_accounts_on_budget">On budget</string>
-  <string name="budget_nav_accounts_off_budget">Off budget</string>
-  <string name="budget_nav_accounts_closed">Closed accounts</string>
-  <string name="budget_nav_accounts_expand">Expand %1$s</string>
-  <string name="budget_nav_accounts_collapse">Collapse %1$s</string>
 
   <string name="budget_nav_demo">Demo mode</string>
   <string name="budget_nav_sync_local">Local only</string>
-  <string name="budget_nav_sync_synced">Synced</string>
-  <string name="budget_nav_sync_syncing">Syncing…</string>
   <string name="budget_nav_sync_error">Sync error</string>
 
-  <string name="budget_nav_rename_placeholder">Budget name</string>
-  <string name="budget_nav_rename_confirm">Rename</string>
-  <string name="budget_nav_rename_cancel">Cancel</string>
   <string name="budget_export_description">Export your data as a zip file containing db.sqlite and metadata.json files. It can be imported into another Actual instance by closing an open file (if any), then clicking the "Import file" button, then choosing "Actual."</string>
   <string name="budget_export_encrypted">Even though encryption is enabled, the exported zip file will not have any encryption.</string>
-  <string name="budget_export_share">Share</string>
-  <string name="budget_export_save">Save to file</string>
-  <string name="budget_export_close">Close</string>
   <string name="budget_export_failed">Export failed: %1$s</string>
   <string name="budget_upload_description">Upload this budget to %1$s so your other devices can open it. It syncs from then on.</string>
   <string name="budget_upload_confirm">Upload</string>
-  <string name="budget_upload_cancel">Cancel</string>
   <string name="budget_upload_error_rejected">The server refused the upload: %1$s</string>
   <string name="budget_upload_error_unreachable">Couldn’t reach the server.</string>
   <string name="budget_upload_error_missing_key">This device doesn’t have the budget’s encryption key. Enter your encryption password, then try again.</string>
@@ -2645,7 +2244,6 @@
   <string name="settings_toolbar">App Settings</string>
   <string name="settings_budget_synced">Synced to every device using this budget.</string>
   <string name="settings_budget_unnamed">This budget</string>
-  <string name="settings_budget_group">Budget</string>
   <string name="settings_budget_closed">Open a budget to change these. Each budget keeps its own, synced to every device using it.</string>
   <string name="settings_device_group">This device</string>
   <string name="settings_device_desc">Only changes this app on this device.</string>
@@ -2662,8 +2260,6 @@
   <string name="settings_theme_use_system">Match system</string>
   <string name="settings_theme_use_system_desc">Follow your device's light or dark mode.</string>
   <string name="settings_theme_system_group">System theme</string>
-  <string name="settings_theme_light">Light</string>
-  <string name="settings_theme_dark">Dark</string>
   <string name="settings_theme_midnight">Midnight</string>
 
   <string name="settings_theme_list">Themes</string>
@@ -2675,15 +2271,12 @@
   <string name="settings_theme_refresh">Refresh catalog</string>
   <string name="settings_theme_refresh_success">Theme catalog refreshed</string>
   <string name="settings_theme_refresh_failure">Failed fetching catalog</string>
-  <string name="settings_theme_refresh_retry">Retry</string>
   <string name="settings_theme_sort_filter">Sort and filter themes</string>
   <string name="settings_theme_filter">Filter</string>
-  <string name="settings_theme_filter_all">All</string>
   <string name="settings_theme_filter_light">Light only</string>
   <string name="settings_theme_filter_dark">Dark only</string>
   <string name="settings_theme_filter_downloaded">Downloaded</string>
   <string name="settings_theme_filter_not_downloaded">Not downloaded</string>
-  <string name="settings_theme_sort">Sort</string>
   <string name="settings_theme_sort_by_repo">By repository</string>
   <string name="settings_theme_sort_by_name">By name</string>
   <string name="settings_theme_sort_downloaded">Downloaded first</string>
@@ -2691,19 +2284,13 @@
   <string name="settings_theme_downloaded">Downloaded %1$s</string>
   <string name="settings_theme_download_failed_title">Failed downloading %1$s</string>
   <string name="settings_theme_download_failed_show">Show download error for %1$s</string>
-  <string name="settings_theme_download_failed_ok">OK</string>
 
-  <string name="settings_theme_inspect_loading">Loading…</string>
   <string name="settings_theme_inspect_open_repo">Open on GitHub</string>
   <string name="settings_theme_inspect_not_found">Theme not found</string>
   <string name="settings_theme_inspect_not_found_reason">Could not find theme '%1$s'</string>
-  <string name="settings_theme_inspect_retry">Retry</string>
-  <string name="settings_theme_inspect_menu">More options</string>
   <string name="settings_theme_inspect_sort">Sort properties</string>
   <string name="settings_theme_inspect_sort_default">Default order</string>
-  <string name="settings_theme_inspect_sort_by_name">Sort by name</string>
   <string name="settings_theme_inspect_sort_by_color">Sort by color</string>
-  <string name="settings_theme_inspect_search">Search</string>
   <string name="settings_theme_inspect_search_placeholder">Search properties</string>
   <string name="settings_theme_inspect_search_prompt">Enter some text to search property names and colors</string>
   <string name="settings_theme_inspect_search_no_results">No properties match “%1$s”</string>
@@ -2712,17 +2299,11 @@
   <string name="settings_theme_inspect_duplicate_placeholder">Theme name</string>
   <string name="settings_theme_inspect_duplicate_confirm">Duplicate</string>
   <string name="settings_theme_inspect_delete">Delete theme</string>
-  <string name="settings_theme_inspect_delete_title">Delete %1$s?</string>
-  <string name="settings_theme_inspect_delete_message">This can't be undone.</string>
-  <string name="settings_theme_inspect_delete_confirm">Delete</string>
-  <string name="settings_theme_inspect_cancel">Cancel</string>
   <string name="settings_theme_inspect_edit_hint">Tap a property to change it</string>
-  <string name="settings_theme_inspect_edit_save">Save</string>
   <string name="settings_theme_inspect_edit_placeholder">#RRGGBB or #AARRGGBB</string>
   <string name="settings_theme_inspect_edit_invalid">Invalid hex code</string>
 
   <string name="settings_format_group">Formatting</string>
-  <string name="settings_format_dates_group">Dates</string>
   <string name="settings_format_distance_group">Distance</string>
   <string name="settings_format_desc">Formatting does not affect how budget data is stored, and can be changed at any time.</string>
   <string name="settings_format_numbers">Number format</string>
@@ -2781,7 +2362,6 @@
   <string name="settings_advanced_reset_sync_button">Reset sync</string>
   <string name="settings_advanced_reset_sync_title">Reset sync?</string>
   <string name="settings_advanced_reset_sync_message">This clears the sync history on this device and on the server, then uploads this copy of the budget. Other devices will have to download the budget again, and any changes they haven’t synced yet will be lost.</string>
-  <string name="settings_advanced_reset_sync_cancel">Cancel</string>
   <string name="settings_advanced_reset_sync_confirm">Reset sync</string>
   <string name="settings_advanced_reset_sync_done">Sync was reset. Other devices will have to download the budget again.</string>
   <string name="settings_advanced_reset_sync_dropped">Some changes made on another device couldn’t be applied on this device, so your devices may show different values.</string>
@@ -2826,7 +2406,6 @@
   <string name="settings_updates_nightly_desc">On launch, ask GitHub whether there is a newer nightly build and show it in the side menu.</string>
   <string name="settings_updates_obtainium">Instead of the check above, you can use Obtainium to install nightly builds and keep them up to date. Tap here to see how to set it up.</string>
   <string name="settings_updates_obtainium_badge">Get it on Obtainium</string>
-  <string name="settings_transactions">Transactions</string>
   <string name="settings_transactions_desc">Choose how transaction lists look. These also show in the view options on the transactions screen.</string>
   <string name="settings_dialogs_desc">Choose whether the screen behind a dialog is blurred, and by how much.</string>
   <string name="settings_dialogs_blurred">Blurred background</string>
@@ -2839,7 +2418,6 @@
   <string name="settings_ui_blur_dialogs">Blur behind dialogs</string>
   <string name="settings_ui_test_dialog_title">Test dialog</string>
   <string name="settings_ui_test_dialog_message">This is how dialogs look with your blur settings.</string>
-  <string name="settings_ui_test_dialog_dismiss">Close</string>
   <string name="settings_ui_blur_radius">Blur strength</string>
   <string name="settings_ui_blur_alpha">Tint strength</string>
   <string name="settings_ui_glass_style">Glass style</string>
@@ -2854,8 +2432,6 @@
   <string name="settings_app_icon_shape_teardrop">Teardrop</string>
   <string name="settings_app_icon_choose">Icons</string>
   <string name="settings_app_icon_default">Default</string>
-  <string name="settings_app_icon_light">Light</string>
-  <string name="settings_app_icon_dark">Dark</string>
   <string name="settings_app_icon_violet">Violet</string>
   <string name="settings_app_icon_sunset">Sunset</string>
   <string name="settings_app_icon_aurora">Aurora</string>
@@ -2876,7 +2452,6 @@
   <string name="settings_security_hide_preview">Hide preview in app switcher</string>
   <string name="settings_security_hide_preview_desc">Hide app contents in the recents screen. Also blocks screenshots and screen recording.</string>
   <string name="settings_security_timeout">Lock after</string>
-  <string name="settings_security_timeout_immediately">Immediately</string>
   <string name="settings_security_timeout_seconds_30">30 seconds</string>
   <string name="settings_security_timeout_minutes_1">1 minute</string>
   <string name="settings_security_timeout_minutes_5">5 minutes</string>
@@ -2902,7 +2477,6 @@
   <string name="users_message">Manage and view users who can create new budgets or be invited to access existing ones. Click to learn more.</string>
   <string name="users_empty">No users</string>
   <string name="users_failure">Error getting users</string>
-  <string name="users_failure_default">Please try again.</string>
   <string name="users_unsupported">User management isn’t available</string>
   <string name="users_unsupported_message">This server doesn’t support managing users.</string>
   <string name="users_role_admin">Admin</string>
@@ -2925,10 +2499,6 @@
   <string name="users_role_admin_message">Can do everything Basic users can, plus add users to the directory, open every user’s budgets and transfer budget ownership.</string>
   <string name="users_enabled">Enabled</string>
   <string name="users_enabled_message">Disabled users can’t log in.</string>
-  <string name="users_cancel">Cancel</string>
-  <string name="users_add">Add</string>
-  <string name="users_save">Save</string>
-  <string name="users_delete">Delete</string>
   <string name="users_delete_title">Delete user</string>
   <string name="users_delete_message">Delete %1$s? They lose access to every budget shared with them, and the server owner becomes the owner of their budgets.</string>
   <string name="users_failure_unauthorized">You’re not logged in.</string>
@@ -2947,7 +2517,6 @@
   <string name="user_access_title">User Access</string>
   <string name="user_access_message">Determine which users can view and manage this budget. Click to learn more.</string>
   <string name="user_access_failure">Error getting user access</string>
-  <string name="user_access_failure_default">Please try again.</string>
   <string name="user_access_unsupported">User access isn’t available</string>
   <string name="user_access_unsupported_message">This server doesn’t support sharing budgets.</string>
   <string name="user_access_not_synced">This budget isn’t on the server</string>
@@ -2958,15 +2527,12 @@
   <string name="user_access_grant_message">Select a user from the directory.</string>
   <string name="user_access_grant_empty">No users available to give access</string>
   <string name="user_access_grant_click_label">Give access</string>
-  <string name="user_access_revoke">Revoke</string>
   <string name="user_access_revoke_title">Revoke access</string>
   <string name="user_access_revoke_message">Revoke %1$s’s access to this budget? They won’t be able to open it, and API keys they made only for this budget stop working.</string>
-  <string name="user_access_cancel">Cancel</string>
   <string name="user_access_failure_forbidden">Only the budget owner or an admin can change who has access.</string>
   <string name="user_access_failure_invalid_file">This budget isn’t on the server.</string>
   <string name="user_access_failure_user_empty">Select a user.</string>
   <string name="user_access_failure_not_all_revoked">Access wasn’t revoked. Please try again.</string>
-  <string name="user_access_menu">More options</string>
   <string name="user_access_transfer">Transfer ownership</string>
   <string name="user_access_transfer_title">Transfer ownership</string>
   <string name="user_access_transfer_message">Select a user from the directory to designate as the new budget owner.</string>

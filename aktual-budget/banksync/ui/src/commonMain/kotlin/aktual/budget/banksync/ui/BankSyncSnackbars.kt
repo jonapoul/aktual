@@ -2,7 +2,6 @@ package aktual.budget.banksync.ui
 
 import aktual.budget.banksync.vm.providers.SetupError
 import aktual.core.l10n.Res
-import aktual.core.l10n.bank_sync_failure_message
 import aktual.core.l10n.bank_sync_link_failed
 import aktual.core.l10n.bank_sync_providers_reset_done
 import aktual.core.l10n.bank_sync_providers_reset_failed
@@ -12,6 +11,7 @@ import aktual.core.l10n.bank_sync_setup_failed
 import aktual.core.l10n.bank_sync_setup_logged_out
 import aktual.core.l10n.bank_sync_setup_no_budget_access
 import aktual.core.l10n.bank_sync_setup_not_admin
+import aktual.core.l10n.common_unexpected_error
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
 import androidx.compose.material3.SnackbarHostState
@@ -21,7 +21,7 @@ internal suspend fun SnackbarHostState.showSettingsSaveFailed(cause: String?) =
   showErrorSnackbar(
     getString(
       Res.string.bank_sync_settings_save_failed,
-      cause ?: getString(Res.string.bank_sync_failure_message),
+      cause ?: getString(Res.string.common_unexpected_error),
     ),
   )
 
@@ -29,7 +29,7 @@ internal suspend fun SnackbarHostState.showUnlinkFailed(cause: String?) =
   showErrorSnackbar(
     getString(
       Res.string.bank_sync_settings_unlink_failed,
-      cause ?: getString(Res.string.bank_sync_failure_message),
+      cause ?: getString(Res.string.common_unexpected_error),
     ),
   )
 
@@ -37,7 +37,7 @@ internal suspend fun SnackbarHostState.showLinkFailed(cause: String?) =
   showErrorSnackbar(
     getString(
       Res.string.bank_sync_link_failed,
-      cause ?: getString(Res.string.bank_sync_failure_message),
+      cause ?: getString(Res.string.common_unexpected_error),
     ),
   )
 

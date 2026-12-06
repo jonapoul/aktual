@@ -79,7 +79,7 @@ private fun LogExportSheetContent(
 
     Column(verticalArrangement = spacedBy(Dimens.Large)) {
       Text(
-        text = Strings.logsExportInclude,
+        text = Strings.commonWhatToInclude,
         style = typography.labelMedium,
         color = colors.textSecondary,
       )
@@ -102,13 +102,13 @@ private fun LogExportSheetContent(
       if (canShare) {
         ExportTargetRow(
           icon = MaterialIcons.Share,
-          text = Strings.logsExportShare,
+          text = Strings.commonShare,
           onClick = { onExport(selected, LogExportTarget.Share) },
         )
       }
       ExportTargetRow(
         icon = MaterialIcons.Save,
-        text = Strings.logsExportSave,
+        text = Strings.commonSaveToFile,
         onClick = { onExport(selected, LogExportTarget.Save) },
       )
       ExportTargetRow(
@@ -124,7 +124,7 @@ private fun LogExportSheetContent(
 private fun LogExportScope.label(today: LocalDate?): String =
   when (this) {
     Shown -> Strings.logsExportShown
-    is Day -> if (date == today) Strings.logsExportToday else Strings.logsExportDay
+    is Day -> if (date == today) Strings.commonToday else Strings.logsExportDay
     LastWeek -> Strings.logsExportLastWeek
     All -> Strings.logsExportAll
   }

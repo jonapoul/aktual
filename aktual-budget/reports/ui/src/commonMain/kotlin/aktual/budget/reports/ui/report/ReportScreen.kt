@@ -186,14 +186,14 @@ private fun showOwnScreen(
 @Composable
 internal fun DiscardChangesDialog(message: String, onDiscard: () -> Unit, onCancel: () -> Unit) =
   AktualAlertDialog(
-    title = Strings.reportsTextDiscardTitle,
+    title = Strings.commonDiscardChanges,
     highlight = colors.warningText,
     onDismissRequest = onCancel,
     buttons = {
-      DialogTextButton(text = Strings.reportsTextDiscardCancel, onClick = onCancel)
+      DialogTextButton(text = Strings.commonKeepEditing, onClick = onCancel)
       DialogTextButton(
         kind = Destructive,
-        text = Strings.reportsTextDiscardConfirm,
+        text = Strings.commonDiscard,
         onClick = onDiscard,
       )
     },
@@ -261,8 +261,8 @@ internal fun ReportScaffold(
       val hasChanges = loaded?.hasChanges == true
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.reportsFormulaEditorSave,
-          discardText = Strings.reportsTextDiscard,
+          saveText = Strings.commonSave,
+          discardText = Strings.commonDiscard,
           onSave = {
             showSettings = false
             onAction(SaveSettings)
@@ -297,7 +297,7 @@ private fun ReportTopBar(
       BackOrDiscardButton(
         modifier = Modifier.testTag(Tags.DiscardReport),
         hasChanges = hasChanges,
-        discardText = Strings.reportsTextDiscard,
+        discardText = Strings.commonDiscard,
         onBack = { onAction(NavBack) },
         onDiscard = { onAction(NavBack) },
       )
@@ -309,7 +309,7 @@ private fun ReportTopBar(
             when {
               data is CustomData && data.title.isNotBlank() -> data.title
               loaded != null -> loaded.item.name?.takeIf { it.isNotBlank() } ?: loaded.type.string()
-              else -> Strings.reportsDashboardTitle
+              else -> Strings.commonReports
             },
         )
         AnimatedVisibility(visible = hasChanges) {

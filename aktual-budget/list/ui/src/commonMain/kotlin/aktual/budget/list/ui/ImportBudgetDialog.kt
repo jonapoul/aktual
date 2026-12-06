@@ -42,7 +42,7 @@ private fun ImportBudgetDialogContent(
 ) =
   AktualAlertDialogContent(
     title = Strings.budgetImportTitle,
-    buttons = { DialogTextButton(text = Strings.budgetImportClose, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonClose, onClick = onDismiss) },
     content = {
       Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = spacedBy(Dimens.Large)) {
         if (state is Failed) {

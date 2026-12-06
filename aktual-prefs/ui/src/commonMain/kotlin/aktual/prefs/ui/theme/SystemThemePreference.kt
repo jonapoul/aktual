@@ -117,8 +117,8 @@ private val DotOverlap = 6.dp
 @Composable
 internal fun themeName(id: ThemeId, customThemeNames: ImmutableMap<ThemeId, String>): String =
   when (id) {
-    LightColors.id -> Strings.settingsThemeLight
-    DarkColors.id -> Strings.settingsThemeDark
+    LightColors.id -> Strings.commonLight
+    DarkColors.id -> Strings.commonDark
     MidnightColors.id -> Strings.settingsThemeMidnight
     else -> customThemeNames[id] ?: id.value
   }

@@ -3,10 +3,10 @@ package aktual.budget.tags.ui.list
 import aktual.budget.tags.vm.list.ListTagsEvent
 import aktual.budget.tags.vm.list.TagItem
 import aktual.core.l10n.Res
+import aktual.core.l10n.common_undo
 import aktual.core.l10n.tags_delete_failed
 import aktual.core.l10n.tags_delete_failed_unknown
 import aktual.core.l10n.tags_deleted
-import aktual.core.l10n.tags_deleted_undo
 import aktual.core.l10n.tags_hidden
 import aktual.core.l10n.tags_restore_failed
 import aktual.core.l10n.tags_visibility_failed
@@ -22,7 +22,7 @@ internal suspend fun SnackbarHostState.showDeleted(
   val result =
     showSnackbar(
       message = getString(Res.string.tags_deleted, event.item.tag),
-      actionLabel = getString(Res.string.tags_deleted_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {
@@ -48,7 +48,7 @@ internal suspend fun SnackbarHostState.showTagHidden(
   val result =
     showSnackbar(
       message = getString(Res.string.tags_hidden, event.item.tag),
-      actionLabel = getString(Res.string.tags_deleted_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {

@@ -189,7 +189,7 @@ private fun FailureContent(
     reason = message,
     action =
       FailureAction(
-        text = { Strings.metricsFailureRetry },
+        text = { Strings.commonRetry },
         onClick = { onAction(Refresh) },
         icon = AktualIcons.Refresh,
       ),

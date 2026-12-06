@@ -44,7 +44,7 @@ internal fun UpdateCheckFailedDialogContent(
     highlight = colors.errorText,
     content = { Text(cause) },
     buttons = {
-      DialogTextButton(text = Strings.infoCheckFailedOk, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonOk, onClick = onDismiss)
     },
   )
 }

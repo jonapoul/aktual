@@ -99,7 +99,7 @@ internal fun SankeySettings(
         options = MODES,
         onSelect = { mode -> onEdit { it.withMode(mode) } },
         string = {
-          if (it == Budgeted) Strings.reportsSankeyBudgeted else Strings.reportsSankeyModeSpent
+          if (it == Budgeted) Strings.commonBudgeted else Strings.commonSpent
         },
       )
     }
@@ -175,7 +175,7 @@ private fun SankeyReportMeta.withLayer(end: SankeyLayerEnd, layer: SankeyLayer):
 
 @Composable
 private fun topNLabel(n: Int): String =
-  if (n >= ALL_SANKEY_CATEGORIES) Strings.reportsSankeyTopAll else n.toString()
+  if (n >= ALL_SANKEY_CATEGORIES) Strings.commonAll else n.toString()
 
 @Composable
 private fun CategorySort.label(): String =
@@ -196,12 +196,12 @@ private fun SankeyLayerEnd.label(): String =
 @Composable
 private fun SankeyLayer.label(): String =
   when (this) {
-    IncomePayee -> Strings.reportsSankeyLayerPayee
+    IncomePayee -> Strings.commonPayee
     IncomeCategory -> Strings.reportsSankeyLayerIncomeCategory
-    Account -> Strings.reportsSankeyLayerAccount
-    Budget -> Strings.reportsSankeyLayerBudget
+    Account -> Strings.commonAccount
+    Budget -> Strings.commonBudget
     CategoryGroup -> Strings.reportsSankeyLayerCategoryGroup
-    Category -> Strings.reportsSankeyLayerCategory
+    Category -> Strings.commonCategory
   }
 
 private enum class SankeyPicker {

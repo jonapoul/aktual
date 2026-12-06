@@ -160,7 +160,7 @@ internal fun LoginScaffold(
             modifier = Modifier.padding(horizontal = 5.dp),
             onClick = { onAction(OpenSettings) },
             imageVector = AktualIcons.Cog,
-            contentDescription = Strings.loginSettings,
+            contentDescription = Strings.commonSettings,
           )
         },
         scrollBehavior = scrollBehavior,

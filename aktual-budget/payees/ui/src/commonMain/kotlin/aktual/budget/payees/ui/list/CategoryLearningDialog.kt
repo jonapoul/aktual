@@ -35,7 +35,7 @@ internal fun CategoryLearningDialog(
     highlight = colors.noticeText,
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.payeesCategoryLearningClose, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonClose, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
         text =
@@ -56,7 +56,7 @@ internal fun CategoryLearningDialog(
 @Composable
 private fun learnMoreText(): AnnotatedString {
   val message = Strings.payeesCategoryLearningMessage
-  val learnMore = Strings.payeesCategoryLearningLearnMore
+  val learnMore = Strings.commonLearnMore
   val linkStyle = SpanStyle(color = colors.pageTextLink, textDecoration = Underline)
   return remember(message, learnMore, linkStyle) {
     buildAnnotatedString {

@@ -140,7 +140,7 @@ internal fun SyncingIndicator(modifier: Modifier = Modifier) {
   AktualIconButton(
     modifier = modifier.rotate(rotation),
     imageVector = AktualIcons.ArrowsSynchronize,
-    contentDescription = Strings.bankSyncSyncing,
+    contentDescription = Strings.commonSyncing,
     isEnabled = false,
     onClick = {},
   )
@@ -181,16 +181,16 @@ internal fun AccountStatusChip(
     }
   val label =
     when (status) {
-      Ok -> Strings.bankSyncStatusOk
+      Ok -> Strings.commonOk
       Pending -> Strings.bankSyncStatusPending
       SyncRequested -> Strings.bankSyncStatusSyncRequested
-      Failed -> Strings.bankSyncStatusFailed
+      Failed -> Strings.commonFailed
       ReauthRequired -> Strings.bankSyncStatusReauthRequired
       AttentionRequired -> Strings.bankSyncStatusAttentionRequired
       RateLimited -> Strings.bankSyncStatusRateLimited
       TimedOut -> Strings.bankSyncStatusTimedOut
       AccountMissing -> Strings.bankSyncStatusAccountMissing
-      Unknown -> Strings.bankSyncStatusUnknown
+      Unknown -> Strings.commonUnknown
     }
   StatusChip(label = label, background = background, text = text, modifier = modifier)
 }

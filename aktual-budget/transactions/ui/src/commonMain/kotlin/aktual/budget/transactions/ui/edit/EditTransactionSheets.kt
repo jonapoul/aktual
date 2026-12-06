@@ -290,7 +290,7 @@ private fun PayeeSheet(
       if (selected != null && name.isEmpty()) {
         item {
           BottomSheetListItem(
-            label = Strings.transactionNone,
+            label = Strings.commonNone,
             isSelected = false,
             onClick = {
               onSelect(null)
@@ -407,8 +407,8 @@ private fun AccountSheet(
         } else {
           HidingToggle(
             isShown = showClosed,
-            showText = Strings.transactionAccountShowClosed,
-            hideText = Strings.transactionAccountHideClosed,
+            showText = Strings.commonShowClosedAccounts,
+            hideText = Strings.commonHideClosedAccounts,
             onClick = { showClosed = !showClosed },
           )
         },
@@ -422,7 +422,7 @@ private fun AccountSheet(
 
       if (closedMatches.isNotEmpty()) {
         item(key = CLOSED_KEY) {
-          GroupHeader(Strings.transactionAccountClosed, Modifier.animateItem())
+          GroupHeader(Strings.commonClosedAccounts, Modifier.animateItem())
         }
       }
 
@@ -529,8 +529,8 @@ private fun CategorySheet(
         if (options.hasHiddenCategories) {
           HidingToggle(
             isShown = options.showHiddenCategories,
-            showText = Strings.transactionCategoryShowHidden,
-            hideText = Strings.transactionCategoryHideHidden,
+            showText = Strings.commonShowHiddenCategories,
+            hideText = Strings.commonHideHiddenCategories,
             onClick = onToggleHiding,
           )
         } else {
@@ -546,7 +546,7 @@ private fun CategorySheet(
         item(key = NONE_KEY) {
           BottomSheetListItem(
             modifier = Modifier.animateItem(),
-            label = Strings.transactionNone,
+            label = Strings.commonNone,
             isSelected = selected == null,
             onClick = {
               onSelect(null)
@@ -634,7 +634,7 @@ private fun DateDialog(
     confirmButton = {
       DialogTextButton(
         kind = Primary,
-        text = Strings.transactionSheetDone,
+        text = Strings.commonDone,
         isEnabled = state.selectedDateMillis != null,
         onClick = {
           state.getSelectedDate()?.toKotlinLocalDate()?.let(onSelect)
@@ -643,7 +643,7 @@ private fun DateDialog(
       )
     },
     dismissButton = {
-      DialogTextButton(text = Strings.transactionSheetCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
     },
     content = {
       DatePicker(state = state)

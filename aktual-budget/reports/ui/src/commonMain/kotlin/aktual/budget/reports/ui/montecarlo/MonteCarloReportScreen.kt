@@ -99,17 +99,17 @@ fun MonteCarloReportScreen(
 
   if (showDiscardDialog) {
     AktualAlertDialog(
-      title = Strings.monteCarloDiscardTitle,
+      title = Strings.commonDiscardChanges,
       highlight = colors.warningText,
       onDismissRequest = { showDiscardDialog = false },
       buttons = {
         DialogTextButton(
-          text = Strings.monteCarloDiscardCancel,
+          text = Strings.commonKeepEditing,
           onClick = { showDiscardDialog = false },
         )
         DialogTextButton(
           kind = Destructive,
-          text = Strings.monteCarloDiscardConfirm,
+          text = Strings.commonDiscard,
           onClick = {
             showDiscardDialog = false
             viewModel.reset()
@@ -144,7 +144,7 @@ internal fun MonteCarloScaffold(
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = (state as? Loaded)?.hasChanges == true,
-            discardText = Strings.monteCarloDiscardConfirm,
+            discardText = Strings.commonDiscard,
             onBack = { onAction(NavBack) },
             onDiscard = { onAction(NavBack) },
           )
@@ -203,8 +203,8 @@ internal fun MonteCarloScaffold(
 
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.monteCarloSave,
-          discardText = Strings.monteCarloDiscardConfirm,
+          saveText = Strings.commonSave,
+          discardText = Strings.commonDiscard,
           onSave = { onAction(Save) },
           onDiscard = { onAction(Revert) },
           isSaveVisible = (state as? Loaded)?.hasChanges == true,
@@ -230,7 +230,7 @@ private fun MonteCarloMenu(
     NameDialog(
       title = Strings.reportsDashboardRenameReport,
       placeholder = Strings.reportsDashboardReportName,
-      confirmText = Strings.reportsDashboardNameSave,
+      confirmText = Strings.commonSave,
       initialName = title,
       onConfirm = { name ->
         showRenameDialog = false
@@ -243,13 +243,13 @@ private fun MonteCarloMenu(
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.monteCarloMenu,
+      contentDescription = Strings.commonMenu,
       onClick = { expanded = true },
     )
 
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       AktualDropdownMenuItem(
-        text = { Text(Strings.reportsDashboardRename) },
+        text = { Text(Strings.commonRename) },
         onClick = {
           expanded = false
           showRenameDialog = true

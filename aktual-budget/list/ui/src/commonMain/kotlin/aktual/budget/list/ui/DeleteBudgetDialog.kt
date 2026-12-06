@@ -44,7 +44,7 @@ internal fun DeleteBudgetDialog(
     title = Strings.budgetDeleteDialogTitle(budget.name),
     onDismissRequest = { onAction(Dismiss) },
     buttons = {
-      DialogTextButton(text = Strings.budgetDeleteDialogDismiss, onClick = { onAction(Dismiss) })
+      DialogTextButton(text = Strings.commonDismiss, onClick = { onAction(Dismiss) })
     },
     content = {
       Content(

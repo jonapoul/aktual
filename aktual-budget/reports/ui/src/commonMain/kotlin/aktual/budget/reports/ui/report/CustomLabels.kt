@@ -12,9 +12,9 @@ import androidx.compose.runtime.Composable
 @Composable
 internal fun CustomReportMode.label(): String =
   when (this) {
-    Total -> Strings.reportsCustomEditorModeTotal
+    Total -> Strings.commonTotal
     Time -> Strings.reportsCustomEditorModeTime
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 @Composable
@@ -27,52 +27,52 @@ internal fun GraphType.label(): String =
     AreaGraph -> Strings.reportsCustomEditorGraphArea
     DonutGraph -> Strings.reportsCustomEditorGraphDonut
     BarLineGraph -> Strings.reportsCustomEditorGraphBarLine
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 @Composable
 internal fun GroupBy.label(): String =
   when (this) {
-    Category -> Strings.reportsCustomEditorSplitCategory
-    Group -> Strings.reportsCustomEditorSplitGroup
+    Category -> Strings.commonCategory
+    Group -> Strings.commonGroup
     CategoryGroup -> Strings.reportsCustomEditorSplitCategoryGroup
-    Payee -> Strings.reportsCustomEditorSplitPayee
-    Account -> Strings.reportsCustomEditorSplitAccount
+    Payee -> Strings.commonPayee
+    Account -> Strings.commonAccount
     GroupBy.Interval -> Strings.reportsCustomEditorSplitInterval
-    Tag -> Strings.reportsCustomEditorSplitTag
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Tag -> Strings.commonTag
+    Unknown -> Strings.commonUnknown
   }
 
 @Composable
 internal fun BalanceType.label(): String =
   when (this) {
-    Payment -> Strings.reportsCustomEditorTypePayment
-    Deposit -> Strings.reportsCustomEditorTypeDeposit
+    Payment -> Strings.commonPayment
+    Deposit -> Strings.commonDeposit
     Net -> Strings.reportsCustomEditorTypeNet
     NetPayment -> Strings.reportsCustomEditorTypeNetPayment
     NetDeposit -> Strings.reportsCustomEditorTypeNetDeposit
-    Budgeted -> Strings.reportsCustomEditorTypeBudgeted
-    Expense -> Strings.reportsCustomEditorTypeExpense
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Budgeted -> Strings.commonBudgeted
+    Expense -> Strings.commonExpense
+    Unknown -> Strings.commonUnknown
   }
 
 @Composable
 internal fun Interval.label(): String =
   when (this) {
-    Daily -> Strings.reportsCustomEditorIntervalDaily
-    Weekly -> Strings.reportsCustomEditorIntervalWeekly
-    Monthly -> Strings.reportsCustomEditorIntervalMonthly
+    Daily -> Strings.commonDaily
+    Weekly -> Strings.commonWeekly
+    Monthly -> Strings.commonMonthly
     Quarterly -> Strings.reportsCustomEditorIntervalQuarterly
-    Yearly -> Strings.reportsCustomEditorIntervalYearly
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Yearly -> Strings.commonYearly
+    Unknown -> Strings.commonUnknown
   }
 
 @Composable
 internal fun SortBy.label(): String =
   when (this) {
-    Asc -> Strings.reportsCustomEditorSortAsc
-    Desc -> Strings.reportsCustomEditorSortDesc
-    Name -> Strings.reportsCustomEditorSortName
-    Budget -> Strings.reportsCustomEditorSortBudget
-    Unknown -> Strings.reportsCustomEditorUnknown
+    Asc -> Strings.commonAscending
+    Desc -> Strings.commonDescending
+    Name -> Strings.commonName
+    Budget -> Strings.commonBudget
+    Unknown -> Strings.commonUnknown
   }

@@ -194,10 +194,10 @@ private fun UsersContent(
       FailureScreen(
         modifier = modifier.padding(contentPadding),
         title = Strings.usersFailure,
-        reason = state.cause ?: Strings.usersFailureDefault,
+        reason = state.cause ?: Strings.commonPleaseTryAgain,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(Retry) },
           ),
@@ -290,7 +290,7 @@ private fun SwipeableUserRow(
     actions =
       persistentListOf(
         SwipeAction(
-          text = Strings.usersDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),

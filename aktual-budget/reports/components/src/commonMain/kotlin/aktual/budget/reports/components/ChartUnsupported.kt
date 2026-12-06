@@ -84,12 +84,12 @@ private fun StackTraceDialog(stackTrace: String, onDismiss: () -> Unit) {
     onDismissRequest = onDismiss,
     buttons = {
       DialogTextButton(
-        text = Strings.reportsUnsupportedErrorCopy,
+        text = Strings.commonCopy,
         onClick = { scope.launch { clipboard.setClipEntry(plainTextClipEntry(stackTrace)) } },
       )
       DialogTextButton(
         kind = Primary,
-        text = Strings.reportsUnsupportedErrorClose,
+        text = Strings.commonClose,
         onClick = onDismiss,
       )
     },

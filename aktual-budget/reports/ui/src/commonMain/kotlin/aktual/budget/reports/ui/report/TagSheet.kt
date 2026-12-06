@@ -29,7 +29,7 @@ internal fun TagSheet(
   onChange: (Set<TagId>) -> Unit,
   onDismiss: () -> Unit,
 ) =
-  QuerySheet(title = Strings.reportsCustomEditorTags, onDismiss = onDismiss) {
+  QuerySheet(title = Strings.commonTags, onDismiss = onDismiss) {
     Text(
       text = Strings.reportsCustomEditorTagsHint,
       style = typography.bodyMedium,

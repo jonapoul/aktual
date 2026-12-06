@@ -107,7 +107,7 @@ private fun HeadlineStats(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      GroupHeading(Strings.monteCarloSummaryTitle)
+      GroupHeading(Strings.commonSummary)
       BodyText(
         Strings.monteCarloSummary(
           results.successRate.toString(decimalPlaces = 1),

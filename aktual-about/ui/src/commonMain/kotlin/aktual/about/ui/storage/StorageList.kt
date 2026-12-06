@@ -130,7 +130,7 @@ private fun LazyListScope.budgetItems(
 ) {
   item {
     val total = state.budgets.sumOf { it.size.numBytes }.bytes
-    SectionHeader(Strings.storageBudgets, total)
+    SectionHeader(Strings.commonBudgets, total)
   }
 
   if (state.budgets.isEmpty()) {
@@ -147,7 +147,7 @@ private fun LazyListScope.budgetItems(
   itemsIndexed(state.budgets, key = { _, budget -> budget.id.value }) { index, budget ->
     SwipeableStorageRow(
       modifier = Modifier.animateItem(),
-      actionText = Strings.storageConfirmDelete,
+      actionText = Strings.commonDelete,
       isOpen = swipe.isOpen(budget.id.value),
       onOpenChange = swipe.onOpenChange(budget.id.value),
       onSwipeAction = { onAction(RequestClearBudget(budget.id, budget.name)) },
@@ -182,7 +182,7 @@ private fun LazyListScope.appDataItems(
   item(key = KEY_LOGS) {
     val openLogs = { onAction(OpenLogs) }
     SwipeableStorageRow(
-      actionText = Strings.storageConfirmClear,
+      actionText = Strings.commonClear,
       isOpen = swipe.isOpen(KEY_LOGS),
       onOpenChange = swipe.onOpenChange(KEY_LOGS),
       onSwipeAction = { onAction(RequestClearLogs) },
@@ -190,7 +190,7 @@ private fun LazyListScope.appDataItems(
       StorageRow(
         icon = MaterialIcons.Description,
         color = storageColors.logs,
-        name = Strings.storageLogs,
+        name = Strings.commonLogs,
         size = state.logsSize,
         total = state.totalSize,
         onClick = openLogs.takeIf { canOpenLogs },
@@ -200,7 +200,7 @@ private fun LazyListScope.appDataItems(
 
   item(key = KEY_CACHE) {
     SwipeableStorageRow(
-      actionText = Strings.storageConfirmClear,
+      actionText = Strings.commonClear,
       isOpen = swipe.isOpen(KEY_CACHE),
       onOpenChange = swipe.onOpenChange(KEY_CACHE),
       onSwipeAction = { onAction(RequestClearCache) },
@@ -217,7 +217,7 @@ private fun LazyListScope.appDataItems(
 
   item(key = KEY_PREFERENCES) {
     SwipeableStorageRow(
-      actionText = Strings.storageConfirmClear,
+      actionText = Strings.commonClear,
       isOpen = swipe.isOpen(KEY_PREFERENCES),
       onOpenChange = swipe.onOpenChange(KEY_PREFERENCES),
       onSwipeAction = { onAction(RequestClearPreferences) },
@@ -237,7 +237,7 @@ private fun LazyListScope.appDataItems(
     StorageRow(
       icon = AktualIcons.FileDouble,
       color = storageColors.other,
-      name = Strings.storageOther,
+      name = Strings.commonOther,
       size = state.otherSize,
       total = state.totalSize,
     )

@@ -55,7 +55,7 @@ private fun ResetSyncSheetContent(
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.settingsAdvancedResetSyncCancel,
+        text = Strings.commonCancel,
         kind = Normal,
         variant = Secondary,
         onClick = onDismiss,

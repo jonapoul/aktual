@@ -93,7 +93,7 @@ fun AktualModalBottomSheet(
           AktualIconButton(
             modifier = Modifier.align(CenterEnd),
             imageVector = AktualIcons.Delete,
-            contentDescription = Strings.inputClose,
+            contentDescription = Strings.commonClose,
             onClick = onDismissRequest,
           )
         }

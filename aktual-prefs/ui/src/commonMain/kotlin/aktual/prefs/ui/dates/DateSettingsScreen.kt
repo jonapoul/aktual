@@ -47,7 +47,7 @@ private fun DateSettingsScaffold(
   highlight: SettingsHighlight? = null,
 ) {
   PreviewSettingsScaffold(
-    title = Strings.settingsFormatDatesGroup,
+    title = Strings.commonDates,
     description =
       Strings.settingsDatesDesc(state.budgetName.ifBlank { Strings.settingsBudgetUnnamed }),
     onBack = onBack,

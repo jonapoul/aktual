@@ -3,16 +3,16 @@ package aktual.budget.schedules.ui.list
 import aktual.budget.schedules.domain.Schedule
 import aktual.budget.schedules.vm.list.ListSchedulesEvent
 import aktual.core.l10n.Res
+import aktual.core.l10n.common_deleted_prefix
+import aktual.core.l10n.common_undo
+import aktual.core.l10n.common_unnamed_schedule
 import aktual.core.l10n.list_schedules_complete_failed
 import aktual.core.l10n.list_schedules_completed
 import aktual.core.l10n.list_schedules_delete_failed
-import aktual.core.l10n.list_schedules_deleted
-import aktual.core.l10n.list_schedules_deleted_undo
 import aktual.core.l10n.list_schedules_post_failed
 import aktual.core.l10n.list_schedules_posted
 import aktual.core.l10n.list_schedules_restart_failed
 import aktual.core.l10n.list_schedules_restore_failed
-import aktual.core.l10n.list_schedules_unnamed_schedule
 import aktual.core.l10n.list_schedules_unpost_failed
 import aktual.core.ui.showErrorSnackbar
 import androidx.compose.material3.SnackbarDuration
@@ -25,8 +25,8 @@ internal suspend fun SnackbarHostState.showDeleted(
 ) {
   val result =
     showSnackbar(
-      message = getString(Res.string.list_schedules_deleted, event.schedule.label()),
-      actionLabel = getString(Res.string.list_schedules_deleted_undo),
+      message = getString(Res.string.common_deleted_prefix, event.schedule.label()),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {
@@ -49,7 +49,7 @@ internal suspend fun SnackbarHostState.showCompleted(
   val result =
     showSnackbar(
       message = getString(Res.string.list_schedules_completed, event.schedule.label()),
-      actionLabel = getString(Res.string.list_schedules_deleted_undo),
+      actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {
@@ -74,8 +74,7 @@ internal suspend fun SnackbarHostState.showPosted(
   val result =
     showSnackbar(
       message = getString(Res.string.list_schedules_posted, event.schedule.label()),
-      actionLabel =
-        getString(Res.string.list_schedules_deleted_undo).takeIf { event.posted.canUndo },
+      actionLabel = getString(Res.string.common_undo).takeIf { event.posted.canUndo },
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) {
@@ -91,5 +90,4 @@ internal suspend fun SnackbarHostState.showUnpostFailed(event: ListSchedulesEven
   showErrorSnackbar(getString(Res.string.list_schedules_unpost_failed, event.schedule.label()))
 }
 
-private suspend fun Schedule.label(): String =
-  name ?: getString(Res.string.list_schedules_unnamed_schedule)
+private suspend fun Schedule.label(): String = name ?: getString(Res.string.common_unnamed_schedule)

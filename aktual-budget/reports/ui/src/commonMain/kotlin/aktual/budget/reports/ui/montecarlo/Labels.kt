@@ -55,9 +55,9 @@ internal fun CashflowSeries.label(config: McConfig): String =
 internal fun CashflowGroupKind.string(): String =
   when (this) {
     Withdrawals -> Strings.monteCarloCashflowWithdrawals
-    Income -> Strings.monteCarloCashflowIncome
+    Income -> Strings.commonIncome
     Tax -> Strings.monteCarloCashflowTax
-    Spending -> Strings.monteCarloCashflowSpending
+    Spending -> Strings.commonSpending
     Contributions -> Strings.monteCarloCashflowContributions
     LumpSums -> Strings.monteCarloCashflowLumpSums
     Saved -> Strings.monteCarloCashflowSaved
@@ -118,7 +118,7 @@ internal fun AllocationPreset.string(): String =
     Cash -> Strings.monteCarloPresetCash
     CustomMix -> Strings.monteCarloPresetCustomMix
     Custom,
-    Unknown -> Strings.monteCarloPresetCustom
+    Unknown -> Strings.commonCustom
   }
 
 @Composable

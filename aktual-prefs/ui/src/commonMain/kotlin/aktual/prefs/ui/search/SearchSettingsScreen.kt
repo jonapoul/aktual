@@ -216,7 +216,7 @@ private fun SettingsSearchResult.budgetLabel(): String? {
   if (page !in BudgetSettingsPages) return null
   val name = budgetName
   return when {
-    name == null -> Strings.settingsBudgetGroup
+    name == null -> Strings.commonBudget
     name.isBlank() -> Strings.settingsBudgetUnnamed
     else -> name
   }

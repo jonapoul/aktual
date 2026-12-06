@@ -130,7 +130,7 @@ internal fun CrashReportsScaffold(
             modifier =
               Modifier.fillMaxWidth()
                 .padding(horizontal = Dimens.Large, vertical = Dimens.VeryLarge),
-            text = Strings.crashesDeleteAll,
+            text = Strings.commonDeleteAll,
             kind = Destructive,
             onClick = { showDeleteAll = true },
           )
@@ -193,7 +193,7 @@ private fun CrashReportsList(
         actions =
           persistentListOf(
             SwipeAction(
-              text = Strings.crashesDelete,
+              text = Strings.commonDelete,
               icon = AktualIcons.Trash,
               background = deleteBackground,
               foreground = deleteBackground.contrastingTextColor(),
@@ -224,7 +224,7 @@ private fun CrashReportsSummary(count: Int, modifier: Modifier = Modifier) =
     verticalArrangement = spacedBy(Dimens.Medium),
   ) {
     Text(
-      text = Strings.crashesSummaryTitle,
+      text = Strings.commonStoredOnDevice,
       style = typography.labelMedium,
       color = colors.textSecondary,
     )
@@ -315,8 +315,8 @@ internal fun CrashDeleteDialog(
     onDismissRequest = onDismiss,
     highlight = colors.errorText,
     buttons = {
-      DialogTextButton(text = Strings.crashesCancel, onClick = onDismiss)
-      DialogTextButton(kind = Destructive, text = Strings.crashesDelete, onClick = onConfirm)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
+      DialogTextButton(kind = Destructive, text = Strings.commonDelete, onClick = onConfirm)
     },
   ) {
     Text(text = message)

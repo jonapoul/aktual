@@ -96,16 +96,16 @@ private fun AddDialog(dialog: CategoryDialog.Add, onAction: OnAction<CategoryEdi
     title =
       when (kind) {
         NewCategory -> Strings.budgetingAddCategory
-        NewGroup -> Strings.budgetingAddGroup
+        NewGroup -> Strings.commonNewGroup
       },
     buttons = {
       DialogTextButton(
-        text = Strings.budgetingEditCancel,
+        text = Strings.commonCancel,
         onClick = { onAction(Dismiss) },
       )
       DialogTextButton(
         kind = Primary,
-        text = Strings.budgetingAddCreate,
+        text = Strings.commonCreate,
         isEnabled = canCreate,
         isLoading = isSaving,
         onClick = create,
@@ -122,8 +122,8 @@ private fun AddDialog(dialog: CategoryDialog.Add, onAction: OnAction<CategoryEdi
         },
         string = { option ->
           when (option) {
-            NewCategory -> Strings.budgetingAddKindCategory
-            NewGroup -> Strings.budgetingAddKindGroup
+            NewCategory -> Strings.commonCategory
+            NewGroup -> Strings.commonGroup
           }
         },
       )
@@ -184,15 +184,15 @@ private fun RenameDialog(dialog: CategoryDialog.Rename, onAction: OnAction<Categ
   val isCategory = dialog.target is Category
 
   AktualAlertDialogContent(
-    title = if (isCategory) Strings.budgetingCategoryRename else Strings.budgetingGroupRename,
+    title = if (isCategory) Strings.budgetingCategoryRename else Strings.commonRenameGroup,
     buttons = {
       DialogTextButton(
-        text = Strings.budgetingEditCancel,
+        text = Strings.commonCancel,
         onClick = { onAction(Dismiss) },
       )
       DialogTextButton(
         kind = Primary,
-        text = Strings.budgetingNameSave,
+        text = Strings.commonSave,
         isEnabled = canSave,
         isLoading = isSaving,
         onClick = save,
@@ -230,7 +230,7 @@ private fun NameField(
   AktualTextField(
     modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester()),
     state = state,
-    placeholderText = Strings.budgetingName,
+    placeholderText = Strings.commonName,
     singleLine = true,
     isEnabled = status != Saving,
     isError = error != null,
@@ -263,16 +263,16 @@ private fun DeleteDialog(dialog: CategoryDialog.Delete, onAction: OnAction<Categ
   val isCategory = dialog.target is Category
 
   AktualAlertDialogContent(
-    title = Strings.budgetingDeleteTitle(dialog.target.name),
+    title = Strings.commonDeleteTitle(dialog.target.name),
     highlight = colors.errorText,
     buttons = {
       DialogTextButton(
-        text = Strings.budgetingEditCancel,
+        text = Strings.commonCancel,
         onClick = { onAction(Dismiss) },
       )
       DialogTextButton(
         kind = Destructive,
-        text = Strings.budgetingDeleteConfirm,
+        text = Strings.commonDelete,
         isEnabled = canDelete,
         isLoading = isSaving,
         onClick = { onAction(CategoryEditAction.Delete(transferTo)) },
@@ -321,7 +321,7 @@ private fun TransferPicker(
   groups: ImmutableList<TransferGroup>,
   onValueChange: (CategoryId?) -> Unit,
 ) {
-  val choose = Strings.budgetingDeleteTransferChoose
+  val choose = Strings.commonChooseCategory
   val labels =
     groups
       .flatMap { group -> group.categories.map { it.id to "${it.name} (${group.name})" } }

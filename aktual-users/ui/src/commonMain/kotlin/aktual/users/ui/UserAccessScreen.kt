@@ -183,7 +183,7 @@ private fun MoreMenu(onAction: OnAction<UserAccessAction>) {
   Box {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.userAccessMenu,
+      contentDescription = Strings.commonMoreOptions,
       onClick = { showMenu = true },
     )
 
@@ -233,10 +233,10 @@ private fun UserAccessContent(
       FailureScreen(
         modifier = modifier.padding(contentPadding),
         title = Strings.userAccessFailure,
-        reason = state.cause ?: Strings.userAccessFailureDefault,
+        reason = state.cause ?: Strings.commonPleaseTryAgain,
         action =
           FailureAction(
-            text = { Strings.syncRetry },
+            text = { Strings.commonRetry },
             icon = AktualIcons.Refresh,
             onClick = { onAction(AccessRetry) },
           ),
@@ -319,7 +319,7 @@ private fun SwipeableAccessRow(
     actions =
       persistentListOf(
         SwipeAction(
-          text = Strings.userAccessRevoke,
+          text = Strings.commonRevoke,
           icon = AktualIcons.Trash,
           background = revokeBackground,
           foreground = revokeBackground.contrastingTextColor(),

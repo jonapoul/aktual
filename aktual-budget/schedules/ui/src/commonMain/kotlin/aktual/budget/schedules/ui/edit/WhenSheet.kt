@@ -24,7 +24,7 @@ internal fun WhenSheet(
 
   EditorSheet(
     modifier = modifier,
-    title = Strings.editScheduleWhenTitle,
+    title = Strings.commonWhen,
     canConfirm = true,
     onDismiss = onDismiss,
     onConfirm = { onConfirm(working) },
@@ -45,7 +45,7 @@ internal fun WhenSheet(
     when (val current = working) {
       is Once ->
         ScheduleDateField(
-          label = Strings.editScheduleWhenDate,
+          label = Strings.commonDate,
           date = current.date,
           onDateChange = { working = ScheduleDate.Once(it) },
         )

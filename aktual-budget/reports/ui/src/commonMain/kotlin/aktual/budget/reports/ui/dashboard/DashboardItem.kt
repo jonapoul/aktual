@@ -131,7 +131,7 @@ private fun DashboardItem(
     NameDialog(
       title = Strings.reportsDashboardRenameReport,
       placeholder = Strings.reportsDashboardReportName,
-      confirmText = Strings.reportsDashboardNameSave,
+      confirmText = Strings.commonSave,
       initialName = item.name.orEmpty(),
       error = { name ->
         val meta = item.meta as? CustomReportMeta
@@ -186,8 +186,8 @@ private fun SwipeableReportCard(
   modifier: Modifier = Modifier,
 ) {
   val colors = colors
-  val renameText = Strings.reportsDashboardRename
-  val deleteText = Strings.reportsDashboardDelete
+  val renameText = Strings.commonRename
+  val deleteText = Strings.commonDelete
   val pinText = if (isPinned) Strings.reportsDashboardUnpin else Strings.reportsDashboardPin
   val currentOnRename by rememberUpdatedState(onRename)
   val currentOnDelete by rememberUpdatedState(onDelete)
@@ -311,15 +311,15 @@ private fun DeleteReportDialogContent(
       if (name.isNullOrBlank()) {
         Strings.reportsDashboardDeleteReportUntitled
       } else {
-        Strings.reportsDashboardDeleteReportTitle(name)
+        Strings.commonDeleteTitle(name)
       },
     highlight = colors.errorText,
     buttons = {
-      DialogTextButton(text = Strings.reportsDashboardDeleteReportCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       if (onDeleteReport == null) {
         DialogTextButton(
           kind = Destructive,
-          text = Strings.reportsDashboardDeleteReportConfirm,
+          text = Strings.commonDelete,
           onClick = onConfirm,
         )
       } else {

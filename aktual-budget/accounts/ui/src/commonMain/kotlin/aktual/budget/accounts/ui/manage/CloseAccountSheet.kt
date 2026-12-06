@@ -96,7 +96,7 @@ private fun CloseAccountContent(
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.accountsManageCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
@@ -105,7 +105,7 @@ private fun CloseAccountContent(
         modifier = Modifier.weight(1f),
         text =
           if (ready?.case == NoTransactions) {
-            Strings.accountsCloseDeleteEmpty
+            Strings.commonDeleteAccount
           } else {
             Strings.accountsCloseConfirm
           },
@@ -140,7 +140,7 @@ private fun CloseAccountFields(
         }
         if (state.needsCategory) {
           Column {
-            FieldLabel(Strings.accountsCloseCategory)
+            FieldLabel(Strings.commonCategory)
             CategoryPicker(state.category, state.categories, onCategory)
             Text(
               text = Strings.accountsCloseCategoryHint,
@@ -198,7 +198,7 @@ private fun TransferPicker(
   targets: ImmutableList<TransferTarget>,
   onValueChange: (AccountId?) -> Unit,
 ) {
-  val choose = Strings.accountsCloseChooseAccount
+  val choose = Strings.commonChooseAccount
   AktualExposedDropDownMenu(
     modifier = Modifier.fillMaxWidth(),
     value = value,
@@ -214,7 +214,7 @@ private fun CategoryPicker(
   groups: ImmutableList<CategoryChoiceGroup>,
   onValueChange: (CategoryId?) -> Unit,
 ) {
-  val choose = Strings.accountsCloseChooseCategory
+  val choose = Strings.commonChooseCategory
   val labels =
     groups
       .flatMap { group -> group.categories.map { it.id to "${it.name} (${group.name})" } }
@@ -250,14 +250,14 @@ internal fun DeleteAccountDialog(
 
   val ready = state as? Ready
   AktualAlertDialog(
-    title = Strings.accountsDeleteTitle(ready?.name.orEmpty()),
+    title = Strings.commonDeleteTitle(ready?.name.orEmpty()),
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.accountsManageCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
-        text = Strings.accountsDeleteConfirm,
+        text = Strings.commonDelete,
         isLoading = ready?.isWorking == true,
         isEnabled = ready != null,
         onClick = viewModel::delete,

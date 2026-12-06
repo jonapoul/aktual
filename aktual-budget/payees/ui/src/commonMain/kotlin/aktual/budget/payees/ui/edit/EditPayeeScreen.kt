@@ -291,8 +291,8 @@ private fun EditPayeeScaffold(
 
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.payeesEditSave,
-          discardText = Strings.payeesDiscardConfirm,
+          saveText = Strings.commonSave,
+          discardText = Strings.commonDiscard,
           onSave = { onAction(SavePayee) },
           onDiscard = {
             editing?.let { nameState.setTextAndPlaceCursorAtEnd(it.payee.name) }
@@ -308,10 +308,10 @@ private fun EditPayeeScaffold(
 
       if (showDiscardDialog) {
         DiscardChangesDialog(
-          title = Strings.payeesDiscardTitle,
-          message = Strings.payeesDiscardMessage,
-          confirm = Strings.payeesDiscardConfirm,
-          cancel = Strings.payeesDiscardCancel,
+          title = Strings.commonDiscardChanges,
+          message = Strings.commonUnsavedChangesLost,
+          confirm = Strings.commonDiscard,
+          cancel = Strings.commonCancel,
           onDiscard = {
             showDiscardDialog = false
             onAction(NavigateBack)
@@ -342,7 +342,7 @@ private fun EditPayeeTopBar(
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = hasChanges,
-        discardText = Strings.payeesDiscardConfirm,
+        discardText = Strings.commonDiscard,
         onBack = onBack,
         onDiscard = onDiscard,
       )
@@ -357,7 +357,7 @@ private fun SaveErrorDialog(message: String, onDismiss: () -> Unit) {
     title = Strings.payeesSaveFailureTitle,
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
-    buttons = { DialogTextButton(text = Strings.payeesSaveFailureDismiss, onClick = onDismiss) },
+    buttons = { DialogTextButton(text = Strings.commonOk, onClick = onDismiss) },
     content = { Text(message) },
   )
 }
@@ -387,11 +387,11 @@ private fun EditPayeeContent(
     verticalArrangement = Arrangement.spacedBy(EditPayeeDS.fieldSpacing),
   ) {
     EditPayeeCard {
-      Field(label = Strings.payeesEditNameLabel, required = !payee.isTransfer) {
+      Field(label = Strings.commonName, required = !payee.isTransfer) {
         val supporting =
           when {
             payee.isTransfer -> Strings.payeesEditTransferHelp to colors.textTertiary
-            nameState.text.isBlank() -> Strings.payeesEditNameRequired to colors.errorText
+            nameState.text.isBlank() -> Strings.commonRequired to colors.errorText
             isDuplicateName -> Strings.payeesEditNameDuplicate to colors.warningText
             else -> null
           }
@@ -431,11 +431,11 @@ private fun EditPayeeContent(
     }
 
     EditPayeeCard {
-      Field(label = Strings.payeesEditRulesLabel) {
+      Field(label = Strings.commonRules) {
         RuleCountChip(numRules = payee.numRules, onClick = { onAction(OpenRules(payee)) })
       }
 
-      Field(label = Strings.payeesEditTransactionsLabel) {
+      Field(label = Strings.commonTransactions) {
         val title = if (payee.isTransfer) Strings.payeesTransfer(payee.name) else payee.name
         PayeeChip(
           text = Plurals.payeesNumTransactions(payee.numTransactions, payee.numTransactions),

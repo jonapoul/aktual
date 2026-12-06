@@ -80,18 +80,18 @@ private fun EditAccountContent(
 ) {
   val editing = state as? Editing
   SheetPage(
-    title = Strings.accountsEditTitle,
+    title = Strings.commonEditAccount,
     buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.accountsManageCancel,
+        text = Strings.commonCancel,
         variant = Secondary,
         onClick = onCancel,
       )
       AktualButton(
         kind = Primary,
         modifier = Modifier.weight(1f),
-        text = Strings.accountsEditSave,
+        text = Strings.commonSave,
         isLoading = editing?.isSaving == true,
         isEnabled = editing?.canSave == true,
         onClick = onSave,
@@ -121,7 +121,7 @@ private fun EditAccountFields(
 
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     Column {
-      FieldLabel(Strings.accountsEditName)
+      FieldLabel(Strings.commonName)
       AktualTextField(
         modifier = Modifier.fillMaxWidth(),
         state = nameState,
@@ -134,12 +134,12 @@ private fun EditAccountFields(
     }
 
     Column {
-      FieldLabel(Strings.accountsEditGroup)
+      FieldLabel(Strings.commonGroup)
       AccountGroupPicker(value = state.group, groups = state.groups, onValueChange = onGroup)
     }
 
     Column {
-      FieldLabel(Strings.accountsEditNotes)
+      FieldLabel(Strings.commonNotes)
       AktualTextField(
         modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
         state = notesState,

@@ -269,7 +269,7 @@ private fun AttentionItem.actionLabel(): String =
     is SyncFailedMany -> Strings.homeAttentionFix
     is Uncategorised,
     is Overspent,
-    is OverdueSchedules -> Strings.homeAttentionReview
+    is OverdueSchedules -> Strings.commonReview
   }
 
 @Composable

@@ -93,8 +93,7 @@ internal fun TransactionFilterChips(
         item(key = MATCH_KEY) {
           val isAny = conditions.op == Or
           Chip(
-            text =
-              if (isAny) Strings.transactionsFilterMatchAny else Strings.transactionsFilterMatchAll,
+            text = if (isAny) Strings.commonMatchAny else Strings.commonMatchAll,
             colors = ChipDefaults.selectableColors(isSelected = true),
             trailingIcon = AktualIcons.CheveronDown,
             onClick = { onAction(Action.SetConditionsOp(if (isAny) And else Or)) },

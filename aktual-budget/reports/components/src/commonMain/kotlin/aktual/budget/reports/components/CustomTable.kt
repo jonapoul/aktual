@@ -386,12 +386,12 @@ private fun CustomData.drilldowns(row: CustomDrilldown): ImmutableList<CustomDri
 @Composable
 private fun GroupBy.name(): String =
   when (this) {
-    Category -> Strings.reportsCustomTableCategory
+    Category -> Strings.commonCategory
     Group,
-    CategoryGroup -> Strings.reportsCustomTableGroup
-    Payee -> Strings.reportsCustomTablePayee
-    Account -> Strings.reportsCustomTableAccount
-    Tag -> Strings.reportsCustomTableTag
+    CategoryGroup -> Strings.commonGroup
+    Payee -> Strings.commonPayee
+    Account -> Strings.commonAccount
+    Tag -> Strings.commonTag
     GroupBy.Interval,
     Unknown -> ""
   }

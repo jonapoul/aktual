@@ -161,7 +161,7 @@ private fun InfoTopBar(
     colors = colors.transparentTopAppBarColors(),
     navigationIcon = { NavBackIconButton { onAction(NavBack) } },
     title = {
-      Text(text = Strings.infoToolbarTitle, maxLines = 1, overflow = Ellipsis)
+      Text(text = Strings.commonAbout, maxLines = 1, overflow = Ellipsis)
     },
   )
 }
@@ -253,7 +253,7 @@ private fun InfoBuildState(
       modifier = Modifier.testTag(Tags.ServerVersionText),
       icon = AktualIcons.Cloud,
       title = Strings.infoServerVersion,
-      subtitle = buildState.versions.server ?: Strings.infoServerVersionUnknown,
+      subtitle = buildState.versions.server ?: Strings.commonUnknown,
       onClick = { onAction(OpenUrl(buildState.serverSourceUrl)) },
     )
 

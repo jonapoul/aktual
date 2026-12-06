@@ -43,8 +43,8 @@ import logcat.LogPriority
 internal fun LogFilters.levelsSummary(): String =
   Strings.logsLevelsSummary(
     when {
-      priorities.containsAll(LogPriority.entries) -> Strings.logsLevelsAll
-      priorities.isEmpty() -> Strings.logsLevelsNone
+      priorities.containsAll(LogPriority.entries) -> Strings.commonAll
+      priorities.isEmpty() -> Strings.commonNone
       else -> LogPriority.entries.filter { it in priorities }.joinToString { it.letter.toString() }
     },
   )

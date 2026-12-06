@@ -117,7 +117,7 @@ private fun CertificateSheetContent(
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
       AktualButton(
         modifier = Modifier.weight(1f),
-        text = Strings.serverCertCancel,
+        text = Strings.commonCancel,
         isEnabled = !prompt.isTrusting,
         onClick = { onAction(DismissCertificate) },
       )

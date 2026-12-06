@@ -55,7 +55,7 @@ internal fun ReportMenu(
       }
       if (onRename != null) {
         AktualDropdownMenuItem(
-          text = Strings.reportsDashboardRename,
+          text = Strings.commonRename,
           leadingIcon = AktualIcons.Pencil1,
           onClick = {
             expanded = false
@@ -71,7 +71,7 @@ internal fun ReportMenu(
     NameDialog(
       title = Strings.reportsDashboardRenameReport,
       placeholder = Strings.reportsDashboardReportName,
-      confirmText = Strings.reportsDashboardNameSave,
+      confirmText = Strings.commonSave,
       initialName = name,
       error = { if (it in takenNames) nameTaken else null },
       onConfirm = { newName ->

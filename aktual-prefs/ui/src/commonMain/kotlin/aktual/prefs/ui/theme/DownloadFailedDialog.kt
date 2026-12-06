@@ -45,7 +45,7 @@ private fun DownloadFailedDialogContent(
     highlight = colors.errorText,
     content = { Text(failure.reason) },
     buttons = {
-      DialogTextButton(text = Strings.settingsThemeDownloadFailedOk, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonOk, onClick = onDismiss)
     },
   )
 }

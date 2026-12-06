@@ -56,10 +56,10 @@ private fun BudgetState.text(): String =
   when (this) {
     Local -> Strings.budgetStateLocal
     Remote -> Strings.budgetStateRemote
-    Synced -> Strings.budgetStateSynced
+    Synced -> Strings.commonSynced
     Detached -> Strings.budgetStateDetached
     Broken -> Strings.budgetStateBroken
-    Unknown -> Strings.budgetStateUnknown
+    Unknown -> Strings.commonUnknown
   }
 
 @Stable

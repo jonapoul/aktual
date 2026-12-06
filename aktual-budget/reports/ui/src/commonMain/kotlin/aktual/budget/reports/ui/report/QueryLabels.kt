@@ -16,5 +16,5 @@ internal fun TimeFrameMode.label(): String =
     PriorYearToDate -> Strings.reportsDateTypePriorYearToDate
     CurrentQuarter -> Strings.reportsDateTypeCurrentQuarter
     PreviousQuarter -> Strings.reportsDateTypePreviousQuarter
-    Unknown -> Strings.reportsDateTypeUnknown
+    Unknown -> Strings.commonUnknown
   }

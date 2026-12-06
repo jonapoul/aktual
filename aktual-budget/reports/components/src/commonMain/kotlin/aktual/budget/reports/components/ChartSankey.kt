@@ -443,14 +443,14 @@ private fun SankeyColor.resolve(theme: Colors): Color =
 private fun SankeyLabel.string(): String =
   when (this) {
     is Text -> value
-    SankeyLabel.Income -> Strings.reportsSankeyIncome
-    Other -> Strings.reportsSankeyOther
+    SankeyLabel.Income -> Strings.commonIncome
+    Other -> Strings.commonOther
     NoPayee -> Strings.reportsSankeyNoPayee
-    Budgeted -> Strings.reportsSankeyBudgeted
-    AvailableFunds -> Strings.reportsSankeyAvailableFunds
-    ToBudget -> Strings.reportsSankeyToBudget
-    Overbudgeted -> Strings.reportsSankeyOverbudgeted
-    Overspent -> Strings.reportsSankeyOverspent
+    Budgeted -> Strings.commonBudgeted
+    AvailableFunds -> Strings.commonAvailableFunds
+    ToBudget -> Strings.commonToBudget
+    Overbudgeted -> Strings.commonOverbudgeted
+    Overspent -> Strings.commonOverspent
     is FromCategory -> Strings.reportsSankeyFrom(category)
     is FromMonth -> Strings.reportsSankeyFrom(month.stringShort())
     is ForMonth -> Strings.reportsSankeyFor(month.stringShort())

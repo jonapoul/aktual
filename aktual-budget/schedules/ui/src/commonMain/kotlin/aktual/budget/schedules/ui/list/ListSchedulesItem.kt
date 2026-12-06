@@ -74,7 +74,7 @@ internal fun ListSchedulesItem(
         modifier = Modifier.weight(1f),
         text =
           schedule.name?.let { rememberHighlighted(it, query) }
-            ?: AnnotatedString(Strings.listSchedulesUnnamedSchedule),
+            ?: AnnotatedString(Strings.commonUnnamedSchedule),
         style = typography.bodyMedium,
         fontWeight = SemiBold,
         color = if (schedule.name != null) textColor else colors.textTertiary,

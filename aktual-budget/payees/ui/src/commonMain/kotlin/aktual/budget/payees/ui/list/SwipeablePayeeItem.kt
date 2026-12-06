@@ -60,7 +60,7 @@ internal fun SwipeablePayeeItem(
           },
         ),
         SwipeAction(
-          text = Strings.payeesMerge,
+          text = Strings.commonMerge,
           icon = AktualIcons.Merge,
           background = lerp(colors.background, Black, fraction = 0.2f),
           foreground = colors.tableText,
@@ -70,7 +70,7 @@ internal fun SwipeablePayeeItem(
           },
         ),
         SwipeAction(
-          text = Strings.payeesDelete,
+          text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),

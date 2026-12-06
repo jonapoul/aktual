@@ -95,11 +95,11 @@ private fun SurplusPotCard(
     actions = { MovePotButtons(config, pot, index, onAction) },
   ) {
     FieldRow {
-      LabeledField(Strings.monteCarloFieldStartingBalance) {
+      LabeledField(Strings.commonStartingBalance) {
         ReadOnlyValue(Strings.monteCarloSurplusStartsEmpty)
       }
       LabeledField(Strings.monteCarloFieldLinkedAccount) {
-        ReadOnlyValue(Strings.monteCarloPlaceholderNone)
+        ReadOnlyValue(Strings.commonNone)
       }
       LabeledField(Strings.monteCarloFieldAllocation) {
         ReadOnlyValue(Strings.monteCarloPresetCash)
@@ -161,7 +161,7 @@ private fun PotCard(
     }
 
     FieldRow {
-      LabeledField(Strings.monteCarloFieldStartingBalance) {
+      LabeledField(Strings.commonStartingBalance) {
         AmountField(
           amount = pot.startingBalance,
           onCommit = { balance -> edit { it.withStartingBalance(balance) } },
@@ -258,7 +258,7 @@ private fun PotSettings(pot: McPot, usesTaxBands: Boolean, edit: ((McPot) -> McP
       value = pot.accessAge,
       min = MC_MIN_AGE,
       max = MC_MAX_AGE,
-      placeholder = Strings.monteCarloPlaceholderImmediately,
+      placeholder = Strings.commonImmediately,
       onCommit = { age -> edit { it.copy(accessAge = age) } },
     )
   }
@@ -469,7 +469,7 @@ private fun LinkedAccountPicker(
     string = { id ->
       val account = accounts.firstOrNull { it.id == id }
       when {
-        id == null -> Strings.monteCarloPlaceholderNone
+        id == null -> Strings.commonNone
         account == null -> Strings.monteCarloAccountUnavailable
         account.isClosed -> Strings.monteCarloAccountClosed(account.name)
         else -> account.name

@@ -161,7 +161,7 @@ internal fun BudgetCategoryScaffold(
           val loaded = state as? Loaded
           Column {
             Text(
-              text = loaded?.name ?: Strings.budgetingTitle,
+              text = loaded?.name ?: Strings.commonBudget,
               maxLines = 1,
               overflow = Ellipsis,
             )
@@ -230,7 +230,7 @@ internal fun BudgetCategoryScaffold(
             AktualButton(
               kind = Primary,
               modifier = Modifier.fillMaxWidth(),
-              text = Strings.budgetingCategoryTransactions,
+              text = Strings.commonViewTransactions,
               onClick = { onViewTransactions(state.selected) },
             )
 
@@ -307,14 +307,14 @@ private fun MonthCard(
     )
 
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-      Figure(label = Strings.budgetingBudgeted, amount = month.budgeted)
+      Figure(label = Strings.commonBudgeted, amount = month.budgeted)
       Figure(
-        label = if (isIncome) Strings.budgetingColumnReceived else Strings.budgetingSpent,
+        label = if (isIncome) Strings.budgetingColumnReceived else Strings.commonSpent,
         amount = month.spent,
       )
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-          text = Strings.budgetingColumnBalance,
+          text = Strings.commonBalance,
           fontSize = textSizes.smallPlus,
           color = colors.textTertiary,
         )
@@ -398,12 +398,12 @@ private fun Legend(isIncome: Boolean, modifier: Modifier = Modifier) {
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = CenterVertically,
   ) {
-    LegendItem(color = colors.accentText, label = Strings.budgetingBudgeted)
+    LegendItem(color = colors.accentText, label = Strings.commonBudgeted)
     LegendItem(
       color = colors.textTertiary,
-      label = if (isIncome) Strings.budgetingColumnReceived else Strings.budgetingSpent,
+      label = if (isIncome) Strings.budgetingColumnReceived else Strings.commonSpent,
     )
-    LegendItem(color = colors.noticeText, label = Strings.budgetingColumnBalance)
+    LegendItem(color = colors.noticeText, label = Strings.commonBalance)
   }
 }
 

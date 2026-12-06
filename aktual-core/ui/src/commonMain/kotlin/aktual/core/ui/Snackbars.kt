@@ -154,7 +154,7 @@ fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         {
           BasicIconButton(
             imageVector = AktualIcons.Delete,
-            contentDescription = Strings.inputClose,
+            contentDescription = Strings.commonClose,
             colors =
               IconButtonColorProvider { theme, isPressed ->
                 theme.bareIconButton(isPressed).copy(contentColor = content)

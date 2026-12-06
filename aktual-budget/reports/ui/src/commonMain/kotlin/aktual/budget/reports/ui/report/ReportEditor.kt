@@ -63,7 +63,7 @@ internal fun ReportEditorTopBar(
       BackOrDiscardButton(
         modifier = Modifier.testTag(Tags.DiscardReport),
         hasChanges = hasChanges,
-        discardText = Strings.reportsTextDiscard,
+        discardText = Strings.commonDiscard,
         onBack = { onAction(Back) },
         onDiscard = { onAction(Back) },
       )
@@ -118,7 +118,7 @@ internal fun BoxScope.ReportEditorFabs(
 ) =
   Column(modifier = Modifier.align(BottomCenter)) {
     EditFabs(
-      saveText = Strings.reportsFormulaEditorSave,
+      saveText = Strings.commonSave,
       discardText = Strings.reportsCustomEditorRevert,
       onSave = { onAction(Save) },
       onDiscard = { onAction(Revert) },

@@ -85,10 +85,10 @@ private fun EditPropertyDialogContent(
   AktualAlertDialogContent(
     title = property.name,
     buttons = {
-      DialogTextButton(text = Strings.settingsThemeInspectCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
-        text = Strings.settingsThemeInspectEditSave,
+        text = Strings.commonSave,
         isEnabled = isValid,
         onClick = { onConfirm(color) },
       )

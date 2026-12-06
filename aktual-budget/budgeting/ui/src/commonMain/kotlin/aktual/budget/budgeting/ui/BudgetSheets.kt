@@ -185,10 +185,10 @@ private fun ConfirmMonthDialog(
     title = action.label(),
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.budgetingEditCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
-        text = Strings.budgetingMonthApply,
+        text = Strings.commonApply,
         onClick = {
           onDismiss()
           onAction(ApplyMonthAction(month, action))
@@ -207,7 +207,7 @@ private fun TransferBalanceSheet(
   onDismiss: () -> Unit,
 ) =
   MoneySheet(
-    title = Strings.budgetingTransferTitle(category.name),
+    title = Strings.commonTransferFrom(category.name),
     initial = category.balance,
     optionsLabel = Strings.budgetingTransferTo,
     options = budget.pickOptions(toBudgetIf = { true }) { it.id != category.id },
@@ -387,7 +387,7 @@ internal fun groupActions(
   onAction: OnAction<BudgetAction>,
 ): ImmutableList<MenuItem> = buildList {
   +MenuItem(
-    label = Strings.budgetingGroupRename,
+    label = Strings.commonRenameGroup,
     icon = AktualIcons.Pencil1,
     onClick = { onAction(RenameGroup(group.id, group.name)) },
   )
@@ -398,7 +398,7 @@ internal fun groupActions(
       onClick = { onAction(SetGroupHidden(group.id, !group.isHidden)) },
     )
     +MenuItem(
-      label = Strings.budgetingGroupDelete,
+      label = Strings.commonDeleteGroup,
       icon = AktualIcons.Trash,
       isDestructive = true,
       onClick = { onAction(DeleteGroup(group.id, group.name)) },
@@ -456,7 +456,7 @@ private fun MonthBudget.pickOptions(
 ): ImmutableList<PickOption> = buildList {
   val toBudget = (summary as? Envelope)?.toBudget
   if (toBudget != null && toBudgetIf?.invoke(toBudget) == true) {
-    +PickOption(id = null, name = Strings.budgetingToBudget, balance = toBudget)
+    +PickOption(id = null, name = Strings.commonToBudget, balance = toBudget)
   }
   expenseCategories().filter(filter).forEach { +PickOption(it.id, it.name, it.balance) }
 }
@@ -492,7 +492,7 @@ private fun MoneySheet(
   EditorSheet(
     modifier = modifier,
     title = title,
-    cancelText = Strings.budgetingEditCancel,
+    cancelText = Strings.commonCancel,
     confirmText = confirmText,
     canConfirm = canConfirm,
     onDismiss = onDismiss,
@@ -575,9 +575,9 @@ private fun BudgetSummary.rows(): List<Pair<String, Amount>> =
   when (this) {
     is Envelope ->
       listOf(
-        Strings.budgetingSummaryAvailable to available,
+        Strings.commonAvailableFunds to available,
         Strings.budgetingSummaryOverspent to overspentLastMonth,
-        Strings.budgetingBudgeted to -budgeted,
+        Strings.commonBudgeted to -budgeted,
         Strings.budgetingSummaryHeld to -held,
       )
 

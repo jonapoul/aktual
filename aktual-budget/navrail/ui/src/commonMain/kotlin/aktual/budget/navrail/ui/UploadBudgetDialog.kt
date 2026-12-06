@@ -62,7 +62,7 @@ private fun UploadBudgetDialogContent(
   AktualAlertDialogContent(
     title = Strings.budgetNavMenuUploadBudget,
     buttons = {
-      DialogTextButton(text = Strings.budgetUploadCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
         text = Strings.budgetUploadConfirm,

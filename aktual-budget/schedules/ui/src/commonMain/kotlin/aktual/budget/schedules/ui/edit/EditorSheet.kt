@@ -18,8 +18,8 @@ internal fun EditorSheet(
   CoreEditorSheet(
     modifier = modifier,
     title = title,
-    cancelText = Strings.editScheduleDatePickerCancel,
-    confirmText = Strings.editScheduleDone,
+    cancelText = Strings.commonCancel,
+    confirmText = Strings.commonDone,
     canConfirm = canConfirm,
     onDismiss = onDismiss,
     onConfirm = onConfirm,

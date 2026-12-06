@@ -280,7 +280,7 @@ private fun AccountsHeader(
     Column(modifier = Modifier.weight(1f)) {
       Text(
         modifier = Modifier.semantics { heading() },
-        text = Strings.budgetNavAccounts,
+        text = Strings.commonAccounts,
         style = typography.labelLarge,
         fontWeight = Bold,
         color = color,
@@ -296,9 +296,9 @@ private fun AccountsHeader(
 
     val toggleAllLabel =
       if (state.allOpen) {
-        Strings.budgetNavAccountsCollapseAll
+        Strings.commonCollapseAllGroups
       } else {
-        Strings.budgetNavAccountsExpandAll
+        Strings.commonExpandAllGroups
       }
     HeaderIconButton(
       icon = if (state.allOpen) AktualIcons.CheveronDownUp else AktualIcons.CheveronUpDown,
@@ -393,7 +393,7 @@ private fun AccountSearchField(
       trailingIcon = {
         BasicIconButton(
           imageVector = AktualIcons.Delete,
-          contentDescription = Strings.budgetNavAccountsFindClose,
+          contentDescription = Strings.commonCloseSearch,
           size = HeaderIconSize,
           colors =
             IconButtonColorProvider { theme, isPressed ->
@@ -481,9 +481,9 @@ private fun AccountGroupBucket(
   val isExpanded = state.isOpen(section)
   val toggleDescription =
     if (isExpanded) {
-      Strings.budgetNavAccountsCollapse(group.name)
+      Strings.commonCollapse(group.name)
     } else {
-      Strings.budgetNavAccountsExpand(group.name)
+      Strings.commonExpand(group.name)
     }
 
   Row(
@@ -589,9 +589,9 @@ private fun AccountSectionHeader(
   ) {
     val toggleDescription =
       if (isExpanded) {
-        Strings.budgetNavAccountsCollapse(title)
+        Strings.commonCollapse(title)
       } else {
-        Strings.budgetNavAccountsExpand(title)
+        Strings.commonExpand(title)
       }
     BasicIconButton(
       modifier = Modifier.size(SectionChevronSize),
@@ -775,9 +775,9 @@ private fun Modifier.sidebarRow(theme: Colors, selected: Boolean, onClick: () ->
 @Composable
 private fun AccountGroup.label(): String =
   when (this) {
-    OnBudget -> Strings.budgetNavAccountsOnBudget
-    OffBudget -> Strings.budgetNavAccountsOffBudget
-    Closed -> Strings.budgetNavAccountsClosed
+    OnBudget -> Strings.commonOnBudget
+    OffBudget -> Strings.commonOffBudget
+    Closed -> Strings.commonClosedAccounts
   }
 
 private val AccountItemHeight = 30.dp
@@ -829,12 +829,12 @@ private fun drawerActions(
   }
   +DrawerAction(
     icon = AktualIcons.Cog,
-    label = Strings.budgetNavMenuSettings,
+    label = Strings.commonSettings,
     onClick = { onAction(Settings) },
   )
   +DrawerAction(
     icon = AktualIcons.InformationOutline,
-    label = Strings.budgetNavMenuAbout,
+    label = Strings.commonAbout,
     onClick = { onAction(About) },
   )
   if (isDemo) {
@@ -846,7 +846,7 @@ private fun drawerActions(
   } else {
     +DrawerAction(
       icon = MaterialIcons.Logout,
-      label = Strings.budgetNavMenuLogOut,
+      label = Strings.commonLogOut,
       onClick = { onAction(LogOut) },
     )
   }
@@ -920,7 +920,7 @@ private fun DrawerHeader(
     Box {
       BasicIconButton(
         imageVector = AktualIcons.DotsHorizontalTriple,
-        contentDescription = Strings.budgetNavMenuMore,
+        contentDescription = Strings.commonMoreOptions,
         colors = HeaderButtonColors,
         onClick = { showMenu = true },
       )
@@ -954,7 +954,7 @@ private fun DrawerHeader(
         }
         if (state.canManageApiKeys) {
           AktualDropdownMenuItem(
-            text = Strings.budgetNavMenuApiKeys,
+            text = Strings.commonApiKeys,
             leadingIcon = AktualIcons.Code,
             onClick = {
               showMenu = false
@@ -1004,12 +1004,10 @@ private fun SyncStatusLine(status: SidebarSyncStatus, modifier: Modifier = Modif
       Demo -> Triple(AktualIcons.CloudUnknown, colors.sidebarTextSubdued, Strings.budgetNavDemo)
       LocalOnly ->
         Triple(AktualIcons.CloudUnknown, colors.sidebarTextSubdued, Strings.budgetNavSyncLocal)
-      Syncing ->
-        Triple(AktualIcons.CloudCheck, colors.sidebarTextSubdued, Strings.budgetNavSyncSyncing)
+      Syncing -> Triple(AktualIcons.CloudCheck, colors.sidebarTextSubdued, Strings.commonSyncing)
       SyncError ->
         Triple(AktualIcons.CloudWarning, colors.sidebarTextFailed, Strings.budgetNavSyncError)
-      Synced ->
-        Triple(AktualIcons.CloudCheck, colors.sidebarTextPositive, Strings.budgetNavSyncSynced)
+      Synced -> Triple(AktualIcons.CloudCheck, colors.sidebarTextPositive, Strings.commonSynced)
     }
 
   Row(

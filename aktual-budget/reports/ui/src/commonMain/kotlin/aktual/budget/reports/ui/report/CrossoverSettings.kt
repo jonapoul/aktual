@@ -136,7 +136,7 @@ private fun InputsSection(
       onPick(Accounts)
     }
     SettingDivider()
-    SwitchRow(Strings.reportsCustomEditorShowHidden, meta.showHiddenCategories == true) { show ->
+    SwitchRow(Strings.commonShowHiddenCategories, meta.showHiddenCategories == true) { show ->
       onEdit { it.copy(showHiddenCategories = show) }
     }
   }
@@ -268,7 +268,7 @@ internal fun AccountSheet(
 @Composable
 internal fun countLabel(count: Int, total: Int): String =
   if (count == total) {
-    Strings.reportsCustomEditorCategoriesAll
+    Strings.commonAll
   } else {
     Strings.reportsCustomEditorCategoriesSome(count, total)
   }

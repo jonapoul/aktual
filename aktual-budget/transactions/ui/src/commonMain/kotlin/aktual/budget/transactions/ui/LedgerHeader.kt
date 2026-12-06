@@ -38,23 +38,23 @@ internal fun LedgerHeader(modifier: Modifier = Modifier) {
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(dimens.contentGap),
   ) {
-    LedgerHeaderText(Strings.transactionsHeaderDate, Modifier.width(DenseColumns.date))
+    LedgerHeaderText(Strings.commonDate, Modifier.width(DenseColumns.date))
     LedgerHeaderText(
-      Strings.transactionsHeaderPayee,
+      Strings.commonPayee,
       Modifier.weight(DenseColumns.PAYEE_WEIGHT),
     )
     LedgerHeaderText(
-      Strings.transactionsHeaderCategory,
+      Strings.commonCategory,
       Modifier.weight(DenseColumns.CATEGORY_WEIGHT),
     )
     LedgerHeaderText(
-      Strings.transactionsHeaderAmount,
+      Strings.commonAmount,
       Modifier.width(DenseColumns.amount),
       textAlign = End,
     )
     if (dimens.showBalance) {
       LedgerHeaderText(
-        Strings.transactionsHeaderBalance,
+        Strings.commonBalance,
         Modifier.width(DenseColumns.balance),
         textAlign = End,
       )

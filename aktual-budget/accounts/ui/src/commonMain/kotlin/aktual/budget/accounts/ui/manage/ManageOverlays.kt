@@ -77,9 +77,9 @@ internal fun ManageOverlays(
 
     CreateGroupDialog ->
       GroupNameDialog(
-        title = Strings.accountsManageNewGroup,
+        title = Strings.commonNewGroup,
         initial = "",
-        confirmText = Strings.accountsManageGroupCreate,
+        confirmText = Strings.commonCreate,
         isTaken = { name -> state?.isGroupNameTaken(name) == true },
         onDismiss = dismiss,
         onConfirm = { name -> onAction(CreateGroup(name)) },
@@ -87,9 +87,9 @@ internal fun ManageOverlays(
 
     is RenameGroupDialog ->
       GroupNameDialog(
-        title = Strings.accountsManageGroupRename,
+        title = Strings.commonRenameGroup,
         initial = overlay.group.name,
-        confirmText = Strings.accountsManageGroupSave,
+        confirmText = Strings.commonSave,
         isTaken = { name -> state?.isGroupNameTaken(name, except = overlay.group.id) == true },
         onDismiss = dismiss,
         onConfirm = { name -> onAction(RenameGroup(overlay.group.id, name)) },
@@ -128,9 +128,9 @@ private fun AccountMenuSheet(
           )
           val budget =
             if (account.offBudget) {
-              Strings.accountsManageOffBudget
+              Strings.commonOffBudget
             } else {
-              Strings.accountsManageOnBudget
+              Strings.commonOnBudget
             }
           val count = account.transactionCount.toInt()
           val details =
@@ -157,13 +157,13 @@ private fun AccountMenuSheet(
       MenuItem(Strings.accountsManageMenuEdit, AktualIcons.Pencil1) {
         close { onAction(Show(EditAccount(account.id))) }
       }
-      MenuItem(Strings.accountsManageMenuTransactions, MaterialIcons.ReceiptLong) {
+      MenuItem(Strings.commonViewTransactions, MaterialIcons.ReceiptLong) {
         close { onAction(ViewTransactions(account.id)) }
       }
       MenuItem(Strings.accountsManageMenuClose, MaterialIcons.Archive) {
         close { onAction(Show(CloseAccount(account.id))) }
       }
-      MenuItem(Strings.accountsManageMenuDelete, AktualIcons.Trash, color = colors.errorText) {
+      MenuItem(Strings.commonDeleteAccount, AktualIcons.Trash, color = colors.errorText) {
         close { onAction(Show(DeleteAccount(account.id))) }
       }
     }
@@ -200,7 +200,7 @@ private fun GroupNameDialog(
     title = title,
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.accountsManageCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
         text = confirmText,
@@ -212,7 +212,7 @@ private fun GroupNameDialog(
       )
     },
   ) {
-    FieldLabel(modifier = Modifier.fillMaxWidth(), text = Strings.accountsManageGroupName)
+    FieldLabel(modifier = Modifier.fillMaxWidth(), text = Strings.commonName)
     AktualTextField(
       modifier = Modifier.fillMaxWidth(),
       state = nameState,
@@ -238,14 +238,14 @@ private fun DeleteGroupConfirmDialog(
   onConfirm: () -> Unit,
 ) =
   AktualAlertDialog(
-    title = Strings.accountsManageGroupDeleteTitle(group.name),
+    title = Strings.commonDeleteTitle(group.name),
     highlight = colors.errorText,
     onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.accountsManageCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
         kind = Primary,
-        text = Strings.accountsManageGroupDeleteConfirm,
+        text = Strings.commonDelete,
         onClick = {
           onConfirm()
           onDismiss()

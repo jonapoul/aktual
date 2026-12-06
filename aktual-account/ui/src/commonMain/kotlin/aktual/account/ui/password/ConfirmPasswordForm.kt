@@ -54,7 +54,7 @@ internal fun ConfirmPasswordForm(
     PasswordEntryText(
       modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester(keyboard)),
       password = inputPassword1,
-      placeholderText = Strings.passwordInput,
+      placeholderText = Strings.commonPassword,
       showPassword = showPasswords,
       imeAction = Next,
       onValueChange = { pw -> onAction(SetPassword1(pw)) },
@@ -94,13 +94,13 @@ internal fun ConfirmPasswordForm(
         colors = colors.checkbox(),
       )
 
-      Text(text = Strings.passwordShow, fontSize = textSizes.mediumPlus)
+      Text(text = Strings.commonShowPassword, fontSize = textSizes.mediumPlus)
     }
 
     AktualButton(
       kind = Primary,
       modifier = Modifier.fillMaxWidth(),
-      text = Strings.passwordConfirm,
+      text = Strings.commonOk,
       isLoading = isLoading,
       isEnabled = passwordsMatch,
       onClick = { onAction(Submit) },

@@ -326,7 +326,7 @@ private fun SignedAmount(
       selected = isIncome,
       options = persistentListOf(false, true),
       onSelect = onSign,
-      string = { income -> if (income) Strings.transactionIncome else Strings.transactionExpense },
+      string = { income -> if (income) Strings.commonIncome else Strings.commonExpense },
       fontSize = ToggleTextSize,
       itemPadding = TogglePadding,
     )
@@ -374,7 +374,7 @@ private fun FieldsCard(
   val draft = form.draft
   DetailCard {
     FieldRow(
-      label = Strings.transactionPayee,
+      label = Strings.commonPayee,
       value = form.payeeName,
       onClick = { onEdit(Payee) },
       trailingContent =
@@ -384,10 +384,10 @@ private fun FieldsCard(
     )
     HorizontalDivider()
     FieldRow(
-      label = Strings.transactionCategory,
+      label = Strings.commonCategory,
       value =
         when {
-          form.isOffBudget -> Strings.transactionsOffBudget
+          form.isOffBudget -> Strings.commonOffBudget
           form.isTransfer -> Strings.transactionsTransfer
           else -> form.categoryName
         },
@@ -396,13 +396,13 @@ private fun FieldsCard(
     )
     HorizontalDivider()
     FieldRow(
-      label = Strings.transactionAccount,
+      label = Strings.commonAccount,
       value = form.accountName,
       onClick = { onEdit(Account) },
     )
     HorizontalDivider()
     FieldRow(
-      label = Strings.transactionDate,
+      label = Strings.commonDate,
       value = "${draft.date.dayOfWeek.stringLong()} ${draft.date.formatted()}",
       onClick = { onEdit(Date) },
     )
@@ -450,8 +450,8 @@ private fun LocationButton(
 private fun ScheduleRow(form: TransactionForm, onClick: () -> Unit) {
   val schedule = form.schedule
   FieldRow(
-    label = Strings.transactionSchedule,
-    value = schedule?.let { it.name ?: Strings.listSchedulesUnnamedSchedule },
+    label = Strings.commonSchedule,
+    value = schedule?.let { it.name ?: Strings.commonUnnamedSchedule },
     onClick = onClick,
   )
 }
@@ -460,7 +460,7 @@ private fun ScheduleRow(form: TransactionForm, onClick: () -> Unit) {
 private fun NotesRow(notes: String?, tags: ImmutableList<TagLabel>, onClick: () -> Unit) {
   val text = notes?.takeIf { it.isNotBlank() }
   FieldRow(
-    label = Strings.transactionNotes,
+    label = Strings.commonNotes,
     value = text,
     showChevron = false,
     onClick = onClick,
@@ -495,7 +495,7 @@ private fun StatusRow(
     )
   } else {
     SwitchRow(
-      label = Strings.transactionCleared,
+      label = Strings.commonCleared,
       checked = draft.cleared,
       onChange = { onAction(SetCleared(it)) },
     )
@@ -627,7 +627,7 @@ internal fun HeroAmount(
   Row(
     modifier =
       modifier
-        .amountClickable(menu, label = Strings.transactionAmount, onClick = onClick)
+        .amountClickable(menu, label = Strings.commonAmount, onClick = onClick)
         .drawBehind { underline(lineColor, UnderlineWidth.toPx()) }
         .padding(UnderlinePadding),
     verticalAlignment = CenterVertically,
@@ -694,7 +694,7 @@ internal fun FieldRow(
     } else {
       Text(
         modifier = Modifier.weight(1f),
-        text = value ?: Strings.transactionNone,
+        text = value ?: Strings.commonNone,
         fontSize = ValueSize,
         color = if (value == null || !enabled) colors.textTertiary else colors.text,
         fontStyle = if (value == null) Italic else null,
