@@ -1,6 +1,7 @@
 package aktual.detekt.rules
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
@@ -114,12 +115,14 @@ internal class RedundantQualifier(config: Config) :
   ),
   RequiresAnalysisApi {
 
-  private val enabled: Boolean
-    get() = languageVersionSettings.supportsFeature(ContextSensitiveResolutionUsingExpectedType)
+  override fun visitFile(file: PsiFile) {
+    if (languageVersionSettings.supportsFeature(ContextSensitiveResolutionUsingExpectedType)) {
+      super.visitFile(file)
+    }
+  }
 
   override fun visitDotQualifiedExpression(expression: KtDotQualifiedExpression) {
     super.visitDotQualifiedExpression(expression)
-    if (!enabled) return
 
     val selector = expression.selectorExpression as? KtNameReferenceExpression ?: return
     val parent = expression.parent
@@ -140,7 +143,7 @@ internal class RedundantQualifier(config: Config) :
 
   override fun visitCallExpression(expression: KtCallExpression) {
     super.visitCallExpression(expression)
-    if (!enabled || expression.typeArgumentList != null) return
+    if (expression.typeArgumentList != null) return
 
     val callee = expression.calleeExpression as? KtNameReferenceExpression ?: return
     val qualified = qualifiedArguments(expression) ?: return
@@ -181,7 +184,6 @@ internal class RedundantQualifier(config: Config) :
 
   override fun visitTypeReference(typeReference: KtTypeReference) {
     super.visitTypeReference(typeReference)
-    if (!enabled) return
 
     val userType = typeReference.typeElement as? KtUserType ?: return
     if (userType.qualifier == null) return
