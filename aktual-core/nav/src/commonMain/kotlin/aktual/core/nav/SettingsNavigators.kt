@@ -99,3 +99,9 @@ class AdvancedSettingsNavigator(private val stack: NavStack<NavKey>) {
 class ExperimentalSettingsNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.push(ExperimentalSettingsNavRoute())
 }
+
+@Immutable
+class TrustedCertificatesSettingsNavigator(private val stack: NavStack<NavKey>) {
+  operator fun invoke(highlight: SettingsHighlight? = null) =
+    stack.push(TrustedCertificatesSettingsNavRoute(highlight))
+}

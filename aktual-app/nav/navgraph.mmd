@@ -13,6 +13,7 @@ flowchart TD
   transactionSettings["Transaction Settings"]
   systemUiSettings["System UI Settings"]
   securitySettings["Security Settings"]
+  trustedCertificatesSettings["Trusted Certificates Settings"]
   formatSettings["Format Settings"]
   amountSettings["Amount Settings"]
   dateSettings["Date Settings"]
@@ -86,12 +87,14 @@ flowchart TD
   settings --tap transactions--> transactionSettings
   settings --tap system UI--> systemUiSettings
   settings --tap security--> securitySettings
+  settings --tap trusted certificates--> trustedCertificatesSettings
   settings --tap formatting--> formatSettings
   settings --tap app icon--> appIconSettings
   settings --tap search--> searchSettings
   searchSettings --tap result--> themeSettings
   searchSettings --tap result--> systemUiSettings
   searchSettings --tap result--> securitySettings
+  searchSettings --tap result--> trustedCertificatesSettings
   searchSettings --tap result--> formatSettings
   searchSettings --tap result--> amountSettings
   searchSettings --tap result--> barSettings

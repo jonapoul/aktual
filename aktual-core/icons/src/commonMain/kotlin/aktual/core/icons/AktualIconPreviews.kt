@@ -27,6 +27,7 @@ private val aktualIcons =
       ArrowsSynchronize,
       ArrowThickDown,
       ArrowThickUp,
+      Badge,
       Bolt,
       Bookmark,
       Calendar3,

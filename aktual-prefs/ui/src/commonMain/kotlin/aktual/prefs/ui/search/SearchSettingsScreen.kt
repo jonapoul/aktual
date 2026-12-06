@@ -1,6 +1,7 @@
 package aktual.prefs.ui.search
 
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.Badge
 import aktual.core.icons.CloudDownload
 import aktual.core.icons.Pylon
 import aktual.core.icons.SettingsSliderAlternate
@@ -238,6 +239,7 @@ private fun SettingsPage.icon(): ImageVector =
     Theme -> MaterialIcons.Palette
     SystemUi -> AktualIcons.Tuning
     SettingsPage.Security -> MaterialIcons.Security
+    TrustedCertificates -> AktualIcons.Badge
     Format -> MaterialIcons.Numbers
     Amounts -> MaterialIcons.Speed125
     Dates -> MaterialIcons.CalendarViewWeek

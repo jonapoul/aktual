@@ -52,6 +52,7 @@ import aktual.core.l10n.settings_theme_list
 import aktual.core.l10n.settings_theme_system_group
 import aktual.core.l10n.settings_theme_use_system
 import aktual.core.l10n.settings_transactions
+import aktual.core.l10n.settings_trusted_certs
 import aktual.core.l10n.settings_ui_bar_effect
 import aktual.core.l10n.settings_ui_bars_title
 import aktual.core.l10n.settings_ui_blur_alpha
@@ -139,6 +140,7 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
           needsLocation = true,
         ),
       ),
+    SettingsPage.TrustedCertificates to entry(Res.string.settings_trusted_certs),
     SettingsPage.Format to
       entry(
         Res.string.settings_format_group,

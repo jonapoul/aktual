@@ -34,6 +34,8 @@ import aktual.core.nav.ThemeSettingsNavRoute
 import aktual.core.nav.ThemeSettingsNavigator
 import aktual.core.nav.TransactionSettingsNavRoute
 import aktual.core.nav.TransactionSettingsNavigator
+import aktual.core.nav.TrustedCertificatesSettingsNavRoute
+import aktual.core.nav.TrustedCertificatesSettingsNavigator
 import aktual.core.nav.UpdateSettingsNavRoute
 import aktual.core.nav.UpdateSettingsNavigator
 import aktual.di.AppScope
@@ -41,6 +43,7 @@ import aktual.prefs.ui.advanced.AdvancedSettingsScreen
 import aktual.prefs.ui.amounts.AmountSettingsScreen
 import aktual.prefs.ui.appicon.AppIconSettingsScreen
 import aktual.prefs.ui.bars.BarSettingsScreen
+import aktual.prefs.ui.certificates.TrustedCertificatesSettingsScreen
 import aktual.prefs.ui.dates.DateSettingsScreen
 import aktual.prefs.ui.dialogs.DialogSettingsScreen
 import aktual.prefs.ui.experimental.ExperimentalSettingsScreen
@@ -69,6 +72,7 @@ class SettingsNavEntryContributor : NavEntryContributor {
         toThemeSettings = ThemeSettingsNavigator(stack),
         toSystemUiSettings = SystemUiSettingsNavigator(stack),
         toSecuritySettings = SecuritySettingsNavigator(stack),
+        toTrustedCertificatesSettings = TrustedCertificatesSettingsNavigator(stack),
         toFormatSettings = FormatSettingsNavigator(stack),
         toTransactionSettings = TransactionSettingsNavigator(stack),
         toAppIconSettings = AppIconSettingsNavigator(stack),
@@ -111,6 +115,10 @@ class SettingsNavEntryContributor : NavEntryContributor {
 
     entry<SecuritySettingsNavRoute> { route ->
       SecuritySettingsScreen(BackNavigator(stack), route.highlight)
+    }
+
+    entry<TrustedCertificatesSettingsNavRoute> { route ->
+      TrustedCertificatesSettingsScreen(BackNavigator(stack), route.highlight)
     }
 
     entry<FormatSettingsNavRoute> { route ->
