@@ -40,19 +40,18 @@ import aktual.core.nav.TransactionsNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.BackHandler
 import aktual.core.ui.ColorParams
-import aktual.core.ui.CornerFabs
 import aktual.core.ui.DesktopPreview
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HazedPullToRefreshBox
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LandscapePreview
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.SearchFab
+import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.Snackbars
 import aktual.core.ui.TabletPreview
 import aktual.core.ui.isScrollingUp
@@ -396,7 +395,6 @@ internal fun TransactionsScaffold(
     isSearching = false
     onAction(Action.SetQuery(""))
   }
-  BackHandler(enabled = isSearching, onBack = closeSearch)
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
   val pagingItems = pagingData.collectAsLazyPagingItems()
@@ -422,9 +420,6 @@ internal fun TransactionsScaffold(
               isRoot = isRoot,
               reconcileStart = reconcileStart,
               accountChoices = accountChoices,
-              isSearching = isSearching,
-              query = search?.text.orEmpty(),
-              onCloseSearch = closeSearch,
               onAction = onAction,
               onOpenViewOptions = { showViewOptions = true },
             )
@@ -475,7 +470,14 @@ internal fun TransactionsScaffold(
             )
           }
 
-          TransactionsFabs(search != null, isSearching, listState, { isSearching = true }, onAction)
+          TransactionsFabs(
+            search,
+            isSearching,
+            listState,
+            { isSearching = true },
+            closeSearch,
+            onAction,
+          )
         }
       }
     }
@@ -498,27 +500,29 @@ internal fun TransactionsScaffold(
 
 @Composable
 private fun BoxScope.TransactionsFabs(
-  canSearch: Boolean,
+  search: TransactionSearch?,
   isSearching: Boolean,
   listState: LazyListState,
-  onSearch: () -> Unit,
+  onOpenSearch: () -> Unit,
+  onCloseSearch: () -> Unit,
   onAction: OnAction<Action>,
 ) {
+  if (isSearching) HideKeyboardOnScroll(listState)
   val isScrollingUp = listState.isScrollingUp()
-  CornerFabs(
-    start = {
-      SearchFab(
-        contentDescription = Strings.commonSearch,
-        isVisible = canSearch && !isSearching,
-        isFaded = !isScrollingUp,
-        onClick = onSearch,
-      )
-    },
+  SearchCornerFabs(
+    isSearching = isSearching,
+    query = search?.text.orEmpty(),
+    contentDescription = Strings.commonSearch,
+    placeholder = Strings.transactionsSearchPlaceholder,
+    onOpenSearch = onOpenSearch,
+    onCloseSearch = onCloseSearch,
+    onQueryChange = { onAction(Action.SetQuery(it)) },
+    isSearchVisible = search != null,
+    isFaded = !isScrollingUp,
     end = {
       AktualFab(
         text = Strings.commonAdd,
         icon = AktualIcons.Add,
-        isVisible = !isSearching,
         isExpanded = isScrollingUp,
         onClick = { onAction(CreateTransaction) },
       )

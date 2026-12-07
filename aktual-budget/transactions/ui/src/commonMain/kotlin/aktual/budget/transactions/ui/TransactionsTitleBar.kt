@@ -6,7 +6,6 @@ import aktual.budget.transactions.vm.LoadedAccount
 import aktual.budget.transactions.vm.ReconcileStart
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheckCircle1
-import aktual.core.icons.Delete
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Trash
@@ -16,9 +15,7 @@ import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
@@ -32,33 +29,17 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.stringLong
 import aktual.core.ui.transparentTopAppBarColors
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import kotlinx.collections.immutable.ImmutableList
@@ -75,74 +56,44 @@ internal fun TransactionsTitleBar(
   onOpenViewOptions: () -> Unit,
   reconcileStart: ReconcileStart? = null,
   accountChoices: ImmutableList<AccountChoice> = persistentListOf(),
-  isSearching: Boolean = false,
-  query: String = "",
-  onCloseSearch: () -> Unit = {},
 ) {
   val title = loadedAccount.title()
 
-  // Two whole bars faded into each other, so neither side is measured against the other mid-way
-  AnimatedContent(
+  TopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, listState),
-    targetState = isSearching,
-    transitionSpec = { fadeIn(tween(SEARCH_ANIM_MS)) togetherWith fadeOut(tween(SEARCH_ANIM_MS)) },
-  ) { searching ->
-    TopAppBar(
-      colors = colors.transparentTopAppBarColors(),
-      navigationIcon = {
-        if (isRoot && LocalNavDrawerOpener.current != null) {
-          NavDrawerIconButton()
-        } else {
-          NavBackIconButton { onAction(NavBack) }
-        }
-      },
-      title = {
-        if (searching) {
-          TransactionsSearchField(
-            modifier =
-              Modifier.animateEnterExit(
-                enter = slideInHorizontally(tween(SEARCH_ANIM_MS)) { it / SEARCH_SLIDE_FRACTION },
-                exit = slideOutHorizontally(tween(SEARCH_ANIM_MS)) { it / SEARCH_SLIDE_FRACTION },
-              ),
-            initialQuery = query,
-            onQueryChange = { onAction(Action.SetQuery(it)) },
-          )
-        } else if (
-          (loadedAccount is SpecificAccount || loadedAccount == AllAccounts) &&
-            accountChoices.isNotEmpty()
-        ) {
-          AccountSwitcher(
-            title = title,
-            selected = (loadedAccount as? SpecificAccount)?.account?.id,
-            choices = accountChoices,
-            onAction = onAction,
-          )
-        } else {
-          Text(text = title, maxLines = 1, overflow = Ellipsis)
-        }
-      },
-      actions = {
-        if (searching) {
-          AktualIconButton(
-            imageVector = AktualIcons.Delete,
-            contentDescription = Strings.commonCloseSearch,
-            onClick = onCloseSearch,
-          )
-        } else {
-          TransactionsActions(
-            loadedAccount = loadedAccount,
-            reconcileStart = reconcileStart,
-            onOpenViewOptions = onOpenViewOptions,
-            onAction = onAction,
-          )
-        }
-      },
-    )
-  }
+    colors = colors.transparentTopAppBarColors(),
+    navigationIcon = {
+      if (isRoot && LocalNavDrawerOpener.current != null) {
+        NavDrawerIconButton()
+      } else {
+        NavBackIconButton { onAction(NavBack) }
+      }
+    },
+    title = {
+      if (
+        (loadedAccount is SpecificAccount || loadedAccount == AllAccounts) &&
+          accountChoices.isNotEmpty()
+      ) {
+        AccountSwitcher(
+          title = title,
+          selected = (loadedAccount as? SpecificAccount)?.account?.id,
+          choices = accountChoices,
+          onAction = onAction,
+        )
+      } else {
+        Text(text = title, maxLines = 1, overflow = Ellipsis)
+      }
+    },
+    actions = {
+      TransactionsActions(
+        loadedAccount = loadedAccount,
+        reconcileStart = reconcileStart,
+        onOpenViewOptions = onOpenViewOptions,
+        onAction = onAction,
+      )
+    },
+  )
 }
-
-private const val SEARCH_ANIM_MS = 200
-private const val SEARCH_SLIDE_FRACTION = 8
 
 @Composable
 private fun LoadedAccount.title(): String =
@@ -185,36 +136,6 @@ private fun TransactionsActions(
       onAction = onAction,
     )
   }
-}
-
-@Composable
-private fun TransactionsSearchField(
-  initialQuery: String,
-  onQueryChange: (String) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val state = rememberTextFieldState(initialText = initialQuery)
-  val focusRequester = remember { FocusRequester() }
-  val focusManager = LocalFocusManager.current
-  val currentOnQueryChange by rememberUpdatedState(onQueryChange)
-
-  // Opened from the search button, not reopened with a query already set
-  LaunchedEffect(Unit) { if (initialQuery.isEmpty()) focusRequester.requestFocus() }
-
-  LaunchedEffect(state) {
-    snapshotFlow { state.text.toString() }.collect { currentOnQueryChange(it) }
-  }
-
-  AktualTextField(
-    modifier = modifier.focusRequester(focusRequester).fillMaxWidth(),
-    state = state,
-    singleLine = true,
-    placeholderText = Strings.transactionsSearchPlaceholder,
-    showBorder = false,
-    textStyle = typography.bodyLarge,
-    keyboardOptions = KeyboardOptions(imeAction = Search),
-    onKeyboardAction = { focusManager.clearFocus() },
-  )
 }
 
 @Composable
@@ -319,26 +240,6 @@ private fun PreviewTransactionsTitleBar(
       onOpenViewOptions = {},
     )
   }
-
-@Preview
-@Composable
-private fun PreviewTransactionsTitleBarSearching(
-  @PreviewParameter(SearchQueryProvider::class) params: ColorParams<String>,
-) =
-  PreviewWithColorParams(params) {
-    TransactionsTitleBar(
-      hazeState = rememberHazedTopBarState(),
-      listState = rememberLazyListState(),
-      loadedAccount = LoadedAccount.SpecificAccount(PREVIEW_ACCOUNT),
-      isRoot = true,
-      onAction = {},
-      onOpenViewOptions = {},
-      isSearching = true,
-      query = this,
-    )
-  }
-
-private class SearchQueryProvider : ColorParamsProvider<String>("groceries")
 
 private class TransactionsTitleBarProvider :
   ColorParamsProvider<LoadedAccount>(

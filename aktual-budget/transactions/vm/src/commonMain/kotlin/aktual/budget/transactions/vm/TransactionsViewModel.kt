@@ -44,13 +44,11 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -60,7 +58,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
@@ -211,15 +208,11 @@ internal constructor(
       }
       .stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), SavedFiltersState())
 
-  // The search the list is narrowed by. Typing is debounced, but clearing the text and changing
-  // the conditions apply at once. Null for an empty search, or a list that ignores it
-  @OptIn(FlowPreview::class)
+  // The search the list is narrowed by. The search field debounces typing, so this doesn't. Null
+  // for an empty search, or a list that ignores it
   private val activeSearch: StateFlow<TransactionSearch?> =
     combine(
-        filters.search
-          .map { it.trimmed().text }
-          .distinctUntilChanged()
-          .debounce { text -> if (text.isEmpty()) ZERO else QUERY_DEBOUNCE },
+        filters.search.map { it.trimmed().text }.distinctUntilChanged(),
         filters.search.map { it.conditions }.distinctUntilChanged(),
         ::TransactionSearch,
       )
@@ -470,7 +463,6 @@ internal constructor(
   private fun Accounts.isLinked() = account_sync_source != null && account_id != null
 }
 
-private val QUERY_DEBOUNCE = 300.milliseconds
 private const val STOP_TIMEOUT_MS = 5_000L
 
 // Whitespace around the text matches nothing, so it doesn't make a different search
