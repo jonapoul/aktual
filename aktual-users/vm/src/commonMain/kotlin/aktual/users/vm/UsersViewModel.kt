@@ -8,7 +8,7 @@ import aktual.api.model.admin.User
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -137,13 +137,7 @@ internal constructor(
     action: String,
     block: suspend () -> AdminResponse<T>,
   ): AdminResponse<T>? =
-    runCatchingCancellable(
-      attempt = { block() },
-      onFailure = { e ->
-        log.e(e) { "Failed $action user" }
-        null
-      },
-    )
+    runSuspendCatching(block).onFailure { e -> log.e(e) { "Failed $action user" } }.getOrNull()
 
   fun delete(user: UserItem) {
     mutableSheet.update { DeleteUser(user) }
@@ -155,14 +149,11 @@ internal constructor(
     mutableSheet.update { sheet.copy(isBusy = true, failure = null) }
 
     viewModelScope.launch {
-      val response =
-        runCatchingCancellable(
-          attempt = { api.delete(listOf(sheet.user.id)) },
-          onFailure = { e ->
-            log.e(e) { "Failed deleting user" }
-            null
-          },
-        )
+      val response = runSuspendCatching {
+        api.delete(listOf(sheet.user.id))
+      }
+        .onFailure { e -> log.e(e) { "Failed deleting user" } }
+        .getOrNull()
 
       if (response is Success) {
         mutableSheet.update { null }
@@ -185,23 +176,21 @@ internal constructor(
   }
 
   private suspend fun fetch(): UsersState =
-    runCatchingCancellable(
-      attempt = {
-        when (val response = api.list()) {
-          is Success -> {
-            val users = response.data.map { it.toItem() }.sortedWith(USER_ORDER)
-            if (users.isEmpty()) Empty else Loaded(users.toImmutableList())
-          }
+    runSuspendCatching(::fetchUsers).getOrElse { e ->
+      log.e(e) { "Failed loading users" }
+      Failure(e.requireMessage())
+    }
 
-          is Failed -> Failure(response.reason?.reason)
-          AdminResponse.Unsupported -> Unsupported
-        }
-      },
-      onFailure = { e ->
-        log.e(e) { "Failed loading users" }
-        Failure(e.requireMessage())
-      },
-    )
+  private suspend fun fetchUsers(): UsersState =
+    when (val response = api.list()) {
+      is Success -> {
+        val users = response.data.map { it.toItem() }.sortedWith(USER_ORDER)
+        if (users.isEmpty()) Empty else Loaded(users.toImmutableList())
+      }
+
+      is Failed -> Failure(response.reason?.reason)
+      AdminResponse.Unsupported -> Unsupported
+    }
 
   private fun UsersState.without(id: UserId): UsersState {
     if (this !is Loaded) return this

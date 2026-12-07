@@ -19,7 +19,7 @@ import aktual.core.model.BudgetServer
 import aktual.core.model.KeyId
 import aktual.core.utils.EncryptionKeys
 import aktual.core.utils.UuidGenerator
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
@@ -65,25 +65,27 @@ internal constructor(
   }
 
   private suspend fun checkKey(cloudFileId: BudgetId): ResetSyncResult.Failure? =
-    runCatchingCancellable<ResetSyncResult.Failure?>(
-      attempt = {
-        val serverKeyId = api.fetchKeyId(cloudFileId)
-        val localKeyId = preferences[EncryptKeyId]?.let(::KeyId)
-        val isValid = serverKeyId == localKeyId && (localKeyId == null || keys[localKeyId] != null)
-        if (isValid) null else FileHasNewKey
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed checking the key of $cloudFileId" }
-        Unreachable
-      },
+    runSuspendCatching {
+      isKeyValid(cloudFileId)
+    }
+    .onFailure { e -> log.w(e) { "Failed checking the key of $cloudFileId" } }
+    .fold(
+      onSuccess = { isValid -> if (isValid) null else FileHasNewKey },
+      onFailure = { Unreachable },
     )
 
+  private suspend fun isKeyValid(cloudFileId: BudgetId): Boolean {
+    val serverKeyId = api.fetchKeyId(cloudFileId)
+    val localKeyId = preferences[EncryptKeyId]?.let(::KeyId)
+    return serverKeyId == localKeyId && (localKeyId == null || keys[localKeyId] != null)
+  }
+
   private suspend fun resetOnServer(cloudFileId: BudgetId): ResetSyncResult.Failure? =
-    runCatchingCancellable<ResetSyncResult.Failure?>(
-      attempt = {
-        api.resetBudget(cloudFileId)
-        null
-      },
+    runSuspendCatching {
+      api.resetBudget(cloudFileId)
+    }
+    .fold(
+      onSuccess = { null },
       onFailure = { e ->
         log.w(e) { "Failed resetting $cloudFileId on the server" }
         if (e is ResetRejectedException) {

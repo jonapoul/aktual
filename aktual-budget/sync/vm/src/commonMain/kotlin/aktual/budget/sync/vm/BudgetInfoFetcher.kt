@@ -8,7 +8,7 @@ import aktual.budget.model.BudgetId
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
@@ -57,9 +57,8 @@ internal constructor(
   }
 
   // The body isn't always JSON, e.g. a 403 comes back as HTML
-  private suspend fun ResponseException.parseFailure(): Result =
-    runCatchingCancellable(
-      attempt = { Result.HttpFailure(response.body<GetUserFileInfoResponse.Failure>().reason) },
-      onFailure = { Result.HttpFailure(FailureReason("http-${response.status.value}")) },
-    )
+  private suspend fun ResponseException.parseFailure(): Result = runSuspendCatching {
+    Result.HttpFailure(response.body<GetUserFileInfoResponse.Failure>().reason)
+  }
+    .getOrElse { Result.HttpFailure(FailureReason("http-${response.status.value}")) }
 }

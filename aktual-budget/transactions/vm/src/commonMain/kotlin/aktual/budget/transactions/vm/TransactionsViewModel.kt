@@ -21,8 +21,9 @@ import aktual.budget.transactions.domain.TransactionFilters
 import aktual.budget.transactions.vm.LoadedAccount.Loading
 import aktual.budget.transactions.vm.LoadedAccount.SpecificAccount
 import aktual.core.utils.combineStates
+import aktual.core.utils.finally
 import aktual.core.utils.mapState
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.core.utils.stateInCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -304,10 +305,8 @@ internal constructor(
   fun setAccountOption(option: AccountOption, enabled: Boolean) {
     val account = accountId ?: return
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { display.setAccountOption(account, option, enabled) },
-        onFailure = { e -> log.w(e) { "Failed setting $option" } },
-      )
+      runSuspendCatching { display.setAccountOption(account, option, enabled) }
+        .onFailure { e -> log.w(e) { "Failed setting $option" } }
     }
   }
 
@@ -346,30 +345,28 @@ internal constructor(
   fun deleteSavedFilter() {
     val applied = savedFiltersState.value.applied ?: return
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { savedFilters.delete(applied.id) },
-        onFailure = { e -> log.e(e) { "Failed deleting filter ${applied.id}" } },
-      )
+      runSuspendCatching { savedFilters.delete(applied.id) }
+        .onFailure { e -> log.e(e) { "Failed deleting filter ${applied.id}" } }
     }
   }
 
   private fun saveFilter(save: suspend () -> SaveFilterResult) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          when (val result = save()) {
-            is Saved -> filters.saved(result.id)
-            is NameTaken -> mutableEvents.trySend(TransactionsEvent.FilterNameTaken(result.name))
-            is ConditionsTaken ->
-              mutableEvents.trySend(TransactionsEvent.FilterConditionsTaken(result.name))
-            NameRequired -> log.w { "Not saving a filter without a name" }
-          }
-        },
-        onFailure = { e ->
+      runSuspendCatching { onSaveFilterResult(save()) }
+        .onFailure { e ->
           log.e(e) { "Failed saving filter" }
           mutableEvents.trySend(SaveFilterFailed)
-        },
-      )
+        }
+    }
+  }
+
+  private fun onSaveFilterResult(result: SaveFilterResult) {
+    when (result) {
+      is Saved -> filters.saved(result.id)
+      is NameTaken -> mutableEvents.trySend(TransactionsEvent.FilterNameTaken(result.name))
+      is ConditionsTaken ->
+        mutableEvents.trySend(TransactionsEvent.FilterConditionsTaken(result.name))
+      NameRequired -> log.w { "Not saving a filter without a name" }
     }
   }
 
@@ -386,34 +383,30 @@ internal constructor(
     val account = accountId ?: return
     if (deleteJob?.isActive == true) return
     deleteJob = viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val loginRemoved = actions.deleteAccount(account)
-          log.i { "Deleted account $account" }
-          mutableEvents.trySend(if (loginRemoved) AccountDeleted else AccountDeletedBankLoginKept)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val loginRemoved = actions.deleteAccount(account)
+        log.i { "Deleted account $account" }
+        mutableEvents.trySend(if (loginRemoved) AccountDeleted else AccountDeletedBankLoginKept)
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting account $account" }
           mutableEvents.trySend(DeleteAccountFailed)
-        },
-      )
+        }
     }
   }
 
   fun deleteTransaction(id: TransactionId) {
     if (deleteTransactionJob?.isActive == true) return
     deleteTransactionJob = viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          actions.deleteTransaction(id)
-          log.i { "Deleted transaction $id" }
-          mutableEvents.trySend(TransactionDeleted)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        actions.deleteTransaction(id)
+        log.i { "Deleted transaction $id" }
+        mutableEvents.trySend(TransactionDeleted)
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting transaction $id" }
           mutableEvents.trySend(DeleteTransactionFailed)
-        },
-      )
+        }
     }
   }
 
@@ -459,14 +452,12 @@ internal constructor(
     if (reconcileJob?.isActive == true) return
     reconcileJob = viewModelScope.launch {
       mutableReconcileBusy.update { true }
-      runCatchingCancellable(
-        attempt = { block() },
-        onFailure = { e ->
+      runSuspendCatching(block)
+        .onFailure { e ->
           log.e(e) { failure }
           mutableEvents.trySend(ReconcileFailed)
-        },
-        finally = { mutableReconcileBusy.update { false } },
-      )
+        }
+        .finally { mutableReconcileBusy.update { false } }
     }
   }
 

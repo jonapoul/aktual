@@ -8,7 +8,7 @@ import aktual.budget.budgeting.domain.OrderedGroup
 import aktual.budget.budgeting.domain.UndoToken
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -58,13 +58,11 @@ internal constructor(
 
   fun startAdd() {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val groups = order.load().map { GroupChoice(it.id, it.name, it.isIncome) }
-          mutableDialog.update { CategoryDialog.Add(groups.toImmutableList()) }
-        },
-        onFailure = { e -> log.e(e) { "Failed loading groups" } },
-      )
+      runSuspendCatching {
+        val groups = order.load().map { GroupChoice(it.id, it.name, it.isIncome) }
+        mutableDialog.update { CategoryDialog.Add(groups.toImmutableList()) }
+      }
+        .onFailure { e -> log.e(e) { "Failed loading groups" } }
     }
   }
 
@@ -73,16 +71,14 @@ internal constructor(
   fun startDelete(target: CategoryTarget) {
     mutableDialog.update { CategoryDialog.Delete(target, Checking) }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val transfer = transferFor(target)
-          updateDialog<CategoryDialog.Delete> { it.copy(transfer = transfer) }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val transfer = transferFor(target)
+        updateDialog<CategoryDialog.Delete> { it.copy(transfer = transfer) }
+      }
+        .onFailure { e ->
           log.e(e) { "Failed checking whether $target needs a transfer" }
           updateDialog<CategoryDialog.Delete> { it.copy(status = Failed) }
-        },
-      )
+        }
     }
   }
 
@@ -131,35 +127,33 @@ internal constructor(
     if (dialog.transfer == Checking) return
     updateDialog<CategoryDialog.Delete> { it.copy(status = Saving) }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val token =
-            when (val target = dialog.target) {
-              is Category -> categoryWriter.deleteCategory(target.id, transferTo)
-              is Group -> categoryWriter.deleteGroup(target.id, transferTo)
-            }
-          lastUndo = token
-          mutableDialog.update { null }
-          mutableEvents.tryEmit(CategoryEditEvent.Deleted(token))
-        },
-        onFailure = { e ->
+      runSuspendCatching { delete(dialog.target, transferTo) }
+        .onFailure { e ->
           log.e(e) { "Failed deleting ${dialog.target}" }
           updateDialog<CategoryDialog.Delete> { it.copy(status = Failed) }
-        },
-      )
+        }
     }
+  }
+
+  private suspend fun delete(target: CategoryTarget, transferTo: CategoryId?) {
+    val token =
+      when (target) {
+        is Category -> categoryWriter.deleteCategory(target.id, transferTo)
+        is Group -> categoryWriter.deleteGroup(target.id, transferTo)
+      }
+    lastUndo = token
+    mutableDialog.update { null }
+    mutableEvents.tryEmit(CategoryEditEvent.Deleted(token))
   }
 
   fun setGroupHidden(id: CategoryGroupId, hidden: Boolean) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val token = categoryWriter.setGroupHidden(id, hidden)
-          lastUndo = token
-          mutableEvents.tryEmit(CategoryEditEvent.Updated(token))
-        },
-        onFailure = { e -> log.e(e) { "Failed to set $id hidden = $hidden" } },
-      )
+      runSuspendCatching {
+        val token = categoryWriter.setGroupHidden(id, hidden)
+        lastUndo = token
+        mutableEvents.tryEmit(CategoryEditEvent.Updated(token))
+      }
+        .onFailure { e -> log.e(e) { "Failed to set $id hidden = $hidden" } }
     }
   }
 
@@ -169,10 +163,8 @@ internal constructor(
     if (lastUndo !== token) return
     lastUndo = null
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { budgetWriter.undo(token) },
-        onFailure = { e -> log.e(e) { "Failed to undo" } },
-      )
+      runSuspendCatching { budgetWriter.undo(token) }
+        .onFailure { e -> log.e(e) { "Failed to undo" } }
     }
   }
 
@@ -184,20 +176,19 @@ internal constructor(
     if (dialog.status == Saving) return
     updateDialog<D> { update(it, Saving) }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          when (action()) {
+      runSuspendCatching(action)
+        .onSuccess { result ->
+          when (result) {
             is Saved<*> -> mutableDialog.update { null }
             Duplicate -> updateDialog<D> { update(it, Duplicate) }
             // The dialogs don't allow blank names
             Blank -> updateDialog<D> { update(it, Editing) }
           }
-        },
-        onFailure = { e ->
+        }
+        .onFailure { e ->
           log.e(e) { "Failed saving $dialog" }
           updateDialog<D> { update(it, Failed) }
-        },
-      )
+        }
     }
   }
 

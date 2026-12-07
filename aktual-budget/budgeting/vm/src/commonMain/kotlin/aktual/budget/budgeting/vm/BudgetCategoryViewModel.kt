@@ -5,7 +5,7 @@ import aktual.budget.budgeting.domain.BudgetMonthCalculator
 import aktual.budget.budgeting.domain.BudgetWriter
 import aktual.budget.model.CategoryId
 import aktual.core.utils.Calendar
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -86,10 +86,8 @@ internal constructor(
   // The calculator picks up the change
   fun setHidden(hidden: Boolean) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { writer.setCategoryHidden(category, hidden) },
-        onFailure = { e -> log.e(e) { "Failed to set $category hidden = $hidden" } },
-      )
+      runSuspendCatching { writer.setCategoryHidden(category, hidden) }
+        .onFailure { e -> log.e(e) { "Failed to set $category hidden = $hidden" } }
     }
   }
 

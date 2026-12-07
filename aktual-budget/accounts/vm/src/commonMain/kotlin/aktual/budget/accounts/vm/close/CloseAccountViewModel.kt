@@ -12,7 +12,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.Amount.Companion.Zero
 import aktual.budget.model.CategoryId
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -144,25 +144,19 @@ internal constructor(
     isWorking.update { true }
     workError.update { null }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { work() },
-        onFailure = { e ->
-          log.e(e) { "Failed $description account $accountId" }
-          workError.update { e.requireMessage() }
-          isWorking.update { false }
-        },
-      )
+      runSuspendCatching(work).onFailure { e ->
+        log.e(e) { "Failed $description account $accountId" }
+        workError.update { e.requireMessage() }
+        isWorking.update { false }
+      }
     }
   }
 
-  private suspend fun unlink(): Boolean =
-    runCatchingCancellable(
-      attempt = { linker.unlink(accountId) },
-      onFailure = { e ->
-        log.w(e) { "Closed $accountId but failed unlinking it" }
-        false
-      },
-    )
+  private suspend fun unlink(): Boolean = runSuspendCatching {
+    linker.unlink(accountId)
+  }
+    .onFailure { e -> log.w(e) { "Closed $accountId but failed unlinking it" } }
+    .getOrDefault(false)
 
   private fun ready(source: Source, choices: Choices): Ready {
     val account = source.account

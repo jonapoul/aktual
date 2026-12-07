@@ -3,7 +3,7 @@ package aktual.about.data
 import aktual.about.data.LatestReleaseState.UpdateAvailable
 import aktual.core.model.BuildConfig
 import aktual.core.utils.CoroutineContexts
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import dev.zacsweers.metro.Inject
 import github.api.GithubApi
 import github.api.model.GithubRelease
@@ -21,10 +21,7 @@ internal constructor(
   private val buildConfig: BuildConfig,
 ) {
   suspend fun fetchLatestRelease(): LatestReleaseState =
-    runCatchingCancellable(
-      attempt = { fetch() },
-      onFailure = { it.toFailure() },
-    )
+    runSuspendCatching(::fetch).getOrElse { it.toFailure() }
 
   private suspend fun fetch(): LatestReleaseState {
     val releases =

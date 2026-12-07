@@ -7,7 +7,7 @@ import aktual.budget.payees.domain.PayeeMerger
 import aktual.budget.rules.domain.PayeeRename
 import aktual.budget.rules.domain.PayeeRenameRules
 import aktual.budget.transactions.domain.TransactionDraft
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.log
 import dev.zacsweers.metro.Inject
@@ -27,14 +27,11 @@ internal class UnusedPayeesFinder(
     before: TransactionDraft,
     after: TransactionDraft,
     transfers: Map<PayeeId, AccountId>,
-  ): UnusedPayees? =
-    runCatchingCancellable(
-      attempt = { unusedPayees(before, after, transfers) },
-      onFailure = { e ->
-        log.w(e) { "Failed finding unused payees" }
-        null
-      },
-    )
+  ): UnusedPayees? = runSuspendCatching {
+    unusedPayees(before, after, transfers)
+  }
+    .onFailure { e -> log.w(e) { "Failed finding unused payees" } }
+    .getOrNull()
 
   // Merges the unused payees, and if asked adds a rule renaming them when they're imported again
   suspend fun merge(unused: UnusedPayees, addRenameRule: Boolean): EditTransactionEvent {
@@ -47,13 +44,11 @@ internal class UnusedPayeesFinder(
   // The undo snackbar outlives the screen, so this runs in the budget's scope
   fun undo(event: EditTransactionEvent.MergedPayees) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          event.rename?.let { renameRules.undo(it) }
-          payeeMerger.undo(event.merge)
-        },
-        onFailure = { e -> log.e(e) { "Failed undoing merge into ${event.payees.target.id}" } },
-      )
+      runSuspendCatching {
+        event.rename?.let { renameRules.undo(it) }
+        payeeMerger.undo(event.merge)
+      }
+        .onFailure { e -> log.e(e) { "Failed undoing merge into ${event.payees.target.id}" } }
     }
   }
 
@@ -77,14 +72,11 @@ internal class UnusedPayeesFinder(
     payeeDao.name(id)?.let { EntityOption(id, it) }
 
   // The merge's already done, so a rule that fails to save is only logged
-  private suspend fun addRenameRule(unused: UnusedPayees): PayeeRename? =
-    runCatchingCancellable(
-      attempt = { renameRules.add(unused.payees.map { it.name }, unused.target.id) },
-      onFailure = { e ->
-        log.w(e) { "Failed adding rename rule to ${unused.target.id}" }
-        null
-      },
-    )
+  private suspend fun addRenameRule(unused: UnusedPayees): PayeeRename? = runSuspendCatching {
+    renameRules.add(unused.payees.map { it.name }, unused.target.id)
+  }
+    .onFailure { e -> log.w(e) { "Failed adding rename rule to ${unused.target.id}" } }
+    .getOrNull()
 
   private fun TransactionDraft.payees(): Set<PayeeId> =
     (listOf(fields.payee) + parts.map { it.payee }).filterNotNullTo(LinkedHashSet())

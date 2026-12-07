@@ -12,7 +12,7 @@ import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import aktual.prefs.KeyPreferences
 import dev.zacsweers.metro.Inject
@@ -34,21 +34,18 @@ internal constructor(
 ) {
   suspend operator fun invoke(budgetId: BudgetId, keyPassword: Password): FetchKeyResult {
     log.d { "Fetching key for $budgetId" }
-    val response =
-      runCatchingCancellable(
-        attempt = {
-          val request = GetUserKeyRequest(budgetId, token)
-          withContext(contexts.io) { syncApi.fetchUserKey(request) }
-        },
-        onFailure = { e ->
-          if (e is ResponseException) {
-            log.e(e) { "Failed fetching key for $budgetId" }
-            return e.parseFailure()
-          }
-          log.e(e) { "Failed fetching key for $budgetId" }
-          return FetchKeyResult.IOFailure(e.requireMessage())
-        },
-      )
+    val response = runSuspendCatching {
+      val request = GetUserKeyRequest(budgetId, token)
+      withContext(contexts.io) { syncApi.fetchUserKey(request) }
+    }
+      .getOrElse { e ->
+        log.e(e) { "Failed fetching key for $budgetId" }
+        return if (e is ResponseException) {
+          e.parseFailure()
+        } else {
+          FetchKeyResult.IOFailure(e.requireMessage())
+        }
+      }
 
     val (keyId, salt, test) = response.data
     val iterations = keyDerivationIterations(test.kdf?.algorithm, test.kdf?.iterations)
@@ -86,13 +83,8 @@ internal constructor(
   }
 
   // The body isn't always JSON, e.g. a 403 comes back as HTML
-  private suspend fun ResponseException.parseFailure(): FetchKeyResult =
-    runCatchingCancellable(
-      attempt = {
-        FetchKeyResult.ResponseFailure(response.body<GetUserKeyResponse.Failure>().reason)
-      },
-      onFailure = {
-        FetchKeyResult.ResponseFailure(FailureReason("http-${response.status.value}"))
-      },
-    )
+  private suspend fun ResponseException.parseFailure(): FetchKeyResult = runSuspendCatching {
+    FetchKeyResult.ResponseFailure(response.body<GetUserKeyResponse.Failure>().reason)
+  }
+    .getOrElse { FetchKeyResult.ResponseFailure(FailureReason("http-${response.status.value}")) }
 }

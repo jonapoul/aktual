@@ -6,6 +6,7 @@ import aktual.api.model.sync.EncryptMeta
 import aktual.budget.encryption.FileEncrypter
 import aktual.budget.encryption.Meta
 import aktual.budget.model.BudgetId
+import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
 import aktual.budget.utils.BudgetExporter
@@ -19,11 +20,12 @@ import aktual.core.model.KeyId
 import aktual.core.utils.Calendar
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.UuidGenerator
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import okio.Path
@@ -51,61 +53,70 @@ internal constructor(
     val keyId = metadata[EncryptKeyId]?.let(::KeyId)
     val cloudFileId = metadata[CloudFileId] ?: uuids(::BudgetId)
     val tempFiles = mutableListOf<Path>()
-    return runCatchingCancellable<UploadResult>(
-      attempt = {
-        val zipPath = exporter.export().path.also(tempFiles::add)
-        var uploadPath = zipPath
-        var meta: EncryptMeta? = null
-        if (keyId != null) {
-          when (val result = encrypter(cloudFileId, keyId, zipPath)) {
-            is EncryptedFile -> {
-              uploadPath = result.path.also(tempFiles::add)
-              meta = result.meta.toApi()
-            }
-            is EncryptedBuffer -> error("Expected a file, got $result")
-            MissingKey -> return@runCatchingCancellable MissingKey
-            is Failure -> {
-              log.w { "Failed encrypting $cloudFileId: $result" }
-              return@runCatchingCancellable EncryptFailed
-            }
+    // A real finally, so the temp files are deleted on cancellation too
+    return try {
+      runSuspendCatching { uploadZip(cloudFileId, keyId, metadata, tempFiles) }
+        .getOrElse { e ->
+          log.w(e) { "Failed uploading as $cloudFileId" }
+          if (e is UploadRejectedException) {
+            UploadResult.Rejected(e.reason.reason)
+          } else {
+            @Suppress("RedundantQualifier") UploadResult.Unreachable
           }
         }
+    } finally {
+      // The rule doesn't see NonCancellable when it's combined with another context
+      @Suppress("SuspendFunInFinallySection")
+      withContext(NonCancellable + contexts.io) {
+        tempFiles.forEach { path -> files.fileSystem.delete(path, mustExist = false) }
+      }
+    }
+  }
 
-        val zip = withContext(contexts.io) { files.fileSystem.read(uploadPath) { readByteArray() } }
-        val groupId =
-          api.uploadBudget(
-            id = cloudFileId,
-            name = metadata[BudgetName].orEmpty(),
-            groupId = metadata[GroupId],
-            zip = zip,
-            meta = meta,
-          )
-        preferences.update { previous ->
-          previous
-            .set(CloudFileId, cloudFileId)
-            .set(GroupId, groupId)
-            .set(LastUploaded, calendar.today())
+  private suspend fun uploadZip(
+    cloudFileId: BudgetId,
+    keyId: KeyId?,
+    metadata: DbMetadata,
+    tempFiles: MutableList<Path>,
+  ): UploadResult {
+    val zipPath = exporter.export().path.also(tempFiles::add)
+    var uploadPath = zipPath
+    var meta: EncryptMeta? = null
+    if (keyId != null) {
+      when (val result = encrypter(cloudFileId, keyId, zipPath)) {
+        is EncryptedFile -> {
+          uploadPath = result.path.also(tempFiles::add)
+          meta = result.meta.toApi()
         }
-        log.i { "Uploaded as $cloudFileId" }
+        is EncryptedBuffer -> error("Expected a file, got $result")
+        MissingKey -> return MissingKey
+        is Failure -> {
+          log.w { "Failed encrypting $cloudFileId: $result" }
+          return EncryptFailed
+        }
+      }
+    }
 
-        // Fills the server's empty message log
-        sync.schedule()
-        Success
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed uploading as $cloudFileId" }
-        if (e is UploadRejectedException) {
-          UploadResult.Rejected(e.reason.reason)
-        } else {
-          @Suppress("RedundantQualifier") UploadResult.Unreachable
-        }
-      },
-      finally = {
-        withContext(contexts.io) {
-          tempFiles.forEach { path -> files.fileSystem.delete(path, mustExist = false) }
-        }
-      },
-    )
+    val zip = withContext(contexts.io) { files.fileSystem.read(uploadPath) { readByteArray() } }
+    val groupId =
+      api.uploadBudget(
+        id = cloudFileId,
+        name = metadata[BudgetName].orEmpty(),
+        groupId = metadata[GroupId],
+        zip = zip,
+        meta = meta,
+      )
+    preferences.update { previous ->
+      previous
+        .set(CloudFileId, cloudFileId)
+        .set(GroupId, groupId)
+        .set(LastUploaded, calendar.today())
+    }
+    log.i { "Uploaded as $cloudFileId" }
+
+    // Fills the server's empty message log
+    sync.schedule()
+    return Success
   }
 
   private fun Meta.toApi() =

@@ -18,7 +18,7 @@ import aktual.budget.utils.BudgetSync
 import aktual.budget.utils.SyncEvents
 import aktual.budget.utils.SyncOutcome
 import aktual.core.utils.Calendar
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.Initializable
@@ -89,16 +89,15 @@ internal constructor(
     if (outcome == Succeeded) budgetPrefs.update { it.set(LastScheduleRun, today) }
   }
 
-  private suspend fun tryAdvance(today: LocalDate, canPost: Boolean): Run? =
-    runCatchingCancellable(
-      attempt = { mutex.withLock { advance(today, canPost) } },
-      onFailure = { e ->
-        // The database closes with the budget, which can happen while this is still running
-        currentCoroutineContext().ensureActive()
-        log.e(e) { "Failed advancing schedules" }
-        null
-      },
-    )
+  private suspend fun tryAdvance(today: LocalDate, canPost: Boolean): Run? = runSuspendCatching {
+    mutex.withLock { advance(today, canPost) }
+  }
+    .getOrElse { e ->
+      // The database closes with the budget, which can happen while this is still running
+      currentCoroutineContext().ensureActive()
+      log.e(e) { "Failed advancing schedules" }
+      null
+    }
 
   private suspend fun advance(today: LocalDate, canPost: Boolean): Run {
     val openAccounts = accountDao.getAllActive().mapTo(mutableSetOf()) { it.id }

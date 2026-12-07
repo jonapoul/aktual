@@ -4,7 +4,7 @@ import aktual.api.client.SyncApi
 import aktual.budget.model.BudgetId
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.plugins.ResponseException
@@ -23,12 +23,11 @@ internal constructor(
   private val syncApi: SyncApi,
   private val contexts: CoroutineContexts,
 ) {
-  suspend fun isDenied(cloudFileId: BudgetId): Boolean =
-    runCatchingCancellable(
-      attempt = {
-        withContext(contexts.io) { syncApi.fetchUserFileInfo(token, cloudFileId) }
-        false
-      },
+  suspend fun isDenied(cloudFileId: BudgetId): Boolean = runSuspendCatching {
+    withContext(contexts.io) { syncApi.fetchUserFileInfo(token, cloudFileId) }
+  }
+    .fold(
+      onSuccess = { false },
       onFailure = { e ->
         val denied = e is ResponseException && e.response.status == Forbidden
         log.d(e) { "Access check for $cloudFileId failed, denied = $denied" }

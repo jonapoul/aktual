@@ -12,11 +12,12 @@ import aktual.budget.utils.ImportResult
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.UuidGenerator
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import java.io.InputStream
 import kotlinx.coroutines.withContext
+import okio.Path
 import okio.buffer
 
 /** Imports a zip in Actual's export format as a new local budget. */
@@ -30,23 +31,27 @@ internal class ZipBudgetImporter(
   suspend fun import(open: () -> InputStream): ZipImport {
     val id = uuids { BudgetId(it) }
     val zip = files.tmp(mkdirs = true) / "$id-import.zip"
+    // A real finally, so the copied zip is deleted on cancellation too
     val result =
-      runCatchingCancellable(
-        attempt = {
-          withContext(contexts.io) {
-            open().use { input ->
-              files.fileSystem.sink(zip).buffer().outputStream().use { input.copyTo(it) }
-            }
+      try {
+        runSuspendCatching { import(id, zip, open) }
+          .getOrElse { e ->
+            log.e(e) { "Failed reading import file" }
+            ImportResult.OtherFailure(e.requireMessage())
           }
-          importer(id, zip, server = null) { meta -> meta.set(Id, id.value) - CLEARED_KEYS }
-        },
-        onFailure = { e ->
-          log.e(e) { "Failed reading import file" }
-          ImportResult.OtherFailure(e.requireMessage())
-        },
-        finally = { files.fileSystem.delete(zip, mustExist = false) },
-      )
+      } finally {
+        files.fileSystem.delete(zip, mustExist = false)
+      }
     return ZipImport(id, result)
+  }
+
+  private suspend fun import(id: BudgetId, zip: Path, open: () -> InputStream): ImportResult {
+    withContext(contexts.io) {
+      open().use { input ->
+        files.fileSystem.sink(zip).buffer().outputStream().use { input.copyTo(it) }
+      }
+    }
+    return importer(id, zip, server = null) { meta -> meta.set(Id, id.value) - CLEARED_KEYS }
   }
 
   private companion object {

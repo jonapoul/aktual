@@ -14,8 +14,9 @@ import aktual.budget.model.AccountSyncSource
 import aktual.budget.model.BudgetId
 import aktual.core.model.BudgetServer
 import aktual.core.model.isApiKeySession
+import aktual.core.utils.finally
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -121,24 +122,24 @@ internal constructor(
     loadJob?.cancel()
     loadJob = viewModelScope.launch {
       val sources =
-        runCatchingCancellable(
-          attempt = {
-            val accounts = loadAccounts()
-            mutableAccounts.update { accounts }
-            mutableFailure.update { null }
-            accounts.linked.keys
-          },
-          onFailure = { e ->
+        runSuspendCatching(::loadLinkedSources)
+          .onFailure { e ->
             log.e(e) { "Failed loading bank sync accounts" }
             mutableFailure.update { e.requireMessage() }
-            emptySet()
-          },
-          finally = { mutableIsLoading.update { false } },
-        )
+          }
+          .finally { mutableIsLoading.update { false } }
+          .getOrDefault(emptySet())
 
       // Show the accounts straight away, then fill in each provider's status as it arrives
       checkProviders(sources)
     }
+  }
+
+  private suspend fun loadLinkedSources(): Set<AccountSyncSource> {
+    val accounts = loadAccounts()
+    mutableAccounts.update { accounts }
+    mutableFailure.update { null }
+    return accounts.linked.keys
   }
 
   private suspend fun loadAccounts(): LoadedAccounts {
@@ -182,22 +183,20 @@ internal constructor(
   }
 
   private suspend fun fetchStatus(source: AccountSyncSource): BankSyncProviderStatus =
-    runCatchingCancellable(
-      attempt = {
-        when (val response = api.status(source)) {
-          is BankSyncStatusResponse.Success ->
-            if (response.configured) Configured else NotConfigured
-          is Rejected -> {
-            log.w { "Bank sync status for $source rejected: $response" }
-            Failed
-          }
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed checking bank sync status for $source" }
+    runSuspendCatching {
+      status(source)
+    }
+    .onFailure { e -> log.w(e) { "Failed checking bank sync status for $source" } }
+    .getOrDefault(Failed)
+
+  private suspend fun status(source: AccountSyncSource): BankSyncProviderStatus =
+    when (val response = api.status(source)) {
+      is BankSyncStatusResponse.Success -> if (response.configured) Configured else NotConfigured
+      is Rejected -> {
+        log.w { "Bank sync status for $source rejected: $response" }
         Failed
-      },
-    )
+      }
+    }
 }
 
 private class LoadedAccounts(

@@ -14,7 +14,7 @@ import aktual.budget.model.localChange
 import aktual.budget.transactions.domain.TransactionWriter
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.UuidGenerator
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.log
@@ -80,17 +80,12 @@ class BankAccountLinkerImpl(
 
     if (row.account_sync_source != GoCardless || dao.bankUsers(bank) > 0) return true
     val requisition = dao.bankId(bank) ?: return true
-    return runCatchingCancellable(
-      attempt = {
-        api.removeGoCardlessRequisition(requisition.value).also { removed ->
-          if (!removed) log.w { "GoCardless refused to delete requisition $requisition" }
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed deleting GoCardless requisition $requisition" }
-        false
-      },
-    )
+    return runSuspendCatching { api.removeGoCardlessRequisition(requisition.value) }
+      .onSuccess { removed ->
+        if (!removed) log.w { "GoCardless refused to delete requisition $requisition" }
+      }
+      .onFailure { e -> log.w(e) { "Failed deleting GoCardless requisition $requisition" } }
+      .getOrDefault(false)
   }
 
   // Links [account] to [external], adding its bank first unless there already is one

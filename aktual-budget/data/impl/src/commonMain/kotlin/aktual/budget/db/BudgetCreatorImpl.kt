@@ -9,7 +9,7 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.AktualJson
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.UuidGenerator
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.log
 import app.cash.sqldelight.db.SqlDriver
@@ -38,15 +38,14 @@ internal constructor(
   private val uuids: UuidGenerator,
   private val contexts: CoroutineContexts,
 ) : BudgetCreator {
-  override suspend fun invoke(id: BudgetId, name: String): DbMetadata? =
-    runCatchingCancellable(
-      attempt = { withContext(contexts.io) { create(id, name) } },
-      onFailure = { e ->
-        log.e(e) { "Failed creating budget $id" }
-        files.fileSystem.deleteRecursively(files.directory(id, server = null))
-        null
-      },
-    )
+  override suspend fun invoke(id: BudgetId, name: String): DbMetadata? = runSuspendCatching {
+    withContext(contexts.io) { create(id, name) }
+  }
+    .onFailure { e ->
+      log.e(e) { "Failed creating budget $id" }
+      files.fileSystem.deleteRecursively(files.directory(id, server = null))
+    }
+    .getOrNull()
 
   private suspend fun create(id: BudgetId, name: String): DbMetadata {
     driverFactory.create(id, server = null).use { driver -> driver.seed() }

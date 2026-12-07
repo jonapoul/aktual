@@ -11,7 +11,7 @@ import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.OpenIdRedirects
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.RunLevelController
 import aktual.log
 import aktual.prefs.AppPreferences
@@ -34,24 +34,18 @@ internal constructor(
     get() = openIdRedirects.tokens
 
   // Null if the server couldn't be reached
-  suspend fun fetchLoginMethods(): List<AvailableLoginMethod>? =
-    runCatchingCancellable(
-      attempt = { withContext(contexts.io) { accountApi.loginMethods().methods } },
-      onFailure = { e ->
-        log.w(e) { "Failed to fetch login methods" }
-        null
-      },
-    )
+  suspend fun fetchLoginMethods(): List<AvailableLoginMethod>? = runSuspendCatching {
+    withContext(contexts.io) { accountApi.loginMethods().methods }
+  }
+    .onFailure { e -> log.w(e) { "Failed to fetch login methods" } }
+    .getOrNull()
 
   suspend fun openIdFirstLogin(methods: List<AvailableLoginMethod>): OpenIdFirstLogin {
-    val ownerCreated =
-      runCatchingCancellable(
-        attempt = { withContext(contexts.io) { accountApi.ownerCreated() } },
-        onFailure = { e ->
-          log.w(e) { "Failed to check for a server owner" }
-          true
-        },
-      )
+    val ownerCreated = runSuspendCatching {
+      withContext(contexts.io) { accountApi.ownerCreated() }
+    }
+      .onFailure { e -> log.w(e) { "Failed to check for a server owner" } }
+      .getOrDefault(true)
     return when {
       ownerCreated -> NotFirst
       methods.any { it.method == LoginMethod.Password } -> FirstWithPassword
@@ -63,23 +57,12 @@ internal constructor(
     password: Password,
     loginMethod: LoginMethod = LoginMethod.Password,
   ): LoginResult {
-    val response =
-      runCatchingCancellable(
-        attempt = {
-          withContext(contexts.io) {
-            when (loginMethod) {
-              LoginMethod.Password -> accountApi.login(LoginRequest.Password(password))
-              Header -> accountApi.login(LoginRequest.Header(), password)
-              OpenId -> accountApi.login(LoginRequest.OpenId(password, openIdRedirects.returnUrl()))
-              ApiKey,
-              Unknown -> error("Unsupported login method $loginMethod")
-            }
-          }
-        },
-        onFailure = { e ->
-          return e.toLoginResult()
-        },
-      )
+    val response = runSuspendCatching {
+      withContext(contexts.io) { login(password, loginMethod) }
+    }
+      .getOrElse { e ->
+        return e.toLoginResult()
+      }
 
     return when (response) {
       is Failure -> response.reason.toLoginResult()
@@ -89,13 +72,12 @@ internal constructor(
 
   // An API key, or a session token from OpenID
   suspend fun logIn(token: Token): LoginResult {
-    val response =
-      runCatchingCancellable(
-        attempt = { withContext(contexts.io) { accountApi.validate(token) } },
-        onFailure = { e ->
-          return e.toLoginResult()
-        },
-      )
+    val response = runSuspendCatching {
+      withContext(contexts.io) { accountApi.validate(token) }
+    }
+      .getOrElse { e ->
+        return e.toLoginResult()
+      }
 
     return when (response) {
       is Failure ->
@@ -108,6 +90,15 @@ internal constructor(
       is Success -> onValidToken(token)
     }
   }
+
+  private suspend fun login(password: Password, loginMethod: LoginMethod): LoginResponse =
+    when (loginMethod) {
+      LoginMethod.Password -> accountApi.login(LoginRequest.Password(password))
+      Header -> accountApi.login(LoginRequest.Header(), password)
+      OpenId -> accountApi.login(LoginRequest.OpenId(password, openIdRedirects.returnUrl()))
+      ApiKey,
+      Unknown -> error("Unsupported login method $loginMethod")
+    }
 
   private fun Throwable.toLoginResult(): LoginResult.Failure =
     if (this is IOException) {

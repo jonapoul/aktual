@@ -8,7 +8,7 @@ import aktual.budget.model.evaluateAmountInput
 import aktual.budget.transactions.domain.TransactionWriter
 import aktual.core.utils.Calendar
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -104,14 +104,11 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      val names =
-        runCatchingCancellable(
-          attempt = { accountDao.getAllWithStatus().mapNotNull { it.name }.toPersistentSet() },
-          onFailure = { e ->
-            log.e(e) { "Failed loading account names" }
-            persistentSetOf()
-          },
-        )
+      val names = runSuspendCatching {
+        accountDao.getAllWithStatus().mapNotNull { it.name }.toPersistentSet()
+      }
+        .onFailure { e -> log.e(e) { "Failed loading account names" } }
+        .getOrDefault(persistentSetOf())
       mutableExistingNames.update { names }
     }
   }
@@ -146,18 +143,16 @@ internal constructor(
     mutableIsSaving.update { true }
 
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val id = writer.write { createAccount(name, offBudget, amount, calendar.today(), group) }
-          // Stays saving, so it can't be created twice before the screen closes
-          eventChannel.send(CreateAccountEvent.Created(id))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val id = writer.write { createAccount(name, offBudget, amount, calendar.today(), group) }
+        // Stays saving, so it can't be created twice before the screen closes
+        eventChannel.send(CreateAccountEvent.Created(id))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed creating account $name" }
           mutableSaveError.update { e.requireMessage() }
           mutableIsSaving.update { false }
-        },
-      )
+        }
     }
   }
 

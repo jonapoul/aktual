@@ -14,7 +14,7 @@ import aktual.budget.model.tombstone
 import aktual.budget.model.untombstone
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.core.utils.stateInCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
@@ -137,38 +137,36 @@ internal constructor(
   fun delete(id: TagId) {
     viewModelScope.launch {
       val item = (state.value as? Success)?.tags?.firstOrNull { it.id == id }
-      runCatchingCancellable(
-        attempt = {
-          // applies the tombstone to the local db and queues it for sync
-          budgetSync(tombstone(dataset = TAGS, row = id.toString()))
-          if (item != null) {
-            mutableEvents.tryEmit(ListTagsEvent.Deleted(item))
-          }
-          log.d { "Tombstoned tag $id" }
-        },
-        onFailure = { e ->
+      runSuspendCatching { deleteTag(id, item) }
+        .onFailure { e ->
           log.e(e) { "Failed deleting tag $id" }
           mutableEvents.tryEmit(ListTagsEvent.DeleteFailed(item?.tag))
-        },
-      )
+        }
     }
+  }
+
+  private suspend fun deleteTag(id: TagId, item: TagItem?) {
+    // applies the tombstone to the local db and queues it for sync
+    budgetSync(tombstone(dataset = TAGS, row = id.toString()))
+    if (item != null) {
+      mutableEvents.tryEmit(ListTagsEvent.Deleted(item))
+    }
+    log.d { "Tombstoned tag $id" }
   }
 
   // The undo snackbar can outlive this screen, so the restore can't be tied to viewModelScope
   fun undoDelete(item: TagItem) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          // reverse the tombstone in the local db and queue the reversal for sync. The row's other
-          // columns were never touched by the delete, so clearing the tombstone fully restores it
-          budgetSync(untombstone(dataset = TAGS, row = item.id.toString()))
-          log.d { "Restored tag ${item.id}" }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        // reverse the tombstone in the local db and queue the reversal for sync. The row's other
+        // columns were never touched by the delete, so clearing the tombstone fully restores it
+        budgetSync(untombstone(dataset = TAGS, row = item.id.toString()))
+        log.d { "Restored tag ${item.id}" }
+      }
+        .onFailure { e ->
           log.e(e) { "Failed restoring tag ${item.id}" }
           mutableEvents.tryEmit(ListTagsEvent.RestoreFailed(item.tag))
-        },
-      )
+        }
     }
   }
 
@@ -176,30 +174,24 @@ internal constructor(
   // snackbar that outlives the screen, so it runs in the budget scope
   fun setHidden(item: TagItem, hidden: Boolean) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          budgetSync(localChange(TAGS, item.id.toString(), "hidden", hidden))
-          if (hidden) {
-            mutableEvents.tryEmit(ListTagsEvent.Hidden(item))
-          }
-          log.d { "Set tag ${item.id} hidden=$hidden" }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        budgetSync(localChange(TAGS, item.id.toString(), "hidden", hidden))
+        if (hidden) mutableEvents.tryEmit(ListTagsEvent.Hidden(item))
+        log.d { "Set tag ${item.id} hidden=$hidden" }
+      }
+        .onFailure { e ->
           log.e(e) { "Failed setting tag ${item.id} hidden=$hidden" }
           mutableEvents.tryEmit(ListTagsEvent.VisibilityFailed(item.tag))
-        },
-      )
+        }
     }
   }
 
   fun setShowHidden(show: Boolean) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          budgetSync(localChange(PREFERENCES, ShowHiddenTags.key, "value", show.toString()))
-        },
-        onFailure = { e -> log.e(e) { "Failed setting show-hidden-tags=$show" } },
-      )
+      runSuspendCatching {
+        budgetSync(localChange(PREFERENCES, ShowHiddenTags.key, "value", show.toString()))
+      }
+        .onFailure { e -> log.e(e) { "Failed setting show-hidden-tags=$show" } }
     }
   }
 

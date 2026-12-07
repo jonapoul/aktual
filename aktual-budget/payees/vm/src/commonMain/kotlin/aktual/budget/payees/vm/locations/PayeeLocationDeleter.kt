@@ -3,7 +3,7 @@ package aktual.budget.payees.vm.locations
 import aktual.budget.model.PayeeLocationId
 import aktual.budget.payees.domain.PayeeLocations
 import aktual.budget.payees.vm.locations.PayeeLocationsEvent.Deleted
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.log
 import dev.zacsweers.metro.Inject
@@ -25,29 +25,25 @@ internal class PayeeLocationDeleter(
 
   fun delete(scope: CoroutineScope, id: PayeeLocationId) {
     scope.launch {
-      runCatchingCancellable(
-        attempt = {
-          locations.delete(id)
-          mutableEvents.tryEmit(Deleted(id))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        locations.delete(id)
+        mutableEvents.tryEmit(Deleted(id))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting location $id" }
           mutableEvents.tryEmit(DeleteFailed)
-        },
-      )
+        }
     }
   }
 
   // The undo snackbar can outlive the screen, so the restore can't be tied to its scope
   fun restore(id: PayeeLocationId) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { locations.restore(id) },
-        onFailure = { e ->
+      runSuspendCatching { locations.restore(id) }
+        .onFailure { e ->
           log.e(e) { "Failed restoring location $id" }
           mutableEvents.tryEmit(RestoreFailed)
-        },
-      )
+        }
     }
   }
 }

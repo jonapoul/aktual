@@ -5,7 +5,7 @@ import aktual.budget.utils.BudgetExporter
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -56,33 +56,34 @@ internal constructor(
     exportJob = viewModelScope.launch {
       // The zip is never encrypted, so delete it unless the UI takes it, and once the UI is done
       var unclaimedZip: Path? = null
-      runCatchingCancellable(
-        attempt = {
+      // A real finally, since reset() cancels the job and the zip still needs deleting
+      try {
+        runSuspendCatching {
           val export = exporter.export()
           unclaimedZip = export.path
-          val ready =
-            ReadyBudgetExport(
-              fileName = export.fileName,
-              target = target,
-              write = { output ->
-                files.fileSystem.source(export.path).buffer().inputStream().use {
-                  it.copyTo(output)
-                }
-              },
-              onDone = { files.fileSystem.delete(export.path, mustExist = false) },
-            )
-          readyChannel.send(ready)
+          readyChannel.send(ready(export.fileName, export.path, target))
           unclaimedZip = null
           mutableState.update { Idle }
-        },
-        onFailure = { e ->
-          log.e(e) { "Failed exporting budget" }
-          mutableState.update { ExportBudgetState.Failed(e.requireMessage()) }
-        },
-        finally = { unclaimedZip?.let { files.fileSystem.delete(it, mustExist = false) } },
-      )
+        }
+          .onFailure { e ->
+            log.e(e) { "Failed exporting budget" }
+            mutableState.update { ExportBudgetState.Failed(e.requireMessage()) }
+          }
+      } finally {
+        unclaimedZip?.let { files.fileSystem.delete(it, mustExist = false) }
+      }
     }
   }
+
+  private fun ready(fileName: String, path: Path, target: ExportBudgetTarget) =
+    ReadyBudgetExport(
+      fileName = fileName,
+      target = target,
+      write = { output ->
+        files.fileSystem.source(path).buffer().inputStream().use { it.copyTo(output) }
+      },
+      onDone = { files.fileSystem.delete(path, mustExist = false) },
+    )
 
   fun reset() {
     exportJob?.cancel()

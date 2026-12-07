@@ -5,7 +5,7 @@ import aktual.budget.model.DbMetadataKey.Companion.SidebarAccountsOpenState
 import aktual.budget.schedules.domain.UnpostedSchedules
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.nav.BudgetNavEntryContributor
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -100,10 +100,8 @@ internal constructor(
 
   fun rename(name: String) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { renamer.rename(name) },
-        onFailure = { e -> log.e(e) { "Failed renaming budget" } },
-      )
+      runSuspendCatching { renamer.rename(name) }
+        .onFailure { e -> log.e(e) { "Failed renaming budget" } }
     }
   }
 }

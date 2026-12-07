@@ -14,7 +14,7 @@ import aktual.budget.utils.BudgetSync
 import aktual.core.model.Coordinates
 import aktual.core.utils.TimeZoneProvider
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.core.utils.stateInCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
@@ -165,16 +165,14 @@ internal constructor(
 
   fun deleteLocation(id: PayeeLocationId) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          payeeLocations.delete(id)
-          mutableEvents.tryEmit(EditPayeeEvent.LocationDeleted(id))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        payeeLocations.delete(id)
+        mutableEvents.tryEmit(EditPayeeEvent.LocationDeleted(id))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting location $id" }
           mutableEvents.tryEmit(LocationDeleteFailed)
-        },
-      )
+        }
     }
   }
 
@@ -183,39 +181,36 @@ internal constructor(
 
   fun restoreLocation(id: PayeeLocationId) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { payeeLocations.restore(id) },
-        onFailure = { e ->
+      runSuspendCatching { payeeLocations.restore(id) }
+        .onFailure { e ->
           log.e(e) { "Failed restoring location $id" }
           mutableEvents.tryEmit(LocationRestoreFailed)
-        },
-      )
+        }
     }
   }
 
   fun save() {
     viewModelScope.launch {
       mutableSaveError.update { null }
-      runCatchingCancellable(
-        attempt = {
-          val name = mutableName.value.trim()
-          val favorite = mutableFavorite.value
-          val learn = mutableLearnCategories.value
-          val row = payeeId.value
-          payeeDao.update(payeeId, name, favorite, learn)
-          budgetSync(
-            localChange(PAYEES, row, "name", name),
-            localChange(PAYEES, row, "favorite", favorite),
-            localChange(PAYEES, row, "learn_categories", learn),
-          )
-          mutableEvents.tryEmit(FinishedSaving)
-        },
-        onFailure = { e ->
-          log.e(e) { "Failed saving payee $payeeId" }
-          mutableSaveError.update { e.requireMessage() }
-        },
-      )
+      runSuspendCatching(::saveImpl).onFailure { e ->
+        log.e(e) { "Failed saving payee $payeeId" }
+        mutableSaveError.update { e.requireMessage() }
+      }
     }
+  }
+
+  private suspend fun saveImpl() {
+    val name = mutableName.value.trim()
+    val favorite = mutableFavorite.value
+    val learn = mutableLearnCategories.value
+    val row = payeeId.value
+    payeeDao.update(payeeId, name, favorite, learn)
+    budgetSync(
+      localChange(PAYEES, row, "name", name),
+      localChange(PAYEES, row, "favorite", favorite),
+      localChange(PAYEES, row, "learn_categories", learn),
+    )
+    mutableEvents.tryEmit(FinishedSaving)
   }
 
   private data class Loaded(

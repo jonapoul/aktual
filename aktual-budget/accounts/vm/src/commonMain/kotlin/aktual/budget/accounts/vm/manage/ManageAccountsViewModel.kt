@@ -14,7 +14,7 @@ import aktual.budget.model.Amount.Companion.Zero
 import aktual.budget.transactions.domain.Patch.Keep
 import aktual.budget.transactions.domain.Patch.To
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -152,31 +152,26 @@ internal constructor(
   // The undo snackbar can outlive this screen, so the undo can't be tied to viewModelScope
   fun undo(undo: AccountUndo) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { writer.undo(undo) },
-        onFailure = { e ->
+      runSuspendCatching { writer.undo(undo) }
+        .onFailure { e ->
           log.e(e) { "Failed undoing account change" }
           mutableEvents.tryEmit(ManageAccountsEvent.ActionFailed(e.requireMessage()))
-        },
-      )
+        }
     }
   }
 
   private fun launchAction(description: String, action: suspend () -> Unit) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { action() },
-        onFailure = { e ->
-          log.e(e) { "Failed $description" }
-          val event =
-            if (e is GroupNameTakenException) {
-              ManageAccountsEvent.GroupNameTaken(e.existing)
-            } else {
-              ManageAccountsEvent.ActionFailed(e.requireMessage())
-            }
-          mutableEvents.tryEmit(event)
-        },
-      )
+      runSuspendCatching(action).onFailure { e ->
+        log.e(e) { "Failed $description" }
+        val event =
+          if (e is GroupNameTakenException) {
+            ManageAccountsEvent.GroupNameTaken(e.existing)
+          } else {
+            ManageAccountsEvent.ActionFailed(e.requireMessage())
+          }
+        mutableEvents.tryEmit(event)
+      }
     }
   }
 

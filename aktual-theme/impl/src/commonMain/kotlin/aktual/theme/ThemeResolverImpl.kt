@@ -2,7 +2,7 @@ package aktual.theme
 
 import aktual.api.client.ThemeApi
 import aktual.core.model.ThemeId
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.log
 import aktual.prefs.ThemePreferences
@@ -61,21 +61,20 @@ internal constructor(
   }
 
   private suspend fun fetchAndCache(repo: CustomThemeRepo, isSystemInDarkTheme: Boolean): Colors {
-    return runCatchingCancellable(
-      attempt = {
-        val summaries = cache.summaries().ifEmpty { api.fetchCatalog() }
-        val summary =
-          summaries.firstOrNull { it.repo == repo } ?: return fallback(isSystemInDarkTheme)
-        val theme = api.fetchTheme(summary)
-        cache.save(theme)
-        theme
-      },
-      onFailure = { e ->
+    return runSuspendCatching { fetch(repo, isSystemInDarkTheme) }
+      .getOrElse { e ->
         val default = fallback(isSystemInDarkTheme)
         log.w(e) { "Failed fetching theme from $repo, returning $default" }
         default
-      },
-    )
+      }
+  }
+
+  private suspend fun fetch(repo: CustomThemeRepo, isSystemInDarkTheme: Boolean): Colors {
+    val summaries = cache.summaries().ifEmpty { api.fetchCatalog() }
+    val summary = summaries.firstOrNull { it.repo == repo } ?: return fallback(isSystemInDarkTheme)
+    val theme = api.fetchTheme(summary)
+    cache.save(theme)
+    return theme
   }
 
   private fun ThemeId.toRepo(): CustomThemeRepo? {

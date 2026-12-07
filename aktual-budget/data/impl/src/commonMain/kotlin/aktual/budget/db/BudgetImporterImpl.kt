@@ -9,7 +9,7 @@ import aktual.core.model.AktualJson
 import aktual.core.model.ServerUrl
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
@@ -37,14 +37,13 @@ internal constructor(
     server: ServerUrl?,
     updateMetadata: (DbMetadata) -> DbMetadata,
   ): ImportResult {
-    val result =
-      runCatchingCancellable(
-        attempt = { withContext(contexts.io) { importImpl(id, zipPath, server, updateMetadata) } },
-        onFailure = { e ->
-          log.e(e) { "Unexpected failure importing $id from $zipPath" }
-          ImportResult.OtherFailure(e.requireMessage())
-        },
-      )
+    val result = runSuspendCatching {
+      withContext(contexts.io) { importImpl(id, zipPath, server, updateMetadata) }
+    }
+      .getOrElse { e ->
+        log.e(e) { "Unexpected failure importing $id from $zipPath" }
+        ImportResult.OtherFailure(e.requireMessage())
+      }
 
     if (result is Failure) {
       fileSystem.deleteRecursively(files.directory(id, server))

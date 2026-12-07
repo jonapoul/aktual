@@ -4,7 +4,7 @@ import aktual.api.client.AccountApi
 import aktual.core.model.PingStateHolder
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.Closeable
 import aktual.di.Initializable
 import aktual.di.LoggedInCoroutineScope
@@ -48,13 +48,9 @@ internal constructor(
 
   private suspend fun load(): Boolean {
     val user =
-      runCatchingCancellable(
-        attempt = { withContext(contexts.io) { fetch() } },
-        onFailure = { e ->
-          log.w(e) { "Failed fetching the current user" }
-          null
-        },
-      ) ?: return false
+      runSuspendCatching { withContext(contexts.io) { fetch() } }
+        .onFailure { e -> log.w(e) { "Failed fetching the current user" } }
+        .getOrNull() ?: return false
 
     loaded = user
     holder.update { user }

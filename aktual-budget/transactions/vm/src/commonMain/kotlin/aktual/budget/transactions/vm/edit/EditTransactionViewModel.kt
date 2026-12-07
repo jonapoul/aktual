@@ -32,8 +32,9 @@ import aktual.budget.transactions.vm.edit.EditTransactionState.Failure
 import aktual.budget.transactions.vm.toTransaction
 import aktual.core.model.Coordinates
 import aktual.core.utils.UuidGenerator
+import aktual.core.utils.finally
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.core.utils.stateInCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -423,20 +424,19 @@ internal constructor(
     ?.key
 
   private suspend fun observe() {
-    runCatchingCancellable(
-      attempt = {
-        val entities = entitiesLoader.load()
-        mutableEntities.update { entities }
-        when (target) {
-          is New -> startDraft(target, entities)
-          is Existing -> follow(target)
-        }
-      },
-      onFailure = { e ->
-        log.e(e) { "Failed loading $target" }
-        mutableFailure.update { EditTransactionState.OtherFailure(e.requireMessage()) }
-      },
-    )
+    runSuspendCatching(::load).onFailure { e ->
+      log.e(e) { "Failed loading $target" }
+      mutableFailure.update { EditTransactionState.OtherFailure(e.requireMessage()) }
+    }
+  }
+
+  private suspend fun load() {
+    val entities = entitiesLoader.load()
+    mutableEntities.update { entities }
+    when (target) {
+      is New -> startDraft(target, entities)
+      is Existing -> follow(target)
+    }
   }
 
   private suspend fun startDraft(target: EditTransactionTarget.New, entities: EditorEntities) {
@@ -495,10 +495,8 @@ internal constructor(
   // A saved transaction only uses the rules' payees, to add one by name, so it's viewed and
   // edited without them if they fail to load
   private suspend fun loadPayeeLookup() {
-    runCatchingCancellable(
-      attempt = { rules = entitiesLoader.loadRules() },
-      onFailure = { e -> log.w(e) { "Failed loading rules for $target" } },
-    )
+    runSuspendCatching { rules = entitiesLoader.loadRules() }
+      .onFailure { e -> log.w(e) { "Failed loading rules for $target" } }
   }
 
   // Throws away any edits and closes, unless they're being saved
@@ -545,19 +543,20 @@ internal constructor(
     val payee = currentDraft()?.fields?.payee ?: return
     val name = mutableEntities.value?.payeeNames?.get(payee) ?: return
     locate { coordinates ->
-      runCatchingCancellable(
-        attempt = {
-          if (locations.save(payee, coordinates)) {
-            mutableEvents.tryEmit(EditTransactionEvent.LocationSaved(name))
+      runSuspendCatching {
+        val saved = locations.save(payee, coordinates)
+        val event =
+          if (saved) {
+            EditTransactionEvent.LocationSaved(name)
           } else {
-            mutableEvents.tryEmit(EditTransactionEvent.LocationAlreadySaved(name))
+            EditTransactionEvent.LocationAlreadySaved(name)
           }
-        },
-        onFailure = { e ->
+        mutableEvents.tryEmit(event)
+      }
+        .onFailure { e ->
           log.w(e) { "Failed saving location of $payee" }
           mutableEvents.tryEmit(LocationSaveFailed)
-        },
-      )
+        }
     }
   }
 
@@ -565,21 +564,15 @@ internal constructor(
     if (mutableLocation.value.isWorking) return
     mutableLocation.update { it.copy(isWorking = true) }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val coordinates = locations.currentLocation()
-          if (coordinates == null) {
-            mutableEvents.tryEmit(LocationUnavailable)
-          } else {
-            action(coordinates)
-          }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val coordinates = locations.currentLocation()
+        if (coordinates == null) mutableEvents.tryEmit(LocationUnavailable) else action(coordinates)
+      }
+        .onFailure { e ->
           log.w(e) { "Failed using location" }
           mutableEvents.tryEmit(LocationUnavailable)
-        },
-        finally = { mutableLocation.update { it.copy(isWorking = false) } },
-      )
+        }
+        .finally { mutableLocation.update { it.copy(isWorking = false) } }
     }
   }
 
@@ -616,10 +609,8 @@ internal constructor(
 
   fun setSyncTransferDate(enabled: Boolean) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { preferences.setSyncTransferDate(enabled) },
-        onFailure = { e -> log.e(e) { "Failed saving sync-transfer-date" } },
-      )
+      runSuspendCatching { preferences.setSyncTransferDate(enabled) }
+        .onFailure { e -> log.e(e) { "Failed saving sync-transfer-date" } }
     }
   }
 
@@ -659,13 +650,11 @@ internal constructor(
 
   fun createTag(tag: String) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { saver.createTag(tag) },
-        onFailure = { e ->
+      runSuspendCatching { saver.createTag(tag) }
+        .onFailure { e ->
           log.e(e) { "Failed creating tag $tag" }
           mutableError.update { EditTransactionError.CreatingTag(e.requireMessage()) }
-        },
-      )
+        }
     }
   }
 
@@ -773,19 +762,17 @@ internal constructor(
     if (mutableIsWorking.value) return
     mutableIsWorking.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val event = unusedPayeesFinder.merge(unused, addRenameRule)
-          mutableUnusedPayees.update { null }
-          mutableEvents.tryEmit(event)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val event = unusedPayeesFinder.merge(unused, addRenameRule)
+        mutableUnusedPayees.update { null }
+        mutableEvents.tryEmit(event)
+      }
+        .onFailure { e ->
           log.e(e) { "Failed merging unused payees into ${unused.target.id}" }
           mutableUnusedPayees.update { null }
           mutableEvents.tryEmit(MergePayeesFailed)
-        },
-        finally = { mutableIsWorking.update { false } },
-      )
+        }
+        .finally { mutableIsWorking.update { false } }
     }
   }
 
@@ -822,14 +809,12 @@ internal constructor(
   private fun launchSave(save: suspend () -> Unit) {
     mutableIsWorking.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { save() },
-        onFailure = { e ->
+      runSuspendCatching(save)
+        .onFailure { e ->
           log.e(e) { "Failed saving $target" }
           mutableError.update { EditTransactionError.Saving(e.requireMessage()) }
-        },
-        finally = { mutableIsWorking.update { false } },
-      )
+        }
+        .finally { mutableIsWorking.update { false } }
     }
   }
 
@@ -839,19 +824,17 @@ internal constructor(
 
     mutableIsWorking.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          isDeleted = true
-          saver.delete(saved.details.transaction.id)
-          mutableEvents.tryEmit(Deleted)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        isDeleted = true
+        saver.delete(saved.details.transaction.id)
+        mutableEvents.tryEmit(Deleted)
+      }
+        .onFailure { e ->
           isDeleted = false
           log.e(e) { "Failed deleting $target" }
           mutableError.update { EditTransactionError.Deleting(e.requireMessage()) }
-        },
-        finally = { mutableIsWorking.update { false } },
-      )
+        }
+        .finally { mutableIsWorking.update { false } }
     }
   }
 

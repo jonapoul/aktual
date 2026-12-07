@@ -2,7 +2,6 @@ package aktual.budget.banksync.vm.link
 
 import aktual.api.client.BankSyncApi
 import aktual.api.client.EnableBankingApi
-import aktual.api.model.banksync.BankSyncStatusResponse
 import aktual.api.model.banksync.BankSyncTransactionsResponse.Failure
 import aktual.api.model.banksync.BankSyncTransactionsResponse.ProviderError
 import aktual.api.model.banksync.BankSyncTransactionsResponse.Rejected
@@ -16,8 +15,9 @@ import aktual.budget.model.AccountSyncSource
 import aktual.core.model.BudgetServer
 import aktual.core.model.BuildConfig
 import aktual.core.model.isApiKeySession
+import aktual.core.utils.finally
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -193,22 +193,26 @@ internal constructor(
     if (external == null || !mutableIsLinking.compareAndSet(expect = false, update = true)) return
     val target = mutableTarget.value
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          when {
-            account != null -> linker.link(account, source, external)
-            target is New -> linker.create(source, external, target.offBudget)
-            else -> error("Nothing to link ${external.accountId} to")
-          }
-          mutableEvents.emit(Linked)
-        },
-        onFailure = { e ->
+      runSuspendCatching { link(source, external, target) }
+        .onFailure { e ->
           log.e(e) { "Failed linking ${account ?: "a new account"} to $accountId" }
           mutableEvents.emit(LinkBankAccountEvent.LinkFailed(e.requireMessage()))
-        },
-        finally = { mutableIsLinking.update { false } },
-      )
+        }
+        .finally { mutableIsLinking.update { false } }
     }
+  }
+
+  private suspend fun link(
+    source: AccountSyncSource,
+    external: ExternalBankAccount,
+    target: LinkTarget,
+  ) {
+    when {
+      account != null -> linker.link(account, source, external)
+      target is New -> linker.create(source, external, target.offBudget)
+      else -> error("Nothing to link ${external.accountId} to")
+    }
+    mutableEvents.emit(Linked)
   }
 
   private suspend fun loadProviders() {
@@ -218,22 +222,19 @@ internal constructor(
   }
 
   private suspend fun loadAccount(id: AccountId): Boolean =
-    runCatchingCancellable(
-      attempt = {
-        val row = accountDao[id]
+    runSuspendCatching { accountDao[id] }
+      .onSuccess { row ->
         if (row == null) {
           mutableFailure.update { LinkBankAccountState.Failure(cause = null) }
         } else {
           mutableTarget.update { LinkTarget.Existing(row.name) }
         }
-        row != null
-      },
-      onFailure = { e ->
+      }
+      .onFailure { e ->
         log.e(e) { "Failed loading $id" }
         mutableFailure.update { LinkBankAccountState.Failure(e.requireMessage()) }
-        false
-      },
-    )
+      }
+      .getOrNull() != null
 
   private fun selectedLogin(): BankLoginModel? = mutableSelected.value?.let(logins::get)
 
@@ -251,28 +252,28 @@ internal constructor(
   private fun load(source: AccountSyncSource) {
     mutableAccounts.update { it + (source to Listed(Loading)) }
     viewModelScope.launch {
-      val listed =
-        runCatchingCancellable(
-          attempt = {
-            when (val response = api.accounts(source)) {
-              is Success -> {
-                val items = items(response.accounts)
-                Listed(ExternalAccounts.Loaded(items), response.accounts)
-              }
-              is Failed -> {
-                log.w { "Listing $source accounts failed: ${response.error}" }
-                Listed(ExternalAccounts.Failure(response.error.cause()))
-              }
-            }
-          },
-          onFailure = { e ->
-            log.e(e) { "Failed listing $source accounts" }
-            Listed(ExternalAccounts.Failure(e.requireMessage()))
-          },
-        )
+      val listed = runSuspendCatching {
+        listAccounts(source)
+      }
+        .getOrElse { e ->
+          log.e(e) { "Failed listing $source accounts" }
+          Listed(ExternalAccounts.Failure(e.requireMessage()))
+        }
       mutableAccounts.update { it + (source to listed) }
     }
   }
+
+  private suspend fun listAccounts(source: AccountSyncSource): Listed =
+    when (val response = api.accounts(source)) {
+      is Success -> {
+        val items = items(response.accounts)
+        Listed(ExternalAccounts.Loaded(items), response.accounts)
+      }
+      is Failed -> {
+        log.w { "Listing $source accounts failed: ${response.error}" }
+        Listed(ExternalAccounts.Failure(response.error.cause()))
+      }
+    }
 
   // Which budget account each external one is already linked to, as the modal shows
   private suspend fun items(
@@ -306,19 +307,11 @@ internal constructor(
     return configured.filterNotNull().toImmutableList()
   }
 
-  private suspend fun isConfigured(source: AccountSyncSource): Boolean =
-    runCatchingCancellable(
-      attempt = {
-        when (val response = api.status(source)) {
-          is Success -> response.configured
-          is BankSyncStatusResponse.Rejected -> false
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed checking bank sync status for $source" }
-        false
-      },
-    )
+  private suspend fun isConfigured(source: AccountSyncSource): Boolean = runSuspendCatching {
+    (api.status(source) as? Success)?.configured == true
+  }
+    .onFailure { e -> log.w(e) { "Failed checking bank sync status for $source" } }
+    .getOrDefault(false)
 
   private data class Listed(
     val state: ExternalAccounts,

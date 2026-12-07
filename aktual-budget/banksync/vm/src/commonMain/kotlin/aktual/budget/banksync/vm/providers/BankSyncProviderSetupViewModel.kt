@@ -5,7 +5,7 @@ import aktual.budget.banksync.domain.ProviderCredential
 import aktual.budget.model.AccountSyncSource
 import aktual.core.model.BudgetServer
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -82,25 +82,26 @@ internal constructor(
     if (!current.canSave) return
     mutableState.update { it.copy(isSaving = true, error = null) }
     viewModelScope.launch {
-      val error =
-        runCatchingCancellable(
-          attempt = {
-            val values = current.fields.associate { it.credential to it.value }
-            when (val response = setup.save(source, values)) {
-              Success -> null
-              is Failed -> {
-                log.w { "Saving $source credentials refused: $response" }
-                response.toSetupError()
-              }
-            }
-          },
-          onFailure = { e ->
-            log.e(e) { "Failed saving $source credentials" }
-            SetupError.Other(e.requireMessage())
-          },
-        )
+      val error = runSuspendCatching {
+        saveFields(current.fields)
+      }
+        .getOrElse { e ->
+          log.e(e) { "Failed saving $source credentials" }
+          SetupError.Other(e.requireMessage())
+        }
       mutableState.update { it.copy(isSaving = false, error = error) }
       if (error == null) mutableEvents.emit(Saved)
+    }
+  }
+
+  private suspend fun saveFields(fields: List<SetupField>): SetupError? {
+    val values = fields.associate { it.credential to it.value }
+    return when (val response = setup.save(source, values)) {
+      Success -> null
+      is Failed -> {
+        log.w { "Saving $source credentials refused: $response" }
+        response.toSetupError()
+      }
     }
   }
 

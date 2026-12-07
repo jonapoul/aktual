@@ -12,7 +12,7 @@ import aktual.budget.banksync.domain.with
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.model.AccountId
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -89,24 +89,23 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val row = accountDao[account]
-          if (row == null) {
-            mutableFailure.update { BankSyncSettingsState.Failure(cause = null) }
-            return@launch
-          }
-          val settings = loader.load(account)
-          val fields = TransactionDirection.entries.associateWith { fieldsLoader.load(account, it) }
-          mutableSettings.update { settings }
-          mutableLoaded.update { Loaded(row.name, settings, fields) }
-        },
-        onFailure = { e ->
-          log.e(e) { "Failed loading bank sync settings for $account" }
-          mutableFailure.update { BankSyncSettingsState.Failure(e.requireMessage()) }
-        },
-      )
+      runSuspendCatching(::load).onFailure { e ->
+        log.e(e) { "Failed loading bank sync settings for $account" }
+        mutableFailure.update { BankSyncSettingsState.Failure(e.requireMessage()) }
+      }
     }
+  }
+
+  private suspend fun load() {
+    val row = accountDao[account]
+    if (row == null) {
+      mutableFailure.update { BankSyncSettingsState.Failure(cause = null) }
+      return
+    }
+    val settings = loader.load(account)
+    val fields = TransactionDirection.entries.associateWith { fieldsLoader.load(account, it) }
+    mutableSettings.update { settings }
+    mutableLoaded.update { Loaded(row.name, settings, fields) }
   }
 
   fun set(toggle: BankSyncToggle, value: Boolean) = mutableSettings.update { s ->
@@ -129,33 +128,30 @@ internal constructor(
 
   fun save() {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val settings = mutableSettings.value
-          writer.save(account, settings)
-          mutableLoaded.update { it?.copy(saved = settings) }
-          mutableEvents.emit(Saved)
-        },
-        onFailure = { e ->
-          log.e(e) { "Failed saving bank sync settings for $account" }
-          mutableEvents.emit(BankSyncSettingsEvent.SaveFailed(e.requireMessage()))
-        },
-      )
+      runSuspendCatching(::saveSettings).onFailure { e ->
+        log.e(e) { "Failed saving bank sync settings for $account" }
+        mutableEvents.emit(BankSyncSettingsEvent.SaveFailed(e.requireMessage()))
+      }
     }
+  }
+
+  private suspend fun saveSettings() {
+    val settings = mutableSettings.value
+    writer.save(account, settings)
+    mutableLoaded.update { it?.copy(saved = settings) }
+    mutableEvents.emit(Saved)
   }
 
   fun unlink() {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          linker.unlink(account)
-          mutableEvents.emit(Unlinked)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        linker.unlink(account)
+        mutableEvents.emit(Unlinked)
+      }
+        .onFailure { e ->
           log.e(e) { "Failed unlinking $account" }
           mutableEvents.emit(BankSyncSettingsEvent.UnlinkFailed(e.requireMessage()))
-        },
-      )
+        }
     }
   }
 

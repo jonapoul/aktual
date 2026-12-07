@@ -5,7 +5,7 @@ import aktual.budget.payees.domain.AddressResult.Found
 import aktual.budget.payees.domain.AddressResult.Loading
 import aktual.budget.payees.domain.AddressResult.NotFound
 import aktual.core.model.Coordinates
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.log
@@ -73,17 +73,11 @@ internal constructor(
       return
     }
 
-    val result =
-      runCatchingCancellable(
-        attempt = {
-          val place = api.reverse(key, defaultLanguageTag())
-          place.toAddress()?.let(::Found) ?: NotFound
-        },
-        onFailure = { e ->
-          log.w(e) { "Failed looking up address" }
-          Failed
-        },
-      )
+    val result = runSuspendCatching {
+      api.reverse(key, defaultLanguageTag()).toAddress()?.let(::Found) ?: NotFound
+    }
+      .onFailure { e -> log.w(e) { "Failed looking up address" } }
+      .getOrDefault(Failed)
     results.update { current ->
       if (current[key] == Loading) current.putting(key, result) else current
     }

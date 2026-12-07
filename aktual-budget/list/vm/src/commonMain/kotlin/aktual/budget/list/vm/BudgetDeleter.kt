@@ -9,7 +9,7 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import aktual.prefs.AppPreferences
 import aktual.prefs.delete
@@ -34,13 +34,11 @@ internal class BudgetDeleter(
     }
     clearLastOpenedIfMatches(id)
 
-    runCatchingCancellable(
-      attempt = {
-        val request = DeleteUserFileRequest(budget.cloudFileId, token)
-        syncApi.delete(request)
-      },
-      onFailure = { e -> log.e(e) { "Failed deleting $id" } },
-    )
+    runSuspendCatching {
+      val request = DeleteUserFileRequest(budget.cloudFileId, token)
+      syncApi.delete(request)
+    }
+      .onFailure { e -> log.e(e) { "Failed deleting $id" } }
     log.i { "Successfully deleted $id" }
   }
 

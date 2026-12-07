@@ -19,7 +19,7 @@ import aktual.budget.transactions.domain.TransactionWriter
 import aktual.core.model.BudgetServer
 import aktual.core.model.isApiKeySession
 import aktual.core.utils.Calendar
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.log
@@ -145,34 +145,33 @@ internal constructor(
     account: BankSyncAccount,
     block: () -> BankSyncResult,
   ): BankSyncResult =
-    runCatchingCancellable(
-      attempt = { block() },
-      onFailure = { e ->
-        log.w(e) { "Failed syncing ${account.id}" }
-        fail(account, BankSyncError.Internal(e.message))
-      },
-    )
+    runSuspendCatching(block).getOrElse { e ->
+      log.w(e) { "Failed syncing ${account.id}" }
+      fail(account, BankSyncError.Internal(e.message))
+    }
+
+  private suspend fun simpleFinBatch(
+    accounts: List<BankSyncAccount>,
+  ): Pair<Map<AccountId, LocalDate?>, SimpleFinBatchResponse> {
+    val today = calendar.today()
+    val oldest = accounts.associate { it.id to dao.oldestDate(it.id, today) }
+    val request =
+      SimpleFinBatchRequest(
+        accountIds = accounts.map { it.accountId },
+        startDates = accounts.map { startDate(oldest[it.id]) },
+      )
+    return oldest to api.simpleFinBatch(request)
+  }
 
   // simpleFinBatchSync() in packages/loot-core/src/server/accounts/sync.ts
   private suspend fun syncSimpleFin(accounts: List<BankSyncAccount>) {
     val (oldest, response) =
-      runCatchingCancellable(
-        attempt = {
-          val today = calendar.today()
-          val oldest = accounts.associate { it.id to dao.oldestDate(it.id, today) }
-          val request =
-            SimpleFinBatchRequest(
-              accountIds = accounts.map { it.accountId },
-              startDates = accounts.map { startDate(oldest[it.id]) },
-            )
-          oldest to api.simpleFinBatch(request)
-        },
-        onFailure = { e ->
+      runSuspendCatching { simpleFinBatch(accounts) }
+        .getOrElse { e ->
           log.w(e) { "Failed downloading SimpleFIN accounts" }
           for (account in accounts) report(fail(account, BankSyncError.Internal(e.message)))
           return
-        },
-      )
+        }
 
     for (account in accounts) {
       val result =
@@ -220,10 +219,8 @@ internal constructor(
 
   private suspend fun fail(account: BankSyncAccount, error: BankSyncError): BankSyncResult {
     log.w { "Bank sync failed for ${account.id}: $error" }
-    runCatchingCancellable(
-      attempt = { updateAccount(account.id, error.status, synced = false) },
-      onFailure = { e -> log.w(e) { "Failed recording the status of ${account.id}" } },
-    )
+    runSuspendCatching { updateAccount(account.id, error.status, synced = false) }
+      .onFailure { e -> log.w(e) { "Failed recording the status of ${account.id}" } }
     return BankSyncResult.Failed(account.id, account.name, error)
   }
 

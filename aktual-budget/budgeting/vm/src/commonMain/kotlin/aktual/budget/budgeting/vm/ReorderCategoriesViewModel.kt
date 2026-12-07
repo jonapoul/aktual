@@ -5,7 +5,7 @@ import aktual.budget.budgeting.domain.OrderedCategory
 import aktual.budget.budgeting.domain.OrderedGroup
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -46,19 +46,18 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val groups = order.load().map { it.toReorderGroup() }.toImmutableList()
-          saved = groups
-          mutableState.update {
-            ReorderCategoriesState.Loaded(groups, hasChanges = false, isSaving = false)
-          }
-        },
-        onFailure = { e ->
-          log.e(e) { "Failed loading category order" }
-          mutableState.update { Failed }
-        },
-      )
+      runSuspendCatching(::load).onFailure { e ->
+        log.e(e) { "Failed loading category order" }
+        mutableState.update { Failed }
+      }
+    }
+  }
+
+  private suspend fun load() {
+    val groups = order.load().map { it.toReorderGroup() }.toImmutableList()
+    saved = groups
+    mutableState.update {
+      ReorderCategoriesState.Loaded(groups, hasChanges = false, isSaving = false)
     }
   }
 
@@ -99,24 +98,24 @@ internal constructor(
     if (!loaded.hasChanges || loaded.isSaving) return
     mutableState.update { loaded.copy(isSaving = true) }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          order.save(loaded.groups.map { it.toOrderedGroup() })
-          saved = loaded.groups
-          mutableState.update { state ->
-            if (state is Loaded) state.copy(hasChanges = false, isSaving = false) else state
-          }
-          mutableEvents.emit(Saved)
-        },
-        onFailure = { e ->
+      runSuspendCatching { save(loaded.groups) }
+        .onFailure { e ->
           log.e(e) { "Failed saving category order" }
           mutableState.update { state ->
             if (state is Loaded) state.copy(isSaving = false) else state
           }
           mutableEvents.emit(SaveFailed)
-        },
-      )
+        }
     }
+  }
+
+  private suspend fun save(groups: ImmutableList<ReorderGroup>) {
+    order.save(groups.map { it.toOrderedGroup() })
+    saved = groups
+    mutableState.update { state ->
+      if (state is Loaded) state.copy(hasChanges = false, isSaving = false) else state
+    }
+    mutableEvents.emit(Saved)
   }
 
   private fun edit(block: (List<ReorderGroup>) -> List<ReorderGroup>) {

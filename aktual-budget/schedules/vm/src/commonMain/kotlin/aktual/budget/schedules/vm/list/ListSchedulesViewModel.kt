@@ -13,7 +13,7 @@ import aktual.budget.schedules.vm.edit.ScheduleWriter
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -118,98 +118,84 @@ internal constructor(
   // deleteSchedule() in packages/loot-core/src/server/schedules/app.ts
   fun delete(schedule: Schedule) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          budgetSync(schedule.tombstones(::tombstone))
-          mutableEvents.tryEmit(ListSchedulesEvent.Deleted(schedule))
-          log.i { "Deleted schedule ${schedule.id}" }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        budgetSync(schedule.tombstones(::tombstone))
+        mutableEvents.tryEmit(ListSchedulesEvent.Deleted(schedule))
+        log.i { "Deleted schedule ${schedule.id}" }
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.DeleteFailed(schedule))
-        },
-      )
+        }
     }
   }
 
   fun undoDelete(schedule: Schedule) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          budgetSync(schedule.tombstones(::untombstone))
-          log.i { "Restored schedule ${schedule.id}" }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        budgetSync(schedule.tombstones(::untombstone))
+        log.i { "Restored schedule ${schedule.id}" }
+      }
+        .onFailure { e ->
           log.e(e) { "Failed restoring schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.RestoreFailed(schedule))
-        },
-      )
+        }
     }
   }
 
   fun complete(schedule: Schedule) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          writer.complete(schedule.id)
-          mutableEvents.tryEmit(ListSchedulesEvent.Completed(schedule))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        writer.complete(schedule.id)
+        mutableEvents.tryEmit(ListSchedulesEvent.Completed(schedule))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed completing schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.CompleteFailed(schedule))
-        },
-      )
+        }
     }
   }
 
   fun undoComplete(schedule: Schedule) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { writer.uncomplete(schedule.id) },
-        onFailure = { e ->
+      runSuspendCatching { writer.uncomplete(schedule.id) }
+        .onFailure { e ->
           log.e(e) { "Failed undoing completion of schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.RestoreFailed(schedule))
-        },
-      )
+        }
     }
   }
 
   fun restart(schedule: Schedule) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { writer.restart(schedule.id) },
-        onFailure = { e ->
+      runSuspendCatching { writer.restart(schedule.id) }
+        .onFailure { e ->
           log.e(e) { "Failed restarting schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.RestartFailed(schedule))
-        },
-      )
+        }
     }
   }
 
   fun post(schedule: Schedule, date: LocalDate) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val posted = poster.post(schedule.id, date)
-          mutableEvents.tryEmit(ListSchedulesEvent.Posted(schedule, posted))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val posted = poster.post(schedule.id, date)
+        mutableEvents.tryEmit(ListSchedulesEvent.Posted(schedule, posted))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed posting schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.PostFailed(schedule))
-        },
-      )
+        }
     }
   }
 
   fun undoPost(event: ListSchedulesEvent.Posted) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { poster.unpost(event.posted) },
-        onFailure = { e ->
+      runSuspendCatching { poster.unpost(event.posted) }
+        .onFailure { e ->
           log.e(e) { "Failed undoing post of schedule ${event.schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.UnpostFailed(event.schedule))
-        },
-      )
+        }
     }
   }
 
