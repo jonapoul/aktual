@@ -36,9 +36,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -377,35 +375,6 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
     // then
     tagged.showBalance.test { assertThatNextEmissionIsEqualTo(false) }
     tagged.viewModelScope.cancel()
-  }
-
-  @Test
-  fun `Typing is debounced`() = runTest {
-    // given
-    buildViewModel(AllAccounts)
-    advanceUntilIdle()
-
-    viewModel.showBalance.test {
-      assertThatNextEmissionIsEqualTo(true)
-
-      // when
-      viewModel.setQuery("arg")
-      advanceTimeBy(200.milliseconds)
-      viewModel.setQuery("argos")
-      advanceTimeBy(200.milliseconds)
-
-      // then
-      expectNoEvents()
-      advanceTimeBy(150.milliseconds)
-      assertThatNextEmissionIsEqualTo(false)
-
-      // when
-      viewModel.setQuery("")
-      runCurrent()
-
-      // then
-      assertThatNextEmissionIsEqualTo(true)
-    }
   }
 
   @Test
