@@ -15,6 +15,7 @@ import aktual.budget.model.AccountSyncSource
 import aktual.budget.model.Amount
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheveronLeft
+import aktual.core.icons.CloudWarning
 import aktual.core.icons.Key
 import aktual.core.icons.Library
 import aktual.core.icons.Refresh
@@ -189,6 +190,7 @@ private fun LinkBankAccountScaffold(
             title = Strings.bankSyncLinkNoProvidersTitle,
             reason = Strings.bankSyncLinkNoProvidersMessage,
             icon = AktualIcons.Library,
+            tone = Neutral,
             action =
               if (state.hasServer) {
                 FailureAction(
@@ -362,6 +364,7 @@ internal fun ListingFailure(
     FailureCard(
       title = title,
       reason = cause ?: Strings.commonUnexpectedError,
+      icon = AktualIcons.CloudWarning,
       action =
         FailureAction(
           text = { Strings.commonRetry },

@@ -5,6 +5,8 @@ import aktual.budget.banksync.vm.providers.BankSyncProvidersState
 import aktual.budget.banksync.vm.providers.BankSyncProvidersViewModel
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheveronLeft
+import aktual.core.icons.Key
+import aktual.core.icons.Servers
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.BankSyncProviderSetupNavigator
@@ -126,6 +128,8 @@ private fun BankSyncProvidersScaffold(
             modifier = Modifier.padding(innerPadding),
             title = Strings.bankSyncProvidersTitle,
             reason = Strings.bankSyncProvidersNoServer,
+            icon = AktualIcons.Servers,
+            tone = Neutral,
             action =
               FailureAction(
                 text = { Strings.navBack },
@@ -139,6 +143,8 @@ private fun BankSyncProvidersScaffold(
             modifier = Modifier.padding(innerPadding),
             title = Strings.bankSyncProvidersTitle,
             reason = Strings.bankSyncProvidersApiKey,
+            icon = AktualIcons.Key,
+            tone = Neutral,
             action =
               FailureAction(
                 text = { Strings.navBack },

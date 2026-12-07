@@ -14,6 +14,7 @@ import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.LightBulb
 import aktual.core.icons.Location
 import aktual.core.icons.Refresh
+import aktual.core.icons.StoreFront
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
@@ -347,7 +348,8 @@ private fun ListPayeesContent(
         title = Strings.payeesEmpty,
         reason = null,
         action = null,
-        icon = null,
+        icon = AktualIcons.StoreFront,
+        tone = Neutral,
       )
 
     is Success ->

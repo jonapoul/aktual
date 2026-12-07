@@ -2,8 +2,11 @@ package aktual.users.ui
 
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CloudWarning
 import aktual.core.icons.Refresh
+import aktual.core.icons.Servers
 import aktual.core.icons.Trash
+import aktual.core.icons.UserGroup
 import aktual.core.l10n.Strings
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
@@ -185,7 +188,8 @@ private fun UsersContent(
         modifier = modifier.padding(contentPadding),
         title = Strings.usersUnsupported,
         reason = Strings.usersUnsupportedMessage,
-        icon = null,
+        icon = AktualIcons.Servers,
+        tone = Neutral,
         action = null,
       )
     }
@@ -194,6 +198,7 @@ private fun UsersContent(
       FailureScreen(
         modifier = modifier.padding(contentPadding),
         title = Strings.usersFailure,
+        icon = AktualIcons.CloudWarning,
         reason = state.cause ?: Strings.commonPleaseTryAgain,
         action =
           FailureAction(
@@ -209,7 +214,8 @@ private fun UsersContent(
         modifier = modifier.padding(contentPadding),
         title = Strings.usersEmpty,
         reason = Strings.usersMessage,
-        icon = null,
+        icon = AktualIcons.UserGroup,
+        tone = Neutral,
         action = null,
       )
     }

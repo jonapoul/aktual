@@ -63,6 +63,7 @@ private val materialIcons =
       PostAdd,
       ReceiptLong,
       RoundedCorner,
+      Rule,
       Save,
       SaveAs,
       SearchOff,

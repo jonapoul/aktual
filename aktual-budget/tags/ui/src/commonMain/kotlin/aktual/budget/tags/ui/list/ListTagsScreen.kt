@@ -13,6 +13,7 @@ import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Refresh
+import aktual.core.icons.Tag
 import aktual.core.icons.ViewHide
 import aktual.core.icons.ViewShow
 import aktual.core.icons.material.MaterialIcons
@@ -269,7 +270,8 @@ private fun ListTagsContent(
       FailureScreen(
         title = Strings.tagsEmpty,
         reason = null,
-        icon = null,
+        icon = AktualIcons.Tag,
+        tone = Neutral,
         action =
           FailureAction(
             text = { Strings.commonCreateTag },

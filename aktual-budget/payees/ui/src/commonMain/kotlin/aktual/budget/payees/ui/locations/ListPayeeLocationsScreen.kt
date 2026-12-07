@@ -16,6 +16,7 @@ import aktual.budget.payees.vm.locations.PayeeLocationsEvent.Deleted
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Globe
+import aktual.core.icons.Location
 import aktual.core.icons.Refresh
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.material.MaterialIcons
@@ -216,7 +217,8 @@ private fun ListPayeeLocationsContent(
         title = Strings.payeesLocationsEmpty,
         reason = payeeLocationsHeaderText(),
         action = null,
-        icon = null,
+        icon = AktualIcons.Location,
+        tone = Neutral,
       )
 
     is Success ->

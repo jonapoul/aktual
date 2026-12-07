@@ -422,7 +422,8 @@ private fun List{Name}Content(
         FailureScreen(
           title = Strings.list{Name}Empty,
           reason = null,
-          icon = null,
+          icon = AktualIcons.{FeatureIcon},
+          tone = Neutral,
           action = null,
         )
       }

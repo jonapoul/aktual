@@ -2,9 +2,12 @@ package aktual.users.ui
 
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CloudUpload
+import aktual.core.icons.CloudWarning
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.LockClosed
 import aktual.core.icons.Refresh
+import aktual.core.icons.Servers
 import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.model.UserId
@@ -214,7 +217,8 @@ private fun UserAccessContent(
         modifier = modifier.padding(contentPadding),
         title = Strings.userAccessUnsupported,
         reason = Strings.userAccessUnsupportedMessage,
-        icon = null,
+        icon = AktualIcons.Servers,
+        tone = Neutral,
         action = null,
       )
     }
@@ -224,7 +228,8 @@ private fun UserAccessContent(
         modifier = modifier.padding(contentPadding),
         title = Strings.userAccessNotSynced,
         reason = Strings.userAccessNotSyncedMessage,
-        icon = null,
+        icon = AktualIcons.CloudUpload,
+        tone = Neutral,
         action = null,
       )
     }
@@ -233,6 +238,7 @@ private fun UserAccessContent(
       FailureScreen(
         modifier = modifier.padding(contentPadding),
         title = Strings.userAccessFailure,
+        icon = AktualIcons.CloudWarning,
         reason = state.cause ?: Strings.commonPleaseTryAgain,
         action =
           FailureAction(
