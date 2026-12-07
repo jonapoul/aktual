@@ -11,7 +11,10 @@ import aktual.budget.apikeys.vm.Loading
 import aktual.budget.apikeys.vm.Unsupported
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CloudWarning
+import aktual.core.icons.Key
 import aktual.core.icons.Refresh
+import aktual.core.icons.Servers
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualButton
@@ -162,7 +165,8 @@ private fun ApiKeysContent(
         modifier = modifier.padding(contentPadding),
         title = Strings.apiKeysUnsupported,
         reason = Strings.apiKeysUnsupportedMessage,
-        icon = null,
+        icon = AktualIcons.Servers,
+        tone = Neutral,
         action = null,
       )
     }
@@ -171,6 +175,7 @@ private fun ApiKeysContent(
       FailureScreen(
         modifier = modifier.padding(contentPadding),
         title = Strings.apiKeysFailure,
+        icon = AktualIcons.CloudWarning,
         reason = state.cause ?: Strings.commonPleaseTryAgain,
         action =
           FailureAction(
@@ -186,7 +191,8 @@ private fun ApiKeysContent(
         modifier = modifier.padding(contentPadding),
         title = Strings.apiKeysEmpty,
         reason = Strings.apiKeysMessage,
-        icon = null,
+        icon = AktualIcons.Key,
+        tone = Neutral,
         action =
           FailureAction(
             text = { Strings.apiKeysAdd },

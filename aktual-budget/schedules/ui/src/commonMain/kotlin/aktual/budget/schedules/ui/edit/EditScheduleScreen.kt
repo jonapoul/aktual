@@ -18,9 +18,12 @@ import aktual.budget.schedules.vm.edit.ScheduleForm
 import aktual.budget.schedules.vm.edit.isDeposit
 import aktual.budget.schedules.vm.edit.type
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.CheveronLeft
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Trash
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
@@ -254,6 +257,11 @@ private fun EditScheduleScaffold(
           FailureScreen(
             modifier = Modifier.padding(innerPadding),
             title = Strings.editScheduleFailureTitle,
+            icon =
+              when (state) {
+                NotFound -> MaterialIcons.SearchOff
+                is OtherFailure -> AktualIcons.AlertTriangle
+              },
             reason =
               when (state) {
                 NotFound -> Strings.editScheduleFailureNotFound

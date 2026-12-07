@@ -9,6 +9,7 @@ import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Calendar3
 import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.PiggyBank
 import aktual.core.icons.Refresh
 import aktual.core.icons.ViewHide
 import aktual.core.icons.ViewShow
@@ -456,7 +457,8 @@ private fun BudgetContent(
             modifier = modifier,
             title = Strings.budgetingEmpty,
             reason = null,
-            icon = null,
+            icon = AktualIcons.PiggyBank,
+            tone = Neutral,
             action = null,
           )
 

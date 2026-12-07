@@ -1,6 +1,7 @@
 package aktual.prefs.ui.inspect
 
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CloudUnknown
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Refresh
@@ -326,6 +327,7 @@ private fun InspectThemeContent(
       FailureScreen(
         modifier = modifier,
         title = Strings.settingsThemeInspectNotFound,
+        icon = AktualIcons.CloudUnknown,
         reason = Strings.settingsThemeInspectNotFoundReason(state.id.value),
         action =
           FailureAction(

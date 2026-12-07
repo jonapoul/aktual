@@ -25,9 +25,12 @@ import aktual.budget.payees.vm.edit.Loading
 import aktual.budget.payees.vm.edit.SavedLocation
 import aktual.budget.payees.vm.list.PayeeItem
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.CheveronLeft
 import aktual.core.icons.Delete
 import aktual.core.icons.Location
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.model.Coordinates
@@ -279,6 +282,7 @@ private fun EditPayeeScaffold(
           FailureScreen(
             modifier = Modifier.padding(innerPadding),
             title = Strings.payeesEditFailurePrefix,
+            icon = if (state.cause == null) MaterialIcons.SearchOff else AktualIcons.AlertTriangle,
             reason = state.cause ?: Strings.payeesEditNotFound,
             action =
               FailureAction(

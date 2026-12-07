@@ -2,6 +2,7 @@ package aktual.metrics.ui
 
 import aktual.api.model.metrics.GetMetricsResponse
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CloudWarning
 import aktual.core.icons.Refresh
 import aktual.core.l10n.Strings
 import aktual.core.model.GB
@@ -186,6 +187,7 @@ private fun FailureContent(
   FailureScreen(
     modifier = modifier,
     title = Strings.metricsFailure,
+    icon = AktualIcons.CloudWarning,
     reason = message,
     action =
       FailureAction(

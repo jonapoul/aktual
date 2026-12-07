@@ -89,6 +89,7 @@ private fun TrustedCertificatesSettingsScaffold(
           action = null,
           reason = null,
           icon = null,
+          tone = Neutral,
         )
       }
     }

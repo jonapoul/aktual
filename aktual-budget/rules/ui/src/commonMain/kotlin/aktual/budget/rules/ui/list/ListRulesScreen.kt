@@ -18,6 +18,7 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Delete
 import aktual.core.icons.Refresh
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.Rule
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.EditRuleNavigator
@@ -244,6 +245,8 @@ private fun ListRulesContent(
       is Empty -> {
         FailureScreen(
           title = Strings.rulesEmpty,
+          icon = MaterialIcons.Rule,
+          tone = Neutral,
           reason = null,
           action =
             FailureAction(

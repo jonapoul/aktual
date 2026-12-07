@@ -23,6 +23,7 @@ import aktual.budget.schedules.vm.list.Loading
 import aktual.budget.schedules.vm.list.Success
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.Calendar3
 import aktual.core.icons.Cog
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Refresh
@@ -294,7 +295,8 @@ private fun ListSchedulesContent(
         FailureScreen(
           title = Strings.listSchedulesEmpty,
           reason = null,
-          icon = null,
+          icon = AktualIcons.Calendar3,
+          tone = Neutral,
           action =
             FailureAction(
               text = { Strings.commonCreateNew },

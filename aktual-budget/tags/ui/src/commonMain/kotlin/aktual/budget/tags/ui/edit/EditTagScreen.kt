@@ -5,7 +5,10 @@ import aktual.budget.tags.vm.edit.DuplicateName
 import aktual.budget.tags.vm.edit.EditTagState
 import aktual.budget.tags.vm.edit.EditTagViewModel
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.CheveronLeft
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualAlertDialog
@@ -208,6 +211,7 @@ private fun EditTagScaffold(
           FailureScreen(
             modifier = Modifier.padding(innerPadding),
             title = Strings.tagsEditFailurePrefix,
+            icon = if (state.cause == null) MaterialIcons.SearchOff else AktualIcons.AlertTriangle,
             reason = state.cause ?: Strings.tagsEditNotFound,
             action =
               FailureAction(

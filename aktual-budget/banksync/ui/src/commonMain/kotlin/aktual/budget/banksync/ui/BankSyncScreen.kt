@@ -217,6 +217,7 @@ private fun BankSyncContent(
           title = Strings.bankSyncEmpty,
           reason = Strings.bankSyncNotice,
           icon = AktualIcons.Library,
+          tone = Neutral,
           action =
             FailureAction(
                 text = { Strings.bankSyncAddAccount },

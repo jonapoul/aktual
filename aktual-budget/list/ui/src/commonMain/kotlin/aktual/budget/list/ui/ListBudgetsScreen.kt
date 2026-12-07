@@ -12,6 +12,7 @@ import aktual.budget.model.directoryId
 import aktual.budget.sync.components.SyncBudgetSheet
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.CloudWarning
 import aktual.core.icons.Refresh
 import aktual.core.l10n.Strings
 import aktual.core.model.ServerUrl
@@ -366,6 +367,7 @@ private fun StateContent(
         is Failure ->
           FailureScreen(
             title = Strings.budgetFailureMessage,
+            icon = AktualIcons.CloudWarning,
             reason = state.reason ?: Strings.budgetFailureDefaultMessage,
             action =
               FailureAction(

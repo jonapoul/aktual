@@ -25,10 +25,15 @@ import aktual.budget.transactions.vm.edit.TransactionEditMode
 import aktual.budget.transactions.vm.edit.TransactionForm
 import aktual.budget.transactions.vm.edit.TransactionOptions
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.CheveronLeft
 import aktual.core.icons.CheveronRight
 import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.PiggyBank
 import aktual.core.icons.Trash
+import aktual.core.icons.Wallet
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
 import aktual.core.l10n.common_undo
@@ -498,6 +503,11 @@ private fun LoadFailure(
   FailureScreen(
     modifier = modifier,
     title = Strings.transactionFailureTitle,
+    icon =
+      when (state) {
+        NotFound -> MaterialIcons.SearchOff
+        is OtherFailure -> AktualIcons.AlertTriangle
+      },
     reason =
       when (state) {
         NotFound -> Strings.transactionFailureNotFound
@@ -524,7 +534,8 @@ private fun NothingToCreateWith(
         modifier = modifier,
         title = Strings.transactionCreateNoAccountsTitle,
         reason = Strings.transactionCreateNoAccounts,
-        icon = null,
+        icon = AktualIcons.Wallet,
+        tone = Neutral,
         action =
           FailureAction(
             text = { Strings.navBack },
@@ -538,7 +549,8 @@ private fun NothingToCreateWith(
         modifier = modifier,
         title = Strings.transactionCreateNoCategoriesTitle,
         reason = Strings.transactionCreateNoCategories,
-        icon = null,
+        icon = AktualIcons.PiggyBank,
+        tone = Neutral,
         action =
           FailureAction(
             text = { Strings.transactionCreateGoToBudget },
