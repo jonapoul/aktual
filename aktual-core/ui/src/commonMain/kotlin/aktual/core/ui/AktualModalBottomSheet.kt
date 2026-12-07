@@ -18,6 +18,7 @@ import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -101,7 +102,9 @@ fun AktualModalBottomSheet(
     },
     content = {
       ProvideSurfaceColor(colors.modalBackground) {
-        Column(modifier = Modifier.fillMaxWidth().animateContentSize()) { content() }
+        CompositionLocalProvider(LocalSheetState provides sheetState) {
+          Column(modifier = Modifier.fillMaxWidth().animateContentSize()) { content() }
+        }
       }
     },
   )
