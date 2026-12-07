@@ -1,8 +1,10 @@
 package aktual.core.ui
 
+import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.CloudWarning
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.Refresh
+import aktual.core.icons.Tag
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
 import androidx.compose.foundation.background
@@ -31,7 +33,8 @@ fun FailureCard(
   reason: String?,
   action: FailureAction?,
   modifier: Modifier = Modifier,
-  icon: ImageVector? = AktualIcons.CloudWarning,
+  icon: ImageVector? = AktualIcons.AlertTriangle,
+  tone: FailureTone = Warning,
   background: Color = colors.cardBackground,
 ) {
   Column(
@@ -48,7 +51,11 @@ fun FailureCard(
       Icon(
         modifier = Modifier.size(100.dp),
         imageVector = icon,
-        tint = colors.warningText,
+        tint =
+          when (tone) {
+            Warning -> colors.warningText
+            Neutral -> colors.textTertiary
+          },
         contentDescription = title,
       )
 
@@ -57,7 +64,11 @@ fun FailureCard(
 
     Text(
       text = title,
-      color = colors.warningText,
+      color =
+        when (tone) {
+          Warning -> colors.warningText
+          Neutral -> colors.pageText
+        },
       textAlign = Center,
       fontSize = textSizes.extraLarge,
       fontWeight = Bold,
@@ -68,7 +79,11 @@ fun FailureCard(
 
       Text(
         text = reason,
-        color = colors.warningTextDark,
+        color =
+          when (tone) {
+            Warning -> colors.warningTextDark
+            Neutral -> colors.textSecondary
+          },
         fontSize = textSizes.large,
         textAlign = Center,
       )
@@ -94,7 +109,8 @@ fun FailureScreen(
   reason: String?,
   action: FailureAction?,
   modifier: Modifier = Modifier,
-  icon: ImageVector? = AktualIcons.CloudWarning,
+  icon: ImageVector? = AktualIcons.AlertTriangle,
+  tone: FailureTone = Warning,
 ) {
   Box(modifier = modifier.fillMaxSize(), contentAlignment = Center) {
     Column {
@@ -102,6 +118,7 @@ fun FailureScreen(
         title = title,
         reason = reason,
         icon = icon,
+        tone = tone,
         action = action,
         background = colors.cardBackground,
       )
@@ -109,6 +126,11 @@ fun FailureScreen(
       BottomSpacing()
     }
   }
+}
+
+enum class FailureTone {
+  Warning,
+  Neutral,
 }
 
 @Stable
@@ -129,6 +151,8 @@ private fun PreviewFailureCard(
       title = title,
       reason = reason,
       action = action,
+      icon = icon,
+      tone = tone,
     )
   }
 
@@ -142,6 +166,8 @@ private fun PreviewFailureScreen(
       title = title,
       reason = reason,
       action = action,
+      icon = icon,
+      tone = tone,
     )
   }
 
@@ -150,6 +176,8 @@ private data class FailureScreenParams(
   val title: String = "Failed syncing the doodads",
   val action: FailureAction? =
     FailureAction(text = { "Retry" }, icon = AktualIcons.Refresh, onClick = {}),
+  val icon: ImageVector? = AktualIcons.AlertTriangle,
+  val tone: FailureTone = Warning,
 )
 
 private class FailureScreenProvider :
@@ -160,4 +188,10 @@ private class FailureScreenProvider :
         "Failed to do the thing, here's a bit more text to show how it behaves when wrapping",
     ),
     FailureScreenParams(action = null),
+    FailureScreenParams(
+      title = "No doodads yet",
+      action = FailureAction(text = { "Create new" }, icon = AktualIcons.Add, onClick = {}),
+      icon = AktualIcons.Tag,
+      tone = Neutral,
+    ),
   )

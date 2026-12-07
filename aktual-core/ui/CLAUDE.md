@@ -35,6 +35,15 @@ For a card of settings (label on the left, value or switch on the right), use `S
 - Lay the shimmer out like the loaded content: same rows and sections, built from the real composable's padding and size constants, in the same file so they can stay private. Compare the two previews side by side.
 - Put `.shimmer()` on the content, not on a card or anything else with a background, or the background fades too. Share one `rememberShimmer(Window)` between the pieces so they shimmer in step.
 
+## Failure and empty states
+
+Use `FailureScreen` (or `FailureCard` inside a list) for load failures and empty lists. Pick the icon to match the cause:
+
+- Local load failures: the default `AlertTriangle`.
+- Server or network failures: `CloudWarning`.
+- An entity that wasn't found: `MaterialIcons.SearchOff`.
+- Empty lists, and states where the server or budget can't support a feature: the feature's own icon (e.g. `Tag`, `Calendar3`, `Servers`) with `tone = Neutral`, so they aren't drawn in warning colours. Pass `icon = null` when an icon would be too heavy, like an info card in a settings list.
+
 ## Buttons
 
 Use `AktualButton` and `AktualIconButton` (`AktualButtons.kt`), picking a `ButtonKind` (`Primary`, `Normal`, `Bare`, `Tonal`, `Destructive`) and passing `isLoading` rather than building a spinner yourself. Pass `variant = Secondary` (`ButtonVariant`) for the less prominent option next to a filled button, e.g. cancel beside save: transparent body with the kind's colour on the border and text. Only drop to `BasicTextButton` / `BasicIconButton` for colours no kind covers.
