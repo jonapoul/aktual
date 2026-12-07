@@ -14,7 +14,7 @@ import aktual.budget.transactions.domain.Patch.Keep
 import aktual.budget.transactions.domain.Patch.To
 import aktual.core.utils.combineStates
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -106,40 +106,38 @@ internal constructor(
     val edits = Edits(original.value, mutableName.value, mutableNotes.value, mutableGroup.value)
     val original = edits.original ?: return
     if (!canSave(source, edits, isSaving.value)) return
-    val name = edits.name.trim()
-    val namePatch = patch(original.name, name)
     isSaving.update { true }
 
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val undo =
-            writer.edit(
-              accountId,
-              name = namePatch,
-              notes = patch(original.notes, edits.notes),
-              group = patch(original.group, edits.group),
-            )
-          // Stays saving, so it can't be saved twice before the sheet closes
-          val renamedFrom = original.name.takeIf { namePatch is To }
-          mutableEvents.tryEmit(EditAccountEvent.Saved(name, renamedFrom, undo))
-        },
-        onFailure = { e ->
+      runSuspendCatching { save(original, edits) }
+        .onFailure { e ->
           log.e(e) { "Failed saving account $accountId" }
           saveError.update { e.requireMessage() }
           isSaving.update { false }
-        },
-      )
+        }
     }
+  }
+
+  private suspend fun save(original: Original, edits: Edits) {
+    val name = edits.name.trim()
+    val namePatch = patch(original.name, name)
+    val undo =
+      writer.edit(
+        accountId,
+        name = namePatch,
+        notes = patch(original.notes, edits.notes),
+        group = patch(original.group, edits.group),
+      )
+    // Stays saving, so it can't be saved twice before the sheet closes
+    val renamedFrom = original.name.takeIf { namePatch is To }
+    mutableEvents.tryEmit(EditAccountEvent.Saved(name, renamedFrom, undo))
   }
 
   // The undo snackbar outlives the sheet, so the undo can't be tied to viewModelScope
   fun undo(undo: AccountUndo) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { writer.undo(undo) },
-        onFailure = { e -> log.e(e) { "Failed undoing edit of $accountId" } },
-      )
+      runSuspendCatching { writer.undo(undo) }
+        .onFailure { e -> log.e(e) { "Failed undoing edit of $accountId" } }
     }
   }
 

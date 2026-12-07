@@ -6,7 +6,7 @@ import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.host
 import aktual.core.utils.isLocalNetworkAddress
 import aktual.core.utils.isLocalNetworkHost
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.log
 import android.Manifest.permission.ACCESS_LOCAL_NETWORK
@@ -36,14 +36,11 @@ internal constructor(private val context: Context, private val contexts: Corouti
     if (isLocalNetworkHost(host)) return true
 
     // A DNS server on the local network doesn't need the permission, so this still works
-    val addresses =
-      runCatchingCancellable(
-        attempt = { withContext(contexts.io) { InetAddress.getAllByName(host).toList() } },
-        onFailure = { e ->
-          log.w(e) { "Failed resolving $host" }
-          emptyList()
-        },
-      )
+    val addresses = runSuspendCatching {
+      withContext(contexts.io) { InetAddress.getAllByName(host).toList() }
+    }
+      .onFailure { e -> log.w(e) { "Failed resolving $host" } }
+      .getOrDefault(emptyList())
     return addresses.any { it.isLocalNetworkAddress() }
   }
 }

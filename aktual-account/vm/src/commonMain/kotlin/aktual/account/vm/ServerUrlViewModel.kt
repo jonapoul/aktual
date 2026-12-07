@@ -7,9 +7,10 @@ import aktual.core.model.BuildConfig
 import aktual.core.model.Protocol
 import aktual.core.model.ServerUrl
 import aktual.core.utils.ResettableStateFlow
+import aktual.core.utils.finally
 import aktual.core.utils.mapState
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -147,17 +148,15 @@ internal constructor(
     mutableConfirmResult.reset()
     mutableIsLoading.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          demoBudget.open()
-          mutableNavDestination.send(ToDemo)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        demoBudget.open()
+        mutableNavDestination.send(ToDemo)
+      }
+        .onFailure { e ->
           log.e(e) { "Failed opening demo budget" }
           mutableConfirmResult.update { ConfirmResult.Failed(reason = e.requireMessage()) }
-        },
-        finally = { mutableIsLoading.update { false } },
-      )
+        }
+        .finally { mutableIsLoading.update { false } }
     }
   }
 
@@ -215,23 +214,21 @@ internal constructor(
     isTrustingCertificate.update { true }
     mutableIsLoading.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          onConfirmResult(connector.trustAndConnect(result))
-          mutableIsLoading.update { false }
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        onConfirmResult(connector.trustAndConnect(result))
+        mutableIsLoading.update { false }
+      }
+        .onFailure { e ->
           log.e(e) { "Failed trusting certificate for ${result.hostAndPort}" }
           mutableIsLoading.update { false }
           mutableConfirmResult.update { ConfirmResult.Failed(reason = e.requireMessage()) }
-        },
-        finally = {
+        }
+        .finally {
           isTrustingCertificate.update { false }
           if (mutableConfirmResult.value !is UntrustedCertificate) {
             isCertificateSheetOpen.update { false }
           }
-        },
-      )
+        }
     }
   }
 

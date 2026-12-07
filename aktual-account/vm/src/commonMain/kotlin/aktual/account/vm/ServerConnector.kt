@@ -10,7 +10,7 @@ import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.isMissingFor
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.RunLevelController
 import aktual.log
 import aktual.prefs.AppPreferences
@@ -64,43 +64,50 @@ internal class ServerConnector(
     url: ServerUrl,
     accountApi: AccountApi,
     isPermissionMissing: Boolean,
-  ): ConfirmResult =
-    runCatchingCancellable(
-      attempt = {
-        log.v { "checkIfNeedsBootstrap $url" }
+  ): ConfirmResult = runSuspendCatching {
+    checkBootstrap(url, accountApi)
+  }
+    .getOrElse { e -> onBootstrapCheckFailed(e, url, isPermissionMissing) }
 
-        val response =
-          try {
-            withContext(contexts.io) { accountApi.needsBootstrap() }
-          } catch (e: ResponseException) {
-            log.e(e) { "HTTP failure checking bootstrap for $url" }
-            e.response.body<NeedsBootstrapResponse.Failure>()
-          }
+  private suspend fun checkBootstrap(url: ServerUrl, accountApi: AccountApi): ConfirmResult {
+    log.v { "checkIfNeedsBootstrap $url" }
 
-        log.v { "response = $response" }
-        when (response) {
-          is Success -> ConfirmResult.Succeeded(isBootstrapped = response.data.bootstrapped)
-          is Failure -> ConfirmResult.Failed(reason = response.reason.reason)
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed checking bootstrap for $url" }
+    val response =
+      try {
+        withContext(contexts.io) { accountApi.needsBootstrap() }
+      } catch (e: ResponseException) {
+        log.e(e) { "HTTP failure checking bootstrap for $url" }
+        e.response.body<NeedsBootstrapResponse.Failure>()
+      }
 
-        preferences.serverUrl.delete()
+    log.v { "response = $response" }
+    return when (response) {
+      is Success -> ConfirmResult.Succeeded(isBootstrapped = response.data.bootstrapped)
+      is Failure -> ConfirmResult.Failed(reason = response.reason.reason)
+    }
+  }
 
-        val hostAndPort = url.hostAndPort
-        val rejected = hostAndPort?.let(rejectedCertificates::get)
-        when {
-          hostAndPort != null && rejected != null ->
-            ConfirmResult.UntrustedCertificate(
-              url = url,
-              hostAndPort = hostAndPort,
-              certificate = rejected,
-              previous = trustedCertificates[hostAndPort],
-            )
-          isPermissionMissing && !localNetworkPermission.isGranted() -> LocalNetworkBlocked
-          else -> ConfirmResult.Failed(reason = e.requireMessage())
-        }
-      },
-    )
+  private suspend fun onBootstrapCheckFailed(
+    e: Throwable,
+    url: ServerUrl,
+    isPermissionMissing: Boolean,
+  ): ConfirmResult {
+    log.w(e) { "Failed checking bootstrap for $url" }
+
+    preferences.serverUrl.delete()
+
+    val hostAndPort = url.hostAndPort
+    val rejected = hostAndPort?.let(rejectedCertificates::get)
+    return when {
+      hostAndPort != null && rejected != null ->
+        ConfirmResult.UntrustedCertificate(
+          url = url,
+          hostAndPort = hostAndPort,
+          certificate = rejected,
+          previous = trustedCertificates[hostAndPort],
+        )
+      isPermissionMissing && !localNetworkPermission.isGranted() -> LocalNetworkBlocked
+      else -> ConfirmResult.Failed(reason = e.requireMessage())
+    }
+  }
 }

@@ -3,7 +3,7 @@ package aktual.metrics.vm
 import aktual.api.client.MetricsApi
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -51,29 +51,30 @@ internal constructor(
   private suspend fun fetchMetrics(counter: Int) {
     log.d { "fetchMetrics counter=$counter" }
     mutableState.update { Loading }
-    runCatchingCancellable(
-      attempt = {
-        val response = withContext(contexts.io) { metricsApi.getMetrics() }
-        log.v { "fetchMetrics success: $response" }
-        val state = MetricsState.Success(response.memory, response.uptime, lastUpdate = clock.now())
-        mutableState.update { state }
-      },
-      onFailure = { e ->
-        when (e) {
-          is IOException -> {
-            log.e(e) { "Failed I/O when fetching metrics" }
-            mutableState.update { Disconnected }
-          }
-          is SerializationException -> {
-            log.e(e) { "Failed deserializing metrics response" }
-            mutableState.update { Failure(e.requireMessage()) }
-          }
-          else -> {
-            log.e(e) { "Failed fetching metrics" }
-            mutableState.update { Failure(e.requireMessage()) }
-          }
-        }
-      },
-    )
+    runSuspendCatching(::loadMetrics).onFailure(::onFetchFailed)
+  }
+
+  private suspend fun loadMetrics() {
+    val response = withContext(contexts.io) { metricsApi.getMetrics() }
+    log.v { "fetchMetrics success: $response" }
+    val state = MetricsState.Success(response.memory, response.uptime, lastUpdate = clock.now())
+    mutableState.update { state }
+  }
+
+  private fun onFetchFailed(e: Throwable) {
+    when (e) {
+      is IOException -> {
+        log.e(e) { "Failed I/O when fetching metrics" }
+        mutableState.update { Disconnected }
+      }
+      is SerializationException -> {
+        log.e(e) { "Failed deserializing metrics response" }
+        mutableState.update { Failure(e.requireMessage()) }
+      }
+      else -> {
+        log.e(e) { "Failed fetching metrics" }
+        mutableState.update { Failure(e.requireMessage()) }
+      }
+    }
   }
 }

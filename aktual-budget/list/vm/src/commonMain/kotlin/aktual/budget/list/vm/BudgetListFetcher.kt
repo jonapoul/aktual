@@ -5,7 +5,7 @@ import aktual.api.model.sync.ListUserFilesResponse
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
@@ -18,35 +18,37 @@ import kotlinx.coroutines.withContext
 @Inject
 class BudgetListFetcher
 internal constructor(private val syncApi: SyncApi, private val contexts: CoroutineContexts) {
-  suspend fun fetchBudgets(token: Token): FetchBudgetsResult =
-    runCatchingCancellable(
-      attempt = {
-        val response = withContext(contexts.io) { syncApi.fetchUserFiles(token) }
-        val result = FetchBudgetsResult.Success(response.data.toImmutableList())
-        log.d { "Fetched budgets: $result" }
-        result
-      },
-      onFailure = { e ->
-        when (e) {
-          is ResponseException -> {
-            log.e(e) { "HTTP failure fetching budgets" }
-            parseResponseException(e)
-          }
-          is JsonConvertException -> {
-            log.e(e) { "JSON failure fetching budgets" }
-            FetchBudgetsResult.InvalidResponse(e.requireMessage())
-          }
-          is IOException -> {
-            log.e(e) { "Network failure fetching budgets" }
-            FetchBudgetsResult.NetworkFailure(e.requireMessage())
-          }
-          else -> {
-            log.e(e) { "Failed fetching budgets" }
-            FetchBudgetsResult.OtherFailure(e.requireMessage())
-          }
-        }
-      },
-    )
+  suspend fun fetchBudgets(token: Token): FetchBudgetsResult = runSuspendCatching {
+    fetch(token)
+  }
+    .getOrElse { e -> e.toFailure() }
+
+  private suspend fun fetch(token: Token): FetchBudgetsResult {
+    val response = withContext(contexts.io) { syncApi.fetchUserFiles(token) }
+    val result = FetchBudgetsResult.Success(response.data.toImmutableList())
+    log.d { "Fetched budgets: $result" }
+    return result
+  }
+
+  private suspend fun Throwable.toFailure(): FetchBudgetsResult =
+    when (this) {
+      is ResponseException -> {
+        log.e(this) { "HTTP failure fetching budgets" }
+        parseResponseException(this)
+      }
+      is JsonConvertException -> {
+        log.e(this) { "JSON failure fetching budgets" }
+        FetchBudgetsResult.InvalidResponse(requireMessage())
+      }
+      is IOException -> {
+        log.e(this) { "Network failure fetching budgets" }
+        FetchBudgetsResult.NetworkFailure(requireMessage())
+      }
+      else -> {
+        log.e(this) { "Failed fetching budgets" }
+        FetchBudgetsResult.OtherFailure(requireMessage())
+      }
+    }
 
   private suspend fun parseResponseException(e: ResponseException): FetchBudgetsResult =
     try {

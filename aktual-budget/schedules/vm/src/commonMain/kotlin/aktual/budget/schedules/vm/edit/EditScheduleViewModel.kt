@@ -15,8 +15,9 @@ import aktual.budget.schedules.domain.ScheduleStatus
 import aktual.budget.schedules.domain.SchedulesLoader
 import aktual.budget.schedules.vm.edit.EditScheduleState.Failure
 import aktual.core.utils.Calendar
+import aktual.core.utils.finally
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -126,22 +127,21 @@ internal constructor(
     }
 
   private suspend fun load() {
-    runCatchingCancellable(
-      attempt = {
-        mutableEntities.update { loadEntities() }
-        val saved = loadSaved()
-        if (saved == null) {
-          mutableFailure.update { NotFound }
-        } else {
-          mutableSaved.update { saved }
-          mutableForm.update { saved.form }
-        }
-      },
-      onFailure = { e ->
-        log.e(e) { "Failed loading schedule $scheduleId" }
-        mutableFailure.update { EditScheduleState.OtherFailure(e.requireMessage()) }
-      },
-    )
+    runSuspendCatching(::loadSchedule).onFailure { e ->
+      log.e(e) { "Failed loading schedule $scheduleId" }
+      mutableFailure.update { EditScheduleState.OtherFailure(e.requireMessage()) }
+    }
+  }
+
+  private suspend fun loadSchedule() {
+    mutableEntities.update { loadEntities() }
+    val saved = loadSaved()
+    if (saved == null) {
+      mutableFailure.update { NotFound }
+    } else {
+      mutableSaved.update { saved }
+      mutableForm.update { saved.form }
+    }
   }
 
   private suspend fun loadEntities(): Entities {
@@ -244,22 +244,8 @@ internal constructor(
 
     mutableIsWorking.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          if (scheduleId == null) {
-            writer.create(loaded.form)
-            mutableEvents.tryEmit(Created)
-          } else {
-            val ruleId = saved.ruleId ?: error("Schedule $scheduleId has no rule")
-            writer.update(scheduleId, ruleId, saved.conditions, saved.actions, loaded.form)
-            loadSaved()?.let { reloaded ->
-              mutableSaved.update { reloaded }
-              mutableForm.update { reloaded.form }
-            }
-            mutableEvents.tryEmit(Saved)
-          }
-        },
-        onFailure = { e ->
+      runSuspendCatching { save(loaded.form, saved) }
+        .onFailure { e ->
           if (e is DuplicateScheduleNameException) {
             log.w(e) { "Duplicate name saving $scheduleId" }
             mutableError.update { EditScheduleError.DuplicateName(loaded.form.name.trim()) }
@@ -267,9 +253,23 @@ internal constructor(
             log.e(e) { "Failed saving $scheduleId" }
             mutableError.update { EditScheduleError.Saving(e.requireMessage()) }
           }
-        },
-        finally = { mutableIsWorking.update { false } },
-      )
+        }
+        .finally { mutableIsWorking.update { false } }
+    }
+  }
+
+  private suspend fun save(form: ScheduleForm, saved: SavedSchedule) {
+    if (scheduleId == null) {
+      writer.create(form)
+      mutableEvents.tryEmit(Created)
+    } else {
+      val ruleId = saved.ruleId ?: error("Schedule $scheduleId has no rule")
+      writer.update(scheduleId, ruleId, saved.conditions, saved.actions, form)
+      loadSaved()?.let { reloaded ->
+        mutableSaved.update { reloaded }
+        mutableForm.update { reloaded.form }
+      }
+      mutableEvents.tryEmit(Saved)
     }
   }
 
@@ -279,17 +279,15 @@ internal constructor(
 
     mutableIsWorking.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          writer.delete(id, saved.ruleId)
-          mutableEvents.tryEmit(Deleted)
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        writer.delete(id, saved.ruleId)
+        mutableEvents.tryEmit(Deleted)
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting $id" }
           mutableError.update { EditScheduleError.Deleting(e.requireMessage()) }
-        },
-        finally = { mutableIsWorking.update { false } },
-      )
+        }
+        .finally { mutableIsWorking.update { false } }
     }
   }
 

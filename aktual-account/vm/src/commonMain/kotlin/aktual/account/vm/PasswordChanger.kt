@@ -7,7 +7,7 @@ import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
@@ -22,31 +22,31 @@ internal class PasswordChanger(
   private val contexts: CoroutineContexts,
 ) {
   suspend fun submit(password: Password): ChangePasswordResult =
-    runCatchingCancellable<ChangePasswordResult>(
-      attempt = {
-        val request = ChangePasswordRequest(password)
-        val response = withContext(contexts.io) { accountApi.changePassword(request, token) }
-        log.v { "Received response: $response" }
-        Success
-      },
-      onFailure = { e ->
-        when (e) {
-          is ResponseException -> {
-            val body = e.response.body<ChangePasswordResponse.Failure>()
-            log.e(e) {
-              "HTTP failure changing password: status=${e.response.status}, body=$body"
-            }
-            ChangePasswordResult.HttpFailure(e.response.status.value, body.reason.reason)
-          }
-          is IOException -> {
-            log.e(e) { "Network failure changing password" }
-            NetworkFailure
-          }
-          else -> {
-            log.e(e) { "Failed changing password" }
-            ChangePasswordResult.OtherFailure(e.requireMessage())
-          }
+    runSuspendCatching<ChangePasswordResult> { change(password) }.getOrElse { e -> e.toFailure() }
+
+  private suspend fun change(password: Password): ChangePasswordResult {
+    val request = ChangePasswordRequest(password)
+    val response = withContext(contexts.io) { accountApi.changePassword(request, token) }
+    log.v { "Received response: $response" }
+    return Success
+  }
+
+  private suspend fun Throwable.toFailure(): ChangePasswordResult =
+    when (val e = this) {
+      is ResponseException -> {
+        val body = e.response.body<ChangePasswordResponse.Failure>()
+        log.e(e) {
+          "HTTP failure changing password: status=${e.response.status}, body=$body"
         }
-      },
-    )
+        ChangePasswordResult.HttpFailure(e.response.status.value, body.reason.reason)
+      }
+      is IOException -> {
+        log.e(e) { "Network failure changing password" }
+        NetworkFailure
+      }
+      else -> {
+        log.e(e) { "Failed changing password" }
+        ChangePasswordResult.OtherFailure(e.requireMessage())
+      }
+    }
 }

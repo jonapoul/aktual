@@ -4,11 +4,12 @@ import aktual.api.client.ApiKeysApi
 import aktual.api.model.apikeys.ApiKey
 import aktual.api.model.apikeys.ApiKeyPermission
 import aktual.api.model.apikeys.ApiKeysResponse
+import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.utils.TimeZoneProvider
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -74,14 +75,11 @@ internal constructor(
     val permissions =
       if (canSyncSharedBanks) listOf(ApiKeyPermission.BankSyncGlobal) else emptyList()
     viewModelScope.launch {
-      val response =
-        runCatchingCancellable(
-          attempt = { api.create(name.trim(), listOf(budget), permissions) },
-          onFailure = { e ->
-            log.e(e) { "Failed creating API key" }
-            null
-          },
-        )
+      val response = runSuspendCatching {
+        api.create(name.trim(), listOf(budget), permissions)
+      }
+        .onFailure { e -> log.e(e) { "Failed creating API key" } }
+        .getOrNull()
       when {
         response is Success -> {
           mutableSheet.update { CreatedKey(response.data.key) }
@@ -105,14 +103,11 @@ internal constructor(
     if (sheet.isBusy) return
     mutableSheet.update { sheet.copy(isBusy = true, hasFailed = false) }
     viewModelScope.launch {
-      val response =
-        runCatchingCancellable(
-          attempt = { api.revoke(sheet.key.id) },
-          onFailure = { e ->
-            log.e(e) { "Failed revoking API key" }
-            null
-          },
-        )
+      val response = runSuspendCatching {
+        api.revoke(sheet.key.id)
+      }
+        .onFailure { e -> log.e(e) { "Failed revoking API key" } }
+        .getOrNull()
       // Not found means it's already gone, e.g. revoked from another device
       if (response is Success || response is Failed && response.reason == ApiKeyNotFound) {
         mutableSheet.update { null }
@@ -129,24 +124,23 @@ internal constructor(
 
   private suspend fun load(): ApiKeysState {
     val budget = localPreferences[CloudFileId] ?: return Unsupported
-    return runCatchingCancellable(
-      attempt = {
-        when (val response = api.list()) {
-          is Success -> {
-            val keys = response.data.filter { budget in it.budgets }.map { it.toItem() }
-            if (keys.isEmpty()) Empty else Loaded(keys.toImmutableList())
-          }
-
-          is Failed -> Failure(response.reason?.reason)
-          ApiKeysResponse.Unsupported -> Unsupported
-        }
-      },
-      onFailure = { e ->
+    return runSuspendCatching { load(budget) }
+      .getOrElse { e ->
         log.e(e) { "Failed loading API keys" }
         Failure(e.requireMessage())
-      },
-    )
+      }
   }
+
+  private suspend fun load(budget: BudgetId): ApiKeysState =
+    when (val response = api.list()) {
+      is Success -> {
+        val keys = response.data.filter { budget in it.budgets }.map { it.toItem() }
+        if (keys.isEmpty()) Empty else Loaded(keys.toImmutableList())
+      }
+
+      is Failed -> Failure(response.reason?.reason)
+      ApiKeysResponse.Unsupported -> Unsupported
+    }
 
   private fun ApiKey.toItem() =
     ApiKeyItem(

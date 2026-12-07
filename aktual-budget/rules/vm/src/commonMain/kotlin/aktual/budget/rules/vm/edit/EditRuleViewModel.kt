@@ -22,6 +22,7 @@ import aktual.budget.rules.domain.newAction
 import aktual.budget.rules.domain.newActionIndex
 import aktual.budget.rules.domain.removeSplit
 import aktual.budget.rules.domain.splitIndex
+import aktual.budget.rules.vm.edit.EditRuleEvent.SaveFailed
 import aktual.budget.rules.vm.edit.EditRuleState.Failure
 import aktual.budget.rules.vm.edit.RuleMatchesState.Failed
 import aktual.budget.rules.vm.edit.RuleMatchesState.Invalid
@@ -30,8 +31,9 @@ import aktual.budget.schedules.domain.Schedule
 import aktual.budget.schedules.domain.SchedulesLoader
 import aktual.budget.transactions.domain.RuleMatcher
 import aktual.core.utils.UuidGenerator
+import aktual.core.utils.finally
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -182,21 +184,21 @@ internal constructor(
         return@launch
       }
 
-      runCatchingCancellable(
-        attempt = {
-          val rule = rulesLoader.load(ruleId)
-          if (rule == null) {
-            mutableFailure.update { NotFound }
-          } else {
-            mutableDraft.update { draft(rule, schedulesLoader.ownerOf(rule.id)) }
-          }
-        },
-        onFailure = { e ->
+      runSuspendCatching { loadRule(ruleId) }
+        .onFailure { e ->
           log.e(e) { "Failed loading $ruleId" }
           mutableFailure.update { EditRuleState.OtherFailure(e.requireMessage()) }
-        },
-        finally = { mutableIsLoading.update { false } },
-      )
+        }
+        .finally { mutableIsLoading.update { false } }
+    }
+  }
+
+  private suspend fun loadRule(id: RuleId) {
+    val rule = rulesLoader.load(id)
+    if (rule == null) {
+      mutableFailure.update { NotFound }
+    } else {
+      mutableDraft.update { draft(rule, schedulesLoader.ownerOf(rule.id)) }
     }
   }
 
@@ -209,14 +211,12 @@ internal constructor(
 
     mutableIsWorking.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          rulesWriter.delete(id)
-          mutableEvents.tryEmit(DeletedRule)
-        },
-        onFailure = { e -> log.e(e) { "Failed tombstoning $id" } },
-        finally = { mutableIsWorking.update { false } },
-      )
+      runSuspendCatching {
+        rulesWriter.delete(id)
+        mutableEvents.tryEmit(DeletedRule)
+      }
+        .onFailure { e -> log.e(e) { "Failed tombstoning $id" } }
+        .finally { mutableIsWorking.update { false } }
     }
   }
 
@@ -224,25 +224,25 @@ internal constructor(
     mutableIsWorking.update { true }
 
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val model = mutableDraft.value?.rule
-          if (model == null) {
-            log.w { "Tried to save without a rule?" }
-          } else if (model.hasUnknownValues) {
-            log.w { "Not saving $model, it has unknown values" }
-          } else {
-            rulesWriter.save(model)
-            mutableDraft.update { draft -> draft?.copy(saved = model) }
-            mutableEvents.tryEmit(if (ruleId == null) Created else Saved)
-          }
-        },
-        onFailure = { e ->
+      runSuspendCatching(::saveImpl)
+        .onFailure { e ->
           log.e(e) { "Failed saving $ruleId" }
-          mutableEvents.tryEmit(EditRuleEvent.SaveFailed(e.requireMessage()))
-        },
-        finally = { mutableIsWorking.update { false } },
-      )
+          mutableEvents.tryEmit(SaveFailed(e.requireMessage()))
+        }
+        .finally { mutableIsWorking.update { false } }
+    }
+  }
+
+  private suspend fun saveImpl() {
+    val model = mutableDraft.value?.rule
+    if (model == null) {
+      log.w { "Tried to save without a rule?" }
+    } else if (model.hasUnknownValues) {
+      log.w { "Not saving $model, it has unknown values" }
+    } else {
+      rulesWriter.save(model)
+      mutableDraft.update { draft -> draft?.copy(saved = model) }
+      mutableEvents.tryEmit(if (ruleId == null) Created else Saved)
     }
   }
 
@@ -266,32 +266,27 @@ internal constructor(
     if (selected.isEmpty()) return
     mutableIsApplying.update { true }
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val count = ruleMatcher.apply(rule, selected)
-          mutableSelected.update { persistentSetOf() }
-          mutableEvents.tryEmit(EditRuleEvent.AppliedActions(count))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        val count = ruleMatcher.apply(rule, selected)
+        mutableSelected.update { persistentSetOf() }
+        mutableEvents.tryEmit(EditRuleEvent.AppliedActions(count))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed applying the actions of ${rule.id}" }
           mutableEvents.tryEmit(ApplyFailed)
-        },
-        finally = {
+        }
+        .finally {
           mutableIsApplying.update { false }
           matchRefreshes.update { it + 1 }
-        },
-      )
+        }
     }
   }
 
-  private suspend fun loadMatches(rule: TransactionRule): RuleMatchesState =
-    runCatchingCancellable(
-      attempt = { ruleMatcher.find(rule)?.toState() ?: Invalid },
-      onFailure = { e ->
-        log.e(e) { "Failed finding matches for ${rule.id}" }
-        Failed
-      },
-    )
+  private suspend fun loadMatches(rule: TransactionRule): RuleMatchesState = runSuspendCatching {
+    ruleMatcher.find(rule)?.toState() ?: Invalid
+  }
+    .onFailure { e -> log.e(e) { "Failed finding matches for ${rule.id}" } }
+    .getOrDefault(Failed)
 
   // Throws away unsaved edits
   fun revert() = mutableDraft.update { draft -> draft?.let { draft(it.saved, it.schedule) } }

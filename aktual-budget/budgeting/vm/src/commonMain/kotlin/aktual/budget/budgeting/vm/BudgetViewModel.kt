@@ -22,7 +22,7 @@ import aktual.budget.model.sumOf
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.model.unaryPlus
 import aktual.core.utils.Calendar
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -178,10 +178,7 @@ internal constructor(
     if (lastUndo !== token) return
     lastUndo = null
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { writer.undo(token) },
-        onFailure = { e -> log.e(e) { "Failed to undo" } },
-      )
+      runSuspendCatching { writer.undo(token) }.onFailure { e -> log.e(e) { "Failed to undo" } }
     }
   }
 
@@ -229,14 +226,12 @@ internal constructor(
   // The calculator picks up the change, so only the undo is kept here
   private fun write(description: String, action: suspend BudgetWriter.() -> UndoToken?) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val token = writer.action() ?: return@launch
-          lastUndo = token
-          mutableEvents.tryEmit(BudgetEvent.Updated(token))
-        },
-        onFailure = { e -> log.e(e) { "Failed to $description" } },
-      )
+      runSuspendCatching {
+        val token = writer.action() ?: return@launch
+        lastUndo = token
+        mutableEvents.tryEmit(BudgetEvent.Updated(token))
+      }
+        .onFailure { e -> log.e(e) { "Failed to $description" } }
     }
   }
 

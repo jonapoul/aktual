@@ -2,7 +2,7 @@ package aktual.updates
 
 import aktual.core.model.BuildConfig
 import aktual.core.utils.CoroutineContexts
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
 import aktual.log
@@ -47,14 +47,11 @@ internal constructor(
     scope: AppCoroutineScope,
   ) : this(githubApi, buildConfig, contexts, preferences, scope, CanInstallApk)
 
-  private suspend fun fetch(): NightlyBuild? =
-    runCatchingCancellable(
-      attempt = { withContext(contexts.io) { findNewer() } },
-      onFailure = { e ->
-        log.w(e) { "Failed checking for nightly builds" }
-        null
-      },
-    )
+  private suspend fun fetch(): NightlyBuild? = runSuspendCatching {
+    withContext(contexts.io) { findNewer() }
+  }
+    .onFailure { e -> log.w(e) { "Failed checking for nightly builds" } }
+    .getOrNull()
 
   private suspend fun findNewer(): NightlyBuild? {
     val (user, repo) = buildConfig.repoName.split("/")

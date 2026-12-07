@@ -6,8 +6,9 @@ import aktual.budget.banksync.vm.BankSyncProviderStatus
 import aktual.budget.model.AccountSyncSource
 import aktual.core.model.BudgetServer
 import aktual.core.model.isApiKeySession
+import aktual.core.utils.finally
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -93,46 +94,45 @@ internal constructor(
   fun reset(source: AccountSyncSource) {
     if (!mutableResetting.compareAndSet(expect = null, update = source)) return
     viewModelScope.launch {
-      val event =
-        runCatchingCancellable(
-          attempt = {
-            when (val response = setup.reset(source)) {
-              Success -> {
-                mutableStatuses.update { it + (source to BankSyncProviderStatus.NotConfigured) }
-                BankSyncProvidersEvent.Reset
-              }
-              is Failed -> {
-                log.w { "Resetting $source refused: $response" }
-                BankSyncProvidersEvent.ResetFailed(response.toSetupError())
-              }
-            }
-          },
-          onFailure = { e ->
-            log.e(e) { "Failed resetting $source" }
-            BankSyncProvidersEvent.ResetFailed(SetupError.Other(e.requireMessage()))
-          },
-          finally = { mutableResetting.update { null } },
-        )
+      val event = runSuspendCatching {
+        resetSource(source)
+      }
+        .finally { mutableResetting.update { null } }
+        .getOrElse { e ->
+          log.e(e) { "Failed resetting $source" }
+          BankSyncProvidersEvent.ResetFailed(SetupError.Other(e.requireMessage()))
+        }
       mutableEvents.emit(event)
     }
   }
 
   private suspend fun fetchStatus(source: AccountSyncSource): BankSyncProviderStatus =
-    runCatchingCancellable(
-      attempt = {
-        when (val response = api.status(source)) {
-          is Success -> if (response.configured) Configured else NotConfigured
-          is Rejected -> {
-            log.w { "Bank sync status for $source rejected: $response" }
-            Failed
-          }
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed checking bank sync status for $source" }
+    runSuspendCatching {
+      status(source)
+    }
+    .onFailure { e -> log.w(e) { "Failed checking bank sync status for $source" } }
+    .getOrDefault(Failed)
+
+  private suspend fun status(source: AccountSyncSource): BankSyncProviderStatus =
+    when (val response = api.status(source)) {
+      is Success -> if (response.configured) Configured else NotConfigured
+      is Rejected -> {
+        log.w { "Bank sync status for $source rejected: $response" }
         Failed
-      },
-    )
+      }
+    }
+
+  private suspend fun resetSource(source: AccountSyncSource): BankSyncProvidersEvent =
+    when (val response = setup.reset(source)) {
+      Success -> {
+        mutableStatuses.update { it + (source to BankSyncProviderStatus.NotConfigured) }
+        Reset
+      }
+      is Failed -> {
+        log.w { "Resetting $source refused: $response" }
+        BankSyncProvidersEvent.ResetFailed(response.toSetupError())
+      }
+    }
 
   private companion object {
     // As upstream lists them

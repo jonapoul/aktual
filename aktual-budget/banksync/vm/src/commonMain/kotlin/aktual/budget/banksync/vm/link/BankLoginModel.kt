@@ -4,7 +4,7 @@ import aktual.api.model.banksync.BankSyncTransactionsResponse.Failure
 import aktual.api.model.banksync.BankSyncTransactionsResponse.ProviderError
 import aktual.api.model.banksync.ExternalBankAccount
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import java.util.Locale
 import kotlinx.collections.immutable.toImmutableList
@@ -69,13 +69,11 @@ internal class BankLoginModel(
     if (loginJob?.isActive == true) return
     loginJob = scope.launch {
       setStatus(BankLoginStatus.Waiting(bank.name))
-      runCatchingCancellable(
-        attempt = { setStatus(logIn(bank)) },
-        onFailure = { e ->
+      runSuspendCatching { setStatus(logIn(bank)) }
+        .onFailure { e ->
           log.e(e) { "Failed logging in to ${bank.id} through ${provider.name}" }
           setStatus(BankLoginStatus.Failed(e.requireMessage()))
-        },
-      )
+        }
     }
   }
 
@@ -111,25 +109,25 @@ internal class BankLoginModel(
     banksJob?.cancel()
     mutableState.update { it.copy(banks = Loading) }
     banksJob = scope.launch {
-      val banks =
-        runCatchingCancellable(
-          attempt = {
-            when (val response = provider.banks(country)) {
-              is Success -> LoginBanks.Loaded(response.value.toImmutableList())
-              is Failed -> {
-                log.w { "Listing ${provider.name} banks in $country failed: ${response.error}" }
-                LoginBanks.Failure(response.error.cause())
-              }
-            }
-          },
-          onFailure = { e ->
-            log.e(e) { "Failed listing ${provider.name} banks in $country" }
-            LoginBanks.Failure(e.requireMessage())
-          },
-        )
+      val banks = runSuspendCatching {
+        listBanks(country)
+      }
+        .getOrElse { e ->
+          log.e(e) { "Failed listing ${provider.name} banks in $country" }
+          LoginBanks.Failure(e.requireMessage())
+        }
       mutableState.update { it.copy(banks = banks) }
     }
   }
+
+  private suspend fun listBanks(country: String): LoginBanks =
+    when (val response = provider.banks(country)) {
+      is Success -> LoginBanks.Loaded(response.value.toImmutableList())
+      is Failed -> {
+        log.w { "Listing ${provider.name} banks in $country failed: ${response.error}" }
+        LoginBanks.Failure(response.error.cause())
+      }
+    }
 
   private fun setStatus(status: BankLoginStatus) = mutableState.update { it.copy(status = status) }
 

@@ -10,7 +10,7 @@ import aktual.core.model.BuildConfig
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.LocalNetworkPrompt
 import aktual.core.utils.TokenExpiredNotifier
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.prefs.AppPreferences
 import dev.zacsweers.metro.BindingContainer
@@ -45,21 +45,17 @@ object ActualApiContainer {
       HttpResponseValidator {
         handleResponseExceptionWithRequest { exception, _ ->
           if (exception is ResponseException) {
-            runCatchingCancellable(
-              attempt = {
-                val isInvalidToken =
-                  exception.response.status == Unauthorized &&
-                    exception.response.body<ErrorBody>().reason in INVALID_TOKEN_REASONS
-                if (isInvalidToken && preferences.token.get() != null) {
-                  // Only for authenticated sessions. At login there's no stored token yet, so this
-                  // would clear the backstack while already on the login screen
-                  notifyTokenExpired()
-                }
-              },
-              onFailure = {
-                // Body wasn't parseable as an error response, ignore
-              },
-            )
+            // Ignore failures: the body wasn't parseable as an error response
+            runSuspendCatching {
+              val isInvalidToken =
+                exception.response.status == Unauthorized &&
+                  exception.response.body<ErrorBody>().reason in INVALID_TOKEN_REASONS
+              if (isInvalidToken && preferences.token.get() != null) {
+                // Only for authenticated sessions. At login there's no stored token yet, so this
+                // would clear the backstack while already on the login screen
+                notifyTokenExpired()
+              }
+            }
           }
           throw exception
         }

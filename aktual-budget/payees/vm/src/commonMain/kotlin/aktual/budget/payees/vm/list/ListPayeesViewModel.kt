@@ -9,7 +9,7 @@ import aktual.budget.payees.vm.PayeesLoader
 import aktual.budget.rules.domain.CategoryLearningPref
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -93,13 +93,11 @@ internal constructor(
 
   fun setLearningEnabled(enabled: Boolean) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = { learning.set(enabled) },
-        onFailure = { e ->
+      runSuspendCatching { learning.set(enabled) }
+        .onFailure { e ->
           log.e(e) { "Failed setting category learning to $enabled" }
           mutableEvents.tryEmit(UpdateFailed)
-        },
-      )
+        }
     }
   }
 
@@ -107,61 +105,55 @@ internal constructor(
   fun delete(payee: PayeeItem) {
     if (payee.isTransfer) return
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          budgetSync(tombstone(PAYEES, payee.id.value))
-          mutableEvents.tryEmit(ListPayeesEvent.Deleted(payee))
-        },
-        onFailure = { e ->
+      runSuspendCatching {
+        budgetSync(tombstone(PAYEES, payee.id.value))
+        mutableEvents.tryEmit(ListPayeesEvent.Deleted(payee))
+      }
+        .onFailure { e ->
           log.e(e) { "Failed deleting payee ${payee.id}" }
           mutableEvents.tryEmit(DeleteFailed)
-        },
-      )
+        }
     }
   }
 
   // The undo snackbar can outlive this screen, so the restore can't be tied to viewModelScope
   fun undoDelete(payee: PayeeItem) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { budgetSync(untombstone(PAYEES, payee.id.value)) },
-        onFailure = { e ->
+      runSuspendCatching { budgetSync(untombstone(PAYEES, payee.id.value)) }
+        .onFailure { e ->
           log.e(e) { "Failed restoring payee ${payee.id}" }
           mutableEvents.tryEmit(RestoreFailed)
-        },
-      )
+        }
     }
   }
 
   fun merge(payee: PayeeItem, into: PayeeItem) {
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val merge = merger.merge(into.id, listOf(payee.id))
-          if (merge == null) {
-            log.w { "Nothing to merge from ${payee.id} into ${into.id}" }
-            mutableEvents.tryEmit(MergeFailed)
-          } else {
-            mutableEvents.tryEmit(ListPayeesEvent.Merged(payee, into, merge))
-          }
-        },
-        onFailure = { e ->
+      runSuspendCatching { mergeImpl(payee, into) }
+        .onFailure { e ->
           log.e(e) { "Failed merging ${payee.id} into ${into.id}" }
           mutableEvents.tryEmit(MergeFailed)
-        },
-      )
+        }
+    }
+  }
+
+  private suspend fun mergeImpl(payee: PayeeItem, into: PayeeItem) {
+    val merge = merger.merge(into.id, listOf(payee.id))
+    if (merge == null) {
+      log.w { "Nothing to merge from ${payee.id} into ${into.id}" }
+      mutableEvents.tryEmit(MergeFailed)
+    } else {
+      mutableEvents.tryEmit(ListPayeesEvent.Merged(payee, into, merge))
     }
   }
 
   fun undoMerge(event: ListPayeesEvent.Merged) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = { merger.undo(event.merge) },
-        onFailure = { e ->
+      runSuspendCatching { merger.undo(event.merge) }
+        .onFailure { e ->
           log.e(e) { "Failed undoing merge of ${event.payee.id}" }
           mutableEvents.tryEmit(RestoreFailed)
-        },
-      )
+        }
     }
   }
 
@@ -169,15 +161,11 @@ internal constructor(
     if (payee.isTransfer) return
     val favorite = !payee.isFavorite
     viewModelScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          budgetSync(localChange(PAYEES, payee.id.value, "favorite", favorite))
-        },
-        onFailure = { e ->
+      runSuspendCatching { budgetSync(localChange(PAYEES, payee.id.value, "favorite", favorite)) }
+        .onFailure { e ->
           log.e(e) { "Failed setting favorite=$favorite on ${payee.id}" }
           mutableEvents.tryEmit(UpdateFailed)
-        },
-      )
+        }
     }
   }
 }

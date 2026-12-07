@@ -7,7 +7,7 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -175,23 +175,15 @@ internal constructor(
     action: String,
     block: suspend () -> AdminResponse<T>,
   ): AdminResponse<T>? =
-    runCatchingCancellable(
-      attempt = { block() },
-      onFailure = { e ->
-        log.e(e) { "Failed $action" }
-        null
-      },
-    )
+    runSuspendCatching(block).onFailure { e -> log.e(e) { "Failed $action" } }.getOrNull()
 
   private suspend fun fetch(): UserAccessState {
     val budget = localPreferences[CloudFileId] ?: return AccessNotSynced
-    return runCatchingCancellable(
-      attempt = { fetch(budget) },
-      onFailure = { e ->
+    return runSuspendCatching { fetch(budget) }
+      .getOrElse { e ->
         log.e(e) { "Failed loading user access" }
         AccessFailure(e.requireMessage())
-      },
-    )
+      }
   }
 
   // The user list covers the owner too, who has no access row of their own

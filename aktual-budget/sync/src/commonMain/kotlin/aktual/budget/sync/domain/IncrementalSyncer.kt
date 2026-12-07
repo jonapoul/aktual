@@ -12,7 +12,7 @@ import aktual.budget.model.MessageEnvelope
 import aktual.budget.model.Timestamp
 import aktual.budget.proto.SyncRequestEncoder
 import aktual.budget.utils.BudgetLocalPreferences
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import kotlin.time.Clock
@@ -28,30 +28,29 @@ internal class IncrementalSyncer(
   private val clock: Clock,
   private val syncDao: SyncDao,
 ) {
-  suspend fun sync(): SyncResult =
-    runCatchingCancellable(
-      attempt = { fullSync(sinceTimestamp = null, count = 0, prevDiffTime = null) },
-      onFailure = { e ->
-        when (e) {
-          is IOException -> SyncResult.NetworkError(e)
+  suspend fun sync(): SyncResult = runSuspendCatching {
+    fullSync(sinceTimestamp = null, count = 0, prevDiffTime = null)
+  }
+    .getOrElse { e ->
+      when (e) {
+        is IOException -> SyncResult.NetworkError(e)
 
-          is SyncRejectedException if e.isClockDrift -> {
-            log.w { "Server rejected sync, device clock is too far ahead" }
-            ClockDriftError
-          }
-
-          is SyncRejectedException if e.isFileNotFound -> {
-            log.w { "Server rejected sync, budget no longer exists there" }
-            FileNotFoundError
-          }
-
-          else -> {
-            log.e(e) { "Failed syncing" }
-            SyncResult.OtherError(e)
-          }
+        is SyncRejectedException if e.isClockDrift -> {
+          log.w { "Server rejected sync, device clock is too far ahead" }
+          ClockDriftError
         }
-      },
-    )
+
+        is SyncRejectedException if e.isFileNotFound -> {
+          log.w { "Server rejected sync, budget no longer exists there" }
+          FileNotFoundError
+        }
+
+        else -> {
+          log.e(e) { "Failed syncing" }
+          SyncResult.OtherError(e)
+        }
+      }
+    }
 
   private tailrec suspend fun fullSync(
     sinceTimestamp: Timestamp?,

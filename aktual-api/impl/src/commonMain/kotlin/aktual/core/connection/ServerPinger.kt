@@ -6,7 +6,7 @@ import aktual.core.model.PingState
 import aktual.core.model.PingStateHolder
 import aktual.core.model.ServerUrl
 import aktual.core.utils.LoopController
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.Closeable
 import aktual.di.Initializable
 import aktual.di.ServerChosenCoroutineScope
@@ -80,27 +80,28 @@ class ServerPinger(
     }
   }
 
-  private suspend fun attemptPing(healthApi: HealthApi): PingState =
-    runCatchingCancellable(
-      attempt = {
-        val response = healthApi.getHealth()
-        log.v { "Succeeded pinging server: $response" }
-        if (consecutiveFailures > 0) {
-          log.d { "Ping recovered after $consecutiveFailures failures" }
-        }
-        consecutiveFailures = 0
-        lastSuccess = TimeSource.Monotonic.markNow()
-        if (response.status == "UP") Success else Unknown
-      },
-      onFailure = { e ->
-        consecutiveFailures++
-        log.w(e) {
-          "Failed pinging $serverUrl (failure #$consecutiveFailures, last success " +
-            "${lastSuccess?.elapsedNow()?.let { "$it ago" } ?: "never"}): ${e.causeChain()}"
-        }
-        Failure
-      },
-    )
+  private suspend fun attemptPing(healthApi: HealthApi): PingState = runSuspendCatching {
+    ping(healthApi)
+  }
+    .getOrElse { e ->
+      consecutiveFailures++
+      log.w(e) {
+        "Failed pinging $serverUrl (failure #$consecutiveFailures, last success " +
+          "${lastSuccess?.elapsedNow()?.let { "$it ago" } ?: "never"}): ${e.causeChain()}"
+      }
+      Failure
+    }
+
+  private suspend fun ping(healthApi: HealthApi): PingState {
+    val response = healthApi.getHealth()
+    log.v { "Succeeded pinging server: $response" }
+    if (consecutiveFailures > 0) {
+      log.d { "Ping recovered after $consecutiveFailures failures" }
+    }
+    consecutiveFailures = 0
+    lastSuccess = TimeSource.Monotonic.markNow()
+    return if (response.status == "UP") Success else Unknown
+  }
 
   private fun Throwable.causeChain(): String =
     generateSequence(this) { it.cause }

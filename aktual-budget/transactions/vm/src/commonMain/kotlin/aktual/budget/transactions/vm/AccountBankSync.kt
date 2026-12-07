@@ -9,7 +9,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.BudgetId
 import aktual.core.model.BudgetServer
 import aktual.core.utils.mapState
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
@@ -44,10 +44,8 @@ internal class AccountBankSync(
     newTransactions.counts
       .filter { account in it }
       .collect {
-        runCatchingCancellable(
-          attempt = { newTransactions.markSeen(account) },
-          onFailure = { e -> log.w(e) { "Failed marking $account seen" } },
-        )
+        runSuspendCatching { newTransactions.markSeen(account) }
+          .onFailure { e -> log.w(e) { "Failed marking $account seen" } }
       }
   }
 }

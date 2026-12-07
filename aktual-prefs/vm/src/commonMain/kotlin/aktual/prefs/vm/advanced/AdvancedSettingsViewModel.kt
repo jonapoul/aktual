@@ -9,7 +9,7 @@ import aktual.budget.utils.BudgetLocalPreferences
 import aktual.budget.utils.BudgetSyncResetter
 import aktual.budget.utils.ResetSyncResult
 import aktual.core.utils.combineStates
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -66,14 +66,13 @@ internal constructor(
     // Runs in the budget's scope, since stopping halfway leaves the budget unsynced
     val result = budgetScope.async { resetter.reset() }
     viewModelScope.launch {
-      val newState =
-        runCatchingCancellable(
-          attempt = { result.await().toState() },
-          onFailure = { e ->
-            log.e(e) { "Failed resetting sync" }
-            ResetSyncState.Failed(ResetSyncError.Other(e.message.orEmpty()))
-          },
-        )
+      val newState = runSuspendCatching {
+        result.await().toState()
+      }
+        .getOrElse { e ->
+          log.e(e) { "Failed resetting sync" }
+          ResetSyncState.Failed(ResetSyncError.Other(e.message.orEmpty()))
+        }
       resetSync.update { newState }
     }
   }
@@ -103,14 +102,11 @@ internal constructor(
     if (repair.value == Running) return
     repair.update { Running }
     viewModelScope.launch {
-      val result =
-        runCatchingCancellable(
-          attempt = { repairer.repair().toState() },
-          onFailure = { e ->
-            log.e(e) { "Failed repairing transactions" }
-            RepairState.Failed
-          },
-        )
+      val result = runSuspendCatching {
+        repairer.repair().toState()
+      }
+        .onFailure { e -> log.e(e) { "Failed repairing transactions" } }
+        .getOrDefault(RepairState.Failed)
       repair.update { result }
     }
   }

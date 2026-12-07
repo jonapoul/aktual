@@ -8,7 +8,7 @@ import aktual.budget.model.SyncState
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
@@ -67,13 +67,9 @@ internal class DrawerHeaderLoader(
   ): Boolean {
     if (remote == null || budget == null || user?.isMultiUser != true) return false
     if (user.isAdmin) return true
-    return runCatchingCancellable(
-      attempt = { userAccessApi.list(budget) is Success },
-      onFailure = { e ->
-        log.w(e) { "Failed checking budget access" }
-        false
-      },
-    )
+    return runSuspendCatching { userAccessApi.list(budget) is Success }
+      .onFailure { e -> log.w(e) { "Failed checking budget access" } }
+      .getOrDefault(false)
   }
 
   private fun syncStatus(

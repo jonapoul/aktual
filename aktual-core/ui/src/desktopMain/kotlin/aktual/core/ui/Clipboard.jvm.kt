@@ -1,6 +1,5 @@
 package aktual.core.ui
 
-import aktual.core.utils.runCatchingCancellable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
 import java.awt.datatransfer.DataFlavor
@@ -15,8 +14,6 @@ actual fun plainTextClipEntry(text: String): ClipEntry = ClipEntry(StringSelecti
 actual fun ClipEntry.plainText(): String? {
   val transferable = nativeClipEntry as? Transferable ?: return null
   if (!transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) return null
-  return runCatchingCancellable(
-    attempt = { transferable.getTransferData(DataFlavor.stringFlavor) as? String },
-    onFailure = { null },
-  )
+  return runCatching { transferable.getTransferData(DataFlavor.stringFlavor) as? String }
+    .getOrNull()
 }

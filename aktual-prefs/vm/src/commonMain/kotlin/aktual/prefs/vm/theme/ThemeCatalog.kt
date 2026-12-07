@@ -3,7 +3,7 @@ package aktual.prefs.vm.theme
 import aktual.api.client.ThemeApi
 import aktual.core.model.ThemeId
 import aktual.core.utils.requireMessage
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import aktual.theme.CustomColors
 import aktual.theme.CustomThemeCache
@@ -57,21 +57,20 @@ internal class ThemeCatalog(private val themeApi: ThemeApi, private val cache: C
   // Leaves the saved catalog and downloaded themes alone if the fetch fails
   suspend fun refresh(): Boolean {
     status.update { Loading }
-    return runCatchingCancellable(
-      attempt = {
-        val fetched = themeApi.fetchCatalog()
-        cache.save(fetched)
-        summaries.update { fetched }
-        updateDownloaded(fetched)
-        status.update { Idle }
-        true
-      },
-      onFailure = { e ->
+    return runSuspendCatching(::fetchCatalog)
+      .onFailure { e ->
         log.e(e) { "Failed fetching theme catalog" }
         status.update { Failed }
-        false
-      },
-    )
+      }
+      .isSuccess
+  }
+
+  private suspend fun fetchCatalog() {
+    val fetched = themeApi.fetchCatalog()
+    cache.save(fetched)
+    summaries.update { fetched }
+    updateDownloaded(fetched)
+    status.update { Idle }
   }
 
   suspend fun download(summary: CustomThemeSummary): DownloadResult {
@@ -81,20 +80,20 @@ internal class ThemeCatalog(private val themeApi: ThemeApi, private val cache: C
     }
 
     downloads.update { it.putting(id, Downloading) }
-    return runCatchingCancellable(
-      attempt = {
-        val theme = themeApi.fetchTheme(summary)
-        cache.save(theme)
-        downloads.update { it.removing(id) }
-        DownloadResult.Success(theme, wasDownloaded = false)
-      },
-      onFailure = { e ->
+    return runSuspendCatching { fetchTheme(summary, id) }
+      .getOrElse { e ->
         log.e(e) { "Failed fetching theme ${summary.repo}" }
         val reason = e.requireMessage()
         downloads.update { it.putting(id, DownloadState.Failed(reason)) }
         DownloadResult.Failure(reason)
-      },
-    )
+      }
+  }
+
+  private suspend fun fetchTheme(summary: CustomThemeSummary, id: ThemeId): DownloadResult {
+    val theme = themeApi.fetchTheme(summary)
+    cache.save(theme)
+    downloads.update { it.removing(id) }
+    return DownloadResult.Success(theme, wasDownloaded = false)
   }
 
   // Picks up changes the authors made since. A theme that fails to update keeps its old colours
@@ -103,10 +102,8 @@ internal class ThemeCatalog(private val themeApi: ThemeApi, private val cache: C
     summaries
       .filter { it.repo in downloaded }
       .forEach { summary ->
-        runCatchingCancellable(
-          attempt = { cache.save(themeApi.fetchTheme(summary)) },
-          onFailure = { e -> log.w(e) { "Failed updating theme ${summary.repo}" } },
-        )
+        runSuspendCatching { cache.save(themeApi.fetchTheme(summary)) }
+          .onFailure { e -> log.w(e) { "Failed updating theme ${summary.repo}" } }
       }
   }
 

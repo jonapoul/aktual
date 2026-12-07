@@ -11,7 +11,7 @@ import aktual.budget.utils.SyncEvents
 import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.ForegroundStateHolder
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.Closeable
@@ -61,14 +61,11 @@ internal constructor(
   }
 
   private suspend fun rebuildScheduleJsonPaths() =
-    runCatchingCancellable(
-      attempt = { syncDao.rebuildScheduleJsonPaths() },
-      onFailure = { e ->
-        // The database closes with the budget, which can happen while this is still running
-        currentCoroutineContext().ensureActive()
-        log.e(e) { "Failed rebuilding schedule JSON paths" }
-      },
-    )
+    runSuspendCatching(syncDao::rebuildScheduleJsonPaths).onFailure { e ->
+      // The database closes with the budget, which can happen while this is still running
+      currentCoroutineContext().ensureActive()
+      log.e(e) { "Failed rebuilding schedule JSON paths" }
+    }
 
   override suspend fun invoke(changes: List<LocalChange>) {
     syncDao.sendMessages(changes)

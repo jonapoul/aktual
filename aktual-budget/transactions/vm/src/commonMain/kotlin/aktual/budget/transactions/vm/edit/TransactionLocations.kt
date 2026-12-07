@@ -5,7 +5,7 @@ import aktual.budget.payees.domain.NearbyPayee
 import aktual.budget.payees.domain.PayeeLocations
 import aktual.core.model.Coordinates
 import aktual.core.utils.LocationProvider
-import aktual.core.utils.runCatchingCancellable
+import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.log
 import aktual.prefs.SecurityPreferences
@@ -45,28 +45,18 @@ internal class TransactionLocations(
   // Runs in the budget's scope, since the editor closes straight after saving
   fun autoSave(location: Deferred<Coordinates?>, payee: PayeeId) {
     budgetScope.launch {
-      runCatchingCancellable(
-        attempt = {
-          val coordinates = location.await()
-          if (coordinates != null) save(payee, coordinates)
-        },
-        onFailure = { e -> log.w(e) { "Failed auto-saving location of $payee" } },
-      )
+      runSuspendCatching { location.await()?.let { save(payee, it) } }
+        .onFailure { e -> log.w(e) { "Failed auto-saving location of $payee" } }
     }
   }
 
   private suspend fun fetchAutoLocation(): Coordinates? =
-    runCatchingCancellable(
-      attempt = {
-        if (securityPreferences.autoSavePayeeLocations.get()) {
-          locationProvider.currentLocation()
-        } else {
-          null
-        }
-      },
-      onFailure = { e ->
-        log.w(e) { "Failed getting location to auto-save" }
-        null
-      },
-    )
+    runSuspendCatching(::currentLocationIfAutoSaving)
+      .onFailure { e -> log.w(e) { "Failed getting location to auto-save" } }
+      .getOrNull()
+
+  private suspend fun currentLocationIfAutoSaving(): Coordinates? {
+    if (!securityPreferences.autoSavePayeeLocations.get()) return null
+    return locationProvider.currentLocation()
+  }
 }
