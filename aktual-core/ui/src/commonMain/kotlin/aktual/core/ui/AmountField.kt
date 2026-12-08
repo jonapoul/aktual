@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
@@ -244,7 +245,7 @@ fun AmountKeypad(
 
     AktualButton(
       kind = Primary,
-      modifier = Modifier.fillMaxWidth().height(AmountFieldDS.keyHeight),
+      modifier = Modifier.fillMaxWidth().height(keypadKeyHeight()),
       text = Strings.commonDone,
       isEnabled = canFinish,
       onClick = {
@@ -391,7 +392,7 @@ private fun RowScope.KeypadKey(
     kind = kind,
     interactionSource = interactionSource,
     modifier =
-      Modifier.weight(1f).height(AmountFieldDS.keyHeight).semantics {
+      Modifier.weight(1f).height(keypadKeyHeight()).semantics {
         if (description != null) contentDescription = description
       },
     text = text,
@@ -402,6 +403,11 @@ private fun RowScope.KeypadKey(
     },
   )
 }
+
+// Shorter on a short window, like a phone on its side, to leave room for the content above
+@Composable
+private fun keypadKeyHeight(): Dp =
+  if (isCompactHeight()) AmountFieldDS.compactKeyHeight else AmountFieldDS.keyHeight
 
 @Preview
 @Composable
@@ -436,6 +442,7 @@ private object AmountFieldDS {
   val keyFontSize = textSizes.extraLarge
   val keypadSpacing = 6.dp
   val keyHeight = 50.dp
+  val compactKeyHeight = 40.dp
   val slotPadding = 12.dp
   val repeatDelay = 400.milliseconds
   val repeatInterval = 60.milliseconds
