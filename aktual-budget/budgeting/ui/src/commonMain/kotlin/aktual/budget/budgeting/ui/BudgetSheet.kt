@@ -28,7 +28,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.YearMonth
 
@@ -86,7 +85,7 @@ private fun QuickActionButtons(
   modifier: Modifier = Modifier,
 ) {
   // Material pads each button to a 48dp touch target, which widens the gap between rows
-  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Unspecified) {
     AnimatedFlowRow(modifier = modifier.fillMaxWidth(), maxItemsInEachRow = 2) {
       for (action in QuickAction.available(type)) {
         item(key = action, weight = 1f) {
