@@ -20,12 +20,16 @@ import aktual.core.ui.stringLong
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.YearMonth
 
@@ -82,14 +86,17 @@ private fun QuickActionButtons(
   onClick: (QuickAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  AnimatedFlowRow(modifier = modifier.fillMaxWidth(), maxItemsInEachRow = 2) {
-    for (action in QuickAction.available(type)) {
-      item(key = action, weight = 1f) {
-        AktualButton(
-          text = action.string(),
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-          onClick = { onClick(action) },
-        )
+  // Material pads each button to a 48dp touch target, which widens the gap between rows
+  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+    AnimatedFlowRow(modifier = modifier.fillMaxWidth(), maxItemsInEachRow = 2) {
+      for (action in QuickAction.available(type)) {
+        item(key = action, weight = 1f) {
+          AktualButton(
+            text = action.string(),
+            contentPadding = PaddingValues(4.dp),
+            onClick = { onClick(action) },
+          )
+        }
       }
     }
   }
