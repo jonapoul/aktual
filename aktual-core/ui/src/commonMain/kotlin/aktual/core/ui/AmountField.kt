@@ -357,7 +357,10 @@ private fun RowScope.BackspaceKey(state: TextFieldState) {
     var repeat: Job? = null
     interactions.interactions.collect { interaction ->
       when (interaction) {
-        is PressInteraction.Press -> repeat = launch {
+        is PressInteraction.Press -> {
+          // A hold that ended without a click, e.g. by dragging off the key, left this set
+          hasRepeated = false
+          repeat = launch {
             delay(AmountFieldDS.repeatDelay)
             while (state.text.isNotEmpty()) {
               hasRepeated = true
@@ -366,6 +369,7 @@ private fun RowScope.BackspaceKey(state: TextFieldState) {
               delay(AmountFieldDS.repeatInterval)
             }
           }
+        }
         is PressInteraction.Release,
         is PressInteraction.Cancel -> repeat?.cancel()
       }
