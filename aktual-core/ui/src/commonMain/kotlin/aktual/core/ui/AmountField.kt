@@ -8,6 +8,8 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.theme.Colors
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,8 +25,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -48,6 +53,9 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -229,11 +237,7 @@ fun AmountKeypad(
         onClick = { state.typeKey(DECIMAL_POINT) },
       )
       KeypadKey(ZERO, onClick = { state.typeKey(ZERO) })
-      KeypadKey(
-        text = BACKSPACE,
-        description = Strings.inputBackspace,
-        onClick = { state.backspace() },
-      )
+      BackspaceKey(state)
       OperatorKey(operators[DIGIT_ROWS.size], state)
     }
 
@@ -336,10 +340,53 @@ private inline fun KeypadRow(content: @Composable RowScope.() -> Unit) =
     content = content,
   )
 
+// Held down, it keeps deleting until let go
 @Composable
-private fun RowScope.KeypadKey(text: String, onClick: () -> Unit, description: String? = null) {
+private fun RowScope.BackspaceKey(state: TextFieldState) {
+  val haptics = LocalHapticFeedback.current
+  val interactions = remember { MutableInteractionSource() }
+  var hasRepeated by remember { mutableStateOf(false) }
+
+  LaunchedEffect(interactions) {
+    var repeat: Job? = null
+    interactions.interactions.collect { interaction ->
+      when (interaction) {
+        is PressInteraction.Press -> repeat = launch {
+            delay(AmountFieldDS.repeatDelay)
+            while (state.text.isNotEmpty()) {
+              hasRepeated = true
+              haptics.performHapticFeedback(KeyboardTap)
+              state.backspace()
+              delay(AmountFieldDS.repeatInterval)
+            }
+          }
+        is PressInteraction.Release,
+        is PressInteraction.Cancel -> repeat?.cancel()
+      }
+    }
+  }
+
+  KeypadKey(
+    text = BACKSPACE,
+    description = Strings.inputBackspace,
+    interactionSource = interactions,
+    onClick = {
+      // Letting go after a hold isn't another press
+      if (hasRepeated) hasRepeated = false else state.backspace()
+    },
+  )
+}
+
+@Composable
+private fun RowScope.KeypadKey(
+  text: String,
+  onClick: () -> Unit,
+  description: String? = null,
+  interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+) {
   val haptics = LocalHapticFeedback.current
   AktualButton(
+    interactionSource = interactionSource,
     modifier =
       Modifier.weight(1f).height(AmountFieldDS.keyHeight).semantics {
         if (description != null) contentDescription = description
@@ -387,6 +434,8 @@ private object AmountFieldDS {
   val keypadSpacing = 6.dp
   val keyHeight = 50.dp
   val slotPadding = 12.dp
+  val repeatDelay = 400.milliseconds
+  val repeatInterval = 60.milliseconds
 }
 
 private const val ZERO_PLACEHOLDER = "0.00"
