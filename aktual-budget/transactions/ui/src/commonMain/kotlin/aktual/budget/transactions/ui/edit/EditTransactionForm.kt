@@ -33,6 +33,7 @@ import aktual.core.ui.WarningBanner
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedText
 import aktual.core.ui.isInPreview
+import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
 import aktual.core.ui.switch
 import aktual.core.ui.verticalScrollWithBar
@@ -637,7 +638,7 @@ internal fun HeroAmount(
       modifier = Modifier.selectionHighlight(showSelection, selectionColor),
       text =
         if (isTyping) {
-          AnnotatedString(typed.ifEmpty { EMPTY_AMOUNT })
+          AnnotatedString(keypadDisplayText(typed.ifEmpty { EMPTY_AMOUNT }))
         } else {
           amount.abs().formattedText()
         },

@@ -18,6 +18,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
+import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -371,7 +372,8 @@ private fun PartAmount(
     Text(
       modifier = Modifier.selectionHighlight(isSelected, selectionColor),
       text =
-        if (isTyping) AnnotatedString(typed.ifEmpty { EMPTY_AMOUNT }) else shown.formattedText(),
+        if (isTyping) AnnotatedString(keypadDisplayText(typed.ifEmpty { EMPTY_AMOUNT }))
+        else shown.formattedText(),
       fontSize = ValueSize,
       color = textColor,
       style = tabularFigures(),

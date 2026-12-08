@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -223,7 +224,10 @@ fun AmountKeypad(
     }
 
     KeypadRow {
-      KeypadKey(DECIMAL_POINT, onClick = { state.typeKey(DECIMAL_POINT) })
+      KeypadKey(
+        text = LocalNumberFormatConfig.current.format.decimalSeparator,
+        onClick = { state.typeKey(DECIMAL_POINT) },
+      )
       KeypadKey(ZERO, onClick = { state.typeKey(ZERO) })
       KeypadKey(
         text = BACKSPACE,
@@ -245,6 +249,15 @@ fun AmountKeypad(
     )
   }
 }
+
+/**
+ * Text typed on [AmountKeypad], shown with the budget's decimal separator. The text itself always
+ * uses a point, whichever key typed it.
+ */
+@Composable
+@ReadOnlyComposable
+fun keypadDisplayText(typed: String): String =
+  typed.replace(DECIMAL_POINT, LocalNumberFormatConfig.current.format.decimalSeparator)
 
 internal sealed interface KeypadInput {
   data class Append(val text: String) : KeypadInput
