@@ -27,6 +27,14 @@ internal data object OpenUsers : ListBudgetsAction
 
 internal data object SignOut : ListBudgetsAction
 
+internal data object OpenSearch : ListBudgetsAction
+
+internal data object CloseSearch : ListBudgetsAction
+
+@JvmInline internal value class SetQuery(val query: String) : ListBudgetsAction
+
 @JvmInline internal value class Open(val budget: Budget) : ListBudgetsAction
 
 @JvmInline internal value class Delete(val budget: Budget) : ListBudgetsAction
+
+@JvmInline internal value class Redownload(val budget: Budget.Detached) : ListBudgetsAction

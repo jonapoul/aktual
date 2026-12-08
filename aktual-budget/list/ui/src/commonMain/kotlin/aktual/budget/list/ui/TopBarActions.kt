@@ -1,13 +1,11 @@
 package aktual.budget.list.ui
 
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.Cloud
 import aktual.core.icons.Cog
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.InformationOutline
 import aktual.core.icons.Key
 import aktual.core.icons.Reports
-import aktual.core.icons.Upload
 import aktual.core.icons.UserGroup
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
@@ -59,26 +57,6 @@ internal fun MoreMenu(
     expanded = showMenu,
     onDismissRequest = onDismissRequest,
   ) {
-    val importText = Strings.commonImportBudget
-    AktualDropdownMenuItem(
-      text = { Text(importText) },
-      onClick = {
-        onDismissRequest()
-        onAction(ImportBudget)
-      },
-      leadingIcon = { Icon(AktualIcons.Upload, contentDescription = importText) },
-    )
-
-    val serverText = Strings.commonLogOut
-    AktualDropdownMenuItem(
-      text = { Text(serverText) },
-      onClick = {
-        onDismissRequest()
-        onAction(LogOut)
-      },
-      leadingIcon = { Icon(AktualIcons.Cloud, contentDescription = serverText) },
-    )
-
     val passwordText = Strings.listBudgetsChangePassword
     AktualDropdownMenuItem(
       text = { Text(passwordText) },

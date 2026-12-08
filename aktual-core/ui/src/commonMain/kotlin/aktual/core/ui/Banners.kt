@@ -57,6 +57,9 @@ fun WarningBanner(
   modifier: Modifier = Modifier,
   icon: ImageVector? = AktualIcons.AlertTriangle,
   onClick: (() -> Unit)? = null,
+  onClickIcon: ImageVector = AktualIcons.CheveronRight,
+  onClickLabel: String? = null,
+  extra: (@Composable BoxScope.() -> Unit)? = null,
 ) =
   Banner(
     text = text,
@@ -65,6 +68,9 @@ fun WarningBanner(
     content = colors.warningTextDark,
     modifier = modifier,
     onClick = onClick,
+    onClickIcon = onClickIcon,
+    onClickLabel = onClickLabel,
+    extra = extra,
   )
 
 @Composable
@@ -91,6 +97,8 @@ private fun Banner(
   content: Color,
   modifier: Modifier = Modifier,
   onClick: (() -> Unit)? = null,
+  onClickIcon: ImageVector = AktualIcons.CheveronRight,
+  onClickLabel: String? = null,
   extra: (@Composable BoxScope.() -> Unit)? = null,
 ) {
   Row(
@@ -99,7 +107,13 @@ private fun Banner(
         .fillMaxWidth()
         .semantics(mergeDescendants = true) {}
         .clip(RowShape)
-        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        .then(
+          if (onClick != null) {
+            Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
+          } else {
+            Modifier
+          },
+        )
         .background(background)
         .padding(Dimens.VeryLarge),
     horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
@@ -128,7 +142,7 @@ private fun Banner(
     if (onClick != null) {
       Icon(
         modifier = Modifier.size(BannerIconSize),
-        imageVector = AktualIcons.CheveronRight,
+        imageVector = onClickIcon,
         contentDescription = null,
         tint = content,
       )

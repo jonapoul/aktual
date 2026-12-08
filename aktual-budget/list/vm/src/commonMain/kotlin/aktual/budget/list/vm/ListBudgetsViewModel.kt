@@ -1,9 +1,6 @@
 package aktual.budget.list.vm
 
 import aktual.api.model.sync.UserFile
-import aktual.budget.list.vm.ListBudgetsState.Failure
-import aktual.budget.list.vm.ListBudgetsState.Loading
-import aktual.budget.list.vm.ListBudgetsState.Success
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.budget.model.directoryId
@@ -28,15 +25,19 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import java.io.InputStream
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -73,10 +74,23 @@ internal constructor(
     user?.passwordNeedsUpgrade == true
   }
 
-  private val mutableState =
-    MutableStateFlow<ListBudgetsState>(Loading(preferences.mostRecentNumBudgets.default))
+  val userName: StateFlow<String?> = currentUser.mapState { user ->
+    user?.displayName?.takeIf { it.isNotBlank() } ?: user?.userName?.takeIf { it.isNotBlank() }
+  }
 
-  val state: StateFlow<ListBudgetsState> = mutableState.asStateFlow()
+  private val fetchState =
+    MutableStateFlow<FetchState>(FetchState.Pending(preferences.mostRecentNumBudgets.default))
+
+  private val mutableQuery = MutableStateFlow("")
+  val query: StateFlow<String> = mutableQuery.asStateFlow()
+
+  val state: StateFlow<ListBudgetsState> =
+    combine(fetchState, mutableQuery, preferences.lastOpenedBudgetId.asFlow(), ::toState)
+      .stateIn(
+        viewModelScope,
+        Eagerly,
+        ListBudgetsState.Loading(preferences.mostRecentNumBudgets.default),
+      )
 
   private val mutableDeletingState = MutableStateFlow<DeletingState>(Inactive)
   val deletingState: StateFlow<DeletingState> = mutableDeletingState.asStateFlow()
@@ -104,6 +118,8 @@ internal constructor(
       }
     }
   }
+
+  fun setQuery(query: String) = mutableQuery.update { query }
 
   fun retry() {
     log.d { "retry" }
@@ -145,6 +161,16 @@ internal constructor(
     }
   }
 
+  /** The server copy was reset, so this one can't sync. Replace it with a fresh download. */
+  fun redownload(budget: Budget.Detached) {
+    log.d { "redownload $budget" }
+    viewModelScope.launch {
+      deleter.deleteLocal(budget.localId)
+      applyReconcile(lastUserFiles)
+      mutableEvent.emit(ListBudgetsEvent.ShowSyncSheet(budget.cloudFileId, budget.name))
+    }
+  }
+
   fun deleteLocal(id: BudgetId) {
     log.d { "deleteLocal $id" }
     mutableDeletingState.update { DeletingState.Active(deletingLocal = true) }
@@ -163,11 +189,11 @@ internal constructor(
     viewModelScope.launch {
       val (id, result) = opener.importZip(open)
       when (result) {
-        is ImportResult.Success -> {
+        is Success -> {
           mutableImportState.update { Idle }
           navToBudget(id)
         }
-        is ImportResult.Failure ->
+        is Failure ->
           mutableImportState.update { ImportBudgetState.Failed(result.toImportFailure()) }
       }
     }
@@ -229,35 +255,74 @@ internal constructor(
   private fun fetchState() {
     viewModelScope.launch {
       val mostRecentNumBudgets = preferences.mostRecentNumBudgets.get()
-      mutableState.update { Loading(mostRecentNumBudgets) }
+      fetchState.update { FetchState.Pending(mostRecentNumBudgets) }
 
       val result = budgetListFetcher.fetchBudgets(token)
       log.d { "Fetch budgets result = $result" }
       val newState =
         when (result) {
-          is FetchBudgetsResult.Failure -> {
+          is Failure -> {
             // Even on failure, surface anything we already have locally as Unknown/Local
             val budgets = reconciler.reconcile(remote = null).toImmutableList()
             lastUserFiles = null
-            if (budgets.isEmpty()) Failure(result.reason) else Success(budgets)
+            if (budgets.isEmpty()) {
+              FetchState.Failed(result.reason)
+            } else {
+              FetchState.Loaded(budgets, isOffline = true)
+            }
           }
 
-          is FetchBudgetsResult.Success -> {
+          is Success -> {
             lastUserFiles = result.userFiles
             val budgets = reconciler.reconcile(result.userFiles).toImmutableList()
             preferences.mostRecentNumBudgets.set(budgets.size)
-            Success(budgets)
+            FetchState.Loaded(budgets, isOffline = false)
           }
         }
-      mutableState.update { newState }
+      fetchState.update { newState }
     }
   }
 
   private suspend fun applyReconcile(userFiles: List<UserFile>?) {
-    if (mutableState.value !is Success) return
+    if (fetchState.value !is Loaded) return
     val budgets = reconciler.reconcile(userFiles).toImmutableList()
-    val current = mutableState.value
-    if (current is Success && current.budgets == budgets) return
-    mutableState.update { Success(budgets) }
+    fetchState.update { current ->
+      if (current is Loaded && current.budgets != budgets) {
+        current.copy(budgets = budgets)
+      } else {
+        current
+      }
+    }
+  }
+
+  private fun toState(state: FetchState, query: String, lastOpenedId: BudgetId?): ListBudgetsState {
+    val trimmed = query.trim()
+    return when (state) {
+      is Pending -> ListBudgetsState.Loading(state.numLoadingItems)
+      is Failed -> ListBudgetsState.Failure(state.reason)
+      is Loaded -> {
+        val lastOpened =
+          state.budgets
+            .takeIf { trimmed.isEmpty() }
+            ?.firstOrNull { it.directoryId == lastOpenedId && it.canBeLastOpened }
+        val shown = state.budgets.filter { it != lastOpened && it.matches(trimmed) }
+        ListBudgetsState.Success(
+          budgets = state.budgets,
+          onDevice = shown.filter { it.isOnDevice }.toImmutableList(),
+          onServer = shown.filterNot { it.isOnDevice }.toImmutableList(),
+          lastOpened = lastOpened,
+          query = trimmed,
+          isOffline = state.isOffline,
+        )
+      }
+    }
+  }
+
+  private sealed interface FetchState {
+    @JvmInline value class Pending(val numLoadingItems: Int) : FetchState
+
+    @JvmInline value class Failed(val reason: String?) : FetchState
+
+    data class Loaded(val budgets: ImmutableList<Budget>, val isOffline: Boolean) : FetchState
   }
 }
