@@ -12,6 +12,7 @@ import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AmountField
+import aktual.core.ui.LocalNumberFormatConfig
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,8 +44,9 @@ internal fun AmountSheet(
   val second = rememberTextFieldState(initialText = secondText)
 
   // Typed amounts are unsigned, and pick up their sign from the payment/deposit toggle
-  val firstAmount = parseAmountInput(first.text.toString())
-  val secondAmount = parseAmountInput(second.text.toString())
+  val format = LocalNumberFormatConfig.current.format
+  val firstAmount = parseAmountInput(first.text.toString(), format)
+  val secondAmount = parseAmountInput(second.text.toString(), format)
   val result =
     when (type) {
       Exactly -> firstAmount?.let(ScheduleAmount::Exactly)

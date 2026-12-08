@@ -11,6 +11,7 @@ import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.ProvideSurfaceColor
 import aktual.core.ui.checkbox
 import androidx.compose.foundation.background
@@ -179,17 +180,20 @@ internal fun AmountField(
   amount: Double,
   onCommit: (Double) -> Unit,
   modifier: Modifier = Modifier,
-) =
+) {
+  val format = LocalNumberFormatConfig.current.format
   CommitTextField(
     modifier = modifier.width(AMOUNT_WIDTH),
     text = Amount(amount.roundToLong()).toInputText(),
     placeholder = ZERO_PLACEHOLDER,
     keyboardType = Decimal,
     onCommit = { text ->
-      val typed = parseAmountInput(text)?.let { clampAmount(it.toLong().toDouble()) }
+      val typed = parseAmountInput(text, format)?.let { clampAmount(it.toLong().toDouble()) }
       if (typed != null && typed != amount) onCommit(typed)
     },
+    isError = { text -> parseAmountInput(text, format) == null },
   )
+}
 
 @Composable
 internal fun IntField(

@@ -28,6 +28,7 @@ import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.EditorSheet
 import aktual.core.ui.HostedSheet
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
@@ -486,7 +487,7 @@ private fun MoneySheet(
       initialSelection = TextRange(0, initialText.length),
     )
   var picked by remember { mutableStateOf(options?.firstOrNull()) }
-  val amount = evaluateAmountInput(input.text.toString())
+  val amount = evaluateAmountInput(input.text.toString(), LocalNumberFormatConfig.current.format)
   val canConfirm = amount != null && amount > Zero && (options == null || picked != null)
 
   EditorSheet(

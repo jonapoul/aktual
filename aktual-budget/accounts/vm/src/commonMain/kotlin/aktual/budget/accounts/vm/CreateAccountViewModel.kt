@@ -4,6 +4,7 @@ import aktual.budget.accounts.vm.manage.AccountGroupItem
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.model.AccountGroupId
+import aktual.budget.model.NumberFormat
 import aktual.budget.model.evaluateAmountInput
 import aktual.budget.transactions.domain.TransactionWriter
 import aktual.core.utils.Calendar
@@ -13,6 +14,7 @@ import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
+import aktual.prefs.BudgetFormatPreferences
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +53,7 @@ internal constructor(
   private val accountDao: AccountDao,
   groupDao: AccountGroupDao,
   private val calendar: Calendar,
+  private val formatPreferences: BudgetFormatPreferences,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableName = MutableStateFlow("")
@@ -61,6 +64,7 @@ internal constructor(
   private val mutableExistingNames = MutableStateFlow(persistentSetOf<String>())
   private val mutableIsSaving = MutableStateFlow(false)
   private val mutableSaveError = MutableStateFlow<String?>(null)
+  private val mutableFormat = MutableStateFlow(NumberFormat.Default)
 
   private val groups: Flow<ImmutableList<AccountGroupItem>> =
     groupDao
@@ -86,6 +90,7 @@ internal constructor(
       val existingNames by mutableExistingNames.collectAsState()
       val isSaving by mutableIsSaving.collectAsState()
       val saveError by mutableSaveError.collectAsState()
+      val format by mutableFormat.collectAsState()
 
       val trimmed = name.trim()
       CreateAccountState(
@@ -95,8 +100,8 @@ internal constructor(
         groups = groups,
         isNegative = isNegative,
         duplicateName = trimmed.takeIf { it in existingNames },
-        isBalanceValid = evaluateAmountInput(balance) != null,
-        canCreate = canCreate(name, balance, existingNames, isSaving),
+        isBalanceValid = evaluateAmountInput(balance, format) != null,
+        canCreate = canCreate(name, balance, format, existingNames, isSaving),
         isSaving = isSaving,
         saveError = saveError,
       )
@@ -110,6 +115,9 @@ internal constructor(
         .onFailure { e -> log.e(e) { "Failed loading account names" } }
         .getOrDefault(persistentSetOf())
       mutableExistingNames.update { names }
+    }
+    viewModelScope.launch {
+      formatPreferences.numberFormat.asFlow().collect { format -> mutableFormat.update { format } }
     }
   }
 
@@ -131,12 +139,13 @@ internal constructor(
       canCreate(
         mutableName.value,
         mutableBalance.value,
+        mutableFormat.value,
         mutableExistingNames.value,
         mutableIsSaving.value,
       )
     if (!isValid) return
     val name = mutableName.value.trim()
-    val typed = evaluateAmountInput(mutableBalance.value) ?: return
+    val typed = evaluateAmountInput(mutableBalance.value, mutableFormat.value) ?: return
     val amount = if (mutableIsNegative.value) -typed else typed
     val offBudget = mutableOffBudget.value
     val group = mutableGroup.value?.takeIf { id -> state.value.groups.any { it.id == id } }
@@ -159,13 +168,14 @@ internal constructor(
   private fun canCreate(
     name: String,
     balance: String,
+    format: NumberFormat,
     existingNames: Set<String>,
     isSaving: Boolean,
   ): Boolean {
     val trimmed = name.trim()
     return trimmed.isNotEmpty() &&
       trimmed !in existingNames &&
-      evaluateAmountInput(balance) != null &&
+      evaluateAmountInput(balance, format) != null &&
       !isSaving
   }
 }

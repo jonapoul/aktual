@@ -14,6 +14,7 @@ import aktual.core.ui.AmountField
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
@@ -63,7 +64,7 @@ private fun ReconcileDialogContent(
   onConfirm: (Amount) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val amount = evaluateAmountInput(state.text.toString())
+  val amount = evaluateAmountInput(state.text.toString(), LocalNumberFormatConfig.current.format)
   val isValid = amount != null
   val confirm: () -> Unit = { amount?.let(onConfirm) }
   AktualAlertDialogContent(

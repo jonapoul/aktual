@@ -11,6 +11,7 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.EditorSheet
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedString
@@ -19,7 +20,9 @@ import aktual.core.ui.stringLong
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
@@ -43,7 +46,7 @@ internal fun BudgetSheet(
   val input =
     rememberTextFieldState(initialText = initial, initialSelection = TextRange(0, initial.length))
   val text = input.text.toString()
-  val isValid = evaluateAmountInput(text) != null
+  val isValid = evaluateAmountInput(text, LocalNumberFormatConfig.current.format) != null
 
   EditorSheet(
     modifier = modifier,
@@ -81,14 +84,17 @@ private fun QuickActionButtons(
   onClick: (QuickAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  AnimatedFlowRow(modifier = modifier.fillMaxWidth(), maxItemsInEachRow = 2) {
-    for (action in QuickAction.available(type)) {
-      item(key = action, weight = 1f) {
-        AktualButton(
-          text = action.string(),
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-          onClick = { onClick(action) },
-        )
+  // Material pads each button to a 48dp touch target, which widens the gap between rows
+  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Unspecified) {
+    AnimatedFlowRow(modifier = modifier.fillMaxWidth(), maxItemsInEachRow = 2) {
+      for (action in QuickAction.available(type)) {
+        item(key = action, weight = 1f) {
+          AktualButton(
+            text = action.string(),
+            contentPadding = PaddingValues(4.dp),
+            onClick = { onClick(action) },
+          )
+        }
       }
     }
   }

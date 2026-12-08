@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.toSize
 
 @Composable fun isExpandedWidth(): Boolean = rememberWindowSizeClass().widthSizeClass == Expanded
 
+@Composable fun isCompactHeight(): Boolean = rememberWindowSizeClass().heightSizeClass == Compact
+
 @Stable
 @Composable
 private fun rememberWindowSizeClass(size: DpSize = rememberWindowSize()): WindowSizeClass =

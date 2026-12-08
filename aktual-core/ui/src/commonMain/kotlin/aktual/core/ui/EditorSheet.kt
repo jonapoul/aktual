@@ -75,8 +75,8 @@ fun EditorSheet(
 }
 
 private object EditorSheetDS {
-  val padding = 20.dp
-  val spacing = 16.dp
+  val padding = 16.dp
+  val spacing = 8.dp
   val titleSpacing = 4.dp
   val buttonSpacing = 12.dp
 }

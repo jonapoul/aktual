@@ -3,6 +3,7 @@ package aktual.core.ui
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.input.setTextAndSelectAll
+import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -74,5 +75,28 @@ class KeypadInputTest {
     state.setTextAndPlaceCursorAtEnd("12")
     state.typeKey("3")
     assertEquals("123", state.text.toString())
+  }
+
+  @Test
+  fun `An operator goes in at the cursor`() {
+    val state = TextFieldState("120+35", initialSelection = TextRange(3))
+    state.insertOperator("−")
+    assertEquals("120−+35", state.text.toString())
+    assertEquals(TextRange(4), state.selection)
+  }
+
+  @Test
+  fun `An operator replaces part of the amount that's selected`() {
+    val state = TextFieldState("120+35", initialSelection = TextRange(3, 4))
+    state.insertOperator("×")
+    assertEquals("120×35", state.text.toString())
+  }
+
+  @Test
+  fun `An operator carries on from the end of an amount that's all selected`() {
+    val state = TextFieldState()
+    state.setTextAndSelectAll("12.34")
+    state.insertOperator("+")
+    assertEquals("12.34+", state.text.toString())
   }
 }

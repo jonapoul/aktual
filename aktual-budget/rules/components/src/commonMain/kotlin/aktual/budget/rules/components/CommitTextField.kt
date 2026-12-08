@@ -30,6 +30,7 @@ fun CommitTextField(
   capitalization: KeyboardCapitalization = None,
   leadingIcon: (@Composable () -> Unit)? = null,
   trailingIcon: (@Composable () -> Unit)? = null,
+  isError: (String) -> Boolean = { false },
 ) {
   val state = rememberTextFieldState(text)
   var isFocused by remember { mutableStateOf(false) }
@@ -58,5 +59,6 @@ fun CommitTextField(
     onKeyboardAction = { focusManager.clearFocus() },
     leadingIcon = leadingIcon,
     trailingIcon = trailingIcon,
+    isError = isError(state.text.toString()),
   )
 }
