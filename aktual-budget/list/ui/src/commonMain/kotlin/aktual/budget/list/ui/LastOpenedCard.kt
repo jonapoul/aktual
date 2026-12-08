@@ -2,8 +2,10 @@ package aktual.budget.list.ui
 
 import aktual.budget.list.vm.BudgetOwner
 import aktual.budget.model.Budget
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.CheveronRight
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardRow
@@ -60,9 +62,10 @@ internal fun LastOpenedCard(
 
     BudgetInlineAction(budget = budget, onAction = onAction)
 
-    AktualButton(
-      text = Strings.listBudgetsOpen,
-      kind = Primary,
+    AktualIconButton(
+      imageVector = AktualIcons.CheveronRight,
+      contentDescription = Strings.listBudgetsOpen,
+      kind = Bare,
       onClick = { onAction(Open(budget)) },
     )
   }
