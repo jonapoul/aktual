@@ -31,6 +31,11 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.CenterVertically
+import androidx.compose.ui.Alignment.Companion.Top
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -249,7 +255,11 @@ private fun ColumnScope.CreateAccountForm(
       )
       AmountField(modifier = Modifier.weight(1f), state = balanceState)
     }
-    if (!state.isBalanceValid) {
+    CapturedAnimatedVisibility(
+      visible = !state.isBalanceValid,
+      enter = fadeIn() + expandVertically(expandFrom = Top),
+      exit = fadeOut() + shrinkVertically(shrinkTowards = Top),
+    ) {
       Text(
         text = Strings.accountsCreateBalanceInvalid,
         style = typography.bodySmall,
