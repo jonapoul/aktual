@@ -68,12 +68,15 @@ fun AmountField(
 
     val text = state.text.toString()
     val result = if (text.isExpression()) evaluateAmountInput(text) else null
+    // Blank is zero, so only text that's there can be wrong
+    val isError = text.isNotBlank() && evaluateAmountInput(text) == null
 
     AktualTextField(
       modifier = Modifier.fillMaxWidth(),
       state = state,
       placeholderText = ZERO_PLACEHOLDER,
       trailingIcon = result?.let { { ResultText(it) } },
+      isError = isError,
       singleLine = true,
       keyboardOptions =
         KeyboardOptions(
@@ -81,7 +84,8 @@ fun AmountField(
           imeAction = if (onKeyboardAction != null) Done else Default,
         ),
       onKeyboardAction = onKeyboardAction,
-      textStyle = typography.headlineSmall.copy(color = colors.text),
+      textStyle =
+        typography.headlineSmall.copy(color = if (isError) colors.errorText else colors.text),
     )
 
     if (arithmetic) {
