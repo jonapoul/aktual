@@ -187,7 +187,7 @@ private fun TransactionsMenu(
   }
 
   if (showReconcile && reconcileStart != null) {
-    ReconcileDialog(
+    ReconcileSheet(
       start = reconcileStart,
       onConfirm = { target ->
         showReconcile = false
