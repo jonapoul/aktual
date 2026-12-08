@@ -79,7 +79,7 @@ fun AmountField(
     )
 
     if (arithmetic) {
-      OperatorKeys(onKey = { symbol -> state.edit { append(symbol) } })
+      OperatorKeys(onKey = state::insertOperator)
     }
   }
 }
@@ -231,6 +231,15 @@ internal fun TextFieldState.typeKey(key: String) = edit {
   val isNumber = key.all { it.isDigit() || it == DECIMAL_POINT.single() }
   if (isAllSelected && isNumber) replace(0, length, key) else append(key)
   selection = TextRange(length)
+}
+
+// Typed at the cursor, or over the selection. While the whole amount is selected it carries on from
+// the end, like the keypad
+internal fun TextFieldState.insertOperator(symbol: String) = edit {
+  val isAllSelected = length > 0 && selection.length == length
+  val range = if (isAllSelected) TextRange(length) else selection
+  replace(range.min, range.max, symbol)
+  selection = TextRange(range.min + symbol.length)
 }
 
 internal fun TextFieldState.backspace() = edit {
