@@ -1,5 +1,7 @@
 package aktual.core.ui
 
+import aktual.budget.model.Amount
+import aktual.budget.model.evaluateAmountInput
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
@@ -64,10 +66,14 @@ fun AmountField(
       Text(text = label, style = typography.labelLarge)
     }
 
+    val text = state.text.toString()
+    val result = if (text.isExpression()) evaluateAmountInput(text) else null
+
     AktualTextField(
       modifier = Modifier.fillMaxWidth(),
       state = state,
       placeholderText = ZERO_PLACEHOLDER,
+      trailingIcon = result?.let { { ResultText(it) } },
       singleLine = true,
       keyboardOptions =
         KeyboardOptions(
@@ -83,6 +89,20 @@ fun AmountField(
     }
   }
 }
+
+// What the typed arithmetic comes to
+@Composable
+private fun ResultText(result: Amount) =
+  Text(
+    modifier = Modifier.padding(end = AmountFieldDS.resultPadding),
+    text = "= ${result.formattedString()}",
+    style = typography.bodyLarge.tabular(),
+    color = colors.textTertiary,
+    maxLines = 1,
+  )
+
+// A minus at the start is the amount's sign, not arithmetic
+private fun String.isExpression(): Boolean = drop(1).any { it in OPERATOR_CHARS }
 
 @Composable
 private fun OperatorKeys(onKey: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -322,6 +342,7 @@ private object AmountFieldDS {
   val keyFontSize = textSizes.extraLarge
   val keypadSpacing = 6.dp
   val keyHeight = 50.dp
+  val resultPadding = 12.dp
 }
 
 private const val ZERO_PLACEHOLDER = "0.00"
@@ -329,4 +350,5 @@ private const val DECIMAL_POINT = "."
 private const val ZERO = "0"
 private const val BACKSPACE = "⌫"
 private val HARDWARE_OPERATORS = mapOf('+' to "+", '-' to "−", '*' to "×", '/' to "÷")
+private const val OPERATOR_CHARS = "+−×÷-*/"
 private val DIGIT_ROWS = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))
