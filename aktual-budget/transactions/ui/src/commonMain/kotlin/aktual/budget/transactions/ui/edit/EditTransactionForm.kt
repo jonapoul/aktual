@@ -1,7 +1,7 @@
 package aktual.budget.transactions.ui.edit
 
 import aktual.budget.model.Amount
-import aktual.budget.model.evaluateAmountInput
+import aktual.budget.model.evaluateKeypadInput
 import aktual.budget.model.toInputText
 import aktual.budget.model.toSignedInputText
 import aktual.budget.tags.domain.TagLabel
@@ -96,7 +96,7 @@ import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
-internal fun TextFieldState.isValidAmount(): Boolean = evaluateAmountInput(text.toString()) != null
+internal fun TextFieldState.isValidAmount(): Boolean = evaluateKeypadInput(text.toString()) != null
 
 @Composable
 private fun ChangedElsewhereBanner(change: ChangedElsewhere) =
@@ -262,7 +262,7 @@ private fun TypedAmountEffect(
     snapshotFlow { fieldState.active to fieldState.amountText.text.toString() }
       .collect { (active, text) ->
         if (active?.field != EditField.Amount) return@collect
-        val amount = evaluateAmountInput(text) ?: return@collect
+        val amount = evaluateKeypadInput(text) ?: return@collect
         val part = active.part
         if (part == null) {
           latestOnAction(SetAmount(amount.signed(latestIsIncome)))
@@ -291,7 +291,7 @@ private fun RetypeAmountEffect(
     val before = previous
     previous = amount
     if (amount == null || before == null || amount == before) return@SideEffect
-    val typed = evaluateAmountInput(fieldState.amountText.text.toString()) ?: return@SideEffect
+    val typed = evaluateKeypadInput(fieldState.amountText.text.toString()) ?: return@SideEffect
     if (part == null) {
       // The total is typed unsigned
       if (typed == before.abs() && typed != amount.abs()) {

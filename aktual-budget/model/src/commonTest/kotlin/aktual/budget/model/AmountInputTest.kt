@@ -96,4 +96,18 @@ class AmountInputTest {
     assertThat(evaluateAmountInput(stored.toSignedInputText())).isEqualTo(stored)
     assertThat(evaluateAmountInput((-stored).toSignedInputText())).isEqualTo(-stored)
   }
+
+  @Test
+  fun `Keypad input reads like arithmetic`() {
+    assertThat(evaluateKeypadInput("12.34")).isEqualTo(Amount(1_234L))
+    assertThat(evaluateKeypadInput("1.5+2,25")).isEqualTo(Amount(375L))
+    assertThat(evaluateKeypadInput("")).isEqualTo(Amount(0L))
+  }
+
+  @Test
+  fun `Keypad input with a second point or a third decimal is a typo`() {
+    assertThat(evaluateKeypadInput("12.345")).isNull()
+    assertThat(evaluateKeypadInput("1.2.5")).isNull()
+    assertThat(evaluateKeypadInput("1.50+2.255")).isNull()
+  }
 }

@@ -46,6 +46,23 @@ fun evaluateAmountInput(text: String): Amount? {
 }
 
 /**
+ * Like [evaluateAmountInput], for text typed on a keypad, which has no thousands separator. A
+ * number there with a second point or a third decimal is a typo, so it's null rather than read as
+ * thousands.
+ */
+fun evaluateKeypadInput(text: String): Amount? {
+  val isWellFormed = text.split(OPERATOR_PATTERN).all(::isKeypadNumber)
+  return if (isWellFormed) evaluateAmountInput(text) else null
+}
+
+private fun isKeypadNumber(text: String): Boolean {
+  val point = text.indexOfFirst(::isSeparator)
+  if (point < 0) return true
+  val decimals = text.substring(point + 1)
+  return decimals.none(::isSeparator) && decimals.count { it.isDigit() } <= MAX_DECIMALS
+}
+
+/**
  * Reads text pasted over an amount, like "1,200.50", "-12" or "$45.00". It's read as arithmetic
  * where it can be, and otherwise by [parseAmountInput], which skips anything but digits and
  * separators. Blank text is null, so pasting nothing leaves the amount alone.
@@ -138,3 +155,8 @@ private val OPERATORS =
     '/' to '/',
     '÷' to '/',
   )
+
+private val OPERATOR_PATTERN =
+  Regex(OPERATORS.keys.joinToString("|") { Regex.escape(it.toString()) })
+
+private fun isSeparator(char: Char) = char == '.' || char == ','
