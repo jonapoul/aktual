@@ -2,8 +2,8 @@ package aktual.budget.rules.components
 
 import aktual.budget.model.Amount
 import aktual.budget.model.Amount.Companion.Zero
-import aktual.budget.model.evaluateAmountInput
-import aktual.budget.model.toInputText
+import aktual.budget.model.evaluateKeypadInput
+import aktual.budget.model.toSignedInputText
 import aktual.budget.rules.domain.ConditionEntity
 import aktual.budget.rules.domain.ConditionValueKind
 import aktual.budget.rules.domain.DAY_RANGE_END
@@ -18,24 +18,23 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Calendar3
 import aktual.core.icons.Delete
 import aktual.core.icons.SearchAlternate
-import aktual.core.icons.Subtract
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualDatePickerDialog
-import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTextField
-import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AmountKeypad
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.Chip
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
-import aktual.core.ui.LocalCurrencyConfig
-import aktual.core.ui.LocalNumberFormatConfig
+import aktual.core.ui.KeypadAmount
 import aktual.core.ui.formatted
 import aktual.core.ui.scrollbar
+import aktual.core.ui.toggleSign
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,19 +46,22 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text as MaterialText
 import androidx.compose.material3.getSelectedDate
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
@@ -157,8 +159,9 @@ fun ConditionValue(
   }
 }
 
-// Shows the unsigned amount, with a sign toggle since number keyboards don't all offer a minus.
-// Without [isSigned] there's no toggle and the amount stays positive
+// Typed on a keypad that opens beneath it when the amount is tapped. With [isSigned] the keypad
+// has a ± key, and without it the amount stays positive. Each amount that reads is sent on, so
+// the sheet's own confirm button keeps it even while the keypad is open
 @Composable
 private fun MoneyField(
   value: JsonElement,
@@ -167,54 +170,42 @@ private fun MoneyField(
   modifier: Modifier = Modifier,
 ) {
   val amount = Amount(value.jsonPrimitive.long)
-  // Zero has no sign of its own, so keep the last one picked
-  var isZeroNegative by rememberSaveable { mutableStateOf(true) }
-  val isNegative = isSigned && if (amount == Zero) isZeroNegative else amount < Zero
+  val state = rememberTextFieldState(initialText = amount.toSignedInputText())
+  var isTyping by rememberSaveable { mutableStateOf(false) }
+  val latestAmount by rememberUpdatedState(amount)
+  val latestOnChange by rememberUpdatedState(onChange)
 
-  fun commit(newAmount: Amount, negative: Boolean) {
-    if (newAmount == Zero) isZeroNegative = negative
-    onChange(JsonPrimitive(newAmount.toLong()))
+  fun Amount.forField(): Amount = if (isSigned || this >= Zero) this else -this
+
+  LaunchedEffect(state, isSigned) {
+    snapshotFlow { state.text.toString() }
+      .collect { text ->
+        val typed = evaluateKeypadInput(text)?.forField() ?: return@collect
+        if (typed != latestAmount) latestOnChange(JsonPrimitive(typed.toLong()))
+      }
   }
 
-  val currency = LocalCurrencyConfig.current
-  val format = LocalNumberFormatConfig.current.format
-  val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
-  CommitTextField(
+  // When the amount changes some other way, the text follows it
+  SideEffect(amount) {
+    if (evaluateKeypadInput(state.text.toString())?.forField() != amount) {
+      state.setTextAndPlaceCursorAtEnd(amount.toSignedInputText())
+    }
+  }
+
+  Column(
     modifier = modifier.fillMaxWidth(),
-    text = amount.toInputText(),
-    keyboardType = Decimal,
-    isError = { text -> evaluateAmountInput(text, format) == null },
-    onCommit = { text ->
-      evaluateAmountInput(text, format)?.let { typed ->
-        val signed =
-          when {
-            isNegative -> -typed
-            !isSigned && typed < Zero -> -typed
-            else -> typed
-          }
-        commit(signed, if (signed == Zero) isNegative else signed < Zero)
-      }
-    },
-    leadingIcon = {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        if (isSigned) {
-          AktualIconButton(
-            imageVector = if (isNegative) AktualIcons.Subtract else AktualIcons.Add,
-            contentDescription =
-              if (isNegative) {
-                Strings.reportsFormulaQueryMakePositive
-              } else {
-                Strings.reportsFormulaQueryMakeNegative
-              },
-            onClick = { commit(-amount, !isNegative) },
-          )
-        }
-        if (symbol != null && currency.position == BeforeAmount) CurrencySymbol(symbol)
-      }
-    },
-    trailingIcon =
-      symbol?.takeIf { currency.position == AfterAmount }?.let { { CurrencySymbol(it) } },
-  )
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+  ) {
+    KeypadAmount(state = state, isActive = isTyping, onClick = { isTyping = true })
+    AnimatedVisibility(visible = isTyping) {
+      AmountKeypad(
+        state = state,
+        canFinish = evaluateKeypadInput(state.text.toString()) != null,
+        onDone = { isTyping = false },
+        onToggleSign = if (isSigned) state::toggleSign else null,
+      )
+    }
+  }
 }
 
 // A date picker, which also holds dates outside its default year range
@@ -279,16 +270,6 @@ private fun DayField(
       content = { DatePicker(state = state) },
     )
   }
-}
-
-@Composable
-private fun CurrencySymbol(string: String, modifier: Modifier = Modifier) {
-  MaterialText(
-    modifier = modifier,
-    text = string,
-    style = typography.bodyLarge,
-    color = colors.textTertiary,
-  )
 }
 
 @Composable
