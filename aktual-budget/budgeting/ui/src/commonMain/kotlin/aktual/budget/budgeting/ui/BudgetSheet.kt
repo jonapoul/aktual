@@ -2,7 +2,7 @@ package aktual.budget.budgeting.ui
 
 import aktual.budget.budgeting.vm.CategoryRow
 import aktual.budget.model.BudgetType
-import aktual.budget.model.evaluateAmountInput
+import aktual.budget.model.evaluateKeypadInput
 import aktual.budget.model.toSignedInputText
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
@@ -11,11 +11,9 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.EditorSheet
-import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedString
-import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.stringLong
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +22,6 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -46,7 +43,7 @@ internal fun BudgetSheet(
   val input =
     rememberTextFieldState(initialText = initial, initialSelection = TextRange(0, initial.length))
   val text = input.text.toString()
-  val isValid = evaluateAmountInput(text, LocalNumberFormatConfig.current.format) != null
+  val isValid = evaluateKeypadInput(text) != null
 
   EditorSheet(
     modifier = modifier,
@@ -62,11 +59,7 @@ internal fun BudgetSheet(
     onDismiss = onDismiss,
     onConfirm = { if (text != initial) onAction(SetBudget(month, category.id, text)) },
   ) {
-    AmountField(
-      modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester()),
-      state = input,
-      arithmetic = true,
-    )
+    AmountField(modifier = Modifier.fillMaxWidth(), state = input, keypad = true)
 
     val sheet = this
     QuickActionButtons(

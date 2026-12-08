@@ -7,12 +7,14 @@ import aktual.test.setPreviewContent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -53,13 +55,14 @@ class BudgetSheetsTest {
       SheetRequest.TransferSheet(october, utilities),
     ) {
       // given
-      amount().performTextReplacement("0")
+      type("0")
       confirm().assertIsNotEnabled()
-      amount().performTextReplacement("abc")
+      type(".1.")
       confirm().assertIsNotEnabled()
 
       // when
-      amount().performTextReplacement("15")
+      repeat(times = 4) { press(onNodeWithContentDescription("Backspace")) }
+      type("15")
       // A pointer click doesn't reach the sheet's buttons in desktop tests
       confirm().assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
       waitForIdle()
@@ -68,7 +71,15 @@ class BudgetSheetsTest {
       assertThat(actions).containsExactly(TransferBudget(october, "15", utilities, to = null))
     }
 
-  private fun ComposeUiTest.amount() = onNode(hasSetTextAction())
+  // Keys on the keypad, which only reach the sheet as semantics clicks in desktop tests
+  private fun ComposeUiTest.type(keys: String) = keys.forEach { key ->
+    press(onNode(hasText(key.toString()) and hasClickAction()))
+  }
+
+  private fun ComposeUiTest.press(node: SemanticsNodeInteraction) {
+    node.performSemanticsAction(SemanticsActions.OnClick)
+    waitForIdle()
+  }
 
   private fun ComposeUiTest.confirm() = onNodeWithText("Transfer")
 
