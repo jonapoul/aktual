@@ -14,19 +14,13 @@ import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
 import aktual.budget.model.CategoryId
-import aktual.budget.model.Currency
-import aktual.budget.model.CurrencySymbolPosition
-import aktual.budget.model.DateFormat
-import aktual.budget.model.FirstDayOfWeek
 import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
-import aktual.budget.model.NumberFormat
 import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.localChange
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
-import aktual.prefs.BudgetFormatPreferences
-import aktual.prefs.Preference
+import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
@@ -45,7 +39,6 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -574,7 +567,8 @@ internal class BudgetWriterTest {
         calendar = calendar,
         calculator = calculator,
         notesDao = notesDao,
-        formatPreferences = TestFormatPreferences,
+        formatPreferences =
+          FakeBudgetFormatPreferences(currency = UsDollar, symbolPosition = BeforeAmount),
       )
 
     override suspend fun invoke(changes: List<LocalChange>) {
@@ -660,19 +654,6 @@ internal class BudgetWriterTest {
     }
   }
 
-  private object TestFormatPreferences : BudgetFormatPreferences {
-    override val numberFormat = fixed(NumberFormat.Default)
-    override val hideFraction = fixed(false)
-    override val currency = fixed(Currency.UsDollar)
-    override val symbolPosition = fixed(CurrencySymbolPosition.BeforeAmount)
-    override val spaceBetweenAmountAndSymbol = fixed(false)
-    override val dateFormat = fixed(DateFormat.Default)
-    override val firstDayOfWeek = fixed(FirstDayOfWeek.Default)
-    override val isPrivacyEnabled = fixed(false)
-
-    override suspend fun changeCurrency(currency: Currency) = Unit
-  }
-
   private companion object {
     // global.currentMonth = '2024-02', so the budget runs to February 2025
     val TODAY = LocalDate(2024, 2, 15)
@@ -698,16 +679,5 @@ internal class BudgetWriterTest {
         "INSERT INTO category_mapping(id, transferId) VALUES ('income-cat', 'income-cat'), ('cat1', 'cat1'), ('cat2', 'cat2')",
         "INSERT INTO accounts(id, name, offbudget) VALUES ('account1', 'Account 1', 0)",
       )
-
-    fun <T : Any> fixed(fixed: T) =
-      object : Preference<T> {
-        override val default = fixed
-
-        override suspend fun get() = fixed
-
-        override suspend fun set(value: T?) = Unit
-
-        override fun asFlow() = flowOf(fixed)
-      }
   }
 }

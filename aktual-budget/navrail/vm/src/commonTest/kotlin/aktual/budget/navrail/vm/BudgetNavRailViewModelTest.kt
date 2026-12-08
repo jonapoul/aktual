@@ -32,6 +32,7 @@ import aktual.core.model.Token
 import aktual.core.model.UserId
 import aktual.prefs.SystemUiPreferences
 import aktual.prefs.SystemUiPreferencesImpl
+import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
 import aktual.test.assertThatNextEmissionIsEqualTo

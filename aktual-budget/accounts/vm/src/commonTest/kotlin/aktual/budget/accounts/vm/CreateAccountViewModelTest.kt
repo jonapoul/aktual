@@ -16,6 +16,7 @@ import aktual.budget.model.MessageValue
 import aktual.budget.model.localChange
 import aktual.budget.transactions.domain.TransactionWriterImpl
 import aktual.budget.utils.BudgetSync
+import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestBudgetSync
 import aktual.test.TestCalendar
 import aktual.test.assertThatNextEmissionIsEqualTo

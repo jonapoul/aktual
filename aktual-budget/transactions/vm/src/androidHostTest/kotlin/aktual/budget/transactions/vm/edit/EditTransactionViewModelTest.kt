@@ -76,9 +76,8 @@ import aktual.budget.utils.BudgetSync
 import aktual.core.model.Coordinates
 import aktual.core.utils.LocationProvider
 import aktual.di.BudgetCoroutineScope
-import aktual.prefs.AppLockTimeout
-import aktual.prefs.Preference
 import aktual.prefs.SecurityPreferences
+import aktual.test.FakeSecurityPreferences
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
 import aktual.test.TestCoroutineContexts
@@ -115,9 +114,6 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -285,7 +281,7 @@ class EditTransactionViewModelTest {
   fun `No location is saved when the setting's off`() = runDatabaseTest { scope ->
     insertEntities()
     val sync = FakeBudgetSync()
-    val security = FakeSecurityPreferences(autoSave = false)
+    val security = FakeSecurityPreferences(autoSavePayeeLocations = false)
     val viewModel =
       createViewModel(
         scope,
@@ -2276,24 +2272,6 @@ class EditTransactionViewModelTest {
       gate?.await()
       return coordinates
     }
-  }
-
-  private class FakePreference<T : Any>(override val default: T) : Preference<T> {
-    private val state = MutableStateFlow(default)
-
-    override suspend fun get(): T = state.value
-
-    override suspend fun set(value: T?) = state.update { value ?: default }
-
-    override fun asFlow(): Flow<T> = state
-  }
-
-  private class FakeSecurityPreferences(autoSave: Boolean = true) : SecurityPreferences {
-    override val appLockEnabled = FakePreference(default = false)
-    override val appLockTimeout = FakePreference(AppLockTimeout.Default)
-    override val hidePreviewInAppSwitcher = FakePreference(default = true)
-    override val autoSavePayeeLocations = FakePreference(autoSave)
-    override val lookUpPayeeAddresses = FakePreference(default = false)
   }
 
   private suspend fun EditTransactionViewModel.saveNew(payee: PayeeId) = events.test {

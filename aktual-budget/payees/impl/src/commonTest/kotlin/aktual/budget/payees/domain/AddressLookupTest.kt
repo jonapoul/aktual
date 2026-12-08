@@ -5,9 +5,7 @@ import aktual.budget.payees.domain.AddressResult.Found
 import aktual.budget.payees.domain.AddressResult.Loading
 import aktual.core.model.Coordinates
 import aktual.di.BudgetCoroutineScope
-import aktual.prefs.AppLockTimeout
-import aktual.prefs.Preference
-import aktual.prefs.SecurityPreferences
+import aktual.test.FakeSecurityPreferences
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -16,9 +14,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -126,24 +121,6 @@ class AddressLookupTest {
       onCall()
       return Place(name = "Shop")
     }
-  }
-
-  private class FakePreference<T : Any>(override val default: T) : Preference<T> {
-    private val state = MutableStateFlow(default)
-
-    override suspend fun get(): T = state.value
-
-    override suspend fun set(value: T?) = state.update { value ?: default }
-
-    override fun asFlow(): Flow<T> = state
-  }
-
-  private class FakeSecurityPreferences : SecurityPreferences {
-    override val appLockEnabled = FakePreference(default = false)
-    override val appLockTimeout = FakePreference(AppLockTimeout.Default)
-    override val hidePreviewInAppSwitcher = FakePreference(default = true)
-    override val autoSavePayeeLocations = FakePreference(default = true)
-    override val lookUpPayeeAddresses = FakePreference(default = false)
   }
 
   private companion object {

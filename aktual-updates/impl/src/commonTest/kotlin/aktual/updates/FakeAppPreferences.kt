@@ -8,9 +8,8 @@ import aktual.core.tls.TrustedCertificate
 import aktual.prefs.AppPreferences
 import aktual.prefs.NullablePreference
 import aktual.prefs.Preference
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
+import aktual.test.InMemoryNullablePreference
+import aktual.test.InMemoryPreference
 
 // In memory, so changes reach collectors on the test scheduler rather than a DataStore thread
 internal class FakeAppPreferences(checkForNightlyUpdates: Boolean) : AppPreferences {
@@ -23,26 +22,4 @@ internal class FakeAppPreferences(checkForNightlyUpdates: Boolean) : AppPreferen
     InMemoryPreference(checkForNightlyUpdates)
   override val trustedCertificates: Preference<List<TrustedCertificate>> =
     InMemoryPreference(emptyList())
-}
-
-private class InMemoryPreference<T : Any>(override val default: T) : Preference<T> {
-  private val state = MutableStateFlow(default)
-
-  override suspend fun get(): T = state.value
-
-  override suspend fun set(value: T?) = state.update { value ?: default }
-
-  override fun asFlow(): Flow<T> = state
-}
-
-private class InMemoryNullablePreference<T : Any> : NullablePreference<T> {
-  private val state = MutableStateFlow<T?>(null)
-
-  override val default: T? = null
-
-  override suspend fun get(): T? = state.value
-
-  override suspend fun set(value: T?) = state.update { value }
-
-  override fun asFlow(): Flow<T?> = state
 }

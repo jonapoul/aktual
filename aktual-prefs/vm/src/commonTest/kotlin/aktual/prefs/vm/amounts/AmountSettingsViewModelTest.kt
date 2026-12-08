@@ -4,9 +4,9 @@ import aktual.budget.model.Currency
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.prefs.vm.BooleanPreference
-import aktual.prefs.vm.FakeBudgetFormatPreferences
 import aktual.prefs.vm.ListPreference
 import aktual.test.FakeBudgetFeatureFlags
+import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.viewModelContext
 import app.cash.turbine.test
