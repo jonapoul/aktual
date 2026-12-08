@@ -153,6 +153,7 @@ private fun OperatorKeys(onKey: (String) -> Unit, modifier: Modifier = Modifier)
   ) {
     operatorKeys().fastForEach { (symbol, description) ->
       AktualButton(
+        kind = Tonal,
         modifier = Modifier.weight(1f).semantics { contentDescription = description },
         text = symbol,
         fontSize = AmountFieldDS.keyFontSize,
@@ -329,7 +330,7 @@ internal fun keypadInput(key: Key, char: Char): KeypadInput? =
 @Composable
 private fun RowScope.OperatorKey(operator: Pair<String, String>, state: TextFieldState) {
   val (symbol, description) = operator
-  KeypadKey(symbol, description = description, onClick = { state.typeKey(symbol) })
+  KeypadKey(symbol, kind = Tonal, description = description, onClick = { state.typeKey(symbol) })
 }
 
 @Composable
@@ -381,11 +382,13 @@ private fun RowScope.BackspaceKey(state: TextFieldState) {
 private fun RowScope.KeypadKey(
   text: String,
   onClick: () -> Unit,
+  kind: ButtonKind = Normal,
   description: String? = null,
   interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
   val haptics = LocalHapticFeedback.current
   AktualButton(
+    kind = kind,
     interactionSource = interactionSource,
     modifier =
       Modifier.weight(1f).height(AmountFieldDS.keyHeight).semantics {
