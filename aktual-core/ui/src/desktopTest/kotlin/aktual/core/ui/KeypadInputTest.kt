@@ -33,6 +33,52 @@ class KeypadInputTest {
   }
 
   @Test
+  fun `Equals works out the sum, and shift with it types a plus`() {
+    assertEquals(Evaluate, keypadInput(Equals, '='))
+    assertEquals(KeypadInput.Append("+"), keypadInput(Equals, '+'))
+  }
+
+  @Test
+  fun `Evaluating swaps the sum for its result`() {
+    val state = TextFieldState()
+    state.setTextAndPlaceCursorAtEnd("120+35.5×2")
+    state.evaluate()
+    assertEquals("191.00", state.text.toString())
+    assertEquals(TextRange(6), state.selection)
+  }
+
+  @Test
+  fun `Evaluating keeps the sign of a negative result`() {
+    val state = TextFieldState()
+    state.setTextAndPlaceCursorAtEnd("5−12")
+    state.evaluate()
+    assertEquals("-7.00", state.text.toString())
+  }
+
+  @Test
+  fun `Evaluating leaves a sum with a typo alone`() {
+    val state = TextFieldState()
+    state.setTextAndPlaceCursorAtEnd("1.2.3+4")
+    state.evaluate()
+    assertEquals("1.2.3+4", state.text.toString())
+  }
+
+  @Test
+  fun `The sign key adds a minus, then takes it off`() {
+    val state = TextFieldState()
+    state.setTextAndPlaceCursorAtEnd("12+3")
+    state.toggleSign()
+    assertEquals("-12+3", state.text.toString())
+    state.toggleSign()
+    assertEquals("12+3", state.text.toString())
+
+    state.setTextAndPlaceCursorAtEnd("−5")
+    state.toggleSign()
+    assertEquals("5", state.text.toString())
+    assertEquals(TextRange(1), state.selection)
+  }
+
+  @Test
   fun `Other keys are ignored`() {
     assertNull(keypadInput(A, 'a'))
     assertNull(keypadInput(Spacebar, ' '))

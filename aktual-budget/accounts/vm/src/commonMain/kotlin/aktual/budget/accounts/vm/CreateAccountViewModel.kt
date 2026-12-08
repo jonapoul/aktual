@@ -4,8 +4,7 @@ import aktual.budget.accounts.vm.manage.AccountGroupItem
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.model.AccountGroupId
-import aktual.budget.model.NumberFormat
-import aktual.budget.model.evaluateAmountInput
+import aktual.budget.model.evaluateKeypadInput
 import aktual.budget.transactions.domain.TransactionWriter
 import aktual.core.utils.Calendar
 import aktual.core.utils.requireMessage
@@ -14,7 +13,6 @@ import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
-import aktual.prefs.BudgetFormatPreferences
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,18 +51,15 @@ internal constructor(
   private val accountDao: AccountDao,
   groupDao: AccountGroupDao,
   private val calendar: Calendar,
-  private val formatPreferences: BudgetFormatPreferences,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableName = MutableStateFlow("")
   private val mutableBalance = MutableStateFlow("")
   private val mutableOffBudget = MutableStateFlow(false)
   private val mutableGroup = MutableStateFlow<AccountGroupId?>(null)
-  private val mutableIsNegative = MutableStateFlow(false)
   private val mutableExistingNames = MutableStateFlow(persistentSetOf<String>())
   private val mutableIsSaving = MutableStateFlow(false)
   private val mutableSaveError = MutableStateFlow<String?>(null)
-  private val mutableFormat = MutableStateFlow(NumberFormat.Default)
 
   private val groups: Flow<ImmutableList<AccountGroupItem>> =
     groupDao
@@ -86,11 +81,9 @@ internal constructor(
       val offBudget by mutableOffBudget.collectAsState()
       val group by mutableGroup.collectAsState()
       val groups by groups.collectAsState(persistentListOf())
-      val isNegative by mutableIsNegative.collectAsState()
       val existingNames by mutableExistingNames.collectAsState()
       val isSaving by mutableIsSaving.collectAsState()
       val saveError by mutableSaveError.collectAsState()
-      val format by mutableFormat.collectAsState()
 
       val trimmed = name.trim()
       CreateAccountState(
@@ -98,10 +91,9 @@ internal constructor(
         // A group deleted since it was picked goes back to Ungrouped
         group = group?.takeIf { id -> groups.any { it.id == id } },
         groups = groups,
-        isNegative = isNegative,
         duplicateName = trimmed.takeIf { it in existingNames },
-        isBalanceValid = evaluateAmountInput(balance, format) != null,
-        canCreate = canCreate(name, balance, format, existingNames, isSaving),
+        isBalanceValid = evaluateKeypadInput(balance) != null,
+        canCreate = canCreate(name, balance, existingNames, isSaving),
         isSaving = isSaving,
         saveError = saveError,
       )
@@ -116,9 +108,6 @@ internal constructor(
         .getOrDefault(persistentSetOf())
       mutableExistingNames.update { names }
     }
-    viewModelScope.launch {
-      formatPreferences.numberFormat.asFlow().collect { format -> mutableFormat.update { format } }
-    }
   }
 
   fun setName(name: String) = mutableName.update { name }
@@ -129,8 +118,6 @@ internal constructor(
 
   fun setGroup(group: AccountGroupId?) = mutableGroup.update { group }
 
-  fun setNegative(negative: Boolean) = mutableIsNegative.update { negative }
-
   fun dismissSaveError() = mutableSaveError.update { null }
 
   fun create() {
@@ -139,14 +126,12 @@ internal constructor(
       canCreate(
         mutableName.value,
         mutableBalance.value,
-        mutableFormat.value,
         mutableExistingNames.value,
         mutableIsSaving.value,
       )
     if (!isValid) return
     val name = mutableName.value.trim()
-    val typed = evaluateAmountInput(mutableBalance.value, mutableFormat.value) ?: return
-    val amount = if (mutableIsNegative.value) -typed else typed
+    val amount = evaluateKeypadInput(mutableBalance.value) ?: return
     val offBudget = mutableOffBudget.value
     val group = mutableGroup.value?.takeIf { id -> state.value.groups.any { it.id == id } }
     mutableIsSaving.update { true }
@@ -168,14 +153,13 @@ internal constructor(
   private fun canCreate(
     name: String,
     balance: String,
-    format: NumberFormat,
     existingNames: Set<String>,
     isSaving: Boolean,
   ): Boolean {
     val trimmed = name.trim()
     return trimmed.isNotEmpty() &&
       trimmed !in existingNames &&
-      evaluateAmountInput(balance, format) != null &&
+      evaluateKeypadInput(balance) != null &&
       !isSaving
   }
 }

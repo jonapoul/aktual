@@ -8,11 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -71,7 +69,8 @@ class BudgetSheetStackTest {
   fun `Confirming a stacked sheet closes the whole stack`() = runStackTest {
     // given
     click(TRANSFER_ITEM)
-    onNode(hasSetTextAction()).performTextReplacement("15")
+    click("1")
+    click("5")
 
     // when
     click("Transfer")

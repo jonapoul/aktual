@@ -12,7 +12,6 @@ data class CreateAccountState(
   // Null is Ungrouped
   val group: AccountGroupId? = null,
   val groups: ImmutableList<AccountGroupItem> = persistentListOf(),
-  val isNegative: Boolean = false,
   // The trimmed name when another account already has it
   val duplicateName: String? = null,
   val isBalanceValid: Boolean = true,

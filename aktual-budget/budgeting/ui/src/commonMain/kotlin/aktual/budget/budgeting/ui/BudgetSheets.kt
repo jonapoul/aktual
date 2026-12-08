@@ -10,7 +10,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
-import aktual.budget.model.evaluateAmountInput
+import aktual.budget.model.evaluateKeypadInput
 import aktual.budget.model.toInputText
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
@@ -28,11 +28,9 @@ import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.EditorSheet
 import aktual.core.ui.HostedSheet
-import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
-import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.redacted
 import aktual.core.ui.stringLong
 import aktual.core.ui.verticalScrollWithBar
@@ -53,7 +51,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color.Companion.Unspecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -487,7 +484,7 @@ private fun MoneySheet(
       initialSelection = TextRange(0, initialText.length),
     )
   var picked by remember { mutableStateOf(options?.firstOrNull()) }
-  val amount = evaluateAmountInput(input.text.toString(), LocalNumberFormatConfig.current.format)
+  val amount = evaluateKeypadInput(input.text.toString())
   val canConfirm = amount != null && amount > Zero && (options == null || picked != null)
 
   EditorSheet(
@@ -499,11 +496,7 @@ private fun MoneySheet(
     onDismiss = onDismiss,
     onConfirm = { onConfirm(input.text.toString(), picked) },
   ) {
-    AmountField(
-      modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester()),
-      state = input,
-      arithmetic = true,
-    )
+    AmountField(modifier = Modifier.fillMaxWidth(), state = input, keypad = true)
 
     if (options != null) {
       if (optionsLabel != null) Text(text = optionsLabel, style = typography.labelLarge)

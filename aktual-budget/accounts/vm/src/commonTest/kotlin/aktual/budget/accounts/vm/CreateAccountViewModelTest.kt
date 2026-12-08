@@ -91,7 +91,7 @@ class CreateAccountViewModelTest {
   }
 
   @Test
-  fun `Can't create with a balance that reads two ways`() = runDatabaseTest { scope ->
+  fun `Can't create with a typo in the balance`() = runDatabaseTest { scope ->
     val viewModel = createViewModel(scope)
     viewModel.setName("Savings")
 
@@ -101,7 +101,7 @@ class CreateAccountViewModelTest {
       viewModel.setBalance("12.345")
       assertThatNextEmissionIsEqualTo(CreateAccountState(isBalanceValid = false))
 
-      viewModel.setBalance("12,345")
+      viewModel.setBalance("12.34")
       assertThatNextEmissionIsEqualTo(CreateAccountState(canCreate = true))
     }
   }
@@ -111,8 +111,7 @@ class CreateAccountViewModelTest {
     val sync = TestBudgetSync()
     val viewModel = createViewModel(scope, sync)
     viewModel.setName(" Credit card ")
-    viewModel.setBalance("120.50")
-    viewModel.setNegative(true)
+    viewModel.setBalance("-120.50")
 
     viewModel.events.test {
       viewModel.create()
@@ -240,7 +239,6 @@ class CreateAccountViewModelTest {
       accountDao = accountDao,
       groupDao = AccountGroupDao(this),
       calendar = TestCalendar(LocalDate(2026, 10, 24)),
-      formatPreferences = FakeBudgetFormatPreferences(),
       viewModelContext = scope.viewModelContext,
     )
   }
@@ -252,7 +250,6 @@ class CreateAccountViewModelTest {
         accountDao = accountDao,
         groupDao = groupDao,
         calendar = TestCalendar(LocalDate(2026, 10, 24)),
-        formatPreferences = FakeBudgetFormatPreferences(),
         viewModelContext = scope.viewModelContext,
       ),
     )

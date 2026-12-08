@@ -168,6 +168,8 @@
   <string name="input_multiply">Multiply</string>
   <string name="input_divide">Divide</string>
   <string name="input_backspace">Backspace</string>
+  <string name="input_equals">Equals</string>
+  <string name="input_toggle_sign">Switch between plus and minus</string>
   <string name="input_paste">Paste</string>
 
   <string name="search_accounts">Search accounts</string>
@@ -1673,8 +1675,6 @@
   <string name="reports_formula_query_update_confirm">Update</string>
   <string name="reports_formula_query_field">Field</string>
   <string name="reports_formula_query_operator">Operator</string>
-  <string name="reports_formula_query_make_positive">Make positive</string>
-  <string name="reports_formula_query_make_negative">Make negative</string>
   <string name="reports_formula_query_flow">Direction</string>
   <string name="reports_formula_query_flow_either">Either</string>
   <string name="reports_formula_query_flow_inflow">Inflow</string>

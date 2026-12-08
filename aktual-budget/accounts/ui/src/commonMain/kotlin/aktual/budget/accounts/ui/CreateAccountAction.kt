@@ -18,5 +18,3 @@ internal data object DismissSaveError : CreateAccountAction
 @JvmInline internal value class SetOffBudget(val offBudget: Boolean) : CreateAccountAction
 
 @JvmInline internal value class SetGroup(val group: AccountGroupId?) : CreateAccountAction
-
-@JvmInline internal value class SetNegative(val negative: Boolean) : CreateAccountAction
