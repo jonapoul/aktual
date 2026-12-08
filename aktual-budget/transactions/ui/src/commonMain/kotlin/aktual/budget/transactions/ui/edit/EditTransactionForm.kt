@@ -21,25 +21,20 @@ import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
-import aktual.core.ui.AmountKeypad
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ButtonShape
+import aktual.core.ui.DockedKeypad
 import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
-import aktual.core.ui.RootOverlayContent
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.WarningBanner
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedText
-import aktual.core.ui.isInPreview
 import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
 import aktual.core.ui.switch
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,9 +78,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -142,11 +134,7 @@ internal fun EditTransactionForm(
     DisposableEffect(Unit) { onDispose { onAction(CommitAmount) } }
   }
 
-  val density = LocalDensity.current
   var keypadHeight by remember { mutableStateOf(0.dp) }
-  val keypad: @Composable (Modifier) -> Unit = {
-    DockedKeypad(fieldState = fieldState, modifier = it)
-  }
   val typeTotal = { fieldState.selectAmount(draft.amount.toInputText()) }
 
   Column(modifier = modifier.fillMaxSize()) {
@@ -233,20 +221,14 @@ internal fun EditTransactionForm(
       }
     }
 
-    if (isInPreview()) {
-      if (isTyping) keypad(Modifier)
-    } else {
-      RootOverlayContent {
-        AnimatedVisibility(
-          visible = isTyping,
-          enter = slideInVertically { it },
-          exit = slideOutVertically { it },
-          content = {
-            keypad(Modifier.onSizeChanged { keypadHeight = with(density) { it.height.toDp() } })
-          },
-        )
-      }
-    }
+    DockedKeypad(
+      isVisible = isTyping,
+      state = amountText,
+      canFinish = amountText.isValidAmount(),
+      onDone = { fieldState.close() },
+      onPaste = { fieldState.pasteAmount(it, fieldState.active?.part) },
+      onHeightChange = { keypadHeight = it },
+    )
   }
 }
 
@@ -342,27 +324,6 @@ private fun SignedAmount(
       onClick = onClick,
       onPaste = onPaste,
     )
-  }
-
-// Covers the bottom status bar, and keeps clear of the system navigation bar
-@Composable
-private fun DockedKeypad(fieldState: EditFieldState, modifier: Modifier = Modifier) =
-  Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .background(colors.cardBackground)
-        // an empty pointer input stops clicks reaching the content underneath
-        .pointerInput(Unit) {},
-  ) {
-    AmountKeypad(
-      modifier = Modifier.fillMaxWidth().padding(KeypadPadding),
-      state = fieldState.amountText,
-      canFinish = fieldState.amountText.isValidAmount(),
-      onDone = { fieldState.close() },
-      onPaste = { fieldState.pasteAmount(it, fieldState.active?.part) },
-    )
-    BottomSpacing(height = 0.dp)
   }
 
 @Composable
@@ -766,7 +727,6 @@ private val FieldRowGap = 12.dp
 private val FieldLabelWidth = 84.dp
 private val FieldLabelSize = textSizes.smallPlus
 private val ChevronSize = 16.dp
-private val KeypadPadding = 8.dp
 internal const val EMPTY_AMOUNT = "0"
 private val ShimmerAmountWidth = 140.dp
 private val ShimmerLabelWidth = 56.dp

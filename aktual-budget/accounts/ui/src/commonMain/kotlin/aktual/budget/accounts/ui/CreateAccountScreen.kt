@@ -10,15 +10,16 @@ import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualButton
-import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.AmountField
+import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.DockedKeypad
+import aktual.core.ui.KeypadAmount
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
@@ -29,6 +30,7 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
+import aktual.core.ui.toggleSign
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.animation.CapturedAnimatedVisibility
@@ -41,11 +43,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -57,11 +60,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.Top
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,7 +106,6 @@ fun CreateAccountScreen(
         is SetBalance -> viewModel.setBalance(action.balance)
         is SetOffBudget -> viewModel.setOffBudget(action.offBudget)
         is SetGroup -> viewModel.setGroup(action.group)
-        is SetNegative -> viewModel.setNegative(action.negative)
       }
     },
   )
@@ -112,6 +119,9 @@ private fun CreateAccountScaffold(
 ) {
   val nameState = rememberTextFieldState()
   val balanceState = rememberTextFieldState()
+  var isTypingBalance by remember { mutableStateOf(false) }
+  var keypadHeight by remember { mutableStateOf(0.dp) }
+  BackHandler(enabled = isTypingBalance) { isTypingBalance = false }
 
   LaunchedEffect(Unit) {
     snapshotFlow { nameState.text.toString() }.collect { onAction(SetName(it)) }
@@ -150,10 +160,23 @@ private fun CreateAccountScaffold(
           state = state,
           nameState = nameState,
           balanceState = balanceState,
+          isTypingBalance = isTypingBalance,
+          onTypeBalance = { isTypingBalance = it },
           onAction = onAction,
         )
-        BottomSpacing()
+        // Leaves room to scroll the form clear of the keypad
+        if (isTypingBalance) Spacer(Modifier.height(keypadHeight)) else BottomSpacing()
       }
+
+      DockedKeypad(
+        modifier = Modifier.align(BottomCenter),
+        isVisible = isTypingBalance,
+        state = balanceState,
+        canFinish = state.isBalanceValid,
+        onDone = { isTypingBalance = false },
+        onToggleSign = balanceState::toggleSign,
+        onHeightChange = { keypadHeight = it },
+      )
 
       state.saveError?.let { message ->
         AktualAlertDialog(
@@ -179,6 +202,8 @@ private fun ColumnScope.CreateAccountForm(
   state: CreateAccountState,
   nameState: TextFieldState,
   balanceState: TextFieldState,
+  isTypingBalance: Boolean,
+  onTypeBalance: (Boolean) -> Unit,
   onAction: OnAction<CreateAccountAction>,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
@@ -187,7 +212,8 @@ private fun ColumnScope.CreateAccountForm(
       style = typography.bodyLarge,
     )
     AktualTextField(
-      modifier = Modifier.fillMaxWidth(),
+      // The keypad would cover the system keyboard
+      modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) onTypeBalance(false) },
       state = nameState,
       singleLine = true,
       placeholderText = Strings.accountsCreateNamePlaceholder,
@@ -242,19 +268,12 @@ private fun ColumnScope.CreateAccountForm(
       text = Strings.commonStartingBalance,
       style = typography.bodyLarge,
     )
-    Row(
-      verticalAlignment = CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(CreateAccountDS.fieldSpacing),
-    ) {
-      AktualSlidingToggleButton(
-        modifier = Modifier.width(CreateAccountDS.signToggleWidth),
-        selected = state.isNegative,
-        options = persistentListOf(false, true),
-        onSelect = { onAction(SetNegative(it)) },
-        string = { negative -> if (negative) MINUS else PLUS },
-      )
-      AmountField(modifier = Modifier.weight(1f), state = balanceState)
-    }
+    KeypadAmount(
+      modifier = Modifier.fillMaxWidth(),
+      state = balanceState,
+      isActive = isTypingBalance,
+      onClick = { onTypeBalance(true) },
+    )
     CapturedAnimatedVisibility(
       visible = !state.isBalanceValid,
       enter = fadeIn() + expandVertically(expandFrom = Top),
@@ -282,11 +301,7 @@ private object CreateAccountDS {
   val contentPadding = 16.dp
   val fieldSpacing = 16.dp
   val labelSpacing = 4.dp
-  val signToggleWidth = 96.dp
 }
-
-private const val PLUS = "+"
-private const val MINUS = "−"
 
 @PortraitPreview
 @Composable
@@ -299,7 +314,6 @@ private class CreateAccountStateProvider :
     CreateAccountState(),
     CreateAccountState(
       offBudget = true,
-      isNegative = true,
       canCreate = true,
       group = AccountGroupId("savings"),
       groups =

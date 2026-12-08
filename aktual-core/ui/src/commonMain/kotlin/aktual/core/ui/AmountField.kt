@@ -485,6 +485,12 @@ internal fun TextFieldState.insertOperator(symbol: String) = edit {
   selection = TextRange(range.min + symbol.length)
 }
 
+/** Adds a minus to the start of the amount typed on the keypad, or takes it off */
+fun TextFieldState.toggleSign() = edit {
+  if (length > 0 && charAt(0) in MINUS_CHARS) replace(0, 1, "") else replace(0, 0, "-")
+  selection = TextRange(length)
+}
+
 // Pasted text that reads as an amount replaces it
 internal fun TextFieldState.pasteAmount(text: String) {
   parsePastedAmount(text)?.let { setTextAndPlaceCursorAtEnd(it.toSignedInputText()) }
@@ -679,6 +685,7 @@ private const val BACKSPACE = "⌫"
 private const val EQUALS = "="
 private const val SIGN = "±"
 private const val LAST_ROW_KEYS = 4
+private const val MINUS_CHARS = "-−"
 private val HARDWARE_OPERATORS = mapOf('+' to "+", '-' to "−", '*' to "×", '/' to "÷")
 private const val OPERATOR_CHARS = "+−×÷-*/"
 private val DIGIT_ROWS = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))

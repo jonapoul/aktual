@@ -64,6 +64,21 @@ class KeypadInputTest {
   }
 
   @Test
+  fun `The sign key adds a minus, then takes it off`() {
+    val state = TextFieldState()
+    state.setTextAndPlaceCursorAtEnd("12+3")
+    state.toggleSign()
+    assertEquals("-12+3", state.text.toString())
+    state.toggleSign()
+    assertEquals("12+3", state.text.toString())
+
+    state.setTextAndPlaceCursorAtEnd("−5")
+    state.toggleSign()
+    assertEquals("5", state.text.toString())
+    assertEquals(TextRange(1), state.selection)
+  }
+
+  @Test
   fun `Other keys are ignored`() {
     assertNull(keypadInput(A, 'a'))
     assertNull(keypadInput(Spacebar, ' '))
