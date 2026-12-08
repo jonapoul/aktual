@@ -11,15 +11,16 @@ import aktual.budget.model.DbMetadataKey.Companion.HomeReports
 import aktual.budget.model.SORT_INCREMENT
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.DashboardSync
-import aktual.budget.reports.vm.TestFormatPreferences
 import aktual.budget.reports.vm.TextData
 import aktual.budget.reports.vm.chartDataLoader
 import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.dashboard.DashboardPages
 import aktual.budget.reports.vm.runSyncedDatabaseTest
+import aktual.budget.reports.vm.testFormatPreferences
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.Preference
+import aktual.test.InMemoryPreference
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
@@ -179,7 +180,7 @@ class PinnedReportsTest {
   private fun summary(id: WidgetId) = ReportSummary(id, Markdown, name = null)
 
   private fun runPinnedTest(
-    formatPreferences: BudgetFormatPreferences = TestFormatPreferences,
+    formatPreferences: BudgetFormatPreferences = testFormatPreferences(),
     action:
       suspend BudgetDatabase.(PinnedReports, DashboardSync, TestBudgetLocalPreferences) -> Unit,
   ) = runSyncedDatabaseTest { scope, controller ->
@@ -237,9 +238,9 @@ class PinnedReportsTest {
     val FORMULA = WidgetId("formula")
   }
 
-  private object BrokenFormatPreferences : BudgetFormatPreferences by TestFormatPreferences {
+  private object BrokenFormatPreferences : BudgetFormatPreferences by testFormatPreferences() {
     override val currency =
-      object : Preference<Currency> by TestFormatPreferences.currency {
+      object : Preference<Currency> by InMemoryPreference(UsDollar) {
         override fun asFlow(): Flow<Currency> = flow { error("Broken") }
       }
   }

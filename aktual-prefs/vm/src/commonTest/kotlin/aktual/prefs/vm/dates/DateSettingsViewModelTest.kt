@@ -1,6 +1,6 @@
 package aktual.prefs.vm.dates
 
-import aktual.prefs.vm.FakeBudgetFormatPreferences
+import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
 import aktual.test.viewModelContext

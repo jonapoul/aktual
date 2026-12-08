@@ -9,7 +9,6 @@ import aktual.budget.model.Amount
 import aktual.budget.model.Condition
 import aktual.budget.model.FirstDayOfWeek
 import aktual.budget.utils.BudgetSync
-import aktual.prefs.BudgetFormatPreferences
 import aktual.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
@@ -128,10 +127,7 @@ class CalendarLoaderTest {
     action: suspend BudgetDatabase.(ChartDataLoader, BudgetSync) -> Unit,
   ) = runSyncedDatabaseTest { scope, sync ->
     val contexts = TestCoroutineContexts(StandardTestDispatcher(scope.testScheduler))
-    val formatPreferences =
-      object : BudgetFormatPreferences by TestFormatPreferences {
-        override val firstDayOfWeek = fixed(firstDayOfWeek)
-      }
+    val formatPreferences = testFormatPreferences(firstDayOfWeek)
     val loader = chartDataLoader(contexts, calendar = { TODAY }, formatPreferences)
     action(loader, sync)
   }
