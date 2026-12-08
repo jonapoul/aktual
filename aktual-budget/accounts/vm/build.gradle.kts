@@ -10,6 +10,7 @@ kotlin {
     implementation(project(":aktual-budget:banksync"))
     implementation(project(":aktual-budget:transactions"))
     implementation(project(":aktual-core:utils"))
+    implementation(project(":aktual-prefs"))
   }
 
   commonTestDependencies {

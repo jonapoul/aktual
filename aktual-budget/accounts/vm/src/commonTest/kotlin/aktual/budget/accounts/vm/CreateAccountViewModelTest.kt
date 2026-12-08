@@ -91,6 +91,22 @@ class CreateAccountViewModelTest {
   }
 
   @Test
+  fun `Can't create with a balance that reads two ways`() = runDatabaseTest { scope ->
+    val viewModel = createViewModel(scope)
+    viewModel.setName("Savings")
+
+    viewModel.state.test {
+      skipItems(1)
+
+      viewModel.setBalance("12.345")
+      assertThatNextEmissionIsEqualTo(CreateAccountState(isBalanceValid = false))
+
+      viewModel.setBalance("12,345")
+      assertThatNextEmissionIsEqualTo(CreateAccountState(canCreate = true))
+    }
+  }
+
+  @Test
   fun `Creating sends the account with its starting balance`() = runDatabaseTest { scope ->
     val sync = TestBudgetSync()
     val viewModel = createViewModel(scope, sync)
@@ -224,6 +240,7 @@ class CreateAccountViewModelTest {
       accountDao = accountDao,
       groupDao = AccountGroupDao(this),
       calendar = TestCalendar(LocalDate(2026, 10, 24)),
+      formatPreferences = FakeBudgetFormatPreferences(),
       viewModelContext = scope.viewModelContext,
     )
   }
@@ -235,6 +252,7 @@ class CreateAccountViewModelTest {
         accountDao = accountDao,
         groupDao = groupDao,
         calendar = TestCalendar(LocalDate(2026, 10, 24)),
+        formatPreferences = FakeBudgetFormatPreferences(),
         viewModelContext = scope.viewModelContext,
       ),
     )
