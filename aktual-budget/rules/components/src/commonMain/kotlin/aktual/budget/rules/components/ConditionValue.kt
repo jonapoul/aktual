@@ -33,6 +33,7 @@ import aktual.core.ui.Chip
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.LocalCurrencyConfig
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.formatted
 import aktual.core.ui.scrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -176,13 +177,15 @@ private fun MoneyField(
   }
 
   val currency = LocalCurrencyConfig.current
+  val format = LocalNumberFormatConfig.current.format
   val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
   CommitTextField(
     modifier = modifier.fillMaxWidth(),
     text = amount.toInputText(),
     keyboardType = Decimal,
+    isError = { text -> evaluateAmountInput(text, format) == null },
     onCommit = { text ->
-      evaluateAmountInput(text)?.let { typed ->
+      evaluateAmountInput(text, format)?.let { typed ->
         val signed =
           when {
             isNegative -> -typed

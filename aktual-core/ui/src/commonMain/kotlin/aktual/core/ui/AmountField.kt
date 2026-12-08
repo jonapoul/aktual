@@ -79,10 +79,12 @@ fun AmountField(
     }
 
     val text = state.text.toString()
-    val result = if (text.isExpression()) evaluateAmountInput(text) else null
+    val format = LocalNumberFormatConfig.current.format
+    val result = if (text.isExpression()) evaluateAmountInput(text, format) else null
     // Blank is zero, so only text that's there can be wrong. An operator at the end is still
     // waiting for its number
-    val isError = text.isNotBlank() && evaluateAmountInput(text.trimTrailingOperators()) == null
+    val isError =
+      text.isNotBlank() && evaluateAmountInput(text.trimTrailingOperators(), format) == null
     val currency = LocalCurrencyConfig.current
     val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
     val symbolBefore = symbol?.takeIf { currency.position == BeforeAmount }

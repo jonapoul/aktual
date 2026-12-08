@@ -11,6 +11,7 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.EditorSheet
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedString
@@ -43,7 +44,7 @@ internal fun BudgetSheet(
   val input =
     rememberTextFieldState(initialText = initial, initialSelection = TextRange(0, initial.length))
   val text = input.text.toString()
-  val isValid = evaluateAmountInput(text) != null
+  val isValid = evaluateAmountInput(text, LocalNumberFormatConfig.current.format) != null
 
   EditorSheet(
     modifier = modifier,

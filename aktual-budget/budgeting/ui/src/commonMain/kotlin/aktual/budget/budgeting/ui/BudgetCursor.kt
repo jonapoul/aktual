@@ -12,6 +12,7 @@ import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -278,13 +279,15 @@ private fun InlineAmountEditor(
   val focusRequester = remember { FocusRequester() }
   var isDone by remember { mutableStateOf(false) }
   var hadFocus by remember { mutableStateOf(false) }
+  val format = LocalNumberFormatConfig.current.format
+  val isValid = evaluateAmountInput(state.text.toString(), format) != null
 
   // Unchanged or unreadable text saves nothing, as upstream
   fun finish(save: Boolean, rows: Int) {
     if (isDone) return
     isDone = true
     val text = state.text.toString()
-    if (save && text != initial && evaluateAmountInput(text) != null) onCommit(text)
+    if (save && text != initial && evaluateAmountInput(text, format) != null) onCommit(text)
     onFinish(rows)
   }
 
@@ -322,7 +325,7 @@ private fun InlineAmountEditor(
     textStyle =
       TextStyle(
         fontSize = textSizes.medium,
-        color = colors.tableText,
+        color = if (isValid) colors.tableText else colors.errorText,
         textAlign = End,
         fontFeatureSettings = "tnum",
       ),
