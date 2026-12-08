@@ -372,8 +372,11 @@ private fun PartAmount(
     Text(
       modifier = Modifier.selectionHighlight(isSelected, selectionColor),
       text =
-        if (isTyping) AnnotatedString(keypadDisplayText(typed.ifEmpty { EMPTY_AMOUNT }))
-        else shown.formattedText(),
+        if (isTyping) {
+          AnnotatedString(keypadDisplayText(typed.ifEmpty { EMPTY_AMOUNT }))
+        } else {
+          shown.formattedText()
+        },
       fontSize = ValueSize,
       color = textColor,
       style = tabularFigures(),
