@@ -88,6 +88,7 @@ private val aktualIcons =
       Trash,
       Tuning,
       Upload,
+      User,
       UserGroup,
       ViewHide,
       ViewShow,

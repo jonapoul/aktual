@@ -128,7 +128,7 @@
   <string name="common_review">Review</string>
   <string name="common_transfer_from">Transfer from %1$s</string>
   <string name="common_see_all">See all</string>
-  <string name="common_log_out">Log out</string>
+  <string name="common_sign_out">Sign out</string>
   <string name="common_import_budget">Import budget</string>
   <string name="common_create_budget">Create budget</string>
   <string name="common_budget_name">Budget name</string>
@@ -804,7 +804,6 @@
   <!-- password-warning -->
   <string name="password_warning_title">Outdated password protection</string>
   <string name="password_warning_message">The server stores your password the way older versions of Actual did, which protects it less strongly. Sign out and sign in again to upgrade it: your password stays the same.</string>
-  <string name="password_warning_sign_out">Sign out</string>
   <string name="password_warning_cancel">Not now</string>
   <string name="password_warning_short">Warning</string>
 
@@ -826,34 +825,58 @@
   <string name="budget_import_error_missing_files">This archive is not a valid Actual export file.</string>
   <string name="budget_import_error_bad_metadata">The metadata file in the given archive is corrupted.</string>
   <string name="budget_import_error_unknown">An unknown error occurred while importing.</string>
-  <string name="list_budgets_encrypted_without_key">This file is encrypted and you do not have the key for it.</string>
-  <string name="list_budgets_encrypted_with_key">This file is encrypted and you have the key to access it.</string>
-  <string name="list_budgets_offline">This is a cloud-based file but its state is unknown because you are offline.</string>
-  <string name="list_budgets_unencrypted">This file is unencrypted.</string>
   <string name="list_budgets_refresh">Refresh</string>
   <string name="list_budgets_owner">Owner: %1$s</string>
   <string name="list_budgets_owner_server">Server</string>
   <string name="list_budgets_owner_unassigned">Unassigned</string>
+  <string name="list_budgets_section_device">On this device</string>
+  <string name="list_budgets_section_server">On the server</string>
+  <string name="list_budgets_last_opened">Last opened</string>
+  <string name="list_budgets_open">Open</string>
+  <string name="list_budgets_status_local">Only on this device</string>
+  <string name="list_budgets_status_remote">Not downloaded</string>
+  <string name="list_budgets_status_unknown">Opens offline</string>
+  <string name="list_budgets_out_of_sync">Out of sync</string>
+  <string name="list_budgets_reset_on_server">Reset on the server</string>
+  <string name="list_budgets_cant_open">Can’t open</string>
+  <string name="list_budgets_missing_on_server">Missing from the server</string>
+  <string name="list_budgets_encrypted">Encrypted</string>
+  <string name="list_budgets_needs_password">Needs password</string>
+  <string name="list_budgets_redownload">Download the server copy of %1$s again</string>
+  <string name="list_budgets_fix">Fix %1$s</string>
+  <string name="list_budgets_enter_password">Enter the password for %1$s</string>
+  <string name="list_budgets_search_placeholder">Search budgets</string>
+  <string name="list_budgets_search_no_results">No budgets match “%1$s”</string>
+  <string name="list_budgets_account">Server and account</string>
+  <string name="list_budgets_switch_server">Switch server</string>
+  <string name="list_budgets_offline_title">Can’t reach %1$s</string>
+  <string name="list_budgets_offline_message">Showing budgets on this device. Changes sync when you’re back online.</string>
+  <string name="list_budgets_offline_footer">Budgets that are only on the server show up once you reconnect.</string>
 
-  <string name="budget_state_local">Local</string>
-  <string name="budget_state_remote">Remote</string>
-  <string name="budget_state_detached">Detached</string>
-  <string name="budget_state_broken">Broken</string>
-
-  <string name="budget_success_empty">No budgets found</string>
-  <string name="budget_success_empty_second">Create a budget on this device, or open the server in your browser to create one there.</string>
-  <string name="budget_success_empty_launch">Open Browser</string>
+  <string name="list_budgets_empty_title">No budgets yet</string>
+  <string name="list_budgets_empty_message">There are no budgets on %1$s that you can open. Start one here or bring one in.</string>
+  <string name="list_budgets_empty_create_hint">Starts empty, and can sync to the server</string>
+  <string name="list_budgets_empty_import">Import a file</string>
+  <string name="list_budgets_empty_import_hint">A .zip exported from Actual</string>
+  <string name="list_budgets_empty_browser">Open the server in a browser</string>
+  <string name="list_budgets_empty_browser_hint">Import from YNAB or nYNAB there</string>
+  <string name="list_budgets_empty_expected">Expected a budget here? It may belong to someone else.</string>
+  <string name="list_budgets_switch_server_or_user">Switch server or user</string>
 
   <string name="budget_failure_message">Failed syncing the list of budgets</string>
   <string name="budget_failure_default_message">Unknown reason</string>
 
-  <string name="budget_delete_dialog_title">Delete %1$s</string>
-  <string name="budget_delete_dialog_hosted_txt_1">This is a</string>
-  <string name="budget_delete_dialog_hosted_txt_2">hosted file</string>
-  <string name="budget_delete_dialog_hosted_txt_3"> which means it is stored on your server to make it available for download on any device. You can delete it from the server, which will also remove it from all of your devices.\nToggle both switches below to enable the delete button.</string>
-  <string name="budget_delete_dialog_hosted_button">Delete from all devices</string>
-  <string name="budget_delete_dialog_local_txt">You can also delete just the local copy. This will remove all local data and the file will be listed as available for download.</string>
-  <string name="budget_delete_dialog_local_button">Delete file locally</string>
+  <string name="list_budgets_delete_where">Where to delete it from</string>
+  <string name="list_budgets_delete_local">From this device only</string>
+  <string name="list_budgets_delete_local_hint">The copy on %1$s stays, and you can download it again. Changes that haven’t synced are lost.</string>
+  <string name="list_budgets_delete_local_only">From this device</string>
+  <string name="list_budgets_delete_local_only_hint">It isn’t on the server, so it’s gone for good.</string>
+  <string name="list_budgets_delete_broken_hint">The server no longer has it, so this is the only copy. Removing it can’t be undone.</string>
+  <string name="list_budgets_delete_everywhere">From the server and this device</string>
+  <string name="list_budgets_delete_server">From the server</string>
+  <string name="list_budgets_delete_server_hint">Everyone with access loses it. This can’t be undone.</string>
+  <string name="list_budgets_delete_confirm_local">Remove from device</string>
+  <string name="list_budgets_delete_confirm_server">Delete everywhere</string>
 
   <!-- budget-monte-carlo -->
   <!-- Page -->

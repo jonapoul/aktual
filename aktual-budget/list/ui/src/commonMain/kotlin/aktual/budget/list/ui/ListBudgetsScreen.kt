@@ -1,16 +1,13 @@
 package aktual.budget.list.ui
 
 import aktual.budget.list.vm.CreateBudgetState
-import aktual.budget.list.vm.DeletingState
 import aktual.budget.list.vm.ImportBudgetState
 import aktual.budget.list.vm.ListBudgetsEvent
 import aktual.budget.list.vm.ListBudgetsState
 import aktual.budget.list.vm.ListBudgetsViewModel
 import aktual.budget.model.Budget
-import aktual.budget.model.BudgetId
 import aktual.budget.model.directoryId
 import aktual.budget.sync.components.SyncBudgetSheet
-import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CloudWarning
 import aktual.core.icons.Refresh
@@ -25,32 +22,37 @@ import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
 import aktual.core.nav.SignOutNavigator
 import aktual.core.nav.UsersNavigator
-import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.CornerFabs
+import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HazedPullToRefreshBox
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberFilePicker
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.transparentTopAppBarColors
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -59,8 +61,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -70,7 +72,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import java.io.InputStream
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 
 @Suppress("CyclomaticComplexMethod", "LongMethod")
@@ -92,6 +93,10 @@ fun ListBudgetsScreen(
   val canManageUsers by viewModel.canManageUsers.collectAsStateWithLifecycle()
   val currentUserId by viewModel.currentUserId.collectAsStateWithLifecycle()
   val passwordNeedsUpgrade by viewModel.passwordNeedsUpgrade.collectAsStateWithLifecycle()
+  val userName by viewModel.userName.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(false) }
+  val serverName = serverUrl?.baseUrl.orEmpty()
 
   var budgetToSync by remember { mutableStateOf<ListBudgetsEvent.ShowSyncSheet?>(null) }
   var showImport by remember { mutableStateOf(false) }
@@ -115,11 +120,17 @@ fun ListBudgetsScreen(
   var budgetToDelete by remember { mutableStateOf<Budget?>(null) }
   val deletingState by viewModel.deletingState.collectAsStateWithLifecycle()
   budgetToDelete?.let { budget ->
-    DeleteBudget(
+    DeleteBudgetSheet(
       budget = budget,
+      serverName = serverName,
       deletingState = deletingState,
-      onDeleteLocal = viewModel::deleteLocal,
-      onDeleteRemote = viewModel::deleteRemote,
+      onDelete = { target ->
+        if (target == Remote && budget is Cloud) {
+          viewModel.deleteRemote(budget)
+        } else {
+          viewModel.deleteLocal(budget.directoryId)
+        }
+      },
       onDismiss = {
         budgetToDelete = null
         viewModel.clearDeletingState()
@@ -172,6 +183,10 @@ fun ListBudgetsScreen(
 
   ListBudgetsScaffold(
     state = state,
+    serverName = serverName,
+    userName = userName,
+    isSearching = isSearching,
+    query = query,
     currentUserId = currentUserId,
     canManageUsers = canManageUsers,
     passwordNeedsUpgrade = passwordNeedsUpgrade,
@@ -194,29 +209,15 @@ fun ListBudgetsScreen(
         SignOut -> viewModel.signOut()
         OpenInBrowser -> serverUrl?.openIn(uriHandler)
         Reload -> viewModel.retry()
+        OpenSearch -> isSearching = true
+        CloseSearch -> {
+          isSearching = false
+          viewModel.setQuery("")
+        }
+        is SetQuery -> viewModel.setQuery(action.query)
         is Delete -> budgetToDelete = action.budget
         is Open -> viewModel.openBudget(action.budget)
-      }
-    },
-  )
-}
-
-@Composable
-private fun DeleteBudget(
-  budget: Budget,
-  deletingState: DeletingState,
-  onDeleteLocal: (BudgetId) -> Unit,
-  onDeleteRemote: (Budget.Cloud) -> Unit,
-  onDismiss: () -> Unit,
-) {
-  DeleteBudgetDialog(
-    budget = budget,
-    deletingState = deletingState,
-    onAction = { action ->
-      when (action) {
-        DeleteLocal -> onDeleteLocal(budget.directoryId)
-        DeleteRemote -> if (budget is Cloud) onDeleteRemote(budget)
-        Dismiss -> onDismiss()
+        is Redownload -> viewModel.redownload(action.budget)
       }
     },
   )
@@ -273,15 +274,22 @@ private fun ServerUrl.openIn(uriHandler: UriHandler) = uriHandler.openUri(toStri
 internal fun ListBudgetsScaffold(
   state: ListBudgetsState,
   onAction: OnAction<ListBudgetsAction>,
+  serverName: String = "",
+  userName: String? = null,
+  isSearching: Boolean = false,
+  query: String = "",
   currentUserId: UserId? = null,
   canManageUsers: Boolean = false,
   passwordNeedsUpgrade: Boolean = false,
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
+  val successState = state as? Success
+  if (isSearching) HideKeyboardOnScroll(listState)
+  ScrollToTopOnNewQuery(listState, successState?.query)
 
   Scaffold(
-    modifier = Modifier.fillMaxSize(),
+    modifier = Modifier.fillMaxSize().imePadding(),
     topBar = {
       TopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
@@ -304,6 +312,8 @@ internal fun ListBudgetsScaffold(
       ) { padding ->
         StateContent(
           state = state,
+          serverName = serverName,
+          userName = userName,
           currentUserId = currentUserId,
           onAction = onAction,
           listState = listState,
@@ -311,15 +321,22 @@ internal fun ListBudgetsScaffold(
         )
       }
 
-      // The empty state has its own create button
-      CornerFabs(
+      // The empty state has its own create and import buttons
+      SearchCornerFabs(
+        isSearching = isSearching,
+        query = query,
+        contentDescription = Strings.commonSearch,
+        placeholder = Strings.listBudgetsSearchPlaceholder,
+        onOpenSearch = { onAction(OpenSearch) },
+        onCloseSearch = { onAction(CloseSearch) },
+        onQueryChange = { onAction(SetQuery(it)) },
+        isSearchVisible = successState?.canSearch == true,
+        isFaded = !listState.isScrollingUp(),
         end = {
-          AktualFab(
-            text = Strings.commonCreate,
-            icon = AktualIcons.Add,
-            isVisible = state is Success && state.budgets.isNotEmpty(),
+          AddBudgetFab(
+            isVisible = successState != null && successState.budgets.isNotEmpty(),
             isExpanded = listState.isScrollingUp(),
-            onClick = { onAction(CreateBudget) },
+            onAction = onAction,
           )
         },
       )
@@ -339,6 +356,8 @@ private fun ScaffoldTitle() {
 @Composable
 private fun StateContent(
   state: ListBudgetsState,
+  serverName: String,
+  userName: String?,
   currentUserId: UserId?,
   onAction: OnAction<ListBudgetsAction>,
   listState: LazyListState,
@@ -348,19 +367,25 @@ private fun StateContent(
     // LazyColumn fills the box behind the top bar, with top contentPadding so items can scroll
     // under it
     ContentSuccess(
-      budgets = state.budgets,
+      state = state,
+      serverName = serverName,
+      userName = userName,
       currentUserId = currentUserId,
       listState = listState,
       contentPadding = contentPadding,
-      onClickOpen = { budget -> onAction(Open(budget)) },
-      onClickDelete = { budget -> onAction(Delete(budget)) },
+      onAction = onAction,
     )
   } else {
     Column(
-      modifier = Modifier.fillMaxSize().padding(contentPadding),
-      verticalArrangement = Arrangement.Top,
-      horizontalAlignment = CenterHorizontally,
+      modifier =
+        Modifier.fillMaxSize()
+          .verticalScrollWithBar(rememberScrollState(), contentPadding)
+          .padding(contentPadding),
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
     ) {
+      // Switching server stays reachable when the list can't load
+      AccountChip(serverName = serverName, userName = userName, onAction = onAction)
+
       when (state) {
         is Loading -> ShimmerBudgetList(state.numLoadingItems)
 
@@ -377,11 +402,7 @@ private fun StateContent(
               ),
           )
 
-        is Success ->
-          ContentEmpty(
-            onCreateBudget = { onAction(CreateBudget) },
-            onCreateBudgetInBrowser = { onAction(OpenInBrowser) },
-          )
+        is Success -> ContentEmpty(serverName = serverName, onAction = onAction)
       }
 
       BottomSpacing()
@@ -393,16 +414,20 @@ private fun StateContent(
 @Composable
 private fun PreviewListBudgetsScaffold(
   @PreviewParameter(ListBudgetsScaffoldProvider::class) params: ColorParams<ListBudgetsState>,
-) = PreviewWithColorParams(params) { ListBudgetsScaffold(state = this, onAction = {}) }
-
-private val PREVIEW_ITEMS =
-  List(size = 5) { PreviewBudgetSynced } +
-    List(size = 5) { PreviewBudgetRemote } +
-    List(size = 5) { PreviewBudgetBroken }
+) =
+  PreviewWithColorParams(params) {
+    ListBudgetsScaffold(
+      state = this,
+      serverName = "budget.example.com",
+      userName = "Jon",
+      onAction = {},
+    )
+  }
 
 private class ListBudgetsScaffoldProvider :
   ColorParamsProvider<ListBudgetsState>(
-    ListBudgetsState.Success(PREVIEW_ITEMS.toImmutableList()),
+    PreviewSuccessState,
+    ListBudgetsState.Success(persistentListOf(), persistentListOf(), persistentListOf()),
     ListBudgetsState.Loading(numLoadingItems = 3),
     ListBudgetsState.Failure(reason = "Something broke lol"),
   )

@@ -35,3 +35,32 @@ internal val PreviewBudgetBroken =
     groupId = "ghi789",
     localId = BudgetId("ghi789"),
   )
+
+internal val PreviewBudgetLocal =
+  Budget.Local(
+    id = BudgetId("local123"),
+    name = "Sole trader 2026",
+    hasKey = false,
+    encryptKeyId = null,
+  )
+
+internal val PreviewBudgetDetached =
+  Budget.Detached(
+    name = "Shared expenses",
+    hasKey = false,
+    encryptKeyId = null,
+    cloudFileId = BudgetId("jkl012"),
+    groupId = "jkl012",
+    owner = null,
+    localId = BudgetId("jkl012"),
+  )
+
+internal val PreviewBudgetNeedsKey =
+  Budget.Remote(
+    name = "Parents",
+    hasKey = false,
+    encryptKeyId = "key",
+    cloudFileId = BudgetId("mno345"),
+    groupId = "mno345",
+    owner = null,
+  )

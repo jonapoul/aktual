@@ -853,7 +853,7 @@ private fun BudgetMenu(
           },
         )
         AktualDropdownMenuItem(
-          text = Strings.commonLogOut,
+          text = Strings.commonSignOut,
           leadingIcon = MaterialIcons.Logout,
           onClick = {
             onDismissRequest()

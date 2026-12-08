@@ -46,6 +46,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.io.IOException
 import kotlin.test.Test
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.update
@@ -265,11 +266,71 @@ class ListBudgetsViewModelTest {
     coVerify { syncApi.delete(DeleteUserFileRequest(CLOUD_ID, TOKEN)) }
   }
 
-  private fun seedUploaded() {
+  @Test
+  fun `Show the last opened budget in its own card`() = runVmTest { viewModel ->
+    seedUploaded()
+    seedLocal()
+    preferences.lastOpenedBudgetId.set(LOCAL_ID)
+
+    viewModel.state.test {
+      val state = awaitSuccessState { it.lastOpened != null }
+      assertThat(state.lastOpened).isEqualTo(synced())
+      assertThat(state.onDevice).containsExactly(local())
+      assertThat(state.onServer).isEmpty()
+    }
+  }
+
+  @Test
+  fun `Filter both sections by the query and hide the last opened card`() = runVmTest { viewModel ->
+    seedUploaded()
+    seedLocal()
+    preferences.lastOpenedBudgetId.set(LOCAL_ID)
+
+    viewModel.state.test {
+      awaitSuccessState { it.lastOpened != null }
+
+      viewModel.setQuery(" HOLI ")
+      val state = awaitSuccessState { it.query.isNotEmpty() }
+      assertThat(state.query).isEqualTo("HOLI")
+      assertThat(state.lastOpened).isNull()
+      assertThat(state.onDevice).containsExactly(local())
+    }
+  }
+
+  @Test
+  fun `Show local budgets as offline when the server can't be reached`() = runVmTest { viewModel ->
+    coEvery { syncApi.fetchUserFiles(any()) } throws IOException("offline")
+    seedLocal()
+    viewModel.retry()
+
+    viewModel.state.test {
+      val state = awaitSuccessState { it.isOffline }
+      assertThat(state.onDevice).containsExactly(local())
+    }
+  }
+
+  @Test
+  fun `Redownload a detached budget`() = runVmTest { viewModel ->
+    seedUploaded(localGroupId = "old-group")
+
+    viewModel.event.test {
+      viewModel.redownload(detached())
+      runCurrent()
+      assertThat(awaitItem()).isEqualTo(ListBudgetsEvent.ShowSyncSheet(CLOUD_ID, "Household"))
+    }
+
+    assertThat(files.listAllDirectories()).isEmpty()
+  }
+
+  private fun seedLocal() {
+    files.writeMetadata(OTHER_ID, server = null, DbMetadata(budgetName = "Holiday"))
+  }
+
+  private fun seedUploaded(localGroupId: String = GROUP_ID) {
     files.writeMetadata(
       LOCAL_ID,
       server = null,
-      DbMetadata(budgetName = "Household", cloudFileId = CLOUD_ID, groupId = GROUP_ID),
+      DbMetadata(budgetName = "Household", cloudFileId = CLOUD_ID, groupId = localGroupId),
     )
     userFiles =
       listOf(UserFile(deleted = 0, fileId = CLOUD_ID, groupId = GROUP_ID, name = "Household"))
@@ -286,6 +347,20 @@ class ListBudgetsViewModelTest {
       localId = LOCAL_ID,
     )
 
+  private fun detached() =
+    Budget.Detached(
+      name = "Household",
+      hasKey = false,
+      encryptKeyId = null,
+      cloudFileId = CLOUD_ID,
+      groupId = GROUP_ID,
+      owner = null,
+      localId = LOCAL_ID,
+    )
+
+  private fun local() =
+    Budget.Local(id = OTHER_ID, name = "Holiday", hasKey = false, encryptKeyId = null)
+
   private fun remote() =
     Budget.Remote(
       name = "Household",
@@ -300,6 +375,15 @@ class ListBudgetsViewModelTest {
     while (true) {
       val item = awaitItem()
       if (item is Success) return item.budgets
+    }
+  }
+
+  private suspend fun ReceiveTurbine<ListBudgetsState>.awaitSuccessState(
+    predicate: (ListBudgetsState.Success) -> Boolean,
+  ): ListBudgetsState.Success {
+    while (true) {
+      val item = awaitItem()
+      if (item is Success && predicate(item)) return item
     }
   }
 
@@ -349,6 +433,7 @@ class ListBudgetsViewModelTest {
       )
     val NEW_ID = BudgetId("Household-0123456")
     val LOCAL_ID = BudgetId("Household-abcdefg")
+    val OTHER_ID = BudgetId("Holiday-abcdefg")
     val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")
     const val GROUP_ID = "group"
   }

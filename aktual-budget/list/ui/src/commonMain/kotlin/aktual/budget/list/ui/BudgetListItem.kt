@@ -3,52 +3,61 @@ package aktual.budget.list.ui
 import aktual.budget.list.vm.BudgetOwner
 import aktual.budget.model.Budget
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.Key
+import aktual.core.icons.CheveronRight
 import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.lineHeights
-import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardRow
+import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
+import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.RowShape
+import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
+import aktual.core.ui.rememberHighlighted
+import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.valentinilk.shimmer.Shimmer
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.persistentListOf
 
-/**
- * actual/packages/desktop-client/src/components/manager/BudgetList.tsx
- *
- * Keep in sync with [ShimmerBudgetListItem]
- */
+/** Keep in sync with [ShimmerBudgetListItem] */
 @Composable
 internal fun BudgetListItem(
   budget: Budget,
   owner: BudgetOwner?,
+  query: String,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
-  onClickOpen: () -> Unit,
-  onClickDelete: () -> Unit,
+  onAction: OnAction<ListBudgetsAction>,
   modifier: Modifier = Modifier,
 ) {
   val deleteBackground = colors.errorText
@@ -62,7 +71,7 @@ internal fun BudgetListItem(
           foreground = deleteBackground.contrastingTextColor(),
           onClick = {
             onOpenChange(false)
-            onClickDelete()
+            onAction(Delete(budget))
           },
         ),
       ),
@@ -74,7 +83,9 @@ internal fun BudgetListItem(
     BudgetListItemRow(
       budget = budget,
       owner = owner,
-      onClick = { if (isOpen) onOpenChange(false) else onClickOpen() },
+      query = query,
+      onClick = { if (isOpen) onOpenChange(false) else onAction(Open(budget)) },
+      onAction = onAction,
     )
   }
 }
@@ -83,74 +94,80 @@ internal fun BudgetListItem(
 private fun BudgetListItemRow(
   budget: Budget,
   owner: BudgetOwner?,
+  query: String,
   onClick: () -> Unit,
+  onAction: OnAction<ListBudgetsAction>,
   modifier: Modifier = Modifier,
 ) {
   CardRow(
-    modifier = modifier.fillMaxWidth(),
-    contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp),
+    modifier = modifier.fillMaxWidth().heightIn(min = RowMinHeight),
+    shape = RowShape,
+    contentPadding = RowPadding,
     onClick = onClick,
-    horizontalArrangement = Arrangement.Start,
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
-    val description = budgetDescription(budget)
+    BudgetStatusIcon(budget = budget)
 
-    Column(modifier = Modifier.weight(1f)) {
+    Column(modifier = Modifier.weight(1f).padding(start = Dimens.Large)) {
       Text(
-        text = budget.name,
-        fontSize = textSizes.large,
-        fontWeight = W700,
+        text = rememberHighlighted(budget.name, query),
+        style = NameStyle,
+        color = colors.pageText,
+        maxLines = 1,
+        overflow = Ellipsis,
       )
 
-      BudgetStateText(state = budget.state)
-
-      if (owner != null) {
-        Text(
-          modifier = Modifier.padding(top = 4.dp),
-          text = Strings.listBudgetsOwner(ownerName(owner)),
-          style = typography.bodySmall,
-          color = colors.textSecondary,
-          fontSize = textSizes.small,
-        )
-      }
-
-      Text(
-        modifier = Modifier.padding(top = 4.dp),
-        text = description,
-        style = typography.bodySmall,
-        color = colors.textTertiary,
-        fontSize = textSizes.tiny,
-        lineHeight = lineHeights.small,
-      )
+      BudgetMeta(budget = budget, owner = owner)
     }
 
-    if (budget.encryptKeyId != null) {
-      Icon(
-        modifier = Modifier.size(13.dp),
-        imageVector = AktualIcons.Key,
-        contentDescription = description,
-        tint = if (budget.hasKey) colors.formLabelText else colors.buttonNormalDisabledText,
-      )
-    }
+    BudgetInlineAction(budget = budget, onAction = onAction)
+
+    Icon(
+      modifier = Modifier.size(ChevronSize),
+      imageVector = AktualIcons.CheveronRight,
+      contentDescription = null,
+      tint = colors.pageTextLight,
+    )
   }
 }
 
 @Composable
-private fun ownerName(owner: BudgetOwner) =
-  when (owner) {
-    is Named -> owner.name
-    Server -> Strings.listBudgetsOwnerServer
-    Unassigned -> Strings.listBudgetsOwnerUnassigned
+internal fun ShimmerBudgetList(numLoadingItems: Int, modifier: Modifier = Modifier) {
+  val shimmer = rememberShimmer(Window)
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
+    repeat(numLoadingItems) { ShimmerBudgetListItem(shimmer) }
   }
+}
 
+/** Keep in sync with [BudgetListItem] */
 @Composable
-private fun budgetDescription(budget: Budget) =
-  when {
-    budget is Unknown -> Strings.listBudgetsOffline
-    budget.encryptKeyId == null -> Strings.listBudgetsUnencrypted
-    budget.hasKey -> Strings.listBudgetsEncryptedWithKey
-    else -> Strings.listBudgetsEncryptedWithoutKey
+private fun ShimmerBudgetListItem(shimmer: Shimmer, modifier: Modifier = Modifier) {
+  CardRow(
+    modifier = modifier.fillMaxWidth().heightIn(min = RowMinHeight),
+    shape = RowShape,
+    contentPadding = RowPadding,
+    verticalAlignment = CenterVertically,
+  ) {
+    Row(modifier = Modifier.weight(1f).shimmer(shimmer), verticalAlignment = CenterVertically) {
+      ShimmerBlock(modifier = Modifier.size(StatusIconSize), shape = CircleShape)
+      Column(modifier = Modifier.weight(1f).padding(start = Dimens.Large + Dimens.Medium)) {
+        ShimmerLine(style = NameStyle, modifier = Modifier.fillMaxWidth(fraction = 0.55f))
+        ShimmerLine(
+          style = typography.bodySmall,
+          modifier = Modifier.padding(top = 2.dp).fillMaxWidth(fraction = 0.35f),
+        )
+      }
+    }
   }
+}
+
+private val RowMinHeight = 64.dp
+private val RowPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+private val ChevronSize = 20.dp
+
+internal val NameStyle
+  @Composable @ReadOnlyComposable get() = typography.bodyLarge.copy(fontWeight = W600)
 
 @Preview
 @Composable
@@ -162,10 +179,10 @@ private fun PreviewBudgetListItem(
       modifier = width?.let { w -> Modifier.width(w) } ?: Modifier.fillMaxWidth(),
       budget = budget,
       owner = owner,
+      query = "",
       isOpen = false,
       onOpenChange = {},
-      onClickOpen = {},
-      onClickDelete = {},
+      onAction = {},
     )
   }
 
@@ -179,6 +196,27 @@ private class BudgetListItemProvider :
   ColorParamsProvider<BudgetListItemParams>(
     BudgetListItemParams(PreviewBudgetSynced),
     BudgetListItemParams(PreviewBudgetSynced, width = 300.dp),
+    BudgetListItemParams(PreviewBudgetLocal),
+    BudgetListItemParams(PreviewBudgetDetached),
     BudgetListItemParams(PreviewBudgetBroken),
-    BudgetListItemParams(PreviewBudgetSynced, owner = BudgetOwner.Named("Bob Smith")),
+    BudgetListItemParams(PreviewBudgetRemote, owner = BudgetOwner.Named("Sam Lee")),
+    BudgetListItemParams(PreviewBudgetNeedsKey),
   )
+
+@Preview(widthDp = 800)
+@Composable
+private fun PreviewShimmerVsReal(@PreviewParameter(ColorParameters::class) colors: Colors) =
+  PreviewWithColors(colors) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      ShimmerBudgetList(numLoadingItems = 1, modifier = Modifier.weight(1f))
+      BudgetListItem(
+        modifier = Modifier.weight(1f),
+        budget = PreviewBudgetSynced,
+        owner = null,
+        query = "",
+        isOpen = false,
+        onOpenChange = {},
+        onAction = {},
+      )
+    }
+  }
