@@ -45,7 +45,7 @@ internal fun DeleteBudgetSheet(
   budget: Budget,
   serverName: String,
   deletingState: DeletingState,
-  onDelete: (fromServer: Boolean) -> Unit,
+  onDelete: (DeleteTarget) -> Unit,
   onDismiss: () -> Unit,
 ) =
   AktualModalBottomSheet(onDismissRequest = onDismiss) {
@@ -58,24 +58,33 @@ internal fun DeleteBudgetSheet(
     )
   }
 
+internal enum class DeleteTarget {
+  Local,
+  Remote,
+  None,
+}
+
 @Composable
 private fun DeleteBudgetSheetContent(
   budget: Budget,
   serverName: String,
   isDeleting: Boolean,
-  onDelete: (fromServer: Boolean) -> Unit,
+  onDelete: (DeleteTarget) -> Unit,
   onCancel: () -> Unit,
 ) {
   val canDeleteLocal = budget.isOnDevice
   val canDeleteRemote = budget.isDeletableFromServer
-  var fromServer by rememberSaveable(budget) { mutableStateOf(!canDeleteLocal) }
+  var target by rememberSaveable(budget) { mutableStateOf<DeleteTarget>(None) }
   val localTitle =
     if (canDeleteRemote) Strings.listBudgetsDeleteLocal else Strings.listBudgetsDeleteLocalOnly
   val remoteTitle =
     if (canDeleteLocal) Strings.listBudgetsDeleteEverywhere else Strings.listBudgetsDeleteServer
-  val confirmLocal = Strings.listBudgetsDeleteConfirmLocal
-  val confirmServer = Strings.listBudgetsDeleteConfirmServer
-  val confirmText = if (fromServer) confirmServer else confirmLocal
+  val confirmText =
+    when (target) {
+      None -> Strings.commonDelete
+      Local -> Strings.listBudgetsDeleteConfirmLocal
+      Remote -> Strings.listBudgetsDeleteConfirmServer
+    }
 
   Column(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
@@ -92,8 +101,8 @@ private fun DeleteBudgetSheetContent(
         DeleteOption(
           title = localTitle,
           hint = localHint(budget, serverName),
-          isSelected = !fromServer,
-          onClick = { fromServer = false },
+          isSelected = target == Local,
+          onClick = { target = Local },
         )
       }
 
@@ -101,8 +110,8 @@ private fun DeleteBudgetSheetContent(
         DeleteOption(
           title = remoteTitle,
           hint = Strings.listBudgetsDeleteServerHint,
-          isSelected = fromServer,
-          onClick = { fromServer = true },
+          isSelected = target == Remote,
+          onClick = { target = Remote },
         )
       }
     }
@@ -122,7 +131,8 @@ private fun DeleteBudgetSheetContent(
         kind = Destructive,
         text = confirmText,
         isLoading = isDeleting,
-        onClick = { onDelete(fromServer) },
+        isEnabled = target != None,
+        onClick = { onDelete(target) },
       )
     }
   }

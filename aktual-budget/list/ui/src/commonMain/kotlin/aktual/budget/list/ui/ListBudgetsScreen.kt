@@ -124,8 +124,8 @@ fun ListBudgetsScreen(
       budget = budget,
       serverName = serverName,
       deletingState = deletingState,
-      onDelete = { fromServer ->
-        if (fromServer && budget is Cloud) {
+      onDelete = { target ->
+        if (target == Remote && budget is Cloud) {
           viewModel.deleteRemote(budget)
         } else {
           viewModel.deleteLocal(budget.directoryId)
