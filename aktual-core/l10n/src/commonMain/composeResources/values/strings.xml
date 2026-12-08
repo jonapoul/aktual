@@ -128,7 +128,7 @@
   <string name="common_review">Review</string>
   <string name="common_transfer_from">Transfer from %1$s</string>
   <string name="common_see_all">See all</string>
-  <string name="common_log_out">Log out</string>
+  <string name="common_sign_out">Sign out</string>
   <string name="common_import_budget">Import budget</string>
   <string name="common_create_budget">Create budget</string>
   <string name="common_budget_name">Budget name</string>
@@ -804,7 +804,6 @@
   <!-- password-warning -->
   <string name="password_warning_title">Outdated password protection</string>
   <string name="password_warning_message">The server stores your password the way older versions of Actual did, which protects it less strongly. Sign out and sign in again to upgrade it: your password stays the same.</string>
-  <string name="password_warning_sign_out">Sign out</string>
   <string name="password_warning_cancel">Not now</string>
   <string name="password_warning_short">Warning</string>
 
@@ -850,7 +849,6 @@
   <string name="list_budgets_search_no_results">No budgets match “%1$s”</string>
   <string name="list_budgets_account">Server and account</string>
   <string name="list_budgets_switch_server">Switch server</string>
-  <string name="list_budgets_sign_out">Sign out</string>
   <string name="list_budgets_offline_title">Can’t reach %1$s</string>
   <string name="list_budgets_offline_message">Showing budgets on this device. Changes sync when you’re back online.</string>
   <string name="list_budgets_offline_footer">Budgets that are only on the server show up once you reconnect.</string>

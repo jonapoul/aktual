@@ -82,7 +82,7 @@ internal fun AccountChip(
         },
       )
       MenuItem(
-        text = Strings.listBudgetsSignOut,
+        text = Strings.commonSignOut,
         icon = MaterialIcons.Logout,
         onClick = {
           showMenu = false

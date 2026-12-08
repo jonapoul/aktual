@@ -846,7 +846,7 @@ private fun drawerActions(
   } else {
     +DrawerAction(
       icon = MaterialIcons.Logout,
-      label = Strings.commonLogOut,
+      label = Strings.commonSignOut,
       onClick = { onAction(LogOut) },
     )
   }
