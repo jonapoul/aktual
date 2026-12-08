@@ -42,11 +42,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.isAltPressed
@@ -80,7 +82,7 @@ import kotlinx.coroutines.launch
  * it, since a decimal keyboard has none of them. Read the text with `parseAmountInput` or
  * `evaluateAmountInput`.
  *
- * With [keypad], the amount is typed on an [AmountKeypad] beneath it instead of the system
+ * With [keypad], it's a [KeypadAmount] typed on an [AmountKeypad] beneath it instead of the system
  * keyboard, and [arithmetic] and [onKeyboardAction] don't apply. Read its text with
  * `evaluateKeypadInput`. [onToggleSign] adds a ± key to the keypad.
  */
@@ -99,24 +101,13 @@ fun AmountField(
       Text(text = label, style = typography.labelLarge)
     }
 
-    val currency = LocalCurrencyConfig.current
-    val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
-    val symbolBefore = symbol?.takeIf { currency.position == BeforeAmount }
-    val symbolAfter = symbol?.takeIf { currency.position == AfterAmount }
-
     if (keypad) {
-      KeypadAmountBox(state = state, symbolBefore = symbolBefore, symbolAfter = symbolAfter)
-      AmountKeypad(
-        state = state,
-        onDone = null,
-        onToggleSign = onToggleSign,
-        onPaste = { text ->
-          parsePastedAmount(text)?.let { state.setTextAndPlaceCursorAtEnd(it.toSignedInputText()) }
-        },
-      )
+      KeypadAmount(state = state)
+      AmountKeypad(state = state, onDone = null, onToggleSign = onToggleSign)
       return@Column
     }
 
+    val (symbolBefore, symbolAfter) = currencySymbols()
     val text = state.text.toString()
     val format = LocalNumberFormatConfig.current.format
     val result = if (text.isExpression()) evaluateAmountInput(text, format) else null
@@ -161,17 +152,48 @@ fun AmountField(
   }
 }
 
+// The currency symbol to show before the amount, and the one to show after it
+@Composable
+@ReadOnlyComposable
+private fun currencySymbols(): Pair<String?, String?> {
+  val currency = LocalCurrencyConfig.current
+  val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
+  return symbol?.takeIf { currency.position == BeforeAmount } to
+    symbol?.takeIf { currency.position == AfterAmount }
+}
+
 /**
- * The amount typed on the keypad beneath it, read-only so it doesn't bring up the system keyboard.
- * Tapping it selects the whole amount, so the next digit replaces it.
+ * An amount typed on an [AmountKeypad], shaped like [AmountField]'s text field but read-only, so it
+ * doesn't bring up the system keyboard. Tapping it selects the whole amount, so the next digit
+ * replaces it, then calls [onClick]. With more than one on a screen sharing a keypad, only the one
+ * it types into [isActive].
  */
 @Composable
-private fun KeypadAmountBox(state: TextFieldState, symbolBefore: String?, symbolAfter: String?) {
+fun KeypadAmount(
+  state: TextFieldState,
+  modifier: Modifier = Modifier,
+  label: String? = null,
+  isActive: Boolean = true,
+  onClick: () -> Unit = {},
+) =
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AmountFieldDS.spacing)) {
+    if (label != null) {
+      Text(text = label, style = typography.labelLarge)
+    }
+    KeypadAmountBox(state = state, isActive = isActive, onClick = onClick)
+  }
+
+@Composable
+private fun KeypadAmountBox(state: TextFieldState, isActive: Boolean, onClick: () -> Unit) {
+  val (symbolBefore, symbolAfter) = currencySymbols()
   val text = state.text.toString()
   val result = if (text.isExpression()) evaluateKeypadInput(text) else null
   val isError = evaluateKeypadInput(text) == null
-  val isAllSelected = text.isNotEmpty() && state.selection.length == text.length
-  val selectAll = { state.edit { selection = TextRange(0, length) } }
+  val isAllSelected = isActive && text.isNotEmpty() && state.selection.length == text.length
+  val selectAll = {
+    state.edit { selection = TextRange(0, length) }
+    onClick()
+  }
   val label = Strings.commonAmount
   val errorDescription = Strings.inputInvalid
   val fieldColors = colors.textField()
@@ -184,7 +206,7 @@ private fun KeypadAmountBox(state: TextFieldState, symbolBefore: String?, symbol
         .background(colors.fieldBackground(), TextFieldShape)
         .border(
           width = 1.dp,
-          color = if (isError) colors.error else colors.formInputBorderSelected,
+          color = boxBorderColor(isError = isError, isActive = isActive),
           shape = TextFieldShape,
         )
         // Not clickable, which would take focus from the keypad and its hardware keys
@@ -215,15 +237,10 @@ private fun KeypadAmountBox(state: TextFieldState, symbolBefore: String?, symbol
           },
         text = keypadDisplayText(text.ifEmpty { ZERO_PLACEHOLDER }),
         style = textStyle,
-        color =
-          when {
-            text.isEmpty() -> colors.formInputTextPlaceholder
-            isError -> colors.errorText
-            else -> colors.text
-          },
+        color = boxTextColor(isEmpty = text.isEmpty(), isError = isError),
         maxLines = 1,
       )
-      if (!isAllSelected) {
+      if (isActive && !isAllSelected) {
         Box(
           Modifier.padding(start = AmountFieldDS.cursorGap)
             .size(AmountFieldDS.cursorWidth, AmountFieldDS.cursorHeight)
@@ -236,6 +253,24 @@ private fun KeypadAmountBox(state: TextFieldState, symbolBefore: String?, symbol
     if (result == null && symbolAfter == null) Spacer(Modifier.width(AmountFieldDS.slotPadding))
   }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun boxBorderColor(isError: Boolean, isActive: Boolean): Color =
+  when {
+    isError -> colors.error
+    isActive -> colors.formInputBorderSelected
+    else -> colors.formInputBorder
+  }
+
+@Composable
+@ReadOnlyComposable
+private fun boxTextColor(isEmpty: Boolean, isError: Boolean): Color =
+  when {
+    isEmpty -> colors.formInputTextPlaceholder
+    isError -> colors.errorText
+    else -> colors.text
+  }
 
 @Composable
 private fun CurrencySymbol(symbol: String) =
@@ -297,7 +332,7 @@ private fun operatorKeys(): List<Pair<String, String>> =
  * last row has = to work out the sum, a ± key when there's [onToggleSign], and a Done button when
  * there's [onDone]. It takes focus while shown, so a hardware keyboard types into it too, with its
  * copy, paste and select all shortcuts. While the whole amount is selected, a digit or point
- * replaces it. [onPaste] gets the clipboard's text.
+ * replaces it. [onPaste] gets the clipboard's text, which by default replaces the amount.
  */
 @Composable
 fun AmountKeypad(
@@ -306,7 +341,7 @@ fun AmountKeypad(
   modifier: Modifier = Modifier,
   canFinish: Boolean = true,
   onToggleSign: (() -> Unit)? = null,
-  onPaste: ((String) -> Unit)? = null,
+  onPaste: (String) -> Unit = state::pasteAmount,
 ) {
   val operators = operatorKeys()
   val haptics = LocalHapticFeedback.current
@@ -336,10 +371,7 @@ fun AmountKeypad(
                 scope.launch { clipboard.setClipEntry(plainTextClipEntry(text)) }
               }
             }
-            Paste -> {
-              if (onPaste == null) return@onPreviewKeyEvent false
-              scope.launch { clipboard.getClipEntry()?.plainText()?.let(onPaste) }
-            }
+            Paste -> scope.launch { clipboard.getClipEntry()?.plainText()?.let(onPaste) }
           }
           true
         }
@@ -453,6 +485,11 @@ internal fun TextFieldState.insertOperator(symbol: String) = edit {
   selection = TextRange(range.min + symbol.length)
 }
 
+// Pasted text that reads as an amount replaces it
+internal fun TextFieldState.pasteAmount(text: String) {
+  parsePastedAmount(text)?.let { setTextAndPlaceCursorAtEnd(it.toSignedInputText()) }
+}
+
 // Swaps the sum for what it comes to. A sum with a typo in it is left alone
 internal fun TextFieldState.evaluate() {
   val result = evaluateKeypadInput(text.toString()) ?: return
@@ -496,6 +533,8 @@ private fun RowScope.BackspaceKey(state: TextFieldState) {
   val haptics = LocalHapticFeedback.current
   val interactions = remember { MutableInteractionSource() }
   var hasRepeated by remember { mutableStateOf(false) }
+  // The keypad can move on to another amount while this stays composed
+  val latestState by rememberUpdatedState(state)
 
   LaunchedEffect(interactions) {
     var repeat: Job? = null
@@ -506,10 +545,10 @@ private fun RowScope.BackspaceKey(state: TextFieldState) {
           hasRepeated = false
           repeat = launch {
             delay(AmountFieldDS.repeatDelay)
-            while (state.text.isNotEmpty()) {
+            while (latestState.text.isNotEmpty()) {
               hasRepeated = true
               haptics.performHapticFeedback(KeyboardTap)
-              state.backspace()
+              latestState.backspace()
               delay(AmountFieldDS.repeatInterval)
             }
           }

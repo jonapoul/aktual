@@ -1,7 +1,7 @@
 package aktual.budget.schedules.ui.edit
 
 import aktual.budget.model.Amount
-import aktual.budget.model.parseAmountInput
+import aktual.budget.model.evaluateKeypadInput
 import aktual.budget.model.toInputText
 import aktual.budget.schedules.vm.edit.ScheduleAmount
 import aktual.budget.schedules.vm.edit.isDeposit
@@ -11,8 +11,8 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.AmountField
-import aktual.core.ui.LocalNumberFormatConfig
+import aktual.core.ui.AmountKeypad
+import aktual.core.ui.KeypadAmount
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextRange
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -40,13 +41,18 @@ internal fun AmountSheet(
   val type = amount.type
   val firstText = amount.first.toInputText()
   val secondText = amount.second()?.toInputText().orEmpty()
-  val first = rememberTextFieldState(initialText = firstText)
+  val first =
+    rememberTextFieldState(
+      initialText = firstText,
+      initialSelection = TextRange(0, firstText.length),
+    )
   val second = rememberTextFieldState(initialText = secondText)
+  // The keypad types into whichever amount was tapped last
+  var active by remember { mutableStateOf(first) }
 
   // Typed amounts are unsigned, and pick up their sign from the payment/deposit toggle
-  val format = LocalNumberFormatConfig.current.format
-  val firstAmount = parseAmountInput(first.text.toString(), format)
-  val secondAmount = parseAmountInput(second.text.toString(), format)
+  val firstAmount = evaluateKeypadInput(first.text.toString())
+  val secondAmount = evaluateKeypadInput(second.text.toString())
   val result =
     when (type) {
       Exactly -> firstAmount?.let(ScheduleAmount::Exactly)
@@ -88,19 +94,19 @@ internal fun AmountSheet(
         horizontalArrangement = Arrangement.spacedBy(EditScheduleDS.fieldSpacing),
         verticalAlignment = CenterVertically,
       ) {
-        AmountField(
-          modifier = Modifier.weight(1f),
-          state = first,
-          label = Strings.editScheduleAmountFrom,
-        )
-        AmountField(
-          modifier = Modifier.weight(1f),
-          state = second,
-          label = Strings.editScheduleAmountTo,
-        )
+        for ((state, label) in
+          listOf(first to Strings.editScheduleAmountFrom, second to Strings.editScheduleAmountTo)) {
+          KeypadAmount(
+            modifier = Modifier.weight(1f),
+            state = state,
+            label = label,
+            isActive = state == active,
+            onClick = { active = state },
+          )
+        }
       }
     } else {
-      AmountField(modifier = Modifier.fillMaxWidth(), state = first, label = null)
+      KeypadAmount(modifier = Modifier.fillMaxWidth(), state = first)
     }
 
     Text(
@@ -113,6 +119,8 @@ internal fun AmountSheet(
       style = typography.bodySmall,
       color = colors.textTertiary,
     )
+
+    AmountKeypad(state = if (type == Between) active else first, onDone = null)
   }
 }
 
