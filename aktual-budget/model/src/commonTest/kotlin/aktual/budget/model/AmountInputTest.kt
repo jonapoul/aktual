@@ -110,4 +110,10 @@ class AmountInputTest {
     assertThat(evaluateKeypadInput("1.2.5")).isNull()
     assertThat(evaluateKeypadInput("1.50+2.255")).isNull()
   }
+
+  @Test
+  fun `Keypad input leaves out an operator at the end`() {
+    assertThat(evaluateKeypadInput("120 +")).isEqualTo(Amount(12_000L))
+    assertThat(evaluateKeypadInput("10×−")).isEqualTo(Amount(1_000L))
+  }
 }

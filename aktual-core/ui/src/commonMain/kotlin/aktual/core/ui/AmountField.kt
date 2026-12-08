@@ -2,6 +2,7 @@ package aktual.core.ui
 
 import aktual.budget.model.Amount
 import aktual.budget.model.evaluateAmountInput
+import aktual.budget.model.trimTrailingOperators
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
@@ -79,8 +80,9 @@ fun AmountField(
 
     val text = state.text.toString()
     val result = if (text.isExpression()) evaluateAmountInput(text) else null
-    // Blank is zero, so only text that's there can be wrong
-    val isError = text.isNotBlank() && evaluateAmountInput(text) == null
+    // Blank is zero, so only text that's there can be wrong. An operator at the end is still
+    // waiting for its number
+    val isError = text.isNotBlank() && evaluateAmountInput(text.trimTrailingOperators()) == null
     val currency = LocalCurrencyConfig.current
     val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
     val symbolBefore = symbol?.takeIf { currency.position == BeforeAmount }

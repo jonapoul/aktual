@@ -48,12 +48,16 @@ fun evaluateAmountInput(text: String): Amount? {
 /**
  * Like [evaluateAmountInput], for text typed on a keypad, which has no thousands separator. A
  * number there with a second point or a third decimal is a typo, so it's null rather than read as
- * thousands.
+ * thousands. An operator at the end hasn't been given its number yet, so it's left out.
  */
 fun evaluateKeypadInput(text: String): Amount? {
-  val isWellFormed = text.split(OPERATOR_PATTERN).all(::isKeypadNumber)
-  return if (isWellFormed) evaluateAmountInput(text) else null
+  val complete = text.trimTrailingOperators()
+  val isWellFormed = complete.split(OPERATOR_PATTERN).all(::isKeypadNumber)
+  return if (isWellFormed) evaluateAmountInput(complete) else null
 }
+
+/** The text without the operators, and any spaces, at its end */
+fun String.trimTrailingOperators(): String = trimEnd { it in OPERATORS || it.isWhitespace() }
 
 private fun isKeypadNumber(text: String): Boolean {
   val point = text.indexOfFirst(::isSeparator)
