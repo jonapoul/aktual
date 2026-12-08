@@ -116,4 +116,35 @@ class AmountInputTest {
     assertThat(evaluateKeypadInput("120 +")).isEqualTo(Amount(12_000L))
     assertThat(evaluateKeypadInput("10×−")).isEqualTo(Amount(1_000L))
   }
+
+  @Test
+  fun `With a format, a third decimal or a second point is null`() {
+    assertThat(evaluateAmountInput("12.345", CommaDot)).isNull()
+    assertThat(evaluateAmountInput("1.2.5", CommaDot)).isNull()
+    assertThat(evaluateAmountInput("12,345", DotComma)).isNull()
+    assertThat(evaluateAmountInput("1,2345", CommaDot)).isNull()
+    assertThat(evaluateAmountInput("10 + 1.234", CommaDot)).isNull()
+  }
+
+  @Test
+  fun `With a format, its thousands separator between groups of three still reads`() {
+    assertThat(evaluateAmountInput("1,200", CommaDot)).isEqualTo(Amount(120_000L))
+    assertThat(evaluateAmountInput("1,200,000.50", CommaDot)).isEqualTo(Amount(120_000_050L))
+    assertThat(evaluateAmountInput("1.200", DotComma)).isEqualTo(Amount(120_000L))
+    assertThat(evaluateAmountInput("1.200,50", DotComma)).isEqualTo(Amount(120_050L))
+    assertThat(evaluateAmountInput("1,20,000", CommaDot)).isNull()
+    assertThat(evaluateAmountInput("1,20,000", CommaDotIn)).isEqualTo(Amount(12_000_000L))
+  }
+
+  @Test
+  fun `With a format, either separator still works as the decimal point`() {
+    assertThat(evaluateAmountInput("12,50", CommaDot)).isEqualTo(Amount(1_250L))
+    assertThat(evaluateAmountInput("12.5", DotComma)).isEqualTo(Amount(1_250L))
+    assertThat(evaluateAmountInput("-12.", CommaDot)).isEqualTo(Amount(-1_200L))
+  }
+
+  @Test
+  fun `Without a format, separators are read loosely`() {
+    assertThat(evaluateAmountInput("12.345")).isEqualTo(Amount(1_234_500L))
+  }
 }

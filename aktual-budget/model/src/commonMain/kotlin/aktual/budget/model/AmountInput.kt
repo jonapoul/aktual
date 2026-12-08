@@ -6,14 +6,15 @@ import kotlin.math.round
 /**
  * Reads a typed, unsigned amount like "1,200.50" or "1.200,50". The last separator counts as the
  * decimal point when one or two digits follow it, otherwise separators are ignored. Blank input is
- * zero.
+ * zero. With [format], text that could mean two amounts is null instead, see [isUnambiguous].
  */
-fun parseAmountInput(text: String): Amount? {
+fun parseAmountInput(text: String, format: NumberFormat? = null): Amount? {
   if (text.isBlank()) return Zero
-  val cleaned = text.filter { it.isDigit() || it == '.' || it == ',' }
+  val cleaned = text.filter { it.isDigit() || isSeparator(it) }
   if (cleaned.none { it.isDigit() }) return null
+  if (format != null && !isUnambiguous(cleaned, format)) return null
 
-  val separator = cleaned.indexOfLast { it == '.' || it == ',' }
+  val separator = cleaned.indexOfLast(::isSeparator)
   val decimals = cleaned.length - separator - 1
   val hasFraction = separator >= 0 && decimals in 0..MAX_DECIMALS
   val whole = if (hasFraction) cleaned.substring(0, separator) else cleaned
@@ -30,18 +31,42 @@ fun Amount.toInputText(): String {
   return "${cents / CENTS}.${(cents % CENTS).toString().padStart(MAX_DECIMALS, '0')}"
 }
 
+// "12.345" could be a typo for 12.34 or mean 12,345, and "1.2.5" means nothing. So past a decimal
+// point of up to two decimals, and with no point at all, the only separator allowed is the
+// format's thousands separator, between groups of three digits
+private fun isUnambiguous(cleaned: String, format: NumberFormat): Boolean {
+  val last = cleaned.indexOfLast(::isSeparator)
+  if (last < 0) return true
+  val hasPoint = cleaned.length - last - 1 <= MAX_DECIMALS
+  val whole = if (hasPoint) cleaned.substring(0, last) else cleaned
+  return whole.none(::isSeparator) || isGrouped(whole, format)
+}
+
+// Indian grouping puts two digits in each group but the last, as in 1,20,000
+private fun isGrouped(whole: String, format: NumberFormat): Boolean {
+  val separator = format.thousandsSeparator.singleOrNull()?.takeIf(::isSeparator) ?: return false
+  val middleSize = if (format == CommaDotIn) INDIAN_GROUP_SIZE else GROUP_SIZE
+  val groups = whole.split(separator)
+  return groups.all { group -> group.isNotEmpty() && group.all { it.isDigit() } } &&
+    groups.first().length <= maxOf(GROUP_SIZE, middleSize) &&
+    groups.last().length == GROUP_SIZE &&
+    groups.drop(1).dropLast(1).all { it.length == middleSize }
+}
+
 private const val MAX_DECIMALS = 2
+private const val GROUP_SIZE = 3
+private const val INDIAN_GROUP_SIZE = 2
 private const val CENTS = 100
 private const val CENTS_PER_UNIT = 100.0
 
 /**
  * Reads typed arithmetic like "120 + 35.50" or "-1,200 ÷ 3", as upstream's amount inputs do with
- * evalArithmetic. Operands are read by [parseAmountInput], × and ÷ bind tighter than + and −, and
- * the result is rounded to the cent. Blank input is zero.
+ * evalArithmetic. Operands are read by [parseAmountInput], with [format] if given, × and ÷ bind
+ * tighter than + and −, and the result is rounded to the cent. Blank input is zero.
  */
-fun evaluateAmountInput(text: String): Amount? {
+fun evaluateAmountInput(text: String, format: NumberFormat? = null): Amount? {
   if (text.isBlank()) return Zero
-  val tokens = tokenise(text) ?: return null
+  val tokens = tokenise(text, format) ?: return null
   return ArithmeticParser(tokens).parse()?.let { Amount(round(it * CENTS_PER_UNIT).toLong()) }
 }
 
@@ -85,12 +110,12 @@ private sealed interface Token {
   data class Operator(val symbol: Char) : Token
 }
 
-private fun tokenise(text: String): List<Token>? {
+private fun tokenise(text: String, format: NumberFormat?): List<Token>? {
   val tokens = mutableListOf<Token>()
   val number = StringBuilder()
   fun flush(): Boolean {
     if (number.isEmpty()) return true
-    val amount = parseAmountInput(number.toString()) ?: return false
+    val amount = parseAmountInput(number.toString(), format) ?: return false
     tokens += Token.Number(amount.toLong().toDouble() / CENTS_PER_UNIT)
     number.clear()
     return true
@@ -99,7 +124,7 @@ private fun tokenise(text: String): List<Token>? {
   for (char in text) {
     val operator = OPERATORS[char]
     when {
-      char.isDigit() || char == '.' || char == ',' -> number.append(char)
+      char.isDigit() || isSeparator(char) -> number.append(char)
       operator != null -> if (flush()) tokens += Token.Operator(operator) else return null
       char.isWhitespace() -> continue
       else -> return null
