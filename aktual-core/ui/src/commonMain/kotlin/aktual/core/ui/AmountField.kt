@@ -85,7 +85,9 @@ fun AmountField(
         ),
       onKeyboardAction = onKeyboardAction,
       textStyle =
-        typography.headlineSmall.copy(color = if (isError) colors.errorText else colors.text),
+        typography.headlineSmall
+          .copy(color = if (isError) colors.errorText else colors.text)
+          .tabular(),
     )
 
     if (arithmetic) {
