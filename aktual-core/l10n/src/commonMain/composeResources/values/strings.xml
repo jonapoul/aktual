@@ -168,6 +168,8 @@
   <string name="input_multiply">Multiply</string>
   <string name="input_divide">Divide</string>
   <string name="input_backspace">Backspace</string>
+  <string name="input_equals">Equals</string>
+  <string name="input_toggle_sign">Switch between plus and minus</string>
   <string name="input_paste">Paste</string>
 
   <string name="search_accounts">Search accounts</string>
