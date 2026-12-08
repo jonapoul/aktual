@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -70,12 +71,27 @@ fun AmountField(
     val result = if (text.isExpression()) evaluateAmountInput(text) else null
     // Blank is zero, so only text that's there can be wrong
     val isError = text.isNotBlank() && evaluateAmountInput(text) == null
+    val currency = LocalCurrencyConfig.current
+    val symbol = currency.currency.symbol.takeIf { it.isNotEmpty() }
+    val symbolBefore = symbol?.takeIf { currency.position == BeforeAmount }
+    val symbolAfter = symbol?.takeIf { currency.position == AfterAmount }
 
     AktualTextField(
       modifier = Modifier.fillMaxWidth(),
       state = state,
       placeholderText = ZERO_PLACEHOLDER,
-      trailingIcon = result?.let { { ResultText(it) } },
+      leadingIcon = symbolBefore?.let { { CurrencySymbol(it) } },
+      trailingIcon =
+        if (result != null || symbolAfter != null) {
+          {
+            Row(verticalAlignment = CenterVertically) {
+              if (result != null) ResultText(result)
+              if (symbolAfter != null) CurrencySymbol(symbolAfter)
+            }
+          }
+        } else {
+          null
+        },
       isError = isError,
       singleLine = true,
       keyboardOptions =
@@ -96,11 +112,20 @@ fun AmountField(
   }
 }
 
+@Composable
+private fun CurrencySymbol(symbol: String) =
+  Text(
+    modifier = Modifier.padding(horizontal = AmountFieldDS.slotPadding),
+    text = symbol,
+    style = typography.bodyLarge,
+    color = colors.textTertiary,
+  )
+
 // What the typed arithmetic comes to
 @Composable
 private fun ResultText(result: Amount) =
   Text(
-    modifier = Modifier.padding(end = AmountFieldDS.resultPadding),
+    modifier = Modifier.padding(horizontal = AmountFieldDS.slotPadding),
     text = "= ${result.formattedString()}",
     style = typography.bodyLarge.tabular(),
     color = colors.textTertiary,
@@ -348,7 +373,7 @@ private object AmountFieldDS {
   val keyFontSize = textSizes.extraLarge
   val keypadSpacing = 6.dp
   val keyHeight = 50.dp
-  val resultPadding = 12.dp
+  val slotPadding = 12.dp
 }
 
 private const val ZERO_PLACEHOLDER = "0.00"
