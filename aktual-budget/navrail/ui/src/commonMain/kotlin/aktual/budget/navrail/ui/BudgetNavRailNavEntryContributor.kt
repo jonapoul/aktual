@@ -1,6 +1,7 @@
 package aktual.budget.navrail.ui
 
 import aktual.budget.demo.DemoBudget
+import aktual.core.nav.AdvancedSettingsNavRoute
 import aktual.core.nav.BudgetNavRailNavRoute
 import aktual.core.nav.InfoNavRoute
 import aktual.core.nav.ListBudgetsNavRoute
@@ -50,6 +51,7 @@ internal constructor(
               Settings -> stack.push(SettingsNavRoute)
               OpenUsers -> stack.push(UsersNavRoute)
               About -> stack.push(InfoNavRoute)
+              is ResetSync -> stack.push(AdvancedSettingsNavRoute(action.highlight))
             }
           },
         )

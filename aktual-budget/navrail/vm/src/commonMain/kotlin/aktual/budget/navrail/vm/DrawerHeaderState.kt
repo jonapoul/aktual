@@ -11,6 +11,7 @@ data class DrawerHeaderState(
   val canManageAccess: Boolean = false,
   val passwordNeedsUpgrade: Boolean = false,
   val canUpload: Boolean = false,
+  val syncHistoryIsLarge: Boolean = false,
   val syncStatus: SidebarSyncStatus = Synced,
 ) {
   val isDemo: Boolean

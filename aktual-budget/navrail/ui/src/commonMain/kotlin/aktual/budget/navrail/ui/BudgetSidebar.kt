@@ -193,6 +193,14 @@ internal fun ColumnScope.BudgetSidebarContent(
       )
     }
 
+    if (headerState.syncHistoryIsLarge) {
+      WarningBanner(
+        modifier = Modifier.padding(bottom = 12.dp),
+        text = Strings.syncHistoryWarningTitle,
+        onClick = { onAction(OpenSyncHistoryWarning) },
+      )
+    }
+
     if (hasNightlyUpdate) {
       NoticeBanner(
         modifier = Modifier.padding(bottom = 12.dp),
@@ -1120,6 +1128,7 @@ private fun PreviewBudgetDrawerSheetSearching(
             budgetName = "My Budget",
             serverHost = "actual.example.com",
             syncStatus = SyncError,
+            syncHistoryIsLarge = true,
           ),
         accounts = SidebarAccountsState(accounts = PREVIEW_ACCOUNTS, search = "acc"),
         selectedTab = Home,

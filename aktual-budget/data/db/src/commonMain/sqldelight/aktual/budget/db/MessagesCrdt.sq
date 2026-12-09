@@ -26,3 +26,9 @@ insert:
   INSERT
     INTO messages_crdt (timestamp, dataset, row, column, value)
     VALUES (?, ?, ?, ?, ?);
+
+-- Messages are only ever deleted all at once, by a sync reset, so the highest id is the count
+-- without the full scan COUNT(*) needs
+countMessages:
+  SELECT COALESCE(MAX(id), 0)
+    FROM messages_crdt;

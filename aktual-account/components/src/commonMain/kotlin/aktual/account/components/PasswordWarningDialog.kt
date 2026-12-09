@@ -43,7 +43,7 @@ private fun PasswordWarningDialogContent(
     highlight = colors.warningText,
     content = { Text(text = Strings.passwordWarningMessage) },
     buttons = {
-      DialogTextButton(text = Strings.passwordWarningCancel, onClick = onDismiss)
+      DialogTextButton(text = Strings.commonNotNow, onClick = onDismiss)
       DialogTextButton(text = Strings.commonSignOut, kind = Primary, onClick = onSignOut)
     },
   )

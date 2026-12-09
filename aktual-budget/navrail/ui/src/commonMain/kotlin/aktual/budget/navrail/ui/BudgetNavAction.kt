@@ -1,5 +1,6 @@
 package aktual.budget.navrail.ui
 
+import aktual.core.nav.SettingsHighlight
 import androidx.compose.runtime.Immutable
 
 // Everything the budget menus can do. BudgetNavAction is the part handled outside the budget
@@ -19,6 +20,8 @@ internal data object OpenNightlyUpdate : BudgetMenuAction
 
 internal data object OpenPasswordWarning : BudgetMenuAction
 
+internal data object OpenSyncHistoryWarning : BudgetMenuAction
+
 @Immutable internal sealed interface BudgetNavAction : BudgetMenuAction
 
 internal data object SwitchFile : BudgetNavAction
@@ -34,3 +37,5 @@ internal data object Settings : BudgetNavAction
 internal data object OpenUsers : BudgetNavAction
 
 internal data object About : BudgetNavAction
+
+@JvmInline internal value class ResetSync(val highlight: SettingsHighlight) : BudgetNavAction
