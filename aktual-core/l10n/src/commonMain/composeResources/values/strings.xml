@@ -1936,6 +1936,7 @@
   <string name="edit_schedule_interval_decrease">Repeat more often</string>
   <string name="edit_schedule_interval_increase">Repeat less often</string>
   <string name="edit_schedule_patterns_note">Also keeps the specific days set for it elsewhere: %1$s</string>
+  <string name="edit_schedule_short_month_note">Months without this day will use the last day of that month.</string>
   <string name="edit_schedule_weekend_move">Move weekend dates</string>
   <string name="edit_schedule_ends">Ends</string>
   <string name="edit_schedule_ends_never">Never</string>

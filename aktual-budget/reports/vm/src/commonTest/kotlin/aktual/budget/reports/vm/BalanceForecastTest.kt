@@ -28,13 +28,15 @@ import kotlinx.datetime.YearMonth
 
 class BalanceForecastTest {
   @Test
-  fun `Monthly schedules skip months without the day`() {
+  fun `Monthly schedules use the last day of months without the day`() {
     val config = recur(Monthly, start = LocalDate(2026, 1, 31))
 
     assertThat(config.occurrences(until = LocalDate(2026, 5, 31)).dates)
       .containsExactly(
         LocalDate(2026, 1, 31),
+        LocalDate(2026, 2, 28),
         LocalDate(2026, 3, 31),
+        LocalDate(2026, 4, 30),
         LocalDate(2026, 5, 31),
       )
   }
