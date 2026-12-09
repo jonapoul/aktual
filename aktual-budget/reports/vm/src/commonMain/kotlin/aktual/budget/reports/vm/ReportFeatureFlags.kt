@@ -13,7 +13,6 @@ internal val WidgetType.featureFlag: FeatureFlag?
       Sankey -> SankeyReport
       BalanceForecast -> BalanceForecastReport
       BudgetAnalysis -> BudgetAnalysisReport
-      MonteCarlo -> MonteCarloReport
       Formula -> FormulaMode
       NetWorth,
       CashFlow,
@@ -24,6 +23,7 @@ internal val WidgetType.featureFlag: FeatureFlag?
       Calendar,
       Crossover,
       AgeOfMoney,
+      MonteCarlo,
       Unknown -> null
     }
 

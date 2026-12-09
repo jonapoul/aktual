@@ -178,11 +178,6 @@ internal fun MonteCarloScaffold(
             Text(text = Strings.reportsNotFound)
           }
 
-        FeatureDisabled ->
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-            Text(text = Strings.reportsUnsupportedFeatureDisabled, textAlign = Center)
-          }
-
         is Loaded ->
           Column(
             modifier =

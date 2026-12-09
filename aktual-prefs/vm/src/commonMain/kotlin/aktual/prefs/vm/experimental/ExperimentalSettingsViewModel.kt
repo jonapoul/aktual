@@ -59,8 +59,7 @@ internal constructor(
       NewSidebarUi,
       SankeyReport,
       BalanceForecastReport,
-      BudgetAnalysisReport,
-      MonteCarloReport -> true
+      BudgetAnalysisReport -> true
     }
 
   private companion object {
@@ -72,7 +71,6 @@ internal constructor(
         SankeyReport,
         BalanceForecastReport,
         BudgetAnalysisReport,
-        MonteCarloReport,
       )
   }
 }

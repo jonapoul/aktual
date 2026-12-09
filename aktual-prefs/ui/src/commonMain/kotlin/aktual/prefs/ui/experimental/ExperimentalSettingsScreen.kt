@@ -90,7 +90,6 @@ private fun FeatureFlag.title(): String =
     SankeyReport -> Strings.settingsExperimentalSankeyReport
     BalanceForecastReport -> Strings.settingsExperimentalBalanceForecastReport
     BudgetAnalysisReport -> Strings.settingsExperimentalBudgetAnalysisReport
-    MonteCarloReport -> Strings.settingsExperimentalMonteCarloReport
   }
 
 @PortraitPreview
