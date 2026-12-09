@@ -291,16 +291,15 @@ internal class BudgetWriterTest {
   // Ported from upstream's packages/loot-core/src/server/budget/actions.test.ts
   // (actualbudget/actual#9492)
   @Test
-  fun `copyGroupUntilYearEnd copies every category in a group to future months`() =
-    runWriterTest {
-      writer.setBudget(JAN, CAT1, Amount(5000))
-      writer.setBudget(MAR, CAT1, Amount(2000))
+  fun `copyGroupUntilYearEnd copies every category in a group to future months`() = runWriterTest {
+    writer.setBudget(JAN, CAT1, Amount(5000))
+    writer.setBudget(MAR, CAT1, Amount(2000))
 
-      writer.copyGroupUntilYearEnd(JAN, GROUP1)
+    writer.copyGroupUntilYearEnd(JAN, GROUP1)
 
-      assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(5000))
-      assertThat(budgeted(MAR, CAT1)).isEqualTo(Amount(5000))
-    }
+    assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(5000))
+    assertThat(budgeted(MAR, CAT1)).isEqualTo(Amount(5000))
+  }
 
   @Test
   fun `Group 3 month average from complete months`() = runWriterTest {
@@ -718,7 +717,9 @@ internal class BudgetWriterTest {
     }
 
     suspend fun insertGroup(id: String) =
-      run("INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('$id', '$id', 0, 3)")
+      run(
+        "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('$id', '$id', 0, 3)",
+      )
 
     suspend fun insertCategory(id: String, group: String, hidden: Boolean = false) {
       run(

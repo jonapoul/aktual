@@ -127,7 +127,7 @@ internal fun LazyListScope.budgetTable(
         onAction = onAction,
         onOpenMenu = { onAction(OpenSheet(SheetRequest.GroupSheet(budget.month, group.id))) },
         onOpenBudgetMenu = {
-          onAction(OpenSheet(SheetRequest.GroupBudgetSheet(budget.month, group.id)))
+          onAction(OpenSheet(SheetRequest.GroupSheet(budget.month, group.id, Budget)))
         },
       )
     }
@@ -165,7 +165,7 @@ internal fun LazyListScope.budgetTable(
       onAction = onAction,
       onOpenMenu = { onAction(OpenSheet(SheetRequest.GroupSheet(budget.month, income.id))) },
       onOpenBudgetMenu = {
-        onAction(OpenSheet(SheetRequest.GroupBudgetSheet(budget.month, income.id)))
+        onAction(OpenSheet(SheetRequest.GroupSheet(budget.month, income.id, Budget)))
       },
     )
   }
