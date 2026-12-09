@@ -811,7 +811,7 @@
 
   <!-- sync-history-warning -->
   <string name="sync_history_warning_title">Large sync history</string>
-  <string name="sync_history_warning_message">This budget has built up a lot of sync history, which makes the file large and can slow Aktual down. Resetting sync clears it. Sync all your devices first: each of them will have to download the file again, and changes they have not synced yet will be lost.</string>
+  <string name="sync_history_warning_message">This budget has built up a long history of changes, which makes the file slower to upload, download and back up. Resetting sync clears it.\n\nBefore you reset, open the budget on your other devices and let them sync, so none of their changes are lost.</string>
   <string name="sync_history_warning_reset">Go to reset sync</string>
 
   <!-- budget-list -->

@@ -11,7 +11,6 @@ data class DrawerHeaderState(
   val canManageAccess: Boolean = false,
   val passwordNeedsUpgrade: Boolean = false,
   val canUpload: Boolean = false,
-  // Points the owner to a sync reset, which clears the history
   val syncHistoryIsLarge: Boolean = false,
   val syncStatus: SidebarSyncStatus = Synced,
 ) {

@@ -1128,6 +1128,7 @@ private fun PreviewBudgetDrawerSheetSearching(
             budgetName = "My Budget",
             serverHost = "actual.example.com",
             syncStatus = SyncError,
+            syncHistoryIsLarge = true,
           ),
         accounts = SidebarAccountsState(accounts = PREVIEW_ACCOUNTS, search = "acc"),
         selectedTab = Home,
