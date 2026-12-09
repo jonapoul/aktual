@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -493,10 +494,7 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
           Modifier.drawBehind { underline(lineColor, UnderlineWidth.toPx()) }
             .padding(UnderlinePadding),
       ) {
-        ShimmerLine(
-          modifier = Modifier.width(ShimmerAmountWidth),
-          style = lineStyle(HeroAmountSize),
-        )
+        ShimmerAmount()
       }
     }
 
@@ -528,6 +526,25 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
     }
   }
 }
+
+// Sized by a hidden digit styled like HeroAmount's text. An empty text, as ShimmerLine uses, takes
+// the theme's body line height on Android, which is far shorter than the amount's
+@Composable
+private fun ShimmerAmount() =
+  Box(modifier = Modifier.width(ShimmerAmountWidth)) {
+    Text(
+      text = EMPTY_AMOUNT,
+      fontSize = HeroAmountSize,
+      fontWeight = Bold,
+      letterSpacing = HeroAmountTracking,
+      color = Color.Transparent,
+      style = tabularFigures(),
+      maxLines = 1,
+    )
+    Box(modifier = Modifier.matchParentSize(), contentAlignment = Center) {
+      ShimmerBlock(modifier = Modifier.fillMaxWidth().fillMaxHeight(SHIMMER_AMOUNT_FRACTION))
+    }
+  }
 
 @Composable
 private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float, showChevron: Boolean) =
@@ -729,6 +746,8 @@ private val FieldLabelSize = textSizes.smallPlus
 private val ChevronSize = 16.dp
 internal const val EMPTY_AMOUNT = "0"
 private val ShimmerAmountWidth = 140.dp
+// The digits' height as a share of the amount's line
+private const val SHIMMER_AMOUNT_FRACTION = 0.65f
 private val ShimmerLabelWidth = 56.dp
 private val ShimmerSwitchWidth = 52.dp
 private val ShimmerSwitchHeight = 32.dp
