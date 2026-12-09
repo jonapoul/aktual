@@ -98,10 +98,8 @@ Use the `gradle-runner` agent for Gradle:
 
 Also run `./scripts/unusedStrings.sh` if strings were added or removed, and the `redundant-module-links` skill if module dependencies changed. Fix everything before going on. Don't run `./gradlew build` or `allTests`.
 
-Commit with a short message, e.g. `Port actualbudget/actual#<n>: <what changed>`.
+## 7. Open a PR
 
-## 8. Open a draft PR
-
-Push the branch and open a **draft** PR against `main` on `jonapoul/aktual`. Use `gh pr create --draft --body-file <file>` if `gh` works, otherwise the GitHub MCP `create_pull_request` with `draft: true`.
+Push the branch and open a PR against `main` on `jonapoul/aktual`. Use `gh pr create --body-file <file>` if `gh` works, otherwise the GitHub MCP `create_pull_request`.
 
 Report the PR URL when done.
