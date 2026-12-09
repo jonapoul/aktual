@@ -3,6 +3,7 @@ package aktual.budget.budgeting.vm
 import aktual.budget.budgeting.domain.BudgetWriter
 import aktual.budget.budgeting.domain.UndoToken
 import aktual.budget.model.Amount
+import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import kotlinx.datetime.YearMonth
 
@@ -24,6 +25,15 @@ internal class RecordingBudgetWriter : BudgetWriter {
 
   override suspend fun copyUntilYearEnd(month: YearMonth, category: CategoryId) =
     record("copyUntilYearEnd", month, category)
+
+  override suspend fun copyGroupPreviousMonth(month: YearMonth, group: CategoryGroupId) =
+    record("copyGroupPreviousMonth", month, group)
+
+  override suspend fun setGroupAverage(month: YearMonth, group: CategoryGroupId, months: Int) =
+    record("setGroupAverage", month, group, months)
+
+  override suspend fun copyGroupUntilYearEnd(month: YearMonth, group: CategoryGroupId) =
+    record("copyGroupUntilYearEnd", month, group)
 
   override suspend fun copyPreviousMonth(month: YearMonth) = record("copyPreviousMonth", month)
 

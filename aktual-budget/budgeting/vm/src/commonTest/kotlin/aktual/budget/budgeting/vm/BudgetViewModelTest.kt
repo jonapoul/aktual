@@ -426,6 +426,26 @@ class BudgetViewModelTest {
   }
 
   @Test
+  fun `Group quick actions call the writer`() = runBudgetTest { viewModel, _ ->
+    val month = YearMonth(2026, 4)
+    val usual = CategoryGroupId("usual")
+    viewModel.copyGroupLastMonth(month, usual)
+    viewModel.setGroupAverage(month, usual, months = 3)
+    viewModel.setGroupAverage(month, usual, months = 6)
+    viewModel.setGroupAverage(month, usual, months = 12)
+    viewModel.copyGroupToYearEnd(month, usual)
+    testScheduler.advanceUntilIdle()
+    assertThat(writer.calls)
+      .containsExactly(
+        listOf("copyGroupPreviousMonth", month, usual),
+        listOf("setGroupAverage", month, usual, 3),
+        listOf("setGroupAverage", month, usual, 6),
+        listOf("setGroupAverage", month, usual, 12),
+        listOf("copyGroupUntilYearEnd", month, usual),
+      )
+  }
+
+  @Test
   fun `Money movements call the writer`() = runBudgetTest { viewModel, _ ->
     val month = YearMonth(2026, 4)
     val food = CategoryId("food")

@@ -211,6 +211,7 @@ private fun BudgetViewModel.write(action: BudgetWrite) {
   when (action) {
     is SetBudget -> setBudget(action.month, action.category, action.input)
     is ApplyQuickAction -> apply(action)
+    is ApplyGroupQuickAction -> apply(action)
     is ApplyMonthAction -> apply(action)
     is TransferBudget -> transfer(action.month, action.input, action.from, action.to)
     is CoverOverspending -> coverOverspending(action.month, action.to, action.from, action.input)
@@ -241,6 +242,17 @@ private fun BudgetViewModel.apply(action: ApplyQuickAction) {
     Average6 -> setAverage(month, category, months = 6)
     Average12 -> setAverage(month, category, months = 12)
     CopyToYearEnd -> copyToYearEnd(month, category)
+  }
+}
+
+private fun BudgetViewModel.apply(action: ApplyGroupQuickAction) {
+  val (month, group) = action
+  when (action.action) {
+    CopyLastMonth -> copyGroupLastMonth(month, group)
+    Average3 -> setGroupAverage(month, group, months = 3)
+    Average6 -> setGroupAverage(month, group, months = 6)
+    Average12 -> setGroupAverage(month, group, months = 12)
+    CopyToYearEnd -> copyGroupToYearEnd(month, group)
   }
 }
 

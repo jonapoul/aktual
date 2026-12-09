@@ -85,6 +85,10 @@ internal sealed interface SheetRequest {
   // The group menu on compact widths. Expanded widths use a popup menu instead
   data class GroupSheet(override val month: YearMonth, val group: CategoryGroupId) : SheetRequest
 
+  // The group's budget menu on compact widths. Expanded widths use a popup menu instead
+  data class GroupBudgetSheet(override val month: YearMonth, val group: CategoryGroupId) :
+    SheetRequest
+
   // Picks which overspent category to cover, from the overspending banner
   data class OverspentSheet(override val month: YearMonth) : SheetRequest
 
@@ -140,6 +144,15 @@ internal fun BudgetSheets(
       envelope?.let { CoverOverbudgetedBudgetSheet(month, budget, it, onAction, onDismiss) }
 
     is GroupSheet -> GroupMenuSheet(budget, request.group, onAction, onDismiss)
+
+    is GroupBudgetSheet ->
+      budget.group(request.group)?.let { group ->
+        MenuSheet(
+          title = group.name,
+          items = groupBudgetActions(month, group.id, state.type, onAction),
+          onDismiss = onDismiss,
+        )
+      }
 
     is OverspentSheet -> OverspentMenuSheet(month, budget, onAction, onDismiss)
 
@@ -368,13 +381,35 @@ private fun GroupMenuSheet(
   onAction: OnAction<BudgetAction>,
   onDismiss: () -> Unit,
 ) {
-  val group = (budget.groups + listOfNotNull(budget.income)).firstOrNull { it.id == id } ?: return
+  val group = budget.group(id) ?: return
   MenuSheet(
     title = group.name,
     items = groupActions(group, isIncome = group.id == budget.income?.id, onAction),
     onDismiss = onDismiss,
   )
 }
+
+private fun MonthBudget.group(id: CategoryGroupId): GroupRow? =
+  (groups + listOfNotNull(income)).firstOrNull { it.id == id }
+
+// packages/desktop-client/src/hooks/useGroupBudgetActions.ts (actualbudget/actual#9492): the
+// per-category quick actions, applied to the whole group. Upstream's template entry is left out,
+// as Aktual doesn't apply templates
+@Composable
+internal fun groupBudgetActions(
+  month: YearMonth,
+  group: CategoryGroupId,
+  type: BudgetType,
+  onAction: OnAction<BudgetAction>,
+): ImmutableList<MenuItem> =
+  QuickAction.available(type)
+    .map { action ->
+      MenuItem(
+        label = action.string(),
+        onClick = { onAction(ApplyGroupQuickAction(month, group, action)) },
+      )
+    }
+    .toImmutableList()
 
 // packages/desktop-client/src/components/modals/CategoryGroupMenuModal.tsx. The income group can
 // only be renamed, as upstream

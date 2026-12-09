@@ -683,6 +683,7 @@
   <string name="budgeting_edit_title">%1$s, %2$s</string>
   <string name="budgeting_edit_subtitle">Spent %1$s, balance %2$s</string>
   <string name="budgeting_edit_budget">Edit budget for %1$s</string>
+  <string name="budgeting_group_budget_options">Open budget menu for %1$s group</string>
   <string name="budgeting_edit_options">Budget options for %1$s</string>
   <string name="budgeting_copy_last_month">Copy last month</string>
   <string name="budgeting_average_3">3 month average</string>

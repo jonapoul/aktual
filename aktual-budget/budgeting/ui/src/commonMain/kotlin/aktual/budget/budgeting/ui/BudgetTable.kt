@@ -123,9 +123,12 @@ internal fun LazyListScope.budgetTable(
       GroupHeader(
         modifier = modifier,
         group = group,
-        value = if (showSpent) group.spent else group.budgeted,
+        showSpent = showSpent,
         onAction = onAction,
         onOpenMenu = { onAction(OpenSheet(SheetRequest.GroupSheet(budget.month, group.id))) },
+        onOpenBudgetMenu = {
+          onAction(OpenSheet(SheetRequest.GroupBudgetSheet(budget.month, group.id)))
+        },
       )
     }
 
@@ -161,6 +164,9 @@ internal fun LazyListScope.budgetTable(
       isTracking = isTracking,
       onAction = onAction,
       onOpenMenu = { onAction(OpenSheet(SheetRequest.GroupSheet(budget.month, income.id))) },
+      onOpenBudgetMenu = {
+        onAction(OpenSheet(SheetRequest.GroupBudgetSheet(budget.month, income.id)))
+      },
     )
   }
 
@@ -457,9 +463,10 @@ internal fun HeaderLabel(
 @Composable
 private fun GroupHeader(
   group: GroupRow,
-  value: Amount,
+  showSpent: Boolean,
   onAction: OnAction<BudgetAction>,
   onOpenMenu: () -> Unit,
+  onOpenBudgetMenu: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   GroupHeaderRow(
@@ -469,7 +476,11 @@ private fun GroupHeader(
     modifier = modifier,
     onOpenMenu = onOpenMenu,
   ) {
-    AmountText(amount = value, modifier = Modifier.width(BudgetDS.valueWidth), bold = true)
+    if (showSpent) {
+      AmountText(amount = group.spent, modifier = Modifier.width(BudgetDS.valueWidth), bold = true)
+    } else {
+      GroupBudgetedAmount(group = group, onOpenBudgetMenu = onOpenBudgetMenu)
+    }
     AmountText(
       amount = group.balance,
       modifier = Modifier.width(BudgetDS.balanceWidth),
@@ -485,6 +496,7 @@ private fun IncomeGroupHeader(
   isTracking: Boolean,
   onAction: OnAction<BudgetAction>,
   onOpenMenu: () -> Unit,
+  onOpenBudgetMenu: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   GroupHeaderRow(
@@ -495,13 +507,31 @@ private fun IncomeGroupHeader(
     onOpenMenu = onOpenMenu,
   ) {
     if (isTracking) {
-      AmountText(
-        amount = group.budgeted,
-        modifier = Modifier.width(BudgetDS.valueWidth),
-        bold = true,
-      )
+      GroupBudgetedAmount(group = group, onOpenBudgetMenu = onOpenBudgetMenu)
     }
     AmountText(amount = group.spent, modifier = Modifier.width(BudgetDS.balanceWidth), bold = true)
+  }
+}
+
+// packages/desktop-client/src/components/mobile/budget/GroupBudgetCell.tsx: tapping a visible
+// group's budgeted amount opens its budget menu
+@Composable
+private fun GroupBudgetedAmount(group: GroupRow, onOpenBudgetMenu: () -> Unit) {
+  val modifier = Modifier.width(BudgetDS.valueWidth).height(BudgetDS.headerHeight)
+  Box(
+    modifier =
+      if (group.isHidden) {
+        modifier
+      } else {
+        modifier.clickable(
+          onClickLabel = Strings.budgetingGroupBudgetOptions(group.name),
+          role = Button,
+          onClick = onOpenBudgetMenu,
+        )
+      },
+    contentAlignment = CenterEnd,
+  ) {
+    AmountText(amount = group.budgeted, bold = true)
   }
 }
 

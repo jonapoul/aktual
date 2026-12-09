@@ -59,6 +59,13 @@ internal data class ApplyQuickAction(
   val action: QuickAction,
 ) : BudgetWrite
 
+// For every visible category in the group
+internal data class ApplyGroupQuickAction(
+  val month: YearMonth,
+  val group: CategoryGroupId,
+  val action: QuickAction,
+) : BudgetWrite
+
 // Typed amounts are unsigned. A null category is To Budget
 internal data class TransferBudget(
   val month: YearMonth,

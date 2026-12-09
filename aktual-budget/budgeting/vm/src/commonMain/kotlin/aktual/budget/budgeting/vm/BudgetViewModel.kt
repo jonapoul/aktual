@@ -164,6 +164,16 @@ internal constructor(
   fun copyToYearEnd(month: YearMonth, category: CategoryId) =
     write("copy to year end") { copyUntilYearEnd(month, category) }
 
+  // Group-wide, for every visible category in the group
+  fun copyGroupLastMonth(month: YearMonth, group: CategoryGroupId) =
+    write("copy group's last month") { copyGroupPreviousMonth(month, group) }
+
+  fun setGroupAverage(month: YearMonth, group: CategoryGroupId, months: Int) =
+    write("set group's $months month average") { setGroupAverage(month, group, months) }
+
+  fun copyGroupToYearEnd(month: YearMonth, group: CategoryGroupId) =
+    write("copy group to year end") { copyGroupUntilYearEnd(month, group) }
+
   // Month-wide, for every category in the month
   fun copyPreviousMonth(month: YearMonth) =
     write("copy previous month") { copyPreviousMonth(month) }
