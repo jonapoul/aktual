@@ -43,6 +43,7 @@ import aktual.core.nav.ListTagsNavRoute
 import aktual.core.nav.NavStack
 import aktual.core.nav.NavStackImpl
 import aktual.core.nav.ReportsListNavRoute
+import aktual.core.nav.SettingsHighlight
 import aktual.core.nav.TransactionsNavRoute
 import aktual.core.nav.UserAccessNavRoute
 import aktual.core.nav.budgetTabOf
@@ -187,6 +188,7 @@ internal fun BudgetNavRail(
       OpenUserAccess -> activeStack.push(UserAccessNavRoute)
       OpenNightlyUpdate -> dialog = NightlyUpdate
       OpenPasswordWarning -> dialog = PasswordWarning
+      OpenSyncHistoryWarning -> dialog = SyncHistoryWarning
       is BudgetNavAction -> onAction(action)
     }
   }
@@ -264,6 +266,10 @@ internal fun BudgetNavRail(
       dialog = null
       onAction(SignOut)
     },
+    onResetSync = { highlight ->
+      dialog = null
+      onAction(ResetSync(highlight))
+    },
   )
 
   MissingBudgetDialog(onClose = { onAction(SwitchFile) })
@@ -275,6 +281,7 @@ private enum class NavRailDialog {
   Upload,
   NightlyUpdate,
   PasswordWarning,
+  SyncHistoryWarning,
 }
 
 @Composable
@@ -288,6 +295,7 @@ private fun BudgetNavRailDialogs(
   onPostSchedules: () -> Unit,
   onDismissSchedules: () -> Unit,
   onSignOut: () -> Unit,
+  onResetSync: (SettingsHighlight) -> Unit,
 ) {
   if (dialog == Rename) {
     RenameBudgetDialog(
@@ -313,6 +321,16 @@ private fun BudgetNavRailDialogs(
 
   if (dialog == PasswordWarning) {
     PasswordWarningDialog(onSignOut = onSignOut, onDismiss = onDismiss)
+  }
+
+  if (dialog == SyncHistoryWarning) {
+    // Opens advanced settings on the reset sync item
+    val highlight =
+      SettingsHighlight(
+        group = Strings.settingsAdvancedTroubleshooting,
+        title = Strings.settingsAdvancedResetSync,
+      )
+    SyncHistoryWarningDialog(onResetSync = { onResetSync(highlight) }, onDismiss = onDismiss)
   }
 
   if (hasUnpostedSchedules) {
@@ -484,6 +502,12 @@ private fun SideNavLayout(
           } else {
             null
           },
+        onSyncHistoryWarningClick =
+          if (headerState.syncHistoryIsLarge) {
+            { onAction(OpenSyncHistoryWarning) }
+          } else {
+            null
+          },
       )
       BudgetMenu(
         expanded = showMenu,
@@ -622,6 +646,7 @@ private fun SideNavRail(
   onSelectTab: (BudgetTab) -> Unit,
   onMenuClick: () -> Unit,
   onPasswordWarningClick: (() -> Unit)?,
+  onSyncHistoryWarningClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) = ProvideSidebarColors {
   NavigationRail(
@@ -654,24 +679,27 @@ private fun SideNavRail(
         colors = colors.navRailItem(),
       )
       if (onPasswordWarningClick != null) {
-        NavigationRailItem(
-          icon = {
-            Icon(
-              AktualIcons.AlertTriangle,
-              contentDescription = Strings.passwordWarningTitle,
-              tint = colors.warningText,
-            )
-          },
-          label = { Text(text = Strings.passwordWarningShort, color = colors.warningText) },
-          alwaysShowLabel = true,
-          selected = false,
-          onClick = onPasswordWarningClick,
-          colors = colors.navRailItem(),
-        )
+        WarningRailItem(Strings.passwordWarningTitle, onPasswordWarningClick)
+      }
+      if (onSyncHistoryWarningClick != null) {
+        WarningRailItem(Strings.syncHistoryWarningTitle, onSyncHistoryWarningClick)
       }
     }
   }
 }
+
+@Composable
+private fun WarningRailItem(description: String, onClick: () -> Unit) =
+  NavigationRailItem(
+    icon = {
+      Icon(AktualIcons.AlertTriangle, contentDescription = description, tint = colors.warningText)
+    },
+    label = { Text(text = Strings.commonWarning, color = colors.warningText) },
+    alwaysShowLabel = true,
+    selected = false,
+    onClick = onClick,
+    colors = colors.navRailItem(),
+  )
 
 @Stable
 private fun Colors.navRailItem(): NavigationRailItemColors =
@@ -891,6 +919,7 @@ private fun PreviewSideNavRail(@PreviewParameter(ColorParameters::class) colors:
         onSelectTab = {},
         onMenuClick = {},
         onPasswordWarningClick = {},
+        onSyncHistoryWarningClick = null,
       )
       PreviewContent(modifier = Modifier.weight(1f))
     }

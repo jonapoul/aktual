@@ -1,11 +1,15 @@
 package aktual.budget.navrail.vm
 
 import aktual.api.client.UserAccessApi
+import aktual.budget.db.dao.SyncHistoryDao
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.Companion.GroupId
+import aktual.budget.model.SyncHistory
 import aktual.budget.model.SyncState
 import aktual.budget.utils.BudgetLocalPreferences
+import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
 import aktual.core.utils.runSuspendCatching
@@ -30,6 +34,8 @@ internal class DrawerHeaderLoader(
   private val syncStateHolder: SyncStateHolder,
   private val currentUser: CurrentUserHolder,
   private val ownershipChanges: OwnershipChanges,
+  private val syncHistoryHolder: SyncHistoryHolder,
+  private val syncHistoryDao: SyncHistoryDao,
 ) {
   fun launchIn(scope: CoroutineScope): StateFlow<DrawerHeaderState> =
     scope.launchMolecule(Immediate) {
@@ -43,6 +49,16 @@ internal class DrawerHeaderLoader(
         produceState(initialValue = false, remote, cloudFileId, user, ownershipVersion) {
           value = canManageAccess(remote, cloudFileId, user)
         }
+      val groupId by remember { localPreferences.observe(GroupId) }.collectAsState()
+      val syncHistory by syncHistoryHolder.collectAsState()
+      // Resetting sync from a budget that's out of step would overwrite the server's newer copy
+      val isInSync = remote != null && syncState == Inactive && syncHistory.lastSyncSucceeded
+      val largeGroupId by
+        produceState<String?>(initialValue = null, isInSync, groupId, syncHistory.lastSuccess) {
+          value = groupId.takeIf { isInSync && hasLargeSyncHistory() }
+        }
+      // The server only lets the owner or an admin reset sync, or anyone on a single-user server
+      val canResetSync = canManageAccess || (cloudFileId != null && user?.isMultiUser == false)
       DrawerHeaderState(
         budgetName = budgetName,
         serverHost = remote?.url?.baseUrl,
@@ -53,6 +69,8 @@ internal class DrawerHeaderLoader(
         canManageAccess = canManageAccess,
         passwordNeedsUpgrade = remote != null && user?.passwordNeedsUpgrade == true,
         canUpload = remote != null && cloudFileId == null,
+        // A count from before a reset never shows for the budget after it
+        syncHistoryIsLarge = canResetSync && isInSync && groupId != null && largeGroupId == groupId,
         syncStatus =
           syncStatus(hasServer = remote != null, isSynced = cloudFileId != null, syncState),
       )
@@ -72,6 +90,18 @@ internal class DrawerHeaderLoader(
       .getOrDefault(false)
   }
 
+  private suspend fun hasLargeSyncHistory(): Boolean = runSuspendCatching {
+    syncHistoryDao.messageCount() > MESSAGE_COUNT_THRESHOLD
+  }
+    .onFailure { e -> log.w(e) { "Failed counting sync messages" } }
+    .getOrDefault(false)
+
+  private val SyncHistory.lastSyncSucceeded: Boolean
+    get() {
+      val success = lastSuccess ?: return false
+      return lastFailure.let { failure -> failure == null || failure.time < success }
+    }
+
   private fun syncStatus(
     hasServer: Boolean,
     isSynced: Boolean,
@@ -87,4 +117,10 @@ internal class DrawerHeaderLoader(
           Inactive -> Synced
         }
     }
+
+  private companion object {
+    // Each message adds about 350 bytes to the file (60 zipped), slowing down uploads, downloads
+    // and backups. Near 800,000 the upload passes the server's default 50 MB limit, so warn at half
+    const val MESSAGE_COUNT_THRESHOLD = 400_000L
+  }
 }

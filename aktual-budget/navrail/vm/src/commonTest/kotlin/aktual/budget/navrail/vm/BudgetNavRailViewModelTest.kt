@@ -7,8 +7,10 @@ import aktual.api.model.admin.AdminResponse
 import aktual.api.model.admin.UserAccess
 import aktual.api.model.sync.EncryptMeta
 import aktual.budget.db.BudgetDatabase
+import aktual.budget.db.SqlDriverFactory
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
+import aktual.budget.db.dao.SyncHistoryDao
 import aktual.budget.db.dao.TransactionDao
 import aktual.budget.db.withoutResult
 import aktual.budget.model.AccountId
@@ -18,12 +20,15 @@ import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
+import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.DbMetadataKey.Companion.SidebarAccountsOpenState
 import aktual.budget.model.SyncResponse
+import aktual.budget.model.SyncState
 import aktual.budget.model.localChange
 import aktual.budget.navrail.vm.SidebarAccountsAction.Search
 import aktual.budget.navrail.vm.SidebarAccountsAction.ToggleSection
 import aktual.budget.schedules.domain.UnpostedSchedules
+import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
 import aktual.core.model.KeyId
@@ -37,12 +42,14 @@ import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestBudgetSync
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
+import aktual.test.inMemoryDriverFactory
 import aktual.test.runDatabaseTest
 import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
 import aktual.users.domain.CurrentUser
 import aktual.users.domain.CurrentUserHolder
 import aktual.users.domain.OwnershipChanges
+import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all
@@ -54,6 +61,9 @@ import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.test.Test
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -78,6 +88,8 @@ class BudgetNavRailViewModelTest {
   private val syncStateHolder = SyncStateHolder()
   private val currentUser = CurrentUserHolder()
   private val ownershipChanges = OwnershipChanges()
+  private val clock = TestClock()
+  private val syncHistoryHolder = SyncHistoryHolder(clock)
 
   @Test
   fun `Renaming updates the server, the local name and the sync log`() = runDatabaseTest { scope ->
@@ -232,6 +244,113 @@ class BudgetNavRailViewModelTest {
 
       currentUser.update { ADMIN.copy(passwordNeedsUpgrade = true) }
       assertThat(awaitItem().passwordNeedsUpgrade).isTrue()
+    }
+  }
+
+  @Test
+  fun `Warn about a large sync history once synced`() = runSyncHistoryTest { scope, driver ->
+    driver.addMessage(id = 400_001)
+    currentUser.update { ADMIN }
+    viewModel(REMOTE, scope).syncHistoryIsLarge().test {
+      assertThatNextEmissionIsEqualTo(false)
+
+      syncHistoryHolder.recordSuccess()
+      assertThatNextEmissionIsEqualTo(true)
+
+      // The next sync failing means the budget may be out of step with the server
+      clock.advance()
+      syncHistoryHolder.recordFailure(SyncState.SyncFailed("Offline"))
+      assertThatNextEmissionIsEqualTo(false)
+    }
+  }
+
+  @Test
+  fun `No warning for a small sync history`() = runSyncHistoryTest { scope, driver ->
+    driver.addMessage(id = 400_000)
+    currentUser.update { ADMIN }
+    syncHistoryHolder.recordSuccess()
+    viewModel(REMOTE, scope).syncHistoryIsLarge().test {
+      assertThatNextEmissionIsEqualTo(false)
+      scope.advanceUntilIdle()
+      expectNoEvents()
+    }
+  }
+
+  @Test
+  fun `No sync history warning for users who can't reset sync`() =
+    runSyncHistoryTest { scope, driver ->
+      driver.addMessage(id = 400_001)
+      userAccessApi.listResponse = AdminResponse.Failed(Forbidden)
+      currentUser.update { ADMIN.copy(role = Basic) }
+      syncHistoryHolder.recordSuccess()
+      viewModel(REMOTE, scope).syncHistoryIsLarge().test {
+        assertThatNextEmissionIsEqualTo(false)
+        scope.advanceUntilIdle()
+        expectNoEvents()
+      }
+    }
+
+  @Test
+  fun `Single-user servers warn about a large sync history`() =
+    runSyncHistoryTest { scope, driver ->
+      driver.addMessage(id = 400_001)
+      currentUser.update { ADMIN.copy(role = Basic, isMultiUser = false) }
+      syncHistoryHolder.recordSuccess()
+      viewModel(REMOTE, scope).syncHistoryIsLarge().test {
+        assertThatNextEmissionIsEqualTo(false)
+        assertThatNextEmissionIsEqualTo(true)
+      }
+    }
+
+  @Test
+  fun `Resetting sync clears the sync history warning`() = runSyncHistoryTest { scope, driver ->
+    driver.addMessage(id = 400_001)
+    currentUser.update { ADMIN }
+    syncHistoryHolder.recordSuccess()
+    viewModel(REMOTE, scope).syncHistoryIsLarge().test {
+      assertThatNextEmissionIsEqualTo(false)
+      assertThatNextEmissionIsEqualTo(true)
+
+      driver.execute(identifier = null, sql = "DELETE FROM messages_crdt", parameters = 0)
+      prefs.update { metadata -> metadata.set(GroupId, "new-group") }
+      assertThatNextEmissionIsEqualTo(false)
+      clock.advance()
+      syncHistoryHolder.recordSuccess()
+      scope.advanceUntilIdle()
+      expectNoEvents()
+    }
+  }
+
+  private fun BudgetNavRailViewModel.syncHistoryIsLarge() =
+    headerState.map { it.syncHistoryIsLarge }.distinctUntilChanged()
+
+  // Gives the tests the driver, to add messages with ids high enough to count as a large history
+  private fun runSyncHistoryTest(action: suspend BudgetDatabase.(TestScope, SqlDriver) -> Unit) {
+    lateinit var driver: SqlDriver
+    val factory = SqlDriverFactory { id, server ->
+      inMemoryDriverFactory().create(id, server).also { driver = it }
+    }
+    prefs.update { metadata -> metadata.set(GroupId, "group") }
+    runDatabaseTest(driverFactory = factory) { scope -> action(scope, driver) }
+  }
+
+  private fun SqlDriver.addMessage(id: Long) {
+    execute(
+      identifier = null,
+      sql =
+        "INSERT INTO messages_crdt (id, timestamp, dataset, row, column, value) " +
+          "VALUES ($id, '2026-01-01T00:00:00.000Z-0000-0123456789abcdef', 'prefs', 'r', 'c', 'S:x')",
+      parameters = 0,
+    )
+  }
+
+  private class TestClock : Clock {
+    private var now = Instant.parse("2026-01-01T00:00:00Z")
+
+    override fun now() = now
+
+    fun advance() {
+      now += 1.minutes
     }
   }
 
@@ -530,6 +649,8 @@ class BudgetNavRailViewModelTest {
           syncStateHolder = syncStateHolder,
           currentUser = currentUser,
           ownershipChanges = ownershipChanges,
+          syncHistoryHolder = syncHistoryHolder,
+          syncHistoryDao = SyncHistoryDao(this),
         ),
       accountsLoader =
         DrawerAccountsLoader(AccountDao(this), AccountGroupDao(this), newTransactions),

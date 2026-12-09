@@ -157,6 +157,8 @@
   <string name="common_loading">Loading…</string>
   <string name="common_light">Light</string>
   <string name="common_dark">Dark</string>
+  <string name="common_warning">Warning</string>
+  <string name="common_not_now">Not now</string>
 
   <!-- core -->
   <string name="app_name">Aktual Budget</string>
@@ -806,8 +808,11 @@
   <!-- password-warning -->
   <string name="password_warning_title">Outdated password protection</string>
   <string name="password_warning_message">The server stores your password the way older versions of Actual did, which protects it less strongly. Sign out and sign in again to upgrade it: your password stays the same.</string>
-  <string name="password_warning_cancel">Not now</string>
-  <string name="password_warning_short">Warning</string>
+
+  <!-- sync-history-warning -->
+  <string name="sync_history_warning_title">Large sync history</string>
+  <string name="sync_history_warning_message">This budget has built up a lot of sync history, which makes the file large and can slow Aktual down. Resetting sync clears it. Sync all your devices first: each of them will have to download the file again, and changes they have not synced yet will be lost.</string>
+  <string name="sync_history_warning_reset">Go to reset sync</string>
 
   <!-- budget-list -->
   <string name="list_budgets_change_password">Change password</string>

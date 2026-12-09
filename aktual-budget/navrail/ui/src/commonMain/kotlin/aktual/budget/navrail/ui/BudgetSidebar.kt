@@ -193,6 +193,14 @@ internal fun ColumnScope.BudgetSidebarContent(
       )
     }
 
+    if (headerState.syncHistoryIsLarge) {
+      WarningBanner(
+        modifier = Modifier.padding(bottom = 12.dp),
+        text = Strings.syncHistoryWarningTitle,
+        onClick = { onAction(OpenSyncHistoryWarning) },
+      )
+    }
+
     if (hasNightlyUpdate) {
       NoticeBanner(
         modifier = Modifier.padding(bottom = 12.dp),
