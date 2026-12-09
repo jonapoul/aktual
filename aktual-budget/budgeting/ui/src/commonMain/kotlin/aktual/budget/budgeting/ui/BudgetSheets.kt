@@ -82,8 +82,12 @@ internal sealed interface SheetRequest {
 
   data class CoverOverbudgetedSheet(override val month: YearMonth) : SheetRequest
 
-  // The group menu on compact widths. Expanded widths use a popup menu instead
-  data class GroupSheet(override val month: YearMonth, val group: CategoryGroupId) : SheetRequest
+  // A group's menu on compact widths. Expanded widths use a popup menu instead
+  data class GroupSheet(
+    override val month: YearMonth,
+    val group: CategoryGroupId,
+    val menu: GroupMenu = Options,
+  ) : SheetRequest
 
   // Picks which overspent category to cover, from the overspending banner
   data class OverspentSheet(override val month: YearMonth) : SheetRequest
@@ -91,6 +95,12 @@ internal sealed interface SheetRequest {
   // A dialog rather than a sheet, as the action changes every category
   data class ConfirmMonthSheet(override val month: YearMonth, val action: MonthAction) :
     SheetRequest
+}
+
+// Options renames, hides or deletes the group, Budget fills in its categories' budgets
+internal enum class GroupMenu {
+  Options,
+  Budget,
 }
 
 @Composable
@@ -139,7 +149,7 @@ internal fun BudgetSheets(
     is CoverOverbudgetedSheet ->
       envelope?.let { CoverOverbudgetedBudgetSheet(month, budget, it, onAction, onDismiss) }
 
-    is GroupSheet -> GroupMenuSheet(budget, request.group, onAction, onDismiss)
+    is GroupSheet -> GroupMenuSheet(budget, request, state.type, onAction, onDismiss)
 
     is OverspentSheet -> OverspentMenuSheet(month, budget, onAction, onDismiss)
 
@@ -364,17 +374,44 @@ internal fun balanceActions(
 @Composable
 private fun GroupMenuSheet(
   budget: MonthBudget,
-  id: CategoryGroupId,
+  request: SheetRequest.GroupSheet,
+  type: BudgetType,
   onAction: OnAction<BudgetAction>,
   onDismiss: () -> Unit,
 ) {
-  val group = (budget.groups + listOfNotNull(budget.income)).firstOrNull { it.id == id } ?: return
+  val group = budget.group(request.group) ?: return
   MenuSheet(
     title = group.name,
-    items = groupActions(group, isIncome = group.id == budget.income?.id, onAction),
+    items =
+      when (request.menu) {
+        Options -> groupActions(group, isIncome = group.id == budget.income?.id, onAction)
+        Budget -> groupBudgetActions(request.month, group.id, type, onAction)
+      },
     onDismiss = onDismiss,
   )
 }
+
+private fun MonthBudget.group(id: CategoryGroupId): GroupRow? =
+  (groups + listOfNotNull(income)).firstOrNull { it.id == id }
+
+// packages/desktop-client/src/hooks/useGroupBudgetActions.ts (actualbudget/actual#9492): the
+// per-category quick actions, applied to the whole group. Upstream's template entry is left out,
+// as Aktual doesn't apply templates
+@Composable
+internal fun groupBudgetActions(
+  month: YearMonth,
+  group: CategoryGroupId,
+  type: BudgetType,
+  onAction: OnAction<BudgetAction>,
+): ImmutableList<MenuItem> =
+  QuickAction.available(type)
+    .map { action ->
+      MenuItem(
+        label = action.string(),
+        onClick = { onAction(ApplyGroupQuickAction(month, group, action)) },
+      )
+    }
+    .toImmutableList()
 
 // packages/desktop-client/src/components/modals/CategoryGroupMenuModal.tsx. The income group can
 // only be renamed, as upstream

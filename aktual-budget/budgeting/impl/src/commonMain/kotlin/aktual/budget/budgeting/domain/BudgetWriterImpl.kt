@@ -1,5 +1,6 @@
 package aktual.budget.budgeting.domain
 
+import aktual.budget.db.BudgetCategories
 import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.BudgetRow
 import aktual.budget.db.dao.DatabaseTables.CATEGORIES
@@ -7,10 +8,12 @@ import aktual.budget.db.dao.DatabaseTables.NOTES
 import aktual.budget.db.dao.DatabaseTables.REFLECT_BUDGETS
 import aktual.budget.db.dao.DatabaseTables.ZERO_BUDGETS
 import aktual.budget.db.dao.DatabaseTables.ZERO_BUDGET_MONTHS
+import aktual.budget.db.dao.MonthBudget
 import aktual.budget.db.dao.NotesDao
 import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
+import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.CurrencyConfig
 import aktual.budget.model.LocalChange
@@ -76,8 +79,7 @@ internal constructor(
   override suspend fun copySinglePreviousMonth(month: YearMonth, category: CategoryId): UndoToken? {
     val type = type()
     val previous = budgetDao.budgetsInMonth(type, month.previous())
-    val amount = previous.firstOrNull { it.category == category }?.amount ?: Zero
-    return send(type) { set(month, category, amount) }
+    return send(type) { copyFrom(previous, month, category) }
   }
 
   // setNMonthAvg()
@@ -96,13 +98,79 @@ internal constructor(
   // copyUntilYearEnd()
   override suspend fun copyUntilYearEnd(month: YearMonth, category: CategoryId): UndoToken? {
     val type = type()
-    val amount =
-      budgetDao.budgetsInMonth(type, month).firstOrNull { it.category == category }?.amount ?: Zero
-    val end = minOf(YearMonth(month.year, Month.DECEMBER), bounds().endInclusive)
-    return send(type) {
-      for (future in month.next()..end) set(future, category, amount)
-    }
+    val current = budgetDao.budgetsInMonth(type, month)
+    val end = yearEnd(month)
+    return send(type) { copyToYearEnd(current, month, end, category) }
   }
+
+  // Ported from upstream's packages/loot-core/src/server/budget/actions.ts copyGroupPreviousMonth()
+  // (actualbudget/actual#9492)
+  override suspend fun copyGroupPreviousMonth(
+    month: YearMonth,
+    group: CategoryGroupId,
+  ): UndoToken? {
+    val type = type()
+    val categories = groupCategories(group).filter { type == Tracking || it.is_income != true }
+    if (categories.isEmpty()) return null
+    val previous = budgetDao.budgetsInMonth(type, month.previous())
+    return send(type) { categories.forEach { copyFrom(previous, month, it.id) } }
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/budget/actions.ts setGroupNMonthAvg()
+  // (actualbudget/actual#9492)
+  override suspend fun setGroupAverage(
+    month: YearMonth,
+    group: CategoryGroupId,
+    months: Int,
+  ): UndoToken? {
+    val type = type()
+    val categories = groupCategories(group).filter { type == Tracking || it.is_income != true }
+    if (categories.isEmpty()) return null
+    val window = averageWindow(month, months)
+    val spent = spentIn(window)
+    val averages = categories.associate {
+      it.id to average(type, window, spent, it.id, it.is_income == true)
+    }
+    return send(type) { averages.forEach { (category, amount) -> set(month, category, amount) } }
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/budget/actions.ts copyGroupUntilYearEnd()
+  // (actualbudget/actual#9492). Unlike the others, income categories are copied in any budget
+  override suspend fun copyGroupUntilYearEnd(
+    month: YearMonth,
+    group: CategoryGroupId,
+  ): UndoToken? {
+    val categories = groupCategories(group)
+    if (categories.isEmpty()) return null
+    val type = type()
+    val current = budgetDao.budgetsInMonth(type, month)
+    val end = yearEnd(month)
+    return send(type) { categories.forEach { copyToYearEnd(current, month, end, it.id) } }
+  }
+
+  // getGroupCategories(): the group's visible categories, or none when the group is hidden
+  private suspend fun groupCategories(group: CategoryGroupId): List<BudgetCategories> =
+    budgetDao.categories().filter { it.group_id == group && !it.hidden && !it.group_hidden }
+
+  // Upstream budgets zero when the category had no row last month
+  private suspend fun Batch.copyFrom(
+    previous: List<MonthBudget>,
+    month: YearMonth,
+    category: CategoryId,
+  ) = set(month, category, previous.firstOrNull { it.category == category }?.amount ?: Zero)
+
+  private suspend fun Batch.copyToYearEnd(
+    current: List<MonthBudget>,
+    month: YearMonth,
+    end: YearMonth,
+    category: CategoryId,
+  ) {
+    val amount = current.firstOrNull { it.category == category }?.amount ?: Zero
+    for (future in month.next()..end) set(future, category, amount)
+  }
+
+  private suspend fun yearEnd(month: YearMonth): YearMonth =
+    minOf(YearMonth(month.year, Month.DECEMBER), bounds().endInclusive)
 
   // copyPreviousMonth()
   override suspend fun copyPreviousMonth(month: YearMonth): UndoToken? {

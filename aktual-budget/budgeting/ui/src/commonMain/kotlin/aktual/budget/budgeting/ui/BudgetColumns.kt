@@ -192,7 +192,12 @@ private fun LazyListScope.budgetColumns(
       ) {
         Months(columns, layout) { column ->
           val month = column.groups[group.id] ?: return@Months
-          AmountCell(amount = month.budgeted, bold = true)
+          GroupBudgetedCell(
+            month = column.month,
+            group = month,
+            type = state.type,
+            onAction = onAction,
+          )
           AmountCell(amount = month.spent, bold = true)
           AmountCell(
             amount = month.balance,
@@ -268,12 +273,17 @@ private fun LazyListScope.incomeColumns(
     ) {
       Months(columns, layout) { column ->
         val month = column.groups[income.id] ?: return@Months
-        IncomeCells(
-          budgeted = month.budgeted,
-          received = month.spent,
-          isTracking = isTracking,
-          bold = true,
-        )
+        if (isTracking) {
+          GroupBudgetedCell(
+            month = column.month,
+            group = month,
+            type = state.type,
+            onAction = onAction,
+          )
+        } else {
+          Spacer(modifier = Modifier.weight(1f))
+        }
+        IncomeReceived(received = month.spent, bold = true)
       }
     }
   }
@@ -548,6 +558,48 @@ private fun RowScope.AmountCell(
     includeSign = includeSign,
   )
 
+// Upstream opens a visible group's budget menu from its budgeted cell on desktop
+// (actualbudget/actual#9492)
+@Composable
+private fun RowScope.GroupBudgetedCell(
+  month: YearMonth,
+  group: GroupRow,
+  type: BudgetType,
+  onAction: OnAction<BudgetAction>,
+) {
+  if (group.isHidden) {
+    AmountCell(amount = group.budgeted, bold = true)
+    return
+  }
+  var expanded by remember { mutableStateOf(false) }
+  Box(
+    modifier =
+      Modifier.weight(1f)
+        .clickable(
+          onClickLabel = Strings.budgetingGroupBudgetOptions(group.name),
+          role = Button,
+          onClick = { expanded = true },
+        ),
+    contentAlignment = CenterEnd,
+  ) {
+    AmountText(amount = group.budgeted, bold = true)
+    // Only composed while open, as every cell has one
+    if (expanded) {
+      AktualDropdownMenu(expanded = true, onDismissRequest = { expanded = false }) {
+        groupBudgetActions(month, group.id, type, onAction).fastForEach { action ->
+          AktualDropdownMenuItem(
+            text = action.label,
+            onClick = {
+              expanded = false
+              action.onClick()
+            },
+          )
+        }
+      }
+    }
+  }
+}
+
 // Income is budgeted for in tracking budgets only, and what's received sits under Balance
 // Upstream opens the balance menu from the balance cell on desktop
 @Composable
@@ -584,21 +636,6 @@ private fun RowScope.BalanceCell(
       }
     }
   }
-}
-
-@Composable
-private fun RowScope.IncomeCells(
-  budgeted: Amount,
-  received: Amount,
-  isTracking: Boolean,
-  bold: Boolean,
-) {
-  if (isTracking) {
-    AmountCell(amount = budgeted, bold = bold)
-  } else {
-    Spacer(modifier = Modifier.weight(1f))
-  }
-  IncomeReceived(received = received, bold = bold)
 }
 
 @Composable

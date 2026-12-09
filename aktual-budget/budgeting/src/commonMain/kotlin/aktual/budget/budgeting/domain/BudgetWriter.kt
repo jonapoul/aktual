@@ -1,6 +1,7 @@
 package aktual.budget.budgeting.domain
 
 import aktual.budget.model.Amount
+import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.LocalChange
 import kotlinx.datetime.YearMonth
@@ -25,6 +26,15 @@ interface BudgetWriter {
 
   // Upstream's UI only offers this for tracking budgets
   suspend fun copyUntilYearEnd(month: YearMonth, category: CategoryId): UndoToken?
+
+  // Group-wide, for the group's visible categories. Envelope budgets skip income categories,
+  // except when copying to the year end. Nothing changes for a hidden group
+
+  suspend fun copyGroupPreviousMonth(month: YearMonth, group: CategoryGroupId): UndoToken?
+
+  suspend fun setGroupAverage(month: YearMonth, group: CategoryGroupId, months: Int): UndoToken?
+
+  suspend fun copyGroupUntilYearEnd(month: YearMonth, group: CategoryGroupId): UndoToken?
 
   suspend fun copyPreviousMonth(month: YearMonth): UndoToken?
 

@@ -13,6 +13,7 @@ import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
+import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
@@ -285,6 +286,105 @@ internal class BudgetWriterTest {
     writer.setAverage(APR, months = 3)
 
     assertThat(syncCalls.single().map { it.row }.toSet()).containsOnly("202404-cat1")
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/budget/actions.test.ts
+  // (actualbudget/actual#9492)
+  @Test
+  fun `copyGroupUntilYearEnd copies every category in a group to future months`() = runWriterTest {
+    writer.setBudget(JAN, CAT1, Amount(5000))
+    writer.setBudget(MAR, CAT1, Amount(2000))
+
+    writer.copyGroupUntilYearEnd(JAN, GROUP1)
+
+    assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(5000))
+    assertThat(budgeted(MAR, CAT1)).isEqualTo(Amount(5000))
+  }
+
+  @Test
+  fun `Group 3 month average from complete months`() = runWriterTest {
+    insertAverageTransactions()
+
+    writer.setGroupAverage(APR, GROUP1, months = 3)
+
+    assertThat(budgeted(APR, CAT1)).isEqualTo(Amount(600))
+  }
+
+  @Test
+  fun `Copying a group's last month only copies its visible categories`() = runWriterTest {
+    insertCategory("hidden-cat", group = "group1", hidden = true)
+    insertGroup("group2")
+    insertCategory("cat4", group = "group2")
+    writer.setBudget(JAN, CAT1, Amount(100))
+    writer.setBudget(JAN, HIDDEN_CAT, Amount(200))
+    writer.setBudget(JAN, CAT4, Amount(300))
+
+    writer.copyGroupPreviousMonth(FEB, GROUP1)
+
+    assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(100))
+    assertThat(budgeted(FEB, HIDDEN_CAT)).isEqualTo(Zero)
+    assertThat(budgeted(FEB, CAT4)).isEqualTo(Zero)
+  }
+
+  @Test
+  fun `Copying a group's last month overwrites amounts already budgeted`() = runWriterTest {
+    writer.setBudget(JAN, CAT1, Amount(100))
+    writer.setBudget(FEB, CAT1, Amount(999))
+    writer.setBudget(FEB, CAT2, Amount(500))
+
+    writer.copyGroupPreviousMonth(FEB, GROUP1)
+
+    assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(100))
+    assertThat(budgeted(FEB, CAT2)).isEqualTo(Zero)
+  }
+
+  @Test
+  fun `Copying a hidden group's last month does nothing`() = runWriterTest {
+    run("UPDATE category_groups SET hidden = 1 WHERE id = 'group1'")
+    writer.setBudget(JAN, CAT1, Amount(100))
+    writer.setBudget(FEB, CAT1, Amount(999))
+    syncCalls.clear()
+
+    val token = writer.copyGroupPreviousMonth(FEB, GROUP1)
+
+    assertThat(token).isNull()
+    assertThat(syncCalls).isEmpty()
+    assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(999))
+  }
+
+  @Test
+  fun `Group actions skip income categories in envelope budgets`() = runWriterTest {
+    writer.setBudget(JAN, INCOME, Amount(9000))
+    syncCalls.clear()
+
+    assertThat(writer.copyGroupPreviousMonth(FEB, INCOME_GROUP)).isNull()
+    assertThat(writer.setGroupAverage(FEB, INCOME_GROUP, months = 3)).isNull()
+    assertThat(syncCalls).isEmpty()
+  }
+
+  @Test
+  fun `Group actions include income categories in tracking budgets`() = runWriterTest {
+    tracking()
+    writer.setBudget(JAN, INCOME, Amount(9000))
+
+    writer.copyGroupPreviousMonth(FEB, INCOME_GROUP)
+
+    assertThat(budgeted(FEB, INCOME)).isEqualTo(Amount(9000))
+  }
+
+  @Test
+  fun `Undoing a group copy restores every category in one batch`() = runWriterTest {
+    writer.setBudget(JAN, CAT1, Amount(100))
+    writer.setBudget(JAN, CAT2, Amount(200))
+    writer.setBudget(FEB, CAT1, Amount(999))
+    val token = writer.copyGroupPreviousMonth(FEB, GROUP1)
+    syncCalls.clear()
+
+    writer.undo(requireNotNull(token))
+
+    assertThat(syncCalls.size).isEqualTo(1)
+    assertThat(budgeted(FEB, CAT1)).isEqualTo(Amount(999))
+    assertThat(budgeted(FEB, CAT2)).isEqualTo(Zero)
   }
 
   @Test
@@ -616,6 +716,19 @@ internal class BudgetWriterTest {
       preferences[SyncedPrefKey.Global.BudgetType] = "tracking"
     }
 
+    suspend fun insertGroup(id: String) =
+      run(
+        "INSERT INTO category_groups(id, name, is_income, sort_order) VALUES ('$id', '$id', 0, 3)",
+      )
+
+    suspend fun insertCategory(id: String, group: String, hidden: Boolean = false) {
+      run(
+        "INSERT INTO categories(id, name, is_income, cat_group, sort_order, hidden) " +
+          "VALUES ('$id', '$id', 0, '$group', 9, ${if (hidden) 1 else 0})",
+      )
+      run("INSERT INTO category_mapping(id, transferId) VALUES ('$id', '$id')")
+    }
+
     suspend fun hideCategory(id: CategoryId) =
       run("UPDATE categories SET hidden = 1 WHERE id = '${id.value}'")
 
@@ -667,6 +780,11 @@ internal class BudgetWriterTest {
     val CAT2 = CategoryId("cat2")
     val CAT3 = CategoryId("cat3")
     val INCOME = CategoryId("income-cat")
+    val CAT4 = CategoryId("cat4")
+    val HIDDEN_CAT = CategoryId("hidden-cat")
+
+    val GROUP1 = CategoryGroupId("group1")
+    val INCOME_GROUP = CategoryGroupId("income-group")
 
     @Suppress("MaxLineLength")
     val SETUP =
