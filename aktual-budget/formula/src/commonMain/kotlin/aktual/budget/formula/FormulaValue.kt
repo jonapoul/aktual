@@ -89,6 +89,7 @@ enum class ErrorReason {
   ValueNotFound,
   CharacterCodeOutOfRange,
   NoText,
+  InvalidRegex,
   // The evaluator itself failed, which is a bug rather than a mistake in the formula
   InternalError,
 }

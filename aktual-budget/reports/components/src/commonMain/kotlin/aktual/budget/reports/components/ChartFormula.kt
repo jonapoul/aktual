@@ -162,6 +162,7 @@ private fun ErrorValue.message(): String {
       ValueNotFound -> Strings.reportsFormulaValueNotFound
       CharacterCodeOutOfRange -> Strings.reportsFormulaCharacterCodeOutOfRange
       NoText -> Strings.reportsFormulaNoText
+      InvalidRegex -> Strings.reportsFormulaInvalidRegex
       InternalError -> Strings.reportsFormulaInternalError(subject)
     }
   return "${type.literal}\n$text"
