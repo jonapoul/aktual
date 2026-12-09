@@ -4,12 +4,18 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
 private const val MAX_RECUR_PERIODS = 100_000
 private const val DAYS_PER_WEEK = 7
 private const val MAX_ADVANCE_ATTEMPTS = 7
+private const val MONTHS_PER_YEAR = 12
+private const val SHORTEST_MONTH_END = 29
+private const val LONGEST_MONTH_END = 31
+private const val FEBRUARY = 2
+private val MONTHS_WITHOUT_31 = listOf(2, 4, 6, 9, 11)
 
 // How far past the start to look for occurrences, widening once for sparse configs (e.g. every 10
 // years)
@@ -18,55 +24,76 @@ private val SEARCH_HORIZON_YEARS = listOf(2, 100)
 data class RecurOccurrences(val dates: List<LocalDate>, val exhausted: Boolean)
 
 // packages/loot-core/src/shared/schedules.ts recurConfigToRSchedule(), expanded the way rSchedule
-// does: occurrences on or after the start date, dates that don't exist in a period are skipped,
-// and the end date is inclusive. Monthly configs with both day and weekday patterns are two rules,
-// each with its own count.
+// does: occurrences on or after the start date, and the end date is inclusive. A day of the month
+// that a month doesn't have falls on its last day instead, as does a yearly Feb 29 (ported from
+// actualbudget/actual#9225). The count covers all of a period's dates together, without
+// duplicates.
 fun RecurConfig.occurrences(until: LocalDate): RecurOccurrences {
   val interval = (interval ?: 1).coerceAtLeast(1)
-  val rules: List<PeriodRule> =
+  val rule: PeriodRule =
     when (frequency) {
-      Daily -> listOf(PeriodRule { k -> listOf(start.plus(k * interval, DAY)) })
-      Weekly -> listOf(PeriodRule { k -> listOf(start.plus(k * interval * DAYS_PER_WEEK, DAY)) })
+      Daily -> PeriodRule { k -> listOf(start.plus(k * interval, DAY)) }
+      Weekly -> PeriodRule { k -> listOf(start.plus(k * interval * DAYS_PER_WEEK, DAY)) }
       Yearly ->
-        listOf(PeriodRule { k -> listOfNotNull(dateOrNull(start.year + k * interval, start)) })
-      Monthly -> monthlyRules(interval)
-      Unknown -> emptyList()
+        PeriodRule { k ->
+          listOf(clampedDate(YearMonth(start.year + k * interval, start.month), start.day))
+        }
+      Monthly -> monthlyRule(interval)
+      Unknown -> PeriodRule { emptyList() }
     }
-
-  var exhausted = true
-  val dates = mutableSetOf<LocalDate>()
-  for (rule in rules) {
-    val (ruleDates, ruleExhausted) = expand(rule, until)
-    dates.addAll(ruleDates)
-    exhausted = exhausted && ruleExhausted
-  }
-  return RecurOccurrences(dates.sorted(), exhausted)
+  val (dates, exhausted) = expand(rule, until)
+  return RecurOccurrences(dates, exhausted)
 }
+
+// packages/loot-core/src/shared/schedules.ts hasShortMonthFallback() (actualbudget/actual#9225):
+// whether a monthly schedule has a day of the month that some month it falls in doesn't have, so
+// lands on that month's last day. A schedule that only has the last day (-1) doesn't count.
+fun RecurConfig.usesLastDayOfShortMonths(): Boolean {
+  if (frequency != Monthly) return false
+  val patterns = patterns.orEmpty()
+  val days =
+    when {
+      patterns.any { it.type == Day } -> patterns.filter { it.type == Day }.map { it.value }
+      patterns.isEmpty() && start.day >= SHORTEST_MONTH_END -> listOf(start.day)
+      else -> emptyList()
+    }
+  if (days == listOf(LONGEST_MONTH_END)) return true
+  if (days.isEmpty() || -1 in days || days.none { it >= SHORTEST_MONTH_END }) return false
+
+  // Only months the interval ever reaches can need a fallback
+  val step = gcd((interval ?: 1).coerceAtLeast(1), MONTHS_PER_YEAR)
+  val startMonth = start.month.number
+  return days
+    .filter { it >= SHORTEST_MONTH_END }
+    .flatMap { if (it == LONGEST_MONTH_END) MONTHS_WITHOUT_31 else listOf(FEBRUARY) }
+    .any { month -> (month - startMonth).mod(step) == 0 }
+}
+
+private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 
 // The dates of the kth period of a rule, in order
 private fun interface PeriodRule {
   fun dates(k: Int): List<LocalDate>
 }
 
-private fun RecurConfig.monthlyRules(interval: Int): List<PeriodRule> {
+private fun RecurConfig.monthlyRule(interval: Int): PeriodRule {
   val startMonth = start.yearMonth
   fun month(k: Int) = startMonth.plus(k * interval, MONTH)
 
   val patterns = patterns.orEmpty()
   if (patterns.isEmpty()) {
-    return listOf(PeriodRule { k -> listOfNotNull(dateOrNull(month(k), start.day)) })
+    return PeriodRule { k -> listOf(clampedDate(month(k), start.day)) }
   }
 
   val days = patterns.filter { it.type == Day }
   val weekdays = patterns.filter { it.type != Day && it.type != Unknown }
-  val dayRule = PeriodRule { k -> days.mapNotNull { dayOfMonth(month(k), it.value) }.sorted() }
-  val weekdayRule = PeriodRule { k ->
-    buildSet { weekdays.forEach { addAll(nthWeekday(month(k), it)) } }.sorted()
+  return PeriodRule { k ->
+    buildSet {
+      days.forEach { addAll(listOfNotNull(dayOfMonth(month(k), it.value))) }
+      weekdays.forEach { addAll(nthWeekday(month(k), it)) }
+    }
+      .sorted()
   }
-  return listOfNotNull(
-    dayRule.takeIf { days.isNotEmpty() },
-    weekdayRule.takeIf { weekdays.isNotEmpty() },
-  )
 }
 
 private fun RecurConfig.expand(
@@ -92,19 +119,16 @@ private fun RecurConfig.expand(
   return dates to false
 }
 
-private fun dateOrNull(year: Int, start: LocalDate): LocalDate? = runCatching {
-  LocalDate(year, start.month, start.day)
-}
-  .getOrNull()
-
-private fun dateOrNull(month: YearMonth, day: Int): LocalDate? =
-  if (day in 1..month.numberOfDays) LocalDate(month.year, month.month, day) else null
+// A day the month doesn't have falls on its last day
+private fun clampedDate(month: YearMonth, day: Int): LocalDate =
+  LocalDate(month.year, month.month, day.coerceAtMost(month.numberOfDays))
 
 // Negative values count back from the end of the month, so -1 is the last day
 private fun dayOfMonth(month: YearMonth, value: Int): LocalDate? =
   when {
-    value > 0 -> dateOrNull(month, value)
-    value < 0 -> dateOrNull(month, month.numberOfDays + value + 1)
+    value in 1..LONGEST_MONTH_END -> clampedDate(month, value)
+    value < 0 && -value <= month.numberOfDays ->
+      LocalDate(month.year, month.month, month.numberOfDays + value + 1)
     else -> null
   }
 

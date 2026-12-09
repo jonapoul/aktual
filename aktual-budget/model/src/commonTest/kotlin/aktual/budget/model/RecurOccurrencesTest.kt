@@ -113,10 +113,10 @@ class RecurOccurrencesTest {
   }
 
   @Test
-  fun `Upcoming dates skip months without the day`() {
+  fun `Upcoming dates use the last day of months without the day`() {
     val config = RecurConfig(frequency = Monthly, start = parse("2026-01-31"))
     assertThat(config.upcomingDates(from = parse("2026-01-01"), count = 3))
-      .containsExactly(parse("2026-01-31"), parse("2026-03-31"), parse("2026-05-31"))
+      .containsExactly(parse("2026-01-31"), parse("2026-02-28"), parse("2026-03-31"))
   }
 
   @Test

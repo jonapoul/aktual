@@ -4,6 +4,7 @@ import aktual.budget.model.RecurConfig
 import aktual.budget.model.RecurEndMode
 import aktual.budget.model.RecurFrequency
 import aktual.budget.model.WeekendSolveMode
+import aktual.budget.model.usesLastDayOfShortMonths
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Calendar3
@@ -78,6 +79,14 @@ fun RecurConfigFields(
     if (config.frequency == Monthly && !config.patterns.isNullOrEmpty()) {
       Text(
         text = Strings.editSchedulePatternsNote(config.frequencyDescription()),
+        style = typography.bodySmall,
+        color = colors.textTertiary,
+      )
+    }
+
+    if (config.usesLastDayOfShortMonths()) {
+      Text(
+        text = Strings.editScheduleShortMonthNote,
         style = typography.bodySmall,
         color = colors.textTertiary,
       )
