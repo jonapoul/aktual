@@ -10,6 +10,12 @@ CREATE TABLE IF NOT EXISTS account_groups(
 
 getById: SELECT * FROM account_groups WHERE id = ?;
 
+getName: SELECT name FROM account_groups WHERE id = ?;
+
+getNames: SELECT name FROM account_groups WHERE id IN ?;
+
+getAllNames: SELECT id, name FROM account_groups WHERE tombstone = 0;
+
 -- packages/loot-core/src/server/db/index.ts getAccountGroups()
 getAllActive:
 SELECT id, name, sort_order FROM account_groups WHERE tombstone = 0 ORDER BY sort_order, id;

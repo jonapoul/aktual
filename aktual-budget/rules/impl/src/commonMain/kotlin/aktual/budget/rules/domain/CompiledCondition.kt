@@ -61,6 +61,7 @@ private constructor(
             Account,
             Amount,
             Category,
+            AccountGroup,
             CategoryGroup,
             Cleared,
             Date,
@@ -81,6 +82,9 @@ private constructor(
             Payee -> transaction.payee?.value
             Category -> transaction.category?.value
             Account -> transaction.account.value
+            // Upstream sets this to null for an ungrouped account rather than leaving it undefined,
+            // so isNot still matches
+            AccountGroup -> subject.accountGroup?.value
             Amount,
             CategoryGroup,
             Cleared,
@@ -114,6 +118,7 @@ private constructor(
             Notes,
             Amount,
             Category,
+            AccountGroup,
             CategoryGroup,
             Account,
             Saved,

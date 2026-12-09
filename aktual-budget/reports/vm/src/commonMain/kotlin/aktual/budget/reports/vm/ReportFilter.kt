@@ -36,6 +36,8 @@ internal fun ReportTransactions.toFilterRow() =
     account = account,
     accountName = account_name,
     offBudget = off_budget == true,
+    accountGroup = account_group,
+    accountGroupName = account_group_name,
     payee = payee,
     payeeName = payee_name,
     importedPayee = imported_payee?.value,

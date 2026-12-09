@@ -59,6 +59,7 @@ class RulesEngine(
 
     var subject = transaction.toSubject(context)
     var lastCategory = transaction.category
+    var lastAccount = transaction.account
 
     // A transaction from a schedule always runs that schedule's rule, and never other schedules'
     val scheduleRule = transaction.schedule?.let(scheduleRules::get)
@@ -84,6 +85,14 @@ class RulesEngine(
       if (category != lastCategory) {
         subject = subject.copy(categoryGroup = category?.let(context::categoryGroup))
         lastCategory = category
+      }
+
+      // Same for account_group. Ported from refreshAccountGroupIfChanged in upstream's
+      // packages/loot-core/src/server/transactions/transaction-rules.ts (actualbudget/actual#9766)
+      val account = subject.transaction.account
+      if (account != lastAccount) {
+        subject = subject.copy(accountGroup = context.account(account)?.group)
+        lastAccount = account
       }
     }
 
@@ -287,6 +296,7 @@ private fun RuleTransaction.toSubject(context: RuleContext) =
     categoryGroup = category?.let(context::categoryGroup),
     // Looked up once: a rule changing the account doesn't change what onBudget sees
     account = context.account(account),
+    accountGroup = context.account(account)?.group,
   )
 
 // resolvePayeeNameForRules in packages/loot-core/src/server/transactions/transaction-rules.ts

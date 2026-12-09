@@ -29,6 +29,7 @@ fun Field.label(): String =
   when (this) {
     Account,
     Acct -> Strings.rulesFieldAccount
+    AccountGroup -> Strings.rulesFieldAccountGroup
     Field.Amount -> Strings.rulesFieldAmount
     Category -> Strings.rulesFieldCategory
     CategoryGroup -> Strings.rulesFieldCategoryGroup

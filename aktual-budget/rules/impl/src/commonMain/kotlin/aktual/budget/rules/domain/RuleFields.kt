@@ -29,6 +29,7 @@ internal enum class RuleField(val type: FieldType, val disallowedOps: Set<Operat
   Category(Id, disallowedOps = setOf(OnBudget, OffBudget)),
   CategoryGroup(Id, disallowedOps = setOf(OnBudget, OffBudget)),
   Account(Id),
+  AccountGroup(Id, disallowedOps = setOf(OnBudget, OffBudget)),
   Cleared(FieldType.Boolean),
   Reconciled(FieldType.Boolean),
   Saved(FieldType.Saved),
@@ -48,6 +49,7 @@ internal fun Field.toRuleField(): RuleField? =
   when (this) {
     Acct,
     Account -> Account
+    AccountGroup -> AccountGroup
     Amount -> Amount
     Category -> Category
     CategoryGroup -> CategoryGroup

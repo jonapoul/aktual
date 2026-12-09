@@ -2,6 +2,7 @@ package aktual.budget.rules.domain
 
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
@@ -10,6 +11,7 @@ import aktual.budget.model.ConditionOptions
 import aktual.budget.model.Field
 import aktual.budget.model.PayeeId
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
@@ -75,6 +77,25 @@ class TransactionFilterTest {
     assertThat(filter(cond(Payee, Matches, "^corner")).matches(row)).isFalse()
     assertThat(filter(cond(Account, DoesNotContain, "check")).matches(row)).isFalse()
     assertThat(filter(cond(Payee, Is, "p1")).matches(row)).isTrue()
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.test.ts
+  // (actualbudget/actual#9766)
+  @Test
+  fun `Account groups match by id, and by name for text operators`() {
+    val saver = row(accountGroup = "savings", accountGroupName = "Savings")
+    val amex = row(accountGroup = "cards", accountGroupName = "Cards")
+    val loose = row()
+    val rows = listOf(saver, amex, loose)
+    fun matching(condition: Condition) = rows.filter(filter(condition)::matches)
+
+    assertThat(matching(cond(AccountGroup, Is, "savings"))).containsExactly(saver)
+    assertThat(matching(cond(AccountGroup, IsNot, "savings"))).containsExactly(amex, loose)
+    assertThat(matching(cond(AccountGroup, OneOf, listOf("savings", "cards"))))
+      .containsExactly(saver, amex)
+    assertThat(matching(cond(AccountGroup, NotOneOf, listOf("cards"))))
+      .containsExactly(saver, loose)
+    assertThat(matching(cond(AccountGroup, Contains, "sav"))).containsExactly(saver)
   }
 
   @Test
@@ -244,6 +265,8 @@ class TransactionFilterTest {
     payeeName: String? = null,
     accountName: String? = null,
     offBudget: Boolean = false,
+    accountGroup: String? = null,
+    accountGroupName: String? = null,
     category: String? = null,
     notes: String? = null,
     isTransfer: Boolean = false,
@@ -255,6 +278,8 @@ class TransactionFilterTest {
       account = AccountId("account"),
       accountName = accountName,
       offBudget = offBudget,
+      accountGroup = accountGroup?.let(::AccountGroupId),
+      accountGroupName = accountGroupName,
       payee = payee?.let(::PayeeId),
       payeeName = payeeName,
       category = category?.let(::CategoryId),

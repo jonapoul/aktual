@@ -1,5 +1,6 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryGroupId
@@ -16,6 +17,8 @@ data class FilterRow(
   val account: AccountId,
   val accountName: String? = null,
   val offBudget: Boolean = false,
+  val accountGroup: AccountGroupId? = null,
+  val accountGroupName: String? = null,
   val payee: PayeeId? = null,
   val payeeName: String? = null,
   // The other side of a transfer, whose payee has no name of its own

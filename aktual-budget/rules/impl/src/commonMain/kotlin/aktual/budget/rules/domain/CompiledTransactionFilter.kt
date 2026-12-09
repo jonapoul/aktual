@@ -185,6 +185,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Category,
       CategoryGroup,
       Account,
+      AccountGroup,
       Cleared,
       Reconciled,
       Saved,
@@ -198,6 +199,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Category -> category?.value
       CategoryGroup -> categoryGroup?.value
       Account -> account.value
+      AccountGroup -> accountGroup?.value
       ImportedPayee,
       PayeeName,
       Date,
@@ -216,6 +218,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Category -> categoryName
       CategoryGroup -> categoryGroupName
       Account -> accountName
+      AccountGroup -> accountGroupName
       ImportedPayee,
       PayeeName,
       Date,
@@ -430,6 +433,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
         Category,
         CategoryGroup,
         Account,
+        AccountGroup,
         Saved -> return false
       }
     return op == Is && flag == (value as Flag).value

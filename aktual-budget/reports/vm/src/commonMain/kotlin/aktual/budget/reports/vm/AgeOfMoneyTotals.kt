@@ -3,6 +3,7 @@ package aktual.budget.reports.vm
 import aktual.budget.db.ReportTransactions
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
+import aktual.budget.model.Field
 import aktual.budget.model.Operator
 import aktual.budget.rules.domain.TransactionFilter
 import aktual.budget.rules.domain.TransactionFilterCompiler
@@ -34,22 +35,31 @@ private fun ReportTransactions.countsTowardsAge(counterparts: TransactionFilter?
   if (counterparts == null || transfer_off_budget == null) return false
   val row =
     toFilterRow()
-      .copy(account = counterpart, accountName = transfer_account_name, offBudget = false)
+      .copy(
+        account = counterpart,
+        accountName = transfer_account_name,
+        offBudget = false,
+        accountGroup = transfer_account_group,
+        accountGroupName = transfer_account_group_name,
+      )
   return !counterparts.matches(row)
 }
 
-// Matches counterpart accounts inside the filtered set. Null when there are no account conditions,
-// or one upstream can't invert, so on-budget transfers are left out as usual
+// Matches counterpart accounts inside the filtered set. Null when there are no account or account
+// group conditions, or one upstream can't invert, so on-budget transfers are left out as usual.
+// Account groups ported from upstream's age-of-money-spreadsheet.ts (actualbudget/actual#9766)
 private fun TransactionFilterCompiler.counterpartFilter(
   conditions: List<Condition>,
   op: ConditionOp,
 ): TransactionFilter? {
-  val accountConditions = conditions.filter { it.customName == null && it.field == Account }
+  val accountConditions = conditions.filter { it.customName == null && it.field in ACCOUNT_FIELDS }
   if (accountConditions.isEmpty() || accountConditions.any { it.operator !in INVERTIBLE }) {
     return null
   }
   return compile(accountConditions, op)
 }
+
+private val ACCOUNT_FIELDS = setOf<Field>(Account, AccountGroup)
 
 private val INVERTIBLE =
   setOf<Operator>(Is, IsNot, OneOf, NotOneOf, OnBudget, OffBudget, Contains, DoesNotContain)

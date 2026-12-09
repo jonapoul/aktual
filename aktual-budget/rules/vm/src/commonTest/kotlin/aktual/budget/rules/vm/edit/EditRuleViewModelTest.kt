@@ -5,6 +5,7 @@ import aktual.budget.db.Categories
 import aktual.budget.db.Rules
 import aktual.budget.db.Transactions
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.DatabaseTables.RULES
@@ -629,6 +630,7 @@ class EditRuleViewModelTest {
       conditionEntitiesLoader =
         ConditionEntitiesLoaderImpl(
           accounts = AccountDao(this),
+          accountGroups = AccountGroupDao(this),
           categories = CategoryDao(this),
           categoryGroups = CategoryGroupDao(this),
           payees = PayeeDao(this),

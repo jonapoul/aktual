@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 enum class Field {
   @SerialName("acct") Acct,
   @SerialName("account") Account,
+  @SerialName("account_group") AccountGroup,
   @SerialName("amount") Amount,
   @SerialName("category") Category,
   @SerialName("category_group") CategoryGroup,
@@ -39,4 +40,4 @@ fun Field?.isIdField(): Boolean {
 
 // Make sure this stays in sync with [aktual.budget.rules.domain.NameFetcherImpl.name]
 private val FIELDS_WITH_IDS =
-  setOf<Field>(Acct, Account, Category, CategoryGroup, Payee, Description)
+  setOf(Acct, Account, Field.AccountGroup, Category, CategoryGroup, Payee, Description)

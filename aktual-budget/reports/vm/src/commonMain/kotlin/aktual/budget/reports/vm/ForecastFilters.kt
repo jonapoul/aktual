@@ -21,10 +21,11 @@ internal class ForecastFilters(
   val transactions: TransactionFilter = compiler.compile(plain, this.op)
 
   // forecast-accounts.ts getAccountRestrictionMode(): account conditions can only narrow the
-  // accounts when nothing else could match a transaction in another account
+  // accounts when nothing else could match a transaction in another account. Upstream turns account
+  // group conditions into account ones first (expandAccountGroupConditions, actualbudget/actual#9766)
   private val accountFilter: TransactionFilter? =
     plain
-      .filter { it.field == Account }
+      .filter { it.field == Account || it.field == AccountGroup }
       .takeIf { it.isNotEmpty() && (this.op == And || it.size == plain.size) }
       ?.let { compiler.compile(it, this.op) }
 
@@ -54,6 +55,8 @@ internal class ForecastFilters(
         account = occurrence.account ?: UNASSIGNED_ACCOUNT,
         accountName = account?.name.orEmpty(),
         offBudget = account?.offbudget == true,
+        accountGroup = account?.account_group_id,
+        accountGroupName = account?.account_group_name,
         payee = occurrence.payee,
         payeeName = payee?.name,
         isTransfer = occurrence.isTransfer,
@@ -68,6 +71,8 @@ internal class ForecastFilters(
       account = id,
       accountName = name,
       offBudget = offbudget == true,
+      accountGroup = account_group_id,
+      accountGroupName = account_group_name,
     )
 
   private companion object {

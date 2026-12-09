@@ -14,6 +14,7 @@ import aktual.core.l10n.rules_field_amount_inflow
 import aktual.core.l10n.rules_field_amount_outflow
 import aktual.core.l10n.rules_field_category
 import aktual.core.l10n.rules_field_category_group
+import aktual.core.l10n.rules_field_account_group
 import aktual.core.l10n.rules_field_cleared
 import aktual.core.l10n.rules_field_date
 import aktual.core.l10n.rules_field_imported_payee
@@ -58,6 +59,7 @@ fun Field.label(options: ConditionOptions?): StringResource =
   when (this) {
     Account,
     Acct -> Res.string.rules_field_account
+    AccountGroup -> Res.string.rules_field_account_group
     Amount ->
       when {
         options?.inflow == true -> Res.string.rules_field_amount_inflow

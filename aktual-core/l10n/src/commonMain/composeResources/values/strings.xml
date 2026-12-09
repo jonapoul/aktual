@@ -1809,6 +1809,7 @@
 
   <!-- Condition fields -->
   <string name="rules_field_account">account</string>
+  <string name="rules_field_account_group">account group</string>
   <string name="rules_field_amount">amount</string>
   <string name="rules_field_amount_inflow">amount (inflow)</string>
   <string name="rules_field_amount_outflow">amount (outflow)</string>

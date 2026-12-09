@@ -1,5 +1,6 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -11,7 +12,7 @@ import aktual.core.utils.UuidGenerator
  * upstream's `prepareTransactionForRules` and `resolvePayeeNameForRules` make against the database.
  */
 interface RuleContext {
-  // For the onBudget/offBudget conditions
+  // For the onBudget/offBudget and account_group conditions
   fun account(id: AccountId): RuleAccount?
 
   // The payee's name, for payee_name conditions
@@ -27,7 +28,11 @@ interface RuleContext {
   fun resolvePayee(name: String): PayeeId
 }
 
-data class RuleAccount(val id: AccountId, val offBudget: Boolean)
+data class RuleAccount(
+  val id: AccountId,
+  val offBudget: Boolean,
+  val group: AccountGroupId? = null,
+)
 
 data class RulePayee(val id: PayeeId, val name: String?, val tombstone: Boolean = false)
 

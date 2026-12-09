@@ -106,8 +106,8 @@ class ForecastFiltersTest {
     val SAVINGS_PAYEE = PayeeId("savings-payee")
     val ACCOUNTS =
       listOf(
-        ForecastAccounts(CHECKING, "Checking", false),
-        ForecastAccounts(SAVINGS, "Savings", false),
+        ForecastAccounts(CHECKING, "Checking", false, null, null),
+        ForecastAccounts(SAVINGS, "Savings", false, null, null),
       )
     val PAYEES =
       listOf(

@@ -1,5 +1,6 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupOperator
 import aktual.budget.model.AccountOperator
 import aktual.budget.model.AmountOperator
 import aktual.budget.model.CategoryGroupOperator
@@ -35,6 +36,7 @@ import kotlinx.serialization.json.longOrNull
 val FILTER_FIELDS =
   persistentListOf<Field>(
     Account,
+    AccountGroup,
     Category,
     CategoryGroup,
     Payee,
@@ -108,6 +110,7 @@ private val RECUR_OPERATORS = setOf<Operator>(Is, IsApprox)
 fun filterOperators(field: Field): ImmutableList<Operator> =
   when (field) {
     Account -> ACCOUNT_OPERATORS
+    AccountGroup,
     Category,
     CategoryGroup,
     Payee -> ID_OPERATORS
@@ -151,6 +154,7 @@ private val ALL_OPERATORS =
 fun ruleOperators(field: Field): ImmutableList<Operator> =
   when (field) {
     Account -> operators<AccountOperator>()
+    AccountGroup -> operators<AccountGroupOperator>()
     Amount -> operators<AmountOperator>()
     Category -> operators<CategoryOperator>()
     CategoryGroup -> operators<CategoryGroupOperator>()
@@ -176,6 +180,7 @@ private inline fun <reified O : Operator> operators(): ImmutableList<Operator> =
 fun conditionValueKind(field: Field, op: Operator): ConditionValueKind =
   when (field) {
     Account,
+    AccountGroup,
     Category,
     CategoryGroup,
     Payee,

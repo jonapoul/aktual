@@ -6,7 +6,7 @@ SELECT id, name, tombstone FROM payees;
 
 -- packages/loot-core/src/server/db/index.ts getAccounts()
 ruleAccounts:
-SELECT id, offbudget FROM accounts WHERE tombstone = 0;
+SELECT id, offbudget, account_group_id FROM accounts WHERE tombstone = 0;
 
 -- packages/loot-core/src/server/db/index.ts getCategory()
 ruleCategoryGroups:

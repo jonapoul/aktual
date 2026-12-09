@@ -1,5 +1,7 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupId
+import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.PayeeId
@@ -134,6 +136,63 @@ class RulesEngineTest {
     val result = engine.run(tx(payee = "power_co", notes = ""), context)
     assertThat(result.category).isEqualTo(CategoryId("electric"))
     assertThat(result.notes).isEqualTo("bills-matched")
+  }
+
+  // The account_group tests are ported from upstream's
+  // packages/loot-core/src/server/transactions/transaction-rules.test.ts (actualbudget/actual#9766)
+  @Test
+  fun `account_group matches accounts in that group`() {
+    val engine =
+      RulesEngine(
+        listOf(
+          rule(
+            "a",
+            listOf(cond(AccountGroup, Is, "savings")),
+            listOf(set(Notes, "savings-matched")),
+          ),
+        ),
+      )
+    val context = accountGroupContext()
+    assertThat(engine.run(tx(account = SAVER, notes = ""), context).notes)
+      .isEqualTo("savings-matched")
+    assertThat(engine.run(tx(account = LOOSE, notes = ""), context).notes).isNotNull().isEmpty()
+  }
+
+  @Test
+  fun `account_group isNot matches ungrouped accounts`() {
+    val engine =
+      RulesEngine(
+        listOf(
+          rule("a", listOf(cond(AccountGroup, IsNot, "savings")), listOf(set(Notes, "not-savings"))),
+        ),
+      )
+    assertThat(engine.run(tx(account = LOOSE, notes = ""), accountGroupContext()).notes)
+      .isEqualTo("not-savings")
+  }
+
+  @Test
+  fun `account_group sees an account set earlier in the same run`() {
+    val engine =
+      RulesEngine(
+        listOf(
+          rule(
+            "a",
+            listOf(cond(Payee, Is, "bank_id")),
+            listOf(set(Account, SAVER.value)),
+            stage = Pre,
+          ),
+          rule(
+            "b",
+            listOf(cond(AccountGroup, Is, "savings")),
+            listOf(set(Notes, "savings-matched")),
+            stage = Post,
+          ),
+        ),
+      )
+    val result =
+      engine.run(tx(account = LOOSE, payee = "bank_id", notes = ""), accountGroupContext())
+    assertThat(result.account).isEqualTo(SAVER)
+    assertThat(result.notes).isEqualTo("savings-matched")
   }
 
   @Test
@@ -323,5 +382,19 @@ class RulesEngineTest {
     assertThat(result.subtransactions.map { it.amount.toLong() }).isEqualTo(listOf(-500L, -501L))
     assertThat(result.subtransactions.map { it.payee })
       .isEqualTo(listOf(PayeeId("p"), PayeeId("p")))
+  }
+
+  private fun accountGroupContext() =
+    context(
+      accounts =
+        listOf(
+          RuleAccount(SAVER, offBudget = false, group = AccountGroupId("savings")),
+          RuleAccount(LOOSE, offBudget = false),
+        ),
+    )
+
+  private companion object {
+    val SAVER = AccountId("saver")
+    val LOOSE = AccountId("loose")
   }
 }

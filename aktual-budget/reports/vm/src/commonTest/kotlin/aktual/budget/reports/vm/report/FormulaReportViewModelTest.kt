@@ -2,6 +2,7 @@ package aktual.budget.reports.vm.report
 
 import aktual.budget.db.Dashboard_pages
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.DashboardDao
@@ -210,6 +211,7 @@ class FormulaReportViewModelTest {
             entityLoader =
               ConditionEntitiesLoaderImpl(
                 accounts = AccountDao(this),
+                accountGroups = AccountGroupDao(this),
                 categories = CategoryDao(this),
                 categoryGroups = CategoryGroupDao(this),
                 payees = PayeeDao(this),
