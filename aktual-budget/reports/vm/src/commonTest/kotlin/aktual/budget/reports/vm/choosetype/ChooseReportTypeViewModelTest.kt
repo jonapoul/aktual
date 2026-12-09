@@ -68,6 +68,8 @@ class ChooseReportTypeViewModelTest {
           doesNotContain(WidgetType.Sankey)
           doesNotContain(WidgetType.Formula)
           containsAtLeast(WidgetType.NetWorth, WidgetType.Markdown, WidgetType.Custom)
+          // Upstream's e2e/monte-carlo.test.ts adds it without a flag (actualbudget/actual#9873)
+          contains(WidgetType.MonteCarlo)
         }
 
         flags[SankeyReport].set(true)

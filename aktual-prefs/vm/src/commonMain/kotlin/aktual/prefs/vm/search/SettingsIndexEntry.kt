@@ -27,7 +27,6 @@ import aktual.core.l10n.settings_experimental_formula_mode
 import aktual.core.l10n.settings_experimental_goal_templates
 import aktual.core.l10n.settings_experimental_goal_templates_ui
 import aktual.core.l10n.settings_experimental_mobile_calculator
-import aktual.core.l10n.settings_experimental_monte_carlo_report
 import aktual.core.l10n.settings_experimental_new_sidebar
 import aktual.core.l10n.settings_experimental_sankey_report
 import aktual.core.l10n.settings_experimental_synced
@@ -224,5 +223,4 @@ private val FeatureFlag.title: StringResource
       SankeyReport -> Res.string.settings_experimental_sankey_report
       BalanceForecastReport -> Res.string.settings_experimental_balance_forecast_report
       BudgetAnalysisReport -> Res.string.settings_experimental_budget_analysis_report
-      MonteCarloReport -> Res.string.settings_experimental_monte_carlo_report
     }

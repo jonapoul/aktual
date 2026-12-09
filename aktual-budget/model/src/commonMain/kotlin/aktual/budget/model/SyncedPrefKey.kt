@@ -113,7 +113,6 @@ sealed interface SyncedPrefKey {
     SankeyReport("flags.sankeyReport"),
     BalanceForecastReport("flags.balanceForecastReport"),
     BudgetAnalysisReport("flags.budgetAnalysisReport"),
-    MonteCarloReport("flags.monteCarloReport"),
   }
 
   data class Other(override val key: String) : SyncedPrefKey
