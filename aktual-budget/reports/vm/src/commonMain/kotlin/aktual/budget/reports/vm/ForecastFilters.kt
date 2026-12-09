@@ -22,7 +22,8 @@ internal class ForecastFilters(
 
   // forecast-accounts.ts getAccountRestrictionMode(): account conditions can only narrow the
   // accounts when nothing else could match a transaction in another account. Upstream turns account
-  // group conditions into account ones first (expandAccountGroupConditions, actualbudget/actual#9766)
+  // group conditions into account ones first (expandAccountGroupConditions,
+  // actualbudget/actual#9766)
   private val accountFilter: TransactionFilter? =
     plain
       .filter { it.field == Account || it.field == AccountGroup }

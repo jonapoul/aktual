@@ -1,8 +1,8 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
-import aktual.budget.model.AccountGroupId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition

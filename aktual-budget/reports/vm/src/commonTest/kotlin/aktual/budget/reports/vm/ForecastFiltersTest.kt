@@ -2,6 +2,7 @@ package aktual.budget.reports.vm
 
 import aktual.budget.db.ForecastAccounts
 import aktual.budget.db.ForecastPayees
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Condition
 import aktual.budget.model.PayeeId
@@ -44,6 +45,30 @@ class ForecastFiltersTest {
 
     assertThat(filters.accounts(ACCOUNTS, selected = setOf(CHECKING, SAVINGS)))
       .containsOnly(CHECKING)
+  }
+
+  // The account group tests are ported from upstream's
+  // packages/loot-core/src/server/forecast/app.test.ts (actualbudget/actual#9766)
+  @Test
+  fun `Account group conditions narrow the accounts`() {
+    val inGroup = ForecastFilters(TransactionFilterCompilerImpl(), listOf(IS_EVERYDAY), op = null)
+    assertThat(inGroup.accounts(GROUPED_ACCOUNTS, selected = null)).containsOnly(CHECKING)
+
+    val notInGroup =
+      ForecastFilters(
+        TransactionFilterCompilerImpl(),
+        listOf(IS_EVERYDAY.copy(operator = IsNot)),
+        op = null,
+      )
+    assertThat(notInGroup.accounts(GROUPED_ACCOUNTS, selected = null)).containsOnly(SAVINGS)
+  }
+
+  @Test
+  fun `Named account group conditions are ignored`() {
+    val named = IS_EVERYDAY.copy(customName = "Everyday accounts")
+    val filters = ForecastFilters(TransactionFilterCompilerImpl(), listOf(named), op = null)
+
+    assertThat(filters.accounts(GROUPED_ACCOUNTS, selected = null)).containsOnly(CHECKING, SAVINGS)
   }
 
   @Test
@@ -114,6 +139,13 @@ class ForecastFiltersTest {
         ForecastPayees(EMPLOYER, "Employer", null),
         ForecastPayees(LANDLORD, "Landlord", null),
       )
+    val GROUPED_ACCOUNTS =
+      listOf(
+        ForecastAccounts(CHECKING, "Checking", false, AccountGroupId("everyday"), "Everyday"),
+        ForecastAccounts(SAVINGS, "Savings", false, null, null),
+      )
+    val IS_EVERYDAY =
+      Condition(field = AccountGroup, operator = Is, value = JsonPrimitive("everyday"))
     val IS_CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
     val IS_EMPLOYER = Condition(field = Payee, operator = Is, value = JsonPrimitive("employer"))
   }

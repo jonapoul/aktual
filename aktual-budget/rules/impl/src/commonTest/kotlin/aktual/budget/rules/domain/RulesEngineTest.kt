@@ -163,7 +163,11 @@ class RulesEngineTest {
     val engine =
       RulesEngine(
         listOf(
-          rule("a", listOf(cond(AccountGroup, IsNot, "savings")), listOf(set(Notes, "not-savings"))),
+          rule(
+            "a",
+            listOf(cond(AccountGroup, IsNot, "savings")),
+            listOf(set(Notes, "not-savings")),
+          ),
         ),
       )
     assertThat(engine.run(tx(account = LOOSE, notes = ""), accountGroupContext()).notes)
