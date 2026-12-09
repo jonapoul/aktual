@@ -226,6 +226,21 @@ internal class SyncDaoTest {
   private suspend fun BudgetDatabase.schedule(): V_schedules =
     schedulesQueries.getFromVSchedules().awaitAsOne()
 
+  @Test
+  fun `Message count follows the sync history`() = runSyncDaoTest { database ->
+    val historyDao = SyncHistoryDao(database)
+    assertThat(historyDao.messageCount()).isEqualTo(0L)
+
+    sendMessages(schedule() + rule(conditions = CONDITIONS))
+    assertThat(historyDao.messageCount()).isEqualTo(6L)
+
+    resetSync(node = NODE)
+    assertThat(historyDao.messageCount()).isEqualTo(0L)
+
+    sendMessages(rule(conditions = CONDITIONS))
+    assertThat(historyDao.messageCount()).isEqualTo(3L)
+  }
+
   private fun runSyncDaoTest(action: suspend SyncDao.(BudgetDatabase) -> Unit) = runTest {
     val driver = inMemoryDriverFactory().create(BudgetId("abc-123"), server = null)
     driver.use {
