@@ -46,7 +46,7 @@ services:
 
   # Mock provider: log in with any username
   oidc:
-    image: ghcr.io/navikt/mock-oauth2-server:7.0.2@sha256:95966a61e512c003daa3c884623665c2bbf04f46f85ce97d7ee659384d804202
+    image: ghcr.io/navikt/mock-oauth2-server:8.0.1@sha256:f497ebdcebb1d63f23c38085549335824b67b833572e948110effa95948ce898
     profiles: [openid]
     network_mode: host
     environment:
