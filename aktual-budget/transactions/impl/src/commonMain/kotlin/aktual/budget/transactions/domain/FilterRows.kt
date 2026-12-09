@@ -12,6 +12,8 @@ fun GetFilterRows.toFilterRow() =
     account = account,
     accountName = account_name,
     offBudget = off_budget == true,
+    accountGroup = account_group,
+    accountGroupName = account_group_name,
     payee = payee,
     payeeName = payee_name,
     transferAccountName = transfer_account_name,

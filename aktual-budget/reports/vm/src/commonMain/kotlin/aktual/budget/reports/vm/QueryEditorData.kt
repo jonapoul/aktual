@@ -29,6 +29,7 @@ import kotlinx.datetime.yearMonth
 @Immutable
 data class QueryEditorData(
   override val accounts: ImmutableList<ConditionEntity>,
+  override val accountGroups: ImmutableList<ConditionEntity> = persistentListOf(),
   override val categories: ImmutableList<ConditionEntity>,
   override val categoryGroups: ImmutableList<ConditionEntity>,
   override val payees: ImmutableList<ConditionEntity>,
@@ -63,6 +64,7 @@ internal class QueryEditorDataLoader(
       val lists = entityLoader.load()
       QueryEditorData(
         accounts = lists.accounts,
+        accountGroups = lists.accountGroups,
         categories = lists.categories,
         categoryGroups = lists.categoryGroups,
         payees = lists.payees,

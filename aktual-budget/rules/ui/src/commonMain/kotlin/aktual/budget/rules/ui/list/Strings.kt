@@ -156,6 +156,7 @@ private fun fieldNamesFlow(condition: Condition, nameFetcher: NameFetcher): Flow
   when (condition.field) {
     Acct,
     Account,
+    AccountGroup,
     Category,
     CategoryGroup,
     Description,

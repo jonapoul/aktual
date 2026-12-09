@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 @Stable
 interface ConditionEntities {
   val accounts: ImmutableList<ConditionEntity>
+  val accountGroups: ImmutableList<ConditionEntity>
   val categories: ImmutableList<ConditionEntity>
   val categoryGroups: ImmutableList<ConditionEntity>
   val payees: ImmutableList<ConditionEntity>
@@ -24,7 +25,7 @@ interface ConditionEntities {
 }
 
 interface ConditionEntitiesLoader {
-  // Loads again whenever an account, category, group or payee changes
+  // Loads again whenever an account, account group, category, group or payee changes
   fun observe(): Flow<ConditionEntities>
 
   suspend fun load(): ConditionEntities
@@ -34,6 +35,7 @@ fun ConditionEntities.entities(field: Field): ImmutableList<ConditionEntity> =
   when (field) {
     Account,
     Acct -> accounts
+    AccountGroup -> accountGroups
     Category -> categories
     CategoryGroup -> categoryGroups
     Payee,
@@ -55,6 +57,7 @@ fun ConditionEntities.entities(field: Field): ImmutableList<ConditionEntity> =
 @Immutable
 data class ConditionEntityLists(
   override val accounts: ImmutableList<ConditionEntity>,
+  override val accountGroups: ImmutableList<ConditionEntity> = persistentListOf(),
   override val categories: ImmutableList<ConditionEntity>,
   override val categoryGroups: ImmutableList<ConditionEntity>,
   override val payees: ImmutableList<ConditionEntity>,

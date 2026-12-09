@@ -97,6 +97,8 @@ SELECT
   a.name AS account_name,
   a.offbudget AS off_budget,
   a.tombstone AS account_tombstone,
+  a.account_group_id AS account_group,
+  ag.name AS account_group_name,
   p.id AS payee,
   p.name AS payee_name,
   p.tombstone AS payee_tombstone,
@@ -117,13 +119,17 @@ SELECT
   t.is_parent,
   p.transfer_acct,
   ta.name AS transfer_account_name,
-  ta.offbudget AS transfer_off_budget
+  ta.offbudget AS transfer_off_budget,
+  ta.account_group_id AS transfer_account_group,
+  tag.name AS transfer_account_group_name
 FROM v_transactions_internal_alive t
 LEFT JOIN accounts a ON a.id = t.account
+LEFT JOIN account_groups ag ON ag.id = a.account_group_id
 LEFT JOIN categories c ON c.id = t.category
 LEFT JOIN category_groups g ON g.id = c.cat_group
 LEFT JOIN payees p ON p.id = t.payee
 LEFT JOIN accounts ta ON ta.id = p.transfer_acct
+LEFT JOIN account_groups tag ON tag.id = ta.account_group_id
 WHERE t.is_parent = 0 AND t.date >= :start AND t.date <= :end;
 
 -- packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts fetchCategoryData()
@@ -158,9 +164,10 @@ WHERE t.is_parent = 0 AND t.transfer_id IS NOT NULL AND t.date >= :start AND t.d
 
 -- packages/loot-core/src/server/forecast/forecast-accounts.ts getAccounts()
 forecastAccounts:
-SELECT id, name, offbudget
-FROM accounts
-WHERE tombstone = 0;
+SELECT a.id, a.name, a.offbudget, a.account_group_id, g.name AS account_group_name
+FROM accounts a
+LEFT JOIN account_groups g ON g.id = a.account_group_id
+WHERE a.tombstone = 0;
 
 -- packages/loot-core/src/server/forecast/forecast-projection.ts summarizePostedTransactions()
 forecastStartingBalances:

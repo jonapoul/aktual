@@ -2,6 +2,7 @@ package aktual.budget.reports.vm
 
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.DatabaseTables.ACCOUNTS
@@ -231,6 +232,7 @@ class SummaryLoaderTest {
       ConditionSet(conditions.toList(), op),
       ConditionEntitiesLoaderImpl(
           accounts = AccountDao(this),
+          accountGroups = AccountGroupDao(this),
           categories = CategoryDao(this),
           categoryGroups = CategoryGroupDao(this),
           payees = PayeeDao(this),

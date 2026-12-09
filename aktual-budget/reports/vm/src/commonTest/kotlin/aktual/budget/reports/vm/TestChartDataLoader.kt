@@ -3,6 +3,7 @@ package aktual.budget.reports.vm
 import aktual.budget.budgeting.domain.BudgetMonthCalculatorImpl
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
@@ -47,6 +48,7 @@ internal fun BudgetDatabase.chartDataLoader(
     entities =
       ConditionEntitiesLoaderImpl(
         accounts = AccountDao(this),
+        accountGroups = AccountGroupDao(this),
         categories = CategoryDao(this),
         categoryGroups = CategoryGroupDao(this),
         payees = PayeeDao(this),

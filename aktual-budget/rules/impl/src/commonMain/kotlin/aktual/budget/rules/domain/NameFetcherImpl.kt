@@ -1,10 +1,12 @@
 package aktual.budget.rules.domain
 
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.PayeeDao
 import aktual.budget.db.dao.ScheduleDao
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -22,6 +24,7 @@ import kotlinx.serialization.json.buildJsonArray
 @ContributesBinding(BudgetScope::class)
 class NameFetcherImpl(
   private val accounts: AccountDao,
+  private val accountGroups: AccountGroupDao,
   private val categories: CategoryDao,
   private val categoryGroups: CategoryGroupDao,
   private val payees: PayeeDao,
@@ -34,6 +37,8 @@ class NameFetcherImpl(
       when (field) {
         Acct,
         Account -> accounts.name(AccountId(id))
+
+        AccountGroup -> accountGroups.name(AccountGroupId(id))
 
         Category -> categories.name(CategoryId(id))
 
@@ -54,6 +59,8 @@ class NameFetcherImpl(
       when (field) {
         Acct,
         Account -> accounts.names(ids.map(::AccountId)).toJsonArray()
+
+        AccountGroup -> accountGroups.names(ids.map(::AccountGroupId)).toJsonArray()
 
         Category -> categories.names(ids.map(::CategoryId)).toJsonArray()
 

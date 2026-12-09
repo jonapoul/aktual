@@ -14,6 +14,7 @@ import kotlinx.serialization.encoding.Encoder
 sealed interface Operator {
   data object Contains :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     NotesOperator,
@@ -23,6 +24,7 @@ sealed interface Operator {
 
   data object DoesNotContain :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     NotesOperator,
@@ -40,6 +42,7 @@ sealed interface Operator {
 
   data object Is :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     AmountOperator,
@@ -60,6 +63,7 @@ sealed interface Operator {
 
   data object IsNot :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     NotesOperator,
@@ -73,6 +77,7 @@ sealed interface Operator {
 
   data object Matches :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     NotesOperator,
@@ -82,6 +87,7 @@ sealed interface Operator {
 
   data object NotOneOf :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     PayeeOperator,
@@ -94,6 +100,7 @@ sealed interface Operator {
 
   data object OneOf :
     AccountOperator,
+    AccountGroupOperator,
     CategoryOperator,
     CategoryGroupOperator,
     PayeeOperator,
@@ -108,6 +115,8 @@ sealed interface Operator {
 }
 
 sealed interface AccountOperator : Operator
+
+sealed interface AccountGroupOperator : Operator
 
 sealed interface AmountOperator : Operator
 

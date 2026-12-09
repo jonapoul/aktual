@@ -2,6 +2,7 @@ package aktual.budget.db.dao
 
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.withResult
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -24,9 +25,9 @@ class RuleContextDao(database: BudgetDatabase) {
     rulePayees { id, name, tombstone -> PayeeRow(id, name, tombstone == true) }.awaitAsList()
   }
 
-  // Whether each non-deleted account is off budget
-  suspend fun accountsOffBudget(): Map<AccountId, Boolean> = queries.withResult {
-    ruleAccounts { id, offBudget -> id to (offBudget == true) }.awaitAsList().toMap()
+  // Every non-deleted account, with whether it's off budget and its group
+  suspend fun accounts(): List<AccountRow> = queries.withResult {
+    ruleAccounts { id, offBudget, group -> AccountRow(id, offBudget == true, group) }.awaitAsList()
   }
 
   // Every category's group, including deleted categories
@@ -64,4 +65,6 @@ class RuleContextDao(database: BudgetDatabase) {
     queries.ruleCompletedScheduleRules().asFlow().map {}
 
   data class PayeeRow(val id: PayeeId, val name: String?, val tombstone: Boolean)
+
+  data class AccountRow(val id: AccountId, val offBudget: Boolean, val group: AccountGroupId?)
 }

@@ -9,6 +9,7 @@ import aktual.budget.model.RuleStage
 import aktual.core.l10n.Res
 import aktual.core.l10n.common_unknown
 import aktual.core.l10n.rules_field_account
+import aktual.core.l10n.rules_field_account_group
 import aktual.core.l10n.rules_field_amount
 import aktual.core.l10n.rules_field_amount_inflow
 import aktual.core.l10n.rules_field_amount_outflow
@@ -58,6 +59,7 @@ fun Field.label(options: ConditionOptions?): StringResource =
   when (this) {
     Account,
     Acct -> Res.string.rules_field_account
+    AccountGroup -> Res.string.rules_field_account_group
     Amount ->
       when {
         options?.inflow == true -> Res.string.rules_field_amount_inflow

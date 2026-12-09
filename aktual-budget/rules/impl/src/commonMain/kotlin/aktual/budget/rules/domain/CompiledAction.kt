@@ -2,6 +2,7 @@
 
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryGroupId
@@ -68,6 +69,7 @@ internal sealed interface CompiledAction {
         // Upstream writes this onto the transaction, where later category_group conditions read it
         // until the category next changes
         CategoryGroup -> subject.copy(categoryGroup = value.id(::CategoryGroupId))
+        AccountGroup -> subject.copy(accountGroup = value.id(::AccountGroupId))
         // Not transaction fields: upstream's write is dropped when the transaction is saved
         Saved,
         Transfer,

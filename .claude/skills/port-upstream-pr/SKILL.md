@@ -98,50 +98,8 @@ Use the `gradle-runner` agent for Gradle:
 
 Also run `./scripts/unusedStrings.sh` if strings were added or removed, and the `redundant-module-links` skill if module dependencies changed. Fix everything before going on. Don't run `./gradlew build` or `allTests`.
 
-Commit with a short message, e.g. `Port actualbudget/actual#<n>: <what changed>`.
+## 7. Open a PR
 
-## 7. Screenshots (UI changes only)
-
-Do this if the diff touches any composable, theme token or user-visible string (`*/ui/**`, `*/components/**`, `aktual-core/ui`, `aktual-core/l10n`). Follow the `pr-screenshots` skill, including its **Before/after** section, for every screen or state the change affects:
-
-- Before: rendered from `origin/main`. After: rendered from your branch.
-- If the screen or state doesn't exist on `origin/main` (e.g. a new dialog), use the nearest existing state as "before", or put `-` in the before cell.
-- Look at every image before uploading.
-
-Put them in the PR body as one side-by-side table:
-
-```markdown
-## Screenshots
-
-| | Before | After |
-| --- | --- | --- |
-| Schedule list | ![](before-url) | ![](after-url) |
-| Edit schedule | ![](before-url) | ![](after-url) |
-```
-
-## 8. Open a draft PR
-
-Push the branch and open a **draft** PR against `main` on `jonapoul/aktual`. Use `gh pr create --draft --body-file <file>` if `gh` works, otherwise the GitHub MCP `create_pull_request` with `draft: true`.
-
-Body (keep the repo template's `Closes #` line only if there's an Aktual issue for it):
-
-```markdown
-Ports https://github.com/actualbudget/actual/pull/<n> (<merged | not merged yet>).
-
-## Changes
-- <what changed in Aktual, by module>
-
-## Skipped
-- <upstream parts not ported, and why. Omit this section if nothing was skipped>
-
-## Tests
-| Upstream | Aktual |
-| --- | --- |
-| `<file>` - `<test name>` | `<Kotlin test class>.<test>` |
-| (none - logic change only) | `<Kotlin test class>.<test>` |
-
-## Screenshots
-<table from step 7, UI changes only>
-```
+Push the branch and open a PR against `main` on `jonapoul/aktual`. Use `gh pr create --body-file <file>` if `gh` works, otherwise the GitHub MCP `create_pull_request`.
 
 Report the PR URL when done.

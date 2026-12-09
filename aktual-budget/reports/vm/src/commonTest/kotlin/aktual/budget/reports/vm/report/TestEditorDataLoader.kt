@@ -2,6 +2,7 @@ package aktual.budget.reports.vm.report
 
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
@@ -21,6 +22,7 @@ internal fun BudgetDatabase.editorDataLoader(contexts: CoroutineContexts, calend
         entityLoader =
           ConditionEntitiesLoaderImpl(
             accounts = AccountDao(this),
+            accountGroups = AccountGroupDao(this),
             categories = CategoryDao(this),
             categoryGroups = CategoryGroupDao(this),
             payees = PayeeDao(this),

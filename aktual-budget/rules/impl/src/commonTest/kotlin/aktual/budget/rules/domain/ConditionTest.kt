@@ -1,5 +1,6 @@
 package aktual.budget.rules.domain
 
+import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -485,6 +486,38 @@ class ConditionTest {
 
     // Without a category, nothing about its group matches
     assertThat(cond(CategoryGroup, IsNot, "bills").eval(tx(category = null), context)).isFalse()
+  }
+
+  // Ported from upstream's packages/loot-core/src/shared/rules.test.ts (actualbudget/actual#9766)
+  @Test
+  fun `account_group doesn't take the budget-side operators`() {
+    compile(cond(AccountGroup, Is, "savings"))
+    compile(cond(AccountGroup, OneOf, listOf("savings")))
+    compile(cond(AccountGroup, NotOneOf, listOf("savings")))
+    assertFailure { compile(cond(AccountGroup, OnBudget, null)) }
+      .isInstanceOf<RuleValidationException>()
+    assertFailure { compile(cond(AccountGroup, OffBudget, null)) }
+      .isInstanceOf<RuleValidationException>()
+  }
+
+  @Test
+  fun `account_group reads the account's group`() {
+    val context =
+      context(
+        accounts =
+          listOf(
+            RuleAccount(ACCOUNT, offBudget = false, group = AccountGroupId("savings")),
+            RuleAccount(OFF_BUDGET_ACCOUNT, offBudget = true),
+          ),
+      )
+    val savings = cond(AccountGroup, Is, "savings")
+    assertThat(savings.eval(tx(account = ACCOUNT), context)).isTrue()
+    assertThat(savings.eval(tx(account = OFF_BUDGET_ACCOUNT), context)).isFalse()
+
+    // Unlike category_group, an ungrouped account still matches isNot
+    val notSavings = cond(AccountGroup, IsNot, "savings")
+    assertThat(notSavings.eval(tx(account = OFF_BUDGET_ACCOUNT), context)).isTrue()
+    assertThat(notSavings.eval(tx(account = ACCOUNT), context)).isFalse()
   }
 
   @Test

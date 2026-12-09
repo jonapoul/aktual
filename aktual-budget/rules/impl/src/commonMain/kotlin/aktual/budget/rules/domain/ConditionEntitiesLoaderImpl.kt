@@ -1,6 +1,7 @@
 package aktual.budget.rules.domain
 
 import aktual.budget.db.dao.AccountDao
+import aktual.budget.db.dao.AccountGroupDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.CategoryGroupDao
 import aktual.budget.db.dao.PayeeDao
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.mapLatest
 @ContributesBinding(BudgetScope::class)
 class ConditionEntitiesLoaderImpl(
   private val accounts: AccountDao,
+  private val accountGroups: AccountGroupDao,
   private val categories: CategoryDao,
   private val categoryGroups: CategoryGroupDao,
   private val payees: PayeeDao,
@@ -24,10 +26,11 @@ class ConditionEntitiesLoaderImpl(
   override fun observe(): Flow<ConditionEntityLists> =
     combine(
         accounts.observeAllActive(),
+        accountGroups.observeAllActive(),
         categories.observeChanges(),
         categoryGroups.observeChanges(),
         payees.observeListChanges(),
-      ) { _, _, _, _ ->
+      ) { _, _, _, _, _ ->
       }
       .mapLatest { load() }
 
@@ -35,11 +38,13 @@ class ConditionEntitiesLoaderImpl(
     val activePayees = payees.getAllActive()
     return ConditionEntityLists(
       accounts = accounts.getAllActive().entities({ it.id.toString() }, { it.name }),
+      accountGroups = accountGroups.getAllActive().entities({ it.id.toString() }, { it.name }),
       categories = categories.getAllActive().entities({ it.id.toString() }, { it.name }),
       categoryGroups = categoryGroups.getAllActive().entities({ it.id.toString() }, { it.name }),
       payees = activePayees.entities({ it.id.toString() }, { it.name }),
       names = buildMap {
           accounts.nameMap().forEach { (id, name) -> name?.let { put(id.toString(), it) } }
+          accountGroups.nameMap().forEach { (id, name) -> name?.let { put(id.toString(), it) } }
           categories.nameMap().forEach { (id, name) -> name?.let { put(id.toString(), it) } }
           categoryGroups.nameMap().forEach { (id, name) ->
             name?.let { put(id.toString(), it) }

@@ -47,6 +47,7 @@ fun actionOps(splitIndex: Int): ImmutableList<RuleAction.Op> =
 fun actionValueKind(field: Field): ConditionValueKind =
   when (field) {
     Account,
+    AccountGroup,
     Category,
     CategoryGroup,
     Payee,
@@ -164,6 +165,7 @@ private fun defaultActionValue(kind: ConditionValueKind): JsonPrimitive? =
 private fun Field.actionType(): RuleAction.Type =
   when (this) {
     Account,
+    AccountGroup,
     Acct,
     Category,
     CategoryGroup,
