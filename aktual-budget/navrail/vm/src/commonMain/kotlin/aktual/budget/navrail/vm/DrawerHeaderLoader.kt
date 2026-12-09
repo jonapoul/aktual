@@ -52,13 +52,13 @@ internal class DrawerHeaderLoader(
       val groupId by remember { localPreferences.observe(GroupId) }.collectAsState()
       val syncHistory by syncHistoryHolder.collectAsState()
       // Resetting sync from a budget that's out of step would overwrite the server's newer copy
-      val isInSync = remote != null && syncState == Inactive && syncHistory.lastSyncSucceeded
+      val isInSync = remote != null && syncState == Inactive && syncHistory.lastSyncSucceeded()
       val largeGroupId by
         produceState<String?>(initialValue = null, isInSync, groupId, syncHistory.lastSuccess) {
           value = groupId.takeIf { isInSync && hasLargeSyncHistory() }
         }
       // The server only lets the owner or an admin reset sync, or anyone on a single-user server
-      val canResetSync = canManageAccess || (cloudFileId != null && user?.isMultiUser == false)
+      val canResetSync = canManageAccess || cloudFileId != null && user?.isMultiUser == false
       DrawerHeaderState(
         budgetName = budgetName,
         serverHost = remote?.url?.baseUrl,
@@ -96,11 +96,10 @@ internal class DrawerHeaderLoader(
     .onFailure { e -> log.w(e) { "Failed counting sync messages" } }
     .getOrDefault(false)
 
-  private val SyncHistory.lastSyncSucceeded: Boolean
-    get() {
-      val success = lastSuccess ?: return false
-      return lastFailure.let { failure -> failure == null || failure.time < success }
-    }
+  private fun SyncHistory.lastSyncSucceeded(): Boolean {
+    val success = lastSuccess ?: return false
+    return lastFailure.let { failure -> failure == null || failure.time < success }
+  }
 
   private fun syncStatus(
     hasServer: Boolean,
