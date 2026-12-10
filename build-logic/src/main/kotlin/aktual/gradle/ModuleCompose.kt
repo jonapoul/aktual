@@ -59,7 +59,10 @@ class ModuleCompose : ProjectPlugin {
     val outputDir = rootProject.isolated.projectDirectory.dir("docs/img").asFile.absolutePath
 
     val desktopTest = tasks.named("desktopTest", Test::class.java)
-    desktopTest.configure { t -> t.filter.excludeTestsMatching(pattern) }
+    desktopTest.configure { t ->
+      t.filter.excludeTestsMatching(pattern)
+      t.filter.isFailOnNoMatchingTests = false
+    }
 
     tasks.register("readmeScreenshots", Test::class.java) { t ->
       t.group = VERIFICATION_GROUP
