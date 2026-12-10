@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
 // Room at the end of scrolling content so the last item can scroll out from under a FAB
 val FabClearance = 72.dp
@@ -244,24 +247,50 @@ fun SearchFab(
   )
 }
 
+private const val PREVIEW_SEARCH = "Search"
+
 @Preview
 @Composable
-private fun PreviewSearchCornerFabs(@PreviewParameter(ColorParameters::class) colors: Colors) =
+private fun PreviewSearchCornerFabs(
+  @PreviewParameter(BooleanColorParameters::class) params: ColorParams<Boolean>,
+) =
+  PreviewWithColorParams(params) {
+    Box(modifier = Modifier.width(360.dp).height(120.dp)) {
+      SearchCornerFabs(
+        isSearching = this@PreviewWithColorParams,
+        query = "",
+        contentDescription = PREVIEW_SEARCH,
+        placeholder = PREVIEW_SEARCH,
+        onOpenSearch = {},
+        onCloseSearch = {},
+        onQueryChange = {},
+        end = { AktualFab(text = "Create", icon = AktualIcons.Add, onClick = {}) },
+      )
+    }
+  }
+
+@Preview
+@Composable
+private fun PreviewSearchCornerFabsAnimating(
+  @PreviewParameter(ColorParameters::class) colors: Colors,
+) =
   PreviewWithColors(colors) {
     var isSearching by remember { mutableStateOf(true) }
-    var query by remember { mutableStateOf("rent") }
+    LaunchedEffect(Unit) {
+      while (true) {
+        delay(1.seconds)
+        isSearching = !isSearching
+      }
+    }
     Box(modifier = Modifier.width(360.dp).height(120.dp)) {
       SearchCornerFabs(
         isSearching = isSearching,
-        query = query,
-        contentDescription = "Search",
-        placeholder = "Search",
-        onOpenSearch = { isSearching = true },
-        onCloseSearch = {
-          isSearching = false
-          query = ""
-        },
-        onQueryChange = { query = it },
+        query = "Open in interactive mode",
+        contentDescription = PREVIEW_SEARCH,
+        placeholder = PREVIEW_SEARCH,
+        onOpenSearch = {},
+        onCloseSearch = {},
+        onQueryChange = {},
         end = { AktualFab(text = "Create", icon = AktualIcons.Add, onClick = {}) },
       )
     }
