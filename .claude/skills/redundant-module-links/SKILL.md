@@ -88,6 +88,7 @@ Unexposed `api`:
 - `aktual-app:*` modules are skipped, since `api` is fine at the top level.
 - A link stays `api` if flipping it would take a module with Metro contributions (anything with `metro/hints` classes, e.g. a VM module) off the compile classpath of `aktual-app:android` or `aktual-app:desktop`. Metro only aggregates contributions it can see there, and a missing one isn't a compile error: it fails at runtime, e.g. `Unknown model class ...ViewModel` from `MetroViewModelFactory`. The report lists these as kept. This is why UI -> VM links stay `api`.
 - Links added by a convention plugin are never changed.
+- Links in `KEEP_API` in `unexposed_api.py` are never flipped. `budget:utils` -> `di:core` stays `api` because many modules get the scopes through it.
 
 Redundant:
 
