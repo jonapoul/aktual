@@ -9,7 +9,6 @@ kotlin {
     api(project(":aktual-budget:payees"))
     api(project(":aktual-budget:rules"))
     api(project(":aktual-budget:utils"))
-    api(project(":aktual-core:utils"))
     implementation(libs.metrox.viewmodel)
     implementation(project(":aktual-prefs"))
   }

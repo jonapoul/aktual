@@ -5,7 +5,6 @@ kotlin {
     api(project(":aktual-budget:schedules"))
     api(project(":aktual-budget:transactions"))
     api(project(":aktual-budget:utils"))
-    api(project(":aktual-core:utils"))
     compileOnly(libs.androidx.compose.annotation)
     implementation(libs.kotlinx.serialization.json)
     implementation(project(":aktual-logging"))

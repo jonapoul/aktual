@@ -5,7 +5,6 @@ kotlin {
     api(project(":aktual-budget:budgeting"))
     implementation(project(":aktual-budget:data:db"))
     implementation(project(":aktual-budget:utils"))
-    implementation(project(":aktual-core:utils"))
   }
 
   commonTestDependencies {

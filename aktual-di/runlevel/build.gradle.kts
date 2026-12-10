@@ -6,6 +6,5 @@ kotlin {
     api(libs.metrox.viewmodel)
     api(libs.sqldelight.runtime)
     api(project(":aktual-budget:utils"))
-    api(project(":aktual-core:model"))
   }
 }
