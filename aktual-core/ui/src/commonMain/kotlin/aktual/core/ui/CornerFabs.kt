@@ -162,8 +162,8 @@ private fun ExpandingSearchFab(
   modifier: Modifier = Modifier,
 ) {
   val themeColors = AktualTheme.colors
-  val buttonColors = themeColors.buttonColors(Normal, isPressed = false)
-  val border = themeColors.buttonBorder(Normal, isEnabled = true)
+  val buttonColors = themeColors.fabColors(Tonal, isPressed = false)
+  val border = themeColors.buttonBorder(Tonal, isEnabled = true)
   val alpha by animateFloatAsState(if (isFaded) FAB_FADED_ALPHA else 1f)
   val focusManager = LocalFocusManager.current
 
@@ -236,7 +236,7 @@ fun SearchFab(
     modifier = modifier,
     text = contentDescription,
     icon = AktualIcons.SearchAlternate,
-    kind = Normal,
+    kind = Tonal,
     isVisible = isVisible,
     isExpanded = false,
     isFaded = isFaded,
