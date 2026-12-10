@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import java.io.File
@@ -47,8 +46,9 @@ fun screenshot(
     waitForIdle()
     interact()
     waitForIdle()
-    val node = if (fitContent) onNodeWithTag(CONTENT_TAG) else onRoot()
-    val bitmap = node.captureToImage().asSkiaBitmap()
+    // The whole surface, so dialogs and popups in their own roots are included
+    val image = if (fitContent) onNodeWithTag(CONTENT_TAG).captureToImage() else captureToImage()
+    val bitmap = image.asSkiaBitmap()
     val bytes = Image.makeFromBitmap(bitmap).encodeToData(PNG)?.bytes
     val file = outputDir.resolve("$name.png").absoluteFile
     file.parentFile.mkdirs()

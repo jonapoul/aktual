@@ -7,6 +7,8 @@ import aktual.core.ui.BottomBarState.Visible
 import aktual.core.ui.LocalBottomBarThemeAttrs
 import aktual.core.ui.LocalBottomSpacing
 import aktual.core.ui.LocalHazeState
+import aktual.core.ui.LocalRootOverlay
+import aktual.core.ui.RootOverlay
 import aktual.core.ui.hazedBottomBar
 import aktual.test.screenshot
 import aktual.theme.Colors
@@ -29,12 +31,13 @@ import java.io.File
 
 /**
  * Renders [content] as `docs/img/<name>.png` for the root README. Only runs through the
- * `readmeScreenshots` task, which passes the output dir. Pass [budgetName] for screens inside a
- * budget, to draw the app's bottom status bar over the content like the app does.
+ * `readmeScreenshots` task, which passes the output dir. [showBottomBar] draws the app's bottom
+ * status bar over the content like the app does, with [budgetName] for screens inside a budget.
  */
 fun readmeScreenshot(
   name: String,
   budgetName: String? = null,
+  showBottomBar: Boolean = budgetName != null,
   colors: Colors = DarkColors,
   interact: ComposeUiTest.() -> Unit = {},
   content: @Composable () -> Unit,
@@ -50,12 +53,26 @@ fun readmeScreenshot(
     interact = interact,
     outputDir = File(dir),
   ) {
-    if (budgetName == null) content() else WithBottomStatusBar(budgetName, content)
+    WithRootOverlay {
+      if (showBottomBar) WithBottomStatusBar(budgetName, content) else content()
+    }
+  }
+}
+
+// Like the app's root, for content that draws above everything else, e.g. the docked keypad
+@Composable
+private fun WithRootOverlay(content: @Composable () -> Unit) {
+  val overlay = remember { RootOverlay() }
+  CompositionLocalProvider(LocalRootOverlay provides overlay) {
+    Box(modifier = Modifier.fillMaxSize()) {
+      content()
+      overlay.Content()
+    }
   }
 }
 
 @Composable
-private fun WithBottomStatusBar(budgetName: String, content: @Composable () -> Unit) {
+private fun WithBottomStatusBar(budgetName: String?, content: @Composable () -> Unit) {
   val hazeState = LocalHazeState.current
   Box(modifier = Modifier.fillMaxSize(), contentAlignment = BottomCenter) {
     var barHeight by remember { mutableStateOf(0.dp) }
@@ -66,7 +83,7 @@ private fun WithBottomStatusBar(budgetName: String, content: @Composable () -> U
     val attrs = LocalBottomBarThemeAttrs.current.current
     BottomStatusBar(
       modifier = Modifier.fillMaxWidth().hazedBottomBar(attrs),
-      state = Visible(Success, Inactive, budgetName),
+      state = Visible(Success, syncState = budgetName?.let { Inactive }, budgetName),
       attrs = attrs,
       onClickSyncState = {},
       onMeasureHeight = { barHeight = it },
