@@ -20,8 +20,9 @@ import java.io.File
 import org.jetbrains.skia.Image
 
 /**
- * Renders [content] headlessly and saves it as `build/screenshots/<name>.png` in the module under
- * test. Used to grab images for PR descriptions, not for screenshot testing.
+ * Renders [content] headlessly and saves it as `<name>.png` in [outputDir], by default
+ * `build/screenshots` in the module under test. Used to grab images for PR descriptions and the
+ * README, not for screenshot testing.
  *
  * With [fitContent], the image is cropped to the content's own size rather than the whole window.
  * [interact] runs before capture, e.g. to click something that opens a sheet.
@@ -35,6 +36,7 @@ fun screenshot(
   density: Float = 2f,
   fitContent: Boolean = false,
   interact: ComposeUiTest.() -> Unit = {},
+  outputDir: File = File("build/screenshots"),
   content: @Composable () -> Unit,
 ) {
   runSkikoComposeUiTest(
@@ -48,7 +50,7 @@ fun screenshot(
     val node = if (fitContent) onNodeWithTag(CONTENT_TAG) else onRoot()
     val bitmap = node.captureToImage().asSkiaBitmap()
     val bytes = Image.makeFromBitmap(bitmap).encodeToData(PNG)?.bytes
-    val file = File("build/screenshots/$name.png").absoluteFile
+    val file = outputDir.resolve("$name.png").absoluteFile
     file.parentFile.mkdirs()
     file.writeBytes(requireNotNull(bytes) { "Failed encoding $name" })
     @Suppress("ForbiddenMethodCall") println("Saved screenshot: $file")
