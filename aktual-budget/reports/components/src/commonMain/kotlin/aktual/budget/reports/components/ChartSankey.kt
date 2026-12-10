@@ -11,6 +11,7 @@ import aktual.budget.reports.vm.limitTo
 import aktual.core.l10n.Strings
 import aktual.core.model.Percent
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
@@ -128,12 +129,20 @@ private fun Chart(data: SankeyData, modifier: Modifier = Modifier) =
     val compact = LocalCompactChart.current
     val textMeasurer = rememberTextMeasurer()
     val theme = colors
+    val font = fontFamily
     val nameStyle =
-      remember(theme) {
-        TextStyle(color = theme.text, fontSize = textSizes.small, fontWeight = Bold)
+      remember(theme, font) {
+        TextStyle(
+          color = theme.text,
+          fontFamily = font,
+          fontSize = textSizes.small,
+          fontWeight = Bold,
+        )
       }
     val valueStyle =
-      remember(theme) { TextStyle(color = theme.text, fontSize = textSizes.extraSmall) }
+      remember(theme, font) {
+        TextStyle(color = theme.text, fontFamily = font, fontSize = textSizes.extraSmall)
+      }
     val labels = data.nodes.map { it.label.string() }
     val values =
       data.nodes.map { node ->

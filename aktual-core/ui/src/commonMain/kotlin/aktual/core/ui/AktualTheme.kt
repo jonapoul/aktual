@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.valentinilk.shimmer.LocalShimmerTheme
 import com.valentinilk.shimmer.ShimmerTheme
@@ -36,6 +37,12 @@ object AktualTheme {
   @get:ReadOnlyComposable
   val typography: Typography
     get() = MaterialTheme.typography
+
+  // Bare TextStyles have no font family, so they fall back to the system font
+  @get:Composable
+  @get:ReadOnlyComposable
+  val fontFamily: FontFamily?
+    get() = typography.bodyMedium.fontFamily
 
   val textSizes: TextSizes = TextSizes
 

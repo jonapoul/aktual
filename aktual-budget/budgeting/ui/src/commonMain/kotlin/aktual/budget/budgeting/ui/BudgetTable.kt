@@ -16,6 +16,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BasicTextButton
@@ -818,8 +819,8 @@ internal fun balanceColors(balance: Amount): ChipColors =
 @Composable
 internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
-  val header = TextStyle(fontSize = textSizes.smallPlus)
-  val row = TextStyle(fontSize = textSizes.medium)
+  val header = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
+  val row = TextStyle(fontFamily = fontFamily, fontSize = textSizes.medium)
   val pill = TabularFigures.copy(fontSize = textSizes.smallPlus)
 
   Column(modifier = modifier.fillMaxWidth()) {
@@ -865,7 +866,7 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) {
-  val small = TextStyle(fontSize = textSizes.smallPlus)
+  val small = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
   Row(
     modifier =
       modifier
@@ -943,7 +944,10 @@ private val ShimmerIncomeWidths = persistentListOf(48.dp, 72.dp)
 
 internal fun TextStyle.tabularFigures() = copy(fontFeatureSettings = "tnum")
 
-internal val TabularFigures = TextStyle(fontFeatureSettings = "tnum")
+internal val TabularFigures: TextStyle
+  @Composable
+  @ReadOnlyComposable
+  get() = TextStyle(fontFamily = fontFamily, fontFeatureSettings = "tnum")
 
 internal val TopShape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
 private val CategoryInset = BudgetDS.categoryIndent - BudgetDS.rowPadding

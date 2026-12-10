@@ -9,6 +9,7 @@ import aktual.core.icons.ArrowThickDown
 import aktual.core.icons.ArrowThickUp
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
@@ -578,7 +579,7 @@ private fun PreviewDayButton(
         day = day,
         month = month,
         onClick = {},
-        textStyle = TextStyle(fontSize = textSizes.heading),
+        textStyle = TextStyle(fontFamily = fontFamily, fontSize = textSizes.heading),
       )
     }
   }

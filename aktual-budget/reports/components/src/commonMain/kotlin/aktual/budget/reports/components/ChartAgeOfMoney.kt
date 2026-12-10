@@ -5,6 +5,7 @@ import aktual.budget.reports.vm.AgeOfMoneyTrend
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
@@ -275,7 +276,8 @@ private fun rememberTargetLine(): HorizontalLine {
     )
   val label =
     rememberTextComponent(
-      style = TextStyle(color = colors.reportsGreen, fontSize = textSizes.tiny),
+      style =
+        TextStyle(color = colors.reportsGreen, fontFamily = fontFamily, fontSize = textSizes.tiny),
     )
   val text = Plurals.reportsAgeOfMoneyDays(TARGET_AGE_DAYS, TARGET_AGE_DAYS)
   return remember(line, label, text) {

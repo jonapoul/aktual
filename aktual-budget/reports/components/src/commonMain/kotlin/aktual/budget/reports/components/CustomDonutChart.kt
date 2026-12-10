@@ -2,6 +2,7 @@ package aktual.budget.reports.components
 
 import aktual.budget.reports.vm.CustomMetric
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.isInPreview
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -52,7 +53,8 @@ internal fun CustomDonutChart(
     } else {
       PieChart.SliceLabel.Inside(
         rememberTextComponent(
-          style = TextStyle(color = labelColor, fontSize = textSizes.small),
+          style =
+            TextStyle(color = labelColor, fontFamily = fontFamily, fontSize = textSizes.small),
         ),
       )
     }

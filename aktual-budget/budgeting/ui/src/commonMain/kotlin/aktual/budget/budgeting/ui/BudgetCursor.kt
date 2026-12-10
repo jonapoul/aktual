@@ -11,6 +11,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.OnAction
@@ -324,6 +325,7 @@ private fun InlineAmountEditor(
     cursorBrush = SolidColor(colors.text),
     textStyle =
       TextStyle(
+        fontFamily = fontFamily,
         fontSize = textSizes.medium,
         color = if (isValid) colors.tableText else colors.errorText,
         textAlign = End,
