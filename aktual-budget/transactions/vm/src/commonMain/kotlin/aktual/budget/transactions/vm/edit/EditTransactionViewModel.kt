@@ -67,6 +67,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -142,6 +144,22 @@ internal constructor(
       }
       .stateIn(viewModelScope, Eagerly, MonthBalances(month = null, balances = emptyMap()))
 
+  // The account's balance before a saved transaction, where its draft puts it. Worked out again
+  // when the draft moves to another account or date
+  private val balanceBefore: StateFlow<BalanceBefore?> =
+    combine(mutableDraft, mutableSaved) { draft, saved -> saved?.position(draft ?: saved.draft) }
+      .distinctUntilChanged()
+      .flatMapLatest { position ->
+        position?.let { pos ->
+          loader.observeBalanceBefore(pos.id, pos.account, pos.date).map { amount ->
+            BalanceBefore(pos, amount)
+          }
+        } ?: flowOf(null)
+      }
+      .stateInCatching(viewModelScope, null) { e ->
+        log.w(e) { "Failed loading balance of $target" }
+      }
+
   // Followed, so a tag created from the notes is offered straight away
   private val tags: StateFlow<ImmutableList<TagLabel>> =
     entitiesLoader.observeTags().stateInCatching(viewModelScope, persistentListOf()) { e ->
@@ -206,6 +224,7 @@ internal constructor(
       val scheduleOptions by schedules.collectAsState()
       val location by mutableLocation.collectAsState()
       val syncDates by syncTransferDate.collectAsState()
+      val before by balanceBefore.collectAsState()
       val changedElsewhere =
         when {
           isGone -> ChangedElsewhere.Deleted
@@ -225,6 +244,7 @@ internal constructor(
         changedElsewhere = changedElsewhere,
         location = location,
         syncTransferDate = syncDates,
+        balanceBefore = before,
       )
     }
 
@@ -257,6 +277,7 @@ internal constructor(
     changedElsewhere: ChangedElsewhere?,
     location: LocationSearch,
     syncTransferDate: Boolean,
+    balanceBefore: BalanceBefore?,
   ): EditTransactionState {
     if (failure != null) return failure
     // A draft stays open when its transaction's deleted elsewhere, so it isn't lost
@@ -274,6 +295,7 @@ internal constructor(
           saved = saved,
           location = location,
           syncTransferDate = syncTransferDate,
+          balanceBefore = balanceBefore,
         )
       }
     return when (target) {
@@ -315,6 +337,7 @@ internal constructor(
     }
 
   // A name the pickers don't offer, like a closed account's, falls back to the saved one
+  @Suppress("LongParameterList") // One per state input
   private fun form(
     draft: TransactionDraft,
     entities: EditorEntities,
@@ -325,6 +348,7 @@ internal constructor(
     saved: Saved?,
     location: LocationSearch,
     syncTransferDate: Boolean,
+    balanceBefore: BalanceBefore?,
   ): TransactionForm {
     val fields = draft.fields
     val transaction = saved?.details?.transaction
@@ -365,7 +389,21 @@ internal constructor(
       locationAction = locationAction(fields.payee, entities),
       isLocating = location.isWorking,
       syncTransferDate = syncTransferDate.takeIf { saved != null && draft.hasTransfer(entities) },
+      balanceAfter = saved?.balanceAfter(draft, balanceBefore),
     )
+  }
+
+  // Falls back to the saved balance while the draft's account and date are the saved ones, so it
+  // shows before the first query's back
+  private fun Saved.balanceAfter(draft: TransactionDraft, before: BalanceBefore?): Amount? {
+    val drafted = position(draft) ?: return null
+    val amount = draft.fields.amount
+    return when {
+      before != null && before.position == drafted -> before.amount + amount
+      drafted == position(this.draft) ->
+        details.transaction.balance?.let { it - fields.amount + amount }
+      else -> null
+    }
   }
 
   private fun TransactionDraft.hasTransfer(entities: EditorEntities): Boolean =
@@ -855,7 +893,21 @@ internal constructor(
   private data class Saved(val details: TransactionDetails, val draft: TransactionDraft) {
     val fields: TransactionFields
       get() = draft.fields
+
+    fun position(draft: TransactionDraft): BalancePosition? {
+      val account = draft.fields.account ?: return null
+      return BalancePosition(details.transaction.id, account, draft.fields.date)
+    }
   }
+
+  // Where a saved transaction would sit among its account's
+  private data class BalancePosition(
+    val id: TransactionId,
+    val account: AccountId,
+    val date: LocalDate,
+  )
+
+  private data class BalanceBefore(val position: BalancePosition, val amount: Amount)
 }
 
 // Where the user last looked for nearby payees

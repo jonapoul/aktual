@@ -349,7 +349,6 @@ private fun EditTransactionScaffold(
             modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
             form = state.mode.form,
             fieldState = fieldState,
-            balance = state.saved?.transaction?.balance,
             changedElsewhere = state.changedElsewhere,
             onUnlock = { dialog = ConfirmReconciledUnlock },
             onAction = onAction,

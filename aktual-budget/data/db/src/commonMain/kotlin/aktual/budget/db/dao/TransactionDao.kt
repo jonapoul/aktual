@@ -247,6 +247,12 @@ class TransactionDao(database: BudgetDatabase) {
     balanceAfter(id).awaitAsOne()
   }
 
+  // The account's balance before this transaction, if it were moved to this account and date
+  suspend fun balanceBeforeAt(id: TransactionId, account: AccountId, date: LocalDate): Long =
+    queries.withResult {
+      balanceBeforeAt(id, account, date).awaitAsOne()
+    }
+
   suspend fun getIdsAndNotes(): List<TransactionNotes> = queries.withResult {
     getIdsAndNotes(::transactionNotes).awaitAsList()
   }

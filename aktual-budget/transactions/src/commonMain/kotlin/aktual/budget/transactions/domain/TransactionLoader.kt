@@ -2,9 +2,11 @@ package aktual.budget.transactions.domain
 
 import aktual.budget.db.dao.TransactionDetail
 import aktual.budget.db.dao.TransactionRow
+import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.TransactionId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 // A transaction with its split's parts, if it's a split parent, and its account's balance after it
 data class LoadedTransaction(
@@ -44,4 +46,8 @@ interface TransactionLoader {
 
   // Reloads whenever a table behind the transactions view changes, starting with the current state
   fun observe(id: TransactionId): Flow<LoadedTransaction?>
+
+  // The account's balance before the transaction, as if it were moved to this account and date,
+  // following changes to the transactions
+  fun observeBalanceBefore(id: TransactionId, account: AccountId, date: LocalDate): Flow<Amount>
 }

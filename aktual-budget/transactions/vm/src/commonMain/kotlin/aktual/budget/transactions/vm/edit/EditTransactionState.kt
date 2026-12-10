@@ -64,6 +64,9 @@ data class TransactionForm(
   // Whether a date edit also moves the other side of its transfers. Null unless it's a saved
   // transfer, or has a part that is
   val syncTransferDate: Boolean? = null,
+  // The account's balance after the transaction as it's drafted. Null for a new transaction, or
+  // while it's worked out for a different account or date
+  val balanceAfter: Amount? = null,
 ) {
   val isSplit: Boolean
     get() = parts.isNotEmpty()
