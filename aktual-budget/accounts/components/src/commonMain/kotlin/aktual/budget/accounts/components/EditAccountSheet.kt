@@ -48,6 +48,9 @@ fun EditAccountSheet(id: AccountId, onDismiss: () -> Unit) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbars = LocalSnackbars.current
 
+  // Opens once loaded, so it slides up to its full height rather than growing after opening
+  if (state == Loading) return
+
   HostedSheet(onDismiss = onDismiss) {
     val sheet = this
     LaunchedEffect(viewModel) {
@@ -99,7 +102,7 @@ private fun EditAccountContent(
     },
   ) {
     when (state) {
-      Loading -> SheetLoading()
+      Loading -> Unit
       is Failure -> ErrorText("${Strings.accountsEditFailed}: ${state.message}")
       is Editing -> EditAccountFields(state, onName, onNotes, onGroup)
     }
@@ -199,5 +202,4 @@ private class EditAccountStateProvider :
       isSaving = false,
       saveError = "Database is locked",
     ),
-    Loading,
   )

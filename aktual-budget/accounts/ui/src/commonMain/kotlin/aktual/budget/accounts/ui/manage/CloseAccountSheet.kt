@@ -2,7 +2,6 @@ package aktual.budget.accounts.ui.manage
 
 import aktual.budget.accounts.components.ErrorText
 import aktual.budget.accounts.components.FieldLabel
-import aktual.budget.accounts.components.SheetLoading
 import aktual.budget.accounts.components.SheetPage
 import aktual.budget.accounts.vm.close.CategoryChoice
 import aktual.budget.accounts.vm.close.CategoryChoiceGroup
@@ -62,6 +61,9 @@ internal fun CloseAccountSheet(
   val state by viewModel.state.collectAsStateWithLifecycle()
   val latestOnClose by rememberUpdatedState(onClose)
 
+  // Its height depends on what loads, so it opens once loaded rather than growing after opening
+  if (state == Loading) return
+
   HostedSheet(onDismiss = onDismiss) {
     val sheet = this
     LaunchedEffect(viewModel) {
@@ -116,7 +118,7 @@ private fun CloseAccountContent(
     },
   ) {
     when (state) {
-      Loading -> SheetLoading()
+      Loading -> Unit
       is Failure -> ErrorText("${Strings.accountsCloseFailed}: ${state.message}")
       is Ready -> CloseAccountFields(state, onTransferTo, onCategory, onDeleteInstead)
     }
@@ -248,6 +250,9 @@ internal fun DeleteAccountDialog(
     }
   }
 
+  // Opens once loaded, so it doesn't grow from empty to the message
+  if (state == Loading) return
+
   val ready = state as? Ready
   AktualAlertDialog(
     title = Strings.commonDeleteTitle(ready?.name.orEmpty()),
@@ -265,7 +270,7 @@ internal fun DeleteAccountDialog(
     },
   ) {
     when (val current = state) {
-      Loading -> SheetLoading()
+      Loading -> Unit
       is Failure -> ErrorText("${Strings.accountsCloseFailed}: ${current.message}")
       is Ready -> DeleteAccountMessage(current)
     }
@@ -338,5 +343,4 @@ private class CloseAccountStateProvider :
     previewReady,
     previewReady.copy(case = ZeroBalance, isLinked = false, canClose = true),
     previewReady.copy(case = NoTransactions, isLinked = false, canClose = true),
-    Loading,
   )
