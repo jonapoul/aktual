@@ -9,7 +9,7 @@ Grab images of changed UI and put them in the PR description. Works with no disp
 ## 1. Pick what to capture
 
 - `$ARGUMENTS` says what to capture, if given. Otherwise take the composables changed on this branch (`git diff origin/main --stat`, then look in `*/ui/` and `*/components/` modules).
-- Prefer the scaffold/content composable that takes plain state (e.g. `InfoScaffold(state, onAction)`), not the `Screen` that needs a VM. Build the state from the file's `@Preview` functions, which are private, so copy their arguments.
+- Prefer the scaffold/content composable that takes plain state (e.g. `InfoScaffold(state, onAction)`), not the `Screen` that needs a VM. Build the state from the file's `@Preview` functions, which are private, so copy their arguments. The module's `ReadmeScreenshots` test, if it has one, already builds realistic state for its README screen.
 - Default to dark colors. Add `LightColors` (and `MidnightColors`) only when the change is about color, or when asked.
 - Keep it small: one or two images per changed screen or state.
 

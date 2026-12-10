@@ -19,6 +19,7 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
   - Don't name new enum entries or sealed subtypes after Kotlin types (`Number`, `Any`, `Boolean`, `Error`).
 - `Strings.xyz` (user-facing text) is generated from XML in `aktual-core:l10n` - add the string there and regenerate, don't hardcode. See [aktual-core/l10n](aktual-core/l10n/CLAUDE.md).
 - Don't use `FontFamily.Monospace` (except log messages and stack traces) or ` · ` dot separators in UI text. See [aktual-core/ui](aktual-core/ui/CLAUDE.md) for the alternatives.
+- Each image in `docs/img` comes from a `ReadmeScreenshots` desktop test in the screen's `ui` module, using `readmeScreenshot()` and the `Demo` names from `aktual-test:readme`. Only the `readmeScreenshots` task runs them, never `desktopTest`. When a change alters one of those screens, run `./scripts/readmeScreenshots.sh`, look at the images and commit them.
 - When copying or porting third-party code or assets into the repo (fonts, icons, images, ported source) rather than adding a Gradle dependency, add an entry to `NonLibraryArtifacts` in `aktual-about/data/.../NonLibraryArtifacts.kt` so it shows on the licenses screen.
 - Before using or adding an icon, check upstream Actual for an equivalent and prefer it over Material. See [aktual-core/icons](aktual-core/icons/CLAUDE.md).
 - In tests, observe `Flow`/`StateFlow` emissions with Turbine (`flow.test { awaitItem() }`), not by reading `.value` or manual collectors.
@@ -63,6 +64,9 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
 
 # Report l10n strings not referenced anywhere (CI runs this). Needs a fresh :aktual-core:l10n:catalog
 ./scripts/unusedStrings.sh
+
+# Regenerate the README screenshots in docs/img (CI fails a PR that leaves them stale)
+./scripts/readmeScreenshots.sh
 
 # Dependency graph - rerun only when module deps change, then run the `redundant-module-links` skill
 ./gradlew atlasGenerate
