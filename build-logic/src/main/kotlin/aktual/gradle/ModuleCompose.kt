@@ -6,10 +6,12 @@ import aktual.gradle.dsl.kotlin
 import blueprint.core.get
 import blueprint.core.libs
 import org.gradle.api.Project
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.androidHostTestDependencies
 import org.gradle.kotlin.dsl.androidMainDependencies
 import org.gradle.kotlin.dsl.commonMainDependencies
 import org.gradle.kotlin.dsl.commonTestDependencies
+import org.gradle.language.base.plugins.LifecycleBasePlugin.VERIFICATION_GROUP
 
 class ModuleCompose : ProjectPlugin {
   override fun Project.applyTo() {
@@ -46,6 +48,31 @@ class ModuleCompose : ProjectPlugin {
         implementation(libs["androidx.test.composeJunit4"])
         implementation(libs["androidx.test.espresso"])
       }
+    }
+
+    registerReadmeScreenshots()
+  }
+
+  // README screenshot tests only run through their own task, which writes into docs/img
+  private fun Project.registerReadmeScreenshots() {
+    val pattern = "*.ReadmeScreenshots"
+    val outputDir = rootProject.isolated.projectDirectory.dir("docs/img").asFile.absolutePath
+
+    val desktopTest = tasks.named("desktopTest", Test::class.java)
+    desktopTest.configure { t ->
+      t.filter.excludeTestsMatching(pattern)
+      t.filter.isFailOnNoMatchingTests = false
+    }
+
+    tasks.register("readmeScreenshots", Test::class.java) { t ->
+      t.group = VERIFICATION_GROUP
+      t.description = "Renders this module's README screenshots into docs/img"
+      t.testClassesDirs = desktopTest.get().testClassesDirs
+      t.classpath = desktopTest.get().classpath
+      t.filter.includeTestsMatching(pattern)
+      t.filter.isFailOnNoMatchingTests = false
+      t.systemProperty("aktual.readme.dir", outputDir)
+      t.outputs.upToDateWhen { false }
     }
   }
 }

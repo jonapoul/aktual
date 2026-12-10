@@ -17,4 +17,8 @@ kotlin {
     implementation(project(":aktual-core:l10n"))
     implementation(project(":aktual-prefs:components"))
   }
+
+  desktopTestDependencies {
+    implementation(project(":aktual-test:readme"))
+  }
 }

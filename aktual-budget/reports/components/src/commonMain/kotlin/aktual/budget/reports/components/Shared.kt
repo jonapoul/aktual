@@ -8,6 +8,7 @@ import aktual.budget.model.DateRangeType
 import aktual.budget.model.NumberFormatConfig
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.LocalCurrencyConfig
@@ -75,12 +76,13 @@ internal fun date(year: Int, month: Month) = YearMonth(year, month)
 // interaction
 val LocalCompactChart = staticCompositionLocalOf { false }
 
+// Vico's default line colours follow the OS dark mode, not the app theme, so set them here
 @Composable
 fun axisLineComponent() =
   if (LocalCompactChart.current) {
     null
   } else {
-    rememberAxisLineComponent(strokeThickness = Hairline)
+    rememberAxisLineComponent(fill = Fill(colors.tableBorder), strokeThickness = Hairline)
   }
 
 @Composable
@@ -88,7 +90,7 @@ fun axisGuidelineComponent() =
   if (LocalCompactChart.current) {
     null
   } else {
-    rememberAxisGuidelineComponent()
+    rememberAxisGuidelineComponent(fill = Fill(colors.tableBorder))
   }
 
 @Composable
@@ -96,7 +98,7 @@ fun axisTickComponent() =
   if (LocalCompactChart.current) {
     rememberAxisTickComponent(fill = Fill(Transparent))
   } else {
-    rememberAxisTickComponent()
+    rememberAxisTickComponent(fill = Fill(colors.tableBorder))
   }
 
 @Composable
@@ -105,7 +107,7 @@ fun axisLabelComponent() =
     null
   } else {
     rememberAxisLabelComponent(
-      style = TextStyle(color = colors.text, fontSize = textSizes.small),
+      style = TextStyle(color = colors.text, fontFamily = fontFamily, fontSize = textSizes.small),
     )
   }
 
@@ -199,7 +201,7 @@ fun rememberMarker(
     }
   val label =
     rememberTextComponent(
-      style = TextStyle(color = colors.text, textAlign = Center),
+      style = TextStyle(color = colors.text, fontFamily = fontFamily, textAlign = Center),
       lineCount = lineCount,
       padding = Insets(8.dp, 4.dp),
       background = labelBackground,
@@ -207,7 +209,7 @@ fun rememberMarker(
     )
   val indicatorFrontComponent =
     rememberShapeComponent(fill = Fill(color = colors.backgroundPage), shape = markerShape)
-  val guideline = rememberAxisGuidelineComponent()
+  val guideline = rememberAxisGuidelineComponent(fill = Fill(colors.tableBorder))
   return rememberDefaultCartesianMarker(
     label = label,
     valueFormatter = valueFormatter,

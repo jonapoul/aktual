@@ -143,7 +143,7 @@ private fun bankSyncSettingsViewModel(id: AccountId) =
   }
 
 @Composable
-private fun BankSyncSettingsScaffold(
+internal fun BankSyncSettingsScaffold(
   state: BankSyncSettingsState,
   onAction: OnAction<BankSyncSettingsAction>,
   modifier: Modifier = Modifier,
@@ -528,7 +528,7 @@ private fun PreviewBankSyncSettingsScaffold(
   params: ColorParams<BankSyncSettingsState>,
 ) = PreviewWithColorParams(params) { BankSyncSettingsScaffold(state = this, onAction = {}) }
 
-private val PreviewEditing =
+internal val PreviewEditing =
   BankSyncSettingsState.Editing(
     accountName = "Current account",
     importTransactions = true,

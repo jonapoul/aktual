@@ -100,7 +100,7 @@ internal fun BankSyncProvidersScreen(
 }
 
 @Composable
-private fun BankSyncProvidersScaffold(
+internal fun BankSyncProvidersScaffold(
   state: BankSyncProvidersState,
   onAction: OnAction<BankSyncProvidersAction>,
   modifier: Modifier = Modifier,
@@ -292,7 +292,7 @@ private fun PreviewBankSyncProvidersScaffold(
   params: ColorParams<BankSyncProvidersState>,
 ) = PreviewWithColorParams(params) { BankSyncProvidersScaffold(state = this, onAction = {}) }
 
-private val PreviewLoaded =
+internal val PreviewLoaded =
   BankSyncProvidersState.Loaded(
     providers =
       persistentListOf(

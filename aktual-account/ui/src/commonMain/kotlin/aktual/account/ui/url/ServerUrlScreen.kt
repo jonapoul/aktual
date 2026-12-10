@@ -133,7 +133,7 @@ private fun ServerUrlError.message(): String =
   }
 
 @Composable
-private fun ServerUrlScaffold(
+internal fun ServerUrlScaffold(
   url: String,
   protocol: Protocol,
   versions: AktualVersions,

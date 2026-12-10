@@ -14,4 +14,8 @@ kotlin {
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))
   }
+
+  desktopTestDependencies {
+    implementation(project(":aktual-test:readme"))
+  }
 }

@@ -140,7 +140,7 @@ private fun metroViewModel(payee: PayeeId?) =
   )
 
 @Composable
-private fun ListRulesScaffold(
+internal fun ListRulesScaffold(
   state: ListRulesState,
   onAction: OnAction<ListRulesAction>,
   modifier: Modifier = Modifier,

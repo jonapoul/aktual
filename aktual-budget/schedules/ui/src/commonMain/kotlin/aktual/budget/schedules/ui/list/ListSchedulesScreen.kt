@@ -168,7 +168,7 @@ private fun Snackbars.showEvent(event: ListSchedulesEvent, viewModel: ListSchedu
   }
 
 @Composable
-private fun ListSchedulesScaffold(
+internal fun ListSchedulesScaffold(
   state: ListSchedulesState,
   showCompleted: Boolean,
   onAction: OnAction<ListSchedulesAction>,

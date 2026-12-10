@@ -143,7 +143,7 @@ private fun linkBankAccountViewModel(id: AccountId?) =
   }
 
 @Composable
-private fun LinkBankAccountScaffold(
+internal fun LinkBankAccountScaffold(
   state: LinkBankAccountState,
   onAction: OnAction<LinkBankAccountAction>,
   modifier: Modifier = Modifier,
@@ -461,10 +461,11 @@ private val PreviewBanks =
     ),
   )
 
-private fun previewLogin(
+internal fun previewLogin(
   banks: LoginBanks = PreviewBanks,
   status: BankLoginStatus = Idle,
   accountType: LoginAccountType? = null,
+  target: LinkTarget = LinkTarget.Existing("Cash"),
 ) =
   previewChoosing(
     accounts =
@@ -472,6 +473,7 @@ private fun previewLogin(
         BankLogin(persistentListOf("GB", "IE"), country = "GB", banks, status, accountType),
       ),
     selected = if (accountType == null) GoCardless else EnableBanking,
+    target = target,
   )
 
 private fun previewChoosing(

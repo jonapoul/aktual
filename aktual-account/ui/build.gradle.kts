@@ -12,6 +12,10 @@ kotlin {
     implementation(project(":aktual-logging"))
   }
 
+  desktopTestDependencies {
+    implementation(project(":aktual-test:readme"))
+  }
+
   androidHostTestDependencies {
     implementation(project(":aktual-prefs:impl"))
   }

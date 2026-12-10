@@ -263,7 +263,7 @@ private fun budgetViewModel(month: YearMonth?) =
   }
 
 @Composable
-private fun BudgetScaffold(
+internal fun BudgetScaffold(
   state: BudgetState,
   onAction: OnAction<BudgetAction>,
   modifier: Modifier = Modifier,

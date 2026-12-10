@@ -58,7 +58,7 @@ private val ICON_SIZE = 12.dp
 private val PADDING = PaddingValues(vertical = 3.dp, horizontal = 8.dp)
 
 @Composable
-internal fun BottomStatusBar(
+fun BottomStatusBar(
   state: Visible,
   attrs: BottomBarThemeAttrs,
   onClickSyncState: () -> Unit,

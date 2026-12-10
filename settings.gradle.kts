@@ -273,6 +273,7 @@ include(
   ":aktual-test:android",
   ":aktual-test:api",
   ":aktual-test:compose",
+  ":aktual-test:readme",
   ":aktual-test:smoke",
   ":aktual-theme",
   ":aktual-theme:impl",

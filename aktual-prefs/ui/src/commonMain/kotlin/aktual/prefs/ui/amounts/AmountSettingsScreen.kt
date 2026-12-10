@@ -49,7 +49,7 @@ fun AmountSettingsScreen(
 }
 
 @Composable
-private fun AmountSettingsScaffold(
+internal fun AmountSettingsScaffold(
   state: AmountSettingsState,
   onBack: () -> Unit,
   highlight: SettingsHighlight? = null,

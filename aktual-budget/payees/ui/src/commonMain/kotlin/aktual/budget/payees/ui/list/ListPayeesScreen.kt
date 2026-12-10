@@ -140,7 +140,7 @@ internal fun ListPayeesScreen(
 }
 
 @Composable
-private fun ListPayeesScaffold(
+internal fun ListPayeesScaffold(
   state: ListPayeesState,
   onAction: OnAction<ListPayeesAction>,
   modifier: Modifier = Modifier,

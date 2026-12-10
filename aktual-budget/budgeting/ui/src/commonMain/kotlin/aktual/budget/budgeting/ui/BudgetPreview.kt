@@ -16,7 +16,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 
-private fun category(
+internal fun category(
   name: String,
   budgeted: Double,
   spent: Double,
@@ -34,7 +34,7 @@ private fun category(
     carryover = carryover,
   )
 
-private fun group(
+internal fun group(
   name: String,
   vararg categories: CategoryRow,
   isCollapsed: Boolean = false,

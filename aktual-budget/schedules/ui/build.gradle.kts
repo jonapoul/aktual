@@ -17,4 +17,8 @@ kotlin {
     implementation(project(":aktual-core:ui"))
     implementation(project(":aktual-prefs:components"))
   }
+
+  desktopTestDependencies {
+    implementation(project(":aktual-test:readme"))
+  }
 }

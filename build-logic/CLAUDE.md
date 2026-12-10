@@ -12,7 +12,7 @@ Gradle convention plugins that centralize build config. Included build - `settin
 |----|-----------------|
 | `aktual.module.kotlin` | KMP with the Android library and `desktop` JVM targets, default hierarchy plus a `jvmShared` group over both, lint, Metro DI, Robolectric setup, coroutines, test deps (android ones including `:aktual-test:android`) |
 | `aktual.module.android` | `ModuleAndroidLibrary`: plain (non-KMP) Android library with lint, Robolectric unit tests and test deps. For android-only code like platform bindings |
-| `aktual.module.compose` | `kotlin` + Compose compiler/resources + Material3 + compose test deps |
+| `aktual.module.compose` | `kotlin` + Compose compiler/resources + Material3 + compose test deps, plus a `readmeScreenshots` task that runs the module's `ReadmeScreenshots` tests (which `desktopTest` skips) and writes into `docs/img` |
 | `aktual.module.viewmodel` | `kotlin` + Compose compiler + Molecule + lifecycle-viewmodel, plus `aktual-test` for tests |
 | `aktual.module.jvm` | JVM-only (no KMP, no Android) + style + test deps |
 

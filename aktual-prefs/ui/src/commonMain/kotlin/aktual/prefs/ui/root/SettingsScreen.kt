@@ -96,7 +96,7 @@ fun SettingsScreen(
 
 // Settings synced with the open budget come first, then the ones only stored on this device
 @Composable
-private fun SettingsScaffold(
+internal fun SettingsScaffold(
   budgetName: String?,
   showUpdateSettings: Boolean,
   onAction: OnAction<SettingsAction>,

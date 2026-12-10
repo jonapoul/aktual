@@ -129,7 +129,7 @@ internal fun ManageAccountsScreen(
 }
 
 @Composable
-private fun ManageAccountsScaffold(
+internal fun ManageAccountsScaffold(
   state: ManageAccountsState,
   isRoot: Boolean,
   onAction: OnAction<ManageAccountsAction>,

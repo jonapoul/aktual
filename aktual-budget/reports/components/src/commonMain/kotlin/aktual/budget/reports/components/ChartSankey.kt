@@ -11,6 +11,7 @@ import aktual.budget.reports.vm.limitTo
 import aktual.core.l10n.Strings
 import aktual.core.model.Percent
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
@@ -38,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,11 +62,13 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlin.math.max
@@ -123,17 +127,18 @@ private fun Header(data: SankeyData, modifier: Modifier = Modifier) =
   }
 
 @Composable
+@ReadOnlyComposable
+private fun labelStyle(size: TextUnit, weight: FontWeight? = null) =
+  TextStyle(color = colors.text, fontFamily = fontFamily, fontSize = size, fontWeight = weight)
+
+@Composable
 private fun Chart(data: SankeyData, modifier: Modifier = Modifier) =
   BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     val compact = LocalCompactChart.current
     val textMeasurer = rememberTextMeasurer()
     val theme = colors
-    val nameStyle =
-      remember(theme) {
-        TextStyle(color = theme.text, fontSize = textSizes.small, fontWeight = Bold)
-      }
-    val valueStyle =
-      remember(theme) { TextStyle(color = theme.text, fontSize = textSizes.extraSmall) }
+    val nameStyle = labelStyle(textSizes.small, Bold)
+    val valueStyle = labelStyle(textSizes.extraSmall)
     val labels = data.nodes.map { it.label.string() }
     val values =
       data.nodes.map { node ->
