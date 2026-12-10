@@ -7,15 +7,14 @@ import aktual.core.model.PingStateHolder
 import aktual.core.model.ServerUrl
 import aktual.core.utils.LoopController
 import aktual.core.utils.runSuspendCatching
-import aktual.di.Closeable
-import aktual.di.Initializable
 import aktual.di.ServerChosenCoroutineScope
 import aktual.di.ServerChosenScope
 import aktual.log
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.OnGraphClose
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
-import dev.zacsweers.metro.binding
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -25,15 +24,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@Inject
 @SingleIn(ServerChosenScope::class)
-@ContributesIntoSet(
-  ServerChosenScope::class,
-  binding<@ForScope(ServerChosenScope::class) Initializable>(),
-)
-@ContributesIntoSet(
-  ServerChosenScope::class,
-  binding<@ForScope(ServerChosenScope::class) Closeable>(),
-)
 class ServerPinger(
   private val scope: ServerChosenCoroutineScope,
   private val healthApi: HealthApi,
@@ -41,12 +33,12 @@ class ServerPinger(
   private val pingStateHolder: PingStateHolder,
   private val foregroundState: ForegroundStateHolder,
   private val loopController: LoopController,
-) : Initializable, Closeable {
+) {
   private var job: Job? = null
   private var consecutiveFailures = 0
   private var lastSuccess: TimeMark? = null
 
-  override fun initialize() {
+  fun initialize() {
     log.d { "initialize: pinging $serverUrl" }
     job?.cancel()
     job = scope.launch {
@@ -62,7 +54,7 @@ class ServerPinger(
     }
   }
 
-  override fun close() {
+  fun close() {
     log.d { "close: stopped pinging $serverUrl" }
     job?.cancel()
     job = null
@@ -114,5 +106,12 @@ class ServerPinger(
     // after the first call, effectively a minimum 5sec delay between calls
     val BEFORE_DELAY = 2.seconds
     val AFTER_DELAY = 3.seconds
+  }
+
+  @ContributesTo(ServerChosenScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initServerPinger(pinger: ServerPinger) = pinger.initialize()
+
+    @OnGraphClose fun closeServerPinger(pinger: ServerPinger) = pinger.close()
   }
 }

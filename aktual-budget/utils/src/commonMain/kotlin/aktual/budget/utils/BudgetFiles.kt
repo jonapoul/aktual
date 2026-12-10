@@ -4,7 +4,6 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.LocalBudget
 import aktual.core.model.ServerUrl
-import aktual.di.Closeable
 import kotlinx.serialization.json.Json
 import okio.FileSystem
 import okio.Path
@@ -15,7 +14,7 @@ import okio.buffer
  * Local-only budgets, the demo and budgets from before the split live in the shared folder, which
  * every server sees. Lookups taking a server check its folder first, then the shared one.
  */
-class BudgetFiles(val fileSystem: FileSystem, val directoryPath: Path) : Closeable {
+class BudgetFiles(val fileSystem: FileSystem, val directoryPath: Path) : AutoCloseable {
   override fun close() {
     val tmpDir = tmp(mkdirs = false)
     fileSystem.deleteRecursively(tmpDir)

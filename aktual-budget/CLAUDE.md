@@ -24,7 +24,7 @@ Everything that works on an open budget: its data, sync, and the screens inside 
 - Server details come from the `BudgetServer` the graph is created with: `Remote(url, token)` or `None`. Code needing the server injects `BudgetServer` and handles `None`, e.g. by hiding or disabling the feature (see `BankSyncViewModel`).
 - The graph also provides `BudgetId`, `DbMetadata` and the `SqlDriver`, which closes with the graph.
 - VMs needing the open budget use `@ContributesIntoMap(BudgetScope::class)`. Long-running work uses `BudgetCoroutineScope`.
-- Lifecycle hooks use `binding<@ForScope(BudgetScope::class) Initializable>()` / `Closeable`, like `ScheduleAdvancer` and `BudgetSyncImpl`.
+- Lifecycle hooks use Metro's `@OnGraphInit` / `@OnGraphClose` in a `@ContributesTo(BudgetScope::class)` interface, nested in the class as `Lifecycle`, like `ScheduleAdvancer.Lifecycle` and `BudgetSyncImpl.Lifecycle`.
 
 ## Screens
 

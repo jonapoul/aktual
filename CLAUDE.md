@@ -91,7 +91,7 @@ Scopes: `AppScope` (app singletons), `ServerChosenScope` (after server URL is se
 
 Graphs: All graphs implement `AktualGraph`. Hierarchy: `AppGraph` (root) → `ServerChosenGraph` → `LoggedInGraph`, plus `AppGraph` → `BudgetGraph`. `BudgetGraph` hangs off the app graph so budgets can open without a server, so it can't see server-chosen/logged-in bindings (see [aktual-budget](aktual-budget/CLAUDE.md)). Open run levels are still ordered app → server-chosen → logged-in → budget, and the VM factory merges every open level's VMs. Graph types live in `aktual-di:runlevel`.
 
-Graph lifecycle hooks (`Closeable` / `Initializable` set contributions) must be qualified with the contributing scope, e.g. `binding<@ForScope(BudgetScope::class) Closeable>()`. Unqualified, child graphs inherit parent contributions, so closing a child would close its parents' resources too.
+Graph lifecycle hooks use Metro's `@OnGraphInit` / `@OnGraphClose` on functions of a `@ContributesTo(<Scope>::class) interface Lifecycle` nested in the class, taking the instance as a parameter, like `BudgetSyncImpl.Lifecycle`. Init hooks run while the graph is created, which for `AppScope` is on the main thread at app start, so launch slow work in the background. Closing a graph cancels its `CoroutineScope` (`AktualGraph.cancelCoroutineScope`) and closes its graph extensions.
 
 Each scope has its own `CoroutineScope`, cancelled when its graph closes. Inject `AppCoroutineScope` / `ServerChosenCoroutineScope` / `LoggedInCoroutineScope` / `BudgetCoroutineScope`, matching the lifetime the work should have. A plain `CoroutineScope` isn't bound, and the `InjectedRawCoroutineScope` detekt rule flags injecting one.
 

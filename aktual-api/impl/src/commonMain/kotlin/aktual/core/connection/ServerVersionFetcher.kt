@@ -7,15 +7,14 @@ import aktual.core.model.PingStateHolder
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.LoopController
 import aktual.core.utils.runSuspendCatching
-import aktual.di.Closeable
-import aktual.di.Initializable
 import aktual.di.ServerChosenCoroutineScope
 import aktual.di.ServerChosenScope
 import aktual.log
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.OnGraphClose
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
-import dev.zacsweers.metro.binding
 import io.ktor.client.plugins.ResponseException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
@@ -25,15 +24,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Inject
 @SingleIn(ServerChosenScope::class)
-@ContributesIntoSet(
-  ServerChosenScope::class,
-  binding<@ForScope(ServerChosenScope::class) Initializable>(),
-)
-@ContributesIntoSet(
-  ServerChosenScope::class,
-  binding<@ForScope(ServerChosenScope::class) Closeable>(),
-)
 class ServerVersionFetcher(
   private val scope: ServerChosenCoroutineScope,
   private val contexts: CoroutineContexts,
@@ -42,10 +34,10 @@ class ServerVersionFetcher(
   private val loopController: LoopController,
   private val pingStateHolder: PingStateHolder,
   private val foregroundState: ForegroundStateHolder,
-) : Initializable, Closeable {
+) {
   private var job: Job? = null
 
-  override fun initialize() {
+  fun initialize() {
     log.v { "initialize" }
     job = scope.launch {
       // Fetched again on resume, in case the server was updated while the app was in the
@@ -60,7 +52,7 @@ class ServerVersionFetcher(
     }
   }
 
-  override fun close() {
+  fun close() {
     log.v { "close" }
     job?.cancel()
     job = null
@@ -90,5 +82,12 @@ class ServerVersionFetcher(
 
   private companion object {
     val RETRY_DELAY = 3.seconds
+  }
+
+  @ContributesTo(ServerChosenScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initServerVersionFetcher(fetcher: ServerVersionFetcher) = fetcher.initialize()
+
+    @OnGraphClose fun closeServerVersionFetcher(fetcher: ServerVersionFetcher) = fetcher.close()
   }
 }

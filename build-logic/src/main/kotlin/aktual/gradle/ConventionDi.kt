@@ -10,6 +10,7 @@ import dev.zacsweers.metro.gradle.MetroPluginExtension
 import dev.zacsweers.metro.gradle.RequiresIdeSupport
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.commonMainDependencies
+import org.gradle.kotlin.dsl.optIn
 
 class ConventionDi : ProjectPlugin {
   override fun Project.applyTo() {
@@ -23,6 +24,7 @@ class ConventionDi : ProjectPlugin {
     }
 
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+      optIn("dev.zacsweers.metro.ExperimentalMetroApi")
       kotlin {
         commonMainDependencies {
           api(libs["metro.runtime"])

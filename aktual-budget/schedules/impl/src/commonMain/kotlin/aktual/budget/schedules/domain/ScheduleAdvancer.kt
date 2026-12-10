@@ -21,11 +21,10 @@ import aktual.core.utils.Calendar
 import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
-import aktual.di.Initializable
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
 import kotlinx.coroutines.currentCoroutineContext
@@ -46,7 +45,6 @@ import kotlinx.datetime.LocalDate
  */
 @SingleIn(BudgetScope::class)
 @ContributesBinding(BudgetScope::class, binding<UnpostedSchedules>())
-@ContributesIntoSet(BudgetScope::class, binding<@ForScope(BudgetScope::class) Initializable>())
 class ScheduleAdvancer
 internal constructor(
   private val scheduleDao: ScheduleDao,
@@ -58,13 +56,13 @@ internal constructor(
   private val poster: SchedulePoster,
   private val scope: BudgetCoroutineScope,
   private val calendar: Calendar,
-) : Initializable, UnpostedSchedules {
+) : UnpostedSchedules {
   private val mutex = Mutex()
   private val mutableHasUnposted = MutableStateFlow(false)
   override val hasUnposted: StateFlow<Boolean> = mutableHasUnposted.asStateFlow()
   private var dismissed = false
 
-  override fun initialize() {
+  fun initialize() {
     scope.launch { syncEvents.completed.collect(::onSyncCompleted) }
   }
 
@@ -219,5 +217,10 @@ internal constructor(
 
   private companion object {
     val Postable = setOf<ScheduleStatus>(Paid, Due, Missed)
+  }
+
+  @ContributesTo(BudgetScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initScheduleAdvancer(advancer: ScheduleAdvancer) = advancer.initialize()
   }
 }

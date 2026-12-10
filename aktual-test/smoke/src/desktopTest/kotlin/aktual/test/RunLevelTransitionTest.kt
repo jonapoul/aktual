@@ -9,13 +9,11 @@ import aktual.di.ServerChosenGraph
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
-import assertk.assertions.containsNone
 import assertk.assertions.doesNotContain
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
-import assertk.assertions.isNotEmpty
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import dev.zacsweers.metro.createDynamicGraph
@@ -132,24 +130,6 @@ class RunLevelTransitionTest {
     assertThat(budgetScope.isActive).isFalse()
     assertThat(serverChosenScope.isActive).isTrue()
     assertThat(appGraph.coroutineScope.isActive).isTrue()
-  }
-
-  // Child graphs inherited their parents' lifecycle hooks, so each hook also ran for every level
-  // below its own
-  @Test
-  fun childGraphsDontHoldParentLifecycleHooks() {
-    val serverChosen = requireNotNull(appGraph.runLevelState[ServerChosenGraph::class])
-    val loggedIn = requireNotNull(appGraph.runLevelState[LoggedInGraph::class])
-    val budget = requireNotNull(appGraph.runLevelState[BudgetGraph::class])
-    val parentCloseables = serverChosen.closeables.toTypedArray()
-    val parentInitializables = serverChosen.initializables.toTypedArray()
-    assertThat(parentCloseables).isNotEmpty()
-    assertThat(parentInitializables).isNotEmpty()
-
-    for (child in listOf(loggedIn, budget)) {
-      assertThat(child.closeables).containsNone(*parentCloseables)
-      assertThat(child.initializables).containsNone(*parentInitializables)
-    }
   }
 
   // Logging out from a budget then back in re-entered the server-chosen level without first popping

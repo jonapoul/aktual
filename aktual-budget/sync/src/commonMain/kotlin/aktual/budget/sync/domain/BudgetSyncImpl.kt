@@ -14,13 +14,12 @@ import aktual.core.model.ForegroundStateHolder
 import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
-import aktual.di.Closeable
-import aktual.di.Initializable
 import aktual.log
 import aktual.prefs.AppPreferences
 import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.OnGraphClose
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
 import kotlin.time.Duration.Companion.seconds
@@ -35,8 +34,6 @@ import kotlinx.coroutines.launch
 
 @SingleIn(BudgetScope::class)
 @ContributesBinding(BudgetScope::class, binding<BudgetSync>())
-@ContributesIntoSet(BudgetScope::class, binding<@ForScope(BudgetScope::class) Initializable>())
-@ContributesIntoSet(BudgetScope::class, binding<@ForScope(BudgetScope::class) Closeable>())
 class BudgetSyncImpl
 internal constructor(
   private val syncStateHolder: SyncStateHolder,
@@ -48,12 +45,12 @@ internal constructor(
   private val budgetMetadata: BudgetLocalPreferences,
   private val syncEvents: SyncEvents,
   private val foregroundState: ForegroundStateHolder,
-) : BudgetSync, Initializable, Closeable {
+) : BudgetSync {
   private var syncJob: Job? = null
   private var inactiveJob: Job? = null
 
   // Fetch anything that changed on the server since the budget was last open
-  override fun initialize() {
+  fun initialize() {
     scope.launch { rebuildScheduleJsonPaths() }
     schedule()
     // Fetch what changed on other devices while the app was in the background
@@ -90,7 +87,7 @@ internal constructor(
     update(Inactive)
   }
 
-  override fun close() {
+  fun close() {
     cancel()
     syncHistoryHolder.clear()
   }
@@ -161,5 +158,12 @@ internal constructor(
 
   private companion object {
     val INACTIVE_DELAY = 2.seconds
+  }
+
+  @ContributesTo(BudgetScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initBudgetSync(sync: BudgetSyncImpl) = sync.initialize()
+
+    @OnGraphClose fun closeBudgetSync(sync: BudgetSyncImpl) = sync.close()
   }
 }
