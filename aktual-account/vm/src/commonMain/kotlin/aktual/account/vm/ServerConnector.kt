@@ -12,9 +12,11 @@ import aktual.core.utils.isMissingFor
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.di.RunLevelController
+import aktual.di.ServerChosenScope
 import aktual.log
 import aktual.prefs.AppPreferences
 import aktual.prefs.delete
+import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
@@ -51,7 +53,7 @@ internal class ServerConnector(
 
     val serverChosenGraph = runLevelController.onServerChosen(url)
     preferences.serverUrl.set(url)
-    val accountApi = serverChosenGraph[AccountApi::class]
+    val accountApi = (serverChosenGraph as AccountApiAccessor).accountApi
     return checkIfNeedsBootstrap(url, accountApi, isPermissionMissing)
   }
 
@@ -110,4 +112,11 @@ internal class ServerConnector(
       else -> ConfirmResult.Failed(reason = e.requireMessage())
     }
   }
+}
+
+// The server-chosen graph is created after this class is injected, so its AccountApi is fetched
+// from the graph
+@ContributesTo(ServerChosenScope::class)
+interface AccountApiAccessor {
+  val accountApi: AccountApi
 }

@@ -101,15 +101,15 @@ internal abstract class TransactionsViewModelTestBase {
       init(listOf(appGraph))
       onServerChosen(Demo)
       onLoggedIn(TOKEN)
-      val budgetGraph = onBudget(BUDGET_ID, METADATA)
-      accounts = budgetGraph[AccountDao::class]
-      transactions = budgetGraph[TransactionDao::class]
-      payees = budgetGraph[PayeeDao::class]
-      categories = budgetGraph[CategoryDao::class]
-      tags = budgetGraph[TagsDao::class]
-      sync = budgetGraph[SyncDao::class]
-      bankSync = budgetGraph[FakeBankSyncController::class]
-      newTransactions = budgetGraph[FakeNewTransactions::class]
+      val budgetGraph = onBudget(BUDGET_ID, METADATA) as TestBudgetAccessors
+      accounts = budgetGraph.accounts
+      transactions = budgetGraph.transactions
+      payees = budgetGraph.payees
+      categories = budgetGraph.categories
+      tags = budgetGraph.tags
+      sync = budgetGraph.sync
+      bankSync = budgetGraph.bankSync
+      newTransactions = budgetGraph.newTransactions
     }
 
     // add some utility entities
