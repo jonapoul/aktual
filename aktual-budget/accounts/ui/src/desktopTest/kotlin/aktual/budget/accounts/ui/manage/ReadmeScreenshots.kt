@@ -38,7 +38,8 @@ class ReadmeScreenshots {
       val total = accounts.toList().sumOf { it.balance }
       return AccountSection(
         total = total,
-        groups = persistentListOf(ManagedGroup(null, "", total, accounts.toList().toPersistentList())),
+        groups =
+          persistentListOf(ManagedGroup(null, "", total, accounts.toList().toPersistentList())),
       )
     }
 

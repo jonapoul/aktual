@@ -11,7 +11,11 @@ import kotlin.test.Test
 class ReadmeScreenshots {
   @Test
   fun amounts() =
-    readmeScreenshot("feature_settings_amounts", budgetName = Demo.BUDGET_NAME, colors = LightColors) {
+    readmeScreenshot(
+      "feature_settings_amounts",
+      budgetName = Demo.BUDGET_NAME,
+      colors = LightColors,
+    ) {
       AmountSettingsScaffold(
         onBack = {},
         state =

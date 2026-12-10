@@ -165,8 +165,7 @@ class ReadmeScreenshots {
                   row(Categories.INCOME, budgeted = 0.0, balance = 0.0),
                   row(Categories.MISC, budgeted = 0.0, balance = 0.0),
                 ),
-              banners =
-                persistentListOf(Banner.Overspent(count = 4, total = Amount(-1_129.81))),
+              banners = persistentListOf(Banner.Overspent(count = 4, total = Amount(-1_129.81))),
             ),
           ),
         showSpent = false,

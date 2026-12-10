@@ -56,8 +56,7 @@ class ReadmeScreenshots {
 
     fun payee(name: String) = condition(Payee, Is, JsonPrimitive(name), Id)
 
-    fun account(name: String) =
-      condition(Account, Is, JsonPrimitive(name), Id)
+    fun account(name: String) = condition(Account, Is, JsonPrimitive(name), Id)
 
     fun amount(operator: Operator, cents: Long) =
       condition(Amount, operator, JsonPrimitive(cents), ConditionType.Number)
