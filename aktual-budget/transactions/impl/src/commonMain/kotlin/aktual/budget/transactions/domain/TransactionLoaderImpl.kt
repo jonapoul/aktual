@@ -2,6 +2,7 @@ package aktual.budget.transactions.domain
 
 import aktual.budget.db.dao.TransactionDao
 import aktual.budget.db.dao.TransactionRow
+import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.TransactionId
 import aktual.di.BudgetScope
@@ -10,6 +11,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 @Inject
 @ContributesBinding(BudgetScope::class)
@@ -50,4 +52,14 @@ class TransactionLoaderImpl(private val transactionDao: TransactionDao) : Transa
 
   override fun observe(id: TransactionId): Flow<LoadedTransaction?> =
     transactionDao.observeChanges().map { load(id) }.distinctUntilChanged()
+
+  override fun observeBalanceBefore(
+    id: TransactionId,
+    account: AccountId,
+    date: LocalDate,
+  ): Flow<Amount> =
+    transactionDao
+      .observeChanges()
+      .map { Amount(transactionDao.balanceBeforeAt(id, account, date)) }
+      .distinctUntilChanged()
 }

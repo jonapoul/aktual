@@ -115,8 +115,6 @@ internal fun EditTransactionForm(
   scrollState: ScrollState,
   contentPadding: PaddingValues,
   modifier: Modifier = Modifier,
-  // The account's balance after the saved transaction, if it's been saved
-  balance: Amount? = null,
   changedElsewhere: ChangedElsewhere? = null,
 ) {
   val draft = form.draft
@@ -210,7 +208,7 @@ internal fun EditTransactionForm(
           )
         }
 
-        balance?.let { BalanceAfter(it) }
+        form.balanceAfter?.let { BalanceAfter(it) }
       }
 
       // Leaves room to scroll the fields clear of the keypad, or of the FABs

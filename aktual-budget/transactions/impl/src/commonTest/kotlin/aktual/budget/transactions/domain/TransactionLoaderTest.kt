@@ -18,6 +18,7 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.test.Test
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 
 internal class TransactionLoaderTest {
@@ -138,6 +139,40 @@ internal class TransactionLoaderTest {
     }
 
     assertThat(ids.map { loader().load(it)?.balanceAfter }).containsExactly(100L, 120L, 123L, 4000L)
+  }
+
+  @Test
+  fun `Balance before leaves the transaction out, wherever it's moved`() = runWriterTest {
+    insertAccount(ACCOUNT)
+    insertAccount(OTHER)
+    val (older, middle, newer) =
+      writer.write {
+        listOf(
+          insert(
+            NewTransaction(
+              account = ACCOUNT,
+              date = LocalDate(2026, 9, 14),
+              amount = Amount(100),
+              sortOrder = 0,
+            ),
+          ),
+          insert(
+            NewTransaction(account = ACCOUNT, date = DATE, amount = Amount(20), sortOrder = 1),
+          ),
+          insert(NewTransaction(account = ACCOUNT, date = DATE, amount = Amount(3), sortOrder = 2)),
+        )
+      }
+    writer.write { insert(NewTransaction(account = OTHER, date = DATE, amount = Amount(4000))) }
+
+    suspend fun before(id: TransactionId, account: AccountId, date: LocalDate) =
+      loader().observeBalanceBefore(id, account, date).first()
+
+    assertThat(before(middle, ACCOUNT, DATE)).isEqualTo(Amount(100))
+    assertThat(before(newer, ACCOUNT, DATE)).isEqualTo(Amount(120))
+    assertThat(before(older, ACCOUNT, DATE)).isEqualTo(Amount(0))
+    assertThat(before(newer, ACCOUNT, LocalDate(2026, 9, 1))).isEqualTo(Amount(0))
+    assertThat(before(older, ACCOUNT, LocalDate(2026, 12, 1))).isEqualTo(Amount(23))
+    assertThat(before(older, OTHER, LocalDate(2026, 12, 1))).isEqualTo(Amount(4000))
   }
 
   @Test

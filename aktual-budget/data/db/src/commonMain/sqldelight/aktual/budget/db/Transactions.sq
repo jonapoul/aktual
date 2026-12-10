@@ -501,6 +501,26 @@ SELECT IFNULL(SUM(vt.amount), 0)
       ))
     );
 
+-- As balanceAfter, but with the transaction moved to :date in :account and leaving out its own
+-- amount, so its editor can add the amount being typed
+balanceBeforeAt:
+SELECT IFNULL(SUM(vt.amount), 0)
+  FROM v_transactions_internal_alive AS vt
+  INNER JOIN v_transactions_internal_alive AS me ON me.id = :id
+  WHERE vt.account = :account AND
+    vt.id != me.id AND
+    IFNULL(vt.is_child, 0) = 0 AND (
+      vt.date < :date OR (vt.date = :date AND (
+        IFNULL(vt.starting_balance_flag, 0) > IFNULL(me.starting_balance_flag, 0) OR (
+          IFNULL(vt.starting_balance_flag, 0) = IFNULL(me.starting_balance_flag, 0) AND (
+            IFNULL(vt.sort_order, 0) < IFNULL(me.sort_order, 0) OR (
+              IFNULL(vt.sort_order, 0) = IFNULL(me.sort_order, 0) AND vt.id > me.id
+            )
+          )
+        )
+      ))
+    );
+
 -- The live children of these split parents, in the order they were entered. As with getChildIds,
 -- parent_id comes from the table since SQLDelight can't type the view's
 getChildrenOf:

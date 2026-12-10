@@ -529,6 +529,39 @@ class EditTransactionViewModelTest {
   }
 
   @Test
+  fun `The balance after follows the draft's amount, date and account`() =
+    runDatabaseTest { scope ->
+      insertEntities()
+      val dao = TransactionDao(this)
+      dao.insertTransaction("old", "a", "a", "a", date = LocalDate(2025, 1, 1), amount = 10.0)
+      dao.insertTransaction("t", account = "a", category = "a", payee = "a", amount = 100.0)
+      dao.insertTransaction("b", "b", "a", "a", date = LocalDate(2025, 1, 1), amount = 1000.0)
+      val viewModel = createViewModel(scope, id = "t")
+
+      viewModel.state.test {
+        assertThat(awaitEdit().balanceAfter).isEqualTo(Amount(110.0))
+
+        viewModel.setAmount(Amount(50.0))
+        assertThat(awaitEditUntil { it.draft.amount == Amount(50.0) }.balanceAfter)
+          .isEqualTo(Amount(60.0))
+
+        viewModel.setDate(LocalDate(2024, 12, 1))
+        assertThat(awaitEditUntil { it.balanceAfter == Amount(50.0) }.draft.date)
+          .isEqualTo(LocalDate(2024, 12, 1))
+
+        viewModel.setAccount(AccountId("b"))
+        assertThat(awaitEditUntil { it.draft.account == AccountId("b") && it.balanceAfter != null })
+          .prop(TransactionForm::balanceAfter)
+          .isEqualTo(Amount(50.0))
+
+        viewModel.setDate(DATE_1)
+        assertThat(awaitEditUntil { it.balanceAfter == Amount(1050.0) }.draft.date)
+          .isEqualTo(DATE_1)
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
+
+  @Test
   fun `Saving writes the changed fields and leaves nothing unsaved`() = runDatabaseTest { scope ->
     insertEntities()
     TransactionDao(this).insertTransaction("t", account = "a", category = "a", payee = "a")
@@ -2042,6 +2075,14 @@ class EditTransactionViewModelTest {
         cleanup_def = null,
       ),
     )
+
+  private suspend fun ReceiveTurbine<EditTransactionState>.awaitEditUntil(
+    predicate: (TransactionForm) -> Boolean,
+  ): TransactionForm {
+    var edit = awaitEdit()
+    while (!predicate(edit)) edit = awaitEdit()
+    return edit
+  }
 
   private suspend fun ReceiveTurbine<EditTransactionState>.awaitEdit(): TransactionForm {
     var mode = awaitLoaded().mode
