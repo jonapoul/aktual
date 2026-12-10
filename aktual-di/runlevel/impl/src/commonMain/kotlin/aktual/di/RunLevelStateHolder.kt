@@ -23,10 +23,7 @@ import kotlinx.coroutines.flow.update
 @ContributesBinding(AppScope::class, binding<RunLevelController>())
 @ContributesBinding(AppScope::class, binding<RunLevelState>())
 class RunLevelStateHolder internal constructor(private val driverFactory: SqlDriverFactory) :
-  StateHolder<List<AktualGraph>>(initialState = emptyList()),
-  Closeable,
-  RunLevelState,
-  RunLevelController {
+  StateHolder<List<AktualGraph>>(initialState = emptyList()), RunLevelState, RunLevelController {
   override fun viewModelFactory(): Flow<MetroViewModelFactory> = mapNotNull { levels ->
     levels.takeIf { it.isNotEmpty() }?.let(::RunLevelViewModelFactory)
   }
@@ -56,14 +53,12 @@ class RunLevelStateHolder internal constructor(private val driverFactory: SqlDri
 
   override fun init(graphs: List<AktualGraph>) {
     assertAllDistinct(graphs)
-    graphs.forEach { it.initialize() }
     closeAll(value)
     update { graphs.sorted() }
   }
 
   override fun onServerChosen(url: ServerUrl): ServerChosenGraph {
     val serverChosenGraph = value[AppGraph::class].serverChosenGraphFactory.create(url)
-    serverChosenGraph.initialize()
     // Replace any existing server-chosen level (and everything below it) so re-entering this level
     // - e.g. logging out and back in - doesn't stack a second graph of the same type
     update { levels ->
@@ -74,7 +69,6 @@ class RunLevelStateHolder internal constructor(private val driverFactory: SqlDri
 
   override fun onLoggedIn(token: Token): LoggedInGraph {
     val loggedInGraph = value[ServerChosenGraph::class].loggedInGraphFactory.create(token)
-    loggedInGraph.initialize()
     update { levels ->
       (levels.popTo<ServerChosenGraph>() + loggedInGraph).also(::assertAllDistinct).sorted()
     }
@@ -102,7 +96,6 @@ class RunLevelStateHolder internal constructor(private val driverFactory: SqlDri
   ): BudgetGraph {
     val driver = driverFactory.create(id, server.urlOrNull)
     val budgetGraph = value[AppGraph::class].budgetGraphFactory.create(id, server, metadata, driver)
-    budgetGraph.initialize()
     update { levels -> (parents(levels) + budgetGraph).also(::assertAllDistinct).sorted() }
     return budgetGraph
   }

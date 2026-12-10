@@ -14,6 +14,10 @@ import aktual.budget.banksync.vm.settings.BankSyncSettingsViewModel
 import aktual.budget.budgeting.vm.BudgetViewModel
 import aktual.budget.home.vm.HomeViewModel
 import aktual.budget.list.vm.ListBudgetsViewModel
+import aktual.budget.navrail.vm.BudgetNavRailViewModel
+import aktual.budget.navrail.vm.ExportBudgetViewModel
+import aktual.budget.navrail.vm.MissingBudgetViewModel
+import aktual.budget.navrail.vm.UploadBudgetViewModel
 import aktual.budget.payees.vm.edit.EditPayeeViewModel
 import aktual.budget.payees.vm.list.ListPayeesViewModel
 import aktual.budget.payees.vm.locations.ListPayeeLocationsViewModel
@@ -161,7 +165,11 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
 
   @Test fun budgetList() = testVm<ListBudgetsViewModel>()
 
+  @Test fun budgetNavRail() = testVm<BudgetNavRailViewModel>()
+
   @Test fun createAccount() = testVm<CreateAccountViewModel>()
+
+  @Test fun exportBudget() = testVm<ExportBudgetViewModel>()
 
   @Test fun formatSettings() = testVm<FormatSettingsViewModel>()
 
@@ -187,6 +195,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
 
   @Test fun metrics() = testVm<MetricsViewModel>()
 
+  @Test fun missingBudget() = testVm<MissingBudgetViewModel>()
+
   @Test fun password() = testVm<ChangePasswordViewModel>()
 
   @Test fun reportDashboard() = testVm<ReportsDashboardViewModel>()
@@ -196,6 +206,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun searchSettings() = testSavedStateVM<SearchSettingsViewModel>()
 
   @Test fun settings() = testVm<SettingsViewModel>()
+
+  @Test fun uploadBudget() = testVm<UploadBudgetViewModel>()
 
   @Test fun securitySettings() = testVm<SecuritySettingsViewModel>()
 

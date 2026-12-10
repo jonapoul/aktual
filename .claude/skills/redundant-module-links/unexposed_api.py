@@ -90,6 +90,12 @@ def closure(links, start):
 
 GRAPH_MODULES = [":aktual-app:android", ":aktual-app:desktop"]
 
+# api links kept on purpose even though the module's public API doesn't use them
+KEEP_API = {
+  # Many modules get di:core's scopes through budget:utils instead of declaring it themselves
+  (":aktual-budget:utils", ":aktual-di:core"),
+}
+
 
 def contributing_modules(dirs):
   return {
@@ -134,6 +140,8 @@ def main():
     text = open(path).read() if os.path.exists(path) else ""
     for dep, configs in sorted(links[module].items()):
       if not is_api(configs) or text.count(f'api(project("{dep}"))') != 1:
+        continue
+      if (module, dep) in KEEP_API:
         continue
       if exposed[module].keys() & ({dep} | closure(links, dep)):
         continue

@@ -5,7 +5,6 @@ kotlin {
     api(project(":aktual-budget:banksync"))
     api(project(":aktual-budget:transactions"))
     api(project(":aktual-budget:utils"))
-    api(project(":aktual-core:utils"))
     implementation(libs.kotlinx.serialization.json)
     implementation(project(":aktual-logging"))
   }

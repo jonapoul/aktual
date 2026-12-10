@@ -1,24 +1,22 @@
 package aktual.core.network
 
 import aktual.di.AppScope
-import aktual.di.Initializable
 import aktual.log
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.ConnectivityManager.NetworkCallback
 import android.net.LinkProperties
 import android.net.Network
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.ExperimentalMetroApi
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
-import dev.zacsweers.metro.binding
 
 @Inject
 @SingleIn(AppScope::class)
-@ContributesIntoSet(AppScope::class, binding<@ForScope(AppScope::class) Initializable>())
-class AndroidNetworkLogger internal constructor(private val context: Context) : Initializable {
-  override fun initialize() {
+class AndroidNetworkLogger internal constructor(private val context: Context) {
+  fun initialize() {
     val manager = context.getSystemService(ConnectivityManager::class.java)
     if (manager == null) {
       log.w { "No ConnectivityManager" }
@@ -53,5 +51,11 @@ class AndroidNetworkLogger internal constructor(private val context: Context) : 
         }
       },
     )
+  }
+
+  @OptIn(ExperimentalMetroApi::class)
+  @ContributesTo(AppScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initAndroidNetworkLogger(logger: AndroidNetworkLogger) = logger.initialize()
   }
 }

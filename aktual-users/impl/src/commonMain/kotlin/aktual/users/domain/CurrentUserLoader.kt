@@ -5,23 +5,21 @@ import aktual.core.model.PingStateHolder
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.runSuspendCatching
-import aktual.di.Closeable
-import aktual.di.Initializable
 import aktual.di.LoggedInCoroutineScope
 import aktual.di.LoggedInScope
 import aktual.log
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.OnGraphClose
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
-import dev.zacsweers.metro.binding
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Inject
 @SingleIn(LoggedInScope::class)
-@ContributesIntoSet(LoggedInScope::class, binding<@ForScope(LoggedInScope::class) Initializable>())
-@ContributesIntoSet(LoggedInScope::class, binding<@ForScope(LoggedInScope::class) Closeable>())
 class CurrentUserLoader
 internal constructor(
   private val scope: LoggedInCoroutineScope,
@@ -30,10 +28,10 @@ internal constructor(
   private val holder: CurrentUserHolder,
   private val pingState: PingStateHolder,
   private val contexts: CoroutineContexts,
-) : Initializable, Closeable {
+) {
   private var loaded: CurrentUser? = null
 
-  override fun initialize() {
+  fun initialize() {
     // API keys aren't users
     if (token.isApiKey) return
 
@@ -41,7 +39,7 @@ internal constructor(
     scope.launch { pingState.first { state -> state == Success && load() } }
   }
 
-  override fun close() {
+  fun close() {
     // A new login may already have replaced it
     holder.update { current -> if (current === loaded) null else current }
   }
@@ -76,5 +74,12 @@ internal constructor(
       isMultiUser = accountApi.needsBootstrap().data.isMultiUser,
       passwordNeedsUpgrade = data.passwordNeedsUpgrade,
     )
+  }
+
+  @ContributesTo(LoggedInScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initCurrentUserLoader(loader: CurrentUserLoader) = loader.initialize()
+
+    @OnGraphClose fun closeCurrentUserLoader(loader: CurrentUserLoader) = loader.close()
   }
 }

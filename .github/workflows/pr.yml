@@ -246,6 +246,14 @@ jobs:
       - env:
           R8: ${{ needs.changed-files.outputs.minify == 'true' && ':aktual-app:android:minifyReleaseWithR8' || '' }}
         run: ./gradlew :aktual-app:android:assembleCi $R8 -Paktual.android.ciBuildType=true
+      # Metro misses contributions that only reach a graph through another module's implementation
+      # dependencies, so check every compilation that builds a graph
+      - run: |
+          ./gradlew -Paktual.android.ciBuildType=true \
+            :aktual-app:android:checkCiMetroHiddenDependencies \
+            :aktual-account:vm:checkAndroidHostTestMetroHiddenDependencies \
+            :aktual-budget:transactions:vm:checkAndroidHostTestMetroHiddenDependencies \
+            :aktual-test:smoke:checkAndroidHostTestMetroHiddenDependencies
       - name: Upload CI APK
         id: upload-apk
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -291,6 +299,12 @@ jobs:
       - env:
           PROGUARD: ${{ needs.changed-files.outputs.minify == 'true' && ':aktual-app:desktop:proguardReleaseJars --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false' || '' }}
         run: ./gradlew :aktual-app:desktop:assemble $PROGUARD
+      # See assemble-android
+      - run: |
+          ./gradlew \
+            :aktual-app:desktop:checkMainMetroHiddenDependencies \
+            :aktual-budget:transactions:vm:checkDesktopTestMetroHiddenDependencies \
+            :aktual-test:smoke:checkDesktopTestMetroHiddenDependencies
       - uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:

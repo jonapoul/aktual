@@ -7,23 +7,24 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.utils.Calendar
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.UuidGenerator
+import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
 import aktual.di.BudgetGraph
-import aktual.di.Initializable
 import aktual.di.RunLevelController
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.ForScope
+import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.OnGraphInit
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class, binding<DemoBudget>())
-@ContributesIntoSet(AppScope::class, binding<@ForScope(AppScope::class) Initializable>())
 class DemoBudgetImpl
 internal constructor(
   private val files: BudgetFiles,
@@ -32,14 +33,19 @@ internal constructor(
   private val calendar: Calendar,
   private val contexts: CoroutineContexts,
   private val uuidGenerator: UuidGenerator,
-) : DemoBudget, Initializable {
-  override fun initialize() {
-    // Clear out anything left behind if the app was killed with the demo open
-    delete()
+  private val scope: AppCoroutineScope,
+) : DemoBudget {
+  private var cleanup: Job? = null
+
+  // Clear out anything left behind if the app was killed with the demo open. This runs while the
+  // app graph is created, so keep the disk work off the main thread
+  fun initialize() {
+    cleanup = scope.launch(contexts.io) { delete() }
   }
 
   override suspend fun open(): BudgetGraph {
     val metadata = DbMetadata(budgetName = DEMO_BUDGET_NAME, id = ID.value)
+    cleanup?.join()
     withContext(contexts.io) {
       delete()
       val bytes = Res.readBytes(DEMO_DATABASE_PATH)
@@ -66,5 +72,10 @@ internal constructor(
     val ID = BudgetId.Demo
     const val DEMO_BUDGET_NAME = "Demo Budget"
     const val DEMO_DATABASE_PATH = "files/demo-budget.sqlite"
+  }
+
+  @ContributesTo(AppScope::class)
+  interface Lifecycle {
+    @OnGraphInit fun initDemoBudget(demo: DemoBudgetImpl) = demo.initialize()
   }
 }
