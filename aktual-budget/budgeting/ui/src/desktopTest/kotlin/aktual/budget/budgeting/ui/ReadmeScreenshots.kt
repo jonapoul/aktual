@@ -115,9 +115,6 @@ class ReadmeScreenshots {
           ),
       )
 
-    fun row(name: String, budgeted: Double, balance: Double) =
-      category(name, budgeted = budgeted, spent = balance - budgeted, balance = balance)
-
     val STATE =
       BudgetState.Loaded(
         type = Envelope,
@@ -171,5 +168,8 @@ class ReadmeScreenshots {
         showSpent = false,
         showHidden = true,
       )
+
+    fun row(name: String, budgeted: Double, balance: Double) =
+      category(name, budgeted = budgeted, spent = balance - budgeted, balance = balance)
   }
 }

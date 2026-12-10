@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.flowOf
 
 class ReadmeScreenshots {
@@ -36,7 +37,7 @@ class ReadmeScreenshots {
         ReportsDashboardScaffold(
           pages = PAGES,
           selectedPage = PAGES.first(),
-          items = persistentListOf(*WIDGETS.keys.toTypedArray()),
+          items = WIDGETS.keys.toPersistentList(),
           pinnedIds = persistentSetOf(),
           canPin = true,
           observer = { item -> flowOf(WIDGETS.getValue(item)) },
@@ -52,14 +53,14 @@ class ReadmeScreenshots {
         DashboardPage(DashboardPageId("savings"), "Savings"),
       )
 
-    fun widget(id: String, meta: ReportMeta) =
-      DashboardItem(id = WidgetId(id), x = 0, y = 0, meta = meta)
-
     val WIDGETS: Map<DashboardItem, ChartData> =
       linkedMapOf(
         widget("cash-flow", PREVIEW_CASH_FLOW_META) to PREVIEW_CASH_FLOW_DATA,
         widget("net-worth", PREVIEW_NET_WORTH_META) to PREVIEW_NET_WORTH_DATA,
         widget("age-of-money", AgeOfMoneyReportMeta()) to PREVIEW_AGE_OF_MONEY_DATA,
       )
+
+    fun widget(id: String, meta: ReportMeta) =
+      DashboardItem(id = WidgetId(id), x = 0, y = 0, meta = meta)
   }
 }

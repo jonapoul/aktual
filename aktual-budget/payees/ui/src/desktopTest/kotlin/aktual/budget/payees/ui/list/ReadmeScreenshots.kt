@@ -19,24 +19,6 @@ class ReadmeScreenshots {
     }
 
   private companion object {
-    fun payee(
-      name: String,
-      transactions: Int,
-      rules: Int = 0,
-      isTransfer: Boolean = false,
-      isFavorite: Boolean = false,
-    ) =
-      PayeeItem(
-        id = PayeeId(name),
-        name = name,
-        isTransfer = isTransfer,
-        isFavorite = isFavorite,
-        learnsCategories = true,
-        numTransactions = transactions,
-        numRules = rules,
-        isUnused = false,
-      )
-
     val PAYEES =
       persistentListOf(
         payee(Accounts.ALLY_SAVINGS, transactions = 4, isTransfer = true),
@@ -53,6 +35,24 @@ class ReadmeScreenshots {
         payee(Payees.ONLINE_STORE, transactions = 21),
         payee(Payees.PUBLIX, transactions = 37),
         payee(Payees.T_MOBILE, transactions = 12, rules = 1),
+      )
+
+    fun payee(
+      name: String,
+      transactions: Int,
+      rules: Int = 0,
+      isTransfer: Boolean = false,
+      isFavorite: Boolean = false,
+    ) =
+      PayeeItem(
+        id = PayeeId(name),
+        name = name,
+        isTransfer = isTransfer,
+        isFavorite = isFavorite,
+        learnsCategories = true,
+        numTransactions = transactions,
+        numRules = rules,
+        isUnused = false,
       )
   }
 }

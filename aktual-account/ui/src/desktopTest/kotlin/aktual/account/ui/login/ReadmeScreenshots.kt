@@ -1,7 +1,6 @@
 package aktual.account.ui.login
 
 import aktual.core.model.LoginMethod
-import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.test.readme.Demo
@@ -18,11 +17,11 @@ class ReadmeScreenshots {
         versions = Demo.Versions,
         serverUrl = ServerUrl(protocol = Https, baseUrl = "actual.mywebsite.com"),
         serverStatus = Connected,
-        enteredPassword = Password.Dummy,
+        enteredPassword = Dummy,
         enteredApiKey = Token(""),
         isLoading = false,
         loginFailure = null,
-        loginMethods = persistentListOf(LoginMethod.Password, LoginMethod.ApiKey),
+        loginMethods = persistentListOf(LoginMethod.Password, ApiKey),
         selectedLoginMethod = LoginMethod.Password,
         onAction = {},
       )

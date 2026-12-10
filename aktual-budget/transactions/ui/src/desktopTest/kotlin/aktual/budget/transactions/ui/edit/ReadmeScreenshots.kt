@@ -27,19 +27,6 @@ class ReadmeScreenshots {
     }
 
   private companion object {
-    fun child(id: String, category: String, amount: Double, notes: String? = null) =
-      Transaction(
-        id = TransactionId(id),
-        date = Demo.Today,
-        account = Accounts.BANK_OF_AMERICA,
-        payee = Payees.HOME_DEPOT,
-        notes = notes,
-        category = category,
-        amount = Amount(amount),
-        balance = null,
-        split = Child,
-      )
-
     val SPLIT =
       Transaction(
         id = TransactionId("split"),
@@ -75,5 +62,18 @@ class ReadmeScreenshots {
               .toImmutableList(),
           splitRemaining = SPLIT.splitRemaining,
         )
+
+    fun child(id: String, category: String, amount: Double, notes: String? = null) =
+      Transaction(
+        id = TransactionId(id),
+        date = Demo.Today,
+        account = Accounts.BANK_OF_AMERICA,
+        payee = Payees.HOME_DEPOT,
+        notes = notes,
+        category = category,
+        amount = Amount(amount),
+        balance = null,
+        split = Child,
+      )
   }
 }

@@ -32,6 +32,22 @@ class ReadmeScreenshots {
     }
 
   private companion object {
+    val SCHEDULES =
+      persistentListOf(
+        schedule("Internet bill", Payees.FAST_INTERNET, -140.0, daysFromToday = -2, Missed),
+        schedule("Phone bills", Payees.T_MOBILE, -120.0, daysFromToday = 1, Due),
+        schedule("Utilities", Payees.DOMINION_POWER, -95.0, daysFromToday = 6, Upcoming),
+        schedule("Water", Payees.EXTRA_WATERY, -45.0, daysFromToday = 12, Scheduled),
+        schedule(
+          "Mortgage",
+          Payees.HOUSY_HOUSE,
+          -1_200.0,
+          daysFromToday = 17,
+          Scheduled,
+          amountOp = Operator.Is,
+        ),
+      )
+
     fun schedule(
       name: String,
       payee: String,
@@ -59,21 +75,5 @@ class ReadmeScreenshots {
         status = status,
       )
     }
-
-    val SCHEDULES =
-      persistentListOf(
-        schedule("Internet bill", Payees.FAST_INTERNET, -140.0, daysFromToday = -2, Missed),
-        schedule("Phone bills", Payees.T_MOBILE, -120.0, daysFromToday = 1, Due),
-        schedule("Utilities", Payees.DOMINION_POWER, -95.0, daysFromToday = 6, Upcoming),
-        schedule("Water", Payees.EXTRA_WATERY, -45.0, daysFromToday = 12, Scheduled),
-        schedule(
-          "Mortgage",
-          Payees.HOUSY_HOUSE,
-          -1_200.0,
-          daysFromToday = 17,
-          Scheduled,
-          amountOp = Operator.Is,
-        ),
-      )
   }
 }

@@ -23,26 +23,6 @@ class ReadmeScreenshots {
     }
 
   private companion object {
-    fun account(name: String, balance: Double, transactions: Long, offBudget: Boolean = false) =
-      ManagedAccount(
-        id = AccountId(name),
-        name = name,
-        balance = Amount(balance),
-        transactionCount = transactions,
-        hasNotes = false,
-        offBudget = offBudget,
-        group = null,
-      )
-
-    fun section(vararg accounts: ManagedAccount): AccountSection {
-      val total = accounts.toList().sumOf { it.balance }
-      return AccountSection(
-        total = total,
-        groups =
-          persistentListOf(ManagedGroup(null, "", total, accounts.toList().toPersistentList())),
-      )
-    }
-
     val STATE =
       Success(
         onBudget =
@@ -63,5 +43,25 @@ class ReadmeScreenshots {
         closed = persistentListOf(),
         closedExpanded = false,
       )
+
+    fun account(name: String, balance: Double, transactions: Long, offBudget: Boolean = false) =
+      ManagedAccount(
+        id = AccountId(name),
+        name = name,
+        balance = Amount(balance),
+        transactionCount = transactions,
+        hasNotes = false,
+        offBudget = offBudget,
+        group = null,
+      )
+
+    fun section(vararg accounts: ManagedAccount): AccountSection {
+      val total = accounts.toList().sumOf { it.balance }
+      return AccountSection(
+        total = total,
+        groups =
+          persistentListOf(ManagedGroup(null, "", total, accounts.toList().toPersistentList())),
+      )
+    }
   }
 }

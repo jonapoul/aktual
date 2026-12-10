@@ -20,6 +20,7 @@ import aktual.theme.DarkColors
 import androidx.compose.runtime.CompositionLocalProvider
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.JsonArray
@@ -45,33 +46,6 @@ class ReadmeScreenshots {
   }
 
   private companion object {
-    fun condition(field: Field, operator: Operator, value: JsonPrimitive, type: ConditionType) =
-      Condition(
-        field = field,
-        operator = operator,
-        value = value,
-        conditionsOp = And,
-        type = type,
-      )
-
-    fun payee(name: String) = condition(Payee, Is, JsonPrimitive(name), Id)
-
-    fun account(name: String) = condition(Account, Is, JsonPrimitive(name), Id)
-
-    fun amount(operator: Operator, cents: Long) =
-      condition(Amount, operator, JsonPrimitive(cents), ConditionType.Number)
-
-    fun schedule(name: String) = RuleAction(value = JsonPrimitive(name), op = LinkSchedule)
-
-    fun rule(id: String, vararg conditions: Condition, actions: List<RuleAction>) =
-      Rule(
-        id = RuleId(id),
-        stage = Default,
-        conditionsOp = And,
-        conditions = persistentListOf(*conditions),
-        actions = persistentListOf(*actions.toTypedArray()),
-      )
-
     val RULES =
       persistentListOf(
         rule(
@@ -118,6 +92,33 @@ class ReadmeScreenshots {
           amount(Is, -120_000),
           actions = listOf(schedule("Mortgage")),
         ),
+      )
+
+    fun condition(field: Field, operator: Operator, value: JsonPrimitive, type: ConditionType) =
+      Condition(
+        field = field,
+        operator = operator,
+        value = value,
+        conditionsOp = And,
+        type = type,
+      )
+
+    fun payee(name: String) = condition(Payee, Is, JsonPrimitive(name), Id)
+
+    fun account(name: String) = condition(Account, Is, JsonPrimitive(name), Id)
+
+    fun amount(operator: Operator, cents: Long) =
+      condition(Amount, operator, JsonPrimitive(cents), ConditionType.Number)
+
+    fun schedule(name: String) = RuleAction(value = JsonPrimitive(name), op = LinkSchedule)
+
+    fun rule(id: String, vararg conditions: Condition, actions: List<RuleAction>) =
+      Rule(
+        id = RuleId(id),
+        stage = Default,
+        conditionsOp = And,
+        conditions = conditions.asList().toPersistentList(),
+        actions = actions.toPersistentList(),
       )
   }
 }
