@@ -19,7 +19,18 @@ import sys
 import xml.etree.ElementTree as ET
 
 MARKER = "<!-- pr-report -->"
-ORDER = ["status", "apk", "validation", "assemble-android", "assemble-desktop", "detekt", "lint", "tests", "other-checks"]
+ORDER = [
+    "status",
+    "apk",
+    "validation",
+    "assemble-android",
+    "assemble-desktop",
+    "detekt",
+    "lint",
+    "tests",
+    "other-checks",
+    "readme-screenshots",
+]
 MAX_ITEMS = 15
 MAX_BODY = 60000
 MAX_LOG_LINES = 20

@@ -36,6 +36,7 @@ jobs:
       build-checks: ${{ steps.filter.outputs.build-checks }}
       build-logic: ${{ steps.filter.outputs.build-logic }}
       strings: ${{ steps.filter.outputs.strings }}
+      readme-screenshots: ${{ steps.filter.outputs.readme-screenshots }}
       comment-id: ${{ steps.comment.outputs.id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,6 +103,21 @@ jobs:
               - 'aktual-core/l10n/**'
               - 'gradle/**'
               - 'scripts/unusedStrings.sh'
+            readme-screenshots:
+              - '**/ui/src/**'
+              - '**/components/src/**'
+              - '**/*.gradle.kts'
+              - '.github/workflows/pr.yml'
+              - 'aktual-core/icons/**'
+              - 'aktual-core/l10n/**'
+              - 'aktual-core/ui/**'
+              - 'aktual-test/compose/**'
+              - 'aktual-test/readme/**'
+              - 'aktual-theme/**'
+              - 'build-logic/**'
+              - 'docs/img/**'
+              - 'gradle/**'
+              - 'scripts/readmeScreenshots.sh'
       # Separate step because "every" needs all patterns to match, which breaks the filters above
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: gradle-filter
@@ -456,6 +472,40 @@ jobs:
           title: Other checks
           status: ${{ job.status }}
 
+  readme-screenshots:
+    needs: [ changed-files, validation ]
+    if: >-
+      ${{ !cancelled() && needs.validation.result == 'success' &&
+        needs.changed-files.outputs.readme-screenshots == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        # Keeps a failing step's output for the PR comment
+        shell: bash .github/actions/pr-comment/run-step.sh {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java
+      - uses: ./.github/actions/setup-gradle
+      - uses: ./.github/actions/setup-gradle-properties
+      - run: ./scripts/readmeScreenshots.sh
+      - name: Check README screenshots are up to date
+        run: |
+          if [[ -n "$(git status --porcelain -- docs/img)" ]]; then
+            git status --porcelain -- docs/img
+            echo "::error::README screenshots are out of date. Please run './scripts/readmeScreenshots.sh' locally and commit the results."
+            exit 1
+          fi
+      - uses: ./.github/actions/report-build-results
+        if: ${{ !cancelled() }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: readme-screenshots
+          title: README screenshots
+          status: ${{ job.status }}
+
   finish:
     if: ${{ !cancelled() }}
     needs:
@@ -467,6 +517,7 @@ jobs:
       - lint
       - tests
       - other-checks
+      - readme-screenshots
       - claude-review
     runs-on: ubuntu-latest
     timeout-minutes: 5
