@@ -1,6 +1,5 @@
 package aktual.account.ui.login
 
-import aktual.core.model.LoginMethod
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.test.readme.Demo
@@ -21,8 +20,8 @@ class ReadmeScreenshots {
         enteredApiKey = Token(""),
         isLoading = false,
         loginFailure = null,
-        loginMethods = persistentListOf(LoginMethod.Password, ApiKey),
-        selectedLoginMethod = LoginMethod.Password,
+        loginMethods = persistentListOf(Password, ApiKey),
+        selectedLoginMethod = Password,
         onAction = {},
       )
     }
