@@ -12,7 +12,7 @@ Catches DI wiring breakages at compile/test time rather than at runtime. Each te
 - `JvmViewModelSmokeTest` (desktopTest) - desktop target, creates `TestJvmAppGraph`.
 - `AndroidViewModelSmokeTest` (androidHostTest) - android target via Robolectric, creates `TestAndroidAppGraph`.
 - `TestContainer` - `@BindingContainer` providing test-specific bindings (e.g. `BudgetFiles` with a temp directory).
-- `TestAppGraph` - common interface extending `AppGraph`, exposing `RunLevelController` and `RunLevelState`, plus an empty `navEntryContributors` multibinding so the graph builds without UI modules.
+- `TestAppGraph` - common interface extending `AppGraph`, exposing `RunLevelController`, `RunLevelState`, `DemoBudget` and `BudgetFiles`.
 
 ## Known Issues
 
@@ -31,4 +31,4 @@ Robolectric's native runtime loader hits a zip filesystem conflict on SDK 35. Th
    - Plain VM → `testVm<YourViewModel>()`
    - Manual assisted factory (takes a NavKey/spec) → `testAssistedVM<YourVM, YourVM.Factory> { create(...) }`. If the factory also takes a `SavedStateHandle`, pass `SavedStateHandle()` straight in, e.g. `create(target, SavedStateHandle())`.
    - VM that takes a `SavedStateHandle` (a `ViewModelAssistedFactory` calling `createSavedStateHandle()`) → `testSavedStateVM<YourViewModel>()`, which supplies `CreationExtras` carrying the saved-state plumbing.
-2. Add the VM module as a `commonTestDependencies` implementation dependency in `build.gradle.kts`.
+2. Add the VM module as a `commonTestDependencies` implementation dependency in `build.gradle.kts`. Its `ui` module goes there too, since the graph includes every `NavEntryContributor`. `check{DesktopTest,AndroidHostTest}MetroHiddenDependencies` fails on any contributing module that's missing.
