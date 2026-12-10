@@ -172,6 +172,8 @@ private fun SwipeButton(
       Modifier.fillMaxHeight()
         .width(SwipeButtonWidth)
         .drawBehind {
+          // Otherwise it shows through the anti-aliased edge of the closed content
+          if (revealedPx() <= 0f) return@drawBehind
           val bleedPx = bleed.toPx()
           drawRect(
             color = action.background,
