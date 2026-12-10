@@ -62,6 +62,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -152,7 +153,7 @@ fun AktualFab(
   ) {
     BasicTextButton(
       text = text,
-      colors = { pressed -> themeColors.buttonColors(kind, pressed) },
+      colors = { pressed -> themeColors.fabColors(kind, pressed) },
       onClick = onClick,
       modifier = Modifier.alpha(alpha),
       isEnabled = enabled,
@@ -188,6 +189,16 @@ private fun FabContent(text: String, icon: ImageVector, isExpanded: Boolean) {
       )
     }
   }
+}
+
+// Opaque, so translucent kinds like Tonal don't show the content scrolling underneath
+@Composable
+internal fun Colors.fabColors(kind: ButtonKind, isPressed: Boolean): ButtonColors {
+  val colors = buttonColors(kind, isPressed)
+  return colors.copy(
+    containerColor = colors.containerColor.compositeOver(pageBackground),
+    disabledContainerColor = colors.disabledContainerColor.compositeOver(pageBackground),
+  )
 }
 
 internal const val FAB_FADED_ALPHA = 0.6f

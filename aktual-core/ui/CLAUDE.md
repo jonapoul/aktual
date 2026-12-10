@@ -70,6 +70,10 @@ Use `AktualProgressIndicator` (`AktualProgressIndicator.kt`), not Material's `Ci
 
 Use `AktualTooltip` (`AktualTooltip.kt`) for an icon button that shows text when tapped, not Material's `TooltipBox`, whose popup lets taps outside it through on desktop. For a "?" beside a label explaining it, use `AktualHelpTooltip(text)`, which takes no more room than its 16dp icon.
 
+## Showing and hiding content
+
+Use `CapturedAnimatedVisibility` when the content depends on state that goes away as it hides, like an error, a validation message or a sealed state's panel (`visible = failure != null`, then `failure?.let { ... }` inside). It drops the content from composition straight away and animates a snapshot of its last frame, so there's no need to remember the last value for the exit. `SyncBudgetSheet` is the reference. Keep plain `AnimatedVisibility` for content that must stay live while it leaves: interactive pieces (FABs, keypads, editors), content with its own animations, items in lazy lists, and anything using `AnimatedVisibilityScope` or the `RowScope` / `ColumnScope` overloads. For a plain `Boolean` toggle over static content, either works.
+
 ## Action handlers
 
 Screens take a single `onAction: OnAction<FooAction>` for their sealed action type. Don't declare a per-screen `fun interface FooActionHandler`.

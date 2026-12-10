@@ -117,21 +117,19 @@ internal fun SecretField(
 
 @Composable
 private fun ExpandingText(text: String?, color: Color, modifier: Modifier = Modifier) {
-  // Keep showing the last text while it shrinks away
-  var lastText by remember { mutableStateOf(text) }
-  if (text != null) lastText = text
-
   CapturedAnimatedVisibility(
     visible = text != null,
     enter = fadeIn() + expandVertically(expandFrom = Top),
     exit = fadeOut() + shrinkVertically(shrinkTowards = Top),
   ) {
-    Text(
-      modifier = modifier.padding(top = 6.dp),
-      text = lastText.orEmpty(),
-      style = typography.bodySmall,
-      color = color,
-    )
+    text?.let { shown ->
+      Text(
+        modifier = modifier.padding(top = 6.dp),
+        text = shown,
+        style = typography.bodySmall,
+        color = color,
+      )
+    }
   }
 }
 
