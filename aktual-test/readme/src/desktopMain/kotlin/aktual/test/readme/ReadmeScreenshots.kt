@@ -52,6 +52,7 @@ fun readmeScreenshot(
     density = DENSITY,
     interact = interact,
     outputDir = File(dir),
+    tolerance = TOLERANCE,
   ) {
     WithRootOverlay {
       if (showBottomBar) WithBottomStatusBar(budgetName, content) else content()
@@ -97,3 +98,6 @@ private const val OUTPUT_DIR_PROPERTY = "aktual.readme.dir"
 private const val WIDTH_DP = 400
 private const val HEIGHT_DP = 880
 private const val DENSITY = 1.5f
+
+// Highest channel difference to ignore, so anti-aliasing noise between machines isn't a change
+private const val TOLERANCE = 8

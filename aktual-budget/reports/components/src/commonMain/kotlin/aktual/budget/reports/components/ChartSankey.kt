@@ -61,11 +61,13 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlin.math.max
@@ -124,25 +126,17 @@ private fun Header(data: SankeyData, modifier: Modifier = Modifier) =
   }
 
 @Composable
+private fun labelStyle(size: TextUnit, weight: FontWeight? = null) =
+  TextStyle(color = colors.text, fontFamily = fontFamily, fontSize = size, fontWeight = weight)
+
+@Composable
 private fun Chart(data: SankeyData, modifier: Modifier = Modifier) =
   BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     val compact = LocalCompactChart.current
     val textMeasurer = rememberTextMeasurer()
     val theme = colors
-    val font = fontFamily
-    val nameStyle =
-      remember(theme, font) {
-        TextStyle(
-          color = theme.text,
-          fontFamily = font,
-          fontSize = textSizes.small,
-          fontWeight = Bold,
-        )
-      }
-    val valueStyle =
-      remember(theme, font) {
-        TextStyle(color = theme.text, fontFamily = font, fontSize = textSizes.extraSmall)
-      }
+    val nameStyle = labelStyle(textSizes.small, Bold)
+    val valueStyle = labelStyle(textSizes.extraSmall)
     val labels = data.nodes.map { it.label.string() }
     val values =
       data.nodes.map { node ->
