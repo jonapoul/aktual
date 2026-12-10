@@ -158,7 +158,7 @@ private fun ThemeSettingsViewModel.onPickerAction(
   }
 
 @Composable
-private fun ThemeSettingsScaffold(
+internal fun ThemeSettingsScaffold(
   state: ThemeSettingsState,
   onAction: OnAction<ThemeSettingsAction>,
   highlight: SettingsHighlight? = null,
@@ -284,58 +284,57 @@ private fun PreviewColorsSettings(
   @PreviewParameter(BooleanColorParameters::class) params: ColorParams<Boolean>,
 ) =
   PreviewWithColorParams(params) {
-    ThemeSettingsScaffold(
-      state =
-        ThemeSettingsState(
-          useSystemDefault = BooleanPreference(value = this, enabled = true),
-          lightTheme =
-            SystemThemePicker(
-              value = LightColors.id,
-              options = persistentListOf(option(LightColors.id, LightColors.palette())),
-              enabled = this,
-            ),
-          darkTheme =
-            SystemThemePicker(
-              value = MidnightColors.id,
-              options =
-                persistentListOf(
-                  option(DarkColors.id, DarkColors.palette()),
-                  option(MidnightColors.id, MidnightColors.palette()),
-                ),
-              enabled = this,
-            ),
-          constantTheme = LightColors.id,
-          localThemes =
-            persistentListOf(
-              LocalTheme(PreviewLocalA, "Light (copy)", LightColors.swatch()),
-              LocalTheme(PreviewLocalB, "Midnight with stripes", MidnightColors.swatch()),
-            ),
-          catalog =
-            CatalogState(
-              items = persistentListOf(CatalogItem(PreviewSummary, Downloaded)),
-              status = Idle,
-            ),
-          catalogOptions = CatalogOptions(),
-          previews =
-            if (this) {
-              persistentListOf(
-                ThemePreview(LightColors.id, Day, LightColors.swatch()),
-                ThemePreview(MidnightColors.id, Night, MidnightColors.swatch()),
-              )
-            } else {
-              persistentListOf(
-                ThemePreview(LightColors.id, Always, LightColors.swatch()),
-              )
-            },
-          customThemeNames =
-            persistentMapOf(
-              PreviewLocalA to "Light (copy)",
-              PreviewLocalB to "Midnight with stripes",
-            ),
-        ),
-      onAction = {},
-    )
+    ThemeSettingsScaffold(state = previewThemeSettingsState(useSystemDefault = this), onAction = {})
   }
+
+internal fun previewThemeSettingsState(useSystemDefault: Boolean) =
+  ThemeSettingsState(
+    useSystemDefault = BooleanPreference(value = useSystemDefault, enabled = true),
+    lightTheme =
+      SystemThemePicker(
+        value = LightColors.id,
+        options = persistentListOf(option(LightColors.id, LightColors.palette())),
+        enabled = useSystemDefault,
+      ),
+    darkTheme =
+      SystemThemePicker(
+        value = MidnightColors.id,
+        options =
+          persistentListOf(
+            option(DarkColors.id, DarkColors.palette()),
+            option(MidnightColors.id, MidnightColors.palette()),
+          ),
+        enabled = useSystemDefault,
+      ),
+    constantTheme = LightColors.id,
+    localThemes =
+      persistentListOf(
+        LocalTheme(PreviewLocalA, "Light (copy)", LightColors.swatch()),
+        LocalTheme(PreviewLocalB, "Midnight with stripes", MidnightColors.swatch()),
+      ),
+    catalog =
+      CatalogState(
+        items = persistentListOf(CatalogItem(PreviewSummary, Downloaded)),
+        status = Idle,
+      ),
+    catalogOptions = CatalogOptions(),
+    previews =
+      if (useSystemDefault) {
+        persistentListOf(
+          ThemePreview(LightColors.id, Day, LightColors.swatch()),
+          ThemePreview(MidnightColors.id, Night, MidnightColors.swatch()),
+        )
+      } else {
+        persistentListOf(
+          ThemePreview(LightColors.id, Always, LightColors.swatch()),
+        )
+      },
+    customThemeNames =
+      persistentMapOf(
+        PreviewLocalA to "Light (copy)",
+        PreviewLocalB to "Midnight with stripes",
+      ),
+  )
 
 private fun option(id: ThemeId, palette: ImmutableList<Color>) =
   ThemeOption(id = id, name = null, palette = palette, isLocal = false, download = null)

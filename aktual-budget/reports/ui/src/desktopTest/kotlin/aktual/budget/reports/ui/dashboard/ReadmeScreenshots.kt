@@ -1,0 +1,66 @@
+package aktual.budget.reports.ui.dashboard
+
+import aktual.budget.model.DashboardPageId
+import aktual.budget.model.WidgetId
+import aktual.budget.reports.components.PREVIEW_AGE_OF_MONEY_DATA
+import aktual.budget.reports.components.PREVIEW_CASH_FLOW_DATA
+import aktual.budget.reports.components.PREVIEW_CASH_FLOW_META
+import aktual.budget.reports.components.PREVIEW_NET_WORTH_DATA
+import aktual.budget.reports.components.PREVIEW_NET_WORTH_META
+import aktual.budget.reports.vm.AgeOfMoneyReportMeta
+import aktual.budget.reports.vm.ChartData
+import aktual.budget.reports.vm.ReportMeta
+import aktual.budget.reports.vm.dashboard.DashboardItem
+import aktual.budget.reports.vm.dashboard.DashboardPage
+import aktual.test.readme.Demo
+import aktual.test.readme.readmeScreenshot
+import aktual.theme.DarkColors
+import kotlin.test.Test
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.flow.flowOf
+
+class ReadmeScreenshots {
+  @Test
+  fun dashboard() =
+    readmeScreenshot(
+      "feature_reports_dashboard",
+      budgetName = Demo.BUDGET_NAME,
+      colors = DarkColors,
+      // The charts build their models on a background dispatcher, which waitForIdle doesn't track
+      interact = {
+        Thread.sleep(CHART_SETTLE_MS)
+        waitForIdle()
+      },
+    ) {
+      ReportsDashboardScaffold(
+        pages = PAGES,
+        selectedPage = PAGES.first(),
+        items = persistentListOf(*WIDGETS.keys.toTypedArray()),
+        pinnedIds = persistentSetOf(),
+        canPin = true,
+        observer = { item -> flowOf(WIDGETS.getValue(item)) },
+        onAction = {},
+      )
+    }
+
+  private companion object {
+    const val CHART_SETTLE_MS = 500L
+
+    val PAGES =
+      persistentListOf(
+        DashboardPage(DashboardPageId("main"), "Main"),
+        DashboardPage(DashboardPageId("savings"), "Savings"),
+      )
+
+    fun widget(id: String, meta: ReportMeta) =
+      DashboardItem(id = WidgetId(id), x = 0, y = 0, meta = meta)
+
+    val WIDGETS: Map<DashboardItem, ChartData> =
+      linkedMapOf(
+        widget("cash-flow", PREVIEW_CASH_FLOW_META) to PREVIEW_CASH_FLOW_DATA,
+        widget("net-worth", PREVIEW_NET_WORTH_META) to PREVIEW_NET_WORTH_DATA,
+        widget("age-of-money", AgeOfMoneyReportMeta()) to PREVIEW_AGE_OF_MONEY_DATA,
+      )
+  }
+}

@@ -278,7 +278,7 @@ private fun editTransactionViewModel(target: EditTransactionTarget) =
   )
 
 @Composable
-private fun EditTransactionScaffold(
+internal fun EditTransactionScaffold(
   state: EditTransactionState,
   error: EditTransactionError?,
   onAction: OnAction<EditTransactionAction>,
@@ -610,7 +610,7 @@ private fun PreviewEditTransactionScaffold(
     EditTransactionScaffold(state = this, error = null, onAction = {})
   }
 
-private fun previewLoaded(
+internal fun previewLoaded(
   transaction: Transaction,
   form: TransactionForm = previewForm(transaction),
 ) =
@@ -624,7 +624,7 @@ private fun previewLoaded(
     mode = TransactionEditMode.Edit(form),
   )
 
-private fun previewForm(
+internal fun previewForm(
   transaction: Transaction,
   cleared: Boolean = true,
   reconciled: Boolean = false,
