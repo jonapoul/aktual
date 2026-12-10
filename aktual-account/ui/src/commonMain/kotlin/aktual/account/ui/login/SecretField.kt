@@ -122,10 +122,10 @@ private fun ExpandingText(text: String?, color: Color, modifier: Modifier = Modi
     enter = fadeIn() + expandVertically(expandFrom = Top),
     exit = fadeOut() + shrinkVertically(shrinkTowards = Top),
   ) {
-    text?.let {
+    text?.let { shown ->
       Text(
         modifier = modifier.padding(top = 6.dp),
-        text = it,
+        text = shown,
         style = typography.bodySmall,
         color = color,
       )
