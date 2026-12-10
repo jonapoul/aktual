@@ -15,6 +15,8 @@ import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.test.readme.Demo
 import aktual.test.readme.readmeScreenshot
 import aktual.theme.DarkColors
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
@@ -27,26 +29,23 @@ class ReadmeScreenshots {
       "feature_reports_dashboard",
       budgetName = Demo.BUDGET_NAME,
       colors = DarkColors,
-      // The charts build their models on a background dispatcher, which waitForIdle doesn't track
-      interact = {
-        Thread.sleep(CHART_SETTLE_MS)
-        waitForIdle()
-      },
     ) {
-      ReportsDashboardScaffold(
-        pages = PAGES,
-        selectedPage = PAGES.first(),
-        items = persistentListOf(*WIDGETS.keys.toTypedArray()),
-        pinnedIds = persistentSetOf(),
-        canPin = true,
-        observer = { item -> flowOf(WIDGETS.getValue(item)) },
-        onAction = {},
-      )
+      // Charts build their models synchronously in inspection mode, like in a preview. Otherwise
+      // they build on a background dispatcher that the test can't wait for
+      CompositionLocalProvider(LocalInspectionMode provides true) {
+        ReportsDashboardScaffold(
+          pages = PAGES,
+          selectedPage = PAGES.first(),
+          items = persistentListOf(*WIDGETS.keys.toTypedArray()),
+          pinnedIds = persistentSetOf(),
+          canPin = true,
+          observer = { item -> flowOf(WIDGETS.getValue(item)) },
+          onAction = {},
+        )
+      }
     }
 
   private companion object {
-    const val CHART_SETTLE_MS = 500L
-
     val PAGES =
       persistentListOf(
         DashboardPage(DashboardPageId("main"), "Main"),
