@@ -62,11 +62,12 @@ abstract class GenerateApiResponsesTask : DefaultTask() {
       appendLine("package $packageName")
       appendLine()
       appendLine("public object $className {")
+      val quotes = "\"".repeat(3)
       files.forEach { file ->
         val name = file.nameWithoutExtension.replace("-", "_").replace(".", "_").uppercase()
         val identifier = if (name.first().isDigit()) "`$name`" else name
         val content = file.readText().replace("$", $$"${'$'}")
-        appendLine("  public const val $identifier: String = \"\"\"$content\"\"\"")
+        appendLine("  public const val $identifier: String = $quotes$content$quotes")
       }
       appendLine("}")
     }
