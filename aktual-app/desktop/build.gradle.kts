@@ -1,7 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 import aktual.gradle.ConventionLicensee.Companion.LICENSEE_REPORT_ASSET_NAME
-import blueprint.core.gitVersionCode
+import aktual.gradle.gitVersionCode
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Locale
@@ -17,12 +17,17 @@ plugins {
   id("aktual.convention.compose")
 }
 
-// Same as gitVersionDate in blueprint, but with the year stripped from 2026 -> 26
-val gitVersionDate =
-  gitVersionCode().map { seconds ->
-    val date = Instant.ofEpochSecond(seconds.toLong()).atZone(ZoneOffset.UTC).toLocalDate()
-    "%02d.%02d.%02d".format(Locale.ROOT, date.year % 100, date.monthValue, date.dayOfMonth)
-  }
+// Same as gitVersionDate in blueprint, but with the year stripped from 2026 -> 26. Reading git only
+// on CI stops each local commit invalidating the configuration cache
+val appVersionName =
+  providers
+    .environmentVariable("CI")
+    .flatMap { gitVersionCode() }
+    .map { seconds ->
+      val date = Instant.ofEpochSecond(seconds.toLong()).atZone(ZoneOffset.UTC).toLocalDate()
+      "%02d.%02d.%02d".format(Locale.ROOT, date.year % 100, date.monthValue, date.dayOfMonth)
+    }
+    .orElse("1.0.0")
 
 compose.desktop {
   application {
@@ -61,7 +66,7 @@ compose.desktop {
 
       // Package metadata
       packageName = "Aktual Desktop"
-      packageVersion = gitVersionDate.get()
+      packageVersion = appVersionName.get()
       description = "Desktop app for the Actual budgeting software"
       licenseFile = rootProject.isolated.projectDirectory.file("LICENSE.txt")
 
@@ -134,7 +139,7 @@ tasks.withType<AbstractJPackageTask>().configureEach {
       return@doLast
     }
 
-    val artifactName = "aktual-desktop-${gitVersionDate.get()}-$artifactOs-$artifactArch.$ext"
+    val artifactName = "aktual-desktop-${appVersionName.get()}-$artifactOs-$artifactArch.$ext"
     val renamed = produced.renameTo(destDir.resolve(artifactName))
     if (!renamed) {
       logger.warn("Failed to rename artifact {} to {} for {}", produced, artifactName, name)

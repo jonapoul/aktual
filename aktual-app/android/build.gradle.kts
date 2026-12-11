@@ -4,9 +4,9 @@ import aktual.gradle.ConventionLicensee.Companion.LICENSEE_REPORT_ASSET_NAME
 import aktual.gradle.ExportMinSdkTask
 import aktual.gradle.dsl.commonConfigure
 import aktual.gradle.fromProperties
+import aktual.gradle.gitVersionCode
+import aktual.gradle.gitVersionDate
 import blueprint.core.getOptional
-import blueprint.core.gitVersionCode
-import blueprint.core.gitVersionDate
 import blueprint.core.intProperty
 import blueprint.core.javaVersion
 import blueprint.core.localProperties
@@ -26,9 +26,11 @@ plugins {
 // Only the CI job that builds the ci APK sets this, so other builds and the manifest lock skip it
 val hasCiBuildType = providers.gradleProperty("aktual.android.ciBuildType").isPresent
 
-// Local builds share a version code, so any of them can be installed over another
-val appVersionCode = providers.environmentVariable("CI").flatMap { gitVersionCode() }.orElse(1)
-val gitVersionName = gitVersionDate()
+// Local builds share a version code, so any of them can be installed over another. Reading git
+// only on CI also stops each local commit invalidating the configuration cache
+val isCi = providers.environmentVariable("CI")
+val appVersionCode = isCi.flatMap { gitVersionCode() }.orElse(1)
+val appVersionName = isCi.flatMap { gitVersionDate() }.orElse("dev")
 
 android {
   namespace = "aktual.app.android"
@@ -39,7 +41,7 @@ android {
     minSdk = providers.intProperty(key = "aktual.android.minSdk").get()
     targetSdk = providers.intProperty(key = "aktual.android.targetSdk").get()
     versionCode = appVersionCode.get()
-    versionName = gitVersionName.get()
+    versionName = appVersionName.get()
     base.archivesName = "$applicationId-$versionName"
     testInstrumentationRunnerArguments["disableAnalytics"] = "true"
   }

@@ -1,7 +1,7 @@
+import aktual.gradle.gitVersionCode
+import aktual.gradle.gitVersionDate
+import aktual.gradle.gitVersionHash
 import blueprint.core.getOptional
-import blueprint.core.gitVersionCode
-import blueprint.core.gitVersionDate
-import blueprint.core.gitVersionHash
 import blueprint.core.localProperties
 
 plugins {
