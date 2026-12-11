@@ -70,9 +70,6 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
 
 # Dependency graph - rerun only when module deps change, then run the `redundant-module-links` skill
 ./gradlew atlasGenerate
-
-# Force-refresh git version info (bypasses config cache)
-./gradlew --rerun-tasks
 ```
 
 Run `./scripts/detekt.sh` before opening a PR and fix what it reports. `lint.sh`, `test.sh` and `compile.sh` share the same change-detection logic (extracted into `scripts/lib/`). If it fails, it will output to `build/reports/detekt/all-issues.txt`, so read that file for a list of all issues across the project.
@@ -132,7 +129,7 @@ Default new code to `commonMain`. Code that only needs JDK APIs (`java.text`, `j
 
 ## Gotchas
 
-- **Config cache + git versions**: `gitVersionHash()` / `gitVersionCode()` are cached so builds stay sub-second - they do **not** refresh on commit. Use `./gradlew --rerun-tasks` when you need fresh values.
+- **Config cache + git versions**: use `gitVersionHash()` / `gitVersionCode()` / `gitVersionDate()` from `aktual.gradle`, not blueprint's: blueprint's build service runs git as soon as one is called, so every commit invalidates the configuration cache. Ours only run git when obtained, so pass them lazily to task inputs (as `aktual-app:di` does with `buildConfigField`). If a DSL needs a plain value (`.get()`), gate it on the `CI` env var with a fixed local fallback, like the Android and desktop app versions. Avoid other configuration-time inputs that change often too (reading files, listing directories); do that in a task instead.
 - **Java version**: single source of truth is `.java-version` at repo root (read by `JavaVersionValueSource` and CI's `setup-java`). Don't hardcode it anywhere.
 - **SDK**: min 28, target 37, compile 37.2 (`aktual.android.compileSdk` + `compileSdkMinor` in `gradle.properties`).
 - **Desktop release** goes through Proguard - mapping at `aktual-app/desktop/build/outputs/mapping.txt`. Android goes through R8.
