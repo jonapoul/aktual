@@ -2,12 +2,12 @@
 
 Test utilities for HTTP-layer code. Two things:
 
-1. **Generated response constants** - the build script reads files under the top-level [`/api`](../../api/) directory and emits `*Responses` `object`s whose constants are the file contents as strings.
+1. **Generated response constants** - the `generateApiResponses` task (`GenerateApiResponsesTask` in build-logic) reads files under the top-level [`/api`](../../api/) directory and emits `*Responses` `object`s whose constants are the file contents as strings. It runs as a task, not in the build script, so editing a fixture doesn't invalidate the configuration cache.
 1. **Mock HTTP helpers** - Ktor `MockEngine` utilities for test clients.
 
 ## Generated responses
 
-The build scans per subdirectory and produces one `*Responses` object per:
+The task produces one `*Responses` object per directory holding fixture files:
 
 - `/api/actual/account/*.json` → `AccountResponses`
 - `/api/actual/sync/*.json` → `SyncResponses`

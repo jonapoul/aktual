@@ -1,7 +1,6 @@
 @file:Suppress("UnstableApiUsage")
 
-import com.github.gmazzo.buildconfig.BuildConfigSourceSet
-import org.gradle.internal.extensions.stdlib.capitalized
+import aktual.gradle.GenerateApiResponsesTask
 
 plugins { id("aktual.module.kotlin") }
 
@@ -15,39 +14,13 @@ kotlin {
   }
 }
 
-val apiDir: Directory = rootProject.isolated.projectDirectory.dir("api")
-
-buildConfig {
-  packageName = "aktual.test"
-
-  apiDir
-    .dir("actual")
-    .asFile
-    .listFiles()
-    .orEmpty()
-    .filter { it.isDirectory }
-    .forEach { addResponsesClass(it) }
-
-  addResponsesClass(apiDir.dir("github").asFile)
-  addResponsesClass(apiDir.dir("open-street-map").asFile)
-  addResponsesClass(apiDir.dir("theme").asFile)
-}
-
-fun BuildConfigSourceSet.addResponsesClass(directory: File) {
-  forClass(directory.name.split("-").joinToString("") { it.capitalized() } + "Responses") {
-    useKotlinOutput { internalVisibility = false }
-
-    directory.listFiles().orEmpty().filter(::shouldInclude).forEach { file ->
-      val name = file.nameWithoutExtension.replace("-", "_").replace(".", "_").uppercase()
-      val regularFile = project.layout.projectDirectory.file(file.absolutePath)
-      val value =
-        project.providers.fileContents(regularFile).asText.map { content ->
-          "\"\"\"\n$content\"\"\""
-        }
-      buildConfigField("String", name, value)
-    }
+val generateApiResponses =
+  tasks.register("generateApiResponses", GenerateApiResponsesTask::class) {
+    apiDir = rootProject.isolated.projectDirectory.dir("api")
+    packageName = "aktual.test"
+    outputDir = layout.buildDirectory.dir("generated/sources/apiResponses")
   }
-}
 
-// Avoids "error: string too large to encode using UTF-8 written instead as 'STRING_TOO_LARGE'."
-fun shouldInclude(f: File): Boolean = f.extension.lowercase() != "rest" && f.length() < 100_000L
+kotlin.sourceSets.commonMain {
+  kotlin.srcDir(generateApiResponses.flatMap { it.outputDir })
+}
