@@ -19,6 +19,7 @@ import aktual.budget.model.PayeeId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.TransactionId
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.isEqualToMap
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.test
 import assertk.assertThat
@@ -164,7 +165,7 @@ internal class TransactionDaoTest {
 
       // then
       assertThat(rows.associate { it.id.toString() to it.needsCategory })
-        .isEqualTo(mapOf("t1" to false, "t2" to true, "t3" to false, "t4" to false, "t5" to false))
+        .isEqualToMap("t1" to false, "t2" to true, "t3" to false, "t4" to false, "t5" to false)
     }
 
   @Test
@@ -182,9 +183,9 @@ internal class TransactionDaoTest {
 
       // then
       assertThat(rows.associate { it.id.toString() to it.offBudget })
-        .isEqualTo(mapOf("t1" to false, "t2" to false, "t3" to false, "t4" to true, "t5" to true))
+        .isEqualToMap("t1" to false, "t2" to false, "t3" to false, "t4" to true, "t5" to true)
       assertThat(rows.associate { it.id.toString() to it.isTransfer })
-        .isEqualTo(mapOf("t1" to false, "t2" to true, "t3" to false, "t4" to false, "t5" to true))
+        .isEqualToMap("t1" to false, "t2" to true, "t3" to false, "t4" to false, "t5" to true)
     }
 
   @Test
@@ -199,7 +200,7 @@ internal class TransactionDaoTest {
 
     // then
     assertThat(rows.associate { it.id.toString() to it.transferAccountName })
-      .isEqualTo(mapOf("t1" to null, "t2" to "Savings", "t3" to "Mortgage"))
+      .isEqualToMap("t1" to null, "t2" to "Savings", "t3" to "Mortgage")
   }
 
   @Test
@@ -237,7 +238,7 @@ internal class TransactionDaoTest {
 
     // then
     assertThat(all.associate { it.id.toString() to it.isParent })
-      .isEqualTo(mapOf("p" to true, "t1" to false, "t2" to false))
+      .isEqualToMap("p" to true, "t1" to false, "t2" to false)
     assertThat(account.map { it.id.toString() }).containsExactly("p", "t1")
   }
 
@@ -379,8 +380,8 @@ internal class TransactionDaoTest {
     val children = transactions.childrenOf(listOf(TransactionId("p"), TransactionId("dead")))
 
     // then
-    assertThat(children.mapValues { (_, rows) -> rows.map { it.id.toString() } })
-      .isEqualTo(mapOf(TransactionId("p") to listOf("c0", "c1", "c2", "c3")))
+    assertThat(children.mapValues { [_, rows] -> rows.map { it.id.toString() } })
+      .isEqualToMap(TransactionId("p") to listOf("c0", "c1", "c2", "c3"))
     assertThat(children.getValue(TransactionId("p")).map { it.needsCategory })
       .containsExactly(false, false, false, true)
   }
@@ -418,7 +419,7 @@ internal class TransactionDaoTest {
 
     // then
     assertThat(rows.associate { it.id.toString() to it.splitDifference })
-      .isEqualTo(mapOf("p" to 500L, "q" to null, "r" to null, "s" to null))
+      .isEqualToMap("p" to 500L, "q" to null, "r" to null, "s" to null)
     assertThat(children.map { it.splitDifference }).containsExactly(null)
   }
 
@@ -436,7 +437,7 @@ internal class TransactionDaoTest {
 
     // then
     assertThat(rows.associate { it.id.toString() to it.scheduleRecurring })
-      .isEqualTo(mapOf("t1" to true, "t2" to false, "t3" to null))
+      .isEqualToMap("t1" to true, "t2" to false, "t3" to null)
   }
 
   @Test

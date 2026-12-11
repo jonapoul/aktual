@@ -104,7 +104,7 @@ internal constructor(
   private val simulation: StateFlow<Simulation?> =
     combine(resolvedConfig.filterNotNull(), mutableShowTodaysMoney, ::Pair)
       .distinctUntilChanged()
-      .mapLatest { (config, deflate) ->
+      .mapLatest { [config, deflate] ->
         withContext(contexts.default) { simulate(config, deflate) }
       }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
@@ -119,7 +119,7 @@ internal constructor(
       )
       .distinctUntilChanged()
       .mapLatest { target ->
-        target?.let { (sim, index) -> withContext(contexts.default) { capture(sim, index) } }
+        target?.let { [sim, index] -> withContext(contexts.default) { capture(sim, index) } }
       }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 

@@ -114,7 +114,7 @@ class ChartZoomTest {
     assertThat(zoomed.pinched(FULL, from = 40f, to = 40f, zoom = 0.5f)).isEqualTo(0.0..8.0)
   }
 
-  private fun points(vararg points: Pair<Int, Int>) = points.map { (x, y) ->
+  private fun points(vararg points: Pair<Int, Int>) = points.map { [x, y] ->
     ZoomPoint(x.toDouble(), y.toDouble())
   }
 

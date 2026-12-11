@@ -61,7 +61,7 @@ internal fun spendingTotals(rows: List<ReportTransactions>): Map<LocalDate, Long
   rows
     .filter { it.is_income != true && it.off_budget != true }
     .groupBy { it.date }
-    .mapValues { (_, group) -> group.sumOf { it.amount } }
+    .mapValues { [_, group] -> group.sumOf { it.amount } }
 
 internal data class SpendingParams(
   val title: String?,
@@ -82,7 +82,7 @@ internal fun calculateSpending(
   totals: Map<LocalDate, Long>,
   budget: Long,
 ): SpendingData {
-  val (compare, compareTo) = params.months
+  val [compare, compareTo] = params.months
   val running = RunningTotals(totals)
   val target = { day: Int -> running.spentBy(compare, day, params.today) }
   val comparison: (Int) -> Long? =

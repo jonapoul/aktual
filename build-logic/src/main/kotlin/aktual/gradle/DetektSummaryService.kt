@@ -58,5 +58,5 @@ internal fun Collection<DetektIssue>.toReport(): String = groupBy {
   it.rule
 }
   .toSortedMap()
-  .map { (rule, issues) -> "$rule:\n" + issues.sorted().joinToString("") { "$it\n" } }
+  .map { [rule, issues] -> "$rule:\n" + issues.sorted().joinToString("") { "$it\n" } }
   .joinToString("\n")

@@ -96,7 +96,7 @@ internal fun movedAccount(
       is EmptyLine -> Unit
     }
   }
-  val updated = result.map { (group, accounts) -> group.withAccounts(accounts) }
+  val updated = result.map { [group, accounts] -> group.withAccounts(accounts) }
   return updated.takeIf { it != groups }
 }
 

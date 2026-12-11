@@ -473,8 +473,8 @@ internal fun runMonteCarlo(
     val flat = Array(horizonYears + 1) { DoubleArray(count) }
     val adjusted = Array(horizonYears + 1) { DoubleArray(count) }
     for (i in 0 until count) {
-      val (fromAge, toAge, amountAndAdjusts) = item(i)
-      val (rawAmount, adjusts) = amountAndAdjusts
+      val [fromAge, toAge, amountAndAdjusts] = item(i)
+      val [rawAmount, adjusts] = amountAndAdjusts
       val amount = rawAmount.coerceIn(0.0, MC_MAX_AMOUNT)
       for (year in 1..horizonYears) {
         val age = config.currentAge + year - 1

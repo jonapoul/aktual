@@ -89,7 +89,7 @@ private fun ScheduleDate.toJson(): JsonElement =
   }
 
 private fun ScheduleAmount.toCondition(): Condition {
-  val (operator, value) =
+  val [operator, value] =
     when (this) {
       is Exactly -> Operator.Is to JsonPrimitive(amount.toLong())
       is Approximately -> Operator.IsApprox to JsonPrimitive(amount.toLong())
@@ -114,9 +114,9 @@ private fun betweenJson(from: Amount, to: Amount): JsonElement = buildJsonObject
 internal fun mergeConditions(old: List<Condition>, new: List<Condition>): List<Condition> {
   val replacements = old.scheduleConditions().asList().zip(new.scheduleConditions().asList())
   val updated = old.map { cond ->
-    replacements.firstOrNull { (before, _) -> before === cond }?.second ?: cond
+    replacements.firstOrNull { [before, _] -> before === cond }?.second ?: cond
   }
-  val added = replacements.filter { (before, after) -> before == null && after != null }
+  val added = replacements.filter { [before, after] -> before == null && after != null }
   return updated + added.mapNotNull { it.second }
 }
 

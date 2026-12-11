@@ -17,7 +17,7 @@ fun TransactionRule.payeeIds(): Set<PayeeId> = buildSet {
   for (condition in conditions) {
     if (condition.field.isPayee()) addAll(condition.payeeIds())
   }
-  for ((value, op, field) in actions) {
+  for ([value, op, field] in actions) {
     if (op == Set && field?.isPayee() == true) {
       value?.contentOrNull?.let { add(PayeeId(it)) }
     }

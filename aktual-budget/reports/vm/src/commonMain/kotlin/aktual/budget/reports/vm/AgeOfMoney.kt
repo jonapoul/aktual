@@ -93,7 +93,7 @@ internal fun calculateGraphData(
   while (period <= endDate) {
     agesByPeriod[period]?.let(agesSoFar::addAll)
     averageAge(agesSoFar)?.let { result[period] = it }
-    period = period.plus(granularity.step())
+    period = period + granularity.step()
   }
 
   return result.toImmutableMap()

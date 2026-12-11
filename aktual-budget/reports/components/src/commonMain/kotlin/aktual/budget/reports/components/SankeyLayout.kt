@@ -3,7 +3,6 @@ package aktual.budget.reports.components
 import aktual.budget.reports.vm.SankeyData
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import kotlin.jvm.JvmInline
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

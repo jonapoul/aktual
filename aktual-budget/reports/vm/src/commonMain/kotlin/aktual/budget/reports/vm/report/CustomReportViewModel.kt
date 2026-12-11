@@ -140,7 +140,7 @@ internal constructor(
   }
 
   private fun toChartData(pair: Pair<SavedReport.Found, CustomReportConfig?>?): Flow<ChartData?> {
-    val (saved, draft) = pair ?: return flowOf(null)
+    val [saved, draft] = pair ?: return flowOf(null)
     return if (draft == null) {
       chartDataLoader.custom(saved.meta)
     } else {

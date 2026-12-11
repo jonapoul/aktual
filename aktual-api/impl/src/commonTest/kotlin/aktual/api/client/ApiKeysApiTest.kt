@@ -10,6 +10,7 @@ import aktual.core.model.BudgetServer
 import aktual.core.model.Token
 import aktual.test.ApiKeysResponses
 import aktual.test.CoMockEngineInterceptor
+import aktual.test.isEqualToList
 import aktual.test.latestRequest
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
@@ -72,7 +73,7 @@ class ApiKeysApiTest {
       .isInstanceOf<ApiKeysResponse.Success<List<ApiKey>>>()
       .prop(ApiKeysResponse.Success<List<ApiKey>>::data)
       .transform { keys -> keys.map(ApiKey::permissions) }
-      .isEqualTo(listOf(emptyList()))
+      .isEqualToList(emptyList())
   }
 
   @Test
@@ -122,7 +123,7 @@ class ApiKeysApiTest {
       .isInstanceOf<ApiKeysResponse.Success<CreatedApiKey>>()
       .prop(ApiKeysResponse.Success<CreatedApiKey>::data)
       .prop(CreatedApiKey::permissions)
-      .isEqualTo(listOf(BankSyncGlobal))
+      .isEqualToList(BankSyncGlobal)
   }
 
   @Test

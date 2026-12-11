@@ -107,7 +107,7 @@ private fun FontFamily.textStyle(
 private fun PreviewTypography(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
     Column {
-      for ((name, style) in styles()) {
+      for ([name, style] in styles()) {
         Row(
           modifier = Modifier.height(Min),
           verticalAlignment = CenterVertically,

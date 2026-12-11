@@ -210,12 +210,12 @@ class CustomReportSyncTest {
   }
 
   private fun String.toRow(): Map<String, JsonElement> =
-    Json.parseToJsonElement(this).jsonObject.mapValues { (column, value) ->
+    Json.parseToJsonElement(this).jsonObject.mapValues { [column, value] ->
       if (column in JSON_COLUMNS) Json.parseToJsonElement(value.jsonPrimitive.content) else value
     }
 
   private fun String.toChanges(id: String): List<LocalChange> =
-    Json.parseToJsonElement(this).jsonObject.map { (column, element) ->
+    Json.parseToJsonElement(this).jsonObject.map { [column, element] ->
       val primitive = element.jsonPrimitive
       val value = if (column == "id") id else primitive.content
       primitive.longOrNull?.let { localChange(CUSTOM_REPORTS, id, column, it) }

@@ -223,7 +223,7 @@ internal class TransactionsPagingSource(
     rows: List<TransactionNotes>,
     matching: List<TransactionNotes>,
   ): SearchMatches {
-    val (topLevel, children) = matching.partition { it.parent == null }
+    val [topLevel, children] = matching.partition { it.parent == null }
     val ids = topLevel.mapTo(mutableSetOf()) { it.id }
     children.mapNotNullTo(ids) { it.parent }
     return SearchMatches(

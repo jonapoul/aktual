@@ -47,7 +47,7 @@ internal constructor(
         }
       }
 
-    val (keyId, salt, test) = response.data
+    val [keyId, salt, test] = response.data
     val iterations = keyDerivationIterations(test.kdf?.algorithm, test.kdf?.iterations)
     if (iterations == null) {
       log.w { "Unsupported key derivation for $budgetId: ${test.kdf}" }

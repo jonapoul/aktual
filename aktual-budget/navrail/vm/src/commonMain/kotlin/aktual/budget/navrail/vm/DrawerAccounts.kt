@@ -75,8 +75,8 @@ internal fun List<GetAllWithBalances>.toDrawerAccounts(
   groups: List<GetAllActive> = emptyList(),
   newTransactions: Map<AccountId, Int> = emptyMap(),
 ): DrawerAccounts {
-  val (closed, open) = partition { it.closed == true }
-  val (offBudget, onBudget) = open.partition { it.offbudget == true }
+  val [closed, open] = partition { it.closed == true }
+  val [offBudget, onBudget] = open.partition { it.offbudget == true }
   val drawerGroups = groups.map { DrawerAccountGroup(it.id, it.name.orEmpty()) }
   return DrawerAccounts(
     onBudget = onBudget.toSection(drawerGroups, newTransactions),
@@ -94,7 +94,7 @@ private fun List<GetAllWithBalances>.toSection(
   val byGroup = groupBy { row ->
     row.account_group_id?.takeIf { it in groupIds }
   }
-    .mapValues { (_, rows) -> rows.map { it.toDrawerAccount(newTransactions) } }
+    .mapValues { [_, rows] -> rows.map { it.toDrawerAccount(newTransactions) } }
 
   val buckets = buildList {
     byGroup[null]?.let { add(DrawerAccountBucket(group = null, it.toImmutableList())) }

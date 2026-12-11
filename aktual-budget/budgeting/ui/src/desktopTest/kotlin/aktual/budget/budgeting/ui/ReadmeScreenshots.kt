@@ -77,7 +77,7 @@ class ReadmeScreenshots {
           110.0 to -79.56,
           120.0 to -58.82,
         )
-        .mapIndexed { index, (budgeted, spent) ->
+        .mapIndexed { index, [budgeted, spent] ->
           CategoryHistoryMonth(
             month = CURRENT.minus(11 - index, MONTH),
             budgeted = Amount(budgeted),

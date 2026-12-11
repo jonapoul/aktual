@@ -148,7 +148,7 @@ class AccountWriterImpl(
     val orders = siblings.map { it.id to (it.sort_order ?: 0.0) }
     val shoved = shoveSortOrders(orders, target)
     val changes = buildList {
-      shoved.updates.forEach { (other, order) -> add(sortOrder(ACCOUNTS, other.value, order)) }
+      shoved.updates.forEach { [other, order] -> add(sortOrder(ACCOUNTS, other.value, order)) }
       add(sortOrder(ACCOUNTS, id.value, shoved.sortOrder))
       if (group is To) add(localChange(ACCOUNTS, id.value, GROUP_ID, group.value?.value))
     }
@@ -208,7 +208,7 @@ class AccountWriterImpl(
     checkNotNull(previous[id]) { "Account group $id not found" }
     val shoved = shoveSortOrders(groups, target)
     val changes = buildList {
-      shoved.updates.forEach { (other, order) ->
+      shoved.updates.forEach { [other, order] ->
         add(sortOrder(ACCOUNT_GROUPS, other.value, order))
       }
       add(sortOrder(ACCOUNT_GROUPS, id.value, shoved.sortOrder))

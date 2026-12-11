@@ -61,7 +61,7 @@ internal constructor(
     launch {
       pinnedReports().collect { reports ->
         pinned.update { reports }
-        val metas = reports.mapTo(HashSet()) { (_, meta) -> meta }
+        val metas = reports.mapTo(HashSet()) { [_, meta] -> meta }
         (loaders.keys - metas).forEach { meta -> loaders.remove(meta)?.cancel() }
         charts.update { loaded -> loaded.filterKeys(metas::contains) }
         metas.forEach { meta ->
@@ -78,7 +78,7 @@ internal constructor(
     }
 
     combine(pinned.filterNotNull(), charts) { reports, loaded ->
-        reports.map { (summary, meta) -> PinnedReport(summary, loaded[meta]) }.toImmutableList()
+        reports.map { [summary, meta] -> PinnedReport(summary, loaded[meta]) }.toImmutableList()
       }
       .distinctUntilChanged()
       .collect(::send)

@@ -211,7 +211,7 @@ internal fun aggregateTransferPairs(transfers: List<SankeyTransfer>): List<Sanke
   for (from in transfers) {
     val to = byId[from.transferId]
     if (to == null || from.accountId >= to.accountId || from.amount == 0L) continue
-    val (source, target) =
+    val [source, target] =
       if (from.amount < 0) from.accountId to to.accountId else to.accountId to from.accountId
     val children = graph.getOrPut(source, ::LinkedHashMap)
     children[target] = (children[target] ?: 0L) + abs(from.amount)
@@ -220,8 +220,8 @@ internal fun aggregateTransferPairs(transfers: List<SankeyTransfer>): List<Sanke
   graph.cancelCycles()
 
   return graph
-    .flatMap { (fromId, children) ->
-      children.map { (toId, amount) ->
+    .flatMap { [fromId, children] ->
+      children.map { [toId, amount] ->
         SankeyTransferPair(
           fromAccountId = fromId,
           fromAccountName = names[fromId].orEmpty(),
@@ -240,8 +240,8 @@ private typealias TransferGraph = LinkedHashMap<String, LinkedHashMap<String, Lo
 private fun TransferGraph.cancelCycles() {
   while (true) {
     val cycle = findCycle() ?: return
-    val amount = cycle.minOf { (from, to) -> getValue(from).getValue(to) }
-    for ((from, to) in cycle) {
+    val amount = cycle.minOf { [from, to] -> getValue(from).getValue(to) }
+    for ([from, to] in cycle) {
       val children = getValue(from)
       val remaining = children.getValue(to) - amount
       if (remaining > 0) children[to] = remaining else children.remove(to)
@@ -455,7 +455,7 @@ private fun groupByPercentage(graph: Graph, percentage: Double, grouped: Grouped
   for (layer in SankeyLayer.entries.filter { it != Account }) {
     val small =
       graph
-        .filter { (key, node) ->
+        .filter { [key, node] ->
           // Skips the "Other" nodes made for earlier layers, which have no value here
           val value = values[key] ?: return@filter false
           val total = totals.getValue(percentGroup(graph, columns, key))
@@ -489,7 +489,7 @@ private fun groupToFit(
         .groupBy { columns.getValue(it) }
         .entries
         .sortedBy { it.key }
-        .firstNotNullOfOrNull { (_, keys) -> smallestToGroup(graph, keys, columns, maxNodes) }
+        .firstNotNullOfOrNull { [_, keys] -> smallestToGroup(graph, keys, columns, maxNodes) }
         ?: return
     val column = columns.getValue(smallest).takeIf { graph.getValue(smallest).layer == Account }
     moveToOther(graph, smallest, column, grouped)
@@ -538,14 +538,14 @@ private fun moveToOther(graph: Graph, key: String, column: Int?, grouped: Groupe
   val otherKey = otherKey(node, column)
   graph.addNode(otherKey, GraphNode(node.layer, Other))
 
-  for ((fromKey, from) in graph.entries.toList()) {
+  for ([fromKey, from] in graph.entries.toList()) {
     val value = from.to.remove(key) ?: continue
     if (fromKey != otherKey) {
       graph.addLink(fromKey, otherKey, value)
       addGrouped(fromKey, otherKey, value)
     }
   }
-  for ((toKey, value) in node.to) {
+  for ([toKey, value] in node.to) {
     if (toKey != otherKey) {
       graph.addLink(otherKey, toKey, value)
       addGrouped(otherKey, toKey, value)
@@ -555,7 +555,7 @@ private fun moveToOther(graph: Graph, key: String, column: Int?, grouped: Groupe
 }
 
 private fun Graph.deepCopy(): Graph =
-  mapValuesTo(Graph()) { (_, node) -> node.copy(to = LinkedHashMap(node.to)) }
+  mapValuesTo(Graph()) { [_, node] -> node.copy(to = LinkedHashMap(node.to)) }
 
 private fun sortGraph(graph: Graph, sort: CategorySort, categoryOrder: List<String>): Graph {
   val values = graph.keys.associateWith { graph.nodeValue(it) }
@@ -599,7 +599,7 @@ private fun MutableList<String>.placeAround(
       if (after) {
         graph.getValue(anchor).to.keys.filter { graph[it]?.layer == relatedLayer }
       } else {
-        graph.filter { (_, n) -> n.layer == relatedLayer && anchor in n.to }.keys
+        graph.filter { [_, n] -> n.layer == relatedLayer && anchor in n.to }.keys
       }
     val ordered = related.sortedByDescending { values.getValue(it) }
     removeAll(ordered.toSet())
@@ -624,7 +624,7 @@ private fun filterLayers(graph: Graph, from: SankeyLayer, to: SankeyLayer) {
 private fun cleanUpNodes(graph: Graph) {
   graph.values.forEach { node -> node.to.values.removeAll { it == 0L } }
   val hasIncoming = graph.values.flatMapTo(HashSet()) { it.to.keys }
-  graph.entries.removeAll { (key, node) -> node.to.isEmpty() && key !in hasIncoming }
+  graph.entries.removeAll { [key, node] -> node.to.isEmpty() && key !in hasIncoming }
 }
 
 // Each layer takes one column, except accounts which spread over more when there are transfers
@@ -652,7 +652,7 @@ private fun accountDepths(graph: Graph): Map<String, Int> {
       return it
     }
     if (!visiting.add(key)) return 0
-    val parents = graph.filter { (_, n) -> n.layer == Account && key in n.to }.keys
+    val parents = graph.filter { [_, n] -> n.layer == Account && key in n.to }.keys
     val result = parents.maxOfOrNull { depth(it) + 1 } ?: 0
     visiting.remove(key)
     depths[key] = result
@@ -672,10 +672,10 @@ private fun toSankeyGraph(graph: Graph, grouped: GroupedItems): SankeyGraph {
       .fold(0L) { total, key ->
         total + values.getValue(key)
       }
-  val indices = graph.keys.withIndex().associate { (i, key) -> key to i }
-  val colors = graph.mapValues { (key, node) -> nodeColor(key, node) }
+  val indices = graph.keys.withIndex().associate { [i, key] -> key to i }
+  val colors = graph.mapValues { [key, node] -> nodeColor(key, node) }
 
-  val nodes = graph.map { (key, node) ->
+  val nodes = graph.map { [key, node] ->
     SankeyNode(
       key = key,
       label = node.label,
@@ -687,8 +687,8 @@ private fun toSankeyGraph(graph: Graph, grouped: GroupedItems): SankeyGraph {
     )
   }
 
-  val links = graph.flatMap { (sourceKey, source) ->
-    source.to.map { (targetKey, value) ->
+  val links = graph.flatMap { [sourceKey, source] ->
+    source.to.map { [targetKey, value] ->
       val colorKey =
         when {
           source.isNegative -> sourceKey
@@ -716,7 +716,7 @@ private fun GroupedItems.itemsFor(
   val items = get(source to target) ?: return persistentListOf()
   return items.entries
     .sortedByDescending { it.value }
-    .map { (label, value) -> SankeyGroupedItem(label, Amount(value)) }
+    .map { [label, value] -> SankeyGroupedItem(label, Amount(value)) }
     .toImmutableList()
 }
 

@@ -56,7 +56,7 @@ class ReadmeScreenshots {
       status: ScheduleStatus,
       amountOp: AmountOperator = Operator.IsApprox,
     ): Schedule {
-      val date = Demo.Today.plus(DatePeriod(days = daysFromToday))
+      val date = Demo.Today + DatePeriod(days = daysFromToday)
       return Schedule(
         id = ScheduleId(name),
         name = name,

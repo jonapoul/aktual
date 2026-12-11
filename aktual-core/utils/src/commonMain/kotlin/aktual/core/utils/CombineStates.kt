@@ -18,7 +18,7 @@ fun <T1, T2, R> combineStates(
   a: StateFlow<T1>,
   b: StateFlow<T2>,
   transform: (T1, T2) -> R,
-): StateFlow<R> = CombinedStateFlow(listOf(a, b)) { (v1, v2) -> transform(v1 as T1, v2 as T2) }
+): StateFlow<R> = CombinedStateFlow(listOf(a, b)) { [v1, v2] -> transform(v1 as T1, v2 as T2) }
 
 /** See [combineStates]. */
 fun <T1, T2, T3, R> combineStates(
@@ -27,7 +27,7 @@ fun <T1, T2, T3, R> combineStates(
   c: StateFlow<T3>,
   transform: (T1, T2, T3) -> R,
 ): StateFlow<R> =
-  CombinedStateFlow(listOf(a, b, c)) { (v1, v2, v3) -> transform(v1 as T1, v2 as T2, v3 as T3) }
+  CombinedStateFlow(listOf(a, b, c)) { [v1, v2, v3] -> transform(v1 as T1, v2 as T2, v3 as T3) }
 
 /** See [combineStates]. */
 fun <T1, T2, T3, T4, R> combineStates(
@@ -37,7 +37,7 @@ fun <T1, T2, T3, T4, R> combineStates(
   d: StateFlow<T4>,
   transform: (T1, T2, T3, T4) -> R,
 ): StateFlow<R> =
-  CombinedStateFlow(listOf(a, b, c, d)) { (v1, v2, v3, v4) ->
+  CombinedStateFlow(listOf(a, b, c, d)) { [v1, v2, v3, v4] ->
     transform(v1 as T1, v2 as T2, v3 as T3, v4 as T4)
   }
 
@@ -50,7 +50,7 @@ fun <T1, T2, T3, T4, T5, R> combineStates(
   e: StateFlow<T5>,
   transform: (T1, T2, T3, T4, T5) -> R,
 ): StateFlow<R> =
-  CombinedStateFlow(listOf(a, b, c, d, e)) { (v1, v2, v3, v4, v5) ->
+  CombinedStateFlow(listOf(a, b, c, d, e)) { [v1, v2, v3, v4, v5] ->
     transform(v1 as T1, v2 as T2, v3 as T3, v4 as T4, v5 as T5)
   }
 

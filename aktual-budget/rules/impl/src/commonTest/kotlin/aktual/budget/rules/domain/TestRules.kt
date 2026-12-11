@@ -53,7 +53,7 @@ internal fun json(value: Any?): JsonElement =
     is Number -> JsonPrimitive(value)
     is Boolean -> JsonPrimitive(value)
     is List<*> -> JsonArray(value.map(::json))
-    is Map<*, *> -> JsonObject(value.entries.associate { (k, v) -> k.toString() to json(v) })
+    is Map<*, *> -> JsonObject(value.entries.associate { [k, v] -> k.toString() to json(v) })
     else -> error("Unsupported JSON value $value")
   }
 

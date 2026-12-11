@@ -3,7 +3,6 @@ package aktual.budget.navrail.vm
 import aktual.budget.model.AccountGroup
 import aktual.budget.model.AccountGroupId
 import androidx.compose.runtime.Immutable
-import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -59,14 +58,15 @@ data class SidebarAccountsState(
 }
 
 // Expand/collapse all covers the on/off budget sections and their groups, as upstream
-internal fun DrawerAccounts.toggleableSections(): ImmutableList<SidebarSection> = buildList {
-  add(OnBudgetAccounts)
-  add(OffBudgetAccounts)
-  onBudget.buckets.forEach { bucket ->
-    bucket.group?.let { add(SidebarSection.group(it.id, offBudget = false)) }
-  }
-  offBudget.buckets.forEach { bucket ->
-    bucket.group?.let { add(SidebarSection.group(it.id, offBudget = true)) }
-  }
-}
-  .toImmutableList()
+internal fun DrawerAccounts.toggleableSections(): ImmutableList<SidebarSection> =
+  buildList<SidebarSection> {
+      add(OnBudgetAccounts)
+      add(OffBudgetAccounts)
+      onBudget.buckets.forEach { bucket ->
+        bucket.group?.let { add(SidebarSection.group(it.id, offBudget = false)) }
+      }
+      offBudget.buckets.forEach { bucket ->
+        bucket.group?.let { add(SidebarSection.group(it.id, offBudget = true)) }
+      }
+    }
+    .toImmutableList()

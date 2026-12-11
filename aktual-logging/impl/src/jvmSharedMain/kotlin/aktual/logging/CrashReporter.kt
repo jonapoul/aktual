@@ -74,9 +74,9 @@ class CrashReporter(
           .mapNotNull { path ->
             CrashReportFormat.parseFileName(path.name)?.let { time -> path to time.toInstant(zone) }
           }
-          .sortedByDescending { (_, time) -> time }
-          .filterIndexed { index, (_, time) -> index >= MAX_COUNT || time < cutoff }
-          .forEach { (path, _) -> fileSystem.delete(path) }
+          .sortedByDescending { [_, time] -> time }
+          .filterIndexed { index, [_, time] -> index >= MAX_COUNT || time < cutoff }
+          .forEach { [path, _] -> fileSystem.delete(path) }
       }
     } catch (e: Exception) {
       log.w(TAG, e) { "Failed pruning crash reports" }

@@ -7,7 +7,7 @@ import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaExplicitReceiverValue
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaImplicitReceiverValue
@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.api.resolution.KaReceiverValue
 import org.jetbrains.kotlin.analysis.api.resolution.KaSmartCastedReceiverValue
 import org.jetbrains.kotlin.analysis.api.resolution.successfulFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.name.ClassId
@@ -64,11 +65,12 @@ internal class LogTagFromReceiver(config: Config) :
     }
   }
 
-  private fun KaFunctionCall<*>.hasTag(): Boolean = valueArgumentMapping.any { (argument, param) ->
+  private fun KaFunctionCall<*>.hasTag(): Boolean = valueArgumentMapping.any { [argument, param] ->
     param.name.asString() == "tag" && argument.text != "null"
   }
 
-  private fun KaSession.isEnclosingClass(subject: KaReceiverValue): Boolean =
+  context(_: KaSession)
+  private fun isEnclosingClass(subject: KaReceiverValue): Boolean =
     when (subject) {
       is KaSmartCastedReceiverValue -> isEnclosingClass(subject.original)
       is KaImplicitReceiverValue -> subject.symbol is KaClassSymbol

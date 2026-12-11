@@ -46,7 +46,7 @@ internal class NetWorthPeriods(
     }
 
   fun keys(): List<LocalDate> =
-    generateSequence(periodOf(start)) { it.plus(step()) }.takeWhile { it <= end }.toList()
+    generateSequence(periodOf(start)) { it + step() }.takeWhile { it <= end }.toList()
 
   private fun step(): DatePeriod =
     when (interval) {
@@ -127,7 +127,7 @@ internal fun netWorthData(
       .groupBy { it.account }
       .entries
       .asSequence()
-      .map { (id, accountRows) ->
+      .map { [id, accountRows] ->
         val changes =
           accountRows
             .filter { it.period != null }

@@ -141,7 +141,7 @@ class BudgetImporterTest {
   private fun writeZip(path: Path, vararg entries: Pair<String, String>) {
     fileSystem.sink(path).buffer().outputStream().use { output ->
       ZipOutputStream(output).use { zos ->
-        for ((name, contents) in entries) {
+        for ([name, contents] in entries) {
           zos.putNextEntry(ZipEntry(name))
           zos.write(contents.encodeToByteArray())
           zos.closeEntry()

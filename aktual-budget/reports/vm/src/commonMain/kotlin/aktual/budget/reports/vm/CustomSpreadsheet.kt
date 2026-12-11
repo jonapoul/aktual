@@ -106,7 +106,7 @@ internal fun customSpreadsheet(
         CustomGroup.UncategorizedAndOffBudget)
       .filter(rows::isEligible)
 
-  val (items, itemSums) =
+  val [items, itemSums] =
     when (config.groupBy) {
       Category,
       GroupBy.Interval -> categoryList to sums.byCategory
@@ -127,7 +127,7 @@ internal fun customSpreadsheet(
     }
   if (items.isEmpty()) return EMPTY
 
-  val (intervalTotals, totals) = calculator.intervalTotals(items, itemSums)
+  val [intervalTotals, totals] = calculator.intervalTotals(items, itemSums)
   val groups = items.map { calculator.group(it, itemSums[it.key]) }.filter(calculator::isShown)
   val trim =
     calculator.trimRange(
@@ -448,7 +448,7 @@ private fun intervalIndexer(
   intervals: List<CustomInterval>,
   firstDayOfWeek: FirstDayOfWeek,
 ): (CustomReportAmounts) -> Int? {
-  val indices = intervals.withIndex().associate { (index, interval) -> interval.start to index }
+  val indices = intervals.withIndex().associate { [index, interval] -> interval.start to index }
   return { row ->
     val key = row.interval_key?.takeIf { config.isShown(row) }
     key?.let { indices[intervalStart(config.interval, it, firstDayOfWeek)] }

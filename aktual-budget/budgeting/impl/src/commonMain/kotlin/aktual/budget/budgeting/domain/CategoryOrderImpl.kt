@@ -39,7 +39,7 @@ internal constructor(
     // Income groups can't move, so only the expense groups are ordered
     val expenseGroups = groups.mapNotNull { g -> g.id.takeIf { !g.isIncome && it in storedGroups } }
     val groupOrders = sortOrders(expenseGroups.map { it to storedGroups[it] })
-    groupOrders.forEach { (id, order) ->
+    groupOrders.forEach { [id, order] ->
       changes += localChange(CATEGORY_GROUPS, id.value, "sort_order", order)
     }
 
@@ -54,7 +54,7 @@ internal constructor(
           changes += localChange(CATEGORIES, id.value, "cat_group", group.id.value)
         }
       }
-      sortOrders(stored).forEach { (id, order) ->
+      sortOrders(stored).forEach { [id, order] ->
         changes += localChange(CATEGORIES, id.value, "sort_order", order)
       }
     }
@@ -97,9 +97,9 @@ internal fun <T> sortOrders(items: List<Pair<T, Double?>>): Map<T, Double> {
 
 private fun <T> renumbered(items: List<Pair<T, Double?>>): Map<T, Double> =
   items
-    .mapIndexed { index, (id, stored) -> Triple(id, stored, SORT_INCREMENT * (index + 1)) }
-    .filter { (_, stored, order) -> stored != order }
-    .associate { (id, _, order) -> id to order }
+    .mapIndexed { index, [id, stored] -> Triple(id, stored, SORT_INCREMENT * (index + 1)) }
+    .filter { [_, stored, order] -> stored != order }
+    .associate { [id, _, order] -> id to order }
 
 // The indices of the longest strictly increasing run of non-null values, earliest first on ties
 private fun longestIncreasing(values: List<Double?>): Set<Int> {

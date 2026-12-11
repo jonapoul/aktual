@@ -274,7 +274,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   @Test
   fun `does not report an entry shadowed by a class`() =
-    assertNotReported("fun foo() = takesMethod(Method.Password)", "Method.Password" to "Password")
+    assertMissed("fun foo() = takesMethod(Method.Password)", "Method.Password" to "Password")
 
   @Test
   fun `does not report an entry shadowed by a local variable`() =
@@ -294,7 +294,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   @Test
   fun `does not report when overloads disagree on the type`() =
-    assertNotReported("fun foo() = overloaded(Role.Admin)", "Role.Admin" to "Admin")
+    assertMissed("fun foo() = overloaded(Role.Admin)", "Role.Admin" to "Admin")
 
   @Test
   fun `does not report an infix call argument`() =
@@ -360,7 +360,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   @Test
   fun `does not report a compound assignment`() =
-    assertNotReported(
+    assertMissed(
       "fun foo(roles: MutableList<Role>) { roles += Role.Admin }",
       "Role.Admin" to "Admin",
     )
@@ -421,7 +421,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   @Test
   fun `does not report sealed object in an argument branch`() =
-    assertNotReported(
+    assertMissed(
       "fun foo(set: Boolean) = takesPatch(if (set) Patch.To(1) else Patch.Keep)",
       "Patch.Keep" to "Keep",
     )
@@ -531,7 +531,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   @Test
   fun `does not report when one entry is shadowed`() =
-    assertNotReported(
+    assertMissed(
       "fun foo() = listOf(Method.Password, Method.Header)",
       "listOf(Method.Password, Method.Header)" to "listOf<Method>(Password, Header)",
     )
@@ -554,11 +554,11 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
   // Checks the findings, then that the code still compiles once they're applied
   @Test
   fun `does not report a companion property in a generic argument`() =
-    assertNotReported("fun foo(prefs: Prefs) = prefs.observe(Key.Name)", "Key.Name" to "Name")
+    assertMissed("fun foo(prefs: Prefs) = prefs.observe(Key.Name)", "Key.Name" to "Name")
 
   @Test
   fun `does not report a companion property as a generic index`() =
-    assertNotReported("fun foo(prefs: Prefs) = prefs[Key.Name]", "Key.Name" to "Name")
+    assertMissed("fun foo(prefs: Prefs) = prefs[Key.Name]", "Key.Name" to "Name")
 
   @Test
   fun `reports a companion property as a fixed generic argument`() =
@@ -590,10 +590,10 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
 
   private fun assertReported(@Language("kotlin") code: String, vararg fixes: Pair<String, String>) {
     val source = PREAMBLE + "\n" + code.trimIndent()
-    val expected = fixes.map { (from, to) -> "'$from' can be written as '$to'" }
+    val expected = fixes.map { [from, to] -> "'$from' can be written as '$to'" }
     val messages = lint(source).map { it.message.substringBeforeLast("', ") + "'" }
     assertThat(messages).containsExactly(*expected.toTypedArray())
-    compile(fixes.fold(source) { acc, (from, to) -> acc.replace(from, to) })
+    compile(fixes.fold(source) { acc, [from, to] -> acc.replace(from, to) })
   }
 
   // Checks there are no findings, then that the code doesn't compile with the given fixes applied
@@ -604,8 +604,20 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
     val source = PREAMBLE + "\n" + code.trimIndent()
     assertThat(lint(source)).isEmpty()
     if (fixes.isEmpty()) return
-    val body = fixes.fold(code.trimIndent()) { acc, (from, to) -> acc.replace(from, to) }
+    val body = fixes.fold(code.trimIndent()) { acc, [from, to] -> acc.replace(from, to) }
     assertFailure { compile(PREAMBLE + "\n" + body) }
+  }
+
+  // Checks there are no findings even though the code compiles with the fixes applied. Kotlin 2.5
+  // resolves these plain names, but the rule doesn't flag them
+  private fun assertMissed(
+    @Language("kotlin") code: String,
+    vararg fixes: Pair<String, String>,
+  ) {
+    val source = PREAMBLE + "\n" + code.trimIndent()
+    assertThat(lint(source)).isEmpty()
+    val body = fixes.fold(code.trimIndent()) { acc, [from, to] -> acc.replace(from, to) }
+    compile(PREAMBLE + "\n" + body)
   }
 
   private fun lint(code: String, settings: LanguageVersionSettings = CSR): List<Finding> =

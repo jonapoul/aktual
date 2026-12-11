@@ -4,7 +4,6 @@ import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import androidx.compose.runtime.Immutable
-import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface ManageAccountsState

@@ -163,7 +163,7 @@ internal fun AccountStatusChip(
   status: BankSyncAccountStatus,
   modifier: Modifier = Modifier,
 ) {
-  val (background, text) =
+  val [background, text] =
     when (status) {
       Ok -> colors.noticeBackgroundLight to colors.noticeText
       Pending,
@@ -197,7 +197,7 @@ internal fun ProviderStatusChip(
   status: BankSyncProviderStatus,
   modifier: Modifier = Modifier,
 ) {
-  val (background, text) =
+  val [background, text] =
     when (status) {
       Configured -> colors.noticeBackgroundLight to colors.noticeText
       NotConfigured -> colors.warningBackground to colors.warningTextDark

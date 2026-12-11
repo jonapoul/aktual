@@ -47,7 +47,7 @@ sealed interface UpcomingLength {
       }
 
     private fun parseCounted(string: String): UpcomingLength {
-      val (num, unit) = string.split("-")
+      val [num, unit] = string.split("-")
       val count = num.toInt()
       return when (unit) {
         "day" -> Days(count)

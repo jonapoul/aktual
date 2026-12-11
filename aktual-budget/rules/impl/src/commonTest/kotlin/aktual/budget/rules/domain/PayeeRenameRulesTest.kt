@@ -14,10 +14,12 @@ import aktual.budget.model.RuleAction.Op.Set
 import aktual.budget.model.RuleId
 import aktual.budget.model.RuleStage
 import aktual.test.TestBudgetSync
+import aktual.test.isEqualToList
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import kotlin.test.Test
 import kotlin.test.assertNotNull
@@ -31,10 +33,10 @@ class PayeeRenameRulesTest {
     renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row }.distinct()).isEqualTo(listOf("new-rule"))
+    assertThat(sync.changes.map { it.row }.distinct()).isEqualToList("new-rule")
     assertThat(sync.value("stage")).isEqualTo("pre")
-    assertThat(sync.conditions()).isEqualTo(listOf(importedOneOf("Kroger #1", "Kroger #2")))
-    assertThat(sync.actions()).isEqualTo(listOf(setPayee(KROGER)))
+    assertThat(sync.conditions()).isNotNull().isEqualToList(importedOneOf("Kroger #1", "Kroger #2"))
+    assertThat(sync.actions()).isNotNull().isEqualToList(setPayee(KROGER))
   }
 
   @Test
@@ -48,10 +50,10 @@ class PayeeRenameRulesTest {
     renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
-      .isEqualTo(listOf("existing" to "conditions"))
+    assertThat(sync.changes.map { it.row to it.column }).isEqualToList("existing" to "conditions")
     assertThat(sync.conditions())
-      .isEqualTo(listOf(importedOneOf("Kroger", "Kroger #1", "Kroger #2")))
+      .isNotNull()
+      .isEqualToList(importedOneOf("Kroger", "Kroger #1", "Kroger #2"))
   }
 
   @Test
@@ -64,8 +66,7 @@ class PayeeRenameRulesTest {
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
-      .isEqualTo(listOf("new-rule" to "tombstone"))
+    assertThat(sync.changes.map { it.row to it.column }).isEqualToList("new-rule" to "tombstone")
   }
 
   @Test
@@ -79,7 +80,7 @@ class PayeeRenameRulesTest {
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.conditions()).isEqualTo(listOf(importedOneOf("Kroger")))
+    assertThat(sync.conditions()).isNotNull().isEqualToList(importedOneOf("Kroger"))
   }
 
   @Test

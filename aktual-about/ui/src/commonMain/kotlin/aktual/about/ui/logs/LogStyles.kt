@@ -69,7 +69,7 @@ internal fun LogPriority.messageColor(colors: Colors): Color =
 internal fun LocalDate.dayLabel(today: LocalDate): String =
   when (this) {
     today -> Strings.commonToday
-    today.minus(DatePeriod(days = 1)) -> Strings.logsYesterday
+    today - DatePeriod(days = 1) -> Strings.logsYesterday
     else -> "${dayOfWeek.stringShort()} $day ${month.stringShort()}"
   }
 

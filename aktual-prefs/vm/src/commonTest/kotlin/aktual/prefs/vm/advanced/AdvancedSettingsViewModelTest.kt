@@ -174,7 +174,7 @@ class AdvancedSettingsViewModelTest {
         ResetSyncResult.UploadFailed(UploadResult.Unreachable) to ResetSyncError.UploadFailed,
       )
 
-    for ((failure, error) in cases) {
+    for ([failure, error] in cases) {
       val viewModel = viewModel(resetter = { failure })
       viewModel.state.test {
         skipItems(1)

@@ -107,7 +107,7 @@ fun AmountField(
       return@Column
     }
 
-    val (symbolBefore, symbolAfter) = currencySymbols()
+    val [symbolBefore, symbolAfter] = currencySymbols()
     val text = state.text.toString()
     val format = LocalNumberFormatConfig.current.format
     val result = if (text.isExpression()) evaluateAmountInput(text, format) else null
@@ -185,7 +185,7 @@ fun KeypadAmount(
 
 @Composable
 private fun KeypadAmountBox(state: TextFieldState, isActive: Boolean, onClick: () -> Unit) {
-  val (symbolBefore, symbolAfter) = currencySymbols()
+  val [symbolBefore, symbolAfter] = currencySymbols()
   val text = state.text.toString()
   val result = if (text.isExpression()) evaluateKeypadInput(text) else null
   val isError = evaluateKeypadInput(text) == null
@@ -302,7 +302,7 @@ private fun OperatorKeys(onKey: (String) -> Unit, modifier: Modifier = Modifier)
     modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(AmountFieldDS.keySpacing),
   ) {
-    operatorKeys().fastForEach { (symbol, description) ->
+    operatorKeys().fastForEach { [symbol, description] ->
       AktualButton(
         kind = Tonal,
         modifier = Modifier.weight(1f).semantics { contentDescription = description },
@@ -521,7 +521,7 @@ internal fun keypadInput(key: Key, char: Char): KeypadInput? =
 
 @Composable
 private fun RowScope.OperatorKey(operator: Pair<String, String>, state: TextFieldState) {
-  val (symbol, description) = operator
+  val [symbol, description] = operator
   KeypadKey(symbol, kind = Tonal, description = description, onClick = { state.typeKey(symbol) })
 }
 

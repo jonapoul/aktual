@@ -253,7 +253,7 @@ internal class LogTagFromReceiverTest(private val env: KotlinEnvironmentContaine
     )
 
   private fun assertReported(@Language("kotlin") code: String, vararg calls: Pair<String, String>) {
-    val expected = calls.map { (name, type) ->
+    val expected = calls.map { [name, type] ->
       "'log.$name' gets its tag from a '$type' receiver, pass a tag explicitly"
     }
     assertThat(lint(code).map { it.message }).containsExactly(*expected.toTypedArray())

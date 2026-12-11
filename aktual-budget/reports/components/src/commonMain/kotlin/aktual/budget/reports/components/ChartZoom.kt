@@ -103,7 +103,7 @@ class ChartZoomState {
   }
 
   internal fun finishSelection() {
-    val (from, to) = selection ?: return
+    val [from, to] = selection ?: return
     selection = null
     geometry?.range(from, to)?.let(::updateRange)
   }
@@ -166,7 +166,7 @@ class ChartZoomState {
           drawScrollbar(full)
         }
 
-        val (from, to) = selection ?: return@with
+        val [from, to] = selection ?: return@with
         val left = min(from, to).coerceIn(bounds.left, bounds.right)
         val right = max(from, to).coerceIn(bounds.left, bounds.right)
         shape.draw(context, left, bounds.top, right, bounds.bottom)
@@ -181,7 +181,7 @@ class ChartZoomState {
       val top = bounds.bottom - height
       val startFraction = ((ranges.minX - full.start) / span).toFloat()
       val endFraction = ((ranges.maxX - full.start) / span).toFloat()
-      val (from, to) =
+      val [from, to] =
         if (isLtr) {
           startFraction to endFraction
         } else {
@@ -437,8 +437,8 @@ internal fun zoomedColumns(points: List<ZoomPoint>, zoom: XRange?): List<ZoomPoi
 private fun interpolate(points: List<ZoomPoint>, x: Double): ZoomPoint? {
   val after = points.indexOfFirst { it.x >= x }
   if (after <= 0) return null
-  val (x0, y0) = points[after - 1]
-  val (x1, y1) = points[after]
+  val [x0, y0] = points[after - 1]
+  val [x1, y1] = points[after]
   return ZoomPoint(x, y0 + (y1 - y0) * (x - x0) / (x1 - x0))
 }
 

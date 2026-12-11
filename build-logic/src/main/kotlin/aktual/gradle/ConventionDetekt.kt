@@ -43,7 +43,7 @@ class ConventionDetekt : ProjectPlugin {
         DetektSummaryService::class.java,
       ) { spec ->
         val rootDir = rootProject.isolated.projectDirectory
-        spec.parameters.reportFile.set(rootDir.file("build/reports/detekt/all-issues.txt"))
+        spec.parameters.reportFile.set(rootDir.file("build/detekt/all-issues.txt"))
       }
 
     // Each source set and compilation has its own task, so shared sources get checked more than
@@ -57,7 +57,7 @@ class ConventionDetekt : ProjectPlugin {
         },
       )
       t.basePath.set(rootProject.isolated.projectDirectory)
-      t.reportFile.set(layout.buildDirectory.file("reports/detekt/issues.txt"))
+      t.reportFile.set(layout.buildDirectory.file("detekt/issues.txt"))
       t.summary.set(summary)
       t.usesService(summary)
     }
