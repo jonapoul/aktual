@@ -33,6 +33,12 @@ GITIGNORE_TRIGGERS="$MODULES_LIB_DIR/.global-triggers"
 # them matches.
 CATALOG_TRIGGER_PATTERN=""
 
+# Paths outside any module's directory that a module still reads, as "<path prefix> <module>".
+# aktual-theme puts the upstream theme tracker on its test resources (UpstreamColorsTest).
+EXTRA_MODULE_PATHS=(
+  ".github/upstream-theme-tracker/last-known- :aktual-theme"
+)
+
 # Paths that never affect a module task (docs, generated module READMEs), dropped before matching.
 IGNORED_PATHS_PATTERN='\.md$'
 
@@ -133,8 +139,17 @@ changed_gradle_modules() {
   # Match changed files to modules
   local -A seen
   local file matched=()
+  local extra prefix
   while IFS= read -r file; do
     [[ -z "$file" ]] && continue
+    for extra in "${EXTRA_MODULE_PATHS[@]}"; do
+      prefix="${extra% *}"
+      gradle_path="${extra##* }"
+      if [[ "$file" == "$prefix"* && -z "${seen[$gradle_path]:-}" ]]; then
+        seen["$gradle_path"]=1
+        matched+=("$gradle_path")
+      fi
+    done
     while IFS= read -r disk_path; do
       if [[ "$file" == "$disk_path/"* ]]; then
         gradle_path="${module_map[$disk_path]}"

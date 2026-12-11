@@ -942,13 +942,16 @@ data class NavigationColors(
   @SerialName("sidebarItemBackgroundHover") val sidebarItemBackgroundHover: Color,
   @SerialName("sidebarItemText") val sidebarItemText: Color,
   @SerialName("sidebarItemTextSubdued")
-  val sidebarItemTextSubdued: Color = sidebarItemText.mixSrgb(sidebarBackground, fraction = 0.12f),
+  val sidebarItemTextSubdued: Color =
+    deriveSidebarItemTextSubdued(sidebarItemText, sidebarBackground),
   @SerialName("sidebarItemTextUpdated") val sidebarItemTextUpdated: Color,
   @SerialName("sidebarItemTextSelected") val sidebarItemTextSelected: Color,
   @SerialName("sidebarBudgetName") val sidebarBudgetName: Color,
   @SerialName("sidebarItemBackgroundSelected") val sidebarItemBackgroundSelected: Color,
-  @SerialName("sidebarTextSubdued") val sidebarTextSubdued: Color,
-  @SerialName("sidebarTextMuted") val sidebarTextMuted: Color,
+  @SerialName("sidebarTextSubdued")
+  val sidebarTextSubdued: Color = deriveSidebarTextSubdued(sidebarItemText, sidebarBackground),
+  @SerialName("sidebarTextMuted")
+  val sidebarTextMuted: Color = deriveSidebarTextMuted(sidebarItemText, sidebarBackground),
   @SerialName("sidebarTextPositive") val sidebarTextPositive: Color,
   @SerialName("sidebarTextFailed") val sidebarTextFailed: Color,
   @SerialName("sidebarBackgroundFailedSubtle") val sidebarBackgroundFailedSubtle: Color,
