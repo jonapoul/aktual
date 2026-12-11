@@ -9,6 +9,7 @@ import aktual.budget.budgeting.domain.UndoToken
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.di.BudgetCoroutineScope
+import aktual.test.isEqualTo
 import aktual.test.unconfinedViewModelContext
 import app.cash.turbine.test
 import assertk.assertThat
@@ -153,7 +154,7 @@ class CategoryEditViewModelTest {
 
       val event = awaitItem()
       assertThat(event).isInstanceOf<CategoryEditEvent.Deleted>()
-      assertThat(writer.calls.last()).isEqualTo(listOf("deleteCategory", FOOD, FUN))
+      assertThat(writer.calls.last()).isEqualTo("deleteCategory", FOOD, FUN)
       assertThat(viewModel.dialog.value).isNull()
 
       val token = event.token

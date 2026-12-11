@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.commonMainDependencies
-
 plugins {
   id("aktual.module.kotlin")
 }
@@ -11,5 +9,9 @@ kotlin {
     api(libs.okio)
     api(project(":aktual-core:model"))
     implementation(project(":aktual-di:core"))
+  }
+
+  commonTestDependencies {
+    implementation(project(":aktual-test"))
   }
 }

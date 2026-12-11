@@ -569,7 +569,7 @@ private fun SummarySheet(
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Text(text = month.stringLong(), style = typography.headlineSmall)
-      for ((label, amount) in summary.rows()) SummaryRow(label, amount)
+      for ([label, amount] in summary.rows()) SummaryRow(label, amount)
       HorizontalDivider()
       val headline = summary.headline()
       SummaryRow(headline.label, headline.amount, bold = true)
@@ -585,7 +585,7 @@ private fun SummarySheet(
           add(Strings.budgetingCoverOverbudgeted to SheetRequest.CoverOverbudgetedSheet(month))
         }
       }
-      for ((label, sheet) in actions) {
+      for ([label, sheet] in actions) {
         BottomSheetListItem(
           label = label,
           onClick = { onAction(OpenSheet(sheet)) },

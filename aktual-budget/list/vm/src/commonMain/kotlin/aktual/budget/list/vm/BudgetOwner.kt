@@ -22,7 +22,7 @@ sealed interface BudgetOwner {
  */
 fun Budget.otherOwner(currentUserId: UserId?): BudgetOwner? {
   if (currentUserId == null) return null
-  val (owner, users) =
+  val [owner, users] =
     when (this) {
       is Remote -> owner to usersWithAccess
       is Synced -> owner to usersWithAccess

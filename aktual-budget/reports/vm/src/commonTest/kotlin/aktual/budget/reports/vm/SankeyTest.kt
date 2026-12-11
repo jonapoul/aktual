@@ -426,8 +426,8 @@ class SankeyTest {
 
   // Each flow becomes a transfer out of one account and the matching one into the other
   private fun transfers(vararg flows: Pair<Pair<String, String>, Long>) =
-    flows.flatMap { (accounts, amount) ->
-      val (from, to) = accounts
+    flows.flatMap { [accounts, amount] ->
+      val [from, to] = accounts
       listOf(
         SankeyTransfer("$from-$to", "$to-$from", -amount, from, from.uppercase()),
         SankeyTransfer("$to-$from", "$from-$to", amount, to, to.uppercase()),

@@ -190,7 +190,7 @@ internal constructor(
   private suspend fun fetch(budget: BudgetId): UserAccessState =
     when (val response = api.users(budget)) {
       is Success -> {
-        val (users, available) = response.data.partition { it.isOwner || it.hasAccess }
+        val [users, available] = response.data.partition { it.isOwner || it.hasAccess }
         AccessLoaded(users.toItems(), available.toItems())
       }
 

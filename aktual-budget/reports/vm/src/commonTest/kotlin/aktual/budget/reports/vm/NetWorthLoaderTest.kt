@@ -168,7 +168,7 @@ class NetWorthLoaderTest {
     NetWorthAccount(
       id = AccountId(id),
       name = name,
-      balances = persistentMapOf(*balances.map { (m, a) -> m to Amount(a) }.toTypedArray()),
+      balances = persistentMapOf(*balances.map { [m, a] -> m to Amount(a) }.toTypedArray()),
     )
 
   private fun row(account: String, period: LocalDate?, total: Long) =

@@ -54,6 +54,8 @@ private constructor(private val conditions: List<FilterCondition>, private val o
     }
 
   companion object {
+    private const val TAG = "CompiledTransactionFilter"
+
     fun compile(conditions: List<Condition>, op: ConditionOp): CompiledTransactionFilter {
       val compiled =
         conditions
@@ -62,7 +64,7 @@ private constructor(private val conditions: List<FilterCondition>, private val o
             try {
               FilterCondition(CompiledCondition.compile(condition, idMappings = emptyMap()))
             } catch (e: RuleValidationException) {
-              log.w(e) { "Skipping invalid filter condition $condition" }
+              log.w(TAG, e) { "Skipping invalid filter condition $condition" }
               null
             }
           }
@@ -382,8 +384,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
 
       IsApprox ->
         when (match) {
-          is Day -> date in match.date.minus(APPROX_DAYS)..match.date.plus(APPROX_DAYS)
-          is Recur -> recurDates.any { date in it.minus(APPROX_DAYS)..it.plus(APPROX_DAYS) }
+          is Day -> date in match.date - APPROX_DAYS..match.date + APPROX_DAYS
+          is Recur -> recurDates.any { date in it - APPROX_DAYS..it + APPROX_DAYS }
           is Month,
           is Year -> false
         }

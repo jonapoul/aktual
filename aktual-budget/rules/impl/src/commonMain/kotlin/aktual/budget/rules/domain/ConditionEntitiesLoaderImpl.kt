@@ -43,10 +43,10 @@ class ConditionEntitiesLoaderImpl(
       categoryGroups = categoryGroups.getAllActive().entities({ it.id.toString() }, { it.name }),
       payees = activePayees.entities({ it.id.toString() }, { it.name }),
       names = buildMap {
-          accounts.nameMap().forEach { (id, name) -> name?.let { put(id.toString(), it) } }
-          accountGroups.nameMap().forEach { (id, name) -> name?.let { put(id.toString(), it) } }
-          categories.nameMap().forEach { (id, name) -> name?.let { put(id.toString(), it) } }
-          categoryGroups.nameMap().forEach { (id, name) ->
+          accounts.nameMap().forEach { [id, name] -> name?.let { put(id.toString(), it) } }
+          accountGroups.nameMap().forEach { [id, name] -> name?.let { put(id.toString(), it) } }
+          categories.nameMap().forEach { [id, name] -> name?.let { put(id.toString(), it) } }
+          categoryGroups.nameMap().forEach { [id, name] ->
             name?.let { put(id.toString(), it) }
           }
           activePayees.forEach { row -> row.name?.let { put(row.id.toString(), it) } }

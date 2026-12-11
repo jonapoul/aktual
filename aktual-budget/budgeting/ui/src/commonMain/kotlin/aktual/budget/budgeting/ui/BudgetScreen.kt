@@ -235,7 +235,7 @@ private fun BudgetViewModel.apply(action: ApplyMonthAction) {
 }
 
 private fun BudgetViewModel.apply(action: ApplyQuickAction) {
-  val (month, category) = action
+  val [month, category] = action
   when (action.action) {
     CopyLastMonth -> copyLastMonth(month, category)
     Average3 -> setAverage(month, category, months = 3)
@@ -246,7 +246,7 @@ private fun BudgetViewModel.apply(action: ApplyQuickAction) {
 }
 
 private fun BudgetViewModel.apply(action: ApplyGroupQuickAction) {
-  val (month, group) = action
+  val [month, group] = action
   when (action.action) {
     CopyLastMonth -> copyGroupLastMonth(month, group)
     Average3 -> setGroupAverage(month, group, months = 3)

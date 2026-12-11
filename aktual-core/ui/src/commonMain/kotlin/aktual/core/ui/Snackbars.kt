@@ -125,7 +125,7 @@ fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
     return
   }
 
-  val (border, background, content) =
+  val [border, background, content] =
     with(colors) {
       when (visuals.severity) {
         Success -> Triple(success, noticeBackground, legibleOn(noticeBackground, noticeTextDark))

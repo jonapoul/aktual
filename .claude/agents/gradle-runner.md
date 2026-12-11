@@ -45,14 +45,14 @@ sed -n '<from>,<to>p' <log path>
 ```
 
 Test failure details are in `<module-dir>/build/test-results/**/*.xml` and detekt findings in
-`<module-dir>/build/reports/detekt/issues.txt`, with every module's findings from the last run
-merged in `build/reports/detekt/all-issues.txt`.
+`<module-dir>/build/detekt/issues.txt`, with every module's findings from the last run
+merged in `build/detekt/all-issues.txt`.
 
 ### Helper scripts
 
 `./scripts/detekt.sh`, `compile.sh`, `test.sh` and `lint.sh` aren't wrapped by `gradle-run.sh`. Run
 them directly and filter the output, e.g. `./scripts/detekt.sh 2>&1 | tail -100`. Read detekt
-findings from `build/reports/detekt/all-issues.txt` and test failures from the result XML.
+findings from `build/detekt/all-issues.txt` and test failures from the result XML.
 
 ### Output files
 

@@ -15,6 +15,7 @@ import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
 import aktual.budget.model.RuleStage
 import aktual.budget.model.ScheduleId
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -121,7 +122,7 @@ class TransactionRulesLoaderTest {
     val result = loaded.run(tx(importedPayee = "TESCO STORES"))
 
     assertThat(result.payee).isEqualTo(PayeeId("uuid-1"))
-    assertThat(loaded.createdPayees).isEqualTo(mapOf(PayeeId("uuid-1") to "Tesco"))
+    assertThat(loaded.createdPayees).isEqualTo(PayeeId("uuid-1") to "Tesco")
   }
 
   private fun loader(database: BudgetDatabase): TransactionRulesLoaderImpl {

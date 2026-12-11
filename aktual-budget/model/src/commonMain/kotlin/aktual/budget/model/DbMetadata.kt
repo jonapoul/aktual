@@ -84,7 +84,7 @@ data class DbMetadata(val data: PersistentMap<String, JsonElement> = persistentM
   operator fun minus(key: DbMetadataKey<*>): DbMetadata = DbMetadata(data.removing(key.name))
 
   operator fun minus(keys: Collection<DbMetadataKey<*>>): DbMetadata =
-    DbMetadata(data.minus(keys.map { it.name }))
+    DbMetadata(data - keys.map { it.name })
 
   object Serializer : KSerializer<DbMetadata> {
     private val delegate = MapSerializer(String.serializer(), JsonElement.serializer().nullable)
@@ -104,7 +104,7 @@ data class DbMetadata(val data: PersistentMap<String, JsonElement> = persistentM
 private operator fun PersistentMap<String, JsonElement>.plus(
   pairs: Iterable<Pair<DbMetadataKey<*>, Any?>>,
 ): PersistentMap<String, JsonElement> = mutate { map ->
-  for ((key, value) in pairs) {
+  for ([key, value] in pairs) {
     if (value == null) map.remove(key.name) else map[key.name] = key.encodeAny(value)
   }
 }

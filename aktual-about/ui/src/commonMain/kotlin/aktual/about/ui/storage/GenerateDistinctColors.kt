@@ -60,7 +60,7 @@ private fun hslToArgb(h: Float, s: Float, l: Float): Long {
   val x = c * (1 - abs((h / 60f) % 2 - 1))
   val m = l - c / 2
 
-  val (r1, g1, b1) =
+  val [r1, g1, b1] =
     when {
       h < 60f -> Triple(c, x, 0f)
       h < 120f -> Triple(x, c, 0f)

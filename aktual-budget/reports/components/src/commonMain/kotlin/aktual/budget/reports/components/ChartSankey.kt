@@ -212,7 +212,7 @@ private fun Chart(data: SankeyData, modifier: Modifier = Modifier) =
         },
     )
 
-    selection?.let { (hit, position) ->
+    selection?.let { [hit, position] ->
       val tooltipModifier = Modifier.tooltipPosition(position)
       when (hit) {
         is Node -> {

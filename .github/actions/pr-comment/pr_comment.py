@@ -136,7 +136,7 @@ def parse_reports():
 def parse_detekt():
     """Reads the merged issues written by DetektSummaryService"""
     try:
-        with open(os.path.join(WORKSPACE, "build/reports/detekt/all-issues.txt")) as f:
+        with open(os.path.join(WORKSPACE, "build/detekt/all-issues.txt")) as f:
             lines = f.read().splitlines()
     except OSError:
         return []

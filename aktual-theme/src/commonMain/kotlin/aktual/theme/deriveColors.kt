@@ -95,7 +95,7 @@ internal fun deriveStatus(status: Color, surfaces: Surfaces): StatusSet {
       if (onLight) FILL_SUBTLE_LIGHTNESS_ON_LIGHT else FILL_SUBTLE_LIGHTNESS_ON_DARK,
     )
   val backgrounds = listOf(surfaces.surface, surfaces.page, surfaces.mobilePage)
-  val (text, textOnSubtle, textStrong) =
+  val [text, textOnSubtle, textStrong] =
     nearestWithContrasts(
       status,
       listOf(
@@ -178,7 +178,7 @@ private fun contrast(a: Color, b: Color): Double {
 }
 
 private fun Color.luminance(): Double {
-  val (r, g, b) = toLinear()
+  val [r, g, b] = toLinear()
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
@@ -268,7 +268,7 @@ private fun Color.toLinear(): Triple<Double, Double, Double> =
 private fun Float.byte(): Double = (this * 255).roundToInt() / 255.0
 
 private fun Color.toOklab(): Oklab {
-  val (r, g, b) = toLinear()
+  val [r, g, b] = toLinear()
   val lms1 = cbrt(0.412221469470763 * r + 0.5363325372617348 * g + 0.0514459932675022 * b)
   val lms2 = cbrt(0.2119034958178252 * r + 0.6806995506452344 * g + 0.1073969535369406 * b)
   val lms3 = cbrt(0.0883024591900564 * r + 0.2817188391361215 * g + 0.6299787016738222 * b)
@@ -280,7 +280,7 @@ private fun Color.toOklab(): Oklab {
 }
 
 private fun Color.toOklch(): Oklch {
-  val (l, a, b) = toOklab()
+  val [l, a, b] = toOklab()
   val c = sqrt(a * a + b * b)
   val h = if (c != 0.0) (atan2(b, a) * 180 / PI).mod(360.0) else 0.0
   return Oklch(l, c, h)

@@ -6,9 +6,9 @@ import aktual.budget.model.AccountGroupId
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.Amount.Companion.Zero
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import kotlin.test.Test
@@ -93,7 +93,7 @@ class ManageLinesTest {
   fun `A group moves among the headers`() {
     val moved = movedGroup(OnBudget, GROUPS, "on-group-savings", to = 1)
 
-    assertThat(moved?.map { it.id }).isEqualTo(listOf(null, SAVINGS, EVERYDAY))
+    assertThat(moved?.map { it.id }).isNotNull().isEqualTo(listOf(null, SAVINGS, EVERYDAY))
   }
 
   @Test
@@ -107,7 +107,7 @@ class ManageLinesTest {
     val other = GROUPS.map { it.copy(accounts = persistentListOf()) }
     val order = movedGroup(OnBudget, GROUPS, "on-group-savings", to = 1)!!
 
-    assertThat(other.inOrderOf(order).map { it.id }).isEqualTo(listOf(null, SAVINGS, EVERYDAY))
+    assertThat(other.inOrderOf(order).map { it.id }).isEqualTo(null, SAVINGS, EVERYDAY)
   }
 
   private fun keys(groups: List<ManagedGroup>) = manageLines(OnBudget, groups).map { it.key }

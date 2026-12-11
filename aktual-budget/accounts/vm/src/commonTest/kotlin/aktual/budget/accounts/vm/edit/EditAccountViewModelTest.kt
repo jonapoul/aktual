@@ -6,6 +6,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.transactions.domain.Patch.To
 import aktual.di.BudgetCoroutineScope
+import aktual.test.isEqualTo
 import aktual.test.viewModelContext
 import app.cash.turbine.test
 import assertk.all
@@ -120,7 +121,7 @@ class EditAccountViewModelTest {
 
     assertThat(viewModel.editing()).all {
       prop(Editing::name).isEqualTo("Typed")
-      prop(Editing::groups).transform { it.map { g -> g.name } }.isEqualTo(listOf("Everyday"))
+      prop(Editing::groups).transform { it.map { g -> g.name } }.isEqualTo("Everyday")
     }
   }
 

@@ -30,6 +30,7 @@ import aktual.budget.transactions.vm.test.withBalance
 import aktual.budget.transactions.vm.test.withData
 import aktual.budget.transactions.vm.test.withNextOffset
 import aktual.budget.transactions.vm.test.withPrevOffset
+import aktual.test.isEqualTo
 import androidx.paging.PagingSource.LoadParams
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
@@ -365,12 +366,10 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
     // then
     assertThat(snapshot.associate { it.id.toString() to (it.payee to it.transfer) })
       .isEqualTo(
-        mapOf(
-          "in" to ("Barclays" to From),
-          "other" to ("Argos" to null),
-          "out" to ("Barclays" to To),
-          "split" to ("Barclays" to To),
-        ),
+        "in" to ("Barclays" to TransferDirection.From),
+        "other" to ("Argos" to null),
+        "out" to ("Barclays" to TransferDirection.To),
+        "split" to ("Barclays" to TransferDirection.To),
       )
   }
 

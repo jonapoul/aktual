@@ -4,6 +4,7 @@ import aktual.api.client.ThemeApi
 import aktual.core.model.ThemeId
 import aktual.prefs.vm.inspect.FakeCustomThemeCache
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.isEqualTo
 import aktual.theme.CustomColors
 import aktual.theme.CustomThemeRepo
 import aktual.theme.CustomThemeSummary
@@ -58,7 +59,7 @@ class ThemeCatalogTest {
       val state = awaitItem()
       assertThat(state.status).isEqualTo(Failed)
       assertThat(state.items.map { it.id to it.download })
-        .isEqualTo(listOf(ThemeId(Downloaded1.repo.id) to DownloadState.Downloaded))
+        .isEqualTo(ThemeId(Downloaded1.repo.id) to DownloadState.Downloaded)
       cancelAndIgnoreRemainingEvents()
     }
   }

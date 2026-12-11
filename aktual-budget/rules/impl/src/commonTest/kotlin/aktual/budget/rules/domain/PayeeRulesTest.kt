@@ -10,11 +10,11 @@ import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEmpty
-import assertk.assertions.isEqualTo
 import kotlin.test.Test
 
 class PayeeRulesTest {
@@ -74,7 +74,7 @@ class PayeeRulesTest {
     insertRule("r1", conditions = listOf(cond(Payee, Is, "a")), actions = listOf(set(Payee, "a")))
     insertRule("r2", conditions = listOf(cond(Payee, OneOf, listOf("a", "b"))))
 
-    assertThat(counter().count()).isEqualTo(mapOf(PayeeId("a") to 2, PayeeId("b") to 1))
+    assertThat(counter().count()).isEqualTo(PayeeId("a") to 2, PayeeId("b") to 1)
   }
 
   @Test
@@ -87,7 +87,7 @@ class PayeeRulesTest {
     insertSchedule("s2", rule = "completed", completed = true)
     insertSchedule("s3", rule = "deleted-schedule", completed = true, tombstone = true)
 
-    assertThat(counter().count()).isEqualTo(mapOf(PayeeId("a") to 2))
+    assertThat(counter().count()).isEqualTo(PayeeId("a") to 2)
   }
 
   private fun rule(

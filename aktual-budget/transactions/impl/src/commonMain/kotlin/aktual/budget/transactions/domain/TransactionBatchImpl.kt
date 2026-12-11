@@ -265,7 +265,7 @@ internal class TransactionBatchImpl(
   }
 
   private fun addAll(dataset: String, row: String, columns: List<Pair<String, MessageValue?>>) {
-    for ((column, value) in columns) {
+    for ([column, value] in columns) {
       if (value != null) changes += LocalChange(dataset, row, column, value)
     }
   }
@@ -290,7 +290,7 @@ internal class TransactionBatchImpl(
   private suspend fun existingPayees(): Map<String, PayeeId> =
     existingPayees
       ?: buildMap {
-        for ((id, name) in payeeDao.aliveNames()) {
+        for ([id, name] in payeeDao.aliveNames()) {
           if (name != null) getOrPut(name.lowercase()) { id }
         }
       }

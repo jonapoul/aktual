@@ -204,10 +204,10 @@ internal class TransactionsPagingTest : TransactionsViewModelTestBase() {
         "hidden" to pagingSource(SpecificAccount(AccountId("c")), hideReconciled = true),
       )
 
-    sources.forEach { (name, source) ->
+    sources.forEach { [name, source] ->
       // when
       val whole = source.load(LoadParams.Refresh(null, 50, false)).asPage().data
-      val (down, up) = source.pagedDownAndUp(pageSize = 2)
+      val [down, up] = source.pagedDownAndUp(pageSize = 2)
 
       // then
       assertThat(down, name).isEqualTo(whole)

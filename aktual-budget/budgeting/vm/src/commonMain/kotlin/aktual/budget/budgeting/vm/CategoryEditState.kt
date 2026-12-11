@@ -4,7 +4,6 @@ import aktual.budget.budgeting.domain.UndoToken
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import androidx.compose.runtime.Immutable
-import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

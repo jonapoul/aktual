@@ -14,6 +14,7 @@ import aktual.budget.model.RuleAction.Op.Set
 import aktual.budget.model.RuleId
 import aktual.budget.model.RuleStage
 import aktual.test.TestBudgetSync
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.isEmpty
@@ -31,10 +32,10 @@ class PayeeRenameRulesTest {
     renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row }.distinct()).isEqualTo(listOf("new-rule"))
+    assertThat(sync.changes.map { it.row }.distinct()).isEqualTo("new-rule")
     assertThat(sync.value("stage")).isEqualTo("pre")
-    assertThat(sync.conditions()).isEqualTo(listOf(importedOneOf("Kroger #1", "Kroger #2")))
-    assertThat(sync.actions()).isEqualTo(listOf(setPayee(KROGER)))
+    assertThat(sync.conditions()).isEqualTo(importedOneOf("Kroger #1", "Kroger #2"))
+    assertThat(sync.actions()).isEqualTo(setPayee(KROGER))
   }
 
   @Test
@@ -48,10 +49,8 @@ class PayeeRenameRulesTest {
     renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
-      .isEqualTo(listOf("existing" to "conditions"))
-    assertThat(sync.conditions())
-      .isEqualTo(listOf(importedOneOf("Kroger", "Kroger #1", "Kroger #2")))
+    assertThat(sync.changes.map { it.row to it.column }).isEqualTo("existing" to "conditions")
+    assertThat(sync.conditions()).isEqualTo(importedOneOf("Kroger", "Kroger #1", "Kroger #2"))
   }
 
   @Test
@@ -64,8 +63,7 @@ class PayeeRenameRulesTest {
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
-      .isEqualTo(listOf("new-rule" to "tombstone"))
+    assertThat(sync.changes.map { it.row to it.column }).isEqualTo("new-rule" to "tombstone")
   }
 
   @Test
@@ -79,7 +77,7 @@ class PayeeRenameRulesTest {
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.conditions()).isEqualTo(listOf(importedOneOf("Kroger")))
+    assertThat(sync.conditions()).isEqualTo(importedOneOf("Kroger"))
   }
 
   @Test

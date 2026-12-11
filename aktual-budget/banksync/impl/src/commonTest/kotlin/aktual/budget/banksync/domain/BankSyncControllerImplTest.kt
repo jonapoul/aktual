@@ -386,7 +386,7 @@ internal class BankSyncControllerImplTest {
         BankSyncError.Internal("Broken") to BankSyncStatus.Failed,
       )
 
-    assertThat(cases.mapValues { (error, _) -> error.status }).isEqualTo(cases)
+    assertThat(cases.mapValues { [error, _] -> error.status }).isEqualTo(cases)
   }
 
   private companion object {

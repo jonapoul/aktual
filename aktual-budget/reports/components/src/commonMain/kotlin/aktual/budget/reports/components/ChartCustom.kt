@@ -309,8 +309,8 @@ internal fun previewCustomData(
 
   val groups =
     PREVIEW_AMOUNTS.asSequence()
-      .mapIndexed { index, (name, amounts) ->
-        val totals = amounts.map { (assets, debts) -> previewTotals(assets, debts) }
+      .mapIndexed { index, [name, amounts] ->
+        val totals = amounts.map { [assets, debts] -> previewTotals(assets, debts) }
         CustomGroupTotals(
           group = CustomGroup.Category(CategoryId("category-$index"), name),
           totals = totals.reduce(::plus),
@@ -386,7 +386,7 @@ private fun previewCategoryGroups(
 ): ImmutableList<CustomGroupTotals> =
   categories
     .groupBy { (it.group as Category).name == "Salary" }
-    .map { (isIncome, children) ->
+    .map { [isIncome, children] ->
       val name = if (isIncome) "Income" else "Expenses"
       CustomGroupTotals(
         group = CustomGroup.Group(CategoryGroupId(name), name),

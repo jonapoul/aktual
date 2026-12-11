@@ -19,6 +19,7 @@ import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
 import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
+import aktual.test.isEqualTo
 import aktual.test.viewModelContext
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.ReceiveTurbine
@@ -91,7 +92,8 @@ class BudgetViewModelTest {
           ),
         )
       assertThat(state.shown.income?.categories?.map { it.spent })
-        .isEqualTo(listOf(Amount(300_000L)))
+        .isNotNull()
+        .isEqualTo(Amount(300_000L))
       assertThat(state.showSpent).isFalse()
       assertThat(state.showHidden).isFalse()
       cancelAndIgnoreRemainingEvents()
@@ -142,7 +144,7 @@ class BudgetViewModelTest {
 
       viewModel.toggleCollapsed(CategoryGroupId("usual"))
       assertThat(awaitLoaded().shown.groups.single().isCollapsed).isTrue()
-      assertThat(prefs.value[BudgetCollapsed]).isEqualTo(listOf("usual"))
+      assertThat(prefs.value[BudgetCollapsed]).isNotNull().isEqualTo("usual")
 
       viewModel.toggleCollapsed(CategoryGroupId("usual"))
       assertThat(awaitLoaded().shown.groups.single().isCollapsed).isFalse()

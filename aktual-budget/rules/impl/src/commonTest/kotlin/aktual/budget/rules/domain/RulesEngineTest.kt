@@ -7,6 +7,7 @@ import aktual.budget.model.CategoryId
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -383,9 +384,8 @@ class RulesEngineTest {
     val result = engine.run(tx(importedPayee = "shop", amount = -1001, payee = "p"), context())
     assertThat(result.notes).isEqualTo("split")
     assertThat(result.payee).isNull()
-    assertThat(result.subtransactions.map { it.amount.toLong() }).isEqualTo(listOf(-500L, -501L))
-    assertThat(result.subtransactions.map { it.payee })
-      .isEqualTo(listOf(PayeeId("p"), PayeeId("p")))
+    assertThat(result.subtransactions.map { it.amount.toLong() }).isEqualTo(-500L, -501L)
+    assertThat(result.subtransactions.map { it.payee }).isEqualTo(PayeeId("p"), PayeeId("p"))
   }
 
   private fun accountGroupContext() =

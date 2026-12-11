@@ -41,7 +41,7 @@ fun RecurConfig.occurrences(until: LocalDate): RecurOccurrences {
       Monthly -> monthlyRule(interval)
       Unknown -> PeriodRule { emptyList() }
     }
-  val (dates, exhausted) = expand(rule, until)
+  val [dates, exhausted] = expand(rule, until)
   return RecurOccurrences(dates, exhausted)
 }
 

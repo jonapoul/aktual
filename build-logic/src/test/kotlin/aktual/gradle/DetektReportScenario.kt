@@ -108,17 +108,19 @@ class DetektReportScenario : ScenarioTest() {
     assertThatDetektCheck("main,test,clean")
       .failsBuild()
       .taskFailed(":detektCheck")
-      .outputContains("> Found 5 detekt issue(s), see file://$root/build/issues.txt")
-      .outputContains("Found 5 detekt issue(s), see file://$root/build/all-issues.txt\n$expected")
+      .outputContains("> Found 5 detekt issue(s), see file://$root/build/detekt/issues.txt")
+      .outputContains(
+        "Found 5 detekt issue(s), see file://$root/build/detekt/all-issues.txt\n$expected",
+      )
 
-    assertThat(rootDir.resolve("build/issues.txt")).contentEquals(expected)
-    assertThat(rootDir.resolve("build/all-issues.txt")).contentEquals(expected)
+    assertThat(rootDir.resolve("build/detekt/issues.txt")).contentEquals(expected)
+    assertThat(rootDir.resolve("build/detekt/all-issues.txt")).contentEquals(expected)
   }
 
   @Test
   fun `no issues passes with an empty report`() = runScenario {
     assertThatDetektCheck("clean").buildsSuccessfully().taskSucceeded(":detektCheck")
-    assertThat(rootDir.resolve("build/issues.txt")).contentEquals("")
+    assertThat(rootDir.resolve("build/detekt/issues.txt")).contentEquals("")
     assertThatDetektCheck("clean").buildsSuccessfully().taskWasUpToDate(":detektCheck")
   }
 

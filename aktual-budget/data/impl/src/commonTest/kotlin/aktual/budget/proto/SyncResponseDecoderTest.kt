@@ -12,7 +12,7 @@ import aktual.core.model.base64
 import aktual.core.utils.EncryptionKeys
 import aktual.test.RESOURCES_DIR
 import aktual.test.TestCoroutineContexts
-import aktual.test.isEqualToList
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.hasLength
 import assertk.assertions.hasSize
@@ -58,7 +58,7 @@ class SyncResponseDecoderTest {
     val row = "b5d4b867-78ed-436b-afcf-29ed8f26b59a"
     val time = Timestamp.parse("2025-12-13T09:16:48.546Z-0000-8b2714dc84c02f41")
     assertThat(response.messages.map(MessageEnvelope::content))
-      .isEqualToList(
+      .isEqualTo(
         Message(dataset, row, "acct", time(0), MsgStr("e0f919d2-7e0c-4d32-801c-9f907de3b65c")),
         Message(dataset, row, "category", time(1), MsgStr("711b4c36-86f5-4206-a815-01bfa83cc5b0")),
         Message(dataset, row, "cleared", time(2), MsgNum(0)),
@@ -85,7 +85,7 @@ class SyncResponseDecoderTest {
     assertThat(response.merkle).hasLength(403)
     val time = Timestamp.parse("2025-12-13T12:10:06.813Z-0000-b32f9550ad92ec07")
     assertThat(response.messages.map(MessageEnvelope::content))
-      .isEqualToList(
+      .isEqualTo(
         Message(dataset, row, "acct", time(0), MsgStr("e0f919d2-7e0c-4d32-801c-9f907de3b65c")),
         Message(dataset, row, "category", time(1), MsgStr("711b4c36-86f5-4206-a815-01bfa83cc5b0")),
         Message(dataset, row, "cleared", time(2), MsgNum(1)),
@@ -110,7 +110,7 @@ class SyncResponseDecoderTest {
     assertThat(response.merkle).hasLength(38_162)
     val timestamp = Timestamp.parse("2025-12-13T09:17:39.190Z-0000-8b2714dc84c02f41")
     assertThat(response.messages)
-      .isEqualToList(
+      .isEqualTo(
         MessageEnvelope(
           timestamp = timestamp,
           isEncrypted = true,
@@ -132,7 +132,7 @@ class SyncResponseDecoderTest {
     assertThat(response.merkle).hasLength(403) // small-ish...
     val timestamp = Timestamp.parse("2025-12-13T12:10:51.482Z-0000-b32f9550ad92ec07")
     assertThat(response.messages)
-      .isEqualToList(
+      .isEqualTo(
         MessageEnvelope(
           timestamp = timestamp,
           isEncrypted = true,

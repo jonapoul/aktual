@@ -26,8 +26,8 @@ internal class AccountsSummaryLoader(
 internal fun List<GetAllWithBalances>.toAccountsSummary(
   newTransactions: Map<AccountId, Int> = emptyMap(),
 ): AccountsSummary {
-  val (closed, open) = partition { it.closed == true }
-  val (offBudget, onBudget) = open.partition { it.offbudget == true }
+  val [closed, open] = partition { it.closed == true }
+  val [offBudget, onBudget] = open.partition { it.offbudget == true }
   return AccountsSummary(
     onBudget = onBudget.toSection(newTransactions),
     offBudget = offBudget.toSection(newTransactions),

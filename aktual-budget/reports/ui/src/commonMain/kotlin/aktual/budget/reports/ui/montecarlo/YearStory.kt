@@ -49,7 +49,7 @@ private fun lumpSumSentence(row: McRunDetailRow, names: ImmutableList<String>): 
   if (requested.isEmpty()) return null
   val quotedNames =
     requested
-      .map { (i, _) ->
+      .map { [i, _] ->
         "“${names.getOrNull(i)?.ifEmpty { null } ?: Strings.monteCarloLumpSumNumbered(i + 1)}”"
       }
       .joinToString(", ")

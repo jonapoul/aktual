@@ -99,8 +99,8 @@ class AgeOfMoneyLoaderTest {
   private companion object {
     val END = LocalDate(2026, 5, 31)
     val COMPILER = TransactionFilterCompilerImpl()
-    val CHECKING = Condition(field = Account, operator = Is, value = JsonPrimitive("checking"))
-    val EVERYDAY = Condition(field = AccountGroup, operator = Is, value = JsonPrimitive("everyday"))
-    val NOT_FOOD = Condition(field = Category, operator = IsNot, value = JsonPrimitive("food"))
+    val CHECKING = Condition(Account, Is, JsonPrimitive("checking"))
+    val EVERYDAY = Condition(AccountGroup, Is, JsonPrimitive("everyday"))
+    val NOT_FOOD = Condition(Category, IsNot, JsonPrimitive("food"))
   }
 }

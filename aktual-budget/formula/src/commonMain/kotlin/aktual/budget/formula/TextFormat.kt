@@ -59,11 +59,11 @@ private fun parseFormat(
 
 private fun stringifyDateTime(dateTime: SimpleDateTime, format: String): String? {
   val tokens = parseFormat(format, DATE_FORMAT) ?: return null
-  val (date, time) = dateTime
+  val [date, time] = dateTime
   val ampm = tokens.any { it.isFormat && it.value in AM_PM }
   var minutes = false
   return buildString {
-    for ((i, token) in tokens.withIndex()) {
+    for ([i, token] in tokens.withIndex()) {
       if (!token.isFormat) {
         append(token.value)
         continue
@@ -91,7 +91,7 @@ private fun stringifyDateTime(dateTime: SimpleDateTime, format: String): String?
         "yyyy" -> append(jsNumberToString(date.year))
         "am/pm",
         "a/p" -> {
-          val (am, pm) = token.value.split('/')
+          val [am, pm] = token.value.split('/')
           append(if (time.hours < HOURS_PER_HALF_DAY) am else pm)
         }
         else -> append(fractionalSeconds(token.value, time.seconds) ?: return null)

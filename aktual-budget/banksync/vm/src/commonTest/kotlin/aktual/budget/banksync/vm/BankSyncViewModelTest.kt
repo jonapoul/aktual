@@ -21,6 +21,7 @@ import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.test.TestClock
 import aktual.test.inMemoryDriverFactory
+import aktual.test.isEqualTo
 import aktual.test.viewModelContext
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.ReceiveTurbine
@@ -120,12 +121,10 @@ class BankSyncViewModelTest {
     viewModel.state.test {
       assertThat(awaitSettledSuccess().providers.associate { it.source to it.status })
         .isEqualTo(
-          mapOf(
-            AccountSyncSource.Akahu to Failed,
-            GoCardless to Configured,
-            PluggyAi to Failed,
-            SimpleFin to NotConfigured,
-          ),
+          AccountSyncSource.Akahu to Failed,
+          GoCardless to Configured,
+          PluggyAi to Failed,
+          SimpleFin to NotConfigured,
         )
     }
   }
@@ -140,7 +139,7 @@ class BankSyncViewModelTest {
 
     viewModel.state.test {
       assertThat(awaitSettledSuccess().providers.associate { it.source to it.status })
-        .isEqualTo(mapOf(GoCardless to NeedsPassword, SimpleFin to Configured))
+        .isEqualTo(GoCardless to NeedsPassword, SimpleFin to Configured)
     }
     assertThat(api.requested).containsExactly(SimpleFin)
   }

@@ -1,5 +1,6 @@
 package aktual.core.utils
 
+import aktual.test.isEqualTo
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -65,6 +66,6 @@ class ResultsTest {
       .onSuccess { results += "success" }
       .onFailure { results += "failure" }
       .finally { results += "finally" }
-    assertThat(results).isEqualTo(listOf("success", "finally"))
+    assertThat(results).isEqualTo("success", "finally")
   }
 }
