@@ -31,4 +31,4 @@ First select the run config (on a per-file basis), then either click the run but
 
 # Warning
 
-The example JSON files in here are used for codegen in the app's unit tests, so changing them will probably cause test failures. See [the build file in :modules:test:api](../modules/test/api/build.gradle.kts).
+The example JSON files in here are used for codegen in the app's unit tests, so changing them will probably cause test failures. See [the build file in :aktual-test:api](../aktual-test/api/build.gradle.kts).

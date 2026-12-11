@@ -4,6 +4,7 @@ import aktual.app.nav.BottomStatusBar
 import aktual.budget.model.SyncState.Inactive
 import aktual.core.model.PingState.Success
 import aktual.core.ui.BottomBarState.Visible
+import aktual.core.ui.DialogBlurOverlay
 import aktual.core.ui.LocalBottomBarThemeAttrs
 import aktual.core.ui.LocalBottomSpacing
 import aktual.core.ui.LocalHazeState
@@ -54,41 +55,39 @@ fun readmeScreenshot(
     outputDir = File(dir),
     tolerance = TOLERANCE,
   ) {
-    WithRootOverlay {
-      if (showBottomBar) WithBottomStatusBar(budgetName, content) else content()
-    }
+    AppRoot(budgetName, showBottomBar, content)
   }
 }
 
-// Like the app's root, for content that draws above everything else, e.g. the docked keypad
+// Like the app's root: content as the haze source, the blur behind dialogs and sheets, the bottom
+// status bar, then anything drawn above everything else, e.g. the docked keypad
 @Composable
-private fun WithRootOverlay(content: @Composable () -> Unit) {
-  val overlay = remember { RootOverlay() }
-  CompositionLocalProvider(LocalRootOverlay provides overlay) {
-    Box(modifier = Modifier.fillMaxSize()) {
-      content()
-      overlay.Content()
-    }
-  }
-}
-
-@Composable
-private fun WithBottomStatusBar(budgetName: String?, content: @Composable () -> Unit) {
+private fun AppRoot(budgetName: String?, showBottomBar: Boolean, content: @Composable () -> Unit) {
   val hazeState = LocalHazeState.current
+  val overlay = remember { RootOverlay() }
   Box(modifier = Modifier.fillMaxSize(), contentAlignment = BottomCenter) {
     var barHeight by remember { mutableStateOf(0.dp) }
-    CompositionLocalProvider(LocalBottomSpacing provides barHeight) {
+    CompositionLocalProvider(
+      LocalBottomSpacing provides barHeight,
+      LocalRootOverlay provides overlay,
+    ) {
       Box(modifier = Modifier.fillMaxSize().hazeSource(hazeState)) { content() }
     }
 
-    val attrs = LocalBottomBarThemeAttrs.current.current
-    BottomStatusBar(
-      modifier = Modifier.fillMaxWidth().hazedBottomBar(attrs),
-      state = Visible(Success, syncState = budgetName?.let { Inactive }, budgetName),
-      attrs = attrs,
-      onClickSyncState = {},
-      onMeasureHeight = { barHeight = it },
-    )
+    DialogBlurOverlay()
+
+    if (showBottomBar) {
+      val attrs = LocalBottomBarThemeAttrs.current.current
+      BottomStatusBar(
+        modifier = Modifier.fillMaxWidth().hazedBottomBar(attrs),
+        state = Visible(Success, syncState = budgetName?.let { Inactive }, budgetName),
+        attrs = attrs,
+        onClickSyncState = {},
+        onMeasureHeight = { barHeight = it },
+      )
+    }
+
+    overlay.Content()
   }
 }
 
