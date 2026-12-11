@@ -192,6 +192,18 @@ jobs:
         with:
           sarif_file: ${{ steps.betterleaks.outputs.sarif-path }}
 
+  markdown-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Only local file links and anchors, so external sites going down can't fail a PR
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments './**/*.md'
+
   ktfmt:
     needs: changed-files
     if: needs.changed-files.outputs.kotlin == 'true'
@@ -205,7 +217,7 @@ jobs:
       - run: scripts/ktfmt.sh check --force
 
   validation:
-    needs: [ changed-files, validate-renovate, validate-wrapper, shellcheck, betterleaks, ktfmt ]
+    needs: [ changed-files, validate-renovate, validate-wrapper, shellcheck, betterleaks, markdown-links, ktfmt ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
