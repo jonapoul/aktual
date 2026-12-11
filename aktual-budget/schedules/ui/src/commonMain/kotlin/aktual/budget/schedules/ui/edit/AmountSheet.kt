@@ -94,7 +94,7 @@ internal fun AmountSheet(
         horizontalArrangement = Arrangement.spacedBy(EditScheduleDS.fieldSpacing),
         verticalAlignment = CenterVertically,
       ) {
-        for ((state, label) in
+        for ([state, label] in
           listOf(first to Strings.editScheduleAmountFrom, second to Strings.editScheduleAmountTo)) {
           KeypadAmount(
             modifier = Modifier.weight(1f),

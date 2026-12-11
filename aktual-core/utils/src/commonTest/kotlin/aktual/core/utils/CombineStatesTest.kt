@@ -1,5 +1,6 @@
 package aktual.core.utils
 
+import aktual.test.isEqualTo
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -44,11 +45,11 @@ class CombineStatesTest {
   @Test
   fun `Combines five sources`() {
     val sources = List(5) { MutableStateFlow(it) }
-    val (a, b, c, d, e) = sources
+    val [a, b, c, d, e] = sources
     val combined = combineStates(a, b, c, d, e) { v, w, x, y, z -> listOf(v, w, x, y, z) }
-    assertThat(combined.value).isEqualTo(listOf(0, 1, 2, 3, 4))
+    assertThat(combined.value).isEqualTo(0, 1, 2, 3, 4)
 
     e.update { 9 }
-    assertThat(combined.value).isEqualTo(listOf(0, 1, 2, 3, 9))
+    assertThat(combined.value).isEqualTo(0, 1, 2, 3, 9)
   }
 }

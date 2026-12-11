@@ -4,7 +4,7 @@ import aktual.logging.LogFileFormat.fileName
 import aktual.logging.LogFileFormat.format
 import aktual.logging.LogFileFormat.parse
 import aktual.logging.LogFileFormat.parseFileName
-import aktual.test.isEqualToList
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
@@ -17,20 +17,20 @@ class LogFileFormatTest {
   fun `Format and parse a line with a tag`() {
     val line = format(TIME, INFO, "Main", "App started")
     assertThat(line).isEqualTo("2026-02-07 16:15:22.572 / I / Main / App started")
-    assertThat(parse(line)).isEqualToList(LogLine(TIME, INFO, "Main", "App started"))
+    assertThat(parse(line)).isEqualTo(LogLine(TIME, INFO, "Main", "App started"))
   }
 
   @Test
   fun `Parse older lines without a tag`() {
     val text = "2026-02-07 16:15:22.572 / D / GET /info -> 200"
     assertThat(parse(text))
-      .isEqualToList(LogLine(TIME, DEBUG, tag = null, message = "GET /info -> 200"))
+      .isEqualTo(LogLine(TIME, DEBUG, tag = null, message = "GET /info -> 200"))
   }
 
   @Test
   fun `Keep separators inside the message`() {
     val text = "2026-02-07 16:15:22.572 / W / Api / a / b"
-    assertThat(parse(text)).isEqualToList(LogLine(TIME, WARN, "Api", "a / b"))
+    assertThat(parse(text)).isEqualTo(LogLine(TIME, WARN, "Api", "a / b"))
   }
 
   @Test
@@ -46,7 +46,7 @@ class LogFileFormatTest {
         .trimIndent()
 
     assertThat(parse(text))
-      .isEqualToList(
+      .isEqualTo(
         LogLine(TIME, ERROR, "Api", "Failed\njava.lang.Exception: boom\n  at Foo.bar(Foo.kt:1)"),
         LogLine(TIME, INFO, "Api", "Next"),
       )

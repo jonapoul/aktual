@@ -2,6 +2,7 @@ package aktual.budget.banksync.domain
 
 import aktual.budget.model.AccountId
 import aktual.budget.model.SyncedPrefKey.PerAccount.NewTransactionsSeen
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -24,7 +25,7 @@ internal class NewTransactionsTest {
     controller(api).sync()
 
     // Not the starting balance, which wasn't imported
-    assertThat(newTransactions.counts.first()).isEqualTo(mapOf(A to 2))
+    assertThat(newTransactions.counts.first()).isEqualTo(A to 2)
   }
 
   @Test
@@ -38,7 +39,7 @@ internal class NewTransactionsTest {
     now += 1.minutes
     newTransactions.markSeen(A)
 
-    assertThat(newTransactions.counts.first()).isEqualTo(mapOf(B to 1))
+    assertThat(newTransactions.counts.first()).isEqualTo(B to 1)
     assertThat(preferences[NewTransactionsSeen(A)]).isEqualTo(now.toEpochMilliseconds().toString())
   }
 
@@ -57,7 +58,7 @@ internal class NewTransactionsTest {
       success(bankTx("-1.00", transactionId = "t1"), bankTx("-2.00", transactionId = "t2"))
     controller.sync()
 
-    assertThat(newTransactions.counts.first()).isEqualTo(mapOf(A to 1))
+    assertThat(newTransactions.counts.first()).isEqualTo(A to 1)
     assertThat(preferences[NewTransactionsSeen(A)]).isEqualTo(seen)
   }
 
@@ -80,7 +81,7 @@ internal class NewTransactionsTest {
       )
     controller.sync()
 
-    assertThat(newTransactions.counts.first()).isEqualTo(mapOf(A to 2))
+    assertThat(newTransactions.counts.first()).isEqualTo(A to 2)
     val oldest = now - 1024.milliseconds
     assertThat(preferences[NewTransactionsSeen(A)])
       .isEqualTo((oldest.toEpochMilliseconds() - 1).toString())

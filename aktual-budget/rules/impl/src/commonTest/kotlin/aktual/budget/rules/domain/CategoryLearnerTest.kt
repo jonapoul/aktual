@@ -26,6 +26,7 @@ import aktual.budget.model.TransactionId
 import aktual.test.TestBudgetSync
 import aktual.test.TestCalendar
 import aktual.test.TestCoroutineContexts
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
@@ -113,7 +114,7 @@ class CategoryLearnerTest {
     assertThat(sync.changes.map { it.row to it.column })
       .containsExactlyInAnyOrder("r1" to "actions", "r2" to "actions")
     assertThat(sentRules().mapValues { it.value.actions })
-      .isEqualTo(mapOf("r1" to listOf(setCategory(FOOD)), "r2" to listOf(setCategory(FOOD))))
+      .isEqualTo("r1" to listOf(setCategory(FOOD)), "r2" to listOf(setCategory(FOOD)))
   }
 
   @Test
@@ -241,7 +242,7 @@ class CategoryLearnerTest {
     fun sentRules(): Map<String, SentRule> =
       sync.changes
         .groupBy { it.row }
-        .mapValues { (_, changes) ->
+        .mapValues { [_, changes] ->
           fun json(column: String) =
             (changes.firstOrNull { it.column == column }?.value as? MessageValue.String)?.value
           SentRule(

@@ -5,7 +5,7 @@ import aktual.budget.db.test.insertAccounts
 import aktual.budget.db.test.insertBanks
 import aktual.budget.model.AccountId
 import aktual.budget.model.BankId
-import aktual.test.isEqualToList
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import assertk.assertThat
@@ -51,7 +51,7 @@ internal class BanksTest {
 
     // Then
     assertThat(result)
-      .isEqualToList(
+      .isEqualTo(
         toExpected(accountA, bankA),
         toExpected(accountB, bankB),
         toExpected(accountC, bank = null),

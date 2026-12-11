@@ -1,6 +1,6 @@
 package aktual.budget.model
 
-import aktual.test.isEqualToList
+import aktual.test.isEqualTo
 import assertk.assertThat
 import kotlin.test.Test
 import kotlinx.serialization.builtins.ListSerializer
@@ -11,7 +11,7 @@ class SelectedCategoryTest {
   fun `Parse categories list`() {
     val serializer = ListSerializer(SelectedCategory.serializer())
     val decoded = Json.decodeFromString(serializer, JSON)
-    assertThat(decoded).isEqualToList(ITEM_1, ITEM_2)
+    assertThat(decoded).isEqualTo(ITEM_1, ITEM_2)
   }
 
   private companion object {

@@ -246,7 +246,7 @@ fun rememberMarkerFormatter(
       buildAnnotatedString {
         withStyle(SpanStyle(fontWeight = Bold)) { append(xFormatter.format(context, x, null)) }
         append('\n')
-        values.forEachIndexed { index, (y, color) ->
+        values.forEachIndexed { index, [y, color] ->
           if (index > 0) append(", ")
           withStyle(SpanStyle(color = color)) { append(yFormatter.format(context, y, null)) }
         }

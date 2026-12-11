@@ -42,7 +42,7 @@ class ServerVersionFetcher(
     job = scope.launch {
       // Fetched again on resume, in case the server was updated while the app was in the
       // background
-      combine(pingStateHolder, foregroundState, ::Pair).collectLatest { (state, isForeground) ->
+      combine(pingStateHolder, foregroundState, ::Pair).collectLatest { [state, isForeground] ->
         log.v { "ServerVersionFetcher collected $state, foreground=$isForeground" }
         when {
           state != Success -> versionsStateHolder.set(null)

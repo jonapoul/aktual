@@ -22,12 +22,12 @@ import aktual.budget.transactions.vm.test.withData
 import aktual.budget.transactions.vm.test.withNextOffset
 import aktual.budget.transactions.vm.test.withPrevOffset
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.isEqualTo
 import androidx.paging.PagingSource.LoadParams
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
-import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.flow.dropWhile
@@ -119,7 +119,7 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
 
     // then
     assertThat(snapshot.associate { it.id.toString() to it.payee })
-      .isEqualTo(mapOf("common" to "B&Q", "none" to null, "tie" to "Argos"))
+      .isEqualTo("common" to "B&Q", "none" to null, "tie" to "Argos")
   }
 
   @Test

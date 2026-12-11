@@ -3,7 +3,7 @@ package aktual.test
 import assertk.Assert
 import assertk.assertFailure
 import assertk.assertions.contains as coreContains
-import assertk.assertions.isEqualTo
+import assertk.assertions.isEqualTo as coreIsEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.support.expected
 import assertk.fail
@@ -12,7 +12,7 @@ import okio.FileSystem
 import okio.Path
 
 fun <C : Collection<T>, T> Assert<C>.hasSize(size: Int): Assert<C> = transform { actual ->
-  assertThat(actual.size).isEqualTo(size)
+  assertThat(actual.size).coreIsEqualTo(size)
   actual
 }
 
@@ -32,9 +32,10 @@ fun <L : List<T>, T> Assert<L>.atIndex(index: Int, subAssertion: Assert<T>.() ->
     actual
   }
 
-fun <T> Assert<List<T>>.isEqualToList(vararg expected: T) = isEqualTo(expected.toList())
+fun <T> Assert<List<T>>.isEqualTo(vararg expected: T) = coreIsEqualTo(expected.toList())
 
-fun <K, V> Assert<Map<K, V>>.isEqualToMap(vararg expected: Pair<K, V>) = isEqualTo(expected.toMap())
+fun <K, V> Assert<Map<K, V>>.isEqualTo(vararg expected: Pair<K, V>) =
+  coreIsEqualTo(expected.toMap())
 
 inline fun <reified T : Throwable> assertFailsWith(f: () -> Unit) =
   assertFailure(f).isInstanceOf<T>()

@@ -19,7 +19,7 @@ internal fun reorderLayout(boxes: List<WidgetBox>, order: List<WidgetId>): List<
 
 private fun List<WidgetBox>.fits(): Boolean =
   all { it.x >= 0 && it.x + it.span <= MAX_WIDTH } &&
-    withIndex().none { (i, a) -> drop(i + 1).any { b -> a overlaps b } }
+    withIndex().none { [i, a] -> drop(i + 1).any { b -> a overlaps b } }
 
 // Each widget goes in the first free place after the one before it, reading left to right and
 // then down

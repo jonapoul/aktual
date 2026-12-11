@@ -44,7 +44,7 @@ class BudgetMonthCalculatorImpl(
         type to budgetStart(earliest, calendar.today())
       }
       .distinctUntilChanged()
-      .flatMapLatest { (type, start) ->
+      .flatMapLatest { [type, start] ->
         when (type) {
           Envelope -> observeEnvelope(start, months)
           Tracking -> observeTracking(start, months)
@@ -58,7 +58,7 @@ class BudgetMonthCalculatorImpl(
   override fun observeBounds(): Flow<ClosedRange<YearMonth>> =
     combine(observeType(), budgetDao.observeEarliestTransactionDate(), ::Pair)
       .distinctUntilChanged()
-      .flatMapLatest { (type, earliest) ->
+      .flatMapLatest { [type, earliest] ->
         budgetDao.observeLatestAllocation(type).map { latest ->
           budgetBounds(earliest, calendar.today(), latest)
         }

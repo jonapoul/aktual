@@ -68,7 +68,7 @@ internal suspend fun BudgetSync.row(
   vararg values: Pair<String, Any?>,
 ) =
   invoke(
-    values.map { (column, value) ->
+    values.map { [column, value] ->
       when (value) {
         is Long -> localChange(dataset, id, column, value)
         is Boolean -> localChange(dataset, id, column, value)

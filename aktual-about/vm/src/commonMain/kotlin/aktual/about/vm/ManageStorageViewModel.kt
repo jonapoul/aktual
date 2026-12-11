@@ -182,7 +182,7 @@ internal constructor(
       files
         .listAllDirectories()
         .groupBy { it.name }
-        .map { (name, dirs) ->
+        .map { [name, dirs] ->
           val budgetName =
             try {
               dirs.firstNotNullOfOrNull { files.readMetadataAt(it)?.get(BudgetName) } ?: name

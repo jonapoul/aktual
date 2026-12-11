@@ -8,6 +8,7 @@ import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
 import aktual.budget.rules.domain.TransactionFilterCompilerImpl
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEqualTo
@@ -85,20 +86,16 @@ class SankeyBudgetTest {
   @Test
   fun `Layers for each mode and fix ups when one end passes the other`() {
     assertThat(sankeyLayers(Budgeted))
-      .isEqualTo(
-        listOf(IncomeCategory, Account, Budget, CategoryGroup, Category),
-      )
+      .isEqualTo(IncomeCategory, Account, Budget, CategoryGroup, Category)
     assertThat(sankeyLayers(Spent))
-      .isEqualTo(
-        listOf(IncomePayee, IncomeCategory, Account, CategoryGroup, Category),
-      )
+      .isEqualTo(IncomePayee, IncomeCategory, Account, CategoryGroup, Category)
     assertThat(normalizeSankeyLayers(Budgeted, IncomePayee, Category))
       .isEqualTo(SankeyLayerRange(IncomeCategory, Category))
     assertThat(normalizeSankeyLayers(Spent, Category, Category, From))
       .isEqualTo(SankeyLayerRange(IncomePayee, Category))
     assertThat(normalizeSankeyLayers(Spent, CategoryGroup, Account, To))
       .isEqualTo(SankeyLayerRange(IncomePayee, Account))
-    assertThat(sankeyLayerChoices(Spent, To, Account)).isEqualTo(listOf(CategoryGroup, Category))
+    assertThat(sankeyLayerChoices(Spent, To, Account)).isEqualTo(CategoryGroup, Category)
   }
 
   @Test

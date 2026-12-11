@@ -40,7 +40,7 @@ internal suspend fun loadEditorEntities(
     suggestedPayees(
       payees = ordinary,
       favorites = allPayees.filter { it.favorite == true }.map { it.id }.toSet(),
-      common = payeeDao.common(since = today.minus(COMMON_PAYEE_PERIOD), COMMON_PAYEE_LIMIT),
+      common = payeeDao.common(since = today - COMMON_PAYEE_PERIOD, COMMON_PAYEE_LIMIT),
     )
   val groups = categoryDao.getAllGrouped().toCategoryGroups()
   val accounts = accountDao.getAllWithStatus()

@@ -187,7 +187,7 @@ internal constructor(
     if (mutableImportState.value is Importing) return
     mutableImportState.update { Importing }
     viewModelScope.launch {
-      val (id, result) = opener.importZip(open)
+      val [id, result] = opener.importZip(open)
       when (result) {
         is Success -> {
           mutableImportState.update { Idle }

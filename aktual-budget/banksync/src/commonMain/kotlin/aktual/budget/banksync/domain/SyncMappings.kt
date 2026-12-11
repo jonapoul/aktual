@@ -36,7 +36,6 @@ data class SyncMappings(val payment: FieldMapping, val deposit: FieldMapping) {
 
   companion object {
     private val DefaultMapping = FieldMapping(date = "date", payee = "payeeName", notes = "notes")
-
     val Default = SyncMappings(payment = DefaultMapping, deposit = DefaultMapping)
   }
 }

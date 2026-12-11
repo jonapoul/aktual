@@ -3,7 +3,7 @@ package aktual.budget.rules.domain
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOptions
 import aktual.budget.model.ConditionType
-import aktual.budget.model.Operator
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
@@ -151,7 +151,7 @@ class ConditionEditingTest {
   fun `Recurring dates are editable with is and isapprox`() {
     val condition = Condition(Date, IsApprox, RECUR, type = Date)
     assertThat(condition.editableKind(RuleConditions)).isEqualTo(Recurrence)
-    assertThat(condition.operators(RuleConditions)).isEqualTo(listOf<Operator>(Is, IsApprox))
+    assertThat(condition.operators(RuleConditions)).isEqualTo(Is, IsApprox)
     assertThat(condition.withOperator(Is, RuleConditions).value).isEqualTo(RECUR)
     assertThat(condition.copy(operator = GreaterThan).editableKind(RuleConditions)).isNull()
   }

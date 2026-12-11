@@ -51,7 +51,7 @@ class DemoDatesTest {
   fun `Loads as an aktual budget`() = runTest {
     driver.shiftDemoDates(
       from = generatedOn,
-      to = generatedOn.plus(DatePeriod(days = 5)),
+      to = generatedOn + DatePeriod(days = 5),
     )
     val db = buildDatabase(driver)
     migrateDatabase(driver, db)
@@ -79,12 +79,12 @@ class DemoDatesTest {
     val timestampsBefore =
       queryLongs("SELECT base_next_date_ts FROM schedules_next_date ORDER BY id")
 
-    driver.shiftDemoDates(from = generatedOn, to = generatedOn.plus(period))
+    driver.shiftDemoDates(from = generatedOn, to = generatedOn + period)
 
     assertThat(queryDates("SELECT date FROM transactions ORDER BY id"))
-      .isEqualTo(datesBefore.map { it.plus(period) })
+      .isEqualTo(datesBefore.map { it + period })
     assertThat(queryDates("SELECT local_next_date FROM schedules_next_date ORDER BY id"))
-      .isEqualTo(nextDatesBefore.map { it.plus(period) })
+      .isEqualTo(nextDatesBefore.map { it + period })
     assertThat(queryLongs("SELECT base_next_date_ts FROM schedules_next_date ORDER BY id"))
       .isEqualTo(timestampsBefore.map { it + 40 * 86_400_000L })
   }
@@ -109,10 +109,10 @@ class DemoDatesTest {
     val period = DatePeriod(days = 3)
     val before = ruleDates()
 
-    driver.shiftDemoDates(from = generatedOn, to = generatedOn.plus(period))
+    driver.shiftDemoDates(from = generatedOn, to = generatedOn + period)
 
     assertThat(before).isNotEmpty()
-    assertThat(ruleDates()).isEqualTo(before.map { it.plus(period) })
+    assertThat(ruleDates()).isEqualTo(before.map { it + period })
   }
 
   @Test
@@ -141,7 +141,7 @@ class DemoDatesTest {
 
   // "YYYY-MM"
   private fun String.plusMonths(months: Int): String {
-    val date = LocalDate.parse("$this-01").plus(DatePeriod(months = months))
+    val date = LocalDate.parse("$this-01") + DatePeriod(months = months)
     return date.toString().take(7)
   }
 

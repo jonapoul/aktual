@@ -67,7 +67,7 @@ internal constructor(
     if (learned.isEmpty()) return
 
     val rules = rulesDao.getAll().map { it.toTransactionRule() }
-    val changes = learned.flatMap { (payee, category) -> ruleChanges(rules, payee, category) }
+    val changes = learned.flatMap { [payee, category] -> ruleChanges(rules, payee, category) }
     if (changes.isEmpty()) return
     budgetSync(changes)
     log.i { "Learned categories for ${learned.size} payees" }
@@ -140,7 +140,7 @@ internal fun probableCategory(transactions: List<LearningTransaction>): Category
   val first = transactions.firstOrNull() ?: return null
   var winner = first.category
   var winnerScore = winner?.let(scores::getValue) ?: return null
-  for ((_, _, category) in transactions.drop(1)) {
+  for ([_, _, category] in transactions.drop(1)) {
     val score = category?.let(scores::getValue) ?: continue
     if (score > winnerScore) {
       winner = category

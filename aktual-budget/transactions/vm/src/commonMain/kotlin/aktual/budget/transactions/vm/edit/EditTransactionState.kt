@@ -132,7 +132,7 @@ internal fun TransactionOptions.withSchedules(
   schedules: List<Schedule>,
   linked: ScheduleId?,
 ): TransactionOptions {
-  val (linkable, completed) = schedules.partition { !it.isCompleted || it.id == linked }
+  val [linkable, completed] = schedules.partition { !it.isCompleted || it.id == linked }
   return copy(
     schedules = linkable.toImmutableList(),
     completedSchedules = completed.toImmutableList(),

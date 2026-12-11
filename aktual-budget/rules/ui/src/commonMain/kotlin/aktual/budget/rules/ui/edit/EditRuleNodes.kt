@@ -287,8 +287,8 @@ internal fun LazyListScope.actionsNode(
 
     items(
       items = split.actions,
-      key = { (index, _) -> "action-${actionKeys.getOrNull(index) ?: "at-$index"}" },
-    ) { (index, action) ->
+      key = { [index, _] -> "action-${actionKeys.getOrNull(index) ?: "at-$index"}" },
+    ) { [index, action] ->
       TimelineRow(modifier = Modifier.animateItem(), hasRail = false) {
         val key = actionKeys.getOrNull(index)
         if (action.op == LinkSchedule) {

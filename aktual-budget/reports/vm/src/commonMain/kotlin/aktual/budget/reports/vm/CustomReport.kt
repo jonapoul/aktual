@@ -147,7 +147,7 @@ internal fun resolveCustomReportRange(
         YearMonth(today.year - 1, DECEMBER).lastDay,
       )
     PriorYearToDate ->
-      clamped(YearMonth(today.year - 1, JANUARY).firstDay, today.minus(DatePeriod(years = 1)))
+      clamped(YearMonth(today.year - 1, JANUARY).firstDay, today - DatePeriod(years = 1))
     AllTime,
     Unknown -> earliestTransaction..latestTransaction
   }

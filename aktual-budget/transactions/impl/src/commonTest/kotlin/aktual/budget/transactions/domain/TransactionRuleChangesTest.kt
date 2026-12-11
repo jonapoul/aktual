@@ -4,6 +4,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
 import aktual.budget.model.PayeeId
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
@@ -85,7 +86,7 @@ class TransactionRuleChangesTest {
           Cleared,
         ),
       )
-    assertThat(TransactionField.entries.filter(filled::isEmpty)).isEqualTo(listOf(Notes))
+    assertThat(TransactionField.entries.filter(filled::isEmpty)).isEqualTo(Notes)
   }
 
   private companion object {

@@ -10,9 +10,9 @@ burst = "2.15.0"
 compose = "1.13.0"
 composeAndroidx = "1.13.1"
 composeMaterial3 = "1.13.0"
-detekt = "2.0.0-alpha.7"
+detekt = "2.0.0-alpha.8"
 haze = "2.2.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
 ktor = "3.6.2"
@@ -79,7 +79,7 @@ detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
 detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 detekt-testJunit = { module = "dev.detekt:detekt-test-junit", version.ref = "detekt" }
 detekt-testUtils = { module = "dev.detekt:detekt-test-utils", version.ref = "detekt" }
-detektCompose = { module = "io.nlopez.compose.rules:detekt", version = "0.6.10" }
+detektCompose = { module = "io.nlopez.compose.rules:detekt", version = "0.7.0" }
 detektGradle = { module = "dev.jonpoulton.blueprint:detekt-rules", version.ref = "blueprint" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 haze-glass = { module = "dev.chrisbanes.haze:haze-glass", version.ref = "haze" }
@@ -147,7 +147,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 licensee = { id = "app.cash.licensee", version = "1.14.1" }
 manifestLock = { id = "io.github.gmazzo.android.manifest.lock", version = "1.4.1" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
-redacted = { id = "dev.zacsweers.redacted", version = "1.18.0" }
+redacted = { id = "dev.zacsweers.redacted", version = "1.19.1" }
 sortDependencies = { id = "com.squareup.sort-dependencies", version = "0.21.0" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 straitjacket = { id = "dev.jonpoulton.straitjacket", version = "0.1.0" }

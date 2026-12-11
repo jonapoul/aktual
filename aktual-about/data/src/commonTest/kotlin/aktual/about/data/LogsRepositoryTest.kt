@@ -6,7 +6,7 @@ import aktual.logging.LogLine
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestClock
 import aktual.test.TestCoroutineContexts
-import aktual.test.isEqualToList
+import aktual.test.isEqualTo
 import aktual.test.unconfinedDispatcher
 import app.cash.burst.InterceptTest
 import app.cash.turbine.test
@@ -40,7 +40,7 @@ class LogsRepositoryTest {
     val files = repository().files()
 
     assertThat(files)
-      .isEqualToList(
+      .isEqualTo(
         LogFile(TODAY, 43.bytes, errorCount = 0),
         LogFile(YESTERDAY, 84.bytes, errorCount = 1),
       )
@@ -52,7 +52,7 @@ class LogsRepositoryTest {
     write("log-2026-10-18.log", "$TS / I / Api / New\n")
     write("other.txt", "ignored")
 
-    assertThat(repository().dates()).isEqualToList(TODAY, YESTERDAY)
+    assertThat(repository().dates()).isEqualTo(TODAY, YESTERDAY)
   }
 
   @Test
@@ -60,7 +60,7 @@ class LogsRepositoryTest {
     write("log-2026-10-17.log", "$TS / W / Api / Slow\n")
 
     repository().watch(YESTERDAY).test {
-      assertThat(awaitItem()).isEqualToList(LogLine(TIME, WARN, "Api", "Slow"))
+      assertThat(awaitItem()).isEqualTo(LogLine(TIME, WARN, "Api", "Slow"))
       awaitComplete()
     }
   }
@@ -70,11 +70,11 @@ class LogsRepositoryTest {
     write("log-2026-10-18.log", "$TS / I / Main / One\n")
 
     repository().watch(TODAY).test {
-      assertThat(awaitItem()).isEqualToList(LogLine(TIME, INFO, "Main", "One"))
+      assertThat(awaitItem()).isEqualTo(LogLine(TIME, INFO, "Main", "One"))
 
       append("log-2026-10-18.log", "$TS / D / Main / Two\n")
       assertThat(awaitItem())
-        .isEqualToList(LogLine(TIME, INFO, "Main", "One"), LogLine(TIME, DEBUG, "Main", "Two"))
+        .isEqualTo(LogLine(TIME, INFO, "Main", "One"), LogLine(TIME, DEBUG, "Main", "Two"))
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -110,7 +110,7 @@ class LogsRepositoryTest {
 
     assertThat(repository.files()).isEmpty()
     assertThat(fileSystem.exists(dir / "log-2026-10-18.log")).isFalse()
-    assertThat(fileSystem.list(dir).map { it.name }).isEqualToList("other.txt")
+    assertThat(fileSystem.list(dir).map { it.name }).isEqualTo("other.txt")
   }
 
   @Test
@@ -121,7 +121,7 @@ class LogsRepositoryTest {
     val repository = repository()
     repository.delete(YESTERDAY)
 
-    assertThat(repository.files().map { it.date }).isEqualToList(TODAY)
+    assertThat(repository.files().map { it.date }).isEqualTo(TODAY)
   }
 
   private fun TestScope.repository() =

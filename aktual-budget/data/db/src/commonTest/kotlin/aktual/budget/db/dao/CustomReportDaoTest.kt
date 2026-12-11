@@ -3,7 +3,7 @@ package aktual.budget.db.dao
 import aktual.budget.db.test.buildCustomReport
 import aktual.budget.model.CustomReportId
 import aktual.test.TestCoroutineContexts
-import aktual.test.isEqualToList
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.isEmpty
@@ -28,7 +28,7 @@ internal class CustomReportDaoTest {
     insert(c)
 
     // then
-    assertThat(getIds()).transform { it.map(CustomReportId::toString) }.isEqualToList("a", "b", "c")
+    assertThat(getIds()).transform { it.map(CustomReportId::toString) }.isEqualTo("a", "b", "c")
   }
 
   @Test

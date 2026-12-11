@@ -269,7 +269,7 @@ private fun ContentSuccess(
       NoticeBanner(text = Strings.bankSyncNotice, icon = AktualIcons.Library)
     }
 
-    for ((source, status, accounts) in state.providers) {
+    for ([source, status, accounts] in state.providers) {
       item(key = "provider-${source.value}") {
         ProviderHeader(source = source, status = status)
       }

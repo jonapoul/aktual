@@ -23,6 +23,7 @@ import aktual.budget.transactions.domain.Patch.To
 import aktual.budget.transactions.domain.TransactionWriterImpl
 import aktual.budget.utils.BudgetSync
 import aktual.test.inMemoryDriverFactory
+import aktual.test.isEqualTo
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -262,7 +263,7 @@ internal class AccountWriterTest {
     assertThat(manageOrder(offBudget = false)).containsExactly(a, c, b)
     writer.undo(undo)
 
-    assertThat(sortOrders()).isEqualTo(mapOf(a to 1.0, b to 2.0, c to 3.0))
+    assertThat(sortOrders()).isEqualTo(a to 1.0, b to 2.0, c to 3.0)
   }
 
   @Test

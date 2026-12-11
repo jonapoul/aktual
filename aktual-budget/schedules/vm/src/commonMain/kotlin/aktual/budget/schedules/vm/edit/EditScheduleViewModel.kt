@@ -157,7 +157,7 @@ internal constructor(
         .toImmutableList()
 
     // Closed accounts aren't offered, but a schedule might still point at one
-    val accountNames = accountDao.nameMap().mapNotNull { (id, name) -> name?.let { id to it } }
+    val accountNames = accountDao.nameMap().mapNotNull { [id, name] -> name?.let { id to it } }
     return Entities(
       payees = payees,
       accounts = accounts,

@@ -10,10 +10,10 @@ import aktual.budget.db.test.insertScheduleNextDate
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import assertk.assertThat
-import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
@@ -159,7 +159,7 @@ internal class VSchedulesTest {
       )
 
     assertThat(schedulesQueries.getFromVSchedules().awaitAsList())
-      .isEqualTo(listOf(expected1, expected2, expected3))
+      .isEqualTo(expected1, expected2, expected3)
   }
 }
 

@@ -135,7 +135,7 @@ internal constructor(
         (draft ?: saved?.draft)?.month() to isPicking
       }
       .distinctUntilChanged()
-      .flatMapLatest { (month, isPicking) ->
+      .flatMapLatest { [month, isPicking] ->
         if (isPicking) {
           entitiesLoader.observeBalances(month)
         } else {
@@ -257,7 +257,7 @@ internal constructor(
     EditorSnapshot(
       draft = mutableDraft.value?.toSnapshot(),
       base = (initial ?: mutableSaved.value?.draft ?: restoredBase)?.toSnapshot(),
-      newPayees = mutableNewPayees.value.map { (id, name) -> NewPayeeSnapshot(id, name) },
+      newPayees = mutableNewPayees.value.map { [id, name] -> NewPayeeSnapshot(id, name) },
       emptied = emptied,
       hasConflicts = mutableHasConflicts.value,
       hasUncommittedAmount = hasUncommittedAmount,

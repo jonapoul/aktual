@@ -73,7 +73,7 @@ class ReadmeScreenshots {
         val transaction =
           Transaction(
             id = TransactionId("demo-$index"),
-            date = Demo.Today.minus(DatePeriod(days = row.daysAgo)),
+            date = Demo.Today - DatePeriod(days = row.daysAgo),
             account = row.account,
             payee = row.payee,
             notes = null,

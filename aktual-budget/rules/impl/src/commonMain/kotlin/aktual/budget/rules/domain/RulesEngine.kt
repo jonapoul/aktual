@@ -276,6 +276,8 @@ class RuleActions private constructor(private val rule: CompiledRule) {
     rule.execActions(transaction.toSubject(context), context).resolvePayee(context).transaction
 
   companion object {
+    private const val TAG = "RuleActions"
+
     // Null if any action is invalid, since upstream won't apply any of them then
     fun compile(id: RuleId, actions: List<RuleAction>): RuleActions? =
       try {
@@ -283,7 +285,7 @@ class RuleActions private constructor(private val rule: CompiledRule) {
           CompiledRule.compile(TransactionRule(id, emptyList(), actions), idMappings = emptyMap()),
         )
       } catch (e: RuleValidationException) {
-        log.w(e) { "Can't run the actions of $id" }
+        log.w(TAG, e) { "Can't run the actions of $id" }
         null
       }
   }

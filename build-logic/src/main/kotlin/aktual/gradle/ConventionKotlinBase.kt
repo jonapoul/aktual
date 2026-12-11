@@ -93,7 +93,8 @@ class ConventionKotlinBase : ProjectPlugin {
         "-Xcollection-literals", // https://kotlinlang.org/docs/whatsnew24.html#support-for-collection-literals
         "-Xcontext-sensitive-resolution", // https://kotlinlang.org/docs/whatsnew22.html#preview-of-context-sensitive-resolution
         "-Xexpect-actual-classes",
-        "-Xintrinsic-const-evaluation", // https://kotlinlang.org/docs/whatsnew24.html#improved-compile-time-constants
+        "-Xwarning-level=RETURN_VALUE_NOT_USED:disabled",
+        "-Xwarning-level=RETURN_VALUE_NOT_USED_COERCION:disabled",
         "-opt-in=kotlin.RequiresOptIn",
         "-opt-in=kotlin.contracts.ExperimentalContracts",
         "-opt-in=kotlin.coroutines.ExperimentalStdlibCoroutineSupportApi",

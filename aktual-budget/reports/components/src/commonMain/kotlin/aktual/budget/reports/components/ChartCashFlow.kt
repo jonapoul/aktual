@@ -187,7 +187,7 @@ private fun rememberCashFlowChart(
 @Stable
 private fun calculateNetFlow(data: CashFlowData): Amount {
   var total = Zero
-  for ((_, value) in data.items) {
+  for ([_, value] in data.items) {
     total += value.income + value.expenses
   }
   return total
@@ -206,7 +206,7 @@ private fun summaryData(data: CashFlowData): SummaryData {
   var expenses = Zero
   var transfers = Zero
 
-  for ((_, item) in data.items) {
+  for ([_, item] in data.items) {
     income += item.income
     expenses += item.expenses
     transfers += item.transfers

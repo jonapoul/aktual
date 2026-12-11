@@ -8,6 +8,7 @@ import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
+import aktual.test.isEqualTo
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -149,7 +150,7 @@ class RuleTest {
     val second = rule.exec(tx(importedPayee = "TESCO 456"), context)
     assertThat(first.payee).isEqualTo(PayeeId("new-payee-1"))
     assertThat(second.payee).isEqualTo(PayeeId("new-payee-1"))
-    assertThat(context.createdPayees).isEqualTo(mapOf(PayeeId("new-payee-1") to "Tesco"))
+    assertThat(context.createdPayees).isEqualTo(PayeeId("new-payee-1") to "Tesco")
   }
 
   @Test

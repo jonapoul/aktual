@@ -242,7 +242,7 @@ private fun TypedAmountEffect(
   val latestOnAction by rememberUpdatedState(onAction)
   LaunchedEffect(fieldState) {
     snapshotFlow { fieldState.active to fieldState.amountText.text.toString() }
-      .collect { (active, text) ->
+      .collect { [active, text] ->
         if (active?.field != EditField.Amount) return@collect
         val amount = evaluateKeypadInput(text) ?: return@collect
         val part = active.part

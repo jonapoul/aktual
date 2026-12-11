@@ -437,8 +437,8 @@ private class LogFilesProvider :
       files =
         persistentListOf(
           LogFile(PREVIEW_TODAY, 612_000.bytes, errorCount = 3),
-          LogFile(PREVIEW_TODAY.minus(DatePeriod(days = 1)), 1_100_000.bytes, errorCount = 0),
-          LogFile(PREVIEW_TODAY.minus(DatePeriod(days = 3)), 388_000.bytes, errorCount = 1),
+          LogFile(PREVIEW_TODAY - DatePeriod(days = 1), 1_100_000.bytes, errorCount = 0),
+          LogFile(PREVIEW_TODAY - DatePeriod(days = 3), 388_000.bytes, errorCount = 1),
         ),
       totalSize = 2_100_000.bytes,
       today = PREVIEW_TODAY,

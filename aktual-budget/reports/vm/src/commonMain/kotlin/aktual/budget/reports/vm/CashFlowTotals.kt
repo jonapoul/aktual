@@ -12,7 +12,7 @@ internal fun cashFlowTotals(
   start: LocalDate,
 ): Pair<Long, List<CashFlowByMonth>> {
   val onBudget = rows.filter { it.off_budget == false }
-  val (before, during) = onBudget.partition { it.date < start }
+  val [before, during] = onBudget.partition { it.date < start }
   val byMonth =
     during
       .filter { it.amount != 0L }
@@ -24,7 +24,7 @@ internal fun cashFlowTotals(
           total = 0L,
         )
       }
-      .map { (key, group) -> key.copy(total = group.sumOf { it.amount }) }
+      .map { [key, group] -> key.copy(total = group.sumOf { it.amount }) }
   return before.sumOf { it.amount } to byMonth
 }
 

@@ -53,7 +53,7 @@ internal constructor(
   override suspend fun simpleFinBatch(request: SimpleFinBatchRequest): SimpleFinBatchResponse {
     pause(SlowResponse)
     return SimpleFinBatchResponse.Success(
-      request.accountIds.zip(request.startDates).associate { (id, start) -> id to download(start) },
+      request.accountIds.zip(request.startDates).associate { [id, start] -> id to download(start) },
     )
   }
 
@@ -94,7 +94,7 @@ internal constructor(
   }
 
   private fun transaction(date: LocalDate): BankSyncTransaction {
-    val (payee, range) = Payments.random(random)
+    val [payee, range] = Payments.random(random)
     val cents = random.nextInt(range.first, range.last + 1)
     val json = buildJsonObject {
       put("transactionId", uuidGenerator())

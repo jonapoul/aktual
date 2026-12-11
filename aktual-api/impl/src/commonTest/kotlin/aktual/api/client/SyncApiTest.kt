@@ -74,7 +74,7 @@ class SyncApiTest {
     mockEngine += { respondJson(SyncResponses.LIST_USER_FILES_SUCCESS_200) }
     syncApi.fetchUserFiles(TOKEN)
     assertThat(mockEngine.latestRequestHeaders())
-      .isEqualToMap("X-ACTUAL-TOKEN" to listOf("abc-123"), "Accept" to listOf("application/json"))
+      .isEqualTo("X-ACTUAL-TOKEN" to listOf("abc-123"), "Accept" to listOf("application/json"))
   }
 
   @Test
@@ -82,7 +82,7 @@ class SyncApiTest {
     mockEngine += { respondJson(SyncResponses.GET_USER_FILE_INFO_SUCCESS_200) }
     syncApi.fetchUserFileInfo(TOKEN, BUDGET_ID)
     assertThat(mockEngine.latestRequestHeaders())
-      .isEqualToMap(
+      .isEqualTo(
         "X-ACTUAL-TOKEN" to listOf("abc-123"),
         "X-ACTUAL-FILE-ID" to listOf("xyz-789"),
         "Accept" to listOf("application/json"),
@@ -95,7 +95,7 @@ class SyncApiTest {
     val body = GetUserKeyRequest(BUDGET_ID, TOKEN)
     syncApi.fetchUserKey(body)
     val request = mockEngine.requestHistory.last()
-    assertThat(request.headers.toMap()).isEqualToMap("Accept" to listOf("application/json"))
+    assertThat(request.headers.toMap()).isEqualTo("Accept" to listOf("application/json"))
     assertThat(request.body).isInstanceOf<TextContent>().all {
       prop(TextContent::text).isEqualTo("""{"fileId":"xyz-789","token":"abc-123"}""")
       prop(TextContent::contentType).isEqualTo(ContentType.Application.Json)
@@ -374,6 +374,6 @@ class SyncApiTest {
     }
   }
 
-  private fun <K, V> Assert<Map<K, V>>.isEqualToMap(vararg expected: Pair<K, V>) =
-    isEqualTo(expected.toMap())
+  private fun <K, V> Assert<Map<K, V>>.isEqualTo(vararg expected: Pair<K, V>) =
+    this@isEqualTo.isEqualTo(expected.toMap())
 }

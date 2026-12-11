@@ -5,10 +5,10 @@ import aktual.core.tls.TestCertificates.Expired
 import aktual.core.tls.TestCertificates.OtherSelfSigned
 import aktual.core.tls.TestCertificates.SelfSigned
 import aktual.core.tls.TestCertificates.engine
+import aktual.test.isEqualTo
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEmpty
-import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
@@ -37,7 +37,7 @@ class TrustingTrustManagerTest {
   @Test
   fun `Untrusted certificate fails and is recorded`() {
     assertFailure { check(SelfSigned, HOME) }.isInstanceOf<CertificateException>()
-    assertThat(rejected.recorded).isEqualTo(mapOf(HOME to SelfSigned.toCertificateInfo()))
+    assertThat(rejected.recorded).isEqualTo(HOME to SelfSigned.toCertificateInfo())
   }
 
   @Test
@@ -51,7 +51,7 @@ class TrustingTrustManagerTest {
   fun `Different fingerprint on the same host fails and is recorded`() = runTest {
     trusted.trust(HOME, SelfSigned.toCertificateInfo())
     assertFailure { check(OtherSelfSigned, HOME) }.isInstanceOf<CertificateException>()
-    assertThat(rejected.recorded).isEqualTo(mapOf(HOME to OtherSelfSigned.toCertificateInfo()))
+    assertThat(rejected.recorded).isEqualTo(HOME to OtherSelfSigned.toCertificateInfo())
   }
 
   @Test
@@ -59,7 +59,7 @@ class TrustingTrustManagerTest {
     trusted.trust(HOME, SelfSigned.toCertificateInfo())
     val otherPort = HOME.copy(port = 443)
     assertFailure { check(SelfSigned, otherPort) }.isInstanceOf<CertificateException>()
-    assertThat(rejected.recorded).isEqualTo(mapOf(otherPort to SelfSigned.toCertificateInfo()))
+    assertThat(rejected.recorded).isEqualTo(otherPort to SelfSigned.toCertificateInfo())
   }
 
   @Test

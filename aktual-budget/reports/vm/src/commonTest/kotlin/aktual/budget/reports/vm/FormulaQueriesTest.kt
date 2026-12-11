@@ -21,6 +21,7 @@ import aktual.budget.model.Operator
 import aktual.budget.rules.domain.TransactionFilterCompilerImpl
 import aktual.budget.utils.BudgetSync
 import aktual.test.TestCoroutineContexts
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
@@ -88,8 +89,8 @@ class FormulaQueriesTest {
         "none" to query(),
         "amount" to query(condition(Amount, GreaterThan, JsonPrimitive(0))),
       )
-    assertThat(queries.queryCategories("none")).isEqualTo(listOf("food", "fuel", "rent"))
-    assertThat(queries.queryCategories("amount")).isEqualTo(listOf("food", "fuel", "rent"))
+    assertThat(queries.queryCategories("none")).isNotNull().isEqualTo("food", "fuel", "rent")
+    assertThat(queries.queryCategories("amount")).isNotNull().isEqualTo("food", "fuel", "rent")
   }
 
   @Test
@@ -103,7 +104,7 @@ class FormulaQueriesTest {
             op = Or,
           ),
       )
-    assertThat(queries.queryCategories("or")).isEqualTo(listOf("rent", "fuel", "salary"))
+    assertThat(queries.queryCategories("or")).isNotNull().isEqualTo("rent", "fuel", "salary")
   }
 
   @Test
@@ -121,7 +122,7 @@ class FormulaQueriesTest {
             condition(Category, IsNot, text("food")),
           ),
       )
-    assertThat(queries.queryCategories("and")).isEqualTo(listOf("food", "fuel"))
+    assertThat(queries.queryCategories("and")).isNotNull().isEqualTo("food", "fuel")
     assertThat(queries.queryCategories("none")).isNotNull().isEmpty()
   }
 

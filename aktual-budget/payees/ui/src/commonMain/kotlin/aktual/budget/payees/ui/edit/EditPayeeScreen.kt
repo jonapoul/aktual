@@ -408,7 +408,7 @@ private fun EditPayeeContent(
           keyboardOptions = KeyboardOptions(capitalization = Sentences),
           isError = !payee.isTransfer && nameState.text.isBlank(),
           supportingText =
-            supporting?.let { (text, color) -> { Text(text = text, color = color) } },
+            supporting?.let { [text, color] -> { Text(text = text, color = color) } },
         )
       }
     }

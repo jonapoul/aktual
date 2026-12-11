@@ -1,5 +1,6 @@
 package aktual.budget.transactions.domain
 
+import aktual.test.isEqualTo
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
@@ -65,7 +66,7 @@ class TransactionTableColumnsTest {
     val columns = parseTransactionTableColumns(raw)
 
     assertThat(columns.filter { it.id == "payment" || it.id == "deposit" }.map { it.hidden })
-      .isEqualTo(listOf(false, false))
+      .isEqualTo(false, false)
   }
 
   @Test

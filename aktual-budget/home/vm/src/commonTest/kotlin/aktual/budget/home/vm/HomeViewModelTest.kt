@@ -19,6 +19,7 @@ import aktual.budget.model.UpcomingLength
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCalendar
 import aktual.test.insertSchedule
+import aktual.test.isEqualTo
 import aktual.test.runDatabaseTest
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
@@ -29,6 +30,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
+import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.isZero
@@ -174,7 +176,8 @@ class HomeViewModelTest {
 
     viewModel.state.test {
       assertThat(awaitLoaded().recent?.onBudget?.accounts?.map { it.id.value })
-        .isEqualTo(listOf("a3", "a4", "a5", "a6", "a7"))
+        .isNotNull()
+        .isEqualTo("a3", "a4", "a5", "a6", "a7")
     }
   }
 
@@ -309,7 +312,8 @@ class HomeViewModelTest {
       assertThat(awaitItem().cards)
         .containsExactly(Accounts, Attention, Upcoming, Recent, ThisMonth, Reports)
       assertThat(prefs[HomeCardOrder])
-        .isEqualTo(listOf("Accounts", "Attention", "Upcoming", "Recent", "ThisMonth", "Reports"))
+        .isNotNull()
+        .isEqualTo("Accounts", "Attention", "Upcoming", "Recent", "ThisMonth", "Reports")
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -326,7 +330,8 @@ class HomeViewModelTest {
       assertThat(awaitItem().cards)
         .containsExactly(Upcoming, ThisMonth, Attention, Recent, Accounts, Reports)
       assertThat(prefs[HomeCardOrder])
-        .isEqualTo(listOf("Upcoming", "ThisMonth", "Attention", "Recent", "Accounts", "Reports"))
+        .isNotNull()
+        .isEqualTo("Upcoming", "ThisMonth", "Attention", "Recent", "Accounts", "Reports")
       cancelAndIgnoreRemainingEvents()
     }
   }

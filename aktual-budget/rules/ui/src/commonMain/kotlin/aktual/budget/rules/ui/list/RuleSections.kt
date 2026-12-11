@@ -36,7 +36,7 @@ internal fun LazyListScope.ruleSections(
   stuck: StuckHeaders,
   itemContent: @Composable LazyItemScope.(Rule) -> Unit,
 ) {
-  rules.groupBy(Rule::stage).entries.forEachIndexed { index, (stage, stageRules) ->
+  rules.groupBy(Rule::stage).entries.forEachIndexed { index, [stage, stageRules] ->
     // Spaces sections apart without padding the header, which would carry the gap when stuck
     if (index > 0) {
       item(key = "stage-gap-${stage.name}", contentType = "stage-gap") {

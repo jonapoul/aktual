@@ -40,7 +40,7 @@ private val NO_BUDGET =
 
 // Anything after the month, like a day, is ignored
 private fun String.toYearMonthOrNull(): YearMonth? {
-  val (year, month) = YEAR_MONTH.matchAt(this, 0)?.destructured ?: return null
+  val [year, month] = YEAR_MONTH.matchAt(this, 0)?.destructured ?: return null
   return if (month.toInt() in 1..MONTHS_IN_YEAR) YearMonth(year.toInt(), month.toInt()) else null
 }
 

@@ -687,7 +687,7 @@ class BudgetNavRailViewModelTest {
       meta: EncryptMeta?,
     ): String = error("Unused")
 
-    override suspend fun fetchKeyId(id: BudgetId): KeyId? = error("Unused")
+    override suspend fun fetchKeyId(id: BudgetId): KeyId = error("Unused")
 
     override suspend fun resetBudget(id: BudgetId) = error("Unused")
   }
