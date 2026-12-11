@@ -205,13 +205,10 @@ Desktop builds are still rough around the edges.
 
 # Not yet supported
 
-- Creating a new budget (this opens Actual in your browser for now)
-- Importing from files (CSV, OFX, QIF) or other apps (YNAB, nYNAB)
-- Exporting a budget
+- Importing from files (CSV, OFX, QIF) or other apps (YNAB, nYNAB). Importing an Actual budget export works
 - Switching a budget between envelope and tracking
 - Goal templates
-- Rule action templating
-- Server user management
+- Rule action templating and formulas
 - Stable releases. Only nightly builds are available
 
 # Compatibility
