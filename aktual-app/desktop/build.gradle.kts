@@ -32,6 +32,7 @@ compose.desktop {
       // Make sure java.sql.DriverManager is included
       "--add-modules",
       "java.sql",
+      "-XX:+UseStringDeduplication",
     )
 
     buildTypes.release.proguard {
