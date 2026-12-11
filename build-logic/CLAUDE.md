@@ -38,6 +38,11 @@ Helpers live in `aktual.gradle.dsl`:
 - `AndroidCommon.kt` - `Lint.commonConfigure()`, `buildNamespace()` from Gradle path
 - `Dependencies.kt` - `androidHostTestDependencies`, `desktopMainDependencies`/`desktopTestDependencies` (the JVM target is named `desktop`, so use these instead of blueprint's `jvmMain`/`jvmTest` helpers)
 
+Also in `aktual.gradle`:
+
+- `GitVersion.kt` - lazy `gitVersionHash()`/`gitVersionCode()`/`gitVersionDate()`, used instead of blueprint's (see the root CLAUDE.md gotcha)
+- `GenerateApiResponsesTask` - generates the `*Responses` fixture constants for `aktual-test:api`
+
 KClass-friendly wrappers:
 
 - `ExtensionAware.kt` - `kotlin{}`
