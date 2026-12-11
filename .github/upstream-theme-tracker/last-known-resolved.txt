@@ -214,9 +214,9 @@ dark sidebarItemTextSelected #c5a3ff
 dark sidebarItemTextSubdued #c1ccd8
 dark sidebarItemTextUpdated #d9e2ec
 dark sidebarTextFailed #f86a6a
-dark sidebarTextMuted #627d98
+dark sidebarTextMuted #8998a8
 dark sidebarTextPositive #27ab83
-dark sidebarTextSubdued #9fb3c8
+dark sidebarTextSubdued #b1bdca
 dark success #3ebd93
 dark tableBackground #243b53
 dark tableBorder #486581
@@ -471,9 +471,9 @@ light sidebarItemTextSelected #c7a2ff
 light sidebarItemTextSubdued #c1ccd8
 light sidebarItemTextUpdated #d9e2ec
 light sidebarTextFailed #f86a6a
-light sidebarTextMuted #627d98
+light sidebarTextMuted #8998a8
 light sidebarTextPositive #27ab83
-light sidebarTextSubdued #9fb3c8
+light sidebarTextSubdued #b1bdca
 light success #27ab83
 light tableBackground #ffffff
 light tableBorder #e8ecf0
@@ -728,9 +728,9 @@ midnight sidebarItemTextSelected #b380ff
 midnight sidebarItemTextSubdued #cdd1d5
 midnight sidebarItemTextUpdated #e8ecf0
 midnight sidebarTextFailed #f86a6a
-midnight sidebarTextMuted #4d5768
+midnight sidebarTextMuted #8e9197
 midnight sidebarTextPositive #3ebd93
-midnight sidebarTextSubdued #98a1ae
+midnight sidebarTextSubdued #bbbec3
 midnight success #3ebd93
 midnight tableBackground #141520
 midnight tableBorder #373b4a
