@@ -177,9 +177,9 @@ private fun buildCustomColors(
   val sidebarTextBase = attributes["sidebarItemText"] ?: fallback.sidebarItemText
   val sidebarBackgroundBase = attributes["sidebarBackground"] ?: fallback.sidebarBackground
   val derivedSidebarItemTextSubdued =
-    sidebarTextBase.mixSrgb(sidebarBackgroundBase, fraction = 0.12f)
-  val derivedSidebarTextSubdued = sidebarTextBase.mixSrgb(sidebarBackgroundBase, fraction = 0.2f)
-  val derivedSidebarTextMuted = sidebarTextBase.mixSrgb(sidebarBackgroundBase, fraction = 0.4f)
+    deriveSidebarItemTextSubdued(sidebarTextBase, sidebarBackgroundBase)
+  val derivedSidebarTextSubdued = deriveSidebarTextSubdued(sidebarTextBase, sidebarBackgroundBase)
+  val derivedSidebarTextMuted = deriveSidebarTextMuted(sidebarTextBase, sidebarBackgroundBase)
   val derivedMenuHeader =
     accentTextOn("menuBackground", backgroundRaised, fallback.menuBackground, TEXT_CONTRAST)
   val derivedAutoCompleteHeader =
