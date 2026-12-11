@@ -104,8 +104,8 @@ data object MidnightColors : DefaultColors {
   override val sidebarItemTextUpdated = sidebarItemText
   override val sidebarItemTextSelected = sidebarItemAccentSelected
   override val sidebarBudgetName = ColorPalette.gray300
-  override val sidebarTextSubdued = ColorPalette.gray300
-  override val sidebarTextMuted = ColorPalette.gray500
+  override val sidebarTextSubdued = sidebarItemText.mixSrgb(sidebarBackground, fraction = 0.2f)
+  override val sidebarTextMuted = sidebarItemText.mixSrgb(sidebarBackground, fraction = 0.4f)
   override val sidebarTextPositive = sidebarItemBackgroundPositive
   override val sidebarTextFailed = sidebarItemBackgroundFailed
   override val sidebarBackgroundFailedSubtle = sidebarItemBackgroundFailed.copy(alpha = 0.16f)
