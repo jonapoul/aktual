@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -88,19 +90,36 @@ internal fun MonthSelector(
       onClick = { onAction(PreviousMonth) },
     )
 
-    val labelModifier =
-      Modifier.weight(1f)
-        .clip(CardShape)
-        .clickable(onClickLabel = Strings.budgetingPickMonth, role = Button, onClick = onPickMonth)
-
-    if (pagerState == null) {
-      MonthLabel(
-        modifier = labelModifier,
-        text = state.title(),
-        isCurrent = state.showsOnlyCurrent,
-      )
-    } else {
-      SlidingMonthLabels(modifier = labelModifier, state = state, pagerState = pagerState)
+    // Styled like the account switcher in the transactions title bar
+    Box(modifier = Modifier.weight(1f), contentAlignment = Center) {
+      Row(
+        modifier =
+          Modifier.clip(CardShape)
+            .background(colors.pillBackgroundLight)
+            .clickable(
+              onClickLabel = Strings.budgetingPickMonth,
+              role = Button,
+              onClick = onPickMonth,
+            )
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = CenterVertically,
+      ) {
+        val labelModifier = Modifier.weight(1f, fill = false)
+        if (pagerState == null) {
+          MonthLabel(
+            modifier = labelModifier,
+            text = state.title(),
+            isCurrent = state.showsOnlyCurrent,
+          )
+        } else {
+          SlidingMonthLabels(
+            modifier = labelModifier.clipToBounds(),
+            state = state,
+            pagerState = pagerState,
+          )
+        }
+        Icon(imageVector = AktualIcons.CheveronDown, contentDescription = null)
+      }
     }
 
     AktualIconButton(
@@ -125,15 +144,22 @@ internal fun ShimmerMonthSelector(modifier: Modifier = Modifier) {
       onClick = {},
     )
 
-    Column(
-      modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 4.dp),
-      horizontalAlignment = CenterHorizontally,
-    ) {
-      ShimmerLine(
-        style = LocalTextStyle.current,
-        modifier = Modifier.width(88.dp).shimmer(rememberShimmer(Window)),
-      )
-      Spacer(modifier = Modifier.height(4.dp))
+    Box(modifier = Modifier.weight(1f), contentAlignment = Center) {
+      Row(
+        modifier =
+          Modifier.background(colors.pillBackgroundLight, CardShape)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = CenterVertically,
+      ) {
+        Column(horizontalAlignment = CenterHorizontally) {
+          ShimmerLine(
+            style = LocalTextStyle.current,
+            modifier = Modifier.width(88.dp).shimmer(rememberShimmer(Window)),
+          )
+          Spacer(modifier = Modifier.height(4.dp))
+        }
+        Icon(imageVector = AktualIcons.CheveronDown, contentDescription = null)
+      }
     }
 
     AktualIconButton(
@@ -161,13 +187,13 @@ private fun SlidingMonthLabels(
       }
     }
 
-  Box(modifier = modifier) {
+  Box(modifier = modifier, contentAlignment = Center) {
     for (index in visible) {
       val month = state.earliest.plus(index, MONTH)
       key(month) {
         MonthLabel(
           modifier =
-            Modifier.fillMaxWidth().graphicsLayer {
+            Modifier.graphicsLayer {
               val delta = index - pagerState.position()
               translationX = delta * size.width
               alpha = 1f - abs(delta).coerceAtMost(1f)
@@ -185,7 +211,7 @@ private fun PagerState.position(): Float = currentPage + currentPageOffsetFracti
 @Composable
 private fun MonthLabel(text: String, isCurrent: Boolean, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+    modifier = modifier,
     horizontalAlignment = CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
