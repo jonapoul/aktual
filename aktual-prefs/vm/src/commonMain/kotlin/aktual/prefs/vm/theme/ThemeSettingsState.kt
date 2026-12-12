@@ -43,7 +43,10 @@ data class ThemeSwatch(
   val surface: Color,
   val surfaceBorder: Color,
   val surfaceText: Color,
+  val positive: Color,
+  val negative: Color,
   val accent: Color,
+  val accentText: Color,
 )
 
 fun Colors.swatch(): ThemeSwatch =
@@ -53,5 +56,8 @@ fun Colors.swatch(): ThemeSwatch =
     surface = settingsCardBackground,
     surfaceBorder = settingsCardBorder,
     surfaceText = settingsCardText,
+    positive = numberPositive,
+    negative = numberNegative,
     accent = buttonPrimaryBackground,
+    accentText = buttonPrimaryText,
   )

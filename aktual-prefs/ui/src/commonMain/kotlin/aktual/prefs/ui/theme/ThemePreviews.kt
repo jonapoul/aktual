@@ -1,5 +1,6 @@
 package aktual.prefs.ui.theme
 
+import aktual.budget.model.Amount
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.MoonStars
 import aktual.core.icons.Sun
@@ -10,6 +11,8 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.formattedString
+import aktual.core.ui.tabular
 import aktual.prefs.vm.theme.ThemePreview
 import aktual.prefs.vm.theme.ThemePreviewMode
 import aktual.prefs.vm.theme.ThemeSwatch
@@ -27,11 +30,9 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment.Companion.End
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -103,7 +105,10 @@ private fun Thumbnail(swatch: ThemeSwatch) {
   val surface by animateColorAsState(swatch.surface)
   val surfaceBorder by animateColorAsState(swatch.surfaceBorder)
   val surfaceText by animateColorAsState(swatch.surfaceText)
+  val positive by animateColorAsState(swatch.positive)
+  val negative by animateColorAsState(swatch.negative)
   val accent by animateColorAsState(swatch.accent)
+  val accentText by animateColorAsState(swatch.accentText)
 
   Column(
     modifier =
@@ -125,26 +130,60 @@ private fun Thumbnail(swatch: ThemeSwatch) {
         maxLines = 1,
         overflow = Ellipsis,
       )
-      Text(
+      Column(
         modifier =
           Modifier.fillMaxWidth()
             .background(surface, CardShape)
             .border(1.dp, surfaceBorder, CardShape)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        text = Strings.settingsThemePreviewCard,
-        style = typography.labelSmall,
-        fontSize = textSizes.tiny,
-        color = surfaceText,
-        maxLines = 1,
-        overflow = Ellipsis,
-      )
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+      ) {
+        TransactionRow(
+          payee = Strings.settingsSamplePayeeGroceries,
+          amount = SampleSpend,
+          payeeColor = surfaceText,
+          amountColor = negative,
+        )
+        TransactionRow(
+          payee = Strings.settingsSamplePayeeSalary,
+          amount = SampleIncome,
+          payeeColor = surfaceText,
+          amountColor = positive,
+        )
+      }
     }
-    Box(
-      Modifier.padding(top = 6.dp)
-        .fillMaxWidth(fraction = 0.44f)
-        .height(12.dp)
-        .background(accent, ButtonShape)
-        .align(End),
+    Text(
+      modifier =
+        Modifier.padding(top = 6.dp)
+          .background(accent, ButtonShape)
+          .padding(horizontal = 10.dp, vertical = 2.dp)
+          .align(End),
+      text = Strings.commonSave,
+      style = typography.labelSmall,
+      fontSize = textSizes.tiny,
+      color = accentText,
+      maxLines = 1,
+    )
+  }
+}
+
+@Composable
+private fun TransactionRow(payee: String, amount: Amount, payeeColor: Color, amountColor: Color) {
+  Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(
+      modifier = Modifier.weight(1f),
+      text = payee,
+      style = typography.labelSmall,
+      fontSize = textSizes.tiny,
+      color = payeeColor,
+      maxLines = 1,
+      overflow = Ellipsis,
+    )
+    Text(
+      text = amount.formattedString(includeSign = true, isPrivacyEnabled = false),
+      style = typography.labelSmall.tabular(),
+      fontSize = textSizes.tiny,
+      color = amountColor,
+      maxLines = 1,
     )
   }
 }
@@ -179,6 +218,9 @@ private fun Label(name: String, mode: ThemePreviewMode) {
     )
   }
 }
+
+private val SampleSpend = Amount(-12.50)
+private val SampleIncome = Amount(100.00)
 
 private val ThumbnailWidth = 148.dp
 private val PreviewSpacing = 12.dp
