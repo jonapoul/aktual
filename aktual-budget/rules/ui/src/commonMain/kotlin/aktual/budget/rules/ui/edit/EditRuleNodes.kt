@@ -433,7 +433,7 @@ private fun RuleCard(
       )
     } else if (hasValue) {
       Text(
-        text = Strings.editRuleValueEmpty,
+        text = Strings.reportsFormulaQueryNothing,
         style = typography.bodyLarge,
         color = colors.textTertiary,
         fontStyle = Italic,

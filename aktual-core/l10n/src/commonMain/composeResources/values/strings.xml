@@ -1839,9 +1839,8 @@
 
   <string name="edit_rule_toolbar_edit">Edit Rule</string>
   <string name="edit_rule_toolbar_create">Create Rule</string>
-  <string name="edit_rule_value_empty">nothing</string>
-  <string name="edit_rule_action_delete">Delete Rule</string>
-  <string name="edit_rule_failed_no_match">No rule found!</string>
+  <string name="edit_rule_action_delete">Delete rule</string>
+  <string name="edit_rule_failed_no_match">No rule found</string>
   <string name="edit_rule_failed_saving">Couldn't save the rule: %1$s</string>
   <string name="edit_rule_saved">Saved the rule</string>
   <string name="edit_rule_failed_other">Unexpected failure: %1$s</string>
@@ -1874,7 +1873,7 @@
   <string name="edit_rule_split_fixed_percent">Fixed percent</string>
   <string name="edit_rule_split_remainder">Remainder</string>
   <string name="edit_rule_split_read_only">This split amount can't be edited in Aktual yet</string>
-  <string name="edit_rule_matches_show">Show Matches</string>
+  <string name="edit_rule_matches_show">Show matches</string>
   <string name="edit_rule_matches_none">No transactions match these conditions</string>
   <string name="edit_rule_matches_invalid">Fix the actions to see what they would change</string>
   <string name="edit_rule_matches_failed">Couldn't load the matching transactions</string>
