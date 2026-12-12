@@ -15,6 +15,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.BottomBarState.Visible
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.theme.BottomBarThemeAttrs
 import aktual.theme.Colors
@@ -57,7 +58,7 @@ import androidx.compose.ui.unit.dp
 
 private val FONT_SIZE = textSizes.tiny
 private val ICON_SIZE = 12.dp
-private val PADDING = PaddingValues(vertical = 3.dp, horizontal = 8.dp)
+private val PADDING = PaddingValues(vertical = Dimens.Medium, horizontal = Dimens.Large)
 
 @Composable
 fun BottomStatusBar(
@@ -102,7 +103,7 @@ private fun PingState(
 ) {
   Row(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(5.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     val text = state.text()
@@ -182,9 +183,9 @@ private fun SyncState(
   Row(
     modifier =
       modifier
-        .padding(horizontal = 4.dp)
+        .padding(horizontal = Dimens.Medium)
         .clickable(onClickLabel = Strings.syncSheetTitle, onClick = onClickSyncState),
-    horizontalArrangement = Arrangement.spacedBy(5.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Image(
