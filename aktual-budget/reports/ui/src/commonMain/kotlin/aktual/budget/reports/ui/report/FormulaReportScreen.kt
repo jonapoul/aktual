@@ -31,6 +31,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
@@ -53,7 +54,6 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -84,7 +84,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -392,9 +391,8 @@ private fun FormulaReportTopBar(
   onAction: (FormulaReportAction) -> Unit,
 ) {
   val isEditing = loaded?.isEditing == true
-  TopAppBar(
+  AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, scrollState),
-    colors = colors.transparentTopAppBarColors(),
     navigationIcon = {
       // While editing, both stop editing rather than leaving, asking first if there are changes
       BackOrDiscardButton(

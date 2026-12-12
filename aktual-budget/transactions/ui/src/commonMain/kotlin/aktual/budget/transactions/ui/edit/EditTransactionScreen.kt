@@ -54,6 +54,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.letterSpacings
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
@@ -78,7 +79,6 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
 import aktual.core.ui.showWarningSnackbar
-import aktual.core.ui.transparentTopAppBarColors
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +96,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -402,9 +401,8 @@ private fun EditTransactionTopBar(
 ) {
   val loaded = state as? Loaded
   val isCreating = loaded?.mode is Create || state is Empty
-  TopAppBar(
+  AktualTopAppBar(
     modifier = modifier,
-    colors = colors.transparentTopAppBarColors(),
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = loaded?.mode?.form?.hasChanges == true,

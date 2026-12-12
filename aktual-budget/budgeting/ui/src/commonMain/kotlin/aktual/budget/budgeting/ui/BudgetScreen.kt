@@ -26,7 +26,7 @@ import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -52,7 +52,6 @@ import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.topBarHazeOffset
-import aktual.core.ui.transparentTopAppBarColors
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -72,7 +71,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -297,7 +295,7 @@ internal fun BudgetScaffold(
         .focusRequester(focusRequester)
         .focusable(),
     topBar = {
-      TopAppBar(
+      AktualTopAppBar(
         modifier =
           Modifier.hazedTopBar(
             state = hazeState,
@@ -306,7 +304,6 @@ internal fun BudgetScaffold(
               (pageListState ?: listState).topBarHazeOffset()
             },
           ),
-        colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavDrawerIconButton() },
         title = {
           if (state is Loaded) {

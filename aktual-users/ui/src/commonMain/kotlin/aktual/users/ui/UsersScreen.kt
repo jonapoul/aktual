@@ -13,6 +13,7 @@ import aktual.core.model.UserRole
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardRow
 import aktual.core.ui.ChipColors
@@ -45,7 +46,6 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.theme.Colors
 import aktual.users.vm.Empty
 import aktual.users.vm.Failure
@@ -73,7 +73,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -140,9 +139,8 @@ private fun UsersScaffold(
   Scaffold(
     modifier = modifier.fillMaxSize(),
     topBar = {
-      TopAppBar(
+      AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton(onClick = { onAction(NavBack) }) },
         title = { Text(text = Strings.usersTitle) },
       )

@@ -15,6 +15,7 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
@@ -28,7 +29,6 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.horizontalScrollWithBar
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import aktual.crashes.vm.CrashReportState
 import aktual.crashes.vm.CrashReportViewModel
@@ -46,7 +46,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -107,8 +106,7 @@ internal fun CrashReportScaffold(
   Scaffold(
     modifier = modifier.fillMaxSize(),
     topBar = {
-      TopAppBar(
-        colors = colors.transparentTopAppBarColors(),
+      AktualTopAppBar(
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = {
           val title = (state as? Loaded)?.report?.exceptionName.orEmpty()

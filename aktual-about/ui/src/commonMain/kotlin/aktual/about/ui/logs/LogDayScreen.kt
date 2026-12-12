@@ -24,6 +24,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
@@ -42,7 +43,6 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.logging.LogLine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +65,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -223,8 +222,7 @@ private fun LogDayTopBar(
   onScrollToBottom: () -> Unit,
   onAction: OnAction<LogsAction>,
 ) {
-  TopAppBar(
-    colors = colors.transparentTopAppBarColors(),
+  AktualTopAppBar(
     navigationIcon = { NavBackIconButton { onAction(NavBack) } },
     title = {
       if (isSearching) {

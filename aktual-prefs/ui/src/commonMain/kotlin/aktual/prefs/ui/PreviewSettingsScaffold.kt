@@ -3,6 +3,7 @@ package aktual.prefs.ui
 import aktual.core.nav.SettingsHighlight
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
@@ -13,7 +14,6 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.isCompactWidth
 import aktual.core.ui.scrollbar
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.prefs.vm.ListPreference
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Box
@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,8 +55,7 @@ internal fun PreviewSettingsScaffold(
   ProvidePreferenceHighlight(highlight, listState) {
     Scaffold(
       topBar = {
-        TopAppBar(
-          colors = colors.transparentTopAppBarColors(),
+        AktualTopAppBar(
           navigationIcon = { NavBackIconButton(onClick = onBack) },
           title = { Text(title) },
         )

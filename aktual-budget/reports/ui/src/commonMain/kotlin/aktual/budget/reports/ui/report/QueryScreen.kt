@@ -16,6 +16,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BasicIconButton
 import aktual.core.ui.BottomSpacing
@@ -32,7 +33,6 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingRow
 import aktual.core.ui.bareIconButton
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +45,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -152,8 +151,7 @@ internal fun QueryScaffold(
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     topBar = {
-      TopAppBar(
-        colors = colors.transparentTopAppBarColors(),
+      AktualTopAppBar(
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = name) },
         actions = {

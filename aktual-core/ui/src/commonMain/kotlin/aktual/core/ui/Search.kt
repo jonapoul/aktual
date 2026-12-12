@@ -25,7 +25,6 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -79,8 +78,7 @@ fun SearchScaffold(
   Scaffold(
     modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
-      TopAppBar(
-        colors = colors.transparentTopAppBarColors(),
+      AktualTopAppBar(
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = {
           SearchField(initialQuery, placeholder, onQueryChange, focusOnOpen = focusOnOpen)

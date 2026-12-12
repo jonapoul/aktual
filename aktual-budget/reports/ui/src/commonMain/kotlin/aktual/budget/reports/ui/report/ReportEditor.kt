@@ -18,6 +18,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardShape
@@ -26,7 +27,6 @@ import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
 import aktual.core.ui.VerticalSpacer
-import aktual.core.ui.transparentTopAppBarColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -57,8 +56,7 @@ internal fun ReportEditorTopBar(
   onAction: (ReportEditorAction) -> Unit,
   menu: @Composable () -> Unit = {},
 ) =
-  TopAppBar(
-    colors = colors.transparentTopAppBarColors(),
+  AktualTopAppBar(
     navigationIcon = {
       BackOrDiscardButton(
         modifier = Modifier.testTag(Tags.DiscardReport),
