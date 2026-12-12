@@ -14,6 +14,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetPage
 import aktual.core.ui.formatted
 import aktual.core.ui.highlighted
 import aktual.core.ui.padding
@@ -40,8 +41,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -74,27 +73,22 @@ private fun SyncStatusSheetContent(
   onSync: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
-    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+  SheetPage(
+    modifier = modifier,
+    title = Strings.syncSheetTitle,
+    buttons = {
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.syncSheetSyncNow,
+        kind = Primary,
+        isLoading = status.state is Syncing,
+        onClick = onSync,
+      )
+    },
   ) {
-    Text(
-      modifier = Modifier.semantics { heading() },
-      text = Strings.syncSheetTitle,
-      style = typography.headlineSmall,
-    )
-
     CurrentState(status.state, status.history.lastSuccess)
 
     status.history.lastFailure?.let { LastFailure(it) }
-
-    AktualButton(
-      modifier = Modifier.fillMaxWidth(),
-      text = Strings.syncSheetSyncNow,
-      kind = Primary,
-      isLoading = status.state is Syncing,
-      onClick = onSync,
-    )
   }
 }
 
