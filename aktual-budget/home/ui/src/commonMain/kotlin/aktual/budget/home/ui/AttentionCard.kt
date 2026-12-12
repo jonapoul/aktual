@@ -225,10 +225,10 @@ private fun AttentionItem.iconDescription(): String =
 private fun AttentionItem.tint(): Color =
   when (this) {
     is SyncFailed,
-    is SyncFailedMany -> colors.numberNegative
+    is SyncFailedMany,
+    is OverdueSchedules -> colors.errorText
     is Uncategorised,
-    is Overspent,
-    is OverdueSchedules -> colors.warningText
+    is Overspent -> colors.warningText
   }
 
 @Composable

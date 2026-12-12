@@ -196,7 +196,7 @@ private fun UpcomingRow(
       Text(
         text = Strings.homeUpcomingRowDetail(schedule.accountName, schedule.dueString(today)),
         style = typography.bodySmall,
-        color = if (isOverdue) colors.numberNegative else colors.textTertiary,
+        color = if (isOverdue) colors.errorText else colors.textTertiary,
         maxLines = 1,
         overflow = Ellipsis,
       )
