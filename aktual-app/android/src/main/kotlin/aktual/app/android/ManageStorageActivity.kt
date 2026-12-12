@@ -7,6 +7,7 @@ import aktual.core.ui.DialogBlurOverlay
 import aktual.core.ui.DialogBlurState
 import aktual.core.ui.WithCompositionLocals
 import aktual.core.ui.rememberAppCloser
+import aktual.core.ui.sideNavBarPadding
 import aktual.di.AppScope
 import android.app.Activity
 import android.os.Bundle
@@ -15,6 +16,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -74,8 +76,10 @@ class ManageStorageActivity(override val defaultViewModelProviderFactory: MetroV
               ManageStorageScreen(
                 modifier =
                   Modifier.fillMaxSize()
-                    .consumeWindowInsets(WindowInsets.navigationBars)
-                    .hazeSource(hazeState),
+                    .hazeSource(hazeState)
+                    .background(AktualTheme.colors.backgroundPage)
+                    .sideNavBarPadding()
+                    .consumeWindowInsets(WindowInsets.navigationBars),
                 navBack = { closeApp() },
                 toLogs = null, // no stack to push onto
                 onStorageNavEvent = {}, // no stack to modify

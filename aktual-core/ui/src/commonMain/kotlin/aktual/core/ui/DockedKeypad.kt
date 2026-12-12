@@ -78,7 +78,8 @@ private fun DockedKeypadContent(
         .fillMaxWidth()
         .background(colors.cardBackground)
         // an empty pointer input stops clicks reaching the content underneath
-        .pointerInput(Unit) {},
+        .pointerInput(Unit) {}
+        .sideNavBarPadding(),
   ) {
     AmountKeypad(
       modifier = Modifier.fillMaxWidth().padding(DockedKeypadPadding),

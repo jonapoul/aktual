@@ -38,6 +38,7 @@ import aktual.core.ui.bottomNavBarPadding
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.overlappingImePadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showWarningSnackbar
 import aktual.core.ui.verticalScrollWithBar
@@ -48,9 +49,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
@@ -244,9 +243,7 @@ private fun Content(
       modifier =
         Modifier.weight(1f)
           .fillMaxWidth()
-          // Only pad for the part of the keyboard that's taller than the versions text below
-          .recalculateWindowInsets()
-          .imePadding()
+          .overlappingImePadding()
           .verticalScrollWithBar(scrollState, contentPadding, behindBottomBars = false)
           .wrapContentWidth(CenterHorizontally)
           .widthIn(max = MaxContentWidth)

@@ -3,17 +3,28 @@ package aktual.core.ui
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 @Composable
 fun SetStatusBarColors(colors: Colors) =
@@ -33,16 +44,45 @@ fun BottomSpacing(modifier: Modifier = Modifier, height: Dp = LocalBottomSpacing
   VerticalSpacer(modifier = modifier, height = navBar + height)
 }
 
+/**
+ * Keeps clear of the system nav buttons when they're at the side of the screen, like on a phone in
+ * landscape. [BottomSpacing] covers them at the bottom.
+ */
 @Composable
-fun SideSpacing(
-  modifier: Modifier = Modifier,
-  width: Dp = LocalBottomSpacing.current,
-  direction: LayoutDirection = LocalLayoutDirection.current,
-) {
-  val padding = WindowInsets.navigationBars.asPaddingValues()
-  val start = padding.calculateStartPadding(direction)
-  val end = padding.calculateEndPadding(direction)
+fun Modifier.sideNavBarPadding(): Modifier =
+  windowInsetsPadding(WindowInsets.navigationBars.only(Horizontal))
 
-  val navBar = maxOf(start, end)
-  HorizontalSpacer(modifier = modifier, width = navBar + width)
+/**
+ * Draws [color] behind the system nav buttons when they're beside this element at the start of the
+ * screen. They're outside its bounds, since [sideNavBarPadding] keeps it clear of them.
+ */
+@Composable
+fun Modifier.startNavBarBackground(color: Color): Modifier {
+  val navBars = WindowInsets.navigationBars
+  return drawBehind {
+    if (layoutDirection == Ltr) {
+      val width = navBars.getLeft(this, layoutDirection).toFloat()
+      drawRect(color, topLeft = Offset(-width, 0f), size = Size(width, size.height))
+    } else {
+      val width = navBars.getRight(this, layoutDirection).toFloat()
+      drawRect(color, topLeft = Offset(size.width, 0f), size = Size(width, size.height))
+    }
+  }
+}
+
+/**
+ * Pads for the part of the keyboard that overlaps this element, when there's something below it
+ * that the keyboard covers first.
+ */
+// Not recalculateWindowInsets(), which measures its content while placing it. A scrolling list in
+// there isn't remeasured when its items grow, so it can't scroll to the new ones
+@Composable
+fun Modifier.overlappingImePadding(): Modifier {
+  var spaceBelow by remember { mutableIntStateOf(0) }
+  return onGloballyPositioned { coordinates ->
+      val bottom = coordinates.positionInRoot().y.roundToInt() + coordinates.size.height
+      spaceBelow = (coordinates.findRootCoordinates().size.height - bottom).coerceAtLeast(0)
+    }
+    .consumeWindowInsets(WindowInsets(bottom = spaceBelow))
+    .imePadding()
 }

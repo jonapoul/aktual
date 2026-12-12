@@ -71,7 +71,7 @@ fun BottomStatusBar(
   }
 
   Row(
-    modifier = modifier.padding(PADDING).fillMaxWidth().onGloballyPositioned(onPositioned),
+    modifier = modifier.onGloballyPositioned(onPositioned).padding(PADDING).fillMaxWidth(),
     verticalAlignment = CenterVertically,
   ) {
     state.budgetName?.let { name ->
