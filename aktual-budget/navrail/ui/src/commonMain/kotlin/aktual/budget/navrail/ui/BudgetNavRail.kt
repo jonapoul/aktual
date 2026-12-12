@@ -11,7 +11,6 @@ import aktual.core.icons.Library
 import aktual.core.icons.Reports
 import aktual.core.icons.Tag
 import aktual.core.icons.Tuning
-import aktual.core.icons.Upload
 import aktual.core.icons.UserGroup
 import aktual.core.icons.Wallet
 import aktual.core.icons.material.Home
