@@ -67,6 +67,7 @@ import aktual.core.ui.disabled
 import aktual.core.ui.isCompactWidth
 import aktual.core.ui.isExpandedWidth
 import aktual.core.ui.rememberSnackbars
+import aktual.core.ui.startNavBarBackground
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import aktual.theme.LightColors
@@ -82,12 +83,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemColors
 import androidx.compose.material3.PermanentDrawerSheet
@@ -523,7 +528,9 @@ private fun SideNavLayout(
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
-      modifier = Modifier.weight(1f),
+      // The rail already keeps clear of the cutout on its side
+      modifier =
+        Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(Start)),
     )
   }
 }
@@ -544,7 +551,7 @@ private fun SidebarNavLayout(
     val borderColor = colors.sidebarRedesignRightBorder
     ProvideSidebarColors {
       PermanentDrawerSheet(
-        modifier = Modifier.width(SidebarWidth),
+        modifier = Modifier.width(SidebarWidth).startNavBarBackground(colors.sidebarBackground),
         drawerContainerColor = colors.sidebarBackground,
         drawerContentColor = colors.sidebarItemText,
         content = sidebar,
@@ -556,7 +563,8 @@ private fun SidebarNavLayout(
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
-      modifier = Modifier.weight(1f),
+      // The sidebar already keeps clear of the cutout on its side
+      modifier = Modifier.weight(1f).consumeWindowInsets(DrawerDefaults.windowInsets.only(Start)),
     )
   }
 }
@@ -641,7 +649,7 @@ private fun SideNavRail(
   modifier: Modifier = Modifier,
 ) = ProvideSidebarColors {
   NavigationRail(
-    modifier = modifier,
+    modifier = modifier.startNavBarBackground(colors.sidebarBackground),
     containerColor = colors.sidebarBackground,
     contentColor = colors.sidebarItemText,
   ) {

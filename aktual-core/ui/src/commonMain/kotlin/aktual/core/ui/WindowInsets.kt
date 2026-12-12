@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,3 +41,21 @@ fun BottomSpacing(modifier: Modifier = Modifier, height: Dp = LocalBottomSpacing
 @Composable
 fun Modifier.sideNavBarPadding(): Modifier =
   windowInsetsPadding(WindowInsets.navigationBars.only(Horizontal))
+
+/**
+ * Draws [color] behind the system nav buttons when they're beside this element at the start of the
+ * screen. They're outside its bounds, since [sideNavBarPadding] keeps it clear of them.
+ */
+@Composable
+fun Modifier.startNavBarBackground(color: Color): Modifier {
+  val navBars = WindowInsets.navigationBars
+  return drawBehind {
+    if (layoutDirection == Ltr) {
+      val width = navBars.getLeft(this, layoutDirection).toFloat()
+      drawRect(color, topLeft = Offset(-width, 0f), size = Size(width, size.height))
+    } else {
+      val width = navBars.getRight(this, layoutDirection).toFloat()
+      drawRect(color, topLeft = Offset(size.width, 0f), size = Size(width, size.height))
+    }
+  }
+}
