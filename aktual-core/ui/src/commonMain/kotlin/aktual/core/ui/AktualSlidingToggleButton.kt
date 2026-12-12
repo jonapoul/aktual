@@ -114,7 +114,7 @@ fun <T : Any> AktualSlidingToggleButton(
   }
 }
 
-val SlidingToggleItemPadding = PaddingValues(horizontal = 5.dp, vertical = 10.dp)
+val SlidingToggleItemPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
 
 @Stable
 private fun Colors.textColor(isEnabled: Boolean, isSelected: Boolean): Color =

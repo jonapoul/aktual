@@ -46,7 +46,7 @@ data class ChipColors(
 )
 
 enum class ChipSize(val radius: Dp, val contentPadding: PaddingValues) {
-  Regular(radius = 8.dp, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)),
+  Regular(radius = 8.dp, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)),
   Small(radius = 4.dp, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp));
 
   val shape = RoundedCornerShape(radius)
