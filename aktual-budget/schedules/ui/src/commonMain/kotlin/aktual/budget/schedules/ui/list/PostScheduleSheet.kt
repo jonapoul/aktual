@@ -8,6 +8,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formatted
 import aktual.theme.Colors
@@ -25,7 +26,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
@@ -55,9 +55,10 @@ private fun PostScheduleSheetContent(
   onPost: (LocalDate) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+  Column(modifier = modifier.fillMaxWidth().padding(bottom = Dimens.VeryHuge)) {
     Text(
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
+      modifier =
+        Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.Large).semantics { heading() },
       text = Strings.listSchedulesPostTitle,
       style = typography.headlineSmall,
     )
