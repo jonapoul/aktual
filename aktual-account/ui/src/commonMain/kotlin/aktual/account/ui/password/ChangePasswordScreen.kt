@@ -1,5 +1,6 @@
 package aktual.account.ui.password
 
+import aktual.account.ui.login.MaxContentWidth
 import aktual.account.vm.ChangePasswordState
 import aktual.account.vm.ChangePasswordViewModel
 import aktual.core.icons.AktualIcons
@@ -28,13 +29,12 @@ import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -44,6 +44,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -141,11 +142,13 @@ private fun ChangePasswordContent(
   onAction: OnAction<PasswordAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+  Column(modifier = modifier.fillMaxSize(), horizontalAlignment = CenterHorizontally) {
     Column(
-      modifier = Modifier.wrapContentWidth().weight(1f).verticalScrollWithBar(),
-      verticalArrangement = Arrangement.Top,
-      horizontalAlignment = Alignment.Start,
+      modifier =
+        Modifier.weight(1f)
+          .verticalScrollWithBar()
+          .widthIn(max = MaxContentWidth)
+          .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
       Text(text = Strings.passwordTitle, style = typography.headlineLarge)
 
@@ -177,7 +180,10 @@ private fun ChangePasswordContent(
 
     VerticalSpacer(20.dp)
 
-    VersionsText(modifier = Modifier.align(Alignment.End), versions = versions)
+    VersionsText(
+      modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp),
+      versions = versions,
+    )
 
     BottomSpacing()
   }
