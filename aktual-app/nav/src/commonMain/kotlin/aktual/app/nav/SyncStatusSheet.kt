@@ -183,8 +183,8 @@ private fun SyncState.sheetTint(colors: Colors) =
     ClockDrift -> colors.errorText
     FileNotFound -> colors.errorText
     is SyncFailed -> colors.errorText
-    Syncing -> colors.reportsBlue
-    Inactive -> colors.pageText
+    Syncing,
+    Inactive -> colors.text
   }
 
 // Just the time for today, so the date only shows when the app has been open for days

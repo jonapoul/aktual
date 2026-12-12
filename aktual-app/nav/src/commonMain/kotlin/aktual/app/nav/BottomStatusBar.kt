@@ -5,6 +5,7 @@ import aktual.budget.model.SyncState.SyncFailed
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.ArrowsSynchronize
 import aktual.core.icons.CloudCheck
+import aktual.core.icons.CloudUnknown
 import aktual.core.icons.CloudWarning
 import aktual.core.icons.ExclamationOutline
 import aktual.core.l10n.Strings
@@ -122,7 +123,7 @@ private fun PingState.icon() =
   when (this) {
     Success -> AktualIcons.CloudCheck
     Failure -> AktualIcons.CloudWarning
-    Unknown -> AktualIcons.CloudWarning
+    Unknown -> AktualIcons.CloudUnknown
   }
 
 @Composable
@@ -226,7 +227,7 @@ private fun SyncState.tint(colors: Colors, attrs: BottomBarThemeAttrs) =
     ClockDrift -> colors.errorText
     FileNotFound -> colors.errorText
     is SyncFailed -> colors.errorText
-    Syncing -> colors.reportsBlue
+    Syncing,
     Inactive -> attrs.foreground(colors)
   }
 
