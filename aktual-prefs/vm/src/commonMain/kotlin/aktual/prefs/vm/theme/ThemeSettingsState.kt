@@ -25,7 +25,12 @@ data class ThemeSettingsState(
 )
 
 @Immutable
-data class ThemePreview(val id: ThemeId, val mode: ThemePreviewMode, val swatch: ThemeSwatch)
+data class ThemePreview(
+  val id: ThemeId,
+  val mode: ThemePreviewMode,
+  // Null until the theme has been downloaded and read from disk
+  val swatch: ThemeSwatch?,
+)
 
 enum class ThemePreviewMode {
   Always,
@@ -39,15 +44,25 @@ enum class ThemePreviewMode {
 @Immutable
 data class ThemeSwatch(
   val background: Color,
-  val header: Color,
+  val text: Color,
   val surface: Color,
+  val surfaceBorder: Color,
+  val surfaceText: Color,
+  val positive: Color,
+  val negative: Color,
   val accent: Color,
+  val accentText: Color,
 )
 
 fun Colors.swatch(): ThemeSwatch =
   ThemeSwatch(
     background = pageBackground,
-    header = mobileHeaderBackground,
+    text = pageText,
     surface = settingsCardBackground,
+    surfaceBorder = settingsCardBorder,
+    surfaceText = settingsCardText,
+    positive = numberPositive,
+    negative = numberNegative,
     accent = buttonPrimaryBackground,
+    accentText = buttonPrimaryText,
   )

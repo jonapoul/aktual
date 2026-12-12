@@ -10,28 +10,17 @@ import aktual.core.nav.BackNavigator
 import aktual.core.nav.InspectThemeNavigator
 import aktual.core.nav.SettingsHighlight
 import aktual.core.ui.AktualSnackbar
-import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BooleanColorParameters
-import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
-import aktual.core.ui.Dimens
 import aktual.core.ui.LocalBottomSpacing
-import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
-import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.bottomNavBarPadding
-import aktual.core.ui.hazedTopBar
-import aktual.core.ui.hazedTopBarContent
-import aktual.core.ui.hazedTopBarContentPadding
-import aktual.core.ui.rememberHazedTopBarState
-import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.prefs.components.PreferenceGroup
-import aktual.prefs.ui.ProvidePreferenceHighlight
+import aktual.prefs.ui.PreviewSettingsScaffold
 import aktual.prefs.vm.BooleanPreference
 import aktual.prefs.vm.theme.CatalogItem
 import aktual.prefs.vm.theme.CatalogOptions
@@ -48,19 +37,10 @@ import aktual.prefs.vm.theme.swatch
 import aktual.theme.DarkColors
 import aktual.theme.LightColors
 import aktual.theme.MidnightColors
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -167,38 +146,21 @@ internal fun ThemeSettingsScaffold(
   downloadFailure: DownloadFailure? = null,
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-  val listState = rememberLazyListState()
-  val hazeState = rememberHazedTopBarState()
-
-  ProvidePreferenceHighlight(highlight, listState) {
-    Scaffold(
-      topBar = {
-        TopAppBar(
-          modifier = Modifier.hazedTopBar(hazeState, listState),
-          colors = colors.transparentTopAppBarColors(),
-          navigationIcon = { NavBackIconButton { onAction(NavBack) } },
-          title = { Text(Strings.settingsThemeToolbar) },
-        )
-      },
-      snackbarHost = {
-        SnackbarHost(
-          hostState = snackbarHostState,
-          modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
-          snackbar = ::AktualSnackbar,
-        )
-      },
-    ) { innerPadding ->
-      Box {
-        PageBackground()
-        ThemeSettingsContent(
-          modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
-          contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
-          state = state,
-          listState = listState,
-          onAction = onAction,
-        )
-      }
-    }
+  PreviewSettingsScaffold(
+    title = Strings.settingsThemeToolbar,
+    description = null,
+    onBack = { onAction(NavBack) },
+    preview = { ThemePreviews(state.previews, state.customThemeNames) },
+    highlight = highlight,
+    snackbarHost = {
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
+        snackbar = ::AktualSnackbar,
+      )
+    },
+  ) {
+    themeSettings(state, onAction)
   }
 
   when (picker) {
@@ -216,65 +178,44 @@ internal fun ThemeSettingsScaffold(
   }
 }
 
-@Composable
-private fun ThemeSettingsContent(
+private fun LazyListScope.themeSettings(
   state: ThemeSettingsState,
-  listState: LazyListState,
-  contentPadding: PaddingValues,
   onAction: OnAction<ThemeSettingsAction>,
-  modifier: Modifier = Modifier,
 ) {
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding).padding(Dimens.Large),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(10.dp),
-  ) {
-    item {
-      ThemePreviews(
-        modifier = Modifier.padding(vertical = 8.dp),
-        previews = state.previews,
+  item {
+    PreferenceGroup(title = Strings.settingsThemeSystemGroup) {
+      UseSystemDefaultPreference(preference = state.useSystemDefault, onAction = onAction)
+      SystemThemePreference(
+        type = LightTheme,
+        picker = state.lightTheme,
         customThemeNames = state.customThemeNames,
+        onAction = onAction,
       )
-    }
-
-    item {
-      PreferenceGroup(title = Strings.settingsThemeSystemGroup) {
-        UseSystemDefaultPreference(preference = state.useSystemDefault, onAction = onAction)
-        SystemThemePreference(
-          type = LightTheme,
-          picker = state.lightTheme,
-          customThemeNames = state.customThemeNames,
-          onAction = onAction,
-        )
-        SystemThemePreference(
-          type = DarkTheme,
-          picker = state.darkTheme,
-          customThemeNames = state.customThemeNames,
-          onAction = onAction,
-        )
-      }
-    }
-
-    item {
-      ThemesPreference(
-        localThemes = state.localThemes,
-        selectedTheme = state.constantTheme,
-        enabled = !state.useSystemDefault.value,
+      SystemThemePreference(
+        type = DarkTheme,
+        picker = state.darkTheme,
+        customThemeNames = state.customThemeNames,
         onAction = onAction,
       )
     }
+  }
 
-    item {
-      CatalogPreference(
-        catalog = state.catalog,
-        selectedTheme = state.constantTheme,
-        isSelectable = !state.useSystemDefault.value,
-        onAction = onAction,
-      )
-    }
+  item {
+    ThemesPreference(
+      localThemes = state.localThemes,
+      selectedTheme = state.constantTheme,
+      enabled = !state.useSystemDefault.value,
+      onAction = onAction,
+    )
+  }
 
-    item { BottomSpacing() }
+  item {
+    CatalogPreference(
+      catalog = state.catalog,
+      selectedTheme = state.constantTheme,
+      isSelectable = !state.useSystemDefault.value,
+      onAction = onAction,
+    )
   }
 }
 

@@ -48,6 +48,7 @@ internal fun PreviewSettingsScaffold(
   onBack: () -> Unit,
   preview: @Composable () -> Unit,
   highlight: SettingsHighlight? = null,
+  snackbarHost: @Composable () -> Unit = {},
   content: LazyListScope.() -> Unit,
 ) {
   val listState = rememberLazyListState()
@@ -61,6 +62,7 @@ internal fun PreviewSettingsScaffold(
           title = { Text(title) },
         )
       },
+      snackbarHost = snackbarHost,
     ) { innerPadding ->
       Box {
         PageBackground()

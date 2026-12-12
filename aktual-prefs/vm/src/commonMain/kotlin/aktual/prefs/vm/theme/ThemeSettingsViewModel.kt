@@ -257,7 +257,6 @@ internal constructor(
       catalog.copy(items = items)
     }
 
-  // A catalog theme that isn't downloaded yet has no colours to show, so it's left out
   @Composable
   private fun previews(
     useSystemDefault: Boolean,
@@ -267,20 +266,17 @@ internal constructor(
     customThemes: ImmutableList<CustomColors>,
   ): ImmutableList<ThemePreview> =
     remember(useSystemDefault, lightTheme, darkTheme, constantTheme, customThemes) {
-      fun preview(id: ThemeId, mode: ThemePreviewMode): ThemePreview? {
-        val colors: Colors =
-          Colors.Defaults.firstOrNull { it.id == id }
-            ?: customThemes.firstOrNull { it.id == id }
-            ?: return null
-        return ThemePreview(id, mode, colors.swatch())
+      fun preview(id: ThemeId, mode: ThemePreviewMode): ThemePreview {
+        val colors: Colors? =
+          Colors.Defaults.firstOrNull { it.id == id } ?: customThemes.firstOrNull { it.id == id }
+        return ThemePreview(id, mode, colors?.swatch())
       }
 
       if (useSystemDefault) {
-          listOfNotNull(preview(lightTheme, Day), preview(darkTheme, Night))
-        } else {
-          listOfNotNull(preview(constantTheme ?: DarkColors.id, Always))
-        }
-        .toImmutableList()
+        persistentListOf(preview(lightTheme, Day), preview(darkTheme, Night))
+      } else {
+        persistentListOf(preview(constantTheme ?: DarkColors.id, Always))
+      }
     }
 
   @Composable
