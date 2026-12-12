@@ -309,7 +309,9 @@ private fun PayeeText(
   dimens: LedgerDimens,
   modifier: Modifier = Modifier,
 ) {
-  val noPayee = transaction.split == Parent && transaction.payee == null
+  val payee = transaction.payeeLabel()?.takeIf { it.isNotBlank() }
+  val missing =
+    if (transaction.split == Parent) Strings.transactionsSplitNoPayee else Strings.commonNoPayee
   Row(
     modifier = modifier,
     verticalAlignment = CenterVertically,
@@ -340,11 +342,11 @@ private fun PayeeText(
     }
 
     Text(
-      text = if (noPayee) Strings.transactionsSplitNoPayee else transaction.payeeLabel().orEmpty(),
+      text = payee ?: missing,
       fontSize = dimens.payeeSize,
       fontWeight = dimens.payeeWeight,
-      fontStyle = if (noPayee) Italic else null,
-      color = if (noPayee) colors.textSecondary else colors.pageTextDark,
+      fontStyle = if (payee == null) Italic else null,
+      color = if (payee == null) colors.textSecondary else colors.pageTextDark,
       overflow = Ellipsis,
       maxLines = 1,
     )
@@ -827,6 +829,7 @@ private class LedgerRowProvider :
     LedgerRowParams(Comfortable, TRANSACTION_2, showDate = false),
     LedgerRowParams(Comfortable, TRANSACTION_3),
     LedgerRowParams(Comfortable, TRANSACTION_UNCATEGORISED),
+    LedgerRowParams(Comfortable, TRANSACTION_1.copy(payee = null)),
     LedgerRowParams(Comfortable, TRANSACTION_TRANSFER),
     LedgerRowParams(Comfortable, TRANSACTION_TRANSFER_IN),
     LedgerRowParams(Comfortable, TRANSACTION_OFF_BUDGET),
