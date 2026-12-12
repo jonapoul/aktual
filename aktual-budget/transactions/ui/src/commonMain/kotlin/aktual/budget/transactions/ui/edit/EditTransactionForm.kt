@@ -487,7 +487,7 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
         ShimmerBlock(modifier = Modifier.matchParentSize(), shape = ButtonShape)
       }
 
-      val lineColor = colors.border
+      val lineColor = colors.formInputBorder
       Box(
         modifier =
           Modifier.drawBehind { underline(lineColor, UnderlineWidth.toPx()) }
@@ -592,7 +592,7 @@ internal fun HeroAmount(
   fontSize: TextUnit = HeroAmountSize,
   cursorHeight: Dp = CursorHeight,
 ) {
-  val lineColor = if (isTyping) colors.accent else colors.border
+  val lineColor = if (isTyping) colors.accent else colors.formInputBorder
   val textColor =
     when {
       isTyping && !isValid -> colors.errorText
