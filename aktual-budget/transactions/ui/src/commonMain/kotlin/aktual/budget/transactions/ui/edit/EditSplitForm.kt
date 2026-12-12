@@ -49,10 +49,12 @@ import androidx.compose.ui.Alignment.Companion.CenterStart
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
+import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 
 // The split edit artboard of option A: a smaller total, since the parts' amounts matter more
@@ -250,6 +252,7 @@ private fun PartRow(
       )
       Row {
         PartText(
+          modifier = Modifier.maxWidthFraction(PART_PAYEE_FRACTION),
           text = part.payeeName,
           placeholder = Strings.transactionSplitAddPayee,
           label = Strings.commonPayee,
@@ -291,6 +294,14 @@ private fun PartRow(
     )
   }
 }
+
+// Measured before the note, so without a limit a long payee would take the note's space
+private fun Modifier.maxWidthFraction(fraction: Float): Modifier =
+  layout { measurable, constraints ->
+    val maxWidth = (constraints.maxWidth * fraction).roundToInt()
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = maxWidth))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+  }
 
 @Composable
 private fun PartText(
@@ -445,6 +456,7 @@ private val PartRowPadding = PaddingValues(start = 8.dp, top = 4.dp, bottom = 4.
 private val PartRowGap = 4.dp
 private val PartTextPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 private val PartDetailSize = textSizes.small
+private const val PART_PAYEE_FRACTION = 0.6f
 private val PartAmountWidth = 86.dp
 private val PartAmountHeight = 36.dp
 private val PartAmountShape = RoundedCornerShape(6.dp)
