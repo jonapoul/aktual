@@ -13,9 +13,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -33,6 +37,7 @@ internal fun ConfirmPasswordForm(
 ) {
   val newPasswordFocus = remember { FocusRequester() }
   val confirmPasswordFocus = remember { FocusRequester() }
+  var confirmHadFocus by remember { mutableStateOf(false) }
 
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
     SecretField(
@@ -64,6 +69,11 @@ internal fun ConfirmPasswordForm(
     )
 
     SecretField(
+      modifier =
+        Modifier.onFocusChanged { focus ->
+          if (confirmHadFocus && !focus.hasFocus) onAction(LeaveConfirmPassword)
+          confirmHadFocus = focus.hasFocus
+        },
       label = Strings.passwordInputConfirm,
       initialValue = inputPassword2.value,
       placeholderText = null,

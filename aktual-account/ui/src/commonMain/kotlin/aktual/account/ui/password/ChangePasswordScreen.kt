@@ -77,6 +77,7 @@ fun ChangePasswordScreen(
       when (action) {
         NavBack -> navBack()
         Submit -> viewModel.submit()
+        LeaveConfirmPassword -> viewModel.onLeaveConfirmPassword()
         is SetCurrentPassword -> viewModel.setCurrentPassword(action.value)
         is SetPassword1 -> viewModel.setPassword1(action.value)
         is SetPassword2 -> viewModel.setPassword2(action.value)

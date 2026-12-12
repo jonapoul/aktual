@@ -54,7 +54,7 @@ internal constructor(
       mutableCurrentPassword,
       mutablePassword1,
       mutablePassword2,
-      ::validPasswords,
+      ::allEntered,
     )
 
   fun setCurrentPassword(password: Password) = mutableCurrentPassword.update { password }
@@ -62,6 +62,13 @@ internal constructor(
   fun setPassword1(password: Password) = mutablePassword1.update { password }
 
   fun setPassword2(password: Password) = mutablePassword2.update { password }
+
+  fun onLeaveConfirmPassword() {
+    val password2 = mutablePassword2.value
+    if (password2.isNotEmpty() && password2 != mutablePassword1.value) {
+      mutableState.update { PasswordsDontMatch }
+    }
+  }
 
   fun submit() {
     val password = mutablePassword1.value
@@ -107,8 +114,8 @@ internal constructor(
     }
   }
 
-  private fun validPasswords(current: Password, p1: Password, p2: Password) =
-    current.isNotEmpty() && p1.isNotEmpty() && p1 == p2
+  private fun allEntered(current: Password, p1: Password, p2: Password) =
+    current.isNotEmpty() && p1.isNotEmpty() && p2.isNotEmpty()
 
   private companion object {
     const val TAG = "ChangePasswordViewModel"

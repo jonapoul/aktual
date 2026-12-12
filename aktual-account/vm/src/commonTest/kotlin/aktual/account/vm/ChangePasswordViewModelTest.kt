@@ -21,7 +21,7 @@ internal class ChangePasswordViewModelTest {
   private val loginRequester = mockk<LoginRequester>()
 
   @Test
-  fun `Can only submit with the current password and matching new ones`() = runTest {
+  fun `Can only submit once every password is entered`() = runTest {
     val viewModel = buildViewModel()
     viewModel.canSubmit.test {
       assertThatNextEmissionIsEqualTo(false)
@@ -33,7 +33,7 @@ internal class ChangePasswordViewModelTest {
       viewModel.setCurrentPassword(CURRENT)
       assertThatNextEmissionIsEqualTo(true)
 
-      viewModel.setPassword2(Password("different"))
+      viewModel.setPassword2(Empty)
       assertThatNextEmissionIsEqualTo(false)
     }
   }
@@ -84,6 +84,36 @@ internal class ChangePasswordViewModelTest {
       assertThatNextEmissionIsEqualTo(Success)
       assertThatNextEmissionIsEqualTo(SignInFailed)
     }
+  }
+
+  @Test
+  fun `Shows mismatched passwords when leaving the confirm field`() = runTest {
+    val viewModel = buildViewModel()
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(null)
+
+      viewModel.setPassword1(NEW)
+      viewModel.onLeaveConfirmPassword()
+      expectNoEvents()
+
+      viewModel.setPassword2(Password("different"))
+      viewModel.onLeaveConfirmPassword()
+      assertThatNextEmissionIsEqualTo(PasswordsDontMatch)
+    }
+  }
+
+  @Test
+  fun `Doesn't send mismatched passwords`() = runTest {
+    val viewModel = buildViewModel()
+    viewModel.enterPasswords()
+    viewModel.setPassword2(Password("different"))
+
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(null)
+      viewModel.submit()
+      assertThatNextEmissionIsEqualTo(PasswordsDontMatch)
+    }
+    coVerify(exactly = 0) { passwordChanger.submit(any(), any()) }
   }
 
   private fun TestScope.buildViewModel() =
