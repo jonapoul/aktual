@@ -77,6 +77,7 @@ import aktual.core.ui.formattedText
 import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.normalIconButton
 import aktual.core.ui.overlappingImePadding
+import aktual.core.ui.tabular
 import aktual.core.ui.textField
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
@@ -201,12 +202,12 @@ internal fun ColumnScope.BudgetSidebarContent(
     DrawerHeader(
       state = headerState,
       onAction = onAction,
-      modifier = Modifier.padding(bottom = 12.dp),
+      modifier = Modifier.padding(bottom = Dimens.VeryLarge),
     )
 
     if (headerState.passwordNeedsUpgrade) {
       WarningBanner(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = Dimens.VeryLarge),
         text = Strings.passwordWarningTitle,
         onClick = { onAction(OpenPasswordWarning) },
       )
@@ -214,7 +215,7 @@ internal fun ColumnScope.BudgetSidebarContent(
 
     if (headerState.syncHistoryIsLarge) {
       WarningBanner(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = Dimens.VeryLarge),
         text = Strings.syncHistoryWarningTitle,
         onClick = { onAction(OpenSyncHistoryWarning) },
       )
@@ -222,7 +223,7 @@ internal fun ColumnScope.BudgetSidebarContent(
 
     if (hasNightlyUpdate) {
       NoticeBanner(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = Dimens.VeryLarge),
         text = Strings.budgetNavNightlyBanner,
         icon = AktualIcons.CloudDownload,
         onClick = { onAction(OpenNightlyUpdate) },
@@ -238,7 +239,7 @@ internal fun ColumnScope.BudgetSidebarContent(
       )
     }
 
-    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = colors.sidebarBorder)
+    HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.Large), color = colors.sidebarBorder)
 
     AccountsHeader(
       state = accounts,
@@ -259,7 +260,7 @@ internal fun ColumnScope.BudgetSidebarContent(
         initialQuery = accounts.search.orEmpty(),
         onQueryChange = { onAccountsAction(Search(it)) },
         onClose = { onAccountsAction(Search(null)) },
-        modifier = Modifier.padding(vertical = 4.dp),
+        modifier = Modifier.padding(vertical = Dimens.Medium),
       )
     }
 
@@ -301,7 +302,7 @@ private fun AccountsHeader(
       modifier
         .fillMaxWidth()
         .sidebarRow(colors, selected, onClick)
-        .padding(start = Dimens.Large, top = 4.dp, end = 4.dp, bottom = 4.dp),
+        .padding(start = Dimens.Large, top = Dimens.Medium, end = Dimens.Medium, bottom = Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -660,7 +661,7 @@ private fun HeaderTitle(
 ) {
   Row(
     modifier = modifier,
-    horizontalArrangement = spacedBy(6.dp),
+    horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -687,9 +688,9 @@ private fun CountPill(count: Int, modifier: Modifier = Modifier) {
     modifier =
       modifier
         .background(colors.sidebarControlBackground, CircleShape)
-        .padding(horizontal = 6.dp, vertical = 1.dp),
+        .padding(horizontal = Dimens.Medium, vertical = Dimens.Small),
     text = count.toString(),
-    style = typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+    style = typography.labelSmall.tabular(),
     fontWeight = SemiBold,
     color = colors.sidebarTextMuted,
     maxLines = 1,
@@ -706,17 +707,17 @@ private fun SyncErrorRollup(count: Int, modifier: Modifier = Modifier) {
     modifier =
       modifier
         .background(colors.sidebarBackgroundFailedSubtle, CircleShape)
-        .padding(horizontal = 6.dp, vertical = 1.dp)
+        .padding(horizontal = Dimens.Medium, vertical = Dimens.Small)
         .clearAndSetSemantics { contentDescription = description },
-    horizontalArrangement = spacedBy(4.dp),
+    horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Box(
-      modifier = Modifier.size(5.dp).background(colors.sidebarItemBackgroundFailed, CircleShape),
+      modifier = Modifier.size(4.dp).background(colors.sidebarItemBackgroundFailed, CircleShape),
     )
     Text(
       text = count.toString(),
-      style = typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+      style = typography.labelSmall.tabular(),
       fontWeight = Bold,
       color = colors.sidebarTextFailed,
       maxLines = 1,
@@ -755,7 +756,7 @@ private fun AccountItem(
 
     Row(
       modifier = Modifier.weight(1f),
-      horizontalArrangement = spacedBy(8.dp),
+      horizontalArrangement = spacedBy(Dimens.Large),
       verticalAlignment = CenterVertically,
     ) {
       Text(
@@ -789,7 +790,7 @@ private fun BalanceText(
   Text(
     modifier = modifier,
     text = amount.formattedText(),
-    style = style.copy(fontFeatureSettings = "tnum"),
+    style = style.tabular(),
     color = color,
     maxLines = 1,
   )
@@ -883,7 +884,7 @@ private fun drawerActions(
 
 @Composable
 private fun DrawerActions(actions: ImmutableList<DrawerAction>, modifier: Modifier = Modifier) {
-  Row(modifier = modifier, horizontalArrangement = spacedBy(8.dp)) {
+  Row(modifier = modifier, horizontalArrangement = spacedBy(Dimens.Large)) {
     actions.fastForEach { action ->
       BasicIconButton(
         modifier = Modifier.weight(1f),
@@ -921,7 +922,7 @@ private fun DrawerHeader(
         .fillMaxWidth()
         .clip(SelectedShape)
         .background(colors.sidebarControlBackground)
-        .padding(start = Dimens.VeryLarge, top = 8.dp, end = 4.dp, bottom = 8.dp),
+        .padding(start = Dimens.VeryLarge, top = Dimens.Large, end = Dimens.Medium, bottom = Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -1070,7 +1071,7 @@ private fun SyncStatusLine(status: SidebarSyncStatus, modifier: Modifier = Modif
 
   Row(
     modifier = modifier,
-    horizontalArrangement = spacedBy(4.dp),
+    horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Icon(

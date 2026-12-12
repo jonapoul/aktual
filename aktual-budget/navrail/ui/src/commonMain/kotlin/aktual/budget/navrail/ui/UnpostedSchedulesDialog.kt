@@ -6,6 +6,7 @@ import aktual.core.ui.AktualAlertDialogContent
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -15,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 // PostsOfflineNotification in packages/desktop-client/src/components/schedules
 @Composable
@@ -41,7 +41,7 @@ private fun UnpostedSchedulesDialogContent(
     modifier = modifier,
     title = Strings.schedulesUnpostedTitle,
     content = {
-      Column(verticalArrangement = spacedBy(8.dp)) {
+      Column(verticalArrangement = spacedBy(Dimens.Large)) {
         Text(text = Strings.schedulesUnpostedMessage)
         Text(text = Strings.schedulesUnpostedDevices)
       }

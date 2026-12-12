@@ -8,6 +8,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import aktual.updates.vm.NightlyUpdateState
@@ -22,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun NightlyUpdateDialog(
@@ -58,9 +58,9 @@ private fun NightlyUpdateDialogContent(
     modifier = modifier,
     title = Strings.updatesNightlyTitle,
     content = {
-      Column(verticalArrangement = spacedBy(12.dp)) {
+      Column(verticalArrangement = spacedBy(Dimens.VeryLarge)) {
         Text(text = Strings.updatesNightlyMessage)
-        Column(verticalArrangement = spacedBy(8.dp)) {
+        Column(verticalArrangement = spacedBy(Dimens.Large)) {
           VersionRow(label = Strings.updatesNightlyInstalled, version = state.installed)
           VersionRow(label = Strings.updatesNightlyLatest, version = state.nightly)
           Text(
@@ -80,7 +80,7 @@ private fun NightlyUpdateDialogContent(
 
 @Composable
 private fun VersionRow(label: String, version: Version, modifier: Modifier = Modifier) {
-  Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = spacedBy(8.dp)) {
+  Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = spacedBy(Dimens.Large)) {
     Text(modifier = Modifier.weight(1f), text = label, color = colors.textTertiary)
     Text(text = Strings.updatesNightlyVersion(version.name, version.gitHash))
   }

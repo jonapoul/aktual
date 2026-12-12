@@ -43,6 +43,7 @@ import aktual.core.ui.AnimateScreenTransitions
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.LocalNavDrawerOpener
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
@@ -644,7 +645,7 @@ private fun SideNavRail(
     Column(
       modifier = Modifier.verticalScrollWithBar(rememberScrollState(), contentPadding = Zero),
       horizontalAlignment = CenterHorizontally,
-      verticalArrangement = spacedBy(4.dp),
+      verticalArrangement = spacedBy(Dimens.Medium),
     ) {
       NavigationRailItem(
         icon = { Icon(MaterialIcons.Menu, contentDescription = Strings.commonMenu) },
