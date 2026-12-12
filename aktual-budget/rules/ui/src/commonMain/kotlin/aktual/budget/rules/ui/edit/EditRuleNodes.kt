@@ -75,6 +75,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight.Companion.Medium
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -377,7 +378,8 @@ private fun SplitHeader(
     Text(
       text =
         if (split.index == 0) Strings.editRuleApplyToAll else Strings.editRuleSplit(split.index),
-      style = typography.titleSmall,
+      style = typography.bodyLarge,
+      fontWeight = Medium,
       color = colors.text,
     )
     val summary = split.amount?.value?.splitSummary()
