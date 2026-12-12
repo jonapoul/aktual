@@ -14,7 +14,6 @@ import aktual.budget.rules.domain.newCondition
 import aktual.budget.transactions.vm.SavedFiltersState
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.CheveronDown
 import aktual.core.icons.Delete
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.typography
@@ -96,7 +95,6 @@ internal fun TransactionFilterChips(
           Chip(
             text = if (isAny) Strings.commonMatchAny else Strings.commonMatchAll,
             colors = ChipDefaults.selectableColors(isSelected = true),
-            trailingIcon = AktualIcons.CheveronDown,
             onClick = { onAction(Action.SetConditionsOp(if (isAny) And else Or)) },
             role = Button,
           )
