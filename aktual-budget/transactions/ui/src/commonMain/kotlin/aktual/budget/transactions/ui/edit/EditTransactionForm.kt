@@ -88,6 +88,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEachIndexed
 import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
@@ -434,7 +435,6 @@ private fun NotesRow(notes: String?, tags: ImmutableList<TagLabel>, onClick: () 
   FieldRow(
     label = Strings.commonNotes,
     value = text,
-    showChevron = false,
     onClick = onClick,
     valueContent =
       text?.let { str ->
@@ -508,9 +508,9 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
     }
 
     DetailCard {
-      SHIMMER_VALUE_WIDTHS.forEachIndexed { index, width ->
+      SHIMMER_VALUE_WIDTHS.fastForEachIndexed { index, width ->
         if (index > 0) HorizontalDivider()
-        ShimmerFieldRow(shimmer = shimmer, valueWidth = width, showChevron = index != NOTES_ROW)
+        ShimmerFieldRow(shimmer = shimmer, valueWidth = width)
       }
       HorizontalDivider()
       Row(
@@ -556,7 +556,7 @@ private fun ShimmerAmount() =
   }
 
 @Composable
-private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float, showChevron: Boolean) =
+private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float) =
   Row(
     modifier =
       Modifier.fillMaxWidth()
@@ -572,14 +572,12 @@ private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float, showChevron: Bo
     Box(modifier = Modifier.weight(1f)) {
       ShimmerLine(modifier = Modifier.fillMaxWidth(valueWidth), style = lineStyle(ValueSize))
     }
-    if (showChevron) {
-      Icon(
-        modifier = Modifier.size(ChevronSize),
-        imageVector = AktualIcons.CheveronRight,
-        contentDescription = null,
-        tint = colors.textTertiary,
-      )
-    }
+    Icon(
+      modifier = Modifier.size(ChevronSize),
+      imageVector = AktualIcons.CheveronRight,
+      contentDescription = null,
+      tint = colors.textTertiary,
+    )
   }
 
 @Composable
@@ -657,7 +655,6 @@ internal fun FieldRow(
   value: String?,
   onClick: () -> Unit,
   enabled: Boolean = true,
-  showChevron: Boolean = true,
   minHeight: Dp = FieldRowHeight,
   valueContent: (@Composable (Modifier) -> Unit)? = null,
   trailingContent: (@Composable () -> Unit)? = null,
@@ -691,7 +688,7 @@ internal fun FieldRow(
       )
     }
     trailingContent?.invoke()
-    if (showChevron && enabled) {
+    if (enabled) {
       Icon(
         modifier = Modifier.size(ChevronSize),
         imageVector = AktualIcons.CheveronRight,
@@ -766,4 +763,3 @@ private val ShimmerSwitchWidth = 52.dp
 private val ShimmerSwitchHeight = 32.dp
 // Payee, category, account, date, schedule and notes, as fractions of the value's width
 private val SHIMMER_VALUE_WIDTHS = listOf(0.6f, 0.45f, 0.5f, 0.7f, 0.3f, 0.4f)
-private const val NOTES_ROW = 5

@@ -104,7 +104,6 @@ internal fun SplitFieldsCard(form: TransactionForm, onEdit: (EditField) -> Unit)
   FieldRow(
     label = Strings.commonPayee,
     value = form.payeeName,
-    showChevron = false,
     minHeight = CompactRowHeight,
     onClick = { onEdit(Payee) },
   )
