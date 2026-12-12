@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal actual fun TopBarActions(
+  canChangePassword: Boolean,
   canManageUsers: Boolean,
   passwordNeedsUpgrade: Boolean,
   onAction: OnAction<ListBudgetsAction>,
@@ -28,6 +29,7 @@ internal actual fun TopBarActions(
 
   MoreMenu(
     showMenu = showMenu,
+    canChangePassword = canChangePassword,
     canManageUsers = canManageUsers,
     onAction = onAction,
     onDismissRequest = { showMenu = false },

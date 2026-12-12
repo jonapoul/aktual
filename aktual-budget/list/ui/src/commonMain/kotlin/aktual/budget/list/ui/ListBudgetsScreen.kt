@@ -90,6 +90,7 @@ fun ListBudgetsScreen(
   val uriHandler = LocalUriHandler.current
   val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val canChangePassword by viewModel.canChangePassword.collectAsStateWithLifecycle()
   val canManageUsers by viewModel.canManageUsers.collectAsStateWithLifecycle()
   val currentUserId by viewModel.currentUserId.collectAsStateWithLifecycle()
   val passwordNeedsUpgrade by viewModel.passwordNeedsUpgrade.collectAsStateWithLifecycle()
@@ -188,6 +189,7 @@ fun ListBudgetsScreen(
     isSearching = isSearching,
     query = query,
     currentUserId = currentUserId,
+    canChangePassword = canChangePassword,
     canManageUsers = canManageUsers,
     passwordNeedsUpgrade = passwordNeedsUpgrade,
     onAction = { action ->
@@ -279,6 +281,7 @@ internal fun ListBudgetsScaffold(
   isSearching: Boolean = false,
   query: String = "",
   currentUserId: UserId? = null,
+  canChangePassword: Boolean = false,
   canManageUsers: Boolean = false,
   passwordNeedsUpgrade: Boolean = false,
 ) {
@@ -295,7 +298,9 @@ internal fun ListBudgetsScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         colors = colors.transparentTopAppBarColors(),
         title = { ScaffoldTitle() },
-        actions = { TopBarActions(canManageUsers, passwordNeedsUpgrade, onAction) },
+        actions = {
+          TopBarActions(canChangePassword, canManageUsers, passwordNeedsUpgrade, onAction)
+        },
       )
     },
   ) { innerPadding ->

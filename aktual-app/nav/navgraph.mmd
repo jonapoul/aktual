@@ -77,7 +77,7 @@ flowchart TD
 
   budgetList --tap budget - unsynced--> budgetSync
   budgetList --tap budget - synced--> budgetNavRail
-  budgetList --tap change password--> password
+  budgetList --"tap change password (admins logged in with the password)"--> password
   budgetList --tap settings--> settings
   budgetList --tap change url--> url
   budgetList --"tap user directory (multi-user admins)"--> users

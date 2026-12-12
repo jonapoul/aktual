@@ -719,6 +719,7 @@ class BudgetNavRailViewModelTest {
         displayName = null,
         role = Admin,
         isMultiUser = true,
+        loginMethod = OpenId,
       )
     val DATE = LocalDate(2026, 1, 1)
     val BUDGET_ID = BudgetId("b328186c-c919-4333-959b-04e676c1ee46")

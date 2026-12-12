@@ -1,5 +1,6 @@
 package aktual.users.domain
 
+import aktual.core.model.LoginMethod
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import androidx.compose.runtime.Immutable
@@ -13,6 +14,8 @@ data class CurrentUser(
   val role: UserRole,
   // Only OpenID servers support more than one user
   val isMultiUser: Boolean,
+  // How this session was opened
+  val loginMethod: LoginMethod,
   // The server still stores the password with the legacy hash. Logging in again upgrades it
   val passwordNeedsUpgrade: Boolean = false,
 ) {
@@ -21,4 +24,8 @@ data class CurrentUser(
 
   val canManageUsers: Boolean
     get() = isMultiUser && isAdmin
+
+  // The server refuses it for sessions opened any other way
+  val canChangePassword: Boolean
+    get() = isAdmin && loginMethod == Password
 }
