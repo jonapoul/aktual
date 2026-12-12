@@ -90,7 +90,7 @@ internal fun ConfirmPasswordForm(
     AktualButton(
       kind = Primary,
       modifier = Modifier.testTag(PasswordTags.SubmitButton).fillMaxWidth(),
-      text = Strings.commonOk,
+      text = Strings.passwordTitle,
       isLoading = state is Loading,
       isEnabled = canSubmit,
       onClick = { onAction(Submit) },

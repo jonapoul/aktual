@@ -415,7 +415,7 @@
   <string name="login_openid_open_again">Open again</string>
   <string name="login_openid_done">Signed in to Aktual. You can close this tab.</string>
 
-  <string name="password_title">Change Password</string>
+  <string name="password_title">Change password</string>
   <string name="password_message">Changing the server password signs out everyone using it and revokes their API keys.</string>
   <string name="password_input_current">Current password</string>
   <string name="password_input_new">New password</string>

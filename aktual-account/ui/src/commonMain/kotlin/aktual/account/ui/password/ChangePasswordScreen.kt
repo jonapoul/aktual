@@ -23,6 +23,7 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VersionsText
 import aktual.core.ui.VerticalSpacer
+import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
@@ -144,11 +145,7 @@ private fun ChangePasswordContent(
 
       VerticalSpacer(20.dp)
 
-      Text(
-        text = Strings.passwordMessage,
-        color = colors.tableRowHeaderText,
-        style = typography.bodyLarge,
-      )
+      WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.passwordMessage)
 
       VerticalSpacer(30.dp)
 
