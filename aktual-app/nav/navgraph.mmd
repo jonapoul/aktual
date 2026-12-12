@@ -1,5 +1,6 @@
 flowchart TD
   app["Open App"]
+  bootstrap["Set Up Server"]
   budgetList["List Budgets"]
   budgetSync["Sync Budget"]
   info["About"]
@@ -128,6 +129,12 @@ flowchart TD
   login --back--> url
   login --tap settings--> settings
 
+  bootstrap --password set--> budgetList
+  bootstrap --"server already set up, tap sign in"--> login
+  bootstrap --back--> url
+
+  url --confirm--> login
+  url --"confirm, server has no password yet"--> bootstrap
   url --tap try demo--> budgetNavRail
   url --tap settings--> settings
 
