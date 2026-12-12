@@ -12,6 +12,7 @@ import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
 import aktual.core.ui.keyboardFocusRequester
@@ -26,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.window.DialogProperties
 
@@ -73,7 +73,7 @@ internal fun SavedFilterSheet(
     val applied = saved.applied
     Column(modifier = Modifier.verticalScrollWithBar()) {
       Text(
-        modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+        modifier = Modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Large),
         text = Strings.transactionsFilterSaved,
         style = typography.headlineSmall,
       )

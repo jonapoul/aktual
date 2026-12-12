@@ -51,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.util.fastMap
@@ -235,7 +234,7 @@ private fun ConditionChip(
 private fun FieldList(onSelect: (Field) -> Unit) =
   Column(modifier = Modifier.verticalScrollWithBar()) {
     Text(
-      modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+      modifier = Modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Large),
       text = Strings.transactionsFilterAdd,
       style = typography.headlineSmall,
     )
