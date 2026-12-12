@@ -6,6 +6,7 @@ import aktual.core.icons.Check
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,11 @@ fun QuerySheetPage(
 ) {
   val focusManager = LocalFocusManager.current
   Column(
-    modifier = modifier.verticalScrollWithBar().padding(horizontal = 20.dp).padding(bottom = 20.dp),
+    modifier =
+      modifier
+        .verticalScrollWithBar()
+        .padding(horizontal = Dimens.Huge)
+        .padding(bottom = Dimens.Huge),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
     Text(text = title, style = typography.headlineSmall)
