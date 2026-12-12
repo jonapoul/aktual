@@ -13,6 +13,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerBlock
@@ -21,6 +22,7 @@ import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.redacted
 import aktual.core.ui.stringLong
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,7 +73,7 @@ private fun ShimmerThisMonth(modifier: Modifier = Modifier) {
   Column(
     modifier =
       modifier.fillMaxWidth().padding(horizontal = CardPadding).shimmer(rememberShimmer(Window)),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -84,7 +86,7 @@ private fun ShimmerThisMonth(modifier: Modifier = Modifier) {
 
     ShimmerLine(typography.headlineMedium, Modifier.width(160.dp))
 
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
       ShimmerBlock(Modifier.fillMaxWidth().height(ProgressBarHeight), CircleShape)
 
       Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -100,7 +102,7 @@ private fun ShimmerThisMonth(modifier: Modifier = Modifier) {
 private fun ThisMonthContent(state: Loaded, modifier: Modifier = Modifier) {
   Column(
     modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     ThisMonthHeader(state.month, state.daysLeft)
 
@@ -158,7 +160,7 @@ private fun ThisMonthContent(state: Loaded, modifier: Modifier = Modifier) {
 private fun ThisMonthHeader(month: YearMonth, daysLeft: Int, modifier: Modifier = Modifier) {
   Row(
     modifier = modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     CardTitle(modifier = Modifier.weight(1f), text = month.month.stringLong())
@@ -182,12 +184,12 @@ private fun ThisMonthHeader(month: YearMonth, daysLeft: Int, modifier: Modifier 
 private fun Headline(amount: Amount, label: String, color: Color, modifier: Modifier = Modifier) {
   Row(
     modifier = modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     Text(
       modifier = Modifier.alignByBaseline(),
       text = amount.absolute().formattedText(),
-      style = typography.headlineMedium.tabularFigures(),
+      style = typography.headlineMedium.tabular(),
       fontWeight = SemiBold,
       color = color,
       maxLines = 1,
@@ -209,7 +211,7 @@ private fun SpentProgress(state: Loaded, modifier: Modifier = Modifier) {
   val progress = state.progress()
   val isOverspent = state.spent > state.budgeted && state.spent > Zero
 
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
     Box(
       modifier =
         Modifier.fillMaxWidth()
@@ -229,11 +231,11 @@ private fun SpentProgress(state: Loaded, modifier: Modifier = Modifier) {
       )
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
       Text(
         modifier = Modifier.weight(1f),
         text = Strings.homeThisMonthSpent(state.spent.formattedString()).redacted(),
-        style = typography.bodySmall.tabularFigures(),
+        style = typography.bodySmall.tabular(),
         color = if (isOverspent) colors.numberNegative else colors.textTertiary,
         maxLines = 1,
         overflow = Ellipsis,
@@ -241,7 +243,7 @@ private fun SpentProgress(state: Loaded, modifier: Modifier = Modifier) {
 
       Text(
         text = Strings.homeThisMonthOfBudgeted(state.budgeted.formattedString()).redacted(),
-        style = typography.bodySmall.tabularFigures(),
+        style = typography.bodySmall.tabular(),
         color = colors.textTertiary,
         maxLines = 1,
       )
@@ -264,7 +266,7 @@ private fun PreviewThisMonthCard(
   @PreviewParameter(ThisMonthCardStateProvider::class) params: ColorParams<ThisMonthCardState>,
 ) =
   PreviewWithColorParams(params) {
-    ThisMonthCard(modifier = Modifier.padding(16.dp), state = this, onAction = {})
+    ThisMonthCard(modifier = Modifier.padding(Dimens.Huge), state = this, onAction = {})
   }
 
 private class ThisMonthCardStateProvider :

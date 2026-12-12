@@ -122,7 +122,7 @@ private fun ShimmerAttention(modifier: Modifier = Modifier) {
     repeat(SHIMMER_ROWS) {
       Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
         verticalAlignment = CenterVertically,
       ) {
         ShimmerBlock(Modifier.size(IconSize), CircleShape)
@@ -167,7 +167,7 @@ private fun AttentionRow(
         .heightIn(min = RowMinHeight)
         .hoverClickable(role = Button, onClick = onClick)
         .padding(horizontal = CardPadding),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Icon(
@@ -186,7 +186,7 @@ private fun AttentionRow(
     )
 
     Row(
-      horizontalArrangement = Arrangement.spacedBy(2.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Small),
       verticalAlignment = CenterVertically,
     ) {
       Text(text = item.actionLabel(), style = typography.bodyMedium, color = colors.pageTextLink)
@@ -286,7 +286,7 @@ private fun OverspentContent(
       categories.fastForEach { category ->
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
           verticalAlignment = CenterVertically,
         ) {
           Text(
@@ -315,7 +315,7 @@ private fun PreviewAttentionCard(
 ) =
   PreviewWithColorParams(params) {
     AttentionCard(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(Dimens.Huge),
       state = this,
       onAction = {},
     )

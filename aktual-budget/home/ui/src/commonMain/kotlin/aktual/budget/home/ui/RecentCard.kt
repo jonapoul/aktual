@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -74,7 +75,7 @@ private fun RecentContent(
 private fun RecentHeader(onSeeAll: () -> Unit, modifier: Modifier = Modifier) {
   Row(
     modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding),
-    horizontalArrangement = spacedBy(12.dp),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     CardTitle(modifier = Modifier.weight(1f), text = Strings.homeRecentTitle)
@@ -95,13 +96,13 @@ private fun RecentRow(
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
         .hoverClickable(onClick = onClick)
-        .padding(horizontal = CardPadding, vertical = 6.dp),
-    horizontalArrangement = spacedBy(12.dp),
+        .padding(horizontal = CardPadding, vertical = Dimens.Medium),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     DateBadge(transaction.date)
 
-    Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
+    Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(Dimens.Small)) {
       val payee = transaction.payeeLabel()
       Text(
         text = payee ?: Strings.commonNoPayee,
@@ -160,7 +161,7 @@ private fun PreviewRecentCard(
   @PreviewParameter(RecentCardStateProvider::class) params: ColorParams<RecentCardState>,
 ) =
   PreviewWithColorParams(params) {
-    RecentCard(modifier = Modifier.padding(16.dp), state = this, onAction = {})
+    RecentCard(modifier = Modifier.padding(Dimens.Huge), state = this, onAction = {})
   }
 
 private class RecentCardStateProvider :
