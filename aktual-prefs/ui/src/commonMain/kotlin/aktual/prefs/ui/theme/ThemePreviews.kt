@@ -31,6 +31,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
@@ -74,17 +76,28 @@ internal fun ThemePreviews(
 ) {
   val second = previews.getOrNull(1)
 
-  // Centred, so the first preview slides across as the second one's space grows or shrinks
-  Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-    previews.firstOrNull()?.let { PreviewItem(it, customThemeNames) }
+  BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    // Always leaves room for two, so the first doesn't resize as the second comes and goes
+    val itemWidth = min(ThumbnailWidth, (maxWidth - PreviewSpacing) / 2)
 
-    CapturedAnimatedVisibility(
-      visible = second != null,
-      enter = fadeIn() + expandHorizontally(expandFrom = Start, clip = false),
-      exit = fadeOut() + shrinkHorizontally(shrinkTowards = Start, clip = false),
-    ) {
-      second?.let { preview ->
-        PreviewItem(preview, customThemeNames, Modifier.padding(start = PreviewSpacing))
+    // Centred, so the first preview slides across as the second one's space grows or shrinks
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+      previews.firstOrNull()?.let { preview ->
+        PreviewItem(preview, customThemeNames, Modifier.width(itemWidth))
+      }
+
+      CapturedAnimatedVisibility(
+        visible = second != null,
+        enter = fadeIn() + expandHorizontally(expandFrom = Start, clip = false),
+        exit = fadeOut() + shrinkHorizontally(shrinkTowards = Start, clip = false),
+      ) {
+        second?.let { preview ->
+          PreviewItem(
+            preview = preview,
+            customThemeNames = customThemeNames,
+            modifier = Modifier.padding(start = PreviewSpacing).width(itemWidth),
+          )
+        }
       }
     }
   }
@@ -97,7 +110,7 @@ private fun PreviewItem(
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier = modifier.width(ThumbnailWidth),
+    modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     val swatch = preview.swatch
