@@ -541,7 +541,7 @@ private fun AccountGroupBucket(
 
     BalanceText(
       amount = bucket.total,
-      style = typography.bodySmall,
+      style = typography.labelMedium,
       color = colors.sidebarTextSubdued,
     )
   }
@@ -761,7 +761,7 @@ private fun AccountItem(
       Text(
         modifier = Modifier.weight(1f, fill = false),
         text = account.name,
-        style = typography.bodyMedium,
+        style = typography.bodySmall,
         color = color,
         maxLines = 1,
         overflow = Ellipsis,
@@ -772,7 +772,7 @@ private fun AccountItem(
 
     BalanceText(
       amount = account.balance,
-      style = typography.bodyMedium,
+      style = typography.bodySmall,
       color = if (selected || isMuted) color else colors.sidebarItemTextSubdued,
       modifier = Modifier.padding(start = 12.dp),
     )
