@@ -19,8 +19,6 @@ import aktual.core.ui.highlighted
 import aktual.core.ui.padding
 import aktual.core.ui.tabular
 import aktual.theme.Colors
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -106,15 +103,13 @@ private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
   SheetCard {
     val text = if (state is Inactive) Strings.syncSheetIdle else state.text()
     val tint = state.sheetTint(colors)
-    val transition = rememberInfiniteTransition(label = "sync")
-    val rotation by transition.animateFloat(0f, -360f, SyncAnimationSpec, "sync-rotation")
 
     Row(
       horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
       verticalAlignment = CenterVertically,
     ) {
       Image(
-        modifier = Modifier.size(20.dp).rotate(if (state is Syncing) rotation else 0f),
+        modifier = Modifier.size(20.dp).spinWhileSyncing(state),
         imageVector = state.icon(),
         contentDescription = null,
         colorFilter = ColorFilter.tint(tint),

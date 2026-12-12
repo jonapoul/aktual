@@ -39,8 +39,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -153,11 +153,20 @@ private fun loadedString(budgetName: String): AnnotatedString {
   }
 }
 
-internal val SyncAnimationSpec =
+private val SyncAnimationSpec =
   infiniteRepeatable<Float>(
     animation = tween(durationMillis = 1000, easing = LinearEasing),
     repeatMode = Restart,
   )
+
+// Only animates while syncing, so an idle status bar doesn't keep drawing frames
+@Composable
+internal fun Modifier.spinWhileSyncing(state: SyncState): Modifier {
+  if (state !is Syncing) return this
+  val transition = rememberInfiniteTransition(label = "sync")
+  val rotation by transition.animateFloat(0f, -360f, SyncAnimationSpec, "sync-rotation")
+  return graphicsLayer { rotationZ = rotation }
+}
 
 @Composable
 private fun SyncState(
@@ -169,9 +178,6 @@ private fun SyncState(
   val text = state.text()
   val tint = state.tint(colors, attrs)
 
-  val transition = rememberInfiniteTransition(label = "sync")
-  val rotation by transition.animateFloat(0f, -360f, SyncAnimationSpec, "sync-rotation")
-
   Row(
     modifier =
       modifier
@@ -181,7 +187,7 @@ private fun SyncState(
     verticalAlignment = CenterVertically,
   ) {
     Image(
-      modifier = Modifier.size(ICON_SIZE).rotate(if (state is Syncing) rotation else 0f),
+      modifier = Modifier.size(ICON_SIZE).spinWhileSyncing(state),
       imageVector = state.icon(),
       contentDescription = text,
       colorFilter = ColorFilter.tint(tint),
