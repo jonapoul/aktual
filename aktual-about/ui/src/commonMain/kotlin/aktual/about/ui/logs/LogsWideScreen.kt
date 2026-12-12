@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -91,7 +92,7 @@ internal fun LogsWideScaffold(
   var showExport by remember { mutableStateOf(false) }
   val loaded = entries as? Loaded
 
-  Column(modifier = modifier.fillMaxSize().background(colors.backgroundPage)) {
+  Column(modifier = modifier.fillMaxSize().background(colors.backgroundPage).imePadding()) {
     WideToolbar(
       initialQuery = filters.query,
       live = loaded?.live ?: None,

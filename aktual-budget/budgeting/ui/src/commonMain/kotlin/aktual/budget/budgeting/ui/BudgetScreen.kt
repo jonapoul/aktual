@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -291,6 +292,7 @@ internal fun BudgetScaffold(
     modifier =
       modifier
         .fillMaxSize()
+        .imePadding()
         .onKeyEvent { event -> event.changeMonth(state, handler) }
         .focusRequester(focusRequester)
         .focusable(),

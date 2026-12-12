@@ -65,6 +65,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
@@ -411,6 +412,7 @@ internal fun TransactionsScaffold(
   ) {
     CompositionLocalProvider(LocalTagLabels provides tags) {
       Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = {
           Column(modifier = Modifier.onSizeChanged { topBarHeight = it.height }) {
             TransactionsTitleBar(
@@ -425,16 +427,7 @@ internal fun TransactionsScaffold(
             )
 
             if (search != null) {
-              AnimatedVisibility(
-                visible =
-                  isSearching ||
-                    search.conditions.conditions.isNotEmpty() ||
-                    savedFilters.filters.isNotEmpty(),
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-              ) {
-                TransactionFilterChips(search.conditions, conditionEntities, savedFilters, onAction)
-              }
+              AnimatedFilterChips(search, isSearching, conditionEntities, savedFilters, onAction)
             }
 
             // Dense rows have their own balance column, so the strip only shows for the totals
@@ -497,6 +490,23 @@ internal fun TransactionsScaffold(
     )
   }
 }
+
+@Composable
+private fun AnimatedFilterChips(
+  search: TransactionSearch,
+  isSearching: Boolean,
+  conditionEntities: ConditionEntities?,
+  savedFilters: SavedFiltersState,
+  onAction: OnAction<Action>,
+) =
+  AnimatedVisibility(
+    visible =
+      isSearching || search.conditions.conditions.isNotEmpty() || savedFilters.filters.isNotEmpty(),
+    enter = expandVertically() + fadeIn(),
+    exit = shrinkVertically() + fadeOut(),
+  ) {
+    TransactionFilterChips(search.conditions, conditionEntities, savedFilters, onAction)
+  }
 
 @Composable
 private fun BoxScope.TransactionsFabs(
