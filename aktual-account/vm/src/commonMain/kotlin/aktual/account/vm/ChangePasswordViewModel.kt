@@ -35,7 +35,6 @@ internal constructor(
   private val loginRequester: LoginRequester,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
-  private val mutableShowPasswords = MutableStateFlow(false)
   private val mutableCurrentPassword = MutableStateFlow(Password.Empty)
   private val mutablePassword1 = MutableStateFlow(Password.Empty)
   private val mutablePassword2 = MutableStateFlow(Password.Empty)
@@ -47,7 +46,6 @@ internal constructor(
   val currentPassword: StateFlow<Password> = mutableCurrentPassword.asStateFlow()
   val inputPassword1: StateFlow<Password> = mutablePassword1.asStateFlow()
   val inputPassword2: StateFlow<Password> = mutablePassword2.asStateFlow()
-  val showPasswords: StateFlow<Boolean> = mutableShowPasswords.asStateFlow()
   val state: StateFlow<ChangePasswordState?> = mutableState.asStateFlow()
   val token: Flow<Token?> = mutableToken.receiveAsFlow()
 
@@ -58,8 +56,6 @@ internal constructor(
       mutablePassword2,
       ::validPasswords,
     )
-
-  fun setPasswordsVisible(visible: Boolean) = mutableShowPasswords.update { visible }
 
   fun setCurrentPassword(password: Password) = mutableCurrentPassword.update { password }
 

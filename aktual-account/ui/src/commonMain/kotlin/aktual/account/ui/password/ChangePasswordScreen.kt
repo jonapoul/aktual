@@ -57,7 +57,6 @@ fun ChangePasswordScreen(
   val currentPassword by viewModel.currentPassword.collectAsStateWithLifecycle()
   val inputPassword1 by viewModel.inputPassword1.collectAsStateWithLifecycle()
   val inputPassword2 by viewModel.inputPassword2.collectAsStateWithLifecycle()
-  val showPasswords by viewModel.showPasswords.collectAsStateWithLifecycle()
   val canSubmit by viewModel.canSubmit.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val newToken by viewModel.token.collectAsStateWithLifecycle(initialValue = null)
@@ -71,7 +70,6 @@ fun ChangePasswordScreen(
     currentPassword = currentPassword,
     inputPassword1 = inputPassword1,
     inputPassword2 = inputPassword2,
-    showPasswords = showPasswords,
     canSubmit = canSubmit,
     state = state,
     versions = versions,
@@ -82,7 +80,6 @@ fun ChangePasswordScreen(
         is SetCurrentPassword -> viewModel.setCurrentPassword(action.value)
         is SetPassword1 -> viewModel.setPassword1(action.value)
         is SetPassword2 -> viewModel.setPassword2(action.value)
-        is SetPasswordsVisible -> viewModel.setPasswordsVisible(action.visible)
       }
     },
   )
@@ -93,7 +90,6 @@ internal fun ChangePasswordScaffold(
   currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
-  showPasswords: Boolean,
   canSubmit: Boolean,
   state: ChangePasswordState?,
   versions: AktualVersions,
@@ -116,7 +112,6 @@ internal fun ChangePasswordScaffold(
         currentPassword = currentPassword,
         inputPassword1 = inputPassword1,
         inputPassword2 = inputPassword2,
-        showPasswords = showPasswords,
         canSubmit = canSubmit,
         state = state,
         versions = versions,
@@ -132,7 +127,6 @@ private fun ChangePasswordContent(
   currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
-  showPasswords: Boolean,
   canSubmit: Boolean,
   state: ChangePasswordState?,
   versions: AktualVersions,
@@ -162,7 +156,6 @@ private fun ChangePasswordContent(
         currentPassword = currentPassword,
         inputPassword1 = inputPassword1,
         inputPassword2 = inputPassword2,
-        showPasswords = showPasswords,
         state = state,
         canSubmit = canSubmit,
         onAction = onAction,
@@ -209,7 +202,6 @@ private fun PreviewChangePassword(
       currentPassword = currentPassword,
       inputPassword1 = password1,
       inputPassword2 = password2,
-      showPasswords = showPasswords,
       canSubmit = canSubmit,
       state = state,
       versions = Dummy,
@@ -221,7 +213,6 @@ private data class ChangePasswordParams(
   val currentPassword: Password = Dummy,
   val password1: Password = Dummy,
   val password2: Password = Dummy,
-  val showPasswords: Boolean = false,
   val canSubmit: Boolean = false,
   val state: ChangePasswordState? = null,
 )
@@ -229,7 +220,7 @@ private data class ChangePasswordParams(
 private class ChangePasswordProvider :
   ColorParamsProvider<ChangePasswordParams>(
     ChangePasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
-    ChangePasswordParams(showPasswords = true, canSubmit = true),
+    ChangePasswordParams(canSubmit = true),
     ChangePasswordParams(state = Loading, canSubmit = true),
     ChangePasswordParams(state = Success, canSubmit = true),
     ChangePasswordParams(state = NetworkFailure, canSubmit = true),
