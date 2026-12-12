@@ -3,8 +3,11 @@ package aktual.core.ui
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -59,3 +62,14 @@ fun Modifier.startNavBarBackground(color: Color): Modifier {
     }
   }
 }
+
+/**
+ * Pads for the part of the keyboard that overlaps this element, when there's something below it
+ * that the keyboard covers first. Needs a fixed size.
+ */
+fun Modifier.overlappingImePadding(): Modifier =
+  recalculateWindowInsets()
+    // The recalculated insets are negative on a side that's offscreen, like while sliding a drawer
+    // closed, which would add padding there and squash the content
+    .consumeWindowInsets(WindowInsets(0, 0, 0, 0))
+    .imePadding()
