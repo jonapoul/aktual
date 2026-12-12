@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
@@ -151,9 +152,9 @@ fun AktualAlertDialogContent(
 
       if (buttons != null) {
         CompositionLocalProvider(LocalContentColor provides colors.accentText) {
-          Row(
+          FlowRow(
             modifier = Modifier.align(Alignment.End),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Large, Alignment.End),
             content = buttons,
           )
         }
