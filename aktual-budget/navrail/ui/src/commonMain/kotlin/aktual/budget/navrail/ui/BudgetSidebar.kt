@@ -49,6 +49,7 @@ import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
+import aktual.core.model.unaryPlus
 import aktual.core.nav.AccountGroupTransactionsNavRoute
 import aktual.core.nav.AccountTransactionsNavRoute
 import aktual.core.nav.BudgetNavKey
@@ -109,7 +110,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -239,7 +239,10 @@ internal fun ColumnScope.BudgetSidebarContent(
       )
     }
 
-    HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.Large), color = colors.sidebarBorder)
+    HorizontalDivider(
+      modifier = Modifier.padding(vertical = Dimens.Large),
+      color = colors.sidebarBorder,
+    )
 
     AccountsHeader(
       state = accounts,
@@ -276,7 +279,10 @@ internal fun ColumnScope.BudgetSidebarContent(
     }
   }
 
-  HorizontalDivider(modifier = Modifier.padding(horizontal = SidebarPadding), color = colors.sidebarBorder)
+  HorizontalDivider(
+    modifier = Modifier.padding(horizontal = SidebarPadding),
+    color = colors.sidebarBorder,
+  )
 
   DrawerActions(
     modifier = Modifier.padding(SidebarPadding),
@@ -302,7 +308,12 @@ private fun AccountsHeader(
       modifier
         .fillMaxWidth()
         .sidebarRow(colors, selected, onClick)
-        .padding(start = Dimens.Large, top = Dimens.Medium, end = Dimens.Medium, bottom = Dimens.Medium),
+        .padding(
+          start = Dimens.Large,
+          top = Dimens.Medium,
+          end = Dimens.Medium,
+          bottom = Dimens.Medium,
+        ),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -816,7 +827,8 @@ private val SectionHeaderStart = Dimens.Medium
 private val SectionChevronSize = 32.dp
 private val HeaderGap = Dimens.Medium
 
-// Tab labels, section titles, account names and group titles share one left edge, with chevrons and sync dots
+// Tab labels, section titles, account names and group titles share one left edge, with chevrons and
+// sync dots
 // hanging to its left. Grouped accounts sit one chevron further in
 private val AccountNameIndent = SectionHeaderStart + SectionChevronSize + HeaderGap
 private val GroupChevronSize = 16.dp
@@ -922,7 +934,12 @@ private fun DrawerHeader(
         .fillMaxWidth()
         .clip(SelectedShape)
         .background(colors.sidebarControlBackground)
-        .padding(start = Dimens.VeryLarge, top = Dimens.Large, end = Dimens.Medium, bottom = Dimens.Large),
+        .padding(
+          start = Dimens.VeryLarge,
+          top = Dimens.Large,
+          end = Dimens.Medium,
+          bottom = Dimens.Large,
+        ),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {

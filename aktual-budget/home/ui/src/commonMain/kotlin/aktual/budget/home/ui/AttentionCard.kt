@@ -102,7 +102,10 @@ private fun AttentionContent(
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxWidth()) {
-    CardTitle(modifier = Modifier.padding(horizontal = CardPadding), text = Strings.homeAttentionTitle)
+    CardTitle(
+      modifier = Modifier.padding(horizontal = CardPadding),
+      text = Strings.homeAttentionTitle,
+    )
 
     state.items.fastForEach { item ->
       AttentionRow(item = item, onAction = onAction, onShowOverspent = onShowOverspent)

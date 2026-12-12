@@ -149,7 +149,10 @@ private fun UpcomingHeader(
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
-    CardTitle(modifier = Modifier.weight(1f), text = Strings.homeUpcomingTitle(length.windowString()))
+    CardTitle(
+      modifier = Modifier.weight(1f),
+      text = Strings.homeUpcomingTitle(length.windowString()),
+    )
 
     CardLink(text = Strings.commonSeeAll, onClick = onSeeAll)
   }
@@ -247,7 +250,10 @@ internal fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
 private fun ShimmerDateBadge(modifier: Modifier = Modifier) {
   Column(
     modifier =
-      modifier.width(DateBadgeWidth).background(colors.text, CardShape).padding(vertical = Dimens.Medium),
+      modifier
+        .width(DateBadgeWidth)
+        .background(colors.text, CardShape)
+        .padding(vertical = Dimens.Medium),
   ) {
     Text(text = "", style = typography.labelSmall, maxLines = 1)
     Text(text = "", style = typography.bodyLarge, maxLines = 1)
@@ -287,7 +293,8 @@ private fun MoreRow(count: Int, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 private fun TotalRow(total: Amount, modifier: Modifier = Modifier) {
   Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.Large),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.Large),
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {

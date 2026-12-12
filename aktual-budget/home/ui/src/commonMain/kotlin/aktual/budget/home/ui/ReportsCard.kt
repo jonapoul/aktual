@@ -213,7 +213,8 @@ private fun PinnedContent(
     state.reports.fastForEach { report ->
       val name = report.summary.displayName()
       Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(start = Dimens.Huge),
+        modifier =
+          Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(start = Dimens.Huge),
         verticalAlignment = CenterVertically,
       ) {
         Text(
@@ -279,7 +280,9 @@ private fun PickerContent(
       if (available.size > 1) {
         Text(
           modifier =
-            Modifier.padding(horizontal = Dimens.Huge).padding(top = Dimens.VeryLarge).semantics { heading() },
+            Modifier.padding(horizontal = Dimens.Huge).padding(top = Dimens.VeryLarge).semantics {
+              heading()
+            },
           text = page.page.name,
           style = typography.labelMedium,
           fontWeight = SemiBold,

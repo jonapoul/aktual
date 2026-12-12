@@ -328,7 +328,8 @@ private const val SHIMMER_ROWS = 3
 @Composable
 private fun AccountsEmpty(onAction: OnAction<HomeAction>, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.VeryLarge),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.VeryLarge),
     horizontalAlignment = CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {

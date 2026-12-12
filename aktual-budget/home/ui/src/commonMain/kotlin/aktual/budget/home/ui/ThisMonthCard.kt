@@ -86,7 +86,10 @@ private fun ShimmerThisMonth(modifier: Modifier = Modifier) {
 
     ShimmerLine(typography.headlineMedium, Modifier.width(160.dp))
 
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+    Column(
+      modifier = Modifier.fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+    ) {
       ShimmerBlock(Modifier.fillMaxWidth().height(ProgressBarHeight), CircleShape)
 
       Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -211,7 +214,10 @@ private fun SpentProgress(state: Loaded, modifier: Modifier = Modifier) {
   val progress = state.progress()
   val isOverspent = state.spent > state.budgeted && state.spent > Zero
 
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
     Box(
       modifier =
         Modifier.fillMaxWidth()
