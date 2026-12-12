@@ -34,23 +34,31 @@ import aktual.core.ui.VersionsText
 import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.bottomNavBarPadding
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showWarningSnackbar
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +68,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -161,11 +168,13 @@ internal fun LoginScaffold(
   openIdRedirectUrl: String? = null,
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
+
   Scaffold(
-    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = {},
@@ -178,7 +187,6 @@ internal fun LoginScaffold(
             contentDescription = Strings.commonSettings,
           )
         },
-        scrollBehavior = scrollBehavior,
       )
     },
     snackbarHost = {
@@ -193,7 +201,9 @@ internal fun LoginScaffold(
       WavyBackground()
 
       Content(
-        modifier = Modifier.padding(innerPadding),
+        modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
+        scrollState = scrollState,
+        contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
         versions = versions,
         serverUrl = serverUrl,
         serverStatus = serverStatus,
@@ -225,6 +235,8 @@ private fun Content(
   selectedLoginMethod: LoginMethod,
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
+  scrollState: ScrollState = rememberScrollState(),
+  contentPadding: PaddingValues = PaddingValues(),
   sessionEnded: Boolean = false,
   openIdFirstLogin: OpenIdFirstLogin = NotFirst,
   openIdRedirectUrl: String? = null,
@@ -233,8 +245,14 @@ private fun Content(
     Column(
       modifier =
         Modifier.weight(1f)
-          .verticalScrollWithBar()
+          .fillMaxWidth()
+          // Only pad for the part of the keyboard that's taller than the versions text below
+          .recalculateWindowInsets()
+          .imePadding()
+          .verticalScrollWithBar(scrollState, contentPadding, behindBottomBars = false)
+          .wrapContentWidth(CenterHorizontally)
           .widthIn(max = MaxContentWidth)
+          .padding(contentPadding)
           .padding(horizontal = 16.dp, vertical = 4.dp),
       verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {

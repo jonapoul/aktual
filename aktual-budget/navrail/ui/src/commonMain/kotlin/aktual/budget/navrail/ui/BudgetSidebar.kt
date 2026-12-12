@@ -95,7 +95,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -179,7 +181,16 @@ internal fun ColumnScope.BudgetSidebarContent(
   onAction: OnAction<BudgetMenuAction>,
   hasNightlyUpdate: Boolean = false,
 ) {
-  Column(modifier = Modifier.weight(1f).verticalScrollWithBar().padding(12.dp)) {
+  Column(
+    modifier =
+      Modifier.weight(1f)
+        .fillMaxWidth()
+        // Only pad for the part of the keyboard that's taller than the actions below
+        .recalculateWindowInsets()
+        .imePadding()
+        .verticalScrollWithBar()
+        .padding(12.dp),
+  ) {
     DrawerHeader(
       state = headerState,
       onAction = onAction,

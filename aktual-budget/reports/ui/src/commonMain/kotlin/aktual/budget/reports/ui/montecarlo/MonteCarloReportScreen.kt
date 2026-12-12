@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
@@ -137,7 +138,7 @@ internal fun MonteCarloScaffold(
   val focusManager = LocalFocusManager.current
   val scrollState = rememberScrollState()
   Scaffold(
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
       TopAppBar(
         colors = colors.transparentTopAppBarColors(),

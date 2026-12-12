@@ -28,16 +28,23 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VersionsText
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WavyBackground
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.rememberLocalNetworkPermissionRequest
 import aktual.core.ui.transparentTopAppBarColors
-import androidx.compose.foundation.layout.Arrangement
+import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.recalculateWindowInsets
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,7 +53,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -144,9 +150,13 @@ internal fun ServerUrlScaffold(
   isErrorClickable: Boolean,
   onAction: OnAction<ServerUrlAction>,
 ) {
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
+
   Scaffold(
     topBar = {
       TopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         colors = colors.transparentTopAppBarColors(),
         title = {},
         actions = {
@@ -173,7 +183,9 @@ internal fun ServerUrlScaffold(
       WavyBackground()
 
       ServerUrlContent(
-        modifier = Modifier.padding(innerPadding),
+        modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
+        scrollState = scrollState,
+        contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
         url = url,
         protocol = protocol,
         versions = versions,
@@ -197,15 +209,23 @@ private fun ServerUrlContent(
   isLoading: Boolean,
   errorMessage: String?,
   isErrorClickable: Boolean,
+  scrollState: ScrollState,
+  contentPadding: PaddingValues,
   onAction: OnAction<ServerUrlAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier = modifier.padding(horizontal = 16.dp).wrapContentWidth().wrapContentHeight(),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.Start,
-  ) {
-    Column {
+  Column(modifier = modifier.fillMaxSize()) {
+    Column(
+      modifier =
+        Modifier.weight(1f)
+          .fillMaxWidth()
+          // Only pad for the part of the keyboard that's taller than the versions text below
+          .recalculateWindowInsets()
+          .imePadding()
+          .verticalScrollWithBar(scrollState, contentPadding, behindBottomBars = false)
+          .padding(contentPadding)
+          .padding(horizontal = 16.dp),
+    ) {
       Text(text = Strings.serverUrlTitle, style = typography.headlineLarge)
 
       VerticalSpacer(Dimens.Huge)
@@ -255,9 +275,7 @@ private fun ServerUrlContent(
       }
     }
 
-    Spacer(modifier = Modifier.weight(1f))
-
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
       VersionsText(modifier = Modifier.align(BottomEnd), versions = versions)
     }
 
