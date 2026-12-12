@@ -82,6 +82,7 @@ import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import aktual.theme.LocalColors
 import aktual.theme.sidebarColors
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -253,10 +254,10 @@ internal fun ColumnScope.BudgetSidebarContent(
       onAction = onAccountsAction,
     )
 
-    val search = accounts.search
-    if (search != null) {
+    // Keeps taking input while it leaves, so this can't be CapturedAnimatedVisibility
+    AnimatedVisibility(visible = accounts.search != null) {
       AccountSearchField(
-        initialQuery = search,
+        initialQuery = accounts.search.orEmpty(),
         onQueryChange = { onAccountsAction(Search(it)) },
         onClose = { onAccountsAction(Search(null)) },
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
