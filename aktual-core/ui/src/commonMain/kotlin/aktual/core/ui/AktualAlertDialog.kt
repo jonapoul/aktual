@@ -106,11 +106,11 @@ fun AktualAlertDialogContent(
           .background(colors.modalBackground)
           .padding(Dimens.VeryLarge),
       horizontalAlignment = CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(Dimens.Medium, alignment = Alignment.Top),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large, alignment = Alignment.Top),
     ) {
       Row(
         verticalAlignment = CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
       ) {
         if (icon != null) {
           Icon(
@@ -126,6 +126,7 @@ fun AktualAlertDialogContent(
             text = title,
             color = highlight ?: colors.accentText,
             style = typography.headlineSmall,
+            textAlign = Center,
           )
         }
       }
@@ -142,7 +143,7 @@ fun AktualAlertDialogContent(
                 .widthIn(min = MinWidth - Dimens.VeryLarge * 2)
                 .verticalScrollWithBar(),
             horizontalAlignment = CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Large),
             content = content,
           )
         }

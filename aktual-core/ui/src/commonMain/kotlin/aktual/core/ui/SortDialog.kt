@@ -65,7 +65,7 @@ fun <F> SortDialog(
       onSelect = { selectedField = it },
     )
 
-    VerticalSpacer(10.dp)
+    VerticalSpacer(Dimens.Medium)
 
     SortSection(
       label = Strings.sortDirection,
