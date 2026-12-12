@@ -218,9 +218,9 @@ fun Colors.errorButton(isPressed: Boolean): ButtonColors =
 @Composable
 fun Colors.bareButton(isPressed: Boolean): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = if (isPressed) buttonBareBackgroundHover else buttonBareBackground,
+    containerColor = if (isPressed) buttonBareBackground else buttonBareBackgroundHover,
     disabledContainerColor = buttonBareDisabledBackground,
-    contentColor = if (isPressed) buttonBareTextHover else buttonBareText,
+    contentColor = if (isPressed) buttonBareText else buttonBareTextHover,
     disabledContentColor = buttonBareDisabledText,
   )
 
