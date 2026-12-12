@@ -31,6 +31,10 @@ import aktual.core.ui.VersionsText
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.animation.CapturedAnimatedVisibility
@@ -50,6 +54,7 @@ import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -131,9 +136,13 @@ internal fun ChangePasswordScaffold(
   versions: AktualVersions,
   onAction: OnAction<PasswordAction>,
 ) {
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
+
   Scaffold(
     topBar = {
       TopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { /* empty */ },
@@ -143,18 +152,39 @@ internal fun ChangePasswordScaffold(
     Box {
       WavyBackground()
 
-      ChangePasswordContent(
-        modifier = Modifier.padding(innerPadding),
-        serverUrl = serverUrl,
-        closesBudget = closesBudget,
-        currentPassword = currentPassword,
-        inputPassword1 = inputPassword1,
-        inputPassword2 = inputPassword2,
-        canSubmit = canSubmit,
-        state = state,
-        versions = versions,
-        onAction = onAction,
-      )
+      Column(modifier = Modifier.hazedTopBarContent(hazeState, innerPadding).fillMaxSize()) {
+        val contentPadding = hazedTopBarContentPadding(hazeState, innerPadding)
+        ChangePasswordContent(
+          modifier =
+            Modifier.weight(1f)
+              .fillMaxWidth()
+              // Only pad for the part of the keyboard that's taller than the versions text below
+              .recalculateWindowInsets()
+              .imePadding()
+              .verticalScrollWithBar(scrollState, contentPadding, behindBottomBars = false)
+              .wrapContentWidth(CenterHorizontally)
+              .widthIn(max = MaxContentWidth)
+              .padding(contentPadding)
+              .padding(horizontal = 16.dp, vertical = 4.dp),
+          serverUrl = serverUrl,
+          closesBudget = closesBudget,
+          currentPassword = currentPassword,
+          inputPassword1 = inputPassword1,
+          inputPassword2 = inputPassword2,
+          canSubmit = canSubmit,
+          state = state,
+          onAction = onAction,
+        )
+
+        VerticalSpacer(20.dp)
+
+        VersionsText(
+          modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp),
+          versions = versions,
+        )
+
+        BottomSpacing()
+      }
     }
   }
 }
@@ -169,89 +199,64 @@ private fun ChangePasswordContent(
   inputPassword2: Password,
   canSubmit: Boolean,
   state: ChangePasswordState?,
-  versions: AktualVersions,
   onAction: OnAction<PasswordAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier.fillMaxSize(), horizontalAlignment = CenterHorizontally) {
-    Column(
-      modifier =
-        Modifier.weight(1f)
-          .fillMaxWidth()
-          // Only pad for the part of the keyboard that's taller than the versions text below
-          .recalculateWindowInsets()
-          .imePadding()
-          .verticalScrollWithBar()
-          .wrapContentWidth(CenterHorizontally)
-          .widthIn(max = MaxContentWidth)
-          .padding(horizontal = 16.dp, vertical = 4.dp),
+  Column(modifier = modifier) {
+    Text(text = Strings.commonChangePassword, style = typography.headlineLarge)
+
+    VerticalSpacer(10.dp)
+
+    ServerRow(modifier = Modifier.fillMaxWidth(), serverUrl = serverUrl)
+
+    VerticalSpacer(10.dp)
+
+    // Nothing left to warn about once the password has changed
+    CapturedAnimatedVisibility(
+      visible = state !is Success && state !is SignInFailed,
+      enter = BannerEnter,
+      exit = BannerExit,
     ) {
-      Text(text = Strings.commonChangePassword, style = typography.headlineLarge)
-
-      VerticalSpacer(10.dp)
-
-      ServerRow(modifier = Modifier.fillMaxWidth(), serverUrl = serverUrl)
-
-      VerticalSpacer(10.dp)
-
-      // Nothing left to warn about once the password has changed
-      CapturedAnimatedVisibility(
-        visible = state !is Success && state !is SignInFailed,
-        enter = BannerEnter,
-        exit = BannerExit,
-      ) {
-        Column {
-          WarningBanner(
-            modifier = Modifier.fillMaxWidth(),
-            text =
-              if (closesBudget) {
-                Strings.passwordMessage + "\n\n" + Strings.passwordMessageClosesBudget
-              } else {
-                Strings.passwordMessage
-              },
-          )
-          VerticalSpacer(10.dp)
-        }
-      }
-
-      ConfirmPasswordForm(
-        modifier = Modifier.fillMaxWidth(),
-        currentPassword = currentPassword,
-        inputPassword1 = inputPassword1,
-        inputPassword2 = inputPassword2,
-        state = state,
-        canSubmit = canSubmit,
-        onAction = onAction,
-      )
-
-      VerticalSpacer(20.dp)
-
-      val failureMessage = (state as? Failure)?.bannerMessage()
-      CapturedAnimatedVisibility(
-        visible = failureMessage != null,
-        enter = BannerEnter,
-        exit = BannerExit,
-      ) {
-        failureMessage?.let { message -> ErrorBanner(text = message) }
-      }
-
-      CapturedAnimatedVisibility(
-        visible = state is Success,
-        enter = BannerEnter,
-        exit = BannerExit,
-      ) {
-        NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check)
+      Column {
+        WarningBanner(
+          modifier = Modifier.fillMaxWidth(),
+          text =
+            if (closesBudget) {
+              Strings.passwordMessage + "\n\n" + Strings.passwordMessageClosesBudget
+            } else {
+              Strings.passwordMessage
+            },
+        )
+        VerticalSpacer(10.dp)
       }
     }
 
-    VerticalSpacer(20.dp)
-
-    VersionsText(
-      modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp),
-      versions = versions,
+    ConfirmPasswordForm(
+      modifier = Modifier.fillMaxWidth(),
+      currentPassword = currentPassword,
+      inputPassword1 = inputPassword1,
+      inputPassword2 = inputPassword2,
+      state = state,
+      canSubmit = canSubmit,
+      onAction = onAction,
     )
 
-    BottomSpacing()
+    VerticalSpacer(20.dp)
+
+    val failureMessage = (state as? Failure)?.bannerMessage()
+    CapturedAnimatedVisibility(
+      visible = failureMessage != null,
+      enter = BannerEnter,
+      exit = BannerExit,
+      content = { failureMessage?.let { message -> ErrorBanner(text = message) } },
+    )
+
+    CapturedAnimatedVisibility(
+      visible = state is Success,
+      enter = BannerEnter,
+      exit = BannerExit,
+      content = { NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check) },
+    )
   }
 }
 
