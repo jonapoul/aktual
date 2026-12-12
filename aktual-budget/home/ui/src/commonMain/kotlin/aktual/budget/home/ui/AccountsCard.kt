@@ -232,12 +232,16 @@ private fun AccountRow(
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
         .hoverClickable(onClick = onClick)
-        .padding(start = CardPadding, end = RowEndPadding),
-    horizontalArrangement = Arrangement.spacedBy(NewTransactionButtonGap),
+        .padding(end = RowEndPadding),
     verticalAlignment = CenterVertically,
   ) {
+    // Hangs in the card's padding, so the dots line up and the names stay level with the titles
+    Box(modifier = Modifier.width(CardPadding), contentAlignment = Center) {
+      AccountSyncDot(account.syncState)
+    }
+
     Row(
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).padding(end = NewTransactionButtonGap),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
       verticalAlignment = CenterVertically,
     ) {
@@ -256,8 +260,6 @@ private fun AccountRow(
 
         NewTransactionsBadge(account.newTransactions)
       }
-
-      AccountSyncDot(account.syncState)
 
       AmountText(
         amount = account.balance,
