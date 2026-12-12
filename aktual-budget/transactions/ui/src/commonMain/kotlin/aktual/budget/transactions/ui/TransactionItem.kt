@@ -780,9 +780,9 @@ private val ShimmerDenseDateWidth = 32.dp
 private const val SHIMMER_DAY_PATTERN = 3
 
 private val SplitIconSize = 12.dp
-private val SplitIconGap = 5.dp
+private val SplitIconGap = 4.dp
 private val TransferIconSize = 12.dp
-private val TransferIconGap = 5.dp
+private val TransferIconGap = 4.dp
 private val ChevronSize = 14.dp
 private val SplitInsetStart = 12.dp
 private val SplitInsetVertical = 2.dp

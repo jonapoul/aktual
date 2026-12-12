@@ -84,7 +84,7 @@ internal fun BalanceStrip(
 private fun ExtraBalance(label: String, amount: Amount) =
   Row(
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     Text(text = label, fontSize = textSizes.small, color = colors.textSecondary)
     Text(

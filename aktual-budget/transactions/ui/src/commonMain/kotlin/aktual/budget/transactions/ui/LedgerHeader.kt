@@ -23,7 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 
-private val HeaderHeight = 26.dp
+private val HeaderHeight = 24.dp
 
 @Composable
 internal fun LedgerHeader(modifier: Modifier = Modifier) {
