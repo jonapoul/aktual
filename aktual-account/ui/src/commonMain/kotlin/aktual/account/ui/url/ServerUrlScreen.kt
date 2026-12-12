@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
+private const val TAG = "ServerUrlScreen"
+
 @Composable
 fun ServerUrlScreen(
   toLogin: LoginNavigator,
@@ -88,7 +90,7 @@ fun ServerUrlScreen(
     // Don't consumeEach here, it'll cancel the channel when we nav forward
     for (destination in viewModel.navDestination) {
       when (destination) {
-        ToBootstrap -> log.w { "Not implemented bootstrap yet!" }
+        ToBootstrap -> log.w(TAG) { "Not implemented bootstrap yet!" }
         ToLogin -> toLogin()
         ToAbout -> toInfo()
         ToDemo -> toBudget()

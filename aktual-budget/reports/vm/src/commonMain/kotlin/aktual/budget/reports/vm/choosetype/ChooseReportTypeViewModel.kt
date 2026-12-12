@@ -93,7 +93,7 @@ internal constructor(
     job?.cancel()
     job = viewModelScope.launch {
       val widgetId = uuidGenerator(::WidgetId)
-      log.d { "Creating $type report $widgetId on page $page" }
+      log.d(TAG) { "Creating $type report $widgetId on page $page" }
       sync.addWidget(widgetId, page, type, initialMeta(type))
       shouldNavigateChannel.send(ShouldNavigateEvent(widgetId))
     }
@@ -114,5 +114,9 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(page: DashboardPageId): ChooseReportTypeViewModel
+  }
+
+  private companion object {
+    const val TAG = "ChooseReportTypeViewModel"
   }
 }

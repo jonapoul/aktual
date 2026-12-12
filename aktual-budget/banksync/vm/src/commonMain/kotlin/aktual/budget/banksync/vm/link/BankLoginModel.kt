@@ -71,7 +71,7 @@ internal class BankLoginModel(
       setStatus(BankLoginStatus.Waiting(bank.name))
       runSuspendCatching { setStatus(logIn(bank)) }
         .onFailure { e ->
-          log.e(e) { "Failed logging in to ${bank.id} through ${provider.name}" }
+          log.e(TAG, e) { "Failed logging in to ${bank.id} through ${provider.name}" }
           setStatus(BankLoginStatus.Failed(e.requireMessage()))
         }
     }
@@ -113,7 +113,7 @@ internal class BankLoginModel(
         listBanks(country)
       }
         .getOrElse { e ->
-          log.e(e) { "Failed listing ${provider.name} banks in $country" }
+          log.e(TAG, e) { "Failed listing ${provider.name} banks in $country" }
           LoginBanks.Failure(e.requireMessage())
         }
       mutableState.update { it.copy(banks = banks) }
@@ -138,6 +138,8 @@ internal class BankLoginModel(
   }
 
   private companion object {
+    const val TAG = "BankLoginModel"
+
     // The user's own country if the provider supports it, as upstream guesses from the browser
     fun defaultCountry(countries: List<String>): String =
       Locale.getDefault().country.takeIf { it in countries } ?: "GB"

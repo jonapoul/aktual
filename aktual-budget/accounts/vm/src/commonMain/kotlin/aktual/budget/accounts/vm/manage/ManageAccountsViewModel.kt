@@ -73,7 +73,7 @@ internal constructor(
           }
           .onStart<ManageAccountsState> { emit(Loading) }
           .catch { e ->
-            log.e(e) { "Failed loading accounts" }
+            log.e(TAG, e) { "Failed loading accounts" }
             emit(Failure(e.requireMessage()))
           }
       }
@@ -154,7 +154,7 @@ internal constructor(
     budgetScope.launch {
       runSuspendCatching { writer.undo(undo) }
         .onFailure { e ->
-          log.e(e) { "Failed undoing account change" }
+          log.e(TAG, e) { "Failed undoing account change" }
           mutableEvents.tryEmit(ManageAccountsEvent.ActionFailed(e.requireMessage()))
         }
     }
@@ -163,7 +163,7 @@ internal constructor(
   private fun launchAction(description: String, action: suspend () -> Unit) {
     viewModelScope.launch {
       runSuspendCatching(action).onFailure { e ->
-        log.e(e) { "Failed $description" }
+        log.e(TAG, e) { "Failed $description" }
         val event =
           if (e is GroupNameTakenException) {
             ManageAccountsEvent.GroupNameTaken(e.existing)
@@ -220,4 +220,8 @@ internal constructor(
       offBudget = offbudget == true,
       group = account_group_id,
     )
+
+  private companion object {
+    const val TAG = "ManageAccountsViewModel"
+  }
 }

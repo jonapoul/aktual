@@ -235,7 +235,7 @@ class AppLifecycleManager(
     log.v { "start" }
     scope.launch {
       tokenExpired.collect {
-        log.w { "Token expired, clearing stored token" }
+        log.w(TAG) { "Token expired, clearing stored token" }
         preferences.token.delete()
         preferences.lastOpenedBudgetId.delete()
       }
@@ -245,6 +245,10 @@ class AppLifecycleManager(
   fun destroy() {
     log.v { "destroy" }
     files.close()
+  }
+
+  private companion object {
+    const val TAG = "AppLifecycleManager"
   }
 }
 

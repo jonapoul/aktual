@@ -69,7 +69,7 @@ internal constructor(
             this@channelFlow.launch {
               chartDataLoader
                 .load(meta)
-                .catch { e -> log.e(e) { "Failed loading pinned chart $meta" } }
+                .catch { e -> log.e(TAG, e) { "Failed loading pinned chart $meta" } }
                 .collect { data -> charts.update { loaded -> loaded + (meta to data) } }
             }
           }
@@ -146,5 +146,9 @@ internal constructor(
     val type = type ?: return null
     val item = decoder.decode(this) ?: return null
     return ReportSummary(id, type, item.displayName(names)) to item.meta
+  }
+
+  private companion object {
+    const val TAG = "PinnedReportsImpl"
   }
 }

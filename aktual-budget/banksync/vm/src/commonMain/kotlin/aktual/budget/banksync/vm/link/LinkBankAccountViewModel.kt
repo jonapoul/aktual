@@ -195,7 +195,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { link(source, external, target) }
         .onFailure { e ->
-          log.e(e) { "Failed linking ${account ?: "a new account"} to $accountId" }
+          log.e(TAG, e) { "Failed linking ${account ?: "a new account"} to $accountId" }
           mutableEvents.emit(LinkBankAccountEvent.LinkFailed(e.requireMessage()))
         }
         .finally { mutableIsLinking.update { false } }
@@ -256,7 +256,7 @@ internal constructor(
         listAccounts(source)
       }
         .getOrElse { e ->
-          log.e(e) { "Failed listing $source accounts" }
+          log.e(TAG, e) { "Failed listing $source accounts" }
           Listed(ExternalAccounts.Failure(e.requireMessage()))
         }
       mutableAccounts.update { it + (source to listed) }
@@ -319,6 +319,8 @@ internal constructor(
   )
 
   private companion object {
+    const val TAG = "LinkBankAccountViewModel"
+
     val PROVIDERS: List<AccountSyncSource> =
       listOf(GoCardless, EnableBanking, SimpleFin, PluggyAi, Akahu)
   }

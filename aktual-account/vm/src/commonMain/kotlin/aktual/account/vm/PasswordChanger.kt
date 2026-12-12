@@ -35,18 +35,22 @@ internal class PasswordChanger(
     when (val e = this) {
       is ResponseException -> {
         val body = e.response.body<ChangePasswordResponse.Failure>()
-        log.e(e) {
+        log.e(TAG, e) {
           "HTTP failure changing password: status=${e.response.status}, body=$body"
         }
         ChangePasswordResult.HttpFailure(e.response.status.value, body.reason.reason)
       }
       is IOException -> {
-        log.e(e) { "Network failure changing password" }
+        log.e(TAG, e) { "Network failure changing password" }
         NetworkFailure
       }
       else -> {
-        log.e(e) { "Failed changing password" }
+        log.e(TAG, e) { "Failed changing password" }
         ChangePasswordResult.OtherFailure(e.requireMessage())
       }
     }
+
+  private companion object {
+    const val TAG = "PasswordChanger"
+  }
 }

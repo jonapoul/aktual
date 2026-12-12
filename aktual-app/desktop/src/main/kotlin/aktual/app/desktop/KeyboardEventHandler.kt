@@ -16,7 +16,7 @@ internal class KeyboardEventHandler(private val backStack: NavStack<NavKey>) {
   // Intercept keys before any composable handles them
   fun onKeyEvent(event: KeyEvent): Boolean =
     with(event) {
-      log.v { "onKeyEvent = ${event.string()}" }
+      log.v(TAG) { "onKeyEvent = ${event.string()}" }
       when {
         else -> false
       }
@@ -25,9 +25,9 @@ internal class KeyboardEventHandler(private val backStack: NavStack<NavKey>) {
   // Handle keys after composables have their chance, so text input isn't affected
   fun onPreviewKeyEvent(event: KeyEvent): Boolean =
     with(event) {
-      log.v { "onPreviewKeyEvent = ${event.string()}" }
+      log.v(TAG) { "onPreviewKeyEvent = ${event.string()}" }
       if (isAltPressed && key == DirectionLeft) {
-        log.d { "Navigating back" }
+        log.d(TAG) { "Navigating back" }
         if (backStack.size > 1) {
           backStack.removeLast()
           true
@@ -50,4 +50,8 @@ internal class KeyboardEventHandler(private val backStack: NavStack<NavKey>) {
       )
       .mapNotNull { (k, v) -> v?.let { "$k=$it" } }
       .joinToString(separator = ",")
+
+  private companion object {
+    const val TAG = "KeyboardEventHandler"
+  }
 }

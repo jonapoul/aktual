@@ -47,7 +47,7 @@ internal constructor(
   init {
     viewModelScope.launch {
       runSuspendCatching(::load).onFailure { e ->
-        log.e(e) { "Failed loading category order" }
+        log.e(TAG, e) { "Failed loading category order" }
         mutableState.update { Failed }
       }
     }
@@ -100,7 +100,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { save(loaded.groups) }
         .onFailure { e ->
-          log.e(e) { "Failed saving category order" }
+          log.e(TAG, e) { "Failed saving category order" }
           mutableState.update { state ->
             if (state is Loaded) state.copy(isSaving = false) else state
           }
@@ -144,4 +144,8 @@ internal constructor(
       isHidden = isHidden,
       categories = categories.map { OrderedCategory(it.id, it.name, it.isHidden) },
     )
+
+  private companion object {
+    const val TAG = "ReorderCategoriesViewModel"
+  }
 }

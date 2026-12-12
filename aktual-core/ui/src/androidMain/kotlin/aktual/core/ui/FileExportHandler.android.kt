@@ -47,7 +47,7 @@ private class AndroidFileExportHandler(
         try {
           withContext(Dispatchers.IO) { writeShareFile(file) }
         } catch (e: IOException) {
-          log.e(e) { "Failed writing ${file.fileName} to share" }
+          log.e(TAG, e) { "Failed writing ${file.fileName} to share" }
           return@launch
         } finally {
           file.onDone()
@@ -87,13 +87,17 @@ private class AndroidFileExportHandler(
     scope.launch(Dispatchers.IO) {
       try {
         context.contentResolver.openOutputStream(uri)?.use(file.write)
-        log.i { "Saved ${file.fileName} to $uri" }
+        log.i(TAG) { "Saved ${file.fileName} to $uri" }
       } catch (e: IOException) {
-        log.e(e) { "Failed saving ${file.fileName} to $uri" }
+        log.e(TAG, e) { "Failed saving ${file.fileName} to $uri" }
       } finally {
         file.onDone()
       }
     }
+  }
+
+  private companion object {
+    const val TAG = "AndroidFileExportHandler"
   }
 }
 

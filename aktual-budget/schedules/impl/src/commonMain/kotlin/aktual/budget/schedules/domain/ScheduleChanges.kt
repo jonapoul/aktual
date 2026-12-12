@@ -18,6 +18,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+private const val TAG = "ScheduleChanges"
+
 // setNextDate() without reset in packages/loot-core/src/server/schedules/app.ts. The local next
 // date is used while its timestamp matches the base one
 internal suspend fun ScheduleDao.localNextDateChanges(
@@ -60,6 +62,6 @@ internal fun GetAllActive.parseDate(): ScheduleDate? {
       is JsonPrimitive -> ScheduleDate.Once(LocalDate.parse(element.content))
     }
   }
-    .onFailure { log.w(it) { "Couldn't parse date of schedule $id: $raw" } }
+    .onFailure { log.w(TAG, it) { "Couldn't parse date of schedule $id: $raw" } }
     .getOrNull()
 }

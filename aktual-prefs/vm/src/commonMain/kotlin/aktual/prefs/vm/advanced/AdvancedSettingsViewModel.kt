@@ -70,7 +70,7 @@ internal constructor(
         result.await().toState()
       }
         .getOrElse { e ->
-          log.e(e) { "Failed resetting sync" }
+          log.e(TAG, e) { "Failed resetting sync" }
           ResetSyncState.Failed(ResetSyncError.Other(e.message.orEmpty()))
         }
       resetSync.update { newState }
@@ -105,7 +105,7 @@ internal constructor(
       val result = runSuspendCatching {
         repairer.repair().toState()
       }
-        .onFailure { e -> log.e(e) { "Failed repairing transactions" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed repairing transactions" } }
         .getOrDefault(RepairState.Failed)
       repair.update { result }
     }
@@ -123,6 +123,8 @@ internal constructor(
     )
 
   private companion object {
+    const val TAG = "AdvancedSettingsViewModel"
+
     // Rejection reasons from packages/sync-server/src/app-sync.ts and util/validate-user.ts
     const val UNAUTHORIZED = "unauthorized"
     const val TOKEN_EXPIRED = "token-expired"

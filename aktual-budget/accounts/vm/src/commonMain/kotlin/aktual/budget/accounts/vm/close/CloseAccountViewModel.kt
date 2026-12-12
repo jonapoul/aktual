@@ -100,7 +100,7 @@ internal constructor(
   val state: StateFlow<CloseAccountState> =
     combine<Source, Choices, CloseAccountState>(source, choices, ::ready)
       .catch { e ->
-        log.e(e) { "Failed loading account $accountId" }
+        log.e(TAG, e) { "Failed loading account $accountId" }
         emit(Failure(e.requireMessage()))
       }
       .stateIn(viewModelScope, Eagerly, initialValue = Loading)
@@ -145,7 +145,7 @@ internal constructor(
     workError.update { null }
     viewModelScope.launch {
       runSuspendCatching(work).onFailure { e ->
-        log.e(e) { "Failed $description account $accountId" }
+        log.e(TAG, e) { "Failed $description account $accountId" }
         workError.update { e.requireMessage() }
         isWorking.update { false }
       }
@@ -216,5 +216,9 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(accountId: AccountId): CloseAccountViewModel
+  }
+
+  private companion object {
+    const val TAG = "CloseAccountViewModel"
   }
 }

@@ -41,12 +41,16 @@ private class DesktopFileExportHandler(
     scope.launch(Dispatchers.IO) {
       try {
         target.outputStream().use(file.write)
-        log.i { "Saved ${file.fileName} to $target" }
+        log.i(TAG) { "Saved ${file.fileName} to $target" }
       } catch (e: IOException) {
-        log.e(e) { "Failed saving ${file.fileName} to $target" }
+        log.e(TAG, e) { "Failed saving ${file.fileName} to $target" }
       } finally {
         file.onDone()
       }
     }
+  }
+
+  private companion object {
+    const val TAG = "DesktopFileExportHandler"
   }
 }

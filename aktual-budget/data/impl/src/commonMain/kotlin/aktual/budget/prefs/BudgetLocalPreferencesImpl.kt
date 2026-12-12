@@ -62,11 +62,15 @@ private constructor(
             files.writeMetadata(id, server, update)
           } catch (e: IOException) {
             // The budget's directory can be deleted while this is pending, e.g. closing the demo
-            log.e(e) { "Failed writing metadata for $id" }
+            log.e(TAG, e) { "Failed writing metadata for $id" }
           }
         }
       }
     }
     return updated
+  }
+
+  private companion object {
+    const val TAG = "BudgetLocalPreferencesImpl"
   }
 }

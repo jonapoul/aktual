@@ -23,5 +23,9 @@ internal class DrawerAccountsLoader(
       ) { rows, groups, counts ->
         rows.toDrawerAccounts(groups, counts)
       }
-      .catch { e -> log.e(e) { "Failed loading accounts" } }
+      .catch { e -> log.e(TAG, e) { "Failed loading accounts" } }
+
+  private companion object {
+    const val TAG = "DrawerAccountsLoader"
+  }
 }

@@ -124,7 +124,7 @@ internal constructor(
       val sources =
         runSuspendCatching(::loadLinkedSources)
           .onFailure { e ->
-            log.e(e) { "Failed loading bank sync accounts" }
+            log.e(TAG, e) { "Failed loading bank sync accounts" }
             mutableFailure.update { e.requireMessage() }
           }
           .finally { mutableIsLoading.update { false } }
@@ -197,6 +197,10 @@ internal constructor(
         Failed
       }
     }
+
+  private companion object {
+    const val TAG = "BankSyncViewModel"
+  }
 }
 
 private class LoadedAccounts(

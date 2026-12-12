@@ -152,7 +152,7 @@ internal constructor(
       val response = runSuspendCatching {
         api.delete(listOf(sheet.user.id))
       }
-        .onFailure { e -> log.e(e) { "Failed deleting user" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed deleting user" } }
         .getOrNull()
 
       if (response is Success) {
@@ -210,6 +210,8 @@ internal constructor(
     )
 
   private companion object {
+    const val TAG = "UsersViewModel"
+
     val USER_ORDER: Comparator<UserItem> =
       compareByDescending<UserItem> { it.isOwner }
         .thenBy { (it.displayName ?: it.userName).lowercase() }

@@ -62,7 +62,7 @@ internal constructor(
         val groups = order.load().map { GroupChoice(it.id, it.name, it.isIncome) }
         mutableDialog.update { CategoryDialog.Add(groups.toImmutableList()) }
       }
-        .onFailure { e -> log.e(e) { "Failed loading groups" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed loading groups" } }
     }
   }
 
@@ -76,7 +76,7 @@ internal constructor(
         updateDialog<CategoryDialog.Delete> { it.copy(transfer = transfer) }
       }
         .onFailure { e ->
-          log.e(e) { "Failed checking whether $target needs a transfer" }
+          log.e(TAG, e) { "Failed checking whether $target needs a transfer" }
           updateDialog<CategoryDialog.Delete> { it.copy(status = Failed) }
         }
     }
@@ -129,7 +129,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { delete(dialog.target, transferTo) }
         .onFailure { e ->
-          log.e(e) { "Failed deleting ${dialog.target}" }
+          log.e(TAG, e) { "Failed deleting ${dialog.target}" }
           updateDialog<CategoryDialog.Delete> { it.copy(status = Failed) }
         }
     }
@@ -153,7 +153,7 @@ internal constructor(
         lastUndo = token
         mutableEvents.tryEmit(CategoryEditEvent.Updated(token))
       }
-        .onFailure { e -> log.e(e) { "Failed to set $id hidden = $hidden" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed to set $id hidden = $hidden" } }
     }
   }
 
@@ -164,7 +164,7 @@ internal constructor(
     lastUndo = null
     budgetScope.launch {
       runSuspendCatching { budgetWriter.undo(token) }
-        .onFailure { e -> log.e(e) { "Failed to undo" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed to undo" } }
     }
   }
 
@@ -186,7 +186,7 @@ internal constructor(
           }
         }
         .onFailure { e ->
-          log.e(e) { "Failed saving $dialog" }
+          log.e(TAG, e) { "Failed saving $dialog" }
           updateDialog<D> { update(it, Failed) }
         }
     }
@@ -232,4 +232,8 @@ internal constructor(
       .toImmutableList()
 
   private fun DialogStatus.edited(): DialogStatus = if (this == Saving) this else Editing
+
+  private companion object {
+    const val TAG = "CategoryEditViewModel"
+  }
 }

@@ -62,7 +62,7 @@ internal constructor(
 
   fun deleteAll() {
     viewModelScope.launch {
-      log.i { "Deleting all log files" }
+      log.i(TAG) { "Deleting all log files" }
       repository.deleteAll()
       load()
     }
@@ -70,7 +70,7 @@ internal constructor(
 
   fun delete(date: LocalDate) {
     viewModelScope.launch {
-      log.i { "Deleting log file for $date" }
+      log.i(TAG) { "Deleting log file for $date" }
       repository.delete(date)
       load()
     }
@@ -78,5 +78,9 @@ internal constructor(
 
   fun export(scope: LogExportScope, target: LogExportTarget) {
     viewModelScope.launch { exportChannel.send(exporter.export(scope, target)) }
+  }
+
+  private companion object {
+    const val TAG = "LogFilesViewModel"
   }
 }

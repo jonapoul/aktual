@@ -18,6 +18,8 @@ import androidx.savedstate.serialization.encodeToSavedState
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
+private const val TAG = "DraftSnapshot"
+
 // The editor's draft as it's kept in the saved state, so it outlives the process
 @Serializable
 internal data class EditorSnapshot(
@@ -120,7 +122,7 @@ internal fun SavedStateHandle.restoreEditorSnapshot(): EditorSnapshot? =
     get<SavedState>(KEY_SNAPSHOT)?.let { decodeFromSavedState<EditorSnapshot>(it) }
   } catch (e: IllegalArgumentException) {
     // Including a SerializationException
-    log.w(e) { "Failed restoring a transaction draft" }
+    log.w(TAG, e) { "Failed restoring a transaction draft" }
     null
   }
 

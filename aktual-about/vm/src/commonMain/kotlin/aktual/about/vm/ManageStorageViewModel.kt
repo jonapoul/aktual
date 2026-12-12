@@ -93,7 +93,7 @@ internal constructor(
         val root = appDirectory.get()
         with(files.fileSystem) { list(root).forEach { deleteRecursively(it) } }
       }
-      log.d { "Cleared all files" }
+      log.d(TAG) { "Cleared all files" }
       navEventChannel.send(AllFilesCleared)
       loadStorageInfo()
     }
@@ -115,7 +115,7 @@ internal constructor(
             files.fileSystem.deleteRecursively(dir)
           }
       }
-      log.d { "Cleared budget $id" }
+      log.d(TAG) { "Cleared budget $id" }
       if (wasActiveBudget) {
         navEventChannel.send(ActiveBudgetCleared(id))
       }
@@ -134,7 +134,7 @@ internal constructor(
         }
       }
       customThemeCache.clear()
-      log.d { "Cleared cache" }
+      log.d(TAG) { "Cleared cache" }
       loadStorageInfo()
     }
   }
@@ -148,7 +148,7 @@ internal constructor(
           if (exists(dir)) list(dir).filter { LogFileFormat.isLogFile(it.name) }.forEach(::delete)
         }
       }
-      log.d { "Cleared logs" }
+      log.d(TAG) { "Cleared logs" }
       loadStorageInfo()
     }
   }
@@ -157,7 +157,7 @@ internal constructor(
     viewModelScope.launch {
       dismissDialog()
       dataStore.edit { it.clear() }
-      log.d { "Cleared preferences" }
+      log.d(TAG) { "Cleared preferences" }
       navEventChannel.send(PreferencesCleared)
       loadStorageInfo()
     }
@@ -235,6 +235,10 @@ internal constructor(
       .listRecursively(path)
       .sumOf { files.fileSystem.metadataOrNull(it)?.size ?: 0L }
       .bytes
+  }
+
+  private companion object {
+    const val TAG = "ManageStorageViewModel"
   }
 }
 

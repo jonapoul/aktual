@@ -99,7 +99,7 @@ internal constructor(
 
     checkUpdatesJob = viewModelScope.launch {
       val state = githubRepository.fetchLatestRelease()
-      log.d { "fetchLatestRelease -> $state" }
+      log.d(TAG) { "fetchLatestRelease -> $state" }
       mutableCheckUpdatesState.update {
         when (state) {
           NoNewUpdate -> NoUpdateFound
@@ -137,6 +137,7 @@ internal constructor(
   }
 
   private companion object {
+    const val TAG = "AboutViewModel"
     const val KEY_CHECK_UPDATES = "check_updates_state"
   }
 }

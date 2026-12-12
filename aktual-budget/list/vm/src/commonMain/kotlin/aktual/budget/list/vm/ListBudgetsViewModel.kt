@@ -258,7 +258,7 @@ internal constructor(
       fetchState.update { FetchState.Pending(mostRecentNumBudgets) }
 
       val result = budgetListFetcher.fetchBudgets(token)
-      log.d { "Fetch budgets result = $result" }
+      log.d(TAG) { "Fetch budgets result = $result" }
       val newState =
         when (result) {
           is Failure -> {
@@ -324,5 +324,9 @@ internal constructor(
     @JvmInline value class Failed(val reason: String?) : FetchState
 
     data class Loaded(val budgets: ImmutableList<Budget>, val isOffline: Boolean) : FetchState
+  }
+
+  private companion object {
+    const val TAG = "ListBudgetsViewModel"
   }
 }

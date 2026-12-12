@@ -57,6 +57,7 @@ class LogTest {
     logger.assertLatest(priority = ASSERT, tag = "LogTest", message = "PANIC")
   }
 
+  @Suppress("LogTagFromReceiver")
   @Test
   fun `Grab tag from the wrapper class inside apply block`() {
     val myString = "abc-123"

@@ -123,7 +123,7 @@ internal constructor(
   val schedules: StateFlow<ImmutableList<Schedule>?> =
     schedulesLoader
       .observe()
-      .catch { e -> log.w(e) { "Failed loading schedules" } }
+      .catch { e -> log.w(TAG, e) { "Failed loading schedules" } }
       .stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), initialValue = null)
 
   val state: StateFlow<EditRuleState> =
@@ -186,7 +186,7 @@ internal constructor(
 
       runSuspendCatching { loadRule(ruleId) }
         .onFailure { e ->
-          log.e(e) { "Failed loading $ruleId" }
+          log.e(TAG, e) { "Failed loading $ruleId" }
           mutableFailure.update { EditRuleState.OtherFailure(e.requireMessage()) }
         }
         .finally { mutableIsLoading.update { false } }
@@ -215,7 +215,7 @@ internal constructor(
         rulesWriter.delete(id)
         mutableEvents.tryEmit(DeletedRule)
       }
-        .onFailure { e -> log.e(e) { "Failed tombstoning $id" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed tombstoning $id" } }
         .finally { mutableIsWorking.update { false } }
     }
   }
@@ -226,7 +226,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching(::saveImpl)
         .onFailure { e ->
-          log.e(e) { "Failed saving $ruleId" }
+          log.e(TAG, e) { "Failed saving $ruleId" }
           mutableEvents.tryEmit(SaveFailed(e.requireMessage()))
         }
         .finally { mutableIsWorking.update { false } }
@@ -272,7 +272,7 @@ internal constructor(
         mutableEvents.tryEmit(EditRuleEvent.AppliedActions(count))
       }
         .onFailure { e ->
-          log.e(e) { "Failed applying the actions of ${rule.id}" }
+          log.e(TAG, e) { "Failed applying the actions of ${rule.id}" }
           mutableEvents.tryEmit(ApplyFailed)
         }
         .finally {
@@ -408,6 +408,10 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(ruleId: RuleId?, payee: PayeeId?): EditRuleViewModel
+  }
+
+  private companion object {
+    const val TAG = "EditRuleViewModel"
   }
 }
 

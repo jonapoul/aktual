@@ -86,7 +86,7 @@ internal constructor(
         saveFields(current.fields)
       }
         .getOrElse { e ->
-          log.e(e) { "Failed saving $source credentials" }
+          log.e(TAG, e) { "Failed saving $source credentials" }
           SetupError.Other(e.requireMessage())
         }
       mutableState.update { it.copy(isSaving = false, error = error) }
@@ -111,4 +111,8 @@ internal constructor(
     } else {
       null
     }
+
+  private companion object {
+    const val TAG = "BankSyncProviderSetupViewModel"
+  }
 }

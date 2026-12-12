@@ -77,7 +77,7 @@ internal constructor(
 
   fun delete() {
     viewModelScope.launch {
-      log.i { "Deleting crash report $file" }
+      log.i(TAG) { "Deleting crash report $file" }
       repository.delete(file)
       deletedChannel.send(Unit)
     }
@@ -88,5 +88,9 @@ internal constructor(
   @ContributesIntoMap(AppScope::class)
   fun interface Factory : ManualViewModelAssistedFactory {
     fun create(@Assisted file: CrashFile): CrashReportViewModel
+  }
+
+  private companion object {
+    const val TAG = "CrashReportViewModel"
   }
 }

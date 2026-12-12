@@ -162,13 +162,13 @@ internal constructor(
 
   // A failing source only takes down its own card
   private fun <S> Flow<S>.orFailed(card: String, failed: S): Flow<S> = catch { e ->
-    log.e(e) { "Failed loading $card card" }
+    log.e(TAG, e) { "Failed loading $card card" }
     emit(failed)
   }
 
   // Picking is a nicety, so a failure just leaves nothing to pick
   private fun Flow<ImmutableList<ReportPage>>.orNoChoices() = catch { e ->
-    log.e(e) { "Failed loading report choices" }
+    log.e(TAG, e) { "Failed loading report choices" }
     emit(persistentListOf())
   }
 
@@ -239,6 +239,10 @@ internal constructor(
     } else {
       AccountsCardState.Loaded(this, recent = mostRecentlyActive(MAX_COLLAPSED_ACCOUNTS))
     }
+
+  private companion object {
+    const val TAG = "HomeViewModel"
+  }
 }
 
 private const val MAX_UPCOMING_ROWS = 5

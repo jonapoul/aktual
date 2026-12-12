@@ -100,7 +100,7 @@ internal constructor(
           }
           .onStart { emit(Loading) }
           .catch { e ->
-            log.e(e) { "Failed loading tags" }
+            log.e(TAG, e) { "Failed loading tags" }
             emit(Failure(e.requireMessage()))
           }
       }
@@ -139,7 +139,7 @@ internal constructor(
       val item = (state.value as? Success)?.tags?.firstOrNull { it.id == id }
       runSuspendCatching { deleteTag(id, item) }
         .onFailure { e ->
-          log.e(e) { "Failed deleting tag $id" }
+          log.e(TAG, e) { "Failed deleting tag $id" }
           mutableEvents.tryEmit(ListTagsEvent.DeleteFailed(item?.tag))
         }
     }
@@ -161,10 +161,10 @@ internal constructor(
         // reverse the tombstone in the local db and queue the reversal for sync. The row's other
         // columns were never touched by the delete, so clearing the tombstone fully restores it
         budgetSync(untombstone(dataset = TAGS, row = item.id.toString()))
-        log.d { "Restored tag ${item.id}" }
+        log.d(TAG) { "Restored tag ${item.id}" }
       }
         .onFailure { e ->
-          log.e(e) { "Failed restoring tag ${item.id}" }
+          log.e(TAG, e) { "Failed restoring tag ${item.id}" }
           mutableEvents.tryEmit(ListTagsEvent.RestoreFailed(item.tag))
         }
     }
@@ -177,10 +177,10 @@ internal constructor(
       runSuspendCatching {
         budgetSync(localChange(TAGS, item.id.toString(), "hidden", hidden))
         if (hidden) mutableEvents.tryEmit(ListTagsEvent.Hidden(item))
-        log.d { "Set tag ${item.id} hidden=$hidden" }
+        log.d(TAG) { "Set tag ${item.id} hidden=$hidden" }
       }
         .onFailure { e ->
-          log.e(e) { "Failed setting tag ${item.id} hidden=$hidden" }
+          log.e(TAG, e) { "Failed setting tag ${item.id} hidden=$hidden" }
           mutableEvents.tryEmit(ListTagsEvent.VisibilityFailed(item.tag))
         }
     }
@@ -191,7 +191,7 @@ internal constructor(
       runSuspendCatching {
         budgetSync(localChange(PREFERENCES, ShowHiddenTags.key, "value", show.toString()))
       }
-        .onFailure { e -> log.e(e) { "Failed setting show-hidden-tags=$show" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed setting show-hidden-tags=$show" } }
     }
   }
 
@@ -215,5 +215,9 @@ internal constructor(
         Usage -> compareBy<TagItem> { it.numTransactions }.thenBy { it.tag.lowercase() }
       }
     return direction.apply(byField)
+  }
+
+  private companion object {
+    const val TAG = "ListTagsViewModel"
   }
 }

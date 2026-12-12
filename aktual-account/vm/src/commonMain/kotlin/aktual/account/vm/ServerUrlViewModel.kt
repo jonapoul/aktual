@@ -153,7 +153,7 @@ internal constructor(
         mutableNavDestination.send(ToDemo)
       }
         .onFailure { e ->
-          log.e(e) { "Failed opening demo budget" }
+          log.e(TAG, e) { "Failed opening demo budget" }
           mutableConfirmResult.update { ConfirmResult.Failed(reason = e.requireMessage()) }
         }
         .finally { mutableIsLoading.update { false } }
@@ -219,7 +219,7 @@ internal constructor(
         mutableIsLoading.update { false }
       }
         .onFailure { e ->
-          log.e(e) { "Failed trusting certificate for ${result.hostAndPort}" }
+          log.e(TAG, e) { "Failed trusting certificate for ${result.hostAndPort}" }
           mutableIsLoading.update { false }
           mutableConfirmResult.update { ConfirmResult.Failed(reason = e.requireMessage()) }
         }
@@ -250,4 +250,8 @@ internal constructor(
       is UntrustedCertificate -> null
       is Succeeded -> if (isBootstrapped) ToLogin else ToBootstrap
     }
+
+  private companion object {
+    const val TAG = "ServerUrlViewModel"
+  }
 }

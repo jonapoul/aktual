@@ -73,7 +73,7 @@ internal constructor(
           }
           .onStart<ListPayeesState> { emit(Loading) }
           .catch { e ->
-            log.e(e) { "Failed loading payees" }
+            log.e(TAG, e) { "Failed loading payees" }
             emit(Failure(e.requireMessage()))
           }
       }
@@ -95,7 +95,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { learning.set(enabled) }
         .onFailure { e ->
-          log.e(e) { "Failed setting category learning to $enabled" }
+          log.e(TAG, e) { "Failed setting category learning to $enabled" }
           mutableEvents.tryEmit(UpdateFailed)
         }
     }
@@ -110,7 +110,7 @@ internal constructor(
         mutableEvents.tryEmit(ListPayeesEvent.Deleted(payee))
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting payee ${payee.id}" }
+          log.e(TAG, e) { "Failed deleting payee ${payee.id}" }
           mutableEvents.tryEmit(DeleteFailed)
         }
     }
@@ -121,7 +121,7 @@ internal constructor(
     budgetScope.launch {
       runSuspendCatching { budgetSync(untombstone(PAYEES, payee.id.value)) }
         .onFailure { e ->
-          log.e(e) { "Failed restoring payee ${payee.id}" }
+          log.e(TAG, e) { "Failed restoring payee ${payee.id}" }
           mutableEvents.tryEmit(RestoreFailed)
         }
     }
@@ -131,7 +131,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { mergeImpl(payee, into) }
         .onFailure { e ->
-          log.e(e) { "Failed merging ${payee.id} into ${into.id}" }
+          log.e(TAG, e) { "Failed merging ${payee.id} into ${into.id}" }
           mutableEvents.tryEmit(MergeFailed)
         }
     }
@@ -151,7 +151,7 @@ internal constructor(
     budgetScope.launch {
       runSuspendCatching { merger.undo(event.merge) }
         .onFailure { e ->
-          log.e(e) { "Failed undoing merge of ${event.payee.id}" }
+          log.e(TAG, e) { "Failed undoing merge of ${event.payee.id}" }
           mutableEvents.tryEmit(RestoreFailed)
         }
     }
@@ -163,9 +163,13 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { budgetSync(localChange(PAYEES, payee.id.value, "favorite", favorite)) }
         .onFailure { e ->
-          log.e(e) { "Failed setting favorite=$favorite on ${payee.id}" }
+          log.e(TAG, e) { "Failed setting favorite=$favorite on ${payee.id}" }
           mutableEvents.tryEmit(UpdateFailed)
         }
     }
+  }
+
+  private companion object {
+    const val TAG = "ListPayeesViewModel"
   }
 }

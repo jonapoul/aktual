@@ -63,7 +63,7 @@ internal constructor(
           }
           .onStart<ListPayeeLocationsState> { emit(Loading) }
           .catch { e ->
-            log.e(e) { "Failed loading payee locations" }
+            log.e(TAG, e) { "Failed loading payee locations" }
             emit(Failure(e.requireMessage()))
           }
       }
@@ -101,5 +101,9 @@ internal constructor(
         DateSaved -> compareBy(nullsFirst(), PayeeLocationItem::date)
       }
     return direction.apply(byField)
+  }
+
+  private companion object {
+    const val TAG = "ListPayeeLocationsViewModel"
   }
 }
