@@ -38,6 +38,10 @@ Use the `CardColumn` (column) or `CardRow` composable for card containers, passi
 
 For a card of settings (label on the left, value or switch on the right), use `SectionLabel` above a card holding `SettingRow`s separated by `SettingDivider`s, all from `SettingRows.kt`. `SettingRow` adds the trailing chevron when it's clickable.
 
+## Sheets
+
+Lay out a bottom sheet's page with `SheetPage` (`SheetPage.kt`): a title, the content, and an optional row of `buttons`. Use `EditorSheet` when it edits one value with cancel and confirm. Don't build the title, 16dp margins and button row yourself.
+
 ## Loading shimmers
 
 - Build placeholders from `ShimmerLine` (a bar the height of one line of a `TextStyle`), `ShimmerBlock` (icons, switches, charts) and `ShimmerChip` (`Shimmer.kt`). Don't hardcode bar heights in dp. Pass `ShimmerLine` the same font size and weight as the text it replaces.
@@ -73,7 +77,7 @@ On a screen whose content scrolls behind the hazed top bar and the app's bottom 
 
 ## Progress indicators
 
-Use `AktualProgressIndicator` (`AktualProgressIndicator.kt`), not Material's `CircularProgressIndicator`. Pass `size` rather than `Modifier.size`, so the stroke scales with it. Defaults to `colors.pageText`. For a whole loading screen, use `LoadingScreen(modifier)`, which fills the space and centres the indicator.
+Use `AktualProgressIndicator` (`AktualProgressIndicator.kt`), not Material's `CircularProgressIndicator`. Pass `size` rather than `Modifier.size`, so the stroke scales with it. Defaults to `colors.text`. For a whole loading screen, use `LoadingScreen(modifier)`, which fills the space and centres the indicator.
 
 ## Tooltips
 

@@ -2,7 +2,6 @@ package aktual.budget.accounts.ui.manage
 
 import aktual.budget.accounts.components.ErrorText
 import aktual.budget.accounts.components.FieldLabel
-import aktual.budget.accounts.components.SheetPage
 import aktual.budget.accounts.vm.close.CategoryChoice
 import aktual.budget.accounts.vm.close.CategoryChoiceGroup
 import aktual.budget.accounts.vm.close.CloseAccountEvent
@@ -28,6 +27,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetPage
 import aktual.core.ui.formattedString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
