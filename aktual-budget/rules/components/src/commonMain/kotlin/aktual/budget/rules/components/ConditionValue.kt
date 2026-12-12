@@ -122,7 +122,7 @@ fun ConditionValue(
       fun bound(key: String) = range[key] ?: JsonPrimitive("")
       Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Large),
       ) {
         DayField(
           value = bound(DAY_RANGE_START),
@@ -296,7 +296,10 @@ private fun EntityListPicker(
   onPick: () -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+  ) {
     val ids = value.map { it.jsonPrimitive.content }
     if (ids.isNotEmpty()) {
       AnimatedFlowRow {
@@ -330,7 +333,10 @@ private fun TextListEditor(
   onChange: (JsonElement) -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(
+    modifier = modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+  ) {
     val texts = value.map { it.jsonPrimitive.content }
     if (texts.isNotEmpty()) {
       AnimatedFlowRow {

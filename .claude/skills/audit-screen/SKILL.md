@@ -19,7 +19,7 @@ Audit how a screen looks, report the problems, then fix the ones the user agrees
 Go through each group and note every problem with its `file:line`.
 
 **Spacing**
-- Paddings and gaps come from `Dimens` where a value fits, and sit on a 4dp grid otherwise. 2dp is fine inside small controls. Flag one-offs like `7.dp` or `13.dp` unless they centre something.
+- Paddings and gaps come from `Dimens` where a value fits, and sit on a 4dp grid otherwise. 2dp is fine inside small controls. Flag one-offs like `7.dp` or `13.dp` unless they centre something. The 6dp and 10dp corner radii in `Shapes.kt` are deliberate. As spacing, move 6dp and 10dp to the nearest step unless that looks wrong.
 - Equal things are equal: rows in a list share a height and gap, sibling cards share a padding.
 - Gaps inside a group are smaller than gaps between groups. A section label sits closer to its own items than to the section above.
 - Icons, labels and numbers each line up in one column, with numbers aligned to the end.
