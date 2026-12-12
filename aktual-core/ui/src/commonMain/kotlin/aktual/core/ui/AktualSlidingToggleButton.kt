@@ -42,7 +42,7 @@ fun <T : Any> AktualSlidingToggleButton(
   isEnabled: Boolean = true,
   string: @Composable (T) -> String = { it.toString() },
   fontSize: TextUnit = Unspecified,
-  itemPadding: PaddingValues = PaddingValues(horizontal = 5.dp, vertical = 10.dp),
+  itemPadding: PaddingValues = SlidingToggleItemPadding,
 ) {
   require(options.isNotEmpty()) { "Passed an empty options list into SlidingToggleButton" }
 
@@ -113,6 +113,8 @@ fun <T : Any> AktualSlidingToggleButton(
     }
   }
 }
+
+val SlidingToggleItemPadding = PaddingValues(horizontal = 5.dp, vertical = 10.dp)
 
 @Stable
 private fun Colors.textColor(isEnabled: Boolean, isSelected: Boolean): Color =

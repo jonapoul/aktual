@@ -46,6 +46,8 @@ import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.ButtonShape
+import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
@@ -60,6 +62,7 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
+import aktual.core.ui.SlidingToggleItemPadding
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WarningBanner
 import aktual.core.ui.hazedTopBar
@@ -70,13 +73,14 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -100,7 +104,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.End
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.ShimmerBounds.Window
 import com.valentinilk.shimmer.rememberShimmer
@@ -447,7 +450,7 @@ private fun LoadingContent(modifier: Modifier = Modifier) {
   Column(modifier = modifier.shimmer(shimmer)) {
     TimelineRow(hasRail = true, node = { DotNode() }, isEndOfStep = true) {
       ShimmerHeading(fraction = 0.3f)
-      ShimmerBlock(Modifier.fillMaxWidth().height(36.dp))
+      ShimmerToggle()
     }
     TimelineRow(hasRail = true, node = { ShimmerNode() }) { ShimmerHeading(fraction = 0.4f) }
     TimelineRow(hasRail = true) { ShimmerCard() }
@@ -463,7 +466,24 @@ private fun ShimmerHeading(fraction: Float) =
 
 @Composable private fun ShimmerNode() = ShimmerBlock(Modifier.fillMaxSize(), shape = CircleShape)
 
-@Composable private fun ShimmerCard() = ShimmerBlock(Modifier.fillMaxWidth().height(60.dp))
+// Sized by the same padding and text styles as the content they stand in for
+@Composable
+private fun ShimmerToggle() =
+  Box(
+    Modifier.fillMaxWidth().background(colors.text, ButtonShape).padding(SlidingToggleItemPadding),
+  ) {
+    Text("")
+  }
+
+@Composable
+private fun ShimmerCard() =
+  Column(
+    modifier = Modifier.fillMaxWidth().background(colors.text, CardShape).padding(Dimens.VeryLarge),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Small),
+  ) {
+    Text(text = "", style = typography.labelSmall)
+    Text(text = "", style = typography.bodyLarge)
+  }
 
 /** Keep in sync with [LoadingContent] */
 @Composable
