@@ -102,7 +102,6 @@ internal fun SplitFieldsCard(form: TransactionForm, onEdit: (EditField) -> Unit)
     value = form.payeeName,
     showChevron = false,
     minHeight = CompactRowHeight,
-    labelWidth = CompactLabelWidth,
     onClick = { onEdit(Payee) },
   )
   HorizontalDivider()
@@ -249,7 +248,7 @@ private fun PartRow(
         enabled = !isOffBudget && !part.isTransfer,
         onClick = { fieldState.edit(Category, id) },
       )
-      Row(horizontalArrangement = Arrangement.spacedBy(PartDetailGap)) {
+      Row {
         PartText(
           text = part.payeeName,
           placeholder = Strings.transactionSplitAddPayee,
@@ -436,8 +435,7 @@ private val TotalSize = textSizes.displayPlus
 private val TotalCursorHeight = 32.dp
 private val TotalLabelSize = textSizes.small
 private val CompactRowHeight = 44.dp
-private val CompactLabelWidth = 64.dp
-private val CompactFieldPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+private val CompactFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 private val CompactValueSize = textSizes.medium
 private val ChipShape = RoundedCornerShape(6.dp)
 private val AddSplitHeight = 32.dp
@@ -445,8 +443,7 @@ private val AddSplitPadding = PaddingValues(horizontal = 10.dp)
 private val PartRowHeight = 56.dp
 private val PartRowPadding = PaddingValues(start = 8.dp, top = 4.dp, bottom = 4.dp)
 private val PartRowGap = 4.dp
-private val PartTextPadding = PaddingValues(horizontal = 6.dp, vertical = 5.dp)
-private val PartDetailGap = 2.dp
+private val PartTextPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 private val PartDetailSize = textSizes.small
 private val PartAmountWidth = 86.dp
 private val PartAmountHeight = 36.dp

@@ -647,7 +647,6 @@ internal fun FieldRow(
   enabled: Boolean = true,
   showChevron: Boolean = true,
   minHeight: Dp = FieldRowHeight,
-  labelWidth: Dp = FieldLabelWidth,
   valueContent: (@Composable (Modifier) -> Unit)? = null,
   trailingContent: (@Composable () -> Unit)? = null,
 ) =
@@ -661,7 +660,7 @@ internal fun FieldRow(
     horizontalArrangement = Arrangement.spacedBy(FieldRowGap),
   ) {
     Text(
-      modifier = Modifier.width(labelWidth),
+      modifier = Modifier.width(FieldLabelWidth),
       text = label,
       fontSize = FieldLabelSize,
       color = colors.textTertiary,
