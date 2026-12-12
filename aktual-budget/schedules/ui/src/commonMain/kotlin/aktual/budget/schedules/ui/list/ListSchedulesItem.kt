@@ -85,7 +85,7 @@ internal fun ListSchedulesItem(
       ScheduleStatusBadge(schedule.status)
     }
 
-    AnimatedFlowRow {
+    AnimatedFlowRow(horizontalSpacing = ListSchedulesDS.itemDetailSpacing) {
       item {
         LabelValue(
           label = Strings.listSchedulesLabelPayee,
