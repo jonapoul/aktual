@@ -39,7 +39,10 @@ internal fun BalanceStrip(
 ) =
   Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
     Row(
-      modifier = Modifier.fillMaxWidth().height(StripHeight).padding(horizontal = 16.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(StripHeight)
+          .padding(horizontal = LocalLedgerDimens.current.rowEnd),
       verticalAlignment = CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -64,7 +67,7 @@ internal fun BalanceStrip(
         modifier =
           Modifier.fillMaxWidth()
             .height(ExtraHeight)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = LocalLedgerDimens.current.rowEnd)
             .padding(bottom = 4.dp),
         verticalAlignment = CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),

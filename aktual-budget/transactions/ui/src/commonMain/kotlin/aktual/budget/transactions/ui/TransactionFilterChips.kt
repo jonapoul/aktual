@@ -25,6 +25,7 @@ import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
@@ -80,7 +81,8 @@ internal fun TransactionFilterChips(
   CardColumn(
     modifier = modifier.fillMaxWidth(),
     shape = Rectangle,
-    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+    contentPadding =
+      PaddingValues(horizontal = LocalLedgerDimens.current.rowEnd, vertical = Dimens.Large),
   ) {
     AnimatedFlowRow(modifier = Modifier.fillMaxWidth()) {
       if (hasConditions || saved.filters.isNotEmpty()) {
