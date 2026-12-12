@@ -166,7 +166,7 @@ private fun ChangePasswordContent(
       when (state) {
         Loading,
         null -> Unit
-        is Failure -> ErrorBanner(text = state.errorMessage())
+        is Failure -> state.bannerMessage()?.let { message -> ErrorBanner(text = message) }
         Success -> NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check)
       }
     }
@@ -180,13 +180,14 @@ private fun ChangePasswordContent(
 }
 
 @Composable
-private fun ChangePasswordState.Failure.errorMessage(): String =
+private fun ChangePasswordState.Failure.bannerMessage(): String? =
   when (this) {
-    InvalidPassword -> Strings.passwordFailureEmpty
-    InvalidCurrentPassword -> Strings.passwordFailureCurrent
+    // These show under their field instead
+    InvalidPassword,
+    InvalidCurrentPassword,
+    PasswordsDontMatch -> null
     NetworkFailure -> Strings.passwordFailureNetwork
     OtherFailure -> Strings.passwordFailureOther
-    PasswordsDontMatch -> Strings.passwordFailureMatch
     SignInFailed -> Strings.passwordFailureSignIn
     TooManyRequests -> Strings.passwordFailureTooMany
   }
