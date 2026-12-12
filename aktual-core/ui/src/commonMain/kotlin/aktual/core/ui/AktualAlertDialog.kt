@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Icon
@@ -101,7 +102,7 @@ fun AktualAlertDialogContent(
   ) {
     Column(
       modifier =
-        Modifier.defaultMinSize(minWidth = 300.dp)
+        Modifier.defaultMinSize(minWidth = MinWidth)
           .background(colors.modalBackground)
           .padding(Dimens.VeryLarge),
       horizontalAlignment = CenterHorizontally,
@@ -134,7 +135,16 @@ fun AktualAlertDialogContent(
         LocalSurfaceColor provides colors.modalBackground,
       ) {
         ProvideTextStyle(typography.bodyMedium) {
-          content()
+          // Only the content scrolls, so the title and buttons stay on screen in a short window
+          Column(
+            modifier =
+              Modifier.weight(1f, fill = false)
+                .widthIn(min = MinWidth - Dimens.VeryLarge * 2)
+                .verticalScrollWithBar(),
+            horizontalAlignment = CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+            content = content,
+          )
         }
       }
 
@@ -150,6 +160,8 @@ fun AktualAlertDialogContent(
     }
   }
 }
+
+private val MinWidth = 300.dp
 
 @Preview
 @Composable
