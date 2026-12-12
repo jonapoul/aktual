@@ -416,12 +416,17 @@
   <string name="login_openid_done">Signed in to Aktual. You can close this tab.</string>
 
   <string name="password_title">Change Password</string>
-  <string name="password_message">This will change the password for this server instance. All existing sessions will stay logged in.</string>
-  <string name="password_input_confirm">Confirm password</string>
+  <string name="password_message">Changing the server password signs out everyone using it and revokes their API keys.</string>
+  <string name="password_input_current">Current password</string>
+  <string name="password_input_new">New password</string>
+  <string name="password_input_confirm">Confirm new password</string>
   <string name="password_success">Password successfully changed</string>
+  <string name="password_failure_current">The current password is incorrect</string>
   <string name="password_failure_empty">Password cannot be empty</string>
   <string name="password_failure_match">Passwords do not match</string>
   <string name="password_failure_network">Unable to contact the server</string>
+  <string name="password_failure_sign_in">Your password was changed, but signing in failed. Please sign in again.</string>
+  <string name="password_failure_too_many">Too many attempts. Please try again later.</string>
   <string name="password_failure_other">Internal error</string>
 
   <string name="server_url_title">Where's the server?</string>

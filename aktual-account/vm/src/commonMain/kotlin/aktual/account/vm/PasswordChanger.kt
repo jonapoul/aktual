@@ -21,11 +21,15 @@ internal class PasswordChanger(
   private val accountApi: AccountApi,
   private val contexts: CoroutineContexts,
 ) {
-  suspend fun submit(password: Password): ChangePasswordResult =
-    runSuspendCatching<ChangePasswordResult> { change(password) }.getOrElse { e -> e.toFailure() }
+  suspend fun submit(password: Password, currentPassword: Password): ChangePasswordResult =
+    runSuspendCatching<ChangePasswordResult> { change(password, currentPassword) }
+      .getOrElse { e -> e.toFailure() }
 
-  private suspend fun change(password: Password): ChangePasswordResult {
-    val request = ChangePasswordRequest(password)
+  private suspend fun change(
+    password: Password,
+    currentPassword: Password,
+  ): ChangePasswordResult {
+    val request = ChangePasswordRequest(password, currentPassword)
     val response = withContext(contexts.io) { accountApi.changePassword(request, token) }
     log.v { "Received response: $response" }
     return Success
@@ -38,7 +42,12 @@ internal class PasswordChanger(
         log.e(TAG, e) {
           "HTTP failure changing password: status=${e.response.status}, body=$body"
         }
-        ChangePasswordResult.HttpFailure(e.response.status.value, body.reason.reason)
+        when (body.reason) {
+          InvalidCurrentPassword -> InvalidCurrentPassword
+          InvalidPassword -> InvalidPassword
+          TooManyRequests -> TooManyRequests
+          else -> ChangePasswordResult.HttpFailure(e.response.status.value, body.reason.reason)
+        }
       }
       is IOException -> {
         log.e(TAG, e) { "Network failure changing password" }

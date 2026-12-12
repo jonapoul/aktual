@@ -14,9 +14,13 @@ POST {{ACTUAL_BASE_URL}}/account/change-password
 X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
 Content-Type: application/json
 
-{"password": "{{ACTUAL_PASSWORD}}"}
+{
+    "password": "{{ACTUAL_PASSWORD}}",
+    "currentPassword": "{{ACTUAL_PASSWORD}}"
+}
 
 <> change-password-success.200.json
+<> change-password-invalid-current.400.json
 <> change-password-token-not-found.401.json
 
 ###

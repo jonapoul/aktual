@@ -12,6 +12,13 @@ class ChangePasswordResponseTest {
     )
 
   @Test
+  fun `Decode from JSON 400`() =
+    testDecoding(
+      json = AccountResponses.CHANGE_PASSWORD_INVALID_CURRENT_400,
+      expected = ChangePasswordResponse.Failure(reason = InvalidCurrentPassword),
+    )
+
+  @Test
   fun `Decode from JSON 401`() =
     testDecoding(
       json = AccountResponses.CHANGE_PASSWORD_TOKEN_NOT_FOUND_401,

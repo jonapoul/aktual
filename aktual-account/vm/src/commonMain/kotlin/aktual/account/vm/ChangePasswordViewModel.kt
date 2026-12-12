@@ -36,6 +36,7 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableShowPasswords = MutableStateFlow(false)
+  private val mutableCurrentPassword = MutableStateFlow(Password.Empty)
   private val mutablePassword1 = MutableStateFlow(Password.Empty)
   private val mutablePassword2 = MutableStateFlow(Password.Empty)
   private val mutableState = MutableStateFlow<ChangePasswordState?>(null)
@@ -43,16 +44,24 @@ internal constructor(
 
   val versions: StateFlow<AktualVersions> = versionsStateHolder.asStateFlow()
 
+  val currentPassword: StateFlow<Password> = mutableCurrentPassword.asStateFlow()
   val inputPassword1: StateFlow<Password> = mutablePassword1.asStateFlow()
   val inputPassword2: StateFlow<Password> = mutablePassword2.asStateFlow()
   val showPasswords: StateFlow<Boolean> = mutableShowPasswords.asStateFlow()
   val state: StateFlow<ChangePasswordState?> = mutableState.asStateFlow()
   val token: Flow<Token?> = mutableToken.receiveAsFlow()
 
-  val passwordsMatch: StateFlow<Boolean> =
-    combineStates(mutablePassword1, mutablePassword2, ::validPasswords)
+  val canSubmit: StateFlow<Boolean> =
+    combineStates(
+      mutableCurrentPassword,
+      mutablePassword1,
+      mutablePassword2,
+      ::validPasswords,
+    )
 
   fun setPasswordsVisible(visible: Boolean) = mutableShowPasswords.update { visible }
+
+  fun setCurrentPassword(password: Password) = mutableCurrentPassword.update { password }
 
   fun setPassword1(password: Password) = mutablePassword1.update { password }
 
@@ -66,14 +75,17 @@ internal constructor(
       return
     }
 
+    val currentPassword = mutableCurrentPassword.value
     mutableState.update { Loading }
     viewModelScope.launch {
-      val changePasswordResult = passwordChanger.submit(password)
+      val changePasswordResult = passwordChanger.submit(password, currentPassword)
       log.d(TAG) { "result = $changePasswordResult" }
       val newState: ChangePasswordState =
         when (changePasswordResult) {
           Success -> Success
           InvalidPassword -> InvalidPassword
+          InvalidCurrentPassword -> InvalidCurrentPassword
+          TooManyRequests -> TooManyRequests
           NetworkFailure -> NetworkFailure
           is HttpFailure -> OtherFailure
           is OtherFailure -> OtherFailure
@@ -94,11 +106,13 @@ internal constructor(
       // Give the user time to see the success message
       delay(SUCCESS_DELAY)
       mutableToken.send(loginResult.token)
+    } else {
+      mutableState.update { SignInFailed }
     }
   }
 
-  private fun validPasswords(p1: Password, p2: Password) =
-    p1.isNotEmpty() && p2.isNotEmpty() && p1 == p2
+  private fun validPasswords(current: Password, p1: Password, p2: Password) =
+    current.isNotEmpty() && p1.isNotEmpty() && p1 == p2
 
   private companion object {
     const val TAG = "ChangePasswordViewModel"
