@@ -33,6 +33,11 @@ import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -175,23 +180,31 @@ private fun ChangePasswordContent(
     ) {
       Text(text = Strings.commonChangePassword, style = typography.headlineLarge)
 
-      VerticalSpacer(20.dp)
+      VerticalSpacer(10.dp)
 
       ServerRow(modifier = Modifier.fillMaxWidth(), serverUrl = serverUrl)
 
-      VerticalSpacer(20.dp)
+      VerticalSpacer(10.dp)
 
-      WarningBanner(
-        modifier = Modifier.fillMaxWidth(),
-        text =
-          if (closesBudget) {
-            Strings.passwordMessage + "\n\n" + Strings.passwordMessageClosesBudget
-          } else {
-            Strings.passwordMessage
-          },
-      )
-
-      VerticalSpacer(30.dp)
+      // Nothing left to warn about once the password has changed
+      CapturedAnimatedVisibility(
+        visible = state !is Success && state !is SignInFailed,
+        enter = BannerEnter,
+        exit = BannerExit,
+      ) {
+        Column {
+          WarningBanner(
+            modifier = Modifier.fillMaxWidth(),
+            text =
+              if (closesBudget) {
+                Strings.passwordMessage + "\n\n" + Strings.passwordMessageClosesBudget
+              } else {
+                Strings.passwordMessage
+              },
+          )
+          VerticalSpacer(10.dp)
+        }
+      }
 
       ConfirmPasswordForm(
         modifier = Modifier.fillMaxWidth(),
@@ -205,11 +218,21 @@ private fun ChangePasswordContent(
 
       VerticalSpacer(20.dp)
 
-      when (state) {
-        Loading,
-        null -> Unit
-        is Failure -> state.bannerMessage()?.let { message -> ErrorBanner(text = message) }
-        Success -> NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check)
+      val failureMessage = (state as? Failure)?.bannerMessage()
+      CapturedAnimatedVisibility(
+        visible = failureMessage != null,
+        enter = BannerEnter,
+        exit = BannerExit,
+      ) {
+        failureMessage?.let { message -> ErrorBanner(text = message) }
+      }
+
+      CapturedAnimatedVisibility(
+        visible = state is Success,
+        enter = BannerEnter,
+        exit = BannerExit,
+      ) {
+        NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check)
       }
     }
 
@@ -223,6 +246,9 @@ private fun ChangePasswordContent(
     BottomSpacing()
   }
 }
+
+private val BannerEnter = fadeIn() + expandVertically(expandFrom = Alignment.Top)
+private val BannerExit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
 
 @Composable
 private fun ServerRow(serverUrl: ServerUrl, modifier: Modifier = Modifier) =
