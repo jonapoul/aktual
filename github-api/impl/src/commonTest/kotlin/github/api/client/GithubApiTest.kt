@@ -1,32 +1,20 @@
 package github.api.client
 
-import aktual.test.emptyMockEngine
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import github.api.GithubApi
 import github.api.model.GithubComparison
-import io.ktor.client.engine.mock.MockEngine
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class GithubApiTest {
-  private lateinit var githubApi: GithubApi
-  private lateinit var mockEngine: MockEngine.Queue
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    githubApi = GithubApiImpl(testHttpClient(mockEngine, GithubJson))
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val githubApi = GithubApiImpl(testHttpClient(mockEngine, GithubJson))
 
   @Test
   fun `Path parameters inserted`() = runTest {

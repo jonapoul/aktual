@@ -1,13 +1,14 @@
 package aktual.about.data
 
 import aktual.core.model.BuildConfig
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.GithubResponses
 import aktual.test.TestBuildConfig
 import aktual.test.TestCoroutineContexts
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.standardDispatcher
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEqualTo
@@ -17,23 +18,18 @@ import assertk.assertions.prop
 import github.api.client.GithubApiImpl
 import github.api.client.GithubJson
 import github.api.model.GithubRelease
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
 import java.io.IOException
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class GithubRepositoryTest {
-  private lateinit var githubRepository: GithubRepository
-  private lateinit var mockEngine: MockEngine.Queue
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private lateinit var githubRepository: GithubRepository
 
   @Test
   fun `Request is structured as expected`() = runTest {
@@ -224,7 +220,6 @@ class GithubRepositoryTest {
   }
 
   private fun TestScope.buildRepo(buildConfig: BuildConfig = TestBuildConfig) {
-    mockEngine = emptyMockEngine()
     githubRepository =
       GithubRepository(
         contexts = TestCoroutineContexts(standardDispatcher),

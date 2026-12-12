@@ -18,16 +18,17 @@ import aktual.budget.model.Amount
 import aktual.budget.model.DbMetadata
 import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.GocardlessResponses
 import aktual.test.PluggyaiResponses
 import aktual.test.SimplefinResponses
 import aktual.test.TestBudgetLocalPreferences
-import aktual.test.emptyMockEngine
 import aktual.test.latestRequest
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -39,35 +40,23 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
 import assertk.assertions.key
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.http.content.TextContent
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
 class BankSyncApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var bankSyncApi: BankSyncApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    bankSyncApi =
-      BankSyncApiImpl(
-        client = testHttpClient(mockEngine, AktualJson),
-        server = BudgetServer.Remote(SERVER_URL, TOKEN),
-        prefs = TestBudgetLocalPreferences(DbMetadata(cloudFileId = BUDGET_ID)),
-      )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val bankSyncApi =
+    BankSyncApiImpl(
+      client = testHttpClient(mockEngine, AktualJson),
+      server = BudgetServer.Remote(SERVER_URL, TOKEN),
+      prefs = TestBudgetLocalPreferences(DbMetadata(cloudFileId = BUDGET_ID)),
+    )
 
   @Test
   fun `Status request`() = runTest {

@@ -8,33 +8,28 @@ import aktual.budget.model.BudgetId
 import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
+import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContexts
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.standardDispatcher
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import io.ktor.client.engine.mock.MockEngine
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.net.NoRouteToHostException
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class BudgetListFetcherTest {
-  private lateinit var budgetListFetcher: BudgetListFetcher
-  private lateinit var mockEngine: MockEngine.Queue
+  @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-  }
+  private lateinit var budgetListFetcher: BudgetListFetcher
 
   private fun runFetcherTest(
     syncApi: SyncApi = SyncApiImpl(testHttpClient(mockEngine), SYSTEM, SERVER_URL),
@@ -43,11 +38,6 @@ class BudgetListFetcherTest {
     budgetListFetcher =
       BudgetListFetcher(syncApi = syncApi, contexts = TestCoroutineContexts(standardDispatcher))
     action()
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
   }
 
   @Test

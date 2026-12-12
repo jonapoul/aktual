@@ -11,36 +11,31 @@ import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.base64
+import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContexts
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.matchesPredicate
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import java.net.NoRouteToHostException
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class BudgetInfoFetcherTest {
-  private lateinit var budgetInfoFetcher: BudgetInfoFetcher
-  private lateinit var mockEngine: MockEngine.Queue
+  @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private lateinit var budgetInfoFetcher: BudgetInfoFetcher
 
   private fun runFetcherTest(action: suspend TestScope.() -> Unit) = runTest {
-    mockEngine = emptyMockEngine()
     val syncApi =
       SyncApiImpl(
         client = testHttpClient(mockEngine, AktualJson),

@@ -1,10 +1,11 @@
 package openstreetmap.api.client
 
 import aktual.core.model.Coordinates
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.OpenStreetMapResponses
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEmpty
@@ -12,30 +13,17 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.HttpHeaders
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
-import openstreetmap.api.OpenStreetMapApi
 import openstreetmap.api.model.Address
 import openstreetmap.api.model.Place
 
 class OpenStreetMapApiTest {
-  private lateinit var api: OpenStreetMapApi
-  private lateinit var mockEngine: MockEngine.Queue
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    api = OpenStreetMapApiImpl(testHttpClient(mockEngine, OpenStreetMapJson))
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val api = OpenStreetMapApiImpl(testHttpClient(mockEngine, OpenStreetMapJson))
 
   @Test
   fun `Request has coordinates and language`() = runTest {

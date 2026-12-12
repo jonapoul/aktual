@@ -4,32 +4,22 @@ import aktual.api.model.account.LoginRequest
 import aktual.core.model.AktualJson
 import aktual.core.model.Password
 import aktual.test.AccountResponses
-import aktual.test.emptyMockEngine
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.latestRequest
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class AccountApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var api: AccountApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    api = AccountApiImpl(client = testHttpClient(mockEngine, AktualJson), serverUrl = SERVER_URL)
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val api =
+    AccountApiImpl(client = testHttpClient(mockEngine, AktualJson), serverUrl = SERVER_URL)
 
   @Test
   fun `Header login sends raw password`() = runTest {

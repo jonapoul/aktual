@@ -11,13 +11,14 @@ import aktual.core.model.Token
 import aktual.core.utils.OpenIdRedirects
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.buildPreferences
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
 import aktual.test.unconfinedDispatcher
+import app.cash.burst.InterceptTest
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.contains
@@ -25,37 +26,23 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.content.TextContent
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.io.IOException
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import okio.FileSystem
 
 internal class LoginRequesterTest {
+  @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
+
+  private val accountApi =
+    AccountApiImpl(client = testHttpClient(mockEngine), serverUrl = EXAMPLE_URL)
   private lateinit var loginRequester: LoginRequester
   private lateinit var preferences: AppPreferences
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var fileSystem: FileSystem
-  private lateinit var accountApi: AccountApi
-
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    fileSystem = SYSTEM
-    accountApi = AccountApiImpl(client = testHttpClient(mockEngine), serverUrl = EXAMPLE_URL)
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
 
   private fun runRequesterTest(
     accountApi: AccountApi = this@LoginRequesterTest.accountApi,

@@ -2,35 +2,24 @@ package aktual.api.client
 
 import aktual.api.model.metrics.GetMetricsResponse
 import aktual.core.model.bytes
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.MetricsResponses
-import aktual.test.emptyMockEngine
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
 
 class MetricsApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var metricsApi: MetricsApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    metricsApi = MetricsApiImpl(testHttpClient(mockEngine), SERVER_URL)
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val metricsApi = MetricsApiImpl(testHttpClient(mockEngine), SERVER_URL)
 
   @Test
   fun `Parse metrics response`() = runTest {

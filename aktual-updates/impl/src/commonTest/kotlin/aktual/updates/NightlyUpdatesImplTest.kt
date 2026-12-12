@@ -2,12 +2,13 @@ package aktual.updates
 
 import aktual.core.model.BuildConfig
 import aktual.di.AppCoroutineScope
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.TestBuildConfig
 import aktual.test.TestCoroutineContexts
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
 import aktual.test.unconfinedDispatcher
+import app.cash.burst.InterceptTest
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEmpty
@@ -15,10 +16,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import github.api.client.GithubApiImpl
 import github.api.client.GithubJson
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -33,17 +31,8 @@ import kotlinx.coroutines.withTimeout
 import org.intellij.lang.annotations.Language
 
 class NightlyUpdatesImplTest {
-  private lateinit var mockEngine: MockEngine.Queue
-
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
   @Test
   fun `Finds a nightly ahead of the installed commit`() = runTest {
