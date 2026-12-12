@@ -54,6 +54,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimateScreenTransitions
 import aktual.core.ui.BackHandler
+import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.LocalNavDrawerOpener
 import aktual.core.ui.LocalPrivacyEnabled
@@ -87,6 +88,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -554,7 +556,10 @@ private fun SidebarNavLayout(
         modifier = Modifier.width(SidebarWidth).startNavBarBackground(colors.sidebarBackground),
         drawerContainerColor = colors.sidebarBackground,
         drawerContentColor = colors.sidebarItemText,
-        content = sidebar,
+        content = {
+          sidebar()
+          BottomSpacing()
+        },
       )
     }
     if (showBorder) VerticalDivider(thickness = 2.dp, color = borderColor)
@@ -654,7 +659,7 @@ private fun SideNavRail(
     contentColor = colors.sidebarItemText,
   ) {
     Column(
-      modifier = Modifier.verticalScrollWithBar(),
+      modifier = Modifier.verticalScrollWithBar(rememberScrollState(), contentPadding = Zero),
       horizontalAlignment = CenterHorizontally,
       verticalArrangement = spacedBy(4.dp),
     ) {
@@ -683,6 +688,7 @@ private fun SideNavRail(
       if (onSyncHistoryWarningClick != null) {
         WarningRailItem(Strings.syncHistoryWarningTitle, onSyncHistoryWarningClick)
       }
+      BottomSpacing()
     }
   }
 }
