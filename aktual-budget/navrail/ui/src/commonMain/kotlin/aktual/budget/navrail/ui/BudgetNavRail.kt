@@ -7,28 +7,17 @@ import aktual.budget.navrail.vm.DrawerHeaderState
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.AlertTriangle
 import aktual.core.icons.Calendar3
-import aktual.core.icons.Code
-import aktual.core.icons.Cog
-import aktual.core.icons.Download
-import aktual.core.icons.InformationOutline
-import aktual.core.icons.Key
 import aktual.core.icons.Library
-import aktual.core.icons.LockClosed
-import aktual.core.icons.Pencil1
 import aktual.core.icons.Reports
 import aktual.core.icons.Tag
 import aktual.core.icons.Tuning
 import aktual.core.icons.Upload
 import aktual.core.icons.UserGroup
-import aktual.core.icons.ViewHide
-import aktual.core.icons.ViewShow
 import aktual.core.icons.Wallet
 import aktual.core.icons.material.Home
-import aktual.core.icons.material.Logout
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.Menu
 import aktual.core.icons.material.ReceiptLong
-import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.nav.ApiKeysNavRoute
 import aktual.core.nav.BankSyncNavRoute
@@ -48,8 +37,6 @@ import aktual.core.nav.SettingsHighlight
 import aktual.core.nav.TransactionsNavRoute
 import aktual.core.nav.UserAccessNavRoute
 import aktual.core.nav.budgetTabOf
-import aktual.core.ui.AktualDropdownMenu
-import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimateScreenTransitions
@@ -57,7 +44,6 @@ import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.LocalNavDrawerOpener
-import aktual.core.ui.LocalPrivacyEnabled
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
@@ -128,7 +114,6 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -252,8 +237,8 @@ internal fun BudgetNavRail(
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
+      sidebar = sidebar,
       onSelectTab = onSelectTab,
-      onSetPrivacyMode = viewModel::setPrivacyMode,
       onAction = onMenuAction,
       modifier = modifier,
     )
@@ -398,6 +383,23 @@ private fun DrawerNavLayout(
   selectedTab: BudgetTab,
   sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
   modifier: Modifier = Modifier,
+) =
+  NavDrawer(sidebar) { openDrawer ->
+    CompositionLocalProvider(LocalNavDrawerOpener provides openDrawer) {
+      BudgetNavDisplay(
+        contributors = contributors,
+        appStack = appStack,
+        activeStack = activeStack,
+        selectedTab = selectedTab,
+        modifier = modifier.fillMaxSize().openOnSwipe(openDrawer),
+      )
+    }
+  }
+
+@Composable
+private fun NavDrawer(
+  sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+  content: @Composable (openDrawer: () -> Unit) -> Unit,
 ) {
   val drawerState = rememberDrawerState(initialValue = Closed)
   val scope = rememberCoroutineScope()
@@ -407,29 +409,21 @@ private fun DrawerNavLayout(
 
   BackHandler(enabled = drawerState.isOpen) { closeDrawer() }
 
-  // Draw the drawer from the app root so it sits above the bottom status bar
+  // Draw the drawer from the app root so it sits above the side rail and the bottom status bar
   RootOverlayContent {
     ModalNavigationDrawer(
       modifier =
         Modifier.passTouchesThrough(!drawerState.isOpen && !drawerState.isAnimationRunning),
       drawerState = drawerState,
-      // Only allow swiping to close here. Opening is handled by openOnSwipe on the content, so
-      // horizontal gestures in the content still win
+      // Only allow swiping to close here. Opening is left to the content, with openOnSwipe or a
+      // menu button, so horizontal gestures in the content still win
       gesturesEnabled = drawerState.isOpen,
       drawerContent = { BudgetDrawerSheet { sidebar(closeDrawer) } },
       content = {},
     )
   }
 
-  CompositionLocalProvider(LocalNavDrawerOpener provides openDrawer) {
-    BudgetNavDisplay(
-      contributors = contributors,
-      appStack = appStack,
-      activeStack = activeStack,
-      selectedTab = selectedTab,
-      modifier = modifier.fillMaxSize().openOnSwipe(openDrawer),
-    )
-  }
+  content(openDrawer)
 }
 
 // Children see drags first, so anything in the content that handles horizontal drags consumes
@@ -490,18 +484,17 @@ private fun SideNavLayout(
   appStack: NavStack<NavKey>,
   activeStack: NavStack<BudgetNavKey>,
   selectedTab: BudgetTab,
+  sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
   onSelectTab: (BudgetTab) -> Unit,
-  onSetPrivacyMode: (Boolean) -> Unit,
   onAction: OnAction<BudgetMenuAction>,
   modifier: Modifier = Modifier,
-) {
-  var showMenu by remember { mutableStateOf(false) }
-  Row(modifier = modifier.fillMaxSize()) {
-    Box(modifier = Modifier.zIndex(1f), contentAlignment = TopStart) {
+) =
+  NavDrawer(sidebar) { openDrawer ->
+    Row(modifier = modifier.fillMaxSize()) {
       SideNavRail(
         selectedTab = selectedTab,
         onSelectTab = onSelectTab,
-        onMenuClick = { showMenu = true },
+        onMenuClick = openDrawer,
         onPasswordWarningClick =
           if (headerState.passwordNeedsUpgrade) {
             { onAction(OpenPasswordWarning) }
@@ -515,27 +508,17 @@ private fun SideNavLayout(
             null
           },
       )
-      BudgetMenu(
-        expanded = showMenu,
-        state = headerState,
-        onSelectTab = onSelectTab,
-        onSetPrivacyMode = onSetPrivacyMode,
-        onAction = onAction,
-        onDismissRequest = { showMenu = false },
-        modifier = Modifier.align(TopEnd),
+      BudgetNavDisplay(
+        contributors = contributors,
+        appStack = appStack,
+        activeStack = activeStack,
+        selectedTab = selectedTab,
+        // The rail already keeps clear of the cutout on its side
+        modifier =
+          Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(Start)),
       )
     }
-    BudgetNavDisplay(
-      contributors = contributors,
-      appStack = appStack,
-      activeStack = activeStack,
-      selectedTab = selectedTab,
-      // The rail already keeps clear of the cutout on its side
-      modifier =
-        Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(Start)),
-    )
   }
-}
 
 // Wide windows have room to keep the drawer's content open beside the screen
 @Composable
@@ -663,6 +646,15 @@ private fun SideNavRail(
       horizontalAlignment = CenterHorizontally,
       verticalArrangement = spacedBy(4.dp),
     ) {
+      NavigationRailItem(
+        icon = { Icon(MaterialIcons.Menu, contentDescription = Strings.commonMenu) },
+        label = { Text(text = Strings.commonMenu, color = LocalContentColor.current) },
+        alwaysShowLabel = true,
+        // Secondary tabs are opened from the menu, so highlight it while one of those is showing
+        selected = selectedTab in SecondaryTabs,
+        onClick = onMenuClick,
+        colors = colors.navRailItem(),
+      )
       for (tab in PrimaryTabs) {
         NavigationRailItem(
           icon = { Icon(tab.icon(), contentDescription = tab.label()) },
@@ -673,15 +665,6 @@ private fun SideNavRail(
           colors = colors.navRailItem(),
         )
       }
-      NavigationRailItem(
-        icon = { Icon(MaterialIcons.Menu, contentDescription = Strings.commonMenu) },
-        label = { Text(text = Strings.commonMenu, color = LocalContentColor.current) },
-        alwaysShowLabel = true,
-        // secondary tabs are opened from the menu, so highlight it while one of those is showing
-        selected = selectedTab in SecondaryTabs,
-        onClick = onMenuClick,
-        colors = colors.navRailItem(),
-      )
       if (onPasswordWarningClick != null) {
         WarningRailItem(Strings.passwordWarningTitle, onPasswordWarningClick)
       }
@@ -769,156 +752,6 @@ internal fun budgetNavKeyStackSaver() =
       )
     },
   )
-
-@Suppress("LongMethod")
-@Composable
-private fun BudgetMenu(
-  expanded: Boolean,
-  state: DrawerHeaderState,
-  onDismissRequest: () -> Unit,
-  onSelectTab: (BudgetTab) -> Unit,
-  onSetPrivacyMode: (Boolean) -> Unit,
-  onAction: OnAction<BudgetMenuAction>,
-  modifier: Modifier = Modifier,
-) {
-  val isPrivacyEnabled = LocalPrivacyEnabled.current
-  Box(modifier = modifier) {
-    AktualDropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
-      for (tab in SecondaryTabs) {
-        AktualDropdownMenuItem(
-          text = tab.label(),
-          leadingIcon = tab.icon(),
-          onClick = {
-            onDismissRequest()
-            onSelectTab(tab)
-          },
-        )
-      }
-      AktualDropdownMenuItem(
-        text = Strings.budgetNavMenuRenameBudget,
-        leadingIcon = AktualIcons.Pencil1,
-        onClick = {
-          onDismissRequest()
-          onAction(RenameBudget)
-        },
-      )
-      AktualDropdownMenuItem(
-        text = Strings.budgetNavMenuExportBudget,
-        leadingIcon = AktualIcons.Download,
-        onClick = {
-          onDismissRequest()
-          onAction(ExportBudget)
-        },
-      )
-      if (state.canUpload) {
-        AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuUploadBudget,
-          leadingIcon = AktualIcons.Upload,
-          onClick = {
-            onDismissRequest()
-            onAction(UploadBudget)
-          },
-        )
-      }
-      if (state.canManageApiKeys) {
-        AktualDropdownMenuItem(
-          text = Strings.commonApiKeys,
-          leadingIcon = AktualIcons.Code,
-          onClick = {
-            onDismissRequest()
-            onAction(OpenApiKeys)
-          },
-        )
-      }
-      if (state.canManageAccess) {
-        AktualDropdownMenuItem(
-          text = Strings.userAccessTitle,
-          leadingIcon = AktualIcons.LockClosed,
-          onClick = {
-            onDismissRequest()
-            onAction(OpenUserAccess)
-          },
-        )
-      }
-      if (state.canManageUsers) {
-        AktualDropdownMenuItem(
-          text = Strings.usersTitle,
-          leadingIcon = AktualIcons.UserGroup,
-          onClick = {
-            onDismissRequest()
-            onAction(OpenUsers)
-          },
-        )
-      }
-      if (state.canChangePassword) {
-        AktualDropdownMenuItem(
-          text = Strings.commonChangePassword,
-          leadingIcon = AktualIcons.Key,
-          onClick = {
-            onDismissRequest()
-            onAction(ChangePassword)
-          },
-        )
-      }
-      AktualDropdownMenuItem(
-        text =
-          if (isPrivacyEnabled) {
-            Strings.budgetNavMenuPrivacyOff
-          } else {
-            Strings.budgetNavMenuPrivacyOn
-          },
-        leadingIcon = if (isPrivacyEnabled) AktualIcons.ViewHide else AktualIcons.ViewShow,
-        onClick = {
-          onDismissRequest()
-          onSetPrivacyMode(!isPrivacyEnabled)
-        },
-      )
-      if (state.isDemo) {
-        AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuExitDemo,
-          leadingIcon = MaterialIcons.Logout,
-          onClick = {
-            onDismissRequest()
-            onAction(ExitDemo)
-          },
-        )
-      } else {
-        AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuSwitchBudget,
-          leadingIcon = MaterialIcons.SwapHoriz,
-          onClick = {
-            onDismissRequest()
-            onAction(SwitchFile)
-          },
-        )
-        AktualDropdownMenuItem(
-          text = Strings.commonSignOut,
-          leadingIcon = MaterialIcons.Logout,
-          onClick = {
-            onDismissRequest()
-            onAction(LogOut)
-          },
-        )
-      }
-      AktualDropdownMenuItem(
-        text = Strings.commonSettings,
-        leadingIcon = AktualIcons.Cog,
-        onClick = {
-          onDismissRequest()
-          onAction(Settings)
-        },
-      )
-      AktualDropdownMenuItem(
-        text = Strings.commonAbout,
-        leadingIcon = AktualIcons.InformationOutline,
-        onClick = {
-          onDismissRequest()
-          onAction(About)
-        },
-      )
-    }
-  }
-}
 
 @TabletPreview
 @Composable
