@@ -8,13 +8,12 @@ import kotlinx.collections.immutable.ImmutableList
 sealed interface ListBudgetsState {
   /**
    * [budgets] holds every budget, unfiltered. [onDevice] and [onServer] are the ones matching
-   * [query], without [lastOpened], which shows in its own card while not searching.
+   * [query].
    */
   data class Success(
     val budgets: ImmutableList<Budget>,
     val onDevice: ImmutableList<Budget>,
     val onServer: ImmutableList<Budget>,
-    val lastOpened: Budget? = null,
     val query: String = "",
     // Fetching the server's list failed, so these are only the budgets on this device
     val isOffline: Boolean = false,

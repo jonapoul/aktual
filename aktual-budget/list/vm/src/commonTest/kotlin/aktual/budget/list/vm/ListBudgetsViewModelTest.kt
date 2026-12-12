@@ -283,32 +283,16 @@ class ListBudgetsViewModelTest {
   }
 
   @Test
-  fun `Show the last opened budget in its own card`() = runVmTest { viewModel ->
+  fun `Filter both sections by the query`() = runVmTest { viewModel ->
     seedUploaded()
     seedLocal()
-    preferences.lastOpenedBudgetId.set(LOCAL_ID)
 
     viewModel.state.test {
-      val state = awaitSuccessState { it.lastOpened != null }
-      assertThat(state.lastOpened).isEqualTo(synced())
-      assertThat(state.onDevice).containsExactly(local())
-      assertThat(state.onServer).isEmpty()
-    }
-  }
-
-  @Test
-  fun `Filter both sections by the query and hide the last opened card`() = runVmTest { viewModel ->
-    seedUploaded()
-    seedLocal()
-    preferences.lastOpenedBudgetId.set(LOCAL_ID)
-
-    viewModel.state.test {
-      awaitSuccessState { it.lastOpened != null }
+      awaitSuccessState { it.onDevice.size == 2 }
 
       viewModel.setQuery(" HOLI ")
       val state = awaitSuccessState { it.query.isNotEmpty() }
       assertThat(state.query).isEqualTo("HOLI")
-      assertThat(state.lastOpened).isNull()
       assertThat(state.onDevice).containsExactly(local())
     }
   }

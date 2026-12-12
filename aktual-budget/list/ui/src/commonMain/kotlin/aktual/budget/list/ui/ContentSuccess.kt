@@ -90,17 +90,6 @@ internal fun ContentSuccess(
       item(key = "offline") { OfflineBanner(serverName = serverName, onAction = onAction) }
     }
 
-    state.lastOpened?.let { budget ->
-      item(key = "lastOpened") {
-        LastOpenedCard(
-          modifier = Modifier.animateItem(),
-          budget = budget,
-          owner = budget.otherOwner(currentUserId),
-          onAction = onAction,
-        )
-      }
-    }
-
     val sectionArgs = SectionArgs(state.query, currentUserId, openBudgetId, onOpenChange, onAction)
     section(deviceTitle, state.onDevice, sectionArgs)
     section(serverTitle, state.onServer, sectionArgs)
@@ -227,7 +216,12 @@ internal val PreviewSuccessState =
           PreviewBudgetNeedsKey,
         )
         .toImmutableList(),
-    onDevice = persistentListOf(PreviewBudgetLocal, PreviewBudgetDetached, PreviewBudgetBroken),
+    onDevice =
+      persistentListOf(
+        PreviewBudgetSynced,
+        PreviewBudgetLocal,
+        PreviewBudgetDetached,
+        PreviewBudgetBroken,
+      ),
     onServer = persistentListOf(PreviewBudgetRemote, PreviewBudgetNeedsKey),
-    lastOpened = PreviewBudgetSynced,
   )

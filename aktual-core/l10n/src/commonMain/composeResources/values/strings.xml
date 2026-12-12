@@ -849,8 +849,6 @@
   <string name="list_budgets_owner_unassigned">Unassigned</string>
   <string name="list_budgets_section_device">On this device</string>
   <string name="list_budgets_section_server">On the server</string>
-  <string name="list_budgets_last_opened">Last opened</string>
-  <string name="list_budgets_open">Open</string>
   <string name="list_budgets_status_local">Only on this device</string>
   <string name="list_budgets_status_remote">Not downloaded</string>
   <string name="list_budgets_status_unknown">Opens offline</string>

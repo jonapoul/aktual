@@ -90,7 +90,7 @@ internal constructor(
   val query: StateFlow<String> = mutableQuery.asStateFlow()
 
   val state: StateFlow<ListBudgetsState> =
-    combine(fetchState, mutableQuery, preferences.lastOpenedBudgetId.asFlow(), ::toState)
+    combine(fetchState, mutableQuery, ::toState)
       .stateIn(
         viewModelScope,
         Eagerly,
@@ -300,22 +300,17 @@ internal constructor(
     }
   }
 
-  private fun toState(state: FetchState, query: String, lastOpenedId: BudgetId?): ListBudgetsState {
+  private fun toState(state: FetchState, query: String): ListBudgetsState {
     val trimmed = query.trim()
     return when (state) {
       is Pending -> ListBudgetsState.Loading(state.numLoadingItems)
       is Failed -> ListBudgetsState.Failure(state.reason)
       is Loaded -> {
-        val lastOpened =
-          state.budgets
-            .takeIf { trimmed.isEmpty() }
-            ?.firstOrNull { it.directoryId == lastOpenedId && it.canBeLastOpened }
-        val shown = state.budgets.filter { it != lastOpened && it.matches(trimmed) }
+        val shown = state.budgets.filter { it.matches(trimmed) }
         ListBudgetsState.Success(
           budgets = state.budgets,
           onDevice = shown.filter { it.isOnDevice }.toImmutableList(),
           onServer = shown.filterNot { it.isOnDevice }.toImmutableList(),
-          lastOpened = lastOpened,
           query = trimmed,
           isOffline = state.isOffline,
         )
