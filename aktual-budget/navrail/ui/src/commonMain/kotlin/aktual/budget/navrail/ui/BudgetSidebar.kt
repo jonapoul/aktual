@@ -129,6 +129,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -151,13 +152,22 @@ internal fun BudgetDrawerSheet(
 ) {
   ProvideSidebarColors {
     ModalDrawerSheet(
-      modifier = modifier,
+      modifier = modifier.leaveEndGap(),
       drawerContainerColor = colors.sidebarBackground,
       drawerContentColor = colors.sidebarItemText,
       content = content,
     )
   }
 }
+
+// Leaves some of the screen showing beside the drawer, so it's clear you can tap there to close it
+private fun Modifier.leaveEndGap(): Modifier = layout { measurable, constraints ->
+  val maxWidth = (constraints.maxWidth - DrawerEndGap.roundToPx()).coerceAtLeast(0)
+  val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = maxWidth))
+  layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
+
+private val DrawerEndGap = 56.dp
 
 // The built-in light theme draws the sidebar with its own palette, see sidebarColors()
 @Composable
