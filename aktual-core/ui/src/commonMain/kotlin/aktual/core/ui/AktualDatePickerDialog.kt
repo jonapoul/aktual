@@ -1,5 +1,7 @@
 package aktual.core.ui
 
+import aktual.core.ui.AktualTheme.colors
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.runtime.Composable
@@ -29,8 +31,9 @@ fun AktualDatePickerDialog(
   DatePickerDialog(
     onDismissRequest = onDismissRequest,
     confirmButton = confirmButton,
-    modifier = modifier,
+    modifier = modifier.border(Hairline, colors.modalBorder, DialogShape),
     dismissButton = dismissButton,
+    shape = DialogShape,
     properties = properties,
     content = content,
   )
