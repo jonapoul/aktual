@@ -77,7 +77,7 @@ internal constructor(
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        log.e(e) { "Failed bank sync" }
+        log.e(TAG, e) { "Failed bank sync" }
       } finally {
         mutex.unlock()
       }
@@ -250,6 +250,7 @@ internal constructor(
     }
 
   private companion object {
+    const val TAG = "BankSyncControllerImpl"
     const val SYNC_DAYS = 90
   }
 }

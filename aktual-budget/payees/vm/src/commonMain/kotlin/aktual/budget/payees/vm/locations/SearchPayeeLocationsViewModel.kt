@@ -67,7 +67,7 @@ internal constructor(
       .onStart { emit(Unit) }
       .flatMapLatest {
         combine(query, searchableLocations(), ::search).catch { e ->
-          log.e(e) { "Failed loading payee locations" }
+          log.e(TAG, e) { "Failed loading payee locations" }
           emit(Failure(e.requireMessage()))
         }
       }
@@ -126,6 +126,7 @@ internal constructor(
   )
 
   private companion object {
+    const val TAG = "SearchPayeeLocationsViewModel"
     const val KEY_QUERY = "query"
   }
 }

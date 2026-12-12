@@ -45,10 +45,10 @@ class ServerPinger(
       // Android blocks network access for backgrounded apps, so pings would just fail
       foregroundState.collectLatest { isForeground ->
         if (isForeground) {
-          log.v { "In foreground, continuing pings" }
+          log.v(TAG) { "In foreground, continuing pings" }
           pingLoop()
         } else {
-          log.v { "In background, pausing pings" }
+          log.v(TAG) { "In background, pausing pings" }
         }
       }
     }
@@ -101,6 +101,7 @@ class ServerPinger(
       .joinToString(" <- ") { "${it::class.simpleName}(${it.message})" }
 
   private companion object {
+    const val TAG = "ServerPinger"
     const val MAX_CAUSES = 5
 
     // after the first call, effectively a minimum 5sec delay between calls

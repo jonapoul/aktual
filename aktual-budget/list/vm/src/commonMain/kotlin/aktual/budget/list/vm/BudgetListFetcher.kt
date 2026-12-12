@@ -33,19 +33,19 @@ internal constructor(private val syncApi: SyncApi, private val contexts: Corouti
   private suspend fun Throwable.toFailure(): FetchBudgetsResult =
     when (this) {
       is ResponseException -> {
-        log.e(this) { "HTTP failure fetching budgets" }
+        log.e(TAG, this) { "HTTP failure fetching budgets" }
         parseResponseException(this)
       }
       is JsonConvertException -> {
-        log.e(this) { "JSON failure fetching budgets" }
+        log.e(TAG, this) { "JSON failure fetching budgets" }
         FetchBudgetsResult.InvalidResponse(requireMessage())
       }
       is IOException -> {
-        log.e(this) { "Network failure fetching budgets" }
+        log.e(TAG, this) { "Network failure fetching budgets" }
         FetchBudgetsResult.NetworkFailure(requireMessage())
       }
       else -> {
-        log.e(this) { "Failed fetching budgets" }
+        log.e(TAG, this) { "Failed fetching budgets" }
         FetchBudgetsResult.OtherFailure(requireMessage())
       }
     }
@@ -57,4 +57,8 @@ internal constructor(private val syncApi: SyncApi, private val contexts: Corouti
     } catch (e: JsonConvertException) {
       FetchBudgetsResult.OtherFailure(e.requireMessage())
     }
+
+  private companion object {
+    const val TAG = "BudgetListFetcher"
+  }
 }

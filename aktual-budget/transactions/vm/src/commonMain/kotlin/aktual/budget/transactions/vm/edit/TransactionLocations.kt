@@ -46,7 +46,7 @@ internal class TransactionLocations(
   fun autoSave(location: Deferred<Coordinates?>, payee: PayeeId) {
     budgetScope.launch {
       runSuspendCatching { location.await()?.let { save(payee, it) } }
-        .onFailure { e -> log.w(e) { "Failed auto-saving location of $payee" } }
+        .onFailure { e -> log.w(TAG, e) { "Failed auto-saving location of $payee" } }
     }
   }
 
@@ -58,5 +58,9 @@ internal class TransactionLocations(
   private suspend fun currentLocationIfAutoSaving(): Coordinates? {
     if (!securityPreferences.autoSavePayeeLocations.get()) return null
     return locationProvider.currentLocation()
+  }
+
+  private companion object {
+    const val TAG = "TransactionLocations"
   }
 }

@@ -66,7 +66,7 @@ internal constructor(
       .observeAllActive()
       .map { rows -> rows.map { AccountGroupItem(it.id, it.name.orEmpty()) }.toImmutableList() }
       .catch { e ->
-        log.e(e) { "Failed loading account groups" }
+        log.e(TAG, e) { "Failed loading account groups" }
         emit(persistentListOf())
       }
 
@@ -104,7 +104,7 @@ internal constructor(
       val names = runSuspendCatching {
         accountDao.getAllWithStatus().mapNotNull { it.name }.toPersistentSet()
       }
-        .onFailure { e -> log.e(e) { "Failed loading account names" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed loading account names" } }
         .getOrDefault(persistentSetOf())
       mutableExistingNames.update { names }
     }
@@ -143,7 +143,7 @@ internal constructor(
         eventChannel.send(CreateAccountEvent.Created(id))
       }
         .onFailure { e ->
-          log.e(e) { "Failed creating account $name" }
+          log.e(TAG, e) { "Failed creating account $name" }
           mutableSaveError.update { e.requireMessage() }
           mutableIsSaving.update { false }
         }
@@ -161,5 +161,9 @@ internal constructor(
       trimmed !in existingNames &&
       evaluateKeypadInput(balance) != null &&
       !isSaving
+  }
+
+  private companion object {
+    const val TAG = "CreateAccountViewModel"
   }
 }

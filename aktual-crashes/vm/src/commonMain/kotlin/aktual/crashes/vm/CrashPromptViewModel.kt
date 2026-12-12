@@ -36,7 +36,7 @@ internal constructor(
       val newest = repository.reports().firstOrNull() ?: return@launch
       val lastSeen = preferences.lastSeenCrash.get()
       if (lastSeen == null || newest.file.name > lastSeen.name) {
-        log.i { "Unseen crash report ${newest.file}" }
+        log.i(TAG) { "Unseen crash report ${newest.file}" }
         mutableUnseen.update { newest }
       }
     }
@@ -46,5 +46,9 @@ internal constructor(
     val report = mutableUnseen.value ?: return
     mutableUnseen.update { null }
     viewModelScope.launch { preferences.lastSeenCrash.set(report.file) }
+  }
+
+  private companion object {
+    const val TAG = "CrashPromptViewModel"
   }
 }

@@ -126,7 +126,7 @@ private fun composeApp(graph: JvmAppGraph, viewModelStoreOwner: JvmViewModelStor
         onKeyEvent = keyHandler::onKeyEvent,
         onPreviewKeyEvent = keyHandler::onPreviewKeyEvent,
         onCloseRequest = {
-          log.i { "onCloseRequest" }
+          log.i(TAG) { "onCloseRequest" }
           viewModel.onDestroy()
           exitApplication()
         },

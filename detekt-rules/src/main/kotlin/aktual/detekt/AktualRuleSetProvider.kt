@@ -2,6 +2,7 @@ package aktual.detekt
 
 import aktual.detekt.rules.InjectedRawCoroutineScope
 import aktual.detekt.rules.InvalidComposeLazyKey
+import aktual.detekt.rules.LogTagFromReceiver
 import aktual.detekt.rules.RedundantQualifier
 import aktual.detekt.rules.SetMainDispatcher
 import aktual.detekt.rules.StringPropName
@@ -19,6 +20,7 @@ class AktualRuleSetProvider : RuleSetProvider {
         listOf(
           ::InjectedRawCoroutineScope,
           ::InvalidComposeLazyKey,
+          ::LogTagFromReceiver,
           ::RedundantQualifier,
           ::SetMainDispatcher,
           ::StringPropName,

@@ -48,7 +48,7 @@ internal class BudgetDeleter(
       if (fileSystem.exists(budgetDir)) {
         withContext(contexts.io) { fileSystem.deleteRecursively(budgetDir) }
       }
-      log.d { "Successfully deleted $budgetDir" }
+      log.d(TAG) { "Successfully deleted $budgetDir" }
     }
     clearLastOpenedIfMatches(id)
   }
@@ -57,5 +57,9 @@ internal class BudgetDeleter(
     if (preferences.lastOpenedBudgetId.get() == id) {
       preferences.lastOpenedBudgetId.delete()
     }
+  }
+
+  private companion object {
+    const val TAG = "BudgetDeleter"
   }
 }

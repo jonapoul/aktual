@@ -72,7 +72,7 @@ internal constructor(
         months.toState(selected, current)
       }
       .catch { e ->
-        log.e(e) { "Failed loading $category history" }
+        log.e(TAG, e) { "Failed loading $category history" }
         emit(Failed)
       }
       .stateIn(viewModelScope, Eagerly, Loading)
@@ -87,7 +87,7 @@ internal constructor(
   fun setHidden(hidden: Boolean) {
     viewModelScope.launch {
       runSuspendCatching { writer.setCategoryHidden(category, hidden) }
-        .onFailure { e -> log.e(e) { "Failed to set $category hidden = $hidden" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed to set $category hidden = $hidden" } }
     }
   }
 
@@ -126,6 +126,7 @@ internal constructor(
   }
 
   private companion object {
+    const val TAG = "BudgetCategoryViewModel"
     const val HISTORY_MONTHS = 12
 
     // Twelve months ending at the given one, inside the budget's bounds

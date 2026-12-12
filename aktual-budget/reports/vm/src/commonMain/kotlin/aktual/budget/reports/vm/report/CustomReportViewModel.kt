@@ -115,7 +115,7 @@ internal constructor(
     if (draft == config) return
     isEditing.update { false }
     viewModelScope.launch {
-      log.d { "Saving custom report ${saved.meta.id}" }
+      log.d(TAG) { "Saving custom report ${saved.meta.id}" }
       sync.update(saved.meta.id, config, draft)
     }
   }
@@ -125,10 +125,10 @@ internal constructor(
     viewModelScope.launch {
       val error = sync.validateName(name, id)
       if (error == null) {
-        log.d { "Renaming custom report $id to $name" }
+        log.d(TAG) { "Renaming custom report $id to $name" }
         dashboardSync.renameCustomReport(id, name)
       } else {
-        log.w { "Can't rename $id to '$name': $error" }
+        log.w(TAG) { "Can't rename $id to '$name': $error" }
       }
     }
   }
@@ -175,6 +175,7 @@ internal constructor(
   }
 
   private companion object {
+    const val TAG = "CustomReportViewModel"
     const val STOP_TIMEOUT_MS = 5_000L
   }
 }

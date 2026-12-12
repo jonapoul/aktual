@@ -187,7 +187,7 @@ class LoginViewModel(
       timeoutJob?.cancel()
       timeoutJob = null
 
-      log.d { "Login result = $result" }
+      log.d(TAG) { "Login result = $result" }
       mutableIsLoading.update { false }
 
       when (result) {
@@ -202,7 +202,7 @@ class LoginViewModel(
     }
     timeoutJob = viewModelScope.launch {
       delay(5.seconds)
-      log.w { "Login timed out" }
+      log.w(TAG) { "Login timed out" }
       mutableIsLoading.update { false }
       mutableEvents.tryEmit(Timeout)
       cancelJobs()
@@ -214,5 +214,9 @@ class LoginViewModel(
     loginJob = null
     timeoutJob?.cancel()
     timeoutJob = null
+  }
+
+  private companion object {
+    const val TAG = "LoginViewModel"
   }
 }

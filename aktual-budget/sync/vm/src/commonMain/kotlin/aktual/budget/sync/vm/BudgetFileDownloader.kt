@@ -46,12 +46,12 @@ internal constructor(
         }
       }
     } catch (e: ResponseException) {
-      log.e(e) { "HTTP failure downloading $id" }
+      log.e(TAG, e) { "HTTP failure downloading $id" }
       deleteDir(id)
       with(e.response.status) { emit(Failure.Http(value, description, Zero)) }
       return
     } catch (e: IOException) {
-      log.e(e) { "Failed fetching initial download request for $id" }
+      log.e(TAG, e) { "Failed fetching initial download request for $id" }
       deleteDir(id)
       emit(Failure.IO(e.requireMessage(), Zero))
       return
@@ -69,5 +69,9 @@ internal constructor(
       val dir = directory(id, server)
       fileSystem.deleteRecursively(dir)
     }
+  }
+
+  private companion object {
+    const val TAG = "BudgetFileDownloader"
   }
 }

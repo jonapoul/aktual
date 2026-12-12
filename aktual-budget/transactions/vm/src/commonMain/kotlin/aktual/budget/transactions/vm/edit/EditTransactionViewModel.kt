@@ -607,7 +607,7 @@ internal constructor(
         if (coordinates == null) mutableEvents.tryEmit(LocationUnavailable) else action(coordinates)
       }
         .onFailure { e ->
-          log.w(e) { "Failed using location" }
+          log.w(TAG, e) { "Failed using location" }
           mutableEvents.tryEmit(LocationUnavailable)
         }
         .finally { mutableLocation.update { it.copy(isWorking = false) } }
@@ -648,7 +648,7 @@ internal constructor(
   fun setSyncTransferDate(enabled: Boolean) {
     viewModelScope.launch {
       runSuspendCatching { preferences.setSyncTransferDate(enabled) }
-        .onFailure { e -> log.e(e) { "Failed saving sync-transfer-date" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed saving sync-transfer-date" } }
     }
   }
 
@@ -690,7 +690,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { saver.createTag(tag) }
         .onFailure { e ->
-          log.e(e) { "Failed creating tag $tag" }
+          log.e(TAG, e) { "Failed creating tag $tag" }
           mutableError.update { EditTransactionError.CreatingTag(e.requireMessage()) }
         }
     }
@@ -806,7 +806,7 @@ internal constructor(
         mutableEvents.tryEmit(event)
       }
         .onFailure { e ->
-          log.e(e) { "Failed merging unused payees into ${unused.target.id}" }
+          log.e(TAG, e) { "Failed merging unused payees into ${unused.target.id}" }
           mutableUnusedPayees.update { null }
           mutableEvents.tryEmit(MergePayeesFailed)
         }
@@ -849,7 +849,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching(save)
         .onFailure { e ->
-          log.e(e) { "Failed saving $target" }
+          log.e(TAG, e) { "Failed saving $target" }
           mutableError.update { EditTransactionError.Saving(e.requireMessage()) }
         }
         .finally { mutableIsWorking.update { false } }
@@ -869,7 +869,7 @@ internal constructor(
       }
         .onFailure { e ->
           isDeleted = false
-          log.e(e) { "Failed deleting $target" }
+          log.e(TAG, e) { "Failed deleting $target" }
           mutableError.update { EditTransactionError.Deleting(e.requireMessage()) }
         }
         .finally { mutableIsWorking.update { false } }
@@ -908,6 +908,10 @@ internal constructor(
   )
 
   private data class BalanceBefore(val position: BalancePosition, val amount: Amount)
+
+  private companion object {
+    const val TAG = "EditTransactionViewModel"
+  }
 }
 
 // Where the user last looked for nearby payees

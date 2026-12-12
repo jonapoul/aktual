@@ -4,6 +4,8 @@ aktual:
     active: true
   InvalidComposeLazyKey:
     active: true
+  LogTagFromReceiver:
+    active: true
   RedundantQualifier:
     active: true
   SetMainDispatcher:

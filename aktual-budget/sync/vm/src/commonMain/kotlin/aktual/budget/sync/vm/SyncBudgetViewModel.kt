@@ -155,13 +155,13 @@ internal constructor(
       logStates()
 
       if (userFile == null || downloadedPath == null) {
-        log.w { "Failed syncing?" }
+        log.w(TAG) { "Failed syncing?" }
         return@launch
       }
 
       setStepState(ValidatingDatabase, IndefiniteProgress)
 
-      log.i { "Succeeded syncing: $userFile and $downloadedPath" }
+      log.i(TAG) { "Succeeded syncing: $userFile and $downloadedPath" }
       val decryptResult = decrypter.decrypt(budgetId, userFile, downloadedPath)
       handleDecryptResult(decryptResult, downloadedPath, userFile.encryptMeta, userFile)
     }
@@ -266,6 +266,8 @@ internal constructor(
   )
 
   private companion object {
+    const val TAG = "SyncBudgetViewModel"
+
     fun defaultStates() =
       persistentMapOf(
         FetchingFileInfo to SyncStepState.NotStarted,

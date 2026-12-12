@@ -57,6 +57,7 @@ class LogTest {
     logger.assertLatest(priority = ASSERT, tag = "LogTest", message = "PANIC")
   }
 
+  @Suppress("LogTagFromReceiver")
   @Test
   fun `Grab tag from the wrapper class inside apply block`() {
     val myString = "abc-123"
@@ -64,5 +65,29 @@ class LogTest {
     myString.apply { log.i { "my log message" } }
 
     logger.assertLatest(priority = INFO, tag = "String", message = "my log message")
+  }
+
+  @Test
+  fun `Grab tag from the receiver inside an extension function`() {
+    "abc-123".logFromReceiver()
+    logger.assertLatest(priority = INFO, tag = "String", message = "from receiver")
+
+    "abc-123".logFromReceiver(tag = "CustomTag")
+    logger.assertLatest(priority = INFO, tag = "CustomTag", message = "from receiver")
+  }
+
+  @Test
+  fun `Grab tag from the outer class inside a companion object`() {
+    logFromCompanion()
+    logger.assertLatest(priority = INFO, tag = "LogTest", message = "from companion")
+
+    logFromCompanion(tag = "CustomTag")
+    logger.assertLatest(priority = INFO, tag = "CustomTag", message = "from companion")
+  }
+
+  private fun String.logFromReceiver(tag: String? = null) = log.i(tag) { "from receiver" }
+
+  private companion object {
+    fun logFromCompanion(tag: String? = null) = log.i(tag) { "from companion" }
   }
 }

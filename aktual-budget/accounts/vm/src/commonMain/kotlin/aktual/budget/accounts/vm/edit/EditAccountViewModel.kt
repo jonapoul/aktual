@@ -82,7 +82,7 @@ internal constructor(
       }
       .onEach(::seed)
       .catch { e ->
-        log.e(e) { "Failed loading account $accountId" }
+        log.e(TAG, e) { "Failed loading account $accountId" }
         loadError.update { e.requireMessage() }
       }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
@@ -111,7 +111,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { save(original, edits) }
         .onFailure { e ->
-          log.e(e) { "Failed saving account $accountId" }
+          log.e(TAG, e) { "Failed saving account $accountId" }
           saveError.update { e.requireMessage() }
           isSaving.update { false }
         }
@@ -137,7 +137,7 @@ internal constructor(
   fun undo(undo: AccountUndo) {
     budgetScope.launch {
       runSuspendCatching { writer.undo(undo) }
-        .onFailure { e -> log.e(e) { "Failed undoing edit of $accountId" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed undoing edit of $accountId" } }
     }
   }
 
@@ -213,5 +213,9 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(accountId: AccountId): EditAccountViewModel
+  }
+
+  private companion object {
+    const val TAG = "EditAccountViewModel"
   }
 }

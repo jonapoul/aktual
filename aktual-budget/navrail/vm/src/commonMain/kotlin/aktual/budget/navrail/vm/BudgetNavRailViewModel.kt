@@ -101,7 +101,11 @@ internal constructor(
   fun rename(name: String) {
     viewModelScope.launch {
       runSuspendCatching { renamer.rename(name) }
-        .onFailure { e -> log.e(e) { "Failed renaming budget" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed renaming budget" } }
     }
+  }
+
+  private companion object {
+    const val TAG = "BudgetNavRailViewModel"
   }
 }

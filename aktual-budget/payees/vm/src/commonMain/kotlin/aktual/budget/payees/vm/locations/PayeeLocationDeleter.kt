@@ -30,7 +30,7 @@ internal class PayeeLocationDeleter(
         mutableEvents.tryEmit(Deleted(id))
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting location $id" }
+          log.e(TAG, e) { "Failed deleting location $id" }
           mutableEvents.tryEmit(DeleteFailed)
         }
     }
@@ -41,9 +41,13 @@ internal class PayeeLocationDeleter(
     budgetScope.launch {
       runSuspendCatching { locations.restore(id) }
         .onFailure { e ->
-          log.e(e) { "Failed restoring location $id" }
+          log.e(TAG, e) { "Failed restoring location $id" }
           mutableEvents.tryEmit(RestoreFailed)
         }
     }
+  }
+
+  private companion object {
+    const val TAG = "PayeeLocationDeleter"
   }
 }

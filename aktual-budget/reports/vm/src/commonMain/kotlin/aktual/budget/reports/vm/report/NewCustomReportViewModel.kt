@@ -118,13 +118,13 @@ internal constructor(
     job = viewModelScope.launch {
       val error = reports.validateName(name)
       if (error != null) {
-        log.w { "Can't save custom report as '$name': $error" }
+        log.w(TAG) { "Can't save custom report as '$name': $error" }
         return@launch
       }
 
       val reportId = uuidGenerator(::CustomReportId)
       val widgetId = uuidGenerator(::WidgetId)
-      log.d { "Creating custom report $reportId with widget $widgetId on page $page" }
+      log.d(TAG) { "Creating custom report $reportId with widget $widgetId on page $page" }
       reports.insert(reportId, name, config)
       val meta =
         DbJson.encodeToJsonElement(CustomReportMeta.serializer(), CustomReportMeta(reportId))
@@ -141,6 +141,7 @@ internal constructor(
   }
 
   private companion object {
+    const val TAG = "NewCustomReportViewModel"
     const val STOP_TIMEOUT_MS = 5_000L
   }
 }

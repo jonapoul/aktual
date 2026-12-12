@@ -99,7 +99,7 @@ internal constructor(
       }
         .finally { mutableResetting.update { null } }
         .getOrElse { e ->
-          log.e(e) { "Failed resetting $source" }
+          log.e(TAG, e) { "Failed resetting $source" }
           BankSyncProvidersEvent.ResetFailed(SetupError.Other(e.requireMessage()))
         }
       mutableEvents.emit(event)
@@ -135,6 +135,8 @@ internal constructor(
     }
 
   private companion object {
+    const val TAG = "BankSyncProvidersViewModel"
+
     // As upstream lists them
     val PROVIDERS: List<AccountSyncSource> =
       listOf(GoCardless, EnableBanking, SimpleFin, PluggyAi, Akahu)

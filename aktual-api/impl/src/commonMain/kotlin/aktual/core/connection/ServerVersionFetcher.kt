@@ -43,7 +43,7 @@ class ServerVersionFetcher(
       // Fetched again on resume, in case the server was updated while the app was in the
       // background
       combine(pingStateHolder, foregroundState, ::Pair).collectLatest { (state, isForeground) ->
-        log.v { "ServerVersionFetcher collected $state, foreground=$isForeground" }
+        log.v(TAG) { "ServerVersionFetcher collected $state, foreground=$isForeground" }
         when {
           state != Success -> versionsStateHolder.set(null)
           isForeground -> fetchVersionUntilSuccess()
@@ -81,6 +81,8 @@ class ServerVersionFetcher(
   }
 
   private companion object {
+    const val TAG = "ServerVersionFetcher"
+
     val RETRY_DELAY = 3.seconds
   }
 

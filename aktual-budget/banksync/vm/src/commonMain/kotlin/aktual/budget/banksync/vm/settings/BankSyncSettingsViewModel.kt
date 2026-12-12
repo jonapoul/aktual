@@ -90,7 +90,7 @@ internal constructor(
   init {
     viewModelScope.launch {
       runSuspendCatching(::load).onFailure { e ->
-        log.e(e) { "Failed loading bank sync settings for $account" }
+        log.e(TAG, e) { "Failed loading bank sync settings for $account" }
         mutableFailure.update { BankSyncSettingsState.Failure(e.requireMessage()) }
       }
     }
@@ -129,7 +129,7 @@ internal constructor(
   fun save() {
     viewModelScope.launch {
       runSuspendCatching(::saveSettings).onFailure { e ->
-        log.e(e) { "Failed saving bank sync settings for $account" }
+        log.e(TAG, e) { "Failed saving bank sync settings for $account" }
         mutableEvents.emit(BankSyncSettingsEvent.SaveFailed(e.requireMessage()))
       }
     }
@@ -149,7 +149,7 @@ internal constructor(
         mutableEvents.emit(Unlinked)
       }
         .onFailure { e ->
-          log.e(e) { "Failed unlinking $account" }
+          log.e(TAG, e) { "Failed unlinking $account" }
           mutableEvents.emit(BankSyncSettingsEvent.UnlinkFailed(e.requireMessage()))
         }
     }
@@ -189,4 +189,8 @@ internal constructor(
         )
       }
       .toImmutableList()
+
+  private companion object {
+    const val TAG = "BankSyncSettingsViewModel"
+  }
 }

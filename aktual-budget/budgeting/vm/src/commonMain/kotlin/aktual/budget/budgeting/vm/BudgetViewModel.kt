@@ -188,7 +188,8 @@ internal constructor(
     if (lastUndo !== token) return
     lastUndo = null
     viewModelScope.launch {
-      runSuspendCatching { writer.undo(token) }.onFailure { e -> log.e(e) { "Failed to undo" } }
+      runSuspendCatching { writer.undo(token) }
+        .onFailure { e -> log.e(TAG, e) { "Failed to undo" } }
     }
   }
 
@@ -241,7 +242,7 @@ internal constructor(
         lastUndo = token
         mutableEvents.tryEmit(BudgetEvent.Updated(token))
       }
-        .onFailure { e -> log.e(e) { "Failed to $description" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed to $description" } }
     }
   }
 
@@ -271,7 +272,7 @@ internal constructor(
         }
       }
       .catch { e ->
-        log.e(e) { "Failed loading budget for $month" }
+        log.e(TAG, e) { "Failed loading budget for $month" }
         emit(Failed)
       }
 
@@ -459,6 +460,7 @@ internal constructor(
     set(key, this[key] != true)
 
   private companion object {
+    const val TAG = "BudgetViewModel"
     const val MAX_MONTH_COUNT = 4
   }
 }

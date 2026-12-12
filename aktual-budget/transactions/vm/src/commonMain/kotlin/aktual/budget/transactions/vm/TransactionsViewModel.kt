@@ -152,7 +152,7 @@ internal constructor(
     } else {
       loader
         .observeClearedBalances(accountId)
-        .catch { e -> log.w(e) { "Failed loading cleared balances of $accountId" } }
+        .catch { e -> log.w(TAG, e) { "Failed loading cleared balances of $accountId" } }
         .stateIn(viewModelScope, Eagerly, initialValue = null)
     }
 
@@ -273,7 +273,7 @@ internal constructor(
     // Ignore the first item from the flow, that'll be the initial table state.
     viewModelScope.launch {
       loader.observeChanges().drop(count = 1).collect {
-        log.d { "Transactions table updated, invalidating paging source..." }
+        log.d(TAG) { "Transactions table updated, invalidating paging source..." }
         currentPagingSource?.invalidate()
       }
     }
@@ -299,7 +299,7 @@ internal constructor(
     val account = accountId ?: return
     viewModelScope.launch {
       runSuspendCatching { display.setAccountOption(account, option, enabled) }
-        .onFailure { e -> log.w(e) { "Failed setting $option" } }
+        .onFailure { e -> log.w(TAG, e) { "Failed setting $option" } }
     }
   }
 
@@ -339,7 +339,7 @@ internal constructor(
     val applied = savedFiltersState.value.applied ?: return
     viewModelScope.launch {
       runSuspendCatching { savedFilters.delete(applied.id) }
-        .onFailure { e -> log.e(e) { "Failed deleting filter ${applied.id}" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed deleting filter ${applied.id}" } }
     }
   }
 
@@ -347,7 +347,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { onSaveFilterResult(save()) }
         .onFailure { e ->
-          log.e(e) { "Failed saving filter" }
+          log.e(TAG, e) { "Failed saving filter" }
           mutableEvents.trySend(SaveFilterFailed)
         }
     }
@@ -378,11 +378,11 @@ internal constructor(
     deleteJob = viewModelScope.launch {
       runSuspendCatching {
         val loginRemoved = actions.deleteAccount(account)
-        log.i { "Deleted account $account" }
+        log.i(TAG) { "Deleted account $account" }
         mutableEvents.trySend(if (loginRemoved) AccountDeleted else AccountDeletedBankLoginKept)
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting account $account" }
+          log.e(TAG, e) { "Failed deleting account $account" }
           mutableEvents.trySend(DeleteAccountFailed)
         }
     }
@@ -393,11 +393,11 @@ internal constructor(
     deleteTransactionJob = viewModelScope.launch {
       runSuspendCatching {
         actions.deleteTransaction(id)
-        log.i { "Deleted transaction $id" }
+        log.i(TAG) { "Deleted transaction $id" }
         mutableEvents.trySend(TransactionDeleted)
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting transaction $id" }
+          log.e(TAG, e) { "Failed deleting transaction $id" }
           mutableEvents.trySend(DeleteTransactionFailed)
         }
     }
@@ -447,7 +447,7 @@ internal constructor(
       mutableReconcileBusy.update { true }
       runSuspendCatching(block)
         .onFailure { e ->
-          log.e(e) { failure }
+          log.e(TAG, e) { failure }
           mutableEvents.trySend(ReconcileFailed)
         }
         .finally { mutableReconcileBusy.update { false } }
@@ -461,6 +461,10 @@ internal constructor(
 
   // As the bank sync screen decides it
   private fun Accounts.isLinked() = account_sync_source != null && account_id != null
+
+  private companion object {
+    const val TAG = "TransactionsViewModel"
+  }
 }
 
 private const val STOP_TIMEOUT_MS = 5_000L

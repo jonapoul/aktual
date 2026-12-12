@@ -94,7 +94,7 @@ internal constructor(
           }
           .onStart<ListSchedulesState> { emit(Loading) }
           .catch { e ->
-            log.e(e) { "Failed loading schedules" }
+            log.e(TAG, e) { "Failed loading schedules" }
             emit(Failure(e.requireMessage()))
           }
       }
@@ -121,10 +121,10 @@ internal constructor(
       runSuspendCatching {
         budgetSync(schedule.tombstones(::tombstone))
         mutableEvents.tryEmit(ListSchedulesEvent.Deleted(schedule))
-        log.i { "Deleted schedule ${schedule.id}" }
+        log.i(TAG) { "Deleted schedule ${schedule.id}" }
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting schedule ${schedule.id}" }
+          log.e(TAG, e) { "Failed deleting schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.DeleteFailed(schedule))
         }
     }
@@ -134,10 +134,10 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching {
         budgetSync(schedule.tombstones(::untombstone))
-        log.i { "Restored schedule ${schedule.id}" }
+        log.i(TAG) { "Restored schedule ${schedule.id}" }
       }
         .onFailure { e ->
-          log.e(e) { "Failed restoring schedule ${schedule.id}" }
+          log.e(TAG, e) { "Failed restoring schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.RestoreFailed(schedule))
         }
     }
@@ -150,7 +150,7 @@ internal constructor(
         mutableEvents.tryEmit(ListSchedulesEvent.Completed(schedule))
       }
         .onFailure { e ->
-          log.e(e) { "Failed completing schedule ${schedule.id}" }
+          log.e(TAG, e) { "Failed completing schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.CompleteFailed(schedule))
         }
     }
@@ -160,7 +160,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { writer.uncomplete(schedule.id) }
         .onFailure { e ->
-          log.e(e) { "Failed undoing completion of schedule ${schedule.id}" }
+          log.e(TAG, e) { "Failed undoing completion of schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.RestoreFailed(schedule))
         }
     }
@@ -170,7 +170,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { writer.restart(schedule.id) }
         .onFailure { e ->
-          log.e(e) { "Failed restarting schedule ${schedule.id}" }
+          log.e(TAG, e) { "Failed restarting schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.RestartFailed(schedule))
         }
     }
@@ -183,7 +183,7 @@ internal constructor(
         mutableEvents.tryEmit(ListSchedulesEvent.Posted(schedule, posted))
       }
         .onFailure { e ->
-          log.e(e) { "Failed posting schedule ${schedule.id}" }
+          log.e(TAG, e) { "Failed posting schedule ${schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.PostFailed(schedule))
         }
     }
@@ -193,7 +193,7 @@ internal constructor(
     viewModelScope.launch {
       runSuspendCatching { poster.unpost(event.posted) }
         .onFailure { e ->
-          log.e(e) { "Failed undoing post of schedule ${event.schedule.id}" }
+          log.e(TAG, e) { "Failed undoing post of schedule ${event.schedule.id}" }
           mutableEvents.tryEmit(ListSchedulesEvent.UnpostFailed(event.schedule))
         }
     }
@@ -226,6 +226,10 @@ internal constructor(
         Status -> compareBy { it.status.ordinal }
       }
     return direction.apply(byField).thenBy { it.nextDate }
+  }
+
+  private companion object {
+    const val TAG = "ListSchedulesViewModel"
   }
 }
 

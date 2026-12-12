@@ -57,7 +57,7 @@ class AppLockManager(
             else -> state
           }.also { newValue ->
             if (newValue != state) {
-              log.d { "AppLockManager state $state -> $newValue" }
+              log.d(TAG) { "AppLockManager state $state -> $newValue" }
             }
           }
         }
@@ -112,5 +112,9 @@ class AppLockManager(
     isAuthenticating = false
     mutableIsUnavailable.update { false }
     scope.launch { preferences.appLockEnabled.set(false) }
+  }
+
+  private companion object {
+    const val TAG = "AppLockManager"
   }
 }

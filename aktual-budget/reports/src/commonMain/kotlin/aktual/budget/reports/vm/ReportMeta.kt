@@ -27,6 +27,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import org.intellij.lang.annotations.Language
 
+private const val TAG = "ReportMeta"
+
 // From packages/loot-core/src/types/models/dashboard.ts
 @Immutable
 sealed interface ReportMeta {
@@ -246,7 +248,7 @@ fun String.toYearMonthOrNull(): YearMonth? =
     try {
       LocalDate.parse(this).yearMonth
     } catch (e: IllegalArgumentException) {
-      log.e(e) { "Failed decoding $this as YearMonth or LocalDate" }
+      log.e(TAG, e) { "Failed decoding $this as YearMonth or LocalDate" }
       null
     }
   }

@@ -88,7 +88,7 @@ internal constructor(
       .observe()
       .map(::toState)
       .catch { e ->
-        log.e(e) { "Failed loading payee $payeeId" }
+        log.e(TAG, e) { "Failed loading payee $payeeId" }
         emit(Failure(e.requireMessage()))
       }
       .stateIn(viewModelScope, Eagerly, initialValue = Loading)
@@ -170,7 +170,7 @@ internal constructor(
         mutableEvents.tryEmit(EditPayeeEvent.LocationDeleted(id))
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting location $id" }
+          log.e(TAG, e) { "Failed deleting location $id" }
           mutableEvents.tryEmit(LocationDeleteFailed)
         }
     }
@@ -183,7 +183,7 @@ internal constructor(
     budgetScope.launch {
       runSuspendCatching { payeeLocations.restore(id) }
         .onFailure { e ->
-          log.e(e) { "Failed restoring location $id" }
+          log.e(TAG, e) { "Failed restoring location $id" }
           mutableEvents.tryEmit(LocationRestoreFailed)
         }
     }
@@ -193,7 +193,7 @@ internal constructor(
     viewModelScope.launch {
       mutableSaveError.update { null }
       runSuspendCatching(::saveImpl).onFailure { e ->
-        log.e(e) { "Failed saving payee $payeeId" }
+        log.e(TAG, e) { "Failed saving payee $payeeId" }
         mutableSaveError.update { e.requireMessage() }
       }
     }
@@ -224,5 +224,9 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(payeeId: PayeeId): EditPayeeViewModel
+  }
+
+  private companion object {
+    const val TAG = "EditPayeeViewModel"
   }
 }

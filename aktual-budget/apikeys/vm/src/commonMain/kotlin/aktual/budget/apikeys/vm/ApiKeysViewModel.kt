@@ -78,7 +78,7 @@ internal constructor(
       val response = runSuspendCatching {
         api.create(name.trim(), listOf(budget), permissions)
       }
-        .onFailure { e -> log.e(e) { "Failed creating API key" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed creating API key" } }
         .getOrNull()
       when {
         response is Success -> {
@@ -106,7 +106,7 @@ internal constructor(
       val response = runSuspendCatching {
         api.revoke(sheet.key.id)
       }
-        .onFailure { e -> log.e(e) { "Failed revoking API key" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed revoking API key" } }
         .getOrNull()
       // Not found means it's already gone, e.g. revoked from another device
       if (response is Success || response is Failed && response.reason == ApiKeyNotFound) {
@@ -149,4 +149,8 @@ internal constructor(
       created = Instant.fromEpochSeconds(createdAtSeconds).toLocalDateTime(timeZones.get()).date,
       canSyncSharedBanks = BankSyncGlobal in permissions,
     )
+
+  private companion object {
+    const val TAG = "ApiKeysViewModel"
+  }
 }

@@ -48,7 +48,7 @@ internal class UnusedPayeesFinder(
         event.rename?.let { renameRules.undo(it) }
         payeeMerger.undo(event.merge)
       }
-        .onFailure { e -> log.e(e) { "Failed undoing merge into ${event.payees.target.id}" } }
+        .onFailure { e -> log.e(TAG, e) { "Failed undoing merge into ${event.payees.target.id}" } }
     }
   }
 
@@ -86,5 +86,9 @@ internal class UnusedPayeesFinder(
     val parent = fields.payee.takeIf { it != before.fields.payee }
     val parts = parts.filter { it.payee != oldParts[it.id] }.map { it.payee }
     return (listOf(parent) + parts).filterNotNull()
+  }
+
+  private companion object {
+    const val TAG = "UnusedPayeesFinder"
   }
 }

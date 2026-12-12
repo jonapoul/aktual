@@ -69,7 +69,7 @@ internal constructor(
     mutableState.update { Loading }
     viewModelScope.launch {
       val changePasswordResult = passwordChanger.submit(password)
-      log.d { "result = $changePasswordResult" }
+      log.d(TAG) { "result = $changePasswordResult" }
       val newState: ChangePasswordState =
         when (changePasswordResult) {
           Success -> Success
@@ -81,7 +81,7 @@ internal constructor(
       mutableState.update { newState }
 
       if (changePasswordResult is Success) {
-        log.d { "Logging in..." }
+        log.d(TAG) { "Logging in..." }
         val loginResult = loginRequester.logIn(password)
         handleLoginResult(loginResult)
       }
@@ -101,6 +101,8 @@ internal constructor(
     p1.isNotEmpty() && p2.isNotEmpty() && p1 == p2
 
   private companion object {
+    const val TAG = "ChangePasswordViewModel"
+
     val SUCCESS_DELAY = 1.seconds
   }
 }

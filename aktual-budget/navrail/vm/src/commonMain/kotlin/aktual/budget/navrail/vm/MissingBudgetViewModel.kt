@@ -57,7 +57,7 @@ internal constructor(
     detach()
     viewModelScope.launch {
       val result = uploader.upload()
-      log.i { "Uploaded missing budget again: $result" }
+      log.i(TAG) { "Uploaded missing budget again: $result" }
       upload.update {
         when (result) {
           Success -> Idle
@@ -106,6 +106,8 @@ internal constructor(
   }
 
   private companion object {
+    const val TAG = "MissingBudgetViewModel"
+
     val DETACHED_KEYS = listOf(CloudFileId, GroupId, LastSyncedTimestamp)
   }
 }

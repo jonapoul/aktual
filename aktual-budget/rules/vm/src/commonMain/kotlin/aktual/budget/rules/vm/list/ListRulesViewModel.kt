@@ -93,7 +93,7 @@ internal constructor(
           .filterNotNull()
           .onStart<ListRulesState> { emit(Loading) }
           .catch { e ->
-            log.e(e) { "Failed loading all rules" }
+            log.e(TAG, e) { "Failed loading all rules" }
             emit(Failure(e.requireMessage()))
           }
       }
@@ -158,6 +158,7 @@ internal constructor(
   private data class SearchableRules(val rules: List<SearchableRule>, val hasText: Boolean)
 
   private companion object {
+    const val TAG = "ListRulesViewModel"
     const val KEY_QUERY = "query"
     const val KEY_PAYEE = "payee"
   }

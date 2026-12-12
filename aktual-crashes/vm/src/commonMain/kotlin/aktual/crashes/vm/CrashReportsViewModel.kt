@@ -45,7 +45,7 @@ internal constructor(
 
   fun delete(file: CrashFile) {
     viewModelScope.launch {
-      log.i { "Deleting crash report $file" }
+      log.i(TAG) { "Deleting crash report $file" }
       repository.delete(file)
       load()
     }
@@ -53,9 +53,13 @@ internal constructor(
 
   fun deleteAll() {
     viewModelScope.launch {
-      log.i { "Deleting all crash reports" }
+      log.i(TAG) { "Deleting all crash reports" }
       repository.deleteAll()
       load()
     }
+  }
+
+  private companion object {
+    const val TAG = "CrashReportsViewModel"
   }
 }

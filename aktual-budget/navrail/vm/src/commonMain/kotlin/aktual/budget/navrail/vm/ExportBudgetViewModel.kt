@@ -66,7 +66,7 @@ internal constructor(
           mutableState.update { Idle }
         }
           .onFailure { e ->
-            log.e(e) { "Failed exporting budget" }
+            log.e(TAG, e) { "Failed exporting budget" }
             mutableState.update { ExportBudgetState.Failed(e.requireMessage()) }
           }
       } finally {
@@ -89,6 +89,10 @@ internal constructor(
     exportJob?.cancel()
     exportJob = null
     mutableState.update { Idle }
+  }
+
+  private companion object {
+    const val TAG = "ExportBudgetViewModel"
   }
 }
 

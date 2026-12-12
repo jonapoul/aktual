@@ -164,7 +164,7 @@ internal constructor(
 
         // Not nameable
         is MarkdownReportMeta,
-        is UnsupportedReportMeta -> log.w { "Can't rename ${item.id}: $meta" }
+        is UnsupportedReportMeta -> log.w(TAG) { "Can't rename ${item.id}: $meta" }
 
         // Named, but it's stored in a separate table
         is CustomReportMeta -> renameCustomReport(meta.id, name)
@@ -213,4 +213,8 @@ internal constructor(
   }
 
   fun observeChartData(item: DashboardItem): Flow<ChartData> = chartDataLoader.load(item.meta)
+
+  private companion object {
+    const val TAG = "ReportsDashboardViewModel"
+  }
 }

@@ -146,7 +146,7 @@ internal constructor(
         tagsDao.getTag(tagId)?.toTagItem()
       }
         .getOrElse { e ->
-          log.e(e) { "Failed loading tag $tagId" }
+          log.e(TAG, e) { "Failed loading tag $tagId" }
           mutableFailure.update { EditTagState.Failure(cause = e.requireMessage()) }
           return@launch
         }
@@ -207,7 +207,7 @@ internal constructor(
     viewModelScope.launch {
       mutableSaveError.update { null }
       runSuspendCatching(::saveImpl).onFailure { e ->
-        log.e(e) { "Failed saving tag $tagId" }
+        log.e(TAG, e) { "Failed saving tag $tagId" }
         mutableSaveError.update { e.requireMessage() }
       }
     }
@@ -282,5 +282,9 @@ internal constructor(
   @ContributesIntoMap(BudgetScope::class)
   interface Factory : ManualViewModelAssistedFactory {
     fun create(tagId: TagId?): EditTagViewModel
+  }
+
+  private companion object {
+    const val TAG = "EditTagViewModel"
   }
 }

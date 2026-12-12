@@ -247,10 +247,10 @@ internal constructor(
       runSuspendCatching { save(loaded.form, saved) }
         .onFailure { e ->
           if (e is DuplicateScheduleNameException) {
-            log.w(e) { "Duplicate name saving $scheduleId" }
+            log.w(TAG, e) { "Duplicate name saving $scheduleId" }
             mutableError.update { EditScheduleError.DuplicateName(loaded.form.name.trim()) }
           } else {
-            log.e(e) { "Failed saving $scheduleId" }
+            log.e(TAG, e) { "Failed saving $scheduleId" }
             mutableError.update { EditScheduleError.Saving(e.requireMessage()) }
           }
         }
@@ -284,7 +284,7 @@ internal constructor(
         mutableEvents.tryEmit(Deleted)
       }
         .onFailure { e ->
-          log.e(e) { "Failed deleting $id" }
+          log.e(TAG, e) { "Failed deleting $id" }
           mutableError.update { EditScheduleError.Deleting(e.requireMessage()) }
         }
         .finally { mutableIsWorking.update { false } }
@@ -314,6 +314,7 @@ internal constructor(
   }
 
   private companion object {
+    const val TAG = "EditScheduleViewModel"
     const val UPCOMING_COUNT = 5
   }
 }
