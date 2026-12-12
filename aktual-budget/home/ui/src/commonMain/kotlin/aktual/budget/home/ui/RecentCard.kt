@@ -124,7 +124,7 @@ private fun RecentRow(
     AmountText(
       amount = transaction.amount,
       style = typography.bodyLarge,
-      color = if (transaction.amount < Zero) colors.numberNegative else colors.text,
+      color = if (transaction.amount > Zero) colors.numberPositive else colors.text,
     )
   }
 }
