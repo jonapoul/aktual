@@ -82,9 +82,7 @@ internal fun ThemePreviews(
 
     // Centred, so the first preview slides across as the second one's space grows or shrinks
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-      previews.firstOrNull()?.let { preview ->
-        PreviewItem(preview, customThemeNames, Modifier.width(itemWidth))
-      }
+      PreviewItem(previews.first(), customThemeNames, Modifier.width(itemWidth))
 
       CapturedAnimatedVisibility(
         visible = second != null,

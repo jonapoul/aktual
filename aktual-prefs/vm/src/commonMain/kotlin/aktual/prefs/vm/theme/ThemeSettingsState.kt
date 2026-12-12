@@ -28,7 +28,7 @@ data class ThemeSettingsState(
 data class ThemePreview(
   val id: ThemeId,
   val mode: ThemePreviewMode,
-  // Null while the theme is still being read from disk
+  // Null until the theme has been downloaded and read from disk
   val swatch: ThemeSwatch?,
 )
 

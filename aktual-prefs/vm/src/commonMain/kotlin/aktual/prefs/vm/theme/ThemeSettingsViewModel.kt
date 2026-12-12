@@ -58,12 +58,11 @@ internal constructor(
   private val catalogState = catalog.state.stateIn(viewModelScope, Eagerly, Initial)
   private val catalogOptions = MutableStateFlow(CatalogOptions())
 
-  // Null until they've been read from disk
-  private val customThemes: StateFlow<ImmutableList<CustomColors>?> =
+  private val customThemes: StateFlow<ImmutableList<CustomColors>> =
     combine(cache.localThemes(), cache.downloadedThemes()) { local, downloaded ->
         (local + downloaded).sortedBy { it.name.lowercase() }.toImmutableList()
       }
-      .stateIn(viewModelScope, Eagerly, null)
+      .stateIn(viewModelScope, Eagerly, persistentListOf())
 
   private val mutableEvents =
     MutableSharedFlow<ThemeSettingsEvent>(
@@ -80,8 +79,7 @@ internal constructor(
       val lightTheme by lightTheme.collectAsState()
       val darkTheme by darkTheme.collectAsState()
       val constantTheme by constantTheme.collectAsState()
-      val loadedThemes by customThemes.collectAsState()
-      val customThemes = loadedThemes ?: persistentListOf()
+      val customThemes by customThemes.collectAsState()
       val catalog by catalogState.collectAsState()
       val catalogOptions by catalogOptions.collectAsState()
 
@@ -95,7 +93,7 @@ internal constructor(
         localThemes = localThemes(customThemes),
         catalog = filtered(catalog, catalogOptions),
         catalogOptions = catalogOptions,
-        previews = previews(useSystemDefault, lightTheme, darkTheme, constantTheme, loadedThemes),
+        previews = previews(useSystemDefault, lightTheme, darkTheme, constantTheme, customThemes),
         customThemeNames = customThemeNames(customThemes, catalog),
       )
     }
@@ -259,29 +257,26 @@ internal constructor(
       catalog.copy(items = items)
     }
 
-  // A catalog theme that isn't downloaded yet has no colours to show, so it's left out
   @Composable
   private fun previews(
     useSystemDefault: Boolean,
     lightTheme: ThemeId,
     darkTheme: ThemeId,
     constantTheme: ThemeId?,
-    customThemes: ImmutableList<CustomColors>?,
+    customThemes: ImmutableList<CustomColors>,
   ): ImmutableList<ThemePreview> =
     remember(useSystemDefault, lightTheme, darkTheme, constantTheme, customThemes) {
-      fun preview(id: ThemeId, mode: ThemePreviewMode): ThemePreview? {
-        val builtIn = Colors.Defaults.firstOrNull { it.id == id }
-        if (builtIn == null && customThemes == null) return ThemePreview(id, mode, swatch = null)
-        val colors = builtIn ?: customThemes?.firstOrNull { it.id == id } ?: return null
-        return ThemePreview(id, mode, colors.swatch())
+      fun preview(id: ThemeId, mode: ThemePreviewMode): ThemePreview {
+        val colors: Colors? =
+          Colors.Defaults.firstOrNull { it.id == id } ?: customThemes.firstOrNull { it.id == id }
+        return ThemePreview(id, mode, colors?.swatch())
       }
 
       if (useSystemDefault) {
-          listOfNotNull(preview(lightTheme, Day), preview(darkTheme, Night))
-        } else {
-          listOfNotNull(preview(constantTheme ?: DarkColors.id, Always))
-        }
-        .toImmutableList()
+        persistentListOf(preview(lightTheme, Day), preview(darkTheme, Night))
+      } else {
+        persistentListOf(preview(constantTheme ?: DarkColors.id, Always))
+      }
     }
 
   @Composable

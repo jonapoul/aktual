@@ -20,6 +20,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 class ThemeSettingsViewModelTest {
@@ -43,7 +44,7 @@ class ThemeSettingsViewModelTest {
   }
 
   @Test
-  fun `Missing theme is left out once the others load`() = runTest {
+  fun `Theme that isn't on the device has no swatch until it's saved`() = runTest {
     val viewModel = buildViewModel(nightTheme = Custom.id)
 
     viewModel.previews().test {
@@ -51,7 +52,13 @@ class ThemeSettingsViewModelTest {
       assertThatNextEmissionIsEqualTo(
         persistentListOf(light, ThemePreview(Custom.id, Night, swatch = null)),
       )
-      assertThatNextEmissionIsEqualTo(persistentListOf(light))
+      advanceUntilIdle()
+      expectNoEvents()
+
+      cache.save(Custom)
+      assertThatNextEmissionIsEqualTo(
+        persistentListOf(light, ThemePreview(Custom.id, Night, Custom.swatch())),
+      )
       cancelAndIgnoreRemainingEvents()
     }
   }
