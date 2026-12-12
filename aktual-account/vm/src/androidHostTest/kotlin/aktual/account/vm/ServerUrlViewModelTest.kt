@@ -12,16 +12,17 @@ import aktual.di.AppGraph
 import aktual.di.AppScope
 import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
+import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContainer
 import aktual.test.TestCoroutineContexts
 import aktual.test.TestHttpContainer
 import aktual.test.assertThatNextEmission
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.clear
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.standardDispatcher
 import androidx.lifecycle.viewmodel.CreationExtras
+import app.cash.burst.InterceptTest
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.contains
@@ -38,7 +39,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createDynamicGraph
-import io.ktor.client.engine.mock.MockEngine
 import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -53,24 +53,22 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class ServerUrlViewModelTest {
+  @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
   // Real
   private lateinit var viewModel: ServerUrlViewModel
   private lateinit var appGraph: TestAppGraph
 
   // Mock
-  private lateinit var mockEngine: MockEngine.Queue
   private val localNetworkPermission = FakeLocalNetworkPermission()
 
   @AfterTest
   fun after() {
-    mockEngine.close()
     appGraph.close()
   }
 
   private fun runServerUrlTest(action: suspend TestScope.() -> Unit) = runTest {
-    mockEngine = emptyMockEngine()
-
     val contexts = TestCoroutineContexts(standardDispatcher)
     appGraph =
       createDynamicGraph<TestAppGraph>(

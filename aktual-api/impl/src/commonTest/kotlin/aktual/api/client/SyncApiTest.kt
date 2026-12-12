@@ -12,9 +12,9 @@ import aktual.core.model.AktualJson
 import aktual.core.model.KeyId
 import aktual.core.model.UserId
 import aktual.core.model.base64
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.CoTemporaryFolder
 import aktual.test.SyncResponses
-import aktual.test.emptyMockEngine
 import aktual.test.enqueueResponse
 import aktual.test.latestRequestHeaders
 import aktual.test.respondJson
@@ -29,12 +29,10 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
 import io.ktor.client.call.body
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.ContentType
 import io.ktor.http.content.TextContent
 import io.ktor.util.toMap
-import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertIs
@@ -44,29 +42,23 @@ import okio.FileSystem
 import okio.Path
 
 class SyncApiTest {
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
+
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
 
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var syncApi: SyncApi
-  private lateinit var fileSystem: FileSystem
+  private val syncApi =
+    SyncApiImpl(
+      client = testHttpClient(mockEngine, AktualJson),
+      fileSystem = SYSTEM, // unused
+      serverUrl = SERVER_URL,
+    )
+  private val fileSystem: FileSystem = SYSTEM
   private lateinit var destinationPath: Path
 
   @BeforeTest
   fun before() {
-    mockEngine = emptyMockEngine()
-    fileSystem = SYSTEM
     destinationPath = temporaryFolder / "my-file.txt"
-    syncApi =
-      SyncApiImpl(
-        client = testHttpClient(mockEngine, AktualJson),
-        fileSystem = SYSTEM, // unused
-        serverUrl = SERVER_URL,
-      )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
   }
 
   @Test

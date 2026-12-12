@@ -6,6 +6,8 @@ plugins { id("aktual.module.kotlin") }
 
 kotlin {
   commonMainDependencies {
+    api(libs.burst)
+    api(libs.burstCoroutines)
     api(libs.kotlinx.serialization.json)
     api(libs.ktor.core)
     api(libs.ktor.test)

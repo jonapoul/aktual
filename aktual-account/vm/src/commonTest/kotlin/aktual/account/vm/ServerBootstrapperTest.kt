@@ -9,18 +9,18 @@ import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.test.AccountResponses
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
 import aktual.test.unconfinedDispatcher
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
@@ -28,26 +28,16 @@ import io.mockk.coEvery
 import io.mockk.mockk
 import io.mockk.verify
 import java.io.IOException
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 internal class ServerBootstrapperTest {
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
+
   private val runLevelController = mockk<RunLevelController>(relaxed = true)
-  private lateinit var mockEngine: MockEngine.Queue
   private lateinit var preferences: AppPreferences
-
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
 
   @Test
   fun `Sets the password and logs in`() = runTest {

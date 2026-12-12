@@ -9,9 +9,9 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.bytes
+import aktual.test.MockEngineInterceptor
 import aktual.test.TemporaryFolder
 import aktual.test.TestCoroutineContexts
-import aktual.test.emptyMockEngine
 import aktual.test.enqueueResponse
 import aktual.test.existsOn
 import aktual.test.testBudgetFiles
@@ -22,11 +22,8 @@ import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
 import java.net.NoRouteToHostException
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -34,16 +31,13 @@ import okio.FileSystem
 import okio.Path
 
 class BudgetFileDownloaderTest {
+  @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
+
   @InterceptTest val temporaryFolder = TemporaryFolder()
 
   private lateinit var budgetFileDownloader: BudgetFileDownloader
   private lateinit var budgetFiles: BudgetFiles
-  private lateinit var mockEngine: MockEngine.Queue
-
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-  }
 
   private fun runDownloaderTest(
     syncApi: SyncApiImpl =
@@ -64,11 +58,6 @@ class BudgetFileDownloaderTest {
         server = SERVER_URL,
       )
     action()
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
   }
 
   @Test

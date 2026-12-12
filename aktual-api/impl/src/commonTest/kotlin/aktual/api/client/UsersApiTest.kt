@@ -7,44 +7,33 @@ import aktual.api.model.admin.User
 import aktual.core.model.AktualJson
 import aktual.core.model.UserId
 import aktual.test.AdminResponses
-import aktual.test.emptyMockEngine
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.latestRequest
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class UsersApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var api: UsersApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    api =
-      UsersApiImpl(
-        client = testHttpClient(mockEngine, AktualJson),
-        serverUrl = SERVER_URL,
-        token = TOKEN,
-      )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val api =
+    UsersApiImpl(
+      client = testHttpClient(mockEngine, AktualJson),
+      serverUrl = SERVER_URL,
+      token = TOKEN,
+    )
 
   @Test
   fun `List users`() = runTest {

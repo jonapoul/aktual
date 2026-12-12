@@ -12,41 +12,30 @@ import aktual.api.model.banksync.SecretResponse
 import aktual.budget.model.Amount
 import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.EnablebankingResponses
-import aktual.test.emptyMockEngine
 import aktual.test.latestRequest
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.content.TextContent
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class EnableBankingApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var api: EnableBankingApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    api =
-      EnableBankingApiImpl(
-        client = testHttpClient(mockEngine, AktualJson),
-        server = BudgetServer.Remote(SERVER_URL, TOKEN),
-      )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val api =
+    EnableBankingApiImpl(
+      client = testHttpClient(mockEngine, AktualJson),
+      server = BudgetServer.Remote(SERVER_URL, TOKEN),
+    )
 
   @Test
   fun `Configure request`() = runTest {

@@ -20,8 +20,6 @@ fun MockRequestHandleScope.respondJson(
     headers = headersOf(HttpHeaders.ContentType, "application/json"),
   )
 
-fun emptyMockEngine(): MockEngine.Queue = MockEngine.Queue()
-
 fun MockEngine.clear() = config.requestHandlers.clear()
 
 fun MockEngine.latestRequest() = requestHistory.last()

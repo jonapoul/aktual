@@ -11,36 +11,31 @@ import aktual.core.model.Token
 import aktual.core.model.base64
 import aktual.prefs.KeyPreferences
 import aktual.prefs.KeyPreferencesImpl
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.standardDispatcher
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class KeyFetcherTest {
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
+
   private lateinit var keyFetcher: KeyFetcher
   private lateinit var keyPreferences: KeyPreferences
   private lateinit var decrypter: BufferDecrypter
 
-  private lateinit var mockEngine: MockEngine.Queue
   private lateinit var syncApi: SyncApi
-
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-  }
 
   private fun TestScope.buildKeyFetcher() {
     val contexts = TestCoroutineContexts(standardDispatcher)
@@ -58,11 +53,6 @@ class KeyFetcherTest {
         keyPreferences = keyPreferences,
         decrypter = decrypter,
       )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
   }
 
   @Test

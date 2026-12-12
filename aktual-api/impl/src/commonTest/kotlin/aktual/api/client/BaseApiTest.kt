@@ -3,36 +3,25 @@ package aktual.api.client
 import aktual.api.model.base.Build
 import aktual.api.model.base.InfoResponse
 import aktual.test.BaseResponses
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.assertFailsWith
-import aktual.test.emptyMockEngine
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
 import io.ktor.client.plugins.ClientRequestException
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class BaseApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var baseApi: BaseApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    baseApi = BaseApiImpl(testHttpClient(mockEngine), SERVER_URL)
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val baseApi = BaseApiImpl(testHttpClient(mockEngine), SERVER_URL)
 
   @Test
   fun `Fetch info request format`() = runTest {

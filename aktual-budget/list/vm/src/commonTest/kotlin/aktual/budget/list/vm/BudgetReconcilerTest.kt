@@ -11,10 +11,10 @@ import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.di.BudgetGraph
 import aktual.prefs.KeyPreferences
+import aktual.test.MockEngineInterceptor
 import aktual.test.SyncResponses
 import aktual.test.TemporaryFolder
 import aktual.test.TestCoroutineContexts
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.standardDispatcher
 import aktual.test.testBudgetFiles
@@ -24,7 +24,6 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode.Companion.BadRequest
 import io.ktor.http.HttpStatusCode.Companion.Forbidden
@@ -32,24 +31,20 @@ import io.ktor.http.HttpStatusCode.Companion.InternalServerError
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class BudgetReconcilerTest {
+  @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
+
   @InterceptTest val temporaryFolder = TemporaryFolder()
 
   private lateinit var reconciler: BudgetReconciler
   private lateinit var files: BudgetFiles
   private lateinit var keyPreferences: KeyPreferences
   private var openBudget: BudgetGraph? = null
-  private val mockEngine: MockEngine.Queue = emptyMockEngine()
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
 
   private fun runReconcilerTest(hasKeys: Boolean = false, action: suspend TestScope.() -> Unit) =
     runTest {

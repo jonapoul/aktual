@@ -8,43 +8,32 @@ import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
 import aktual.core.model.UserId
 import aktual.test.AdminResponses
-import aktual.test.emptyMockEngine
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.latestRequest
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class UserAccessApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var api: UserAccessApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    api =
-      UserAccessApiImpl(
-        client = testHttpClient(mockEngine, AktualJson),
-        server = BudgetServer.Remote(SERVER_URL, TOKEN),
-      )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val api =
+    UserAccessApiImpl(
+      client = testHttpClient(mockEngine, AktualJson),
+      server = BudgetServer.Remote(SERVER_URL, TOKEN),
+    )
 
   @Test
   fun `List access`() = runTest {

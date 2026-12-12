@@ -1,37 +1,25 @@
 package aktual.theme
 
-import aktual.api.client.ThemeApi
 import aktual.api.client.ThemeApiImpl
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.ThemeResponses
-import aktual.test.emptyMockEngine
 import aktual.test.latestRequest
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isDataClassEqualTo
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class ColorsApiImplTest {
-  private lateinit var themeApi: ThemeApi
-  private lateinit var mockEngine: MockEngine.Queue
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    themeApi = ThemeApiImpl(testHttpClient(mockEngine, ThemeJson))
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val themeApi = ThemeApiImpl(testHttpClient(mockEngine, ThemeJson))
 
   @Test
   fun `Fetch CSS and parse as theme`() = runTest {

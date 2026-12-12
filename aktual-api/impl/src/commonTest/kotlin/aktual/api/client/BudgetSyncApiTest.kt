@@ -5,14 +5,15 @@ import aktual.api.model.sync.EncryptMeta
 import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
 import aktual.core.model.KeyId
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.SyncResponses
 import aktual.test.TestBudgetLocalPreferences
-import aktual.test.emptyMockEngine
 import aktual.test.latestRequest
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.all
 import assertk.assertFailure
 import assertk.assertThat
@@ -25,37 +26,25 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.key
 import assertk.assertions.prop
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.content.TextContent
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.fail
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.encodeUtf8
 
 class BudgetSyncApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var api: BudgetSyncApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    api =
-      BudgetSyncApiImpl(
-        client = testHttpClient(mockEngine, AktualJson),
-        server = BudgetServer.Remote(SERVER_URL, TOKEN),
-        prefs = TestBudgetLocalPreferences(),
-        decoder = { _, _ -> fail("Should not decode a failed response") },
-      )
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val api =
+    BudgetSyncApiImpl(
+      client = testHttpClient(mockEngine, AktualJson),
+      server = BudgetServer.Remote(SERVER_URL, TOKEN),
+      prefs = TestBudgetLocalPreferences(),
+      decoder = { _, _ -> fail("Should not decode a failed response") },
+    )
 
   @Test
   fun `Clock drift rejection`() = runTest {

@@ -25,7 +25,8 @@ Filename → constant: `login-success.200.json` → `LOGIN_SUCCESS_200`. Files w
 
 ## Helpers
 
-- `MockEngine.kt` - `respondJson()`, `emptyMockEngine()`, `enqueueResponse()`, `clear()`, `latestRequest*()`.
+- `MockEngine.kt` - `respondJson()`, `enqueueResponse()`, `clear()`, `latestRequest*()`.
+- `MockEngineInterceptor.kt` - Burst `@InterceptTest` interceptors that own a queue engine and close it after each test. Use `CoMockEngineInterceptor` when tests call `runTest` directly (`fun test() = runTest { }`), and `MockEngineInterceptor` when they don't, including when `runTest` is inside a helper function. Burst fails the build on the wrong one, or if a class mixes both kinds.
 - `TestHttpClient.kt` - `testHttpClient(engine)` wraps the real `buildKtorClient` config with a mock engine.
 - `TestHttpContainer.kt` - Metro `@BindingContainer` providing a mock `HttpClientEngine` in test DI.
 - `PrettyJson.kt` - `AktualJson` with pretty-print enabled.
@@ -38,7 +39,9 @@ Filename → constant: `login-success.200.json` → `LOGIN_SUCCESS_200`. Files w
 val engine = MockEngine { respondJson(AccountResponses.LOGIN_SUCCESS_200) }
 val client = testHttpClient(engine)
 
-// or queue-based:
-val engine = emptyMockEngine()
-engine.enqueueResponse(SyncResponses.LIST_USER_FILES_SUCCESS_200)
+// or queue-based, as test class properties:
+@InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+private val mockEngine = mockEngineInterceptor.engine
+
+mockEngine.enqueueResponse(SyncResponses.LIST_USER_FILES_SUCCESS_200)
 ```

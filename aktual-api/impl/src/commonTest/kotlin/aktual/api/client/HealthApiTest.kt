@@ -1,32 +1,21 @@
 package aktual.api.client
 
 import aktual.api.model.health.GetHealthResponse
+import aktual.test.CoMockEngineInterceptor
 import aktual.test.HealthResponses
-import aktual.test.emptyMockEngine
 import aktual.test.respondJson
 import aktual.test.testHttpClient
+import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.ktor.client.engine.mock.MockEngine
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 
 class HealthApiTest {
-  private lateinit var mockEngine: MockEngine.Queue
-  private lateinit var healthApi: HealthApi
+  @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
+  private val mockEngine = mockEngineInterceptor.engine
 
-  @BeforeTest
-  fun before() {
-    mockEngine = emptyMockEngine()
-    healthApi = HealthApiImpl(testHttpClient(mockEngine), SERVER_URL)
-  }
-
-  @AfterTest
-  fun after() {
-    mockEngine.close()
-  }
+  private val healthApi = HealthApiImpl(testHttpClient(mockEngine), SERVER_URL)
 
   @Test
   fun `Get health successfully`() = runTest {
