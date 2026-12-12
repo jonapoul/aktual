@@ -96,7 +96,7 @@ internal fun ConfirmPasswordForm(
       modifier = Modifier.testTag(PasswordTags.SubmitButton).fillMaxWidth(),
       text = if (isSignInFailed) Strings.loginSignIn else Strings.passwordTitle,
       isLoading = state is Loading,
-      isEnabled = isSignInFailed || (canSubmit && canEdit),
+      isEnabled = isSignInFailed || canSubmit && canEdit,
       onClick = { onAction(if (isSignInFailed) SignIn else Submit) },
     )
   }

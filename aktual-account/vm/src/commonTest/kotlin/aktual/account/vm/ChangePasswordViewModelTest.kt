@@ -163,6 +163,7 @@ internal class ChangePasswordViewModelTest {
     preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
     return ChangePasswordViewModel(
       versionsStateHolder = AktualVersionsStateHolder(TestBuildConfig),
+      serverUrl = Demo,
       passwordChanger = passwordChanger,
       loginRequester = loginRequester,
       preferences = preferences,

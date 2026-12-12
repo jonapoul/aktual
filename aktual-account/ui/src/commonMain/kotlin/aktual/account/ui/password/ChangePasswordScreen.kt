@@ -5,15 +5,18 @@ import aktual.account.vm.ChangePasswordState
 import aktual.account.vm.ChangePasswordViewModel
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Check
+import aktual.core.icons.Cloud
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
 import aktual.core.model.Password
+import aktual.core.model.ServerUrl
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.SignOutNavigator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ErrorBanner
@@ -29,12 +32,16 @@ import aktual.core.ui.WarningBanner
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -45,6 +52,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
+import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -74,6 +82,7 @@ fun ChangePasswordScreen(
   LaunchedEffect(viewModel.signedOut) { viewModel.signedOut.collect { signOut() } }
 
   ChangePasswordScaffold(
+    serverUrl = viewModel.serverUrl,
     currentPassword = currentPassword,
     inputPassword1 = inputPassword1,
     inputPassword2 = inputPassword2,
@@ -96,6 +105,7 @@ fun ChangePasswordScreen(
 
 @Composable
 internal fun ChangePasswordScaffold(
+  serverUrl: ServerUrl,
   currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
@@ -118,6 +128,7 @@ internal fun ChangePasswordScaffold(
 
       ChangePasswordContent(
         modifier = Modifier.padding(innerPadding),
+        serverUrl = serverUrl,
         currentPassword = currentPassword,
         inputPassword1 = inputPassword1,
         inputPassword2 = inputPassword2,
@@ -133,6 +144,7 @@ internal fun ChangePasswordScaffold(
 @Stable
 @Composable
 private fun ChangePasswordContent(
+  serverUrl: ServerUrl,
   currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
@@ -151,6 +163,10 @@ private fun ChangePasswordContent(
           .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
       Text(text = Strings.passwordTitle, style = typography.headlineLarge)
+
+      VerticalSpacer(20.dp)
+
+      ServerRow(modifier = Modifier.fillMaxWidth(), serverUrl = serverUrl)
 
       VerticalSpacer(20.dp)
 
@@ -190,6 +206,30 @@ private fun ChangePasswordContent(
 }
 
 @Composable
+private fun ServerRow(serverUrl: ServerUrl, modifier: Modifier = Modifier) =
+  CardRow(
+    modifier = modifier,
+    contentPadding = PaddingValues(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = CenterVertically,
+  ) {
+    Icon(
+      modifier = Modifier.size(24.dp),
+      imageVector = AktualIcons.Cloud,
+      contentDescription = null,
+      tint = colors.pageTextLight,
+    )
+
+    Text(
+      text = serverUrl.baseUrl,
+      style = typography.bodyMedium,
+      fontWeight = SemiBold,
+      maxLines = 1,
+      overflow = Ellipsis,
+    )
+  }
+
+@Composable
 private fun ChangePasswordState.Failure.bannerMessage(): String? =
   when (this) {
     // These show under their field instead
@@ -210,6 +250,7 @@ private fun PreviewChangePassword(
 ) =
   PreviewWithColorParams(params) {
     ChangePasswordScaffold(
+      serverUrl = Demo,
       currentPassword = currentPassword,
       inputPassword1 = password1,
       inputPassword2 = password2,

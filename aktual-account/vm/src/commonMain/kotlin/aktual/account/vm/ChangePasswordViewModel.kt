@@ -3,6 +3,7 @@ package aktual.account.vm
 import aktual.core.model.AktualVersions
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.Password
+import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.utils.combineStates
 import aktual.di.LoggedInScope
@@ -34,6 +35,7 @@ import kotlinx.coroutines.launch
 class ChangePasswordViewModel
 internal constructor(
   versionsStateHolder: AktualVersionsStateHolder,
+  val serverUrl: ServerUrl,
   private val passwordChanger: PasswordChanger,
   private val loginRequester: LoginRequester,
   private val preferences: AppPreferences,
