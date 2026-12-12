@@ -773,7 +773,6 @@
   <string name="home_reports_add">Add a report</string>
   <string name="home_reports_swap">Swap %1$s for another report</string>
   <string name="home_reports_choose">Choose a report</string>
-  <string name="home_reports_back">Back</string>
   <string name="home_reports_none_to_choose">There are no other reports to pin. Create one on the reports page</string>
   <string name="home_onboarding_title">Welcome to your budget</string>
   <string name="home_onboarding_message">Add an account to get started. Your budget, upcoming schedules and balances will show up here.</string>

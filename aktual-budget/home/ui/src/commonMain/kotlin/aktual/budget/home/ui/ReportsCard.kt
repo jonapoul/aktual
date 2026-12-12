@@ -22,9 +22,7 @@ import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSheetIcon
@@ -32,8 +30,10 @@ import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.BottomSheetMessage
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetHost
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
@@ -166,26 +166,30 @@ private fun ManageReportsSheet(
 ) {
   var page by remember { mutableStateOf<SheetPage>(Pinned) }
 
-  AktualModalBottomSheet(modifier = modifier, onDismissRequest = onDismiss) {
+  SheetHost(modifier = modifier, onDismiss = onDismiss) { host ->
     when (val current = page) {
       Pinned ->
-        PinnedContent(
-          state = state,
-          onAction = onAction,
-          onPick = { replacing -> page = SheetPage.Picking(replacing) },
-        )
+        HostedSheet(onDismiss = host.dismiss) {
+          PinnedContent(
+            state = state,
+            onAction = onAction,
+            onPick = { replacing -> page = SheetPage.Picking(replacing) },
+          )
+        }
 
       is Picking ->
-        PickerContent(
-          choices = choices,
-          pinned = state.reports,
-          onBack = { page = Pinned },
-          onPick = { id ->
-            val replacing = current.replacing
-            onAction(if (replacing == null) PinReport(id) else ReplaceReport(replacing, id))
-            page = Pinned
-          },
-        )
+        HostedSheet(onDismiss = { page = Pinned }) {
+          PickerContent(
+            choices = choices,
+            pinned = state.reports,
+            onPick = { id ->
+              val replacing = current.replacing
+              close {
+                onAction(if (replacing == null) PinReport(id) else ReplaceReport(replacing, id))
+              }
+            },
+          )
+        }
     }
   }
 }
@@ -248,7 +252,6 @@ private fun PinnedContent(
 private fun PickerContent(
   choices: ImmutableList<ReportPage>,
   pinned: ImmutableList<PinnedReport>,
-  onBack: () -> Unit,
   onPick: (WidgetId) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -266,13 +269,7 @@ private fun PickerContent(
   Column(
     modifier = modifier.fillMaxWidth().verticalScrollWithBar().padding(bottom = 20.dp),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(end = 16.dp),
-      verticalAlignment = CenterVertically,
-    ) {
-      SheetTitle(modifier = Modifier.weight(1f), title = Strings.homeReportsChoose, message = null)
-      AktualButton(kind = Bare, text = Strings.homeReportsBack, onClick = onBack)
-    }
+    SheetTitle(title = Strings.homeReportsChoose, message = null)
 
     if (available.isEmpty()) BottomSheetMessage(Strings.homeReportsNoneToChoose)
 
@@ -283,7 +280,7 @@ private fun PickerContent(
           modifier =
             Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).semantics { heading() },
           text = page.page.name,
-          style = typography.titleSmall,
+          style = typography.labelMedium,
           fontWeight = SemiBold,
           color = colors.textTertiary,
         )
@@ -386,7 +383,7 @@ private fun PreviewPickerContent(
   @PreviewParameter(PickerContentProvider::class) params: ColorParams<ImmutableList<ReportPage>>,
 ) =
   PreviewWithColorParams(params, isModal = true) {
-    PickerContent(choices = this, pinned = PREVIEW_REPORTS.reports, onBack = {}, onPick = {})
+    PickerContent(choices = this, pinned = PREVIEW_REPORTS.reports, onPick = {})
   }
 
 private class ReportsCardStateProvider :
