@@ -1,5 +1,3 @@
-@file:Suppress("ComposeUnstableReceiver")
-
 package aktual.core.ui
 
 import aktual.budget.model.DateFormat

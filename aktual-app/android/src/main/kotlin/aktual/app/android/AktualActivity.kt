@@ -11,7 +11,6 @@ import aktual.core.openid.AndroidOpenIdRedirects
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.core.ui.rememberLocalNetworkPermissionRequest
 import aktual.di.AppScope
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -142,7 +141,6 @@ class AktualActivity(
 
 @Composable
 @Suppress("ViewModelForwarding")
-@SuppressLint("ComposeViewModelForwarding")
 private fun Content(
   viewModel: AktualActivityViewModel,
   appLockManager: AppLockManager,
@@ -182,7 +180,6 @@ private const val UNLOCKED_CONTENT_KEY = "unlocked"
 
 @Composable
 @Suppress("ViewModelForwarding")
-@SuppressLint("ComposeViewModelForwarding")
 private fun UnlockedContent(viewModel: AktualActivityViewModel) {
   // Server requests wait for the answer, so they go through once it's given
   val requestLocalNetworkPermission =

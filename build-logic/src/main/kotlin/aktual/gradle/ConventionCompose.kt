@@ -7,7 +7,6 @@ import aktual.gradle.dsl.configure
 import aktual.gradle.dsl.kotlin
 import blueprint.core.get
 import blueprint.core.libs
-import blueprint.core.withAnyId
 import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
@@ -49,10 +48,6 @@ class ConventionCompose : ProjectPlugin {
 
     extensions.configure(ComposeExtension::class) {
       extensions.configure(ResourcesExtension::class) { generateResClass = never }
-    }
-
-    pluginManager.withAnyId("com.android.lint", "com.android.base") {
-      dependencies { "lintChecks"(libs["androidx.compose.lint"]) }
     }
 
     pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {

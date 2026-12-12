@@ -81,7 +81,6 @@ fun CrashReportsScreen(
   val state by viewModel.state.collectAsStateWithLifecycle()
 
   // Picks up reports deleted from the detail screen
-  @Suppress("ComposeViewModelForwarding")
   LifecycleResumeEffect(viewModel) {
     viewModel.load()
     onPauseOrDispose {}

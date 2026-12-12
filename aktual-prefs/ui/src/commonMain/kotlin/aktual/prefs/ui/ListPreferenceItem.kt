@@ -69,7 +69,6 @@ internal fun <E : Enum<E>> ListPreferenceItem(
   )
 }
 
-@Suppress("SlotReused")
 @Composable
 internal fun <E : Enum<E>> ListPreferenceItem(
   value: E,
