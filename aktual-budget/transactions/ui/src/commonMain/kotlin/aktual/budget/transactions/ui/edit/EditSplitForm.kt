@@ -166,10 +166,9 @@ internal fun SplitParts(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Text(
-        text = Strings.transactionSplitInto(form.parts.size).uppercase(),
+        text = Strings.transactionSplitInto(form.parts.size),
         fontSize = SplitHeaderSize,
         fontWeight = SemiBold,
-        letterSpacing = SplitHeaderTracking,
         color = colors.textSecondary,
       )
       AddSplitButton(onClick = { onAction(AddSplit) })

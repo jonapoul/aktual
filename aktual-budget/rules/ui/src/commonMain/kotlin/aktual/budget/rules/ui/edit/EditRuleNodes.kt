@@ -415,7 +415,7 @@ private fun RuleCard(
     onClick = onClick,
   ) {
     Text(
-      text = title.uppercase(),
+      text = title.replaceFirstChar { it.titlecase() },
       style = typography.labelSmall,
       color = colors.textTertiary,
       maxLines = 1,
@@ -497,7 +497,7 @@ private fun ScheduleCard(
     ) {
       Text(
         modifier = Modifier.weight(1f),
-        text = Strings.editRuleOpLinkSchedule.uppercase(),
+        text = Strings.editRuleOpLinkSchedule,
         style = typography.labelSmall,
         color = colors.textTertiary,
         maxLines = 1,

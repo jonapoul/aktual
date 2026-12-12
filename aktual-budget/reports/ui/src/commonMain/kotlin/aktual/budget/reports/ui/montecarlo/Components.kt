@@ -3,7 +3,6 @@ package aktual.budget.reports.ui.montecarlo
 import aktual.budget.reports.vm.montecarlo.MonteCarloSection
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.letterSpacings
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardColumn
 import aktual.core.ui.CardShape
@@ -80,7 +79,7 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) =
     fontWeight = SemiBold,
   )
 
-// GROUP_HEADING_STYLE: the small uppercase heading on stat tiles, field groups and tables
+// GROUP_HEADING_STYLE: the small heading on stat tiles, field groups and tables
 @Composable
 internal fun GroupHeading(
   text: String,
@@ -89,11 +88,10 @@ internal fun GroupHeading(
 ) =
   Text(
     modifier = modifier,
-    text = text.uppercase(),
+    text = text,
     textAlign = textAlign,
     style = typography.labelSmall,
     fontWeight = SemiBold,
-    letterSpacing = letterSpacings.wide,
   )
 
 @Composable

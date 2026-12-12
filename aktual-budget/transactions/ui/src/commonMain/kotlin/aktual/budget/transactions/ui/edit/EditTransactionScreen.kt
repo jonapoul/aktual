@@ -596,7 +596,6 @@ internal val ValueSize = textSizes.mediumPlus
 private val BalancePadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 internal val SplitHeaderPadding = PaddingValues(start = 4.dp, bottom = 8.dp)
 internal val SplitHeaderSize = textSizes.smallPlus
-internal val SplitHeaderTracking = letterSpacings.wider
 
 @PortraitPreview
 @Composable

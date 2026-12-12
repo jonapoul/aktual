@@ -71,7 +71,7 @@ private fun LedgerHeaderText(
 ) =
   Text(
     modifier = modifier,
-    text = text.uppercase(),
+    text = text,
     textAlign = textAlign,
     fontSize = textSizes.extraSmall,
     fontWeight = SemiBold,

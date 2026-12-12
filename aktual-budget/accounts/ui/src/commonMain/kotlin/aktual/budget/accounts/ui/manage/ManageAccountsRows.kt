@@ -67,7 +67,7 @@ internal fun SectionHeader(title: String, total: Amount, modifier: Modifier = Mo
   ) {
     Text(
       modifier = Modifier.weight(1f),
-      text = title.uppercase(),
+      text = title,
       fontSize = textSizes.small,
       fontWeight = SemiBold,
       color = colors.textTertiary,

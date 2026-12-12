@@ -167,7 +167,7 @@ private fun ColumnScope.AccountsSection(
   ) {
     HeaderRow(
       modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-      title = title.uppercase(),
+      title = title,
       amount = section.total,
       style = typography.labelMedium,
     )
