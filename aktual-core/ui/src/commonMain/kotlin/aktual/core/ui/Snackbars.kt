@@ -116,21 +116,17 @@ fun SnackbarsHost(snackbars: Snackbars, modifier: Modifier = Modifier) =
   )
 
 // Renders snackbars from showSuccessSnackbar, showErrorSnackbar and showWarningSnackbar in their
-// colours
+// colours, and any others like a tooltip
 @Composable
 fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
   val visuals = data.visuals
-  if (visuals !is SeveritySnackbarVisuals) {
-    Snackbar(data, modifier)
-    return
-  }
-
   val (border, background, content) =
     with(colors) {
-      when (visuals.severity) {
+      when ((visuals as? SeveritySnackbarVisuals)?.severity) {
         Success -> Triple(success, noticeBackground, legibleOn(noticeBackground, noticeTextDark))
         Danger -> Triple(error, errorBackground, errorTextDark)
         Warning -> Triple(warning, warningBackground, warningTextDark)
+        null -> Triple(tooltipBorder, tooltipBackground, tooltipText)
       }
     }
   // Material's Snackbar(snackbarData) pads outside the given modifier, which would leave the border
