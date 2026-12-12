@@ -13,6 +13,7 @@ import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.nav.BackNavigator
+import aktual.core.nav.BootstrapNavigator
 import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
@@ -53,6 +54,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,6 +74,7 @@ import kotlinx.collections.immutable.toImmutableList
 fun LoginScreen(
   back: BackNavigator,
   toServerUrl: ServerUrlNavigator,
+  toBootstrap: BootstrapNavigator,
   toListBudgets: ListBudgetsNavigator,
   toSettings: SettingsNavigator,
   sessionEnded: Boolean = false,
@@ -88,8 +91,11 @@ fun LoginScreen(
   val selectedLoginMethod by viewModel.selectedLoginMethod.collectAsStateWithLifecycle()
   val openIdFirstLogin by viewModel.openIdFirstLogin.collectAsStateWithLifecycle()
   val openIdRedirectUrl by viewModel.openIdRedirectUrl.collectAsStateWithLifecycle()
+  val needsBootstrap by viewModel.needsBootstrap.collectAsStateWithLifecycle()
 
   LaunchedEffect(viewModel.token) { viewModel.token.collect { toListBudgets() } }
+
+  SideEffect(needsBootstrap) { if (needsBootstrap) toBootstrap() }
 
   val uriHandler = LocalUriHandler.current
   val snackbarHostState = remember { SnackbarHostState() }
