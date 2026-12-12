@@ -595,6 +595,7 @@ internal fun HeroAmount(
   val textColor =
     when {
       isTyping && !isValid -> colors.errorText
+      amount == Zero -> colors.textTertiary
       isIncome -> colors.numberPositive
       else -> colors.numberNegative
     }
