@@ -185,7 +185,7 @@ private fun Modifier.outline(
     when {
       isError -> colors.error
       isFocused -> colors.formInputBorderSelected
-      else -> colors.formInputBackgroundSelected
+      else -> colors.formInputBorder
     }
   val bordered = border(1.dp, borderColor, shape)
   if (!isFocused) return bordered

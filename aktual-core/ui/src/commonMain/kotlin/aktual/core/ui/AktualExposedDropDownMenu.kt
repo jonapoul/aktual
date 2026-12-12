@@ -99,8 +99,7 @@ fun <T> AktualExposedDropDownMenu(
 
   val interactionSource = remember { MutableInteractionSource() }
   val isFocused by interactionSource.collectIsFocusedAsState()
-  val borderColor =
-    if (isFocused) colors.formInputBorderSelected else colors.formInputBackgroundSelected
+  val borderColor = if (isFocused) colors.formInputBorderSelected else colors.formInputBorder
 
   val dialogBlurState = LocalDialogBlurState.current
 
