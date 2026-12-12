@@ -14,7 +14,9 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.ButtonShape
 import aktual.core.ui.OnAction
+import aktual.core.ui.RowShape
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
@@ -409,10 +411,7 @@ private fun PartAmount(
 private fun RemainingBanner(remaining: Amount, onFill: () -> Unit, modifier: Modifier = Modifier) =
   Row(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .background(colors.warningBackground, BannerShape)
-        .padding(BannerPadding),
+      modifier.fillMaxWidth().background(colors.warningBackground, RowShape).padding(BannerPadding),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(BannerGap),
   ) {
@@ -429,14 +428,14 @@ private fun RemainingBanner(remaining: Amount, onFill: () -> Unit, modifier: Mod
     )
     Text(
       modifier =
-        Modifier.clip(FillShape)
-          .border(FillBorder, colors.warningText, FillShape)
+        Modifier.clip(ButtonShape)
+          .border(FillBorder, colors.warningTextDark, ButtonShape)
           .clickable(onClick = onFill)
           .padding(FillPadding),
       text = Strings.transactionSplitFill,
       fontSize = FillTextSize,
       fontWeight = SemiBold,
-      color = colors.warningText,
+      color = colors.warningTextDark,
     )
   }
 
@@ -464,12 +463,10 @@ private val PartAmountBorder = 2.dp
 private val PartAmountPadding = PaddingValues(horizontal = 8.dp)
 private val PartCursorHeight = 18.dp
 private val RemoveIconSize = 16.dp
-private val BannerInset = 10.dp
-private val BannerShape = RoundedCornerShape(8.dp)
-private val BannerPadding = PaddingValues(start = 14.dp, top = 6.dp, end = 6.dp, bottom = 6.dp)
+private val BannerInset = 12.dp
+private val BannerPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)
 private val BannerGap = 8.dp
 private val BannerTextSize = textSizes.smallPlus
-private val FillShape = RoundedCornerShape(15.dp)
 private val FillBorder = 1.dp
-private val FillPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
+private val FillPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 private val FillTextSize = textSizes.small
