@@ -24,8 +24,8 @@ import aktual.budget.schedules.domain.Schedule
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.AlertTriangle
 import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.Trash
 import aktual.core.icons.ViewShow
-import aktual.core.icons.material.DeleteForever
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Res
@@ -428,7 +428,7 @@ private fun MoreMenu(
           onDelete()
         },
         leadingIcon = {
-          Icon(imageVector = MaterialIcons.DeleteForever, contentDescription = string, tint = red)
+          Icon(imageVector = AktualIcons.Trash, contentDescription = string, tint = red)
         },
       )
     }
