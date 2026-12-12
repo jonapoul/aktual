@@ -180,7 +180,7 @@ internal fun CardError(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier.fillMaxWidth().padding(CardPadding),
+    modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = CenterVertically,
   ) {

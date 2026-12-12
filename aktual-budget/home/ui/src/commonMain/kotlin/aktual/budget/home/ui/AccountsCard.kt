@@ -102,7 +102,7 @@ internal fun AccountsCard(
       Empty -> AccountsEmpty(onAction)
       Failed ->
         CardError(
-          modifier = Modifier.padding(top = 4.dp),
+          modifier = Modifier.padding(top = 8.dp),
           message = Strings.commonLoadAccountsFailed,
           onAction = onAction,
         )
