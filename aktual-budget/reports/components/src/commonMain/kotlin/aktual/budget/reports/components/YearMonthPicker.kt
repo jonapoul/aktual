@@ -1,5 +1,3 @@
-@file:Suppress("ComposeUnstableReceiver")
-
 package aktual.budget.reports.components
 
 import aktual.core.l10n.Strings

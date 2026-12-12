@@ -91,7 +91,6 @@ internal fun BankSyncScreen(
   }
 
   // refresh on return, so the relative "last bank sync" times don't go stale
-  @Suppress("ComposeViewModelForwarding")
   LifecycleResumeEffect(viewModel) {
     viewModel.reload(showLoading = false)
     onPauseOrDispose {}

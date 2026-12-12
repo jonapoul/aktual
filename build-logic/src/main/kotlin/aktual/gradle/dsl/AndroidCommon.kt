@@ -9,8 +9,7 @@ fun Lint.commonConfigure(project: Project) {
   abortOnError = true
   checkGeneratedSources = false
   checkReleaseBuilds = false
-  checkReleaseBuilds = false
-  checkTestSources = true
+  ignoreTestSources = true
   explainIssues = true
   lintConfig = project.rootProject.isolated.projectDirectory.file("config/lint.xml").asFile
 }

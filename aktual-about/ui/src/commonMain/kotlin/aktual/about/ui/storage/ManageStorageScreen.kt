@@ -80,7 +80,6 @@ fun ManageStorageScreen(
   LaunchedEffect(viewModel) { viewModel.navigationEvents.collect(onStorageNavEvent) }
 
   // Loads on first show, and picks up files deleted on other screens, like the logs list
-  @Suppress("ComposeViewModelForwarding")
   LifecycleResumeEffect(viewModel) {
     viewModel.reload()
     onPauseOrDispose {}

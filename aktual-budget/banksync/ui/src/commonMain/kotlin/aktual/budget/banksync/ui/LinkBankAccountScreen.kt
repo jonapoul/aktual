@@ -107,7 +107,6 @@ internal fun LinkBankAccountScreen(
   }
 
   // check again on return from setting one up
-  @Suppress("ComposeViewModelForwarding")
   LifecycleResumeEffect(viewModel) {
     viewModel.refreshProviders()
     onPauseOrDispose {}

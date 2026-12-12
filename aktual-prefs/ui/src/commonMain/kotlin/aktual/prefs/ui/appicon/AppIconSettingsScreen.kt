@@ -36,7 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.toImmutableList
 
-@Suppress("ViewModelForwarding", "ComposeViewModelForwarding")
+@Suppress("ViewModelForwarding")
 @Composable
 fun AppIconSettingsScreen(
   back: BackNavigator,

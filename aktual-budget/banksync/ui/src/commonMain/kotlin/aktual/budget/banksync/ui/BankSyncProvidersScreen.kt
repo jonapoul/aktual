@@ -79,7 +79,6 @@ internal fun BankSyncProvidersScreen(
   }
 
   // check again on return, since one might have just been set up
-  @Suppress("ComposeViewModelForwarding")
   LifecycleResumeEffect(viewModel) {
     viewModel.refresh()
     onPauseOrDispose {}
