@@ -63,6 +63,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BasicIconButton
 import aktual.core.ui.ChipSize
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.IconButtonColorProvider
 import aktual.core.ui.LocalPrivacyEnabled
@@ -77,11 +78,13 @@ import aktual.core.ui.formattedText
 import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.normalIconButton
 import aktual.core.ui.overlappingImePadding
+import aktual.core.ui.tabular
 import aktual.core.ui.textField
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import aktual.theme.LocalColors
 import aktual.theme.sidebarColors
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -107,9 +110,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemColors
-import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -168,6 +168,7 @@ private fun Modifier.leaveEndGap(): Modifier = layout { measurable, constraints 
 }
 
 private val DrawerEndGap = 56.dp
+private val SidebarPadding = Dimens.Large
 
 // The built-in light theme draws the sidebar with its own palette, see sidebarColors()
 @Composable
@@ -196,17 +197,17 @@ internal fun ColumnScope.BudgetSidebarContent(
         .fillMaxWidth()
         .overlappingImePadding()
         .verticalScrollWithBar()
-        .padding(12.dp),
+        .padding(SidebarPadding),
   ) {
     DrawerHeader(
       state = headerState,
       onAction = onAction,
-      modifier = Modifier.padding(bottom = 12.dp),
+      modifier = Modifier.padding(bottom = Dimens.VeryLarge),
     )
 
     if (headerState.passwordNeedsUpgrade) {
       WarningBanner(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = Dimens.VeryLarge),
         text = Strings.passwordWarningTitle,
         onClick = { onAction(OpenPasswordWarning) },
       )
@@ -214,7 +215,7 @@ internal fun ColumnScope.BudgetSidebarContent(
 
     if (headerState.syncHistoryIsLarge) {
       WarningBanner(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = Dimens.VeryLarge),
         text = Strings.syncHistoryWarningTitle,
         onClick = { onAction(OpenSyncHistoryWarning) },
       )
@@ -222,7 +223,7 @@ internal fun ColumnScope.BudgetSidebarContent(
 
     if (hasNightlyUpdate) {
       NoticeBanner(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(bottom = Dimens.VeryLarge),
         text = Strings.budgetNavNightlyBanner,
         icon = AktualIcons.CloudDownload,
         onClick = { onAction(OpenNightlyUpdate) },
@@ -238,7 +239,10 @@ internal fun ColumnScope.BudgetSidebarContent(
       )
     }
 
-    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = colors.sidebarBorder)
+    HorizontalDivider(
+      modifier = Modifier.padding(vertical = Dimens.Large),
+      color = colors.sidebarBorder,
+    )
 
     AccountsHeader(
       state = accounts,
@@ -253,13 +257,13 @@ internal fun ColumnScope.BudgetSidebarContent(
       onAction = onAccountsAction,
     )
 
-    val search = accounts.search
-    if (search != null) {
+    // Keeps taking input while it leaves, so this can't be CapturedAnimatedVisibility
+    AnimatedVisibility(visible = accounts.search != null) {
       AccountSearchField(
-        initialQuery = search,
+        initialQuery = accounts.search.orEmpty(),
         onQueryChange = { onAccountsAction(Search(it)) },
         onClose = { onAccountsAction(Search(null)) },
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+        modifier = Modifier.padding(vertical = Dimens.Medium),
       )
     }
 
@@ -275,10 +279,13 @@ internal fun ColumnScope.BudgetSidebarContent(
     }
   }
 
-  HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = colors.sidebarBorder)
+  HorizontalDivider(
+    modifier = Modifier.padding(horizontal = SidebarPadding),
+    color = colors.sidebarBorder,
+  )
 
   DrawerActions(
-    modifier = Modifier.padding(12.dp),
+    modifier = Modifier.padding(SidebarPadding),
     actions = drawerActions(headerState.isDemo, onSetPrivacyMode, onAction),
   )
 }
@@ -301,7 +308,12 @@ private fun AccountsHeader(
       modifier
         .fillMaxWidth()
         .sidebarRow(colors, selected, onClick)
-        .padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
+        .padding(
+          start = Dimens.Large,
+          top = Dimens.Medium,
+          end = Dimens.Medium,
+          bottom = Dimens.Medium,
+        ),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -519,7 +531,7 @@ private fun AccountGroupBucket(
         .height(AccountItemHeight)
         .clip(SelectedShape)
         .clickable(onClickLabel = toggleDescription, onClick = { onToggle(section) })
-        .padding(start = GroupHeaderIndent, end = 24.dp),
+        .padding(start = GroupHeaderIndent, end = RowEndPadding),
     horizontalArrangement = spacedBy(HeaderGap),
     verticalAlignment = CenterVertically,
   ) {
@@ -541,7 +553,7 @@ private fun AccountGroupBucket(
 
     BalanceText(
       amount = bucket.total,
-      style = typography.bodySmall,
+      style = typography.labelMedium,
       color = colors.sidebarTextSubdued,
     )
   }
@@ -610,7 +622,7 @@ private fun AccountSectionHeader(
         .fillMaxWidth()
         .height(DrawerItemHeight)
         .sidebarRow(colors, selected, onClick)
-        .padding(start = SectionHeaderStart, end = 24.dp),
+        .padding(start = SectionHeaderStart, end = RowEndPadding),
     horizontalArrangement = spacedBy(HeaderGap),
     verticalAlignment = CenterVertically,
   ) {
@@ -660,7 +672,7 @@ private fun HeaderTitle(
 ) {
   Row(
     modifier = modifier,
-    horizontalArrangement = spacedBy(6.dp),
+    horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -687,9 +699,9 @@ private fun CountPill(count: Int, modifier: Modifier = Modifier) {
     modifier =
       modifier
         .background(colors.sidebarControlBackground, CircleShape)
-        .padding(horizontal = 6.dp, vertical = 1.dp),
+        .padding(horizontal = Dimens.Medium, vertical = Dimens.Small),
     text = count.toString(),
-    style = typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+    style = typography.labelSmall.tabular(),
     fontWeight = SemiBold,
     color = colors.sidebarTextMuted,
     maxLines = 1,
@@ -706,17 +718,17 @@ private fun SyncErrorRollup(count: Int, modifier: Modifier = Modifier) {
     modifier =
       modifier
         .background(colors.sidebarBackgroundFailedSubtle, CircleShape)
-        .padding(horizontal = 6.dp, vertical = 1.dp)
+        .padding(horizontal = Dimens.Medium, vertical = Dimens.Small)
         .clearAndSetSemantics { contentDescription = description },
-    horizontalArrangement = spacedBy(4.dp),
+    horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Box(
-      modifier = Modifier.size(5.dp).background(colors.sidebarItemBackgroundFailed, CircleShape),
+      modifier = Modifier.size(4.dp).background(colors.sidebarItemBackgroundFailed, CircleShape),
     )
     Text(
       text = count.toString(),
-      style = typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+      style = typography.labelSmall.tabular(),
       fontWeight = Bold,
       color = colors.sidebarTextFailed,
       maxLines = 1,
@@ -746,22 +758,22 @@ private fun AccountItem(
         .fillMaxWidth()
         .height(AccountItemHeight)
         .sidebarRow(colors, selected, onClick)
-        .padding(end = 24.dp),
+        .padding(end = RowEndPadding),
     verticalAlignment = CenterVertically,
   ) {
     Box(modifier = Modifier.width(indent), contentAlignment = CenterEnd) {
-      AccountSyncDot(account.syncState, modifier = Modifier.padding(end = 12.dp))
+      AccountSyncDot(account.syncState, modifier = Modifier.padding(end = Dimens.Large))
     }
 
     Row(
       modifier = Modifier.weight(1f),
-      horizontalArrangement = spacedBy(8.dp),
+      horizontalArrangement = spacedBy(Dimens.Large),
       verticalAlignment = CenterVertically,
     ) {
       Text(
         modifier = Modifier.weight(1f, fill = false),
         text = account.name,
-        style = typography.bodyMedium,
+        style = typography.bodySmall,
         color = color,
         maxLines = 1,
         overflow = Ellipsis,
@@ -772,9 +784,9 @@ private fun AccountItem(
 
     BalanceText(
       amount = account.balance,
-      style = typography.bodyMedium,
+      style = typography.bodySmall,
       color = if (selected || isMuted) color else colors.sidebarItemTextSubdued,
-      modifier = Modifier.padding(start = 12.dp),
+      modifier = Modifier.padding(start = Dimens.Large),
     )
   }
 }
@@ -789,7 +801,7 @@ private fun BalanceText(
   Text(
     modifier = modifier,
     text = amount.formattedText(),
-    style = style.copy(fontFeatureSettings = "tnum"),
+    style = style.tabular(),
     color = color,
     maxLines = 1,
   )
@@ -807,14 +819,16 @@ private fun AccountGroup.label(): String =
     Closed -> Strings.commonClosedAccounts
   }
 
-private val AccountItemHeight = 30.dp
+private val AccountItemHeight = 32.dp
+private val RowEndPadding = Dimens.Large
 
-private val SectionHeaderStart = 8.dp
+private val SectionHeaderStart = Dimens.Medium
 // Fits inside DrawerItemHeight so the button stays square
 private val SectionChevronSize = 32.dp
-private val HeaderGap = 6.dp
+private val HeaderGap = Dimens.Medium
 
-// Section titles, account names and group titles share one left edge, with chevrons and sync dots
+// Tab labels, section titles, account names and group titles share one left edge, with chevrons and
+// sync dots
 // hanging to its left. Grouped accounts sit one chevron further in
 private val AccountNameIndent = SectionHeaderStart + SectionChevronSize + HeaderGap
 private val GroupChevronSize = 16.dp
@@ -882,7 +896,7 @@ private fun drawerActions(
 
 @Composable
 private fun DrawerActions(actions: ImmutableList<DrawerAction>, modifier: Modifier = Modifier) {
-  Row(modifier = modifier, horizontalArrangement = spacedBy(8.dp)) {
+  Row(modifier = modifier, horizontalArrangement = spacedBy(Dimens.Large)) {
     actions.fastForEach { action ->
       BasicIconButton(
         modifier = Modifier.weight(1f),
@@ -920,16 +934,21 @@ private fun DrawerHeader(
         .fillMaxWidth()
         .clip(SelectedShape)
         .background(colors.sidebarControlBackground)
-        .padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
+        .padding(
+          start = Dimens.VeryLarge,
+          top = Dimens.Large,
+          end = Dimens.Medium,
+          bottom = Dimens.Large,
+        ),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = state.budgetName.orEmpty(),
-        style = typography.titleMedium,
+        style = typography.headlineSmall,
         fontWeight = Bold,
         color = colors.sidebarBudgetName,
-        maxLines = 1,
+        maxLines = 2,
         overflow = Ellipsis,
       )
       SyncStatusLine(state.syncStatus)
@@ -1069,7 +1088,7 @@ private fun SyncStatusLine(status: SidebarSyncStatus, modifier: Modifier = Modif
 
   Row(
     modifier = modifier,
-    horizontalArrangement = spacedBy(4.dp),
+    horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Icon(
@@ -1088,51 +1107,42 @@ private fun SyncStatusLine(status: SidebarSyncStatus, modifier: Modifier = Modif
   }
 }
 
-// Material's default is 56dp
 private val DrawerItemHeight = 36.dp
-
-// Aktual icons are 20dp and Material ones 24dp, so pad them to the same width to line up labels
-private val DrawerIconSize = 24.dp
 
 private val SelectedShape = ChipSize.Regular.shape
 
+// Material's NavigationDrawerItem has wider padding, which can't be changed
 @Composable
 private fun DrawerItem(
   icon: ImageVector,
   label: String,
+  selected: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-  selected: Boolean = false,
-  amount: Amount? = null,
 ) {
-  NavigationDrawerItem(
-    modifier = modifier.height(DrawerItemHeight),
-    icon = {
-      Box(modifier = Modifier.size(DrawerIconSize), contentAlignment = Center) {
-        Icon(icon, contentDescription = null)
-      }
-    },
-    label = { Text(text = label, maxLines = 1, overflow = Ellipsis) },
-    badge = amount?.let { { BalanceText(it) } },
-    selected = selected,
-    onClick = onClick,
-    colors = colors.drawerItem(),
-    shape = SelectedShape,
-  )
+  Row(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .height(DrawerItemHeight)
+        .sidebarRow(colors, selected, onClick)
+        .padding(horizontal = Dimens.Large),
+    horizontalArrangement = spacedBy(Dimens.Large),
+    verticalAlignment = CenterVertically,
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = if (selected) colors.sidebarItemTextSelected else colors.sidebarItemTextSubdued,
+    )
+    Text(
+      text = label,
+      color = if (selected) colors.sidebarItemTextSelected else colors.sidebarItemText,
+      maxLines = 1,
+      overflow = Ellipsis,
+    )
+  }
 }
-
-@Composable
-private fun Colors.drawerItem(): NavigationDrawerItemColors =
-  NavigationDrawerItemDefaults.colors(
-    selectedContainerColor = sidebarItemBackgroundSelected,
-    unselectedContainerColor = Transparent,
-    selectedIconColor = sidebarItemTextSelected,
-    unselectedIconColor = sidebarItemTextSubdued,
-    selectedTextColor = sidebarItemTextSelected,
-    unselectedTextColor = sidebarItemText,
-    selectedBadgeColor = sidebarItemTextSelected,
-    unselectedBadgeColor = sidebarItemText,
-  )
 
 @PortraitPreview
 @Composable

@@ -14,13 +14,12 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetPage
 import aktual.core.ui.formatted
 import aktual.core.ui.highlighted
 import aktual.core.ui.padding
 import aktual.core.ui.tabular
 import aktual.theme.Colors
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,10 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -77,27 +73,25 @@ private fun SyncStatusSheetContent(
   onSync: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
-    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+  SheetPage(
+    modifier = modifier,
+    title = Strings.syncSheetTitle,
+    buttons = {
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.syncSheetSyncNow,
+        kind = Primary,
+        isLoading = status.state is Syncing,
+        onClick = onSync,
+      )
+    },
   ) {
-    Text(
-      modifier = Modifier.semantics { heading() },
-      text = Strings.syncSheetTitle,
-      style = typography.headlineSmall,
-    )
-
     CurrentState(status.state, status.history.lastSuccess)
 
-    status.history.lastFailure?.let { LastFailure(it) }
-
-    AktualButton(
-      modifier = Modifier.fillMaxWidth(),
-      text = Strings.syncSheetSyncNow,
-      kind = Primary,
-      isLoading = status.state is Syncing,
-      onClick = onSync,
-    )
+    status.history.lastFailure?.let { failure ->
+      val lastSuccess = status.history.lastSuccess
+      LastFailure(failure, isResolved = lastSuccess != null && lastSuccess > failure.time)
+    }
   }
 }
 
@@ -106,15 +100,13 @@ private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
   SheetCard {
     val text = if (state is Inactive) Strings.syncSheetIdle else state.text()
     val tint = state.sheetTint(colors)
-    val transition = rememberInfiniteTransition(label = "sync")
-    val rotation by transition.animateFloat(0f, -360f, SyncAnimationSpec, "sync-rotation")
 
     Row(
       horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
       verticalAlignment = CenterVertically,
     ) {
       Image(
-        modifier = Modifier.size(20.dp).rotate(if (state is Syncing) rotation else 0f),
+        modifier = Modifier.size(20.dp).spinWhileSyncing(state),
         imageVector = state.icon(),
         contentDescription = null,
         colorFilter = ColorFilter.tint(tint),
@@ -136,12 +128,12 @@ private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
 }
 
 @Composable
-private fun LastFailure(failure: SyncFailure) {
+private fun LastFailure(failure: SyncFailure, isResolved: Boolean) {
   SheetCard {
     Text(
       text = Strings.syncSheetLastFailure(failure.time.formattedTime()),
       style = typography.bodyLarge.tabular(),
-      color = colors.errorText,
+      color = if (isResolved) colors.textSecondary else colors.errorText,
     )
 
     Text(text = failure.reason.description(), style = typography.bodyMedium)
@@ -188,8 +180,8 @@ private fun SyncState.sheetTint(colors: Colors) =
     ClockDrift -> colors.errorText
     FileNotFound -> colors.errorText
     is SyncFailed -> colors.errorText
-    Syncing -> colors.reportsBlue
-    Inactive -> colors.pageText
+    Syncing,
+    Inactive -> colors.text
   }
 
 // Just the time for today, so the date only shows when the app has been open for days
@@ -236,6 +228,13 @@ private class SyncStatusProvider :
       ),
     ),
     SyncStatus(
+      Inactive,
+      SyncHistory(
+        lastSuccess = LATER_SUCCESS,
+        lastFailure = SyncFailure(SyncFailed("NetworkError(cause=timeout)"), FAILURE),
+      ),
+    ),
+    SyncStatus(
       ClockDrift,
       SyncHistory(lastFailure = SyncFailure(ClockDrift, FAILURE)),
     ),
@@ -243,5 +242,6 @@ private class SyncStatusProvider :
   private companion object {
     val SUCCESS = Instant.fromEpochSeconds(1_764_900_000)
     private val FAILURE = Instant.fromEpochSeconds(1_764_900_300)
+    private val LATER_SUCCESS = Instant.fromEpochSeconds(1_764_900_600)
   }
 }

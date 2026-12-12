@@ -5,6 +5,7 @@ import aktual.budget.model.SyncState.SyncFailed
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.ArrowsSynchronize
 import aktual.core.icons.CloudCheck
+import aktual.core.icons.CloudUnknown
 import aktual.core.icons.CloudWarning
 import aktual.core.icons.ExclamationOutline
 import aktual.core.l10n.Strings
@@ -14,7 +15,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.BottomBarState.Visible
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.HorizontalSpacer
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.theme.BottomBarThemeAttrs
 import aktual.theme.Colors
@@ -26,6 +27,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,10 +38,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -55,7 +58,7 @@ import androidx.compose.ui.unit.dp
 
 private val FONT_SIZE = textSizes.tiny
 private val ICON_SIZE = 12.dp
-private val PADDING = PaddingValues(vertical = 3.dp, horizontal = 8.dp)
+private val PADDING = PaddingValues(vertical = Dimens.Medium, horizontal = Dimens.Large)
 
 @Composable
 fun BottomStatusBar(
@@ -76,6 +79,7 @@ fun BottomStatusBar(
   ) {
     state.budgetName?.let { name ->
       Text(
+        modifier = Modifier.weight(1f),
         text = loadedString(name),
         fontSize = FONT_SIZE,
         color = attrs.foreground(colors),
@@ -83,14 +87,12 @@ fun BottomStatusBar(
         overflow = Ellipsis,
       )
 
-      HorizontalSpacer(weight = 1f)
-
       state.syncState?.let { SyncState(it, attrs, onClickSyncState) }
     }
 
-    HorizontalSpacer(weight = 1f)
-
-    PingState(state.pingState)
+    Box(modifier = Modifier.weight(1f), contentAlignment = CenterEnd) {
+      PingState(state.pingState)
+    }
   }
 }
 
@@ -101,7 +103,7 @@ private fun PingState(
 ) {
   Row(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(5.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     val text = state.text()
@@ -122,7 +124,7 @@ private fun PingState.icon() =
   when (this) {
     Success -> AktualIcons.CloudCheck
     Failure -> AktualIcons.CloudWarning
-    Unknown -> AktualIcons.CloudWarning
+    Unknown -> AktualIcons.CloudUnknown
   }
 
 @Composable
@@ -153,11 +155,20 @@ private fun loadedString(budgetName: String): AnnotatedString {
   }
 }
 
-internal val SyncAnimationSpec =
+private val SyncAnimationSpec =
   infiniteRepeatable<Float>(
     animation = tween(durationMillis = 1000, easing = LinearEasing),
     repeatMode = Restart,
   )
+
+// Only animates while syncing, so an idle status bar doesn't keep drawing frames
+@Composable
+internal fun Modifier.spinWhileSyncing(state: SyncState): Modifier {
+  if (state !is Syncing) return this
+  val transition = rememberInfiniteTransition(label = "sync")
+  val rotation by transition.animateFloat(0f, -360f, SyncAnimationSpec, "sync-rotation")
+  return graphicsLayer { rotationZ = rotation }
+}
 
 @Composable
 private fun SyncState(
@@ -169,19 +180,16 @@ private fun SyncState(
   val text = state.text()
   val tint = state.tint(colors, attrs)
 
-  val transition = rememberInfiniteTransition(label = "sync")
-  val rotation by transition.animateFloat(0f, -360f, SyncAnimationSpec, "sync-rotation")
-
   Row(
     modifier =
       modifier
-        .padding(horizontal = 4.dp)
+        .padding(horizontal = Dimens.Medium)
         .clickable(onClickLabel = Strings.syncSheetTitle, onClick = onClickSyncState),
-    horizontalArrangement = Arrangement.spacedBy(5.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     Image(
-      modifier = Modifier.size(ICON_SIZE).rotate(if (state is Syncing) rotation else 0f),
+      modifier = Modifier.size(ICON_SIZE).spinWhileSyncing(state),
       imageVector = state.icon(),
       contentDescription = text,
       colorFilter = ColorFilter.tint(tint),
@@ -220,7 +228,7 @@ private fun SyncState.tint(colors: Colors, attrs: BottomBarThemeAttrs) =
     ClockDrift -> colors.errorText
     FileNotFound -> colors.errorText
     is SyncFailed -> colors.errorText
-    Syncing -> colors.reportsBlue
+    Syncing,
     Inactive -> attrs.foreground(colors)
   }
 
@@ -258,10 +266,12 @@ private class BottomBarProvider :
     BottomBarParams(state = Success, syncState = ClockDrift, budgetName = NAME),
     BottomBarParams(state = Success, syncState = FileNotFound, budgetName = NAME),
     BottomBarParams(state = Success, syncState = Syncing, budgetName = NAME),
+    BottomBarParams(state = Success, syncState = ClockDrift, budgetName = LONG_NAME),
     BottomBarParams(state = Failure),
     BottomBarParams(state = Unknown),
   ) {
   private companion object {
     const val NAME = "My Budget"
+    const val LONG_NAME = "Household budget for the whole family, shared with everyone"
   }
 }

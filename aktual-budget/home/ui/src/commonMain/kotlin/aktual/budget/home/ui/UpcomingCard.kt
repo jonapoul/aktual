@@ -21,11 +21,13 @@ import aktual.core.ui.CardShape
 import aktual.core.ui.ChipSize
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.stringLong
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
@@ -42,8 +44,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -108,10 +108,10 @@ internal fun ShimmerDatedRows(rows: Int, modifier: Modifier = Modifier) {
   Column(modifier = modifier.fillMaxWidth().shimmer(rememberShimmer(Window))) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = CardPadding),
-      horizontalArrangement = spacedBy(12.dp),
+      horizontalArrangement = spacedBy(Dimens.VeryLarge),
       verticalAlignment = CenterVertically,
     ) {
-      ShimmerLine(typography.titleSmall, Modifier.width(140.dp))
+      ShimmerLine(typography.bodyLarge, Modifier.width(140.dp))
       Spacer(Modifier.weight(1f))
       ShimmerBlock(Modifier.width(48.dp).height(24.dp), ChipSize.Small.shape)
     }
@@ -121,13 +121,13 @@ internal fun ShimmerDatedRows(rows: Int, modifier: Modifier = Modifier) {
         modifier =
           Modifier.fillMaxWidth()
             .heightIn(min = RowMinHeight)
-            .padding(horizontal = CardPadding, vertical = 6.dp),
-        horizontalArrangement = spacedBy(12.dp),
+            .padding(horizontal = CardPadding, vertical = Dimens.Medium),
+        horizontalArrangement = spacedBy(Dimens.VeryLarge),
         verticalAlignment = CenterVertically,
       ) {
         ShimmerDateBadge()
 
-        Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(Dimens.Small)) {
           ShimmerLine(typography.bodyLarge, Modifier.width(120.dp))
           ShimmerLine(typography.bodySmall, Modifier.width(160.dp))
         }
@@ -146,17 +146,12 @@ private fun UpcomingHeader(
 ) {
   Row(
     modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding),
-    horizontalArrangement = spacedBy(12.dp),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f).semantics { heading() },
+    CardTitle(
+      modifier = Modifier.weight(1f),
       text = Strings.homeUpcomingTitle(length.windowString()),
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
     )
 
     CardLink(text = Strings.commonSeeAll, onClick = onSeeAll)
@@ -189,13 +184,13 @@ private fun UpcomingRow(
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
         .hoverClickable(onClick = onClick)
-        .padding(horizontal = CardPadding, vertical = 6.dp),
-    horizontalArrangement = spacedBy(12.dp),
+        .padding(horizontal = CardPadding, vertical = Dimens.Medium),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     DateBadge(schedule.nextDate)
 
-    Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
+    Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(Dimens.Small)) {
       Text(
         text = schedule.name?.takeIf { it.isNotBlank() } ?: schedule.payeeName,
         style = typography.bodyLarge,
@@ -206,7 +201,7 @@ private fun UpcomingRow(
       Text(
         text = Strings.homeUpcomingRowDetail(schedule.accountName, schedule.dueString(today)),
         style = typography.bodySmall,
-        color = if (isOverdue) colors.numberNegative else colors.textTertiary,
+        color = if (isOverdue) colors.errorText else colors.textTertiary,
         maxLines = 1,
         overflow = Ellipsis,
       )
@@ -230,7 +225,7 @@ internal fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
       modifier
         .width(DateBadgeWidth)
         .background(colors.tableRowHeaderBackground, CardShape)
-        .padding(vertical = 4.dp)
+        .padding(vertical = Dimens.Medium)
         .clearAndSetSemantics {},
     horizontalAlignment = CenterHorizontally,
   ) {
@@ -243,7 +238,7 @@ internal fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
 
     Text(
       text = date.day.toString(),
-      style = typography.titleMedium.tabularFigures(),
+      style = typography.bodyLarge.tabular(),
       fontWeight = SemiBold,
       maxLines = 1,
     )
@@ -255,10 +250,13 @@ internal fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
 private fun ShimmerDateBadge(modifier: Modifier = Modifier) {
   Column(
     modifier =
-      modifier.width(DateBadgeWidth).background(colors.text, CardShape).padding(vertical = 4.dp),
+      modifier
+        .width(DateBadgeWidth)
+        .background(colors.text, CardShape)
+        .padding(vertical = Dimens.Medium),
   ) {
     Text(text = "", style = typography.labelSmall, maxLines = 1)
-    Text(text = "", style = typography.titleMedium, maxLines = 1)
+    Text(text = "", style = typography.bodyLarge, maxLines = 1)
   }
 }
 
@@ -295,8 +293,9 @@ private fun MoreRow(count: Int, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 private fun TotalRow(total: Amount, modifier: Modifier = Modifier) {
   Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = 8.dp),
-    horizontalArrangement = spacedBy(12.dp),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.Large),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -323,7 +322,7 @@ private fun PreviewUpcomingCard(
 ) =
   PreviewWithColorParams(params) {
     UpcomingCard(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(Dimens.Huge),
       state = this,
       onAction = {},
     )

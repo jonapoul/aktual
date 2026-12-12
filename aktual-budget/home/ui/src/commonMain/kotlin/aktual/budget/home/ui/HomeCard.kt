@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ChipSize
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.LocalPrivacyEnabled
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
@@ -18,6 +19,7 @@ import aktual.core.ui.RounderCardShape
 import aktual.core.ui.card
 import aktual.core.ui.formattedString
 import aktual.core.ui.redacted
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,13 +44,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 
-internal val CardPadding = 16.dp
+internal val CardPadding = Dimens.Huge
 
 // Unboxed cards draw no frame of their own, for when their container already provides one
 @Composable
@@ -66,6 +69,18 @@ internal fun HomeCard(
     content = content,
   )
 }
+
+@Composable
+internal fun CardTitle(text: String, modifier: Modifier = Modifier) =
+  Text(
+    modifier = modifier.semantics { heading() },
+    text = text,
+    style = typography.bodyLarge,
+    fontWeight = SemiBold,
+    color = colors.textTertiary,
+    maxLines = 1,
+    overflow = Ellipsis,
+  )
 
 // Stands in while reordering for a card that has nothing to show, so it's clear what's being moved
 @Composable
@@ -104,8 +119,8 @@ internal fun CardLink(text: String, onClick: () -> Unit, modifier: Modifier = Mo
         .clip(ChipSize.Small.shape)
         .background(colors.buttonNormalBackgroundHover, ChipSize.Small.shape)
         .hoverClickable(role = Button, onClick = onClick)
-        .padding(start = 6.dp, end = 2.dp),
-    horizontalArrangement = Arrangement.spacedBy(2.dp),
+        .padding(start = Dimens.Large, end = Dimens.Medium),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Small),
     verticalAlignment = CenterVertically,
   ) {
     Text(text = text, style = typography.bodyMedium, color = colors.buttonNormalText, maxLines = 1)
@@ -125,13 +140,11 @@ private fun PreviewCardLink(
   @PreviewParameter(CardLinkProvider::class) params: ColorParams<String>,
 ) =
   PreviewWithColorParams(params) {
-    CardLink(modifier = Modifier.padding(8.dp), text = this, onClick = {})
+    CardLink(modifier = Modifier.padding(Dimens.Large), text = this, onClick = {})
   }
 
 private class CardLinkProvider :
   ColorParamsProvider<String>("See all", "Manage", "A much longer link label")
-
-internal fun TextStyle.tabularFigures() = copy(fontFeatureSettings = "tnum")
 
 // Screen readers tend to skip a leading minus sign, so negative amounts spell it out
 @Composable
@@ -153,7 +166,7 @@ internal fun AmountText(
   Text(
     modifier = modifier.semantics { contentDescription = spoken },
     text = text.redacted(),
-    style = style.tabularFigures(),
+    style = style.tabular(),
     fontWeight = SemiBold,
     color = color,
     maxLines = 1,
@@ -167,8 +180,8 @@ internal fun CardError(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier.fillMaxWidth().padding(CardPadding),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Icon(

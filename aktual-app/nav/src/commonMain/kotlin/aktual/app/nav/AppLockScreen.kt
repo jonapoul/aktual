@@ -11,26 +11,30 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.RounderCardShape
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.WithCompositionLocals
+import aktual.core.ui.isCompactHeight
+import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -92,10 +96,42 @@ internal fun AppLockScreen(onUnlock: () -> Unit, modifier: Modifier = Modifier) 
 @Composable
 private fun LockedContent(onUnlock: () -> Unit) {
   Column(
-    modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp),
+    modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Dimens.Huge),
     horizontalAlignment = CenterHorizontally,
   ) {
-    VerticalSpacer(96.dp)
+    LockedMessage(Modifier.weight(1f))
+
+    AktualButton(
+      kind = Primary,
+      modifier = Modifier.widthIn(max = ButtonMaxWidth).fillMaxWidth().height(56.dp),
+      text = Strings.commonUnlock,
+      shape = RounderCardShape,
+      fontSize = textSizes.large,
+      onClick = onUnlock,
+      icon = MaterialIcons.Fingerprint,
+    )
+
+    VerticalSpacer(Dimens.VeryLarge)
+
+    Text(
+      text = Strings.appLockPromptSubtitle,
+      style = typography.bodyMedium,
+      textAlign = Center,
+      color = colors.textSecondary,
+    )
+
+    VerticalSpacer(Dimens.VeryHuge)
+  }
+}
+
+// Scrolls on its own, so the unlock button stays on screen in a short window
+@Composable
+private fun LockedMessage(modifier: Modifier = Modifier) {
+  Column(
+    modifier = modifier.fillMaxWidth().verticalScrollWithBar(),
+    horizontalAlignment = CenterHorizontally,
+  ) {
+    VerticalSpacer(if (isCompactHeight()) Dimens.Huge else TopGap)
 
     Box(
       modifier =
@@ -112,7 +148,7 @@ private fun LockedContent(onUnlock: () -> Unit) {
       )
     }
 
-    VerticalSpacer(28.dp)
+    VerticalSpacer(Dimens.VeryHuge)
 
     Text(
       text = Strings.appLockTitle,
@@ -120,39 +156,19 @@ private fun LockedContent(onUnlock: () -> Unit) {
       fontWeight = W600,
     )
 
-    VerticalSpacer(8.dp)
+    VerticalSpacer(Dimens.Large)
 
     Text(
       text = Strings.appLockMessage,
-      fontSize = textSizes.mediumPlus,
+      style = typography.bodyMedium,
       textAlign = Center,
       color = colors.textSecondary,
     )
-
-    Spacer(Modifier.weight(1f))
-
-    AktualButton(
-      kind = Primary,
-      modifier = Modifier.fillMaxWidth().height(56.dp),
-      text = Strings.commonUnlock,
-      shape = RounderCardShape,
-      fontSize = textSizes.large,
-      onClick = onUnlock,
-      icon = MaterialIcons.Fingerprint,
-    )
-
-    VerticalSpacer(12.dp)
-
-    Text(
-      text = Strings.appLockPromptSubtitle,
-      fontSize = textSizes.smallPlus,
-      textAlign = Center,
-      color = colors.textSecondary,
-    )
-
-    VerticalSpacer(24.dp)
   }
 }
+
+private val TopGap = 96.dp
+private val ButtonMaxWidth = 400.dp
 
 @Composable
 private fun AppLockDisabledDialog(onDismiss: () -> Unit) {

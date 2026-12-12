@@ -21,8 +21,10 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetPage
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import androidx.compose.foundation.layout.Arrangement
@@ -34,9 +36,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,8 +49,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -104,14 +102,9 @@ private fun AttentionContent(
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxWidth()) {
-    Text(
-      modifier = Modifier.padding(horizontal = CardPadding).semantics { heading() },
+    CardTitle(
+      modifier = Modifier.padding(horizontal = CardPadding),
       text = Strings.homeAttentionTitle,
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
     )
 
     state.items.fastForEach { item ->
@@ -127,12 +120,12 @@ private fun ShimmerAttention(modifier: Modifier = Modifier) {
     modifier =
       modifier.fillMaxWidth().padding(horizontal = CardPadding).shimmer(rememberShimmer(Window)),
   ) {
-    ShimmerLine(typography.titleSmall, Modifier.width(120.dp))
+    ShimmerLine(typography.bodyLarge, Modifier.width(120.dp))
 
     repeat(SHIMMER_ROWS) {
       Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
         verticalAlignment = CenterVertically,
       ) {
         ShimmerBlock(Modifier.size(IconSize), CircleShape)
@@ -177,7 +170,7 @@ private fun AttentionRow(
         .heightIn(min = RowMinHeight)
         .hoverClickable(role = Button, onClick = onClick)
         .padding(horizontal = CardPadding),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Icon(
@@ -196,7 +189,7 @@ private fun AttentionRow(
     )
 
     Row(
-      horizontalArrangement = Arrangement.spacedBy(2.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Small),
       verticalAlignment = CenterVertically,
     ) {
       Text(text = item.actionLabel(), style = typography.bodyMedium, color = colors.pageTextLink)
@@ -235,10 +228,10 @@ private fun AttentionItem.iconDescription(): String =
 private fun AttentionItem.tint(): Color =
   when (this) {
     is SyncFailed,
-    is SyncFailedMany -> colors.numberNegative
+    is SyncFailedMany,
+    is OverdueSchedules -> colors.errorText
     is Uncategorised,
-    is Overspent,
-    is OverdueSchedules -> colors.warningText
+    is Overspent -> colors.warningText
   }
 
 @Composable
@@ -291,40 +284,28 @@ private fun OverspentContent(
   categories: ImmutableList<OverspentCategory>,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp)
-        .padding(bottom = 20.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    Text(
-      modifier = Modifier.semantics { heading() },
-      text = Strings.homeAttentionOverspentSheetTitle,
-      style = typography.headlineSmall,
-    )
+  SheetPage(modifier = modifier, title = Strings.homeAttentionOverspentSheetTitle) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
+      categories.fastForEach { category ->
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+          verticalAlignment = CenterVertically,
+        ) {
+          Text(
+            modifier = Modifier.weight(1f),
+            text = category.name,
+            style = typography.bodyLarge,
+            maxLines = 1,
+            overflow = Ellipsis,
+          )
 
-    categories.fastForEach { category ->
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = CenterVertically,
-      ) {
-        Text(
-          modifier = Modifier.weight(1f),
-          text = category.name,
-          style = typography.bodyLarge,
-          maxLines = 1,
-          overflow = Ellipsis,
-        )
-
-        AmountText(
-          amount = category.balance,
-          style = typography.bodyLarge,
-          color = colors.numberNegative,
-        )
+          AmountText(
+            amount = category.balance,
+            style = typography.bodyLarge,
+            color = colors.numberNegative,
+          )
+        }
       }
     }
   }
@@ -337,7 +318,7 @@ private fun PreviewAttentionCard(
 ) =
   PreviewWithColorParams(params) {
     AttentionCard(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(Dimens.Huge),
       state = this,
       onAction = {},
     )

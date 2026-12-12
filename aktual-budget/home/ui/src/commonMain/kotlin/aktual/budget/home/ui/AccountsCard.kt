@@ -23,10 +23,12 @@ import aktual.core.ui.BasicIconButton
 import aktual.core.ui.ButtonShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.bareIconButton
+import aktual.core.ui.tonalIconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -78,8 +80,8 @@ private val RowMinHeight = 48.dp
 // From the end of a row to its balance, past the new transaction button. Header totals and the
 // shimmer use it too, so they line up with the balances. The button is 40dp, with a smaller filled
 // square drawn inside it so the touch target stays full size
-private val RowEndPadding = 4.dp
-private val NewTransactionButtonGap = 6.dp
+private val RowEndPadding = Dimens.Medium
+private val NewTransactionButtonGap = Dimens.Medium
 private val AmountEndInset = RowEndPadding + 40.dp + NewTransactionButtonGap
 
 @Composable
@@ -94,7 +96,7 @@ internal fun AccountsCard(
     HeaderRow(
       title = Strings.commonAccounts,
       amount = (state as? Loaded)?.summary?.netWorth,
-      style = typography.titleSmall,
+      style = typography.bodyLarge,
     )
 
     when (state) {
@@ -102,7 +104,7 @@ internal fun AccountsCard(
       Empty -> AccountsEmpty(onAction)
       Failed ->
         CardError(
-          modifier = Modifier.padding(top = 4.dp),
+          modifier = Modifier.padding(top = Dimens.Large),
           message = Strings.commonLoadAccountsFailed,
           onAction = onAction,
         )
@@ -166,7 +168,7 @@ private fun ColumnScope.AccountsSection(
     exit = RowExit,
   ) {
     HeaderRow(
-      modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+      modifier = Modifier.padding(top = Dimens.VeryLarge, bottom = Dimens.Medium),
       title = title,
       amount = section.total,
       style = typography.labelMedium,
@@ -198,7 +200,7 @@ private fun HeaderRow(
 ) {
   Row(
     modifier = modifier.fillMaxWidth().padding(start = CardPadding, end = AmountEndInset),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -231,18 +233,22 @@ private fun AccountRow(
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
         .hoverClickable(onClick = onClick)
-        .padding(start = CardPadding, end = RowEndPadding),
-    horizontalArrangement = Arrangement.spacedBy(NewTransactionButtonGap),
+        .padding(end = RowEndPadding),
     verticalAlignment = CenterVertically,
   ) {
+    // Hangs in the card's padding, so the dots line up and the names stay level with the titles
+    Box(modifier = Modifier.width(CardPadding), contentAlignment = Center) {
+      AccountSyncDot(account.syncState)
+    }
+
     Row(
-      modifier = Modifier.weight(1f),
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      modifier = Modifier.weight(1f).padding(end = NewTransactionButtonGap),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       verticalAlignment = CenterVertically,
     ) {
       Row(
         modifier = Modifier.weight(1f),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
         verticalAlignment = CenterVertically,
       ) {
         Text(
@@ -255,8 +261,6 @@ private fun AccountRow(
 
         NewTransactionsBadge(account.newTransactions)
       }
-
-      AccountSyncDot(account.syncState)
 
       AmountText(
         amount = account.balance,
@@ -272,15 +276,16 @@ private fun AccountRow(
       onClick = onNewTransaction,
       colors = { theme, isPressed -> theme.bareIconButton(isPressed) },
     ) {
+      val tonal = colors.tonalIconButton(isPressed = false)
       Box(
-        modifier = Modifier.size(28.dp).background(colors.buttonPrimaryBackground, ButtonShape),
+        modifier = Modifier.size(28.dp).background(tonal.containerColor, ButtonShape),
         contentAlignment = Center,
       ) {
         Icon(
           modifier = Modifier.size(18.dp),
           imageVector = AktualIcons.Add,
           contentDescription = newTransaction,
-          tint = colors.buttonPrimaryText,
+          tint = tonal.contentColor,
         )
       }
     }
@@ -295,9 +300,16 @@ private fun ShimmerAccounts(modifier: Modifier = Modifier) {
       modifier
         .fillMaxWidth()
         .padding(start = CardPadding, end = AmountEndInset)
-        .padding(top = 4.dp)
         .shimmer(rememberShimmer(Window)),
   ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(top = Dimens.VeryLarge, bottom = Dimens.Medium),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      ShimmerLine(typography.labelMedium, Modifier.width(72.dp))
+      ShimmerLine(typography.labelMedium, Modifier.width(56.dp))
+    }
+
     repeat(SHIMMER_ROWS) {
       Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
@@ -316,9 +328,10 @@ private const val SHIMMER_ROWS = 3
 @Composable
 private fun AccountsEmpty(onAction: OnAction<HomeAction>, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = 12.dp),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.VeryLarge),
     horizontalAlignment = CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Text(
       text = Strings.homeAccountsEmpty,
@@ -341,7 +354,7 @@ private fun PreviewAccountsCard(
 ) =
   PreviewWithColorParams(params) {
     AccountsCard(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(Dimens.Huge),
       state = this,
       onAction = {},
     )

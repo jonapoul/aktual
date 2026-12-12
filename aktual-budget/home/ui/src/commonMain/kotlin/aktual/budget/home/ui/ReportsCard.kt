@@ -22,9 +22,7 @@ import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSheetIcon
@@ -32,8 +30,11 @@ import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.BottomSheetMessage
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
+import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetHost
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
@@ -138,18 +139,10 @@ private fun ShimmerReports(modifier: Modifier = Modifier) {
 private fun ReportsHeader(onManage: (() -> Unit)?, modifier: Modifier = Modifier) {
   Row(
     modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding),
-    horizontalArrangement = spacedBy(12.dp),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f).semantics { heading() },
-      text = Strings.commonReports,
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.weight(1f), text = Strings.commonReports)
 
     if (onManage != null) {
       CardLink(text = Strings.homeReportsManage, onClick = onManage)
@@ -174,26 +167,30 @@ private fun ManageReportsSheet(
 ) {
   var page by remember { mutableStateOf<SheetPage>(Pinned) }
 
-  AktualModalBottomSheet(modifier = modifier, onDismissRequest = onDismiss) {
+  SheetHost(modifier = modifier, onDismiss = onDismiss) { host ->
     when (val current = page) {
       Pinned ->
-        PinnedContent(
-          state = state,
-          onAction = onAction,
-          onPick = { replacing -> page = SheetPage.Picking(replacing) },
-        )
+        HostedSheet(onDismiss = host.dismiss) {
+          PinnedContent(
+            state = state,
+            onAction = onAction,
+            onPick = { replacing -> page = SheetPage.Picking(replacing) },
+          )
+        }
 
       is Picking ->
-        PickerContent(
-          choices = choices,
-          pinned = state.reports,
-          onBack = { page = Pinned },
-          onPick = { id ->
-            val replacing = current.replacing
-            onAction(if (replacing == null) PinReport(id) else ReplaceReport(replacing, id))
-            page = Pinned
-          },
-        )
+        HostedSheet(onDismiss = { page = Pinned }) {
+          PickerContent(
+            choices = choices,
+            pinned = state.reports,
+            onPick = { id ->
+              val replacing = current.replacing
+              close {
+                onAction(if (replacing == null) PinReport(id) else ReplaceReport(replacing, id))
+              }
+            },
+          )
+        }
     }
   }
 }
@@ -206,7 +203,7 @@ private fun PinnedContent(
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier = modifier.fillMaxWidth().verticalScrollWithBar().padding(bottom = 20.dp),
+    modifier = modifier.fillMaxWidth().verticalScrollWithBar().padding(bottom = Dimens.Huge),
   ) {
     SheetTitle(
       title = Strings.homeReportsSheetTitle,
@@ -216,7 +213,8 @@ private fun PinnedContent(
     state.reports.fastForEach { report ->
       val name = report.summary.displayName()
       Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(start = 16.dp),
+        modifier =
+          Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(start = Dimens.Huge),
         verticalAlignment = CenterVertically,
       ) {
         Text(
@@ -256,7 +254,6 @@ private fun PinnedContent(
 private fun PickerContent(
   choices: ImmutableList<ReportPage>,
   pinned: ImmutableList<PinnedReport>,
-  onBack: () -> Unit,
   onPick: (WidgetId) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -272,15 +269,9 @@ private fun PickerContent(
     }
 
   Column(
-    modifier = modifier.fillMaxWidth().verticalScrollWithBar().padding(bottom = 20.dp),
+    modifier = modifier.fillMaxWidth().verticalScrollWithBar().padding(bottom = Dimens.Huge),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(end = 16.dp),
-      verticalAlignment = CenterVertically,
-    ) {
-      SheetTitle(modifier = Modifier.weight(1f), title = Strings.homeReportsChoose, message = null)
-      AktualButton(kind = Bare, text = Strings.homeReportsBack, onClick = onBack)
-    }
+    SheetTitle(title = Strings.homeReportsChoose, message = null)
 
     if (available.isEmpty()) BottomSheetMessage(Strings.homeReportsNoneToChoose)
 
@@ -289,9 +280,11 @@ private fun PickerContent(
       if (available.size > 1) {
         Text(
           modifier =
-            Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).semantics { heading() },
+            Modifier.padding(horizontal = Dimens.Huge).padding(top = Dimens.VeryLarge).semantics {
+              heading()
+            },
           text = page.page.name,
-          style = typography.titleSmall,
+          style = typography.labelMedium,
           fontWeight = SemiBold,
           color = colors.textTertiary,
         )
@@ -310,8 +303,8 @@ private fun PickerContent(
 @Composable
 private fun SheetTitle(title: String, message: String?, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
-    verticalArrangement = spacedBy(4.dp),
+    modifier = modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.VeryLarge),
+    verticalArrangement = spacedBy(Dimens.Medium),
   ) {
     Text(
       modifier = Modifier.semantics { heading() },
@@ -326,7 +319,7 @@ private fun SheetTitle(title: String, message: String?, modifier: Modifier = Mod
 }
 
 // The chart pads itself, so the card's padding is trimmed to line it up with the header
-private val ChartInset = 8.dp
+private val ChartInset = Dimens.Large
 
 private const val PREVIEW_NET_WORTH = "Net worth"
 private const val PREVIEW_SAVINGS = "Savings"
@@ -372,7 +365,7 @@ private fun PreviewReportsCard(
 ) =
   PreviewWithColorParams(params) {
     ReportsCard(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(Dimens.Huge),
       state = this,
       choices = PREVIEW_REPORT_CHOICES,
       onAction = {},
@@ -394,7 +387,7 @@ private fun PreviewPickerContent(
   @PreviewParameter(PickerContentProvider::class) params: ColorParams<ImmutableList<ReportPage>>,
 ) =
   PreviewWithColorParams(params, isModal = true) {
-    PickerContent(choices = this, pinned = PREVIEW_REPORTS.reports, onBack = {}, onPick = {})
+    PickerContent(choices = this, pinned = PREVIEW_REPORTS.reports, onPick = {})
   }
 
 private class ReportsCardStateProvider :
