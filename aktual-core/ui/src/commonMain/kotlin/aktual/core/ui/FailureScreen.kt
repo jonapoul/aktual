@@ -66,11 +66,7 @@ fun FailureCard(
 
     Text(
       text = title,
-      color =
-        when (tone) {
-          Warning -> colors.warningText
-          Neutral -> colors.pageText
-        },
+      color = colors.pageText,
       textAlign = Center,
       fontSize = textSizes.extraLarge,
       fontWeight = Bold,
@@ -81,11 +77,7 @@ fun FailureCard(
 
       Text(
         text = reason,
-        color =
-          when (tone) {
-            Warning -> colors.warningTextDark
-            Neutral -> colors.textSecondary
-          },
+        color = colors.textSecondary,
         fontSize = textSizes.large,
         textAlign = Center,
       )
