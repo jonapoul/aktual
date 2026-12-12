@@ -306,7 +306,7 @@ private fun ErrorText(text: String) =
   Text(text = text, style = typography.bodySmall, color = colors.errorText)
 
 private object ApiKeysSheetDS {
-  val padding = 20.dp
+  val padding = 16.dp
   val spacing = 16.dp
   val buttonSpacing = 12.dp
 }

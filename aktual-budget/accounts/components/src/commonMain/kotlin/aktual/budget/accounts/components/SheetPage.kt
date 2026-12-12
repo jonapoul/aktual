@@ -60,7 +60,7 @@ fun ErrorText(text: String, modifier: Modifier = Modifier) {
 }
 
 private object SheetPageDS {
-  val padding = 20.dp
+  val padding = 16.dp
   val spacing = 16.dp
   val buttonSpacing = 12.dp
 }

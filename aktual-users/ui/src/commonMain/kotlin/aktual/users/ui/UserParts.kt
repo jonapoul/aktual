@@ -91,6 +91,6 @@ internal val UserNameStyle
 internal val RowPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
 internal val AvatarSize = 36.dp
 
-private val SheetPadding = 20.dp
+private val SheetPadding = 16.dp
 private val SheetSpacing = 16.dp
 private val ButtonSpacing = 12.dp

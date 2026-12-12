@@ -41,7 +41,7 @@ private fun <F> SortSheetContent(
   onChange: (F, SortDirection) -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+  Column(modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Huge)) {
     Text(text = Strings.commonSort, style = typography.headlineSmall)
 
     VerticalSpacer(12.dp)
@@ -54,7 +54,7 @@ private fun <F> SortSheetContent(
       onSelect = { onChange(it, direction) },
     )
 
-    VerticalSpacer(10.dp)
+    VerticalSpacer(12.dp)
 
     SortSection(
       label = Strings.sortDirection,
