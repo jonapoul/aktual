@@ -61,13 +61,11 @@ import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.RootOverlayContent
-import aktual.core.ui.SideSpacing
 import aktual.core.ui.SnackbarsHost
 import aktual.core.ui.TabletPreview
 import aktual.core.ui.disabled
 import aktual.core.ui.isCompactWidth
 import aktual.core.ui.isExpandedWidth
-import aktual.core.ui.isMobileLandscape
 import aktual.core.ui.rememberSnackbars
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
@@ -527,10 +525,6 @@ private fun SideNavLayout(
       selectedTab = selectedTab,
       modifier = Modifier.weight(1f),
     )
-
-    if (isMobileLandscape()) {
-      SideSpacing()
-    }
   }
 }
 

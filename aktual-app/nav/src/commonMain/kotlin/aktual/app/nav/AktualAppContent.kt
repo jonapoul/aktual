@@ -14,7 +14,9 @@ import aktual.core.ui.RootOverlay
 import aktual.core.ui.WithCompositionLocals
 import aktual.core.ui.hazedBottomBar
 import aktual.core.ui.rememberAppCloser
+import aktual.core.ui.sideNavBarPadding
 import aktual.crashes.dialog.CrashPrompt
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,8 +101,10 @@ fun AktualAppContent(
           AktualNavHost(
             modifier =
               Modifier.fillMaxSize()
-                .consumeWindowInsets(WindowInsets.navigationBars)
-                .hazeSource(hazeState, inputSharing = Auto),
+                .hazeSource(hazeState, inputSharing = Auto)
+                .background(AktualTheme.colors.backgroundPage)
+                .sideNavBarPadding()
+                .consumeWindowInsets(WindowInsets.navigationBars),
             navStack = navStack,
             contributors = viewModel.navEntryContributors,
           )
@@ -116,7 +120,7 @@ fun AktualAppContent(
           val bbs = bottomBarState
           if (bbs is Visible) {
             BottomStatusBar(
-              modifier = Modifier.wrapContentHeight(),
+              modifier = Modifier.sideNavBarPadding().wrapContentHeight(),
               state = bbs,
               attrs = attrs,
               onMeasureHeight = { bottomStatusBarHeight = it },
