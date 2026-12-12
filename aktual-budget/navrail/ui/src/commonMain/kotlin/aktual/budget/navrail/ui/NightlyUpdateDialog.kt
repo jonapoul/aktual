@@ -10,6 +10,7 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.disambiguated
 import aktual.theme.Colors
 import aktual.updates.vm.NightlyUpdateState
 import aktual.updates.vm.Version
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -82,7 +84,10 @@ private fun NightlyUpdateDialogContent(
 private fun VersionRow(label: String, version: Version, modifier: Modifier = Modifier) {
   Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = spacedBy(Dimens.Large)) {
     Text(modifier = Modifier.weight(1f), text = label, color = colors.textTertiary)
-    Text(text = Strings.updatesNightlyVersion(version.name, version.gitHash))
+    Text(
+      text = Strings.updatesNightlyVersion(version.name, version.gitHash),
+      style = LocalTextStyle.current.disambiguated(),
+    )
   }
 }
 
