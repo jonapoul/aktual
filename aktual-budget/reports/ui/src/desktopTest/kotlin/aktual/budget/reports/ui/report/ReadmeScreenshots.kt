@@ -10,23 +10,29 @@ import aktual.budget.reports.vm.report.ReportState
 import aktual.test.readme.Demo
 import aktual.test.readme.readmeScreenshot
 import aktual.theme.DarkColors
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
 import kotlin.test.Test
 
 class ReadmeScreenshots {
   @Test
   fun custom() =
     readmeScreenshot("feature_reports_custom", budgetName = Demo.BUDGET_NAME, colors = DarkColors) {
-      CustomReportScaffold(
-        state =
-          CustomReportState.Loaded(
-            name = PREVIEW_CUSTOM_DATA.title,
-            draft = PREVIEW_CUSTOM_DATA.config,
-            preview = PREVIEW_CUSTOM_DATA,
-            isEditing = false,
-            hasChanges = false,
-          ),
-        onAction = {},
-      )
+      // Charts build and animate on a background dispatcher that the test can't wait for, except in
+      // inspection mode
+      CompositionLocalProvider(LocalInspectionMode provides true) {
+        CustomReportScaffold(
+          state =
+            CustomReportState.Loaded(
+              name = PREVIEW_CUSTOM_DATA.title,
+              draft = PREVIEW_CUSTOM_DATA.config,
+              preview = PREVIEW_CUSTOM_DATA,
+              isEditing = false,
+              hasChanges = false,
+            ),
+          onAction = {},
+        )
+      }
     }
 
   @Test

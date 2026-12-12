@@ -8,6 +8,7 @@ import aktual.core.icons.InformationOutline
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
 import aktual.core.model.Protocol
+import aktual.core.nav.BootstrapNavigator
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.nav.InfoNavigator
 import aktual.core.nav.LoginNavigator
@@ -29,7 +30,6 @@ import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.rememberLocalNetworkPermissionRequest
 import aktual.core.ui.transparentTopAppBarColors
-import aktual.log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,11 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
-private const val TAG = "ServerUrlScreen"
-
 @Composable
 fun ServerUrlScreen(
   toLogin: LoginNavigator,
+  toBootstrap: BootstrapNavigator,
   toInfo: InfoNavigator,
   toBudget: BudgetNavRailNavigator,
   toSettings: SettingsNavigator,
@@ -90,7 +89,7 @@ fun ServerUrlScreen(
     // Don't consumeEach here, it'll cancel the channel when we nav forward
     for (destination in viewModel.navDestination) {
       when (destination) {
-        ToBootstrap -> log.w(TAG) { "Not implemented bootstrap yet!" }
+        ToBootstrap -> toBootstrap()
         ToLogin -> toLogin()
         ToAbout -> toInfo()
         ToDemo -> toBudget()

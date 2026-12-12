@@ -107,7 +107,7 @@ internal constructor(
       LoginResult.OtherFailure(requireMessage())
     }
 
-  private suspend fun onValidToken(token: Token): LoginResult {
+  internal suspend fun onValidToken(token: Token): LoginResult {
     runLevelController.onLoggedIn(token)
     preferences.token.set(token)
     return LoginResult.Success(token)

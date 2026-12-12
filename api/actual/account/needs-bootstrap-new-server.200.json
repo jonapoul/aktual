@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "data": {
+    "bootstrapped": false,
+    "loginMethod": "password",
+    "availableLoginMethods": [],
+    "multiuser": false
+  }
+}

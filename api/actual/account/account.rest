@@ -40,6 +40,7 @@ Content-Type: application/json
 GET {{ACTUAL_BASE_URL}}/account/needs-bootstrap
 
 <> needs-bootstrap-success.200.json
+<> needs-bootstrap-new-server.200.json
 
 ###
 # @name account/login-methods

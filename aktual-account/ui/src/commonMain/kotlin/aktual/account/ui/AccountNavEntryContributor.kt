@@ -1,9 +1,12 @@
 package aktual.account.ui
 
 import aktual.account.ui.login.LoginScreen
+import aktual.account.ui.password.BootstrapScreen
 import aktual.account.ui.password.ChangePasswordScreen
 import aktual.account.ui.url.ServerUrlScreen
 import aktual.core.nav.BackNavigator
+import aktual.core.nav.BootstrapNavRoute
+import aktual.core.nav.BootstrapNavigator
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.nav.ChangePasswordNavRoute
 import aktual.core.nav.InfoNavigator
@@ -16,6 +19,7 @@ import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
 import aktual.core.nav.SignOutNavigator
+import aktual.core.nav.replaceAllWithLogin
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppScope
 import aktual.di.RunLevelState
@@ -56,9 +60,25 @@ class AccountNavEntryContributor internal constructor(private val runLevelState:
       }
     }
 
+    entry<BootstrapNavRoute> {
+      val serverChosenGraph by remember {
+        runLevelState.serverChosen()
+      }
+        .collectAsState(initial = null)
+
+      LoadingScreenIfNull(serverChosenGraph) {
+        BootstrapScreen(
+          back = BackNavigator(stack),
+          toLogin = { stack.replaceAllWithLogin() },
+          toListBudgets = ListBudgetsNavigator(stack),
+        )
+      }
+    }
+
     entry<ServerUrlNavRoute> {
       ServerUrlScreen(
         toLogin = LoginNavigator(stack),
+        toBootstrap = BootstrapNavigator(stack),
         toInfo = InfoNavigator(stack),
         toBudget = BudgetNavRailNavigator(stack),
         toSettings = SettingsNavigator(stack),

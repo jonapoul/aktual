@@ -27,4 +27,20 @@ class NeedsBoostrapResponseTest {
             ),
         ),
     )
+
+  @Test
+  fun `Decode a new server`() =
+    testDecoding(
+      json = AccountResponses.NEEDS_BOOTSTRAP_NEW_SERVER_200,
+      expected =
+        NeedsBootstrapResponse.Success(
+          data =
+            NeedsBootstrapResponse.Data(
+              bootstrapped = false,
+              loginMethod = Password,
+              availableLoginMethods = emptyList(),
+              isMultiUser = false,
+            ),
+        ),
+    )
 }

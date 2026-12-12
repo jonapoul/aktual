@@ -13,13 +13,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -36,8 +32,6 @@ internal fun ConfirmPasswordForm(
   modifier: Modifier = Modifier,
 ) {
   val newPasswordFocus = remember { FocusRequester() }
-  val confirmPasswordFocus = remember { FocusRequester() }
-  var confirmHadFocus by remember { mutableStateOf(false) }
 
   // Once the password has changed, there's nothing left to edit
   val canEdit = state !is Loading && state !is Success && state !is SignInFailed
@@ -56,38 +50,15 @@ internal fun ConfirmPasswordForm(
       imeAction = Next,
     )
 
-    SecretField(
-      label = Strings.passwordInputNew,
-      initialValue = inputPassword1.value,
-      placeholderText = null,
+    NewPasswordFields(
+      inputPassword1 = inputPassword1,
+      inputPassword2 = inputPassword2,
       isEnabled = canEdit,
-      errorText = Strings.passwordFailureEmpty.takeIf { state is InvalidPassword },
-      hintText = null,
-      testTag = PasswordTags.NewPassword,
-      onValueChange = { value -> onAction(SetPassword1(Password(value))) },
-      onGo = { confirmPasswordFocus.requestFocus() },
-      requestFocus = false,
+      isInvalid = state is InvalidPassword,
+      isMismatched = state is PasswordsDontMatch,
+      canSubmit = canSubmit,
+      onAction = onAction,
       focusRequester = newPasswordFocus,
-      imeAction = Next,
-    )
-
-    SecretField(
-      modifier =
-        Modifier.onFocusChanged { focus ->
-          if (confirmHadFocus && !focus.hasFocus) onAction(LeaveConfirmPassword)
-          confirmHadFocus = focus.hasFocus
-        },
-      label = Strings.passwordInputConfirm,
-      initialValue = inputPassword2.value,
-      placeholderText = null,
-      isEnabled = canEdit,
-      errorText = Strings.passwordFailureMatch.takeIf { state is PasswordsDontMatch },
-      hintText = null,
-      testTag = PasswordTags.ConfirmPassword,
-      onValueChange = { value -> onAction(SetPassword2(Password(value))) },
-      onGo = { if (canSubmit && canEdit) onAction(Submit) },
-      requestFocus = false,
-      focusRequester = confirmPasswordFocus,
     )
 
     val isSignInFailed = state is SignInFailed
