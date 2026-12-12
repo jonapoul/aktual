@@ -43,7 +43,7 @@ fun Colors.topAppBarColors(
   )
 
 @Composable
-fun Colors.transparentTopAppBarColors(): TopAppBarColors =
+internal fun Colors.transparentTopAppBarColors(): TopAppBarColors =
   topAppBarColors(
     containerColor = Transparent,
     navigationIconContentColor = pageText,
