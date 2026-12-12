@@ -2107,10 +2107,10 @@
   <string name="transactions_view_expand_splits">Expand split transactions</string>
   <string name="transactions_header_uncleared">Uncleared</string>
   <string name="transactions_load_failed">Couldn’t load transactions</string>
-  <string name="transactions_title_all">All Accounts</string>
-  <string name="transactions_title_on_budget">On Budget Accounts</string>
-  <string name="transactions_title_off_budget">Off Budget Accounts</string>
-  <string name="transactions_title_closed">Closed Accounts</string>
+  <string name="transactions_title_all">All accounts</string>
+  <string name="transactions_title_on_budget">On budget accounts</string>
+  <string name="transactions_title_off_budget">Off budget accounts</string>
+  <string name="transactions_title_closed">Closed accounts</string>
   <string name="transactions_title_none">&lt;No title&gt;</string>
   <string name="transactions_title_synced">New from bank sync</string>
   <string name="transactions_title_synced_newest">Newest %1$d of %2$d from bank sync</string>
