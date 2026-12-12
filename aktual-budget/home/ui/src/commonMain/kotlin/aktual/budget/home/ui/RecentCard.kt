@@ -102,9 +102,12 @@ private fun RecentRow(
     DateBadge(transaction.date)
 
     Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
+      val payee = transaction.payeeLabel()
       Text(
-        text = transaction.payeeLabel(),
+        text = payee ?: Strings.commonNoPayee,
         style = typography.bodyLarge,
+        fontStyle = if (payee == null) Italic else null,
+        color = if (payee == null) colors.textTertiary else Unspecified,
         maxLines = 1,
         overflow = Ellipsis,
       )
@@ -127,11 +130,11 @@ private fun RecentRow(
 }
 
 @Composable
-private fun RecentTransaction.payeeLabel(): String =
+private fun RecentTransaction.payeeLabel(): String? =
   when (transfer) {
     To -> Strings.transactionsTransferTo(payee.orEmpty())
     From -> Strings.commonTransferFrom(payee.orEmpty())
-    null -> payee ?: if (isSplit) Strings.transactionsSplitNoPayee else ""
+    null -> payee?.takeIf { it.isNotBlank() } ?: Strings.transactionsSplitNoPayee.takeIf { isSplit }
   }
 
 @Composable
@@ -170,13 +173,13 @@ internal val PREVIEW_RECENT =
       recent("Joint Account", "Current Account", null, day = 13, amount = -500.0, transfer = To),
       recent("Coffee Co.", "Credit Card", null, day = 12, amount = -3.20, needsCategory = true),
       recent("Supermarket", "Joint Account", null, day = 11, amount = -64.15, isSplit = true),
-      recent("Employer Ltd", "Current Account", "Salary", day = 10, amount = 2_650.00),
+      recent(null, "Current Account", "Salary", day = 10, amount = 2_650.00),
     ),
   )
 
 @Suppress("LongParameterList", "MagicNumber")
 private fun recent(
-  payee: String,
+  payee: String?,
   account: String,
   category: String?,
   day: Int,

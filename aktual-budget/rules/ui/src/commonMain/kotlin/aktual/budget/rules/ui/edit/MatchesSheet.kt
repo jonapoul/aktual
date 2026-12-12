@@ -193,7 +193,7 @@ private fun MatchCard(
       }
       Text(
         modifier = Modifier.weight(1f),
-        text = row.payee ?: Strings.editRuleMatchesNoPayee,
+        text = row.payee ?: Strings.commonNoPayee,
         style = typography.bodyLarge,
         color = if (row.payee == null) colors.textTertiary else colors.text,
         fontStyle = if (row.payee == null) Italic else null,
