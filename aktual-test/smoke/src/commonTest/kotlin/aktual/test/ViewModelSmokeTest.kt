@@ -3,6 +3,7 @@ package aktual.test
 import aktual.about.vm.AboutViewModel
 import aktual.about.vm.LicensesViewModel
 import aktual.about.vm.SearchLicensesViewModel
+import aktual.account.vm.BootstrapViewModel
 import aktual.account.vm.ChangePasswordViewModel
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.ServerUrlViewModel
@@ -190,6 +191,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun listSchedules() = testVm<ListSchedulesViewModel>()
 
   @Test fun listTags() = testVm<ListTagsViewModel>()
+
+  @Test fun bootstrap() = testVm<BootstrapViewModel>()
 
   @Test fun login() = testVm<LoginViewModel>()
 
