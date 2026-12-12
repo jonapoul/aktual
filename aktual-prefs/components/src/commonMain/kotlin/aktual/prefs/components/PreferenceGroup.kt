@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import kotlin.time.Duration.Companion.seconds
@@ -44,12 +46,16 @@ fun PreferenceGroup(
     enabled = enabled,
     includeBackground = true,
     topRightContent = actions,
-    headerStyle = typography.titleMedium,
+    headerStyle = preferenceGroupTitleStyle(),
     bottomContent = {
       CompositionLocalProvider(LocalPreferenceGroupTitle provides title) { content() }
     },
   )
 }
+
+@Composable
+@ReadOnlyComposable
+fun preferenceGroupTitleStyle(): TextStyle = typography.bodyLarge.copy(fontWeight = SemiBold)
 
 @Preview
 @Composable

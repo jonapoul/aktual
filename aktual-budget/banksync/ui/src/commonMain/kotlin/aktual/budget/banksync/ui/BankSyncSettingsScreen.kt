@@ -54,6 +54,7 @@ import aktual.core.ui.verticalScrollWithBar
 import aktual.prefs.components.BasicPreferenceItem
 import aktual.prefs.components.BooleanPreferenceItem
 import aktual.prefs.components.PreferenceGroup
+import aktual.prefs.components.preferenceGroupTitleStyle
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -328,7 +329,7 @@ private fun ShimmerGroup(content: @Composable ColumnScope.() -> Unit) {
         .padding(BankSyncDS.shimmerGroupPadding),
     verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
   ) {
-    ShimmerLine(typography.titleMedium, Modifier.fillMaxWidth(fraction = 0.3f))
+    ShimmerLine(preferenceGroupTitleStyle(), Modifier.fillMaxWidth(fraction = 0.3f))
     content()
   }
 }
@@ -432,7 +433,8 @@ private fun MappedFieldItem(
     onClick = null,
     bottomContent = {
       AktualExposedDropDownMenu(
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+          Modifier.fillMaxWidth().padding(horizontal = Dimens.Large).padding(bottom = Dimens.Large),
         value = row.selected,
         onValueChange = { it?.let(onSelect) },
         options = options,

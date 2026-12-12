@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun SettingsListScaffold(
@@ -86,14 +85,13 @@ internal fun SettingsList(
     modifier = modifier,
     state = listState,
     contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     if (description != null) {
       item {
         Text(
-          modifier = Modifier.padding(horizontal = 6.dp),
+          modifier = Modifier.padding(horizontal = Dimens.VeryLarge),
           text = description,
-          fontWeight = Light,
           style = typography.bodyMedium,
           color = colors.textSecondary,
         )

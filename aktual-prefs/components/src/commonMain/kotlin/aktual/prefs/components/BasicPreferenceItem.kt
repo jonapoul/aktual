@@ -10,6 +10,7 @@ import aktual.core.ui.AnimatedIcon
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ProvideSurfaceColor
 import aktual.core.ui.disabledIf
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -100,16 +102,17 @@ fun BasicPreferenceItem(
           )
         }
         .bringIntoViewRequester(requester)
-        .ifNotNull(onClick) {
-          clickable(enabled, onClick = it, interactionSource = interactionSource)
+        .ifNotNull(onClick) { action ->
+          clickable(enabled, onClick = action, interactionSource = interactionSource)
+            .heightIn(min = MinClickableHeight)
         }
-        .ifNotNull(background) { padding(5.dp) },
+        .ifNotNull(background) { padding(Dimens.Medium) },
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = CenterVertically,
   ) {
     if (icon != null) {
       AnimatedIcon(
-        modifier = Modifier.size(50.dp).padding(10.dp),
+        modifier = Modifier.padding(start = Dimens.Large, end = Dimens.Medium).size(IconSize),
         imageVector = icon,
         contentDescription = title,
         tint = contentColor,
@@ -117,14 +120,13 @@ fun BasicPreferenceItem(
     }
 
     Column(modifier = Modifier.weight(1f)) {
-      Row(modifier = Modifier.fillMaxWidth().padding(6.dp)) {
+      Row(modifier = Modifier.fillMaxWidth().padding(Dimens.Large)) {
         Column(
           modifier = Modifier.wrapContentHeight().weight(1f),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
+          verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
         ) {
           Text(
             text = title,
-            fontWeight = Bold,
             textAlign = Start,
             style = headerStyle,
             color = contentColor,
@@ -133,7 +135,6 @@ fun BasicPreferenceItem(
           if (subtitle != null) {
             Text(
               text = subtitle,
-              fontWeight = Light,
               textAlign = Start,
               style = typography.labelLarge,
               color = colors.settingsCardTextSubdued.disabledIf(!enabled),
@@ -160,6 +161,9 @@ fun BasicPreferenceItem(
     }
   }
 }
+
+private val IconSize = 24.dp
+private val MinClickableHeight = 52.dp
 
 // How far a highlighted item's background moves from the card colour towards its text colour
 private const val HIGHLIGHT_FRACTION = 0.15f

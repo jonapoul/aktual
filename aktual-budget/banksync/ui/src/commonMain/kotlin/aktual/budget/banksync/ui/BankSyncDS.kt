@@ -20,11 +20,11 @@ internal object BankSyncDS {
   val settingsItemSpacing = 10.dp
   val settingsFieldSpacing = 12.dp
   val settingsLabelSpacing = 6.dp
-  val settingsTogglePadding = PaddingValues(6.dp)
+  val settingsTogglePadding = PaddingValues(8.dp)
 
   val shimmerToggleHeight = 40.dp
-  val shimmerGroupPadding = 11.dp
-  val shimmerIconSize = 30.dp
+  val shimmerGroupPadding = 12.dp
+  val shimmerIconSize = 24.dp
   val shimmerDropDownHeight = 48.dp
   val shimmerSwitchWidth = 52.dp
   val shimmerSwitchHeight = 32.dp
