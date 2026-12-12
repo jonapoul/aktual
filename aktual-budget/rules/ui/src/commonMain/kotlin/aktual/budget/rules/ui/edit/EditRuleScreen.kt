@@ -22,10 +22,12 @@ import aktual.budget.rules.vm.edit.EditRuleViewModel
 import aktual.budget.rules.vm.edit.RuleMatchesState
 import aktual.budget.schedules.domain.Schedule
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.AlertTriangle
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.ViewShow
 import aktual.core.icons.material.DeleteForever
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
 import aktual.core.l10n.edit_rule_failed_saving
@@ -252,6 +254,11 @@ private fun EditRuleScaffold(
           FailureScreen(
             modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
             title = Strings.commonError,
+            icon =
+              when (state) {
+                NotFound -> MaterialIcons.SearchOff
+                is OtherFailure -> AktualIcons.AlertTriangle
+              },
             reason = state.reason,
             action = null,
           )
