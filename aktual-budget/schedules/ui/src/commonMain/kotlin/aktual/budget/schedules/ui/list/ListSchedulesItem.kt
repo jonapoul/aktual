@@ -110,8 +110,8 @@ internal fun ListSchedulesItem(
           valueColor =
             when {
               schedule.isCompleted -> textColor
-              schedule.amount.isPositive() -> colors.budgetNumberPositive
-              else -> colors.budgetNumberNegative
+              schedule.amount.isPositive() -> colors.numberPositive
+              else -> colors.numberNegative
             },
         )
       }
