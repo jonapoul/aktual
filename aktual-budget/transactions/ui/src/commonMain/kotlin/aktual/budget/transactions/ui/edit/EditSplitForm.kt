@@ -3,7 +3,6 @@ package aktual.budget.transactions.ui.edit
 import aktual.budget.model.Amount
 import aktual.budget.model.toSignedInputText
 import aktual.budget.tags.domain.TagLabel
-import aktual.budget.transactions.ui.tabularFigures
 import aktual.budget.transactions.vm.edit.SplitPartForm
 import aktual.budget.transactions.vm.edit.TransactionForm
 import aktual.core.icons.Add
@@ -14,12 +13,15 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.ButtonShape
 import aktual.core.ui.OnAction
+import aktual.core.ui.RowShape
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,9 +38,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -49,10 +51,12 @@ import androidx.compose.ui.Alignment.Companion.CenterStart
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
+import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 
 // The split edit artboard of option A: a smaller total, since the parts' amounts matter more
@@ -100,9 +104,7 @@ internal fun SplitFieldsCard(form: TransactionForm, onEdit: (EditField) -> Unit)
   FieldRow(
     label = Strings.commonPayee,
     value = form.payeeName,
-    showChevron = false,
     minHeight = CompactRowHeight,
-    labelWidth = CompactLabelWidth,
     onClick = { onEdit(Payee) },
   )
   HorizontalDivider()
@@ -249,8 +251,9 @@ private fun PartRow(
         enabled = !isOffBudget && !part.isTransfer,
         onClick = { fieldState.edit(Category, id) },
       )
-      Row(horizontalArrangement = Arrangement.spacedBy(PartDetailGap)) {
+      Row {
         PartText(
+          modifier = Modifier.maxWidthFraction(PART_PAYEE_FRACTION),
           text = part.payeeName,
           placeholder = Strings.transactionSplitAddPayee,
           label = Strings.commonPayee,
@@ -293,6 +296,14 @@ private fun PartRow(
   }
 }
 
+// Measured before the note, so without a limit a long payee would take the note's space
+private fun Modifier.maxWidthFraction(fraction: Float): Modifier =
+  layout { measurable, constraints ->
+    val maxWidth = (constraints.maxWidth * fraction).roundToInt()
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = maxWidth))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+  }
+
 @Composable
 private fun PartText(
   text: String?,
@@ -306,7 +317,7 @@ private fun PartText(
 ) {
   val textModifier =
     modifier
-      .clip(ChipShape)
+      .clip(RowShape)
       .clickable(enabled = enabled, onClickLabel = label, onClick = onClick)
       .padding(PartTextPadding)
   if (text != null && tags != null) {
@@ -351,7 +362,7 @@ private fun PartAmount(
   val highlight =
     if (isTyping) {
       Modifier.background(colors.formInputBackgroundSelected)
-        .border(PartAmountBorder, colors.formInputBorderSelected, PartAmountShape)
+        .border(PartAmountBorder, colors.formInputBorderSelected, RowShape)
     } else {
       Modifier
     }
@@ -361,7 +372,7 @@ private fun PartAmount(
     modifier =
       Modifier.widthIn(min = PartAmountWidth)
         .height(PartAmountHeight)
-        .clip(PartAmountShape)
+        .clip(RowShape)
         .then(highlight)
         .amountClickable(menu, label = Strings.commonAmount, onClick = onClick)
         .padding(PartAmountPadding),
@@ -378,7 +389,7 @@ private fun PartAmount(
         },
       fontSize = ValueSize,
       color = textColor,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
     if (isTyping && !isSelected) {
@@ -399,10 +410,7 @@ private fun PartAmount(
 private fun RemainingBanner(remaining: Amount, onFill: () -> Unit, modifier: Modifier = Modifier) =
   Row(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .background(colors.warningBackground, BannerShape)
-        .padding(BannerPadding),
+      modifier.fillMaxWidth().background(colors.warningBackground, RowShape).padding(BannerPadding),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(BannerGap),
   ) {
@@ -419,14 +427,14 @@ private fun RemainingBanner(remaining: Amount, onFill: () -> Unit, modifier: Mod
     )
     Text(
       modifier =
-        Modifier.clip(FillShape)
-          .border(FillBorder, colors.warningText, FillShape)
+        Modifier.clip(ButtonShape)
+          .border(FillBorder, colors.warningTextDark, ButtonShape)
           .clickable(onClick = onFill)
           .padding(FillPadding),
       text = Strings.transactionSplitFill,
       fontSize = FillTextSize,
       fontWeight = SemiBold,
-      color = colors.warningText,
+      color = colors.warningTextDark,
     )
   }
 
@@ -436,31 +444,26 @@ private val TotalSize = textSizes.displayPlus
 private val TotalCursorHeight = 32.dp
 private val TotalLabelSize = textSizes.small
 private val CompactRowHeight = 44.dp
-private val CompactLabelWidth = 64.dp
-private val CompactFieldPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+private val CompactFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 private val CompactValueSize = textSizes.medium
-private val ChipShape = RoundedCornerShape(6.dp)
 private val AddSplitHeight = 32.dp
-private val AddSplitPadding = PaddingValues(horizontal = 10.dp)
+private val AddSplitPadding = PaddingValues(horizontal = 12.dp)
 private val PartRowHeight = 56.dp
 private val PartRowPadding = PaddingValues(start = 8.dp, top = 4.dp, bottom = 4.dp)
 private val PartRowGap = 4.dp
-private val PartTextPadding = PaddingValues(horizontal = 6.dp, vertical = 5.dp)
-private val PartDetailGap = 2.dp
+private val PartTextPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 private val PartDetailSize = textSizes.small
+private const val PART_PAYEE_FRACTION = 0.6f
 private val PartAmountWidth = 86.dp
 private val PartAmountHeight = 36.dp
-private val PartAmountShape = RoundedCornerShape(6.dp)
 private val PartAmountBorder = 2.dp
 private val PartAmountPadding = PaddingValues(horizontal = 8.dp)
 private val PartCursorHeight = 18.dp
 private val RemoveIconSize = 16.dp
-private val BannerInset = 10.dp
-private val BannerShape = RoundedCornerShape(8.dp)
-private val BannerPadding = PaddingValues(start = 14.dp, top = 6.dp, end = 6.dp, bottom = 6.dp)
+private val BannerInset = 12.dp
+private val BannerPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)
 private val BannerGap = 8.dp
 private val BannerTextSize = textSizes.smallPlus
-private val FillShape = RoundedCornerShape(15.dp)
 private val FillBorder = 1.dp
-private val FillPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
+private val FillPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 private val FillTextSize = textSizes.small

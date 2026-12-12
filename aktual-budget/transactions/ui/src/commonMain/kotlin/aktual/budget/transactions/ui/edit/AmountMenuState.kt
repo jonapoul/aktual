@@ -3,11 +3,11 @@ package aktual.budget.transactions.ui.edit
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
+import aktual.core.ui.TextFieldShape
 import aktual.core.ui.plainText
 import aktual.core.ui.plainTextClipEntry
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.coroutines.launch
 
@@ -54,7 +53,7 @@ internal fun Modifier.amountClickable(
 
 // While the whole amount is selected, so the next digit typed replaces it
 internal fun Modifier.selectionHighlight(show: Boolean, color: Color): Modifier =
-  if (show) background(color, SelectionShape) else this
+  if (show) background(color, TextFieldShape) else this
 
 // Anchored to the amount it's placed in
 @Composable
@@ -79,5 +78,3 @@ internal fun AmountMenu(menu: AmountMenuState, copyText: String, onPaste: (Strin
     )
   }
 }
-
-private val SelectionShape = RoundedCornerShape(4.dp)

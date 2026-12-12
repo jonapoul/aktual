@@ -281,7 +281,7 @@ private fun UnusedPayeesDialogContent(
           Text(Strings.transactionUnusedPayeesMessage(unused.target.name))
           Column(modifier = Modifier.fillMaxWidth()) {
             unused.payees.fastForEach { payee ->
-              Text(text = payee.name, color = colors.pageTextPositive)
+              Text(payee.name)
             }
           }
         }

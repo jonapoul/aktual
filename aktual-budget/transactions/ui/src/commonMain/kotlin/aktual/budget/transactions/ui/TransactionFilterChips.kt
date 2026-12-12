@@ -14,7 +14,6 @@ import aktual.budget.rules.domain.newCondition
 import aktual.budget.transactions.vm.SavedFiltersState
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.CheveronDown
 import aktual.core.icons.Delete
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.typography
@@ -25,6 +24,7 @@ import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
@@ -37,7 +37,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -80,7 +83,8 @@ internal fun TransactionFilterChips(
   CardColumn(
     modifier = modifier.fillMaxWidth(),
     shape = Rectangle,
-    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+    contentPadding =
+      PaddingValues(horizontal = LocalLedgerDimens.current.rowEnd, vertical = Dimens.Large),
   ) {
     AnimatedFlowRow(modifier = Modifier.fillMaxWidth()) {
       if (hasConditions || saved.filters.isNotEmpty()) {
@@ -95,7 +99,6 @@ internal fun TransactionFilterChips(
           Chip(
             text = if (isAny) Strings.commonMatchAny else Strings.commonMatchAll,
             colors = ChipDefaults.selectableColors(isSelected = true),
-            trailingIcon = AktualIcons.CheveronDown,
             onClick = { onAction(Action.SetConditionsOp(if (isAny) And else Or)) },
             role = Button,
           )
@@ -222,7 +225,12 @@ private fun ConditionChip(
       overflow = Ellipsis,
     )
     Icon(
-      modifier = Modifier.size(ChipDefaults.IconSize).clickable(role = Button, onClick = onRemove),
+      modifier =
+        Modifier.size(ChipDefaults.IconSize)
+          .requiredSize(RemoveTargetSize)
+          .clip(CircleShape)
+          .clickable(role = Button, onClick = onRemove)
+          .padding((RemoveTargetSize - ChipDefaults.IconSize) / 2),
       imageVector = AktualIcons.Delete,
       contentDescription = Strings.transactionsFilterRemove(label),
     )
@@ -233,7 +241,7 @@ private fun ConditionChip(
 private fun FieldList(onSelect: (Field) -> Unit) =
   Column(modifier = Modifier.verticalScrollWithBar()) {
     Text(
-      modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp),
+      modifier = Modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Large),
       text = Strings.transactionsFilterAdd,
       style = typography.headlineSmall,
     )
@@ -245,6 +253,9 @@ private fun FieldList(onSelect: (Field) -> Unit) =
       BottomSheetListItem(label = label, onClick = { onSelect(field) })
     }
   }
+
+// Overflows the icon's space, so it doesn't make the chip taller than the others
+private val RemoveTargetSize = 24.dp
 
 @Preview
 @Composable

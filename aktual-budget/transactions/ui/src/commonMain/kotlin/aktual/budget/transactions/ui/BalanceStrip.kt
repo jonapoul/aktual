@@ -8,6 +8,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.formattedText
+import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -39,7 +41,10 @@ internal fun BalanceStrip(
 ) =
   Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
     Row(
-      modifier = Modifier.fillMaxWidth().height(StripHeight).padding(horizontal = 16.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(StripHeight)
+          .padding(horizontal = LocalLedgerDimens.current.rowEnd),
       verticalAlignment = CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -54,7 +59,7 @@ internal fun BalanceStrip(
         fontSize = textSizes.mediumPlus,
         fontWeight = SemiBold,
         color = colors.tableText,
-        style = tabularFigures(),
+        style = LocalTextStyle.current.tabular(),
         maxLines = 1,
       )
     }
@@ -64,7 +69,7 @@ internal fun BalanceStrip(
         modifier =
           Modifier.fillMaxWidth()
             .height(ExtraHeight)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = LocalLedgerDimens.current.rowEnd)
             .padding(bottom = 4.dp),
         verticalAlignment = CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -81,7 +86,7 @@ internal fun BalanceStrip(
 private fun ExtraBalance(label: String, amount: Amount) =
   Row(
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     Text(text = label, fontSize = textSizes.small, color = colors.textSecondary)
     Text(
@@ -89,7 +94,7 @@ private fun ExtraBalance(label: String, amount: Amount) =
       fontSize = textSizes.small,
       fontWeight = Medium,
       color = colors.tableText,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
   }

@@ -23,6 +23,7 @@ import aktual.core.ui.AnimatedIcon
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ExpandChevron
+import aktual.core.ui.LocalDateFormat
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
@@ -30,6 +31,7 @@ import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.redacted
 import aktual.core.ui.stringShort
+import aktual.core.ui.tabular
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -187,7 +189,7 @@ private fun DateRail(date: LocalDate, dimens: LedgerDimens) =
       fontSize = dimens.dayNumberSize,
       lineHeight = dimens.dayNumberSize * DAY_NUMBER_LINE_HEIGHT,
       fontWeight = Bold,
-      color = colors.pageTextDark,
+      color = colors.tableText,
       maxLines = 1,
     )
 
@@ -309,7 +311,9 @@ private fun PayeeText(
   dimens: LedgerDimens,
   modifier: Modifier = Modifier,
 ) {
-  val noPayee = transaction.split == Parent && transaction.payee == null
+  val payee = transaction.payeeLabel()?.takeIf { it.isNotBlank() }
+  val missing =
+    if (transaction.split == Parent) Strings.transactionsSplitNoPayee else Strings.commonNoPayee
   Row(
     modifier = modifier,
     verticalAlignment = CenterVertically,
@@ -320,7 +324,7 @@ private fun PayeeText(
         modifier = Modifier.size(TransferIconSize),
         imageVector = icon,
         contentDescription = null,
-        tint = colors.pageTextDark,
+        tint = colors.tableText,
       )
     }
 
@@ -335,16 +339,16 @@ private fun PayeeText(
         modifier = Modifier.size(TransferIconSize),
         imageVector = transferIcon,
         contentDescription = null,
-        tint = colors.pageTextDark,
+        tint = colors.tableText,
       )
     }
 
     Text(
-      text = if (noPayee) Strings.transactionsSplitNoPayee else transaction.payeeLabel().orEmpty(),
+      text = payee ?: missing,
       fontSize = dimens.payeeSize,
       fontWeight = dimens.payeeWeight,
-      fontStyle = if (noPayee) Italic else null,
-      color = if (noPayee) colors.textSecondary else colors.pageTextDark,
+      fontStyle = if (payee == null) Italic else null,
+      color = if (payee == null) colors.textSecondary else colors.tableText,
       overflow = Ellipsis,
       maxLines = 1,
     )
@@ -420,7 +424,7 @@ internal fun LedgerTableRow(
       text = transaction.date.dayAndMonth(),
       fontSize = dimens.secondLineSize,
       color = colors.textSecondary,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
 
@@ -434,9 +438,9 @@ internal fun LedgerTableRow(
       dimens = dimens,
     )
 
-    AmountText(transaction.amount, dimens, Modifier.width(DenseColumns.amount))
+    AmountText(transaction.amount, dimens, Modifier.width(dimens.amountColumn))
     if (dimens.showBalance) {
-      BalanceText(transaction.balance, dimens, Modifier.width(DenseColumns.balance))
+      BalanceText(transaction.balance, dimens, Modifier.width(dimens.balanceColumn))
     }
     if (dimens.isReconciling) {
       ClearedToggle(
@@ -563,11 +567,11 @@ private fun SplitChildTableRow(
     AmountText(
       amount = child.amount,
       dimens = dimens,
-      modifier = Modifier.width(DenseColumns.amount),
+      modifier = Modifier.width(dimens.amountColumn),
       fontSize = dimens.childAmountSize,
       fontWeight = Normal,
     )
-    if (dimens.showBalance) Box(modifier = Modifier.width(DenseColumns.balance))
+    if (dimens.showBalance) Box(modifier = Modifier.width(dimens.balanceColumn))
   }
 
 // A part only names its payee when it differs from the one on the parent's row
@@ -590,7 +594,7 @@ private fun AmountText(
     fontWeight = fontWeight,
     color = amount.color(),
     textAlign = End,
-    style = tabularFigures(),
+    style = LocalTextStyle.current.tabular(),
     overflow = Ellipsis,
     maxLines = 1,
   )
@@ -603,7 +607,7 @@ private fun BalanceText(balance: Amount?, dimens: LedgerDimens, modifier: Modifi
     fontSize = dimens.balanceSize,
     color = colors.textSecondary,
     textAlign = End,
-    style = tabularFigures(),
+    style = LocalTextStyle.current.tabular(),
     overflow = Ellipsis,
     maxLines = 1,
   )
@@ -612,15 +616,20 @@ private fun BalanceText(balance: Amount?, dimens: LedgerDimens, modifier: Modifi
 @ReadOnlyComposable
 internal fun Amount.color(): Color = if (this > Zero) colors.numberPositive else colors.tableText
 
+// The date format without its year, to fit the Dense column
 @Composable
 @ReadOnlyComposable
-internal fun tabularFigures(style: TextStyle = LocalTextStyle.current): TextStyle =
-  style.copy(fontFeatureSettings = "tnum")
-
 private fun LocalDate.dayAndMonth(): String {
   val day = day.toString().padStart(length = 2, padChar = '0')
   val month = month.number.toString().padStart(length = 2, padChar = '0')
-  return "$day/$month"
+  return when (LocalDateFormat.current) {
+    MmDdYyyy -> "$month/$day"
+    DdMmYyyy -> "$day/$month"
+    YyyyMmDd -> "$month-$day"
+    MmDdYyyyDot -> "$month.$day"
+    DdMmYyyyDot -> "$day.$month"
+    DdMmYyyyDash -> "$day-$month"
+  }
 }
 
 /** Keep in sync with [LedgerRow] and [LedgerTableRow]. [index] varies the bar widths */
@@ -682,12 +691,12 @@ internal fun LedgerShimmerRow(
         ) {
           ShimmerLine(
             modifier = Modifier.width(ShimmerAmountWidth * widths.amount),
-            style = tabularFigures(textStyle(dimens.amountSize, dimens.amountWeight)),
+            style = textStyle(dimens.amountSize, dimens.amountWeight).tabular(),
           )
           if (dimens.showBalance) {
             ShimmerLine(
               modifier = Modifier.width(ShimmerBalanceWidth),
-              style = tabularFigures(textStyle(dimens.balanceSize)),
+              style = textStyle(dimens.balanceSize).tabular(),
             )
           }
         }
@@ -725,7 +734,7 @@ internal fun LedgerShimmerRow(
           ShimmerLine(modifier = Modifier.fillMaxWidth(widths.category), style = small)
         }
 
-        Box(modifier = Modifier.width(DenseColumns.amount), contentAlignment = CenterEnd) {
+        Box(modifier = Modifier.width(dimens.amountColumn), contentAlignment = CenterEnd) {
           ShimmerLine(
             modifier = Modifier.width(ShimmerAmountWidth * widths.amount),
             style = textStyle(dimens.amountSize, dimens.amountWeight),
@@ -733,7 +742,7 @@ internal fun LedgerShimmerRow(
         }
 
         if (dimens.showBalance) {
-          Box(modifier = Modifier.width(DenseColumns.balance), contentAlignment = CenterEnd) {
+          Box(modifier = Modifier.width(dimens.balanceColumn), contentAlignment = CenterEnd) {
             ShimmerLine(modifier = Modifier.width(ShimmerBalanceWidth), style = small)
           }
         }
@@ -778,9 +787,9 @@ private val ShimmerDenseDateWidth = 32.dp
 private const val SHIMMER_DAY_PATTERN = 3
 
 private val SplitIconSize = 12.dp
-private val SplitIconGap = 5.dp
+private val SplitIconGap = 4.dp
 private val TransferIconSize = 12.dp
-private val TransferIconGap = 5.dp
+private val TransferIconGap = 4.dp
 private val ChevronSize = 14.dp
 private val SplitInsetStart = 12.dp
 private val SplitInsetVertical = 2.dp
@@ -827,6 +836,7 @@ private class LedgerRowProvider :
     LedgerRowParams(Comfortable, TRANSACTION_2, showDate = false),
     LedgerRowParams(Comfortable, TRANSACTION_3),
     LedgerRowParams(Comfortable, TRANSACTION_UNCATEGORISED),
+    LedgerRowParams(Comfortable, TRANSACTION_1.copy(payee = null)),
     LedgerRowParams(Comfortable, TRANSACTION_TRANSFER),
     LedgerRowParams(Comfortable, TRANSACTION_TRANSFER_IN),
     LedgerRowParams(Comfortable, TRANSACTION_OFF_BUDGET),

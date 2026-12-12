@@ -9,6 +9,7 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedString
@@ -44,17 +45,18 @@ internal fun ReconcilingBanner(
 ) =
   Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+      modifier =
+        Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
       horizontalAlignment = CenterHorizontally,
     ) {
       if (reconciling.difference == Zero) {
         Row(
           verticalAlignment = CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
+          horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
         ) {
           Icon(
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(16.dp),
             imageVector = AktualIcons.CheckCircle1,
             contentDescription = null,
             tint = colors.noticeTextLight,
@@ -73,12 +75,11 @@ internal fun ReconcilingBanner(
         Text(
           text = differenceText(reconciling),
           color = colors.tableText,
-          fontStyle = Italic,
           textAlign = Center,
         )
 
         Row(
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
           verticalAlignment = CenterVertically,
         ) {
           AktualButton(

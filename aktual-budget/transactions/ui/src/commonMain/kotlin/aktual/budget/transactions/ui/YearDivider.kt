@@ -5,6 +5,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.ShimmerLine
+import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -41,7 +42,7 @@ internal fun YearDivider(year: Int, modifier: Modifier = Modifier) =
       fontSize = textSizes.extraSmall,
       fontWeight = SemiBold,
       color = colors.tableHeaderText,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
   }

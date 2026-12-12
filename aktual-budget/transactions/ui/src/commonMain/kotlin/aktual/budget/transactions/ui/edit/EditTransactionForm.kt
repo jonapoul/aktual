@@ -6,12 +6,11 @@ import aktual.budget.model.toInputText
 import aktual.budget.model.toSignedInputText
 import aktual.budget.tags.domain.TagLabel
 import aktual.budget.transactions.domain.TransactionFields
-import aktual.budget.transactions.ui.tabularFigures
 import aktual.budget.transactions.vm.edit.ChangedElsewhere
 import aktual.budget.transactions.vm.edit.LocationAction
 import aktual.budget.transactions.vm.edit.TransactionForm
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.CheveronDown
+import aktual.core.icons.CheveronRight
 import aktual.core.icons.Location
 import aktual.core.icons.Split
 import aktual.core.l10n.Strings
@@ -28,12 +27,14 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
+import aktual.core.ui.SlidingToggleItemPadding
 import aktual.core.ui.WarningBanner
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedText
 import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
 import aktual.core.ui.switch
+import aktual.core.ui.tabular
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -52,6 +53,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
@@ -75,20 +79,28 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEachIndexed
 import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+
+// Keeps the rows from stretching across a wide window
+private fun Modifier.centredForm(): Modifier =
+  wrapContentWidth(CenterHorizontally)
+    .widthIn(max = FormMaxWidth)
+    .fillMaxWidth()
+    .padding(horizontal = CardInset)
 
 internal fun TextFieldState.isValidAmount(): Boolean = evaluateKeypadInput(text.toString()) != null
 
@@ -140,9 +152,10 @@ internal fun EditTransactionForm(
     Column(
       modifier =
         Modifier.weight(1f)
+          .fillMaxWidth()
           .verticalScrollWithBar(scrollState, contentPadding)
           .padding(contentPadding)
-          .padding(horizontal = CardInset),
+          .centredForm(),
       verticalArrangement = Arrangement.spacedBy(CardSpacing),
     ) {
       changedElsewhere?.let { ChangedElsewhereBanner(it) }
@@ -310,7 +323,6 @@ private fun SignedAmount(
       onSelect = onSign,
       string = { income -> if (income) Strings.commonIncome else Strings.commonExpense },
       fontSize = ToggleTextSize,
-      itemPadding = TogglePadding,
     )
 
     HeroAmount(
@@ -423,7 +435,6 @@ private fun NotesRow(notes: String?, tags: ImmutableList<TagLabel>, onClick: () 
   FieldRow(
     label = Strings.commonNotes,
     value = text,
-    showChevron = false,
     onClick = onClick,
     valueContent =
       text?.let { str ->
@@ -468,7 +479,7 @@ private fun StatusRow(
 internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = CardInset),
+    modifier = modifier.fillMaxSize().centredForm(),
     verticalArrangement = Arrangement.spacedBy(CardSpacing),
   ) {
     Column(
@@ -479,14 +490,14 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
       // A full-width bar the height of the toggle's labels and their padding
       Box(modifier = Modifier.width(ToggleWidth)) {
         Text(
-          modifier = Modifier.padding(TogglePadding),
+          modifier = Modifier.padding(SlidingToggleItemPadding),
           text = "",
           style = lineStyle(ToggleTextSize),
         )
         ShimmerBlock(modifier = Modifier.matchParentSize(), shape = ButtonShape)
       }
 
-      val lineColor = colors.border
+      val lineColor = colors.formInputBorder
       Box(
         modifier =
           Modifier.drawBehind { underline(lineColor, UnderlineWidth.toPx()) }
@@ -497,9 +508,9 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
     }
 
     DetailCard {
-      SHIMMER_VALUE_WIDTHS.forEachIndexed { index, width ->
+      SHIMMER_VALUE_WIDTHS.fastForEachIndexed { index, width ->
         if (index > 0) HorizontalDivider()
-        ShimmerFieldRow(shimmer = shimmer, valueWidth = width, showChevron = index != NOTES_ROW)
+        ShimmerFieldRow(shimmer = shimmer, valueWidth = width)
       }
       HorizontalDivider()
       Row(
@@ -536,7 +547,7 @@ private fun ShimmerAmount() =
       fontWeight = Bold,
       letterSpacing = HeroAmountTracking,
       color = Color.Transparent,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
     Box(modifier = Modifier.matchParentSize(), contentAlignment = Center) {
@@ -545,7 +556,7 @@ private fun ShimmerAmount() =
   }
 
 @Composable
-private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float, showChevron: Boolean) =
+private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float) =
   Row(
     modifier =
       Modifier.fillMaxWidth()
@@ -561,14 +572,12 @@ private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float, showChevron: Bo
     Box(modifier = Modifier.weight(1f)) {
       ShimmerLine(modifier = Modifier.fillMaxWidth(valueWidth), style = lineStyle(ValueSize))
     }
-    if (showChevron) {
-      Icon(
-        modifier = Modifier.size(ChevronSize).rotate(degrees = -90f),
-        imageVector = AktualIcons.CheveronDown,
-        contentDescription = null,
-        tint = colors.textTertiary,
-      )
-    }
+    Icon(
+      modifier = Modifier.size(ChevronSize),
+      imageVector = AktualIcons.CheveronRight,
+      contentDescription = null,
+      tint = colors.textTertiary,
+    )
   }
 
 @Composable
@@ -591,10 +600,11 @@ internal fun HeroAmount(
   fontSize: TextUnit = HeroAmountSize,
   cursorHeight: Dp = CursorHeight,
 ) {
-  val lineColor = if (isTyping) colors.accent else colors.border
+  val lineColor = if (isTyping) colors.accent else colors.formInputBorder
   val textColor =
     when {
       isTyping && !isValid -> colors.errorText
+      amount == Zero -> colors.textTertiary
       isIncome -> colors.numberPositive
       else -> colors.numberNegative
     }
@@ -622,7 +632,7 @@ internal fun HeroAmount(
       fontWeight = Bold,
       letterSpacing = HeroAmountTracking,
       color = textColor,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
     if (isTyping && !showSelection) {
@@ -645,9 +655,7 @@ internal fun FieldRow(
   value: String?,
   onClick: () -> Unit,
   enabled: Boolean = true,
-  showChevron: Boolean = true,
   minHeight: Dp = FieldRowHeight,
-  labelWidth: Dp = FieldLabelWidth,
   valueContent: (@Composable (Modifier) -> Unit)? = null,
   trailingContent: (@Composable () -> Unit)? = null,
 ) =
@@ -661,7 +669,7 @@ internal fun FieldRow(
     horizontalArrangement = Arrangement.spacedBy(FieldRowGap),
   ) {
     Text(
-      modifier = Modifier.width(labelWidth),
+      modifier = Modifier.width(FieldLabelWidth),
       text = label,
       fontSize = FieldLabelSize,
       color = colors.textTertiary,
@@ -680,10 +688,10 @@ internal fun FieldRow(
       )
     }
     trailingContent?.invoke()
-    if (showChevron && enabled) {
+    if (enabled) {
       Icon(
-        modifier = Modifier.size(ChevronSize).rotate(degrees = -90f),
-        imageVector = AktualIcons.CheveronDown,
+        modifier = Modifier.size(ChevronSize),
+        imageVector = AktualIcons.CheveronRight,
         contentDescription = null,
         tint = colors.textTertiary,
       )
@@ -693,7 +701,11 @@ internal fun FieldRow(
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) =
   Row(
-    modifier = Modifier.fillMaxWidth().heightIn(min = FieldRowHeight).padding(SwitchRowPadding),
+    modifier =
+      Modifier.fillMaxWidth()
+        .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+        .heightIn(min = FieldRowHeight)
+        .padding(SwitchRowPadding),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(FieldRowGap),
   ) {
@@ -704,7 +716,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
       color = colors.textTertiary,
     )
 
-    Switch(checked = checked, onCheckedChange = onChange, colors = colors.switch())
+    Switch(checked = checked, onCheckedChange = null, colors = colors.switch())
   }
 
 private fun DrawScope.underline(color: Color, width: Float) =
@@ -722,11 +734,11 @@ private fun Amount.signed(isIncome: Boolean): Amount = if (isIncome) abs() else 
 // A part's amount is typed and shown from its split's side, so an expense's parts read as positive
 internal fun Amount.negatedIf(negate: Boolean): Amount = if (negate) -this else this
 
+private val FormMaxWidth = 640.dp
 private val AmountPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 4.dp)
-private val AmountSpacing = 10.dp
+private val AmountSpacing = 12.dp
 private val ToggleWidth = 200.dp
 private val ToggleTextSize = textSizes.smallPlus
-private val TogglePadding = PaddingValues(horizontal = 5.dp, vertical = 7.dp)
 private val UnderlineWidth = 2.dp
 private val UnderlinePadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 4.dp)
 internal val CursorGap = 2.dp
@@ -740,7 +752,7 @@ private val LocationProgressSize = 18.dp
 private val SwitchRowPadding = PaddingValues(horizontal = 16.dp)
 private val FieldRowGap = 12.dp
 private val FieldLabelWidth = 84.dp
-private val FieldLabelSize = textSizes.smallPlus
+internal val FieldLabelSize = textSizes.smallPlus
 private val ChevronSize = 16.dp
 internal const val EMPTY_AMOUNT = "0"
 private val ShimmerAmountWidth = 140.dp
@@ -751,4 +763,3 @@ private val ShimmerSwitchWidth = 52.dp
 private val ShimmerSwitchHeight = 32.dp
 // Payee, category, account, date, schedule and notes, as fractions of the value's width
 private val SHIMMER_VALUE_WIDTHS = listOf(0.6f, 0.45f, 0.5f, 0.7f, 0.3f, 0.4f)
-private const val NOTES_ROW = 5
