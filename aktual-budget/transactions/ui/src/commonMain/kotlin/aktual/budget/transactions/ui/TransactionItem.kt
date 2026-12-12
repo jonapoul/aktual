@@ -187,7 +187,7 @@ private fun DateRail(date: LocalDate, dimens: LedgerDimens) =
       fontSize = dimens.dayNumberSize,
       lineHeight = dimens.dayNumberSize * DAY_NUMBER_LINE_HEIGHT,
       fontWeight = Bold,
-      color = colors.pageTextDark,
+      color = colors.tableText,
       maxLines = 1,
     )
 
@@ -322,7 +322,7 @@ private fun PayeeText(
         modifier = Modifier.size(TransferIconSize),
         imageVector = icon,
         contentDescription = null,
-        tint = colors.pageTextDark,
+        tint = colors.tableText,
       )
     }
 
@@ -337,7 +337,7 @@ private fun PayeeText(
         modifier = Modifier.size(TransferIconSize),
         imageVector = transferIcon,
         contentDescription = null,
-        tint = colors.pageTextDark,
+        tint = colors.tableText,
       )
     }
 
@@ -346,7 +346,7 @@ private fun PayeeText(
       fontSize = dimens.payeeSize,
       fontWeight = dimens.payeeWeight,
       fontStyle = if (payee == null) Italic else null,
-      color = if (payee == null) colors.textSecondary else colors.pageTextDark,
+      color = if (payee == null) colors.textSecondary else colors.tableText,
       overflow = Ellipsis,
       maxLines = 1,
     )
