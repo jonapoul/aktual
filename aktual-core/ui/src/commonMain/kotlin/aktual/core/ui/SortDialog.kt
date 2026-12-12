@@ -52,6 +52,7 @@ fun <F> SortDialog(
     onDismissRequest = onDismiss,
     buttons = {
       DialogTextButton(
+        kind = Primary,
         text = Strings.commonApply,
         onClick = { onConfirm(selectedField, selectedDirection) },
       )

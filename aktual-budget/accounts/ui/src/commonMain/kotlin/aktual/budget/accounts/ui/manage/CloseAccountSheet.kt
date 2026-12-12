@@ -261,7 +261,7 @@ internal fun DeleteAccountDialog(
     buttons = {
       DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
-        kind = Primary,
+        kind = Destructive,
         text = Strings.commonDelete,
         isLoading = ready?.isWorking == true,
         isEnabled = ready != null,

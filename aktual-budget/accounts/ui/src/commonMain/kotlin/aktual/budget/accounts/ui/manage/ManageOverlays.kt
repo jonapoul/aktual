@@ -244,7 +244,7 @@ private fun DeleteGroupConfirmDialog(
     buttons = {
       DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
       DialogTextButton(
-        kind = Primary,
+        kind = Destructive,
         text = Strings.commonDelete,
         onClick = {
           onConfirm()
