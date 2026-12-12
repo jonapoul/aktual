@@ -55,6 +55,7 @@ class LoginViewModel(
   private val mutableSelectedLoginMethod = MutableStateFlow(LoginMethod.Password)
   private val mutableOpenIdFirstLogin = MutableStateFlow(OpenIdFirstLogin.NotFirst)
   private val mutableServerStatus = MutableStateFlow(ServerStatus.Checking)
+  private val mutableNeedsBootstrap = MutableStateFlow(false)
   private val mutableOpenIdRedirectUrl = ResettableStateFlow<String?>(null)
 
   private val mutableEvents =
@@ -79,6 +80,9 @@ class LoginViewModel(
   val openIdFirstLogin: StateFlow<OpenIdFirstLogin> = mutableOpenIdFirstLogin.asStateFlow()
   val serverUrl: StateFlow<ServerUrl?> = preferences.serverUrl.asStateFlow(viewModelScope)
   val serverStatus: StateFlow<ServerStatus> = mutableServerStatus.asStateFlow()
+
+  // The server has no password yet, or was reset, so there's nothing to log in with
+  val needsBootstrap: StateFlow<Boolean> = mutableNeedsBootstrap.asStateFlow()
 
   // Set while waiting for the user to finish an OpenID sign-in in the browser
   val openIdRedirectUrl: StateFlow<String?> = mutableOpenIdRedirectUrl.asStateFlow()
@@ -114,6 +118,7 @@ class LoginViewModel(
     methodsJob = viewModelScope.launch {
       val fetched = loginRequester.fetchLoginMethods()
       mutableServerStatus.update { if (fetched == null) Unreachable else Connected }
+      mutableNeedsBootstrap.update { fetched != null && fetched.isEmpty() }
       val availableLoginMethods = fetched.orEmpty().filter { it.method != Unknown }
       // Servers don't list API keys as a login method, so always offer it
       val serverMethods =

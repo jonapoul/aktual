@@ -4,9 +4,12 @@ import aktual.account.vm.LoginRequester
 import aktual.account.vm.LoginResult
 import aktual.account.vm.LoginViewModel
 import aktual.core.model.AktualVersionsStateHolder
+import aktual.core.model.AvailableLoginMethod
+import aktual.core.model.LoginMethod
 import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.nav.BackNavigator
+import aktual.core.nav.BootstrapNavigator
 import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
@@ -55,8 +58,10 @@ class LoginScreenTest {
   private lateinit var loginRequester: LoginRequester
   private lateinit var serverUrlNavigator: ServerUrlNavigator
   private lateinit var listBudgetsNavigator: ListBudgetsNavigator
+  private lateinit var bootstrapNavigator: BootstrapNavigator
   private var toBudgetListCalled = false
   private var toServerUrlCalled = false
+  private var toBootstrapCalled = false
 
   @BeforeTest
   fun before() {
@@ -64,8 +69,9 @@ class LoginScreenTest {
 
     toBudgetListCalled = false
     toServerUrlCalled = false
+    toBootstrapCalled = false
     loginRequester = mockk {
-      coEvery { fetchLoginMethods() } returns emptyList()
+      coEvery { fetchLoginMethods() } returns listOf(PASSWORD_METHOD)
       every { openIdTokens } returns emptyFlow()
     }
     setLoginResult { LoginResult.Success(TOKEN) }
@@ -73,6 +79,11 @@ class LoginScreenTest {
     serverUrlNavigator =
       mockk<ServerUrlNavigator> {
         every { this@mockk.invoke() } answers { toServerUrlCalled = true }
+      }
+
+    bootstrapNavigator =
+      mockk<BootstrapNavigator> {
+        every { this@mockk.invoke() } answers { toBootstrapCalled = true }
       }
 
     listBudgetsNavigator =
@@ -105,6 +116,7 @@ class LoginScreenTest {
       LoginScreen(
         back = BackNavigator(mockk(relaxed = true)),
         toServerUrl = serverUrlNavigator,
+        toBootstrap = bootstrapNavigator,
         toListBudgets = listBudgetsNavigator,
         toSettings = SettingsNavigator(mockk(relaxed = true)),
         viewModel = viewModel,
@@ -149,6 +161,7 @@ class LoginScreenTest {
       LoginScreen(
         back = BackNavigator(mockk(relaxed = true)),
         toServerUrl = serverUrlNavigator,
+        toBootstrap = bootstrapNavigator,
         toListBudgets = listBudgetsNavigator,
         toSettings = SettingsNavigator(mockk(relaxed = true)),
         viewModel = viewModel,
@@ -198,10 +211,20 @@ class LoginScreenTest {
     runOnIdle { assertThat(toServerUrlCalled).isTrue() }
   }
 
+  @Test
+  fun `Server without a password goes to bootstrap`() = composeRule.runTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+    buildViewModel()
+    setLoginScreen()
+
+    runOnIdle { assertThat(toBootstrapCalled).isTrue() }
+  }
+
   private fun setLoginScreen() = composeRule.setAndroidThemedContent {
     LoginScreen(
       back = BackNavigator(mockk(relaxed = true)),
       toServerUrl = serverUrlNavigator,
+      toBootstrap = bootstrapNavigator,
       toListBudgets = listBudgetsNavigator,
       toSettings = SettingsNavigator(mockk(relaxed = true)),
       viewModel = viewModel,
@@ -215,6 +238,8 @@ class LoginScreenTest {
   private companion object {
     val PASSWORD = Password("P@ssw0rd!")
     val TOKEN = Token("abc-123")
+    val PASSWORD_METHOD =
+      AvailableLoginMethod(method = LoginMethod.Password, displayName = "Password", isActive = true)
 
     val BUILD_CONFIG = TestBuildConfig.copy(versionName = "1.2.3", versionCode = 123)
   }

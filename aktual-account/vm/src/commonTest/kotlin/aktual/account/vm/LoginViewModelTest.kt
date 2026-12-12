@@ -7,6 +7,7 @@ import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.test.TestBuildConfig
 import aktual.test.assertThatNextEmission
+import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
 import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
@@ -257,6 +258,28 @@ internal class LoginViewModelTest {
       cancelAndIgnoreRemainingEvents()
     }
   }
+
+  @Test
+  fun `Needs bootstrapping if the server has no login methods`() =
+    runLoginTest(configure = { coEvery { fetchLoginMethods() } returns emptyList() }) {
+      viewModel.needsBootstrap.test {
+        assertThatNextEmissionIsEqualTo(false)
+        assertThatNextEmissionIsEqualTo(true)
+      }
+    }
+
+  @Test
+  fun `Doesn't need bootstrapping if the server can't be reached`() =
+    runLoginTest(configure = { coEvery { fetchLoginMethods() } returns null }) {
+      viewModel.serverStatus.test {
+        assertThatNextEmissionIsEqualTo(Checking)
+        assertThatNextEmissionIsEqualTo(Unreachable)
+      }
+      viewModel.needsBootstrap.test {
+        assertThatNextEmissionIsEqualTo(false)
+        expectNoEvents()
+      }
+    }
 
   @Test
   fun `Signing in with an API key`() = runLoginTest {

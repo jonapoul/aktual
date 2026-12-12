@@ -53,6 +53,7 @@ class AccountNavEntryContributor internal constructor(private val runLevelState:
         LoginScreen(
           back = BackNavigator(stack),
           toServerUrl = ServerUrlNavigator(stack),
+          toBootstrap = BootstrapNavigator(stack),
           toListBudgets = ListBudgetsNavigator(stack),
           toSettings = SettingsNavigator(stack),
           sessionEnded = route.sessionEnded,

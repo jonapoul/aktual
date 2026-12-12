@@ -24,9 +24,13 @@ class ServerUrlNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.replaceAll(ServerUrlNavRoute)
 }
 
+/** Keeps only [ServerUrlNavRoute] below, so back doesn't go to a login screen that can't work */
 @Immutable
 class BootstrapNavigator(private val stack: NavStack<NavKey>) {
-  operator fun invoke() = stack.push(BootstrapNavRoute)
+  operator fun invoke() {
+    stack.replaceAll(ServerUrlNavRoute)
+    stack.push(BootstrapNavRoute)
+  }
 }
 
 @Immutable
