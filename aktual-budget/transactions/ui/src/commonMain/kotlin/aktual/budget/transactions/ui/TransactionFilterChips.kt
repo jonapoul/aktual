@@ -37,7 +37,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,9 +49,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.util.fastMap
@@ -221,7 +225,12 @@ private fun ConditionChip(
       overflow = Ellipsis,
     )
     Icon(
-      modifier = Modifier.size(ChipDefaults.IconSize).clickable(role = Button, onClick = onRemove),
+      modifier =
+        Modifier.size(ChipDefaults.IconSize)
+          .requiredSize(RemoveTargetSize)
+          .clip(CircleShape)
+          .clickable(role = Button, onClick = onRemove)
+          .padding((RemoveTargetSize - ChipDefaults.IconSize) / 2),
       imageVector = AktualIcons.Delete,
       contentDescription = Strings.transactionsFilterRemove(label),
     )
@@ -244,6 +253,9 @@ private fun FieldList(onSelect: (Field) -> Unit) =
       BottomSheetListItem(label = label, onClick = { onSelect(field) })
     }
   }
+
+// Overflows the icon's space, so it doesn't make the chip taller than the others
+private val RemoveTargetSize = 24.dp
 
 @Preview
 @Composable
