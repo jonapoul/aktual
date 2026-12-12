@@ -22,7 +22,7 @@ import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
 import aktual.core.nav.SignOutNavigator
 import aktual.core.nav.UsersNavigator
-import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -41,7 +41,6 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberFilePicker
 import aktual.core.ui.rememberHazedTopBarState
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +54,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -294,9 +292,8 @@ internal fun ListBudgetsScaffold(
   Scaffold(
     modifier = Modifier.fillMaxSize().imePadding(),
     topBar = {
-      TopAppBar(
+      AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        colors = colors.transparentTopAppBarColors(),
         title = { ScaffoldTitle() },
         actions = {
           TopBarActions(canChangePassword, canManageUsers, passwordNeedsUpgrade, onAction)

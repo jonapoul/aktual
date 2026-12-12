@@ -20,6 +20,7 @@ import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -37,7 +38,6 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.rememberHighlighted
 import aktual.core.ui.scrollbar
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.prefs.vm.inspect.InspectThemeEvent.Deleted
 import aktual.prefs.vm.inspect.InspectThemeEvent.Duplicated
 import aktual.prefs.vm.inspect.InspectThemeState
@@ -71,7 +71,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -175,9 +174,8 @@ private fun InspectThemeScaffold(
 
   Scaffold(
     topBar = {
-      TopAppBar(
+      AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        colors = colors.transparentTopAppBarColors(),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(title) },
         actions = {

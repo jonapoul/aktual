@@ -39,6 +39,7 @@ import aktual.core.ui.AktualSnackbar
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
@@ -76,7 +77,6 @@ import aktual.core.ui.showSuccessSnackbar
 import aktual.core.ui.stringShort
 import aktual.core.ui.switch
 import aktual.core.ui.tabular
-import aktual.core.ui.transparentTopAppBarColors
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import androidx.compose.foundation.ScrollState
@@ -105,7 +105,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -219,9 +218,8 @@ private fun EditScheduleScaffold(
   Scaffold(
     modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
-      TopAppBar(
+      AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
-        colors = colors.transparentTopAppBarColors(),
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = hasChanges,

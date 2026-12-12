@@ -30,6 +30,7 @@ import aktual.core.ui.SearchMessage
 import aktual.core.ui.plainTextClipEntry
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
+import aktual.core.ui.topAppBarHeight
 import aktual.core.ui.verticalScrollWithBar
 import aktual.logging.LogFileFormat
 import aktual.logging.LogLine
@@ -139,7 +140,7 @@ private fun WideToolbar(
   onAction: OnAction<LogsAction>,
 ) =
   Row(
-    modifier = Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 12.dp),
+    modifier = Modifier.fillMaxWidth().height(topAppBarHeight()).padding(start = 4.dp, end = 12.dp),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {

@@ -40,6 +40,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSnackbar
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
@@ -67,7 +68,6 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
-import aktual.core.ui.transparentTopAppBarColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -85,7 +85,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -328,9 +327,8 @@ private fun EditRuleTopBar(
   onDelete: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  TopAppBar(
+  AktualTopAppBar(
     modifier = modifier,
-    colors = colors.transparentTopAppBarColors(),
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = state is Success && state.hasChanges,

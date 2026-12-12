@@ -4,7 +4,6 @@ import aktual.core.ui.AktualTheme.colors
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -17,7 +16,6 @@ fun AktualTopAppBar(
   modifier: Modifier = Modifier,
   navigationIcon: @Composable () -> Unit = {},
   actions: @Composable RowScope.() -> Unit = {},
-  scrollBehavior: TopAppBarScrollBehavior? = null,
 ) =
   TopAppBar(
     title = title,
@@ -26,7 +24,6 @@ fun AktualTopAppBar(
     actions = actions,
     expandedHeight = topAppBarHeight(),
     colors = colors.transparentTopAppBarColors(),
-    scrollBehavior = scrollBehavior,
   )
 
 @Composable
