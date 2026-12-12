@@ -12,32 +12,25 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SectionLabel
+import aktual.core.ui.SettingDivider
+import aktual.core.ui.SettingRow
+import aktual.core.ui.SheetPage
 import aktual.core.ui.disabledIf
-import aktual.core.ui.padding
 import aktual.core.ui.switch
 import aktual.theme.hasAlternateRowColour
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toImmutableList
 
 private val Densities = TransactionsDensity.entries.toImmutableList()
@@ -72,17 +65,7 @@ private fun ViewOptionsContent(
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
 ) =
-  Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp)
-        .padding(bottom = 20.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    Text(text = Strings.commonViewOptions, style = typography.headlineSmall)
-
+  SheetPage(modifier = modifier, title = Strings.commonViewOptions) {
     AktualSlidingToggleButton(
       selected = options.density,
       options = Densities,
@@ -91,7 +74,7 @@ private fun ViewOptionsContent(
       fontSize = textSizes.medium,
     )
 
-    Column {
+    CardColumn(contentPadding = Zero) {
       // Only themes with their own alternate row colour shade rows, see hasAlternateRowColour
       SwitchRow(
         text = Strings.transactionsViewAlternateRows,
@@ -105,7 +88,7 @@ private fun ViewOptionsContent(
         onCheckedChange = { onAction(Action.SetAlternateRowColours(it)) },
         enabled = colors.hasAlternateRowColour,
       )
-
+      SettingDivider()
       SwitchRow(
         text = Strings.transactionsViewExpandSplits,
         checked = options.expandSplits,
@@ -113,38 +96,36 @@ private fun ViewOptionsContent(
       )
     }
 
-    val account = options.account
-    if (account != null) {
-      CardColumn(contentPadding = Dimens.Large.padding) {
-        Text(
-          text = Strings.transactionsViewThisAccount,
-          fontSize = textSizes.smallPlus,
-          color = colors.textSecondary,
-        )
-
-        AccountSwitchRow(
-          text = Strings.transactionsViewRunningBalance,
-          checked = account.showRunningBalance,
-          option = RunningBalance,
-          onAction = onAction,
-        )
-
-        AccountSwitchRow(
-          text = Strings.transactionsViewHideReconciled,
-          checked = account.hideReconciled,
-          option = HideReconciledRows,
-          onAction = onAction,
-        )
-
-        AccountSwitchRow(
-          text = Strings.transactionsViewExtraBalances,
-          checked = account.showExtraBalances,
-          option = ExtraBalances,
-          onAction = onAction,
-        )
-      }
-    }
+    options.account?.let { AccountOptions(it, onAction) }
   }
+
+@Composable
+private fun AccountOptions(account: AccountViewOptions, onAction: OnAction<Action>) = Column {
+  SectionLabel(Strings.transactionsViewThisAccount)
+
+  CardColumn(contentPadding = Zero) {
+    AccountSwitchRow(
+      text = Strings.transactionsViewRunningBalance,
+      checked = account.showRunningBalance,
+      option = RunningBalance,
+      onAction = onAction,
+    )
+    SettingDivider()
+    AccountSwitchRow(
+      text = Strings.transactionsViewHideReconciled,
+      checked = account.hideReconciled,
+      option = HideReconciledRows,
+      onAction = onAction,
+    )
+    SettingDivider()
+    AccountSwitchRow(
+      text = Strings.transactionsViewExtraBalances,
+      checked = account.showExtraBalances,
+      option = ExtraBalances,
+      onAction = onAction,
+    )
+  }
+}
 
 @Composable
 private fun AccountSwitchRow(
@@ -169,25 +150,26 @@ private fun SwitchRow(
   subtitle: String? = null,
   enabled: Boolean = true,
 ) =
-  Row(
+  SettingRow(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .heightIn(min = 48.dp)
-        .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
-    verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+      modifier.toggleable(
+        value = checked,
+        enabled = enabled,
+        role = Role.Switch,
+        onValueChange = onCheckedChange,
+      ),
+    onClick = null,
   ) {
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = text,
         style = typography.bodyLarge,
-        color = colors.textSecondary.disabledIf(!enabled),
+        color = colors.text.disabledIf(!enabled),
       )
       if (subtitle != null) {
         Text(
           text = subtitle,
-          fontSize = textSizes.small,
+          style = typography.bodySmall,
           color = colors.textTertiary.disabledIf(!enabled),
         )
       }
