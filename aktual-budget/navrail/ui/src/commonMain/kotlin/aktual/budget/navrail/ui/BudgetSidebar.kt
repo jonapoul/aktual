@@ -184,6 +184,7 @@ internal fun ColumnScope.BudgetSidebarContent(
   Column(
     modifier =
       Modifier.weight(1f)
+        .fillMaxWidth()
         // Only pad for the part of the keyboard that's taller than the actions below
         .recalculateWindowInsets()
         .imePadding()

@@ -1,5 +1,6 @@
 package aktual.test
 
+import aktual.core.ui.WithCompositionLocals
 import aktual.theme.Colors
 import aktual.theme.DarkColors
 import aktual.theme.LocalColors
@@ -19,6 +20,6 @@ fun ComposeContentTestRule.setAndroidThemedContent(
       PreviewContextConfigurationEffect()
     }
 
-    content()
+    WithCompositionLocals(content = content)
   }
 }
