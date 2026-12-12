@@ -46,8 +46,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.recalculateWindowInsets
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -142,7 +144,7 @@ internal fun ChangePasswordScaffold(
       WavyBackground()
 
       ChangePasswordContent(
-        modifier = Modifier.padding(innerPadding).imePadding(),
+        modifier = Modifier.padding(innerPadding),
         serverUrl = serverUrl,
         closesBudget = closesBudget,
         currentPassword = currentPassword,
@@ -175,7 +177,12 @@ private fun ChangePasswordContent(
     Column(
       modifier =
         Modifier.weight(1f)
+          .fillMaxWidth()
+          // Only pad for the part of the keyboard that's taller than the versions text below
+          .recalculateWindowInsets()
+          .imePadding()
           .verticalScrollWithBar()
+          .wrapContentWidth(CenterHorizontally)
           .widthIn(max = MaxContentWidth)
           .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
