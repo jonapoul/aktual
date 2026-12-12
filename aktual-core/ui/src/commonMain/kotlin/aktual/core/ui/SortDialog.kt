@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -108,12 +109,13 @@ private fun SortOptionRow(isSelected: Boolean, onClick: () -> Unit, name: String
   Row(
     modifier =
       Modifier.fillMaxWidth()
+        .heightIn(min = MinRowHeight)
         .clip(CardShape)
         .background(background)
         .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
-        .padding(vertical = 4.dp),
+        .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     RadioButton(selected = isSelected, onClick = null, colors = colors.radioButton())
     Text(
@@ -124,6 +126,8 @@ private fun SortOptionRow(isSelected: Boolean, onClick: () -> Unit, name: String
     )
   }
 }
+
+private val MinRowHeight = 48.dp
 
 @Composable
 internal fun SortDirection.label(): String =
