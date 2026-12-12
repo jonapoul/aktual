@@ -14,7 +14,6 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.BottomBarState.Visible
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.theme.BottomBarThemeAttrs
 import aktual.theme.Colors
@@ -26,6 +25,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -76,6 +77,7 @@ fun BottomStatusBar(
   ) {
     state.budgetName?.let { name ->
       Text(
+        modifier = Modifier.weight(1f),
         text = loadedString(name),
         fontSize = FONT_SIZE,
         color = attrs.foreground(colors),
@@ -83,14 +85,12 @@ fun BottomStatusBar(
         overflow = Ellipsis,
       )
 
-      HorizontalSpacer(weight = 1f)
-
       state.syncState?.let { SyncState(it, attrs, onClickSyncState) }
     }
 
-    HorizontalSpacer(weight = 1f)
-
-    PingState(state.pingState)
+    Box(modifier = Modifier.weight(1f), contentAlignment = CenterEnd) {
+      PingState(state.pingState)
+    }
   }
 }
 
@@ -258,10 +258,12 @@ private class BottomBarProvider :
     BottomBarParams(state = Success, syncState = ClockDrift, budgetName = NAME),
     BottomBarParams(state = Success, syncState = FileNotFound, budgetName = NAME),
     BottomBarParams(state = Success, syncState = Syncing, budgetName = NAME),
+    BottomBarParams(state = Success, syncState = ClockDrift, budgetName = LONG_NAME),
     BottomBarParams(state = Failure),
     BottomBarParams(state = Unknown),
   ) {
   private companion object {
     const val NAME = "My Budget"
+    const val LONG_NAME = "Household budget for the whole family, shared with everyone"
   }
 }
