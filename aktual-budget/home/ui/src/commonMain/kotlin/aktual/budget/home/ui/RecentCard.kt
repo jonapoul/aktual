@@ -152,7 +152,7 @@ private fun RecentTransaction.detail(): String {
   }
 }
 
-private const val SHIMMER_ROWS = 3
+private const val SHIMMER_ROWS = 5
 
 @Preview
 @Composable

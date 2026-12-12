@@ -295,9 +295,16 @@ private fun ShimmerAccounts(modifier: Modifier = Modifier) {
       modifier
         .fillMaxWidth()
         .padding(start = CardPadding, end = AmountEndInset)
-        .padding(top = 4.dp)
         .shimmer(rememberShimmer(Window)),
   ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      ShimmerLine(typography.labelMedium, Modifier.width(72.dp))
+      ShimmerLine(typography.labelMedium, Modifier.width(56.dp))
+    }
+
     repeat(SHIMMER_ROWS) {
       Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
