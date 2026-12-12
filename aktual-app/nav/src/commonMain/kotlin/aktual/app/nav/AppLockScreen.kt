@@ -11,6 +11,7 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
@@ -95,7 +96,7 @@ internal fun AppLockScreen(onUnlock: () -> Unit, modifier: Modifier = Modifier) 
 @Composable
 private fun LockedContent(onUnlock: () -> Unit) {
   Column(
-    modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp),
+    modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Dimens.Huge),
     horizontalAlignment = CenterHorizontally,
   ) {
     LockedMessage(Modifier.weight(1f))
@@ -110,16 +111,16 @@ private fun LockedContent(onUnlock: () -> Unit) {
       icon = MaterialIcons.Fingerprint,
     )
 
-    VerticalSpacer(12.dp)
+    VerticalSpacer(Dimens.VeryLarge)
 
     Text(
       text = Strings.appLockPromptSubtitle,
-      fontSize = textSizes.smallPlus,
+      style = typography.bodyMedium,
       textAlign = Center,
       color = colors.textSecondary,
     )
 
-    VerticalSpacer(24.dp)
+    VerticalSpacer(Dimens.VeryHuge)
   }
 }
 
@@ -147,7 +148,7 @@ private fun LockedMessage(modifier: Modifier = Modifier) {
       )
     }
 
-    VerticalSpacer(28.dp)
+    VerticalSpacer(Dimens.VeryHuge)
 
     Text(
       text = Strings.appLockTitle,
@@ -155,11 +156,11 @@ private fun LockedMessage(modifier: Modifier = Modifier) {
       fontWeight = W600,
     )
 
-    VerticalSpacer(8.dp)
+    VerticalSpacer(Dimens.Large)
 
     Text(
       text = Strings.appLockMessage,
-      fontSize = textSizes.mediumPlus,
+      style = typography.bodyMedium,
       textAlign = Center,
       color = colors.textSecondary,
     )
