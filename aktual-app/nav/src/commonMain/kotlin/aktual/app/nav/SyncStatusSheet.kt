@@ -88,7 +88,10 @@ private fun SyncStatusSheetContent(
   ) {
     CurrentState(status.state, status.history.lastSuccess)
 
-    status.history.lastFailure?.let { LastFailure(it) }
+    status.history.lastFailure?.let { failure ->
+      val lastSuccess = status.history.lastSuccess
+      LastFailure(failure, isResolved = lastSuccess != null && lastSuccess > failure.time)
+    }
   }
 }
 
@@ -125,12 +128,12 @@ private fun CurrentState(state: SyncState, lastSuccess: Instant?) {
 }
 
 @Composable
-private fun LastFailure(failure: SyncFailure) {
+private fun LastFailure(failure: SyncFailure, isResolved: Boolean) {
   SheetCard {
     Text(
       text = Strings.syncSheetLastFailure(failure.time.formattedTime()),
       style = typography.bodyLarge.tabular(),
-      color = colors.errorText,
+      color = if (isResolved) colors.textSecondary else colors.errorText,
     )
 
     Text(text = failure.reason.description(), style = typography.bodyMedium)
@@ -225,6 +228,13 @@ private class SyncStatusProvider :
       ),
     ),
     SyncStatus(
+      Inactive,
+      SyncHistory(
+        lastSuccess = LATER_SUCCESS,
+        lastFailure = SyncFailure(SyncFailed("NetworkError(cause=timeout)"), FAILURE),
+      ),
+    ),
+    SyncStatus(
       ClockDrift,
       SyncHistory(lastFailure = SyncFailure(ClockDrift, FAILURE)),
     ),
@@ -232,5 +242,6 @@ private class SyncStatusProvider :
   private companion object {
     val SUCCESS = Instant.fromEpochSeconds(1_764_900_000)
     private val FAILURE = Instant.fromEpochSeconds(1_764_900_300)
+    private val LATER_SUCCESS = Instant.fromEpochSeconds(1_764_900_600)
   }
 }
