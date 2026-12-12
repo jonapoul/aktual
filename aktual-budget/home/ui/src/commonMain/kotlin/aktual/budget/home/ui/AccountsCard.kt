@@ -27,6 +27,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.bareIconButton
+import aktual.core.ui.tonalIconButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -272,15 +273,16 @@ private fun AccountRow(
       onClick = onNewTransaction,
       colors = { theme, isPressed -> theme.bareIconButton(isPressed) },
     ) {
+      val tonal = colors.tonalIconButton(isPressed = false)
       Box(
-        modifier = Modifier.size(28.dp).background(colors.buttonPrimaryBackground, ButtonShape),
+        modifier = Modifier.size(28.dp).background(tonal.containerColor, ButtonShape),
         contentAlignment = Center,
       ) {
         Icon(
           modifier = Modifier.size(18.dp),
           imageVector = AktualIcons.Add,
           contentDescription = newTransaction,
-          tint = colors.buttonPrimaryText,
+          tint = tonal.contentColor,
         )
       }
     }
