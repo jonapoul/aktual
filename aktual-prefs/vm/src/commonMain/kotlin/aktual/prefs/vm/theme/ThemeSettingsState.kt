@@ -39,15 +39,19 @@ enum class ThemePreviewMode {
 @Immutable
 data class ThemeSwatch(
   val background: Color,
-  val header: Color,
+  val text: Color,
   val surface: Color,
+  val surfaceBorder: Color,
+  val surfaceText: Color,
   val accent: Color,
 )
 
 fun Colors.swatch(): ThemeSwatch =
   ThemeSwatch(
     background = pageBackground,
-    header = mobileHeaderBackground,
+    text = pageText,
     surface = settingsCardBackground,
+    surfaceBorder = settingsCardBorder,
+    surfaceText = settingsCardText,
     accent = buttonPrimaryBackground,
   )

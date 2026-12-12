@@ -3,8 +3,10 @@ package aktual.prefs.ui.theme
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.MoonStars
 import aktual.core.icons.Sun
+import aktual.core.l10n.Strings
 import aktual.core.model.ThemeId
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
@@ -28,9 +30,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,7 +47,7 @@ import androidx.compose.ui.Alignment.Companion.End
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -97,34 +99,55 @@ private fun PreviewItem(
 @Composable
 private fun Thumbnail(swatch: ThemeSwatch) {
   val background by animateColorAsState(swatch.background)
-  val header by animateColorAsState(swatch.header)
+  val text by animateColorAsState(swatch.text)
   val surface by animateColorAsState(swatch.surface)
+  val surfaceBorder by animateColorAsState(swatch.surfaceBorder)
+  val surfaceText by animateColorAsState(swatch.surfaceText)
   val accent by animateColorAsState(swatch.accent)
 
   Column(
     modifier =
       Modifier.fillMaxWidth()
-        .height(ThumbnailHeight)
+        .heightIn(min = ThumbnailHeight)
         .clip(ThumbnailShape)
         .border(1.dp, colors.textTertiary, ThumbnailShape)
-        .background(background),
+        .background(background)
+        .padding(8.dp)
+        .clearAndSetSemantics {},
+    verticalArrangement = Arrangement.SpaceBetween,
   ) {
-    Box(Modifier.fillMaxWidth().height(16.dp).background(header))
-    Column(
-      modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp),
-      verticalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-      Bar(surface, Modifier.fillMaxWidth())
-      Bar(surface, Modifier.fillMaxWidth(fraction = 0.7f))
-      Spacer(Modifier.weight(1f))
-      Bar(accent, Modifier.fillMaxWidth(fraction = 0.44f).align(End))
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(
+        text = Strings.settingsThemePreviewHeader,
+        style = typography.labelMedium,
+        fontWeight = Medium,
+        color = text,
+        maxLines = 1,
+        overflow = Ellipsis,
+      )
+      Text(
+        modifier =
+          Modifier.fillMaxWidth()
+            .background(surface, CardShape)
+            .border(1.dp, surfaceBorder, CardShape)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        text = Strings.settingsThemePreviewCard,
+        style = typography.labelSmall,
+        fontSize = textSizes.tiny,
+        color = surfaceText,
+        maxLines = 1,
+        overflow = Ellipsis,
+      )
     }
+    Box(
+      Modifier.padding(top = 6.dp)
+        .fillMaxWidth(fraction = 0.44f)
+        .height(12.dp)
+        .background(accent, ButtonShape)
+        .align(End),
+    )
   }
 }
-
-@Composable
-private fun Bar(color: Color, modifier: Modifier = Modifier) =
-  Box(modifier.height(12.dp).background(color, BarShape))
 
 @Composable
 private fun Label(name: String, mode: ThemePreviewMode) {
@@ -144,7 +167,7 @@ private fun Label(name: String, mode: ThemePreviewMode) {
         modifier = Modifier.size(14.dp),
         imageVector = icon,
         contentDescription = null,
-        tint = colors.textTertiary,
+        tint = colors.text,
       )
     }
     Text(
@@ -161,7 +184,8 @@ private val ThumbnailWidth = 148.dp
 private val PreviewSpacing = 12.dp
 private val ThumbnailHeight = 92.dp
 private val ThumbnailShape = RoundedCornerShape(6.dp)
-private val BarShape = RoundedCornerShape(3.dp)
+private val CardShape = RoundedCornerShape(4.dp)
+private val ButtonShape = RoundedCornerShape(3.dp)
 
 @Preview
 @Composable
