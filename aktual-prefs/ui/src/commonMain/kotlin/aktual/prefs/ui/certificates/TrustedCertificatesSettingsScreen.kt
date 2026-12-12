@@ -156,7 +156,7 @@ private fun CertificateRow(
       onClick = null,
       bottomContent = {
         Column(
-          modifier = Modifier.padding(horizontal = 6.dp).padding(bottom = 6.dp),
+          modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp),
           verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
           Text(

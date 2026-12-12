@@ -43,15 +43,16 @@ internal data class MoveGroup(val id: AccountGroupId, val before: AccountGroupId
 
 @JvmInline internal value class AccountMenu(val account: ManagedAccount) : ManageOverlay
 
-@JvmInline internal value class EditAccount(val id: AccountId) : ManageOverlay
-
-@JvmInline internal value class CloseAccount(val id: AccountId) : ManageOverlay
-
-@JvmInline internal value class DeleteAccount(val id: AccountId) : ManageOverlay
-
 internal data object CreateGroupDialog : ManageOverlay
 
 @JvmInline internal value class RenameGroupDialog(val group: AccountGroupItem) : ManageOverlay
 
 internal data class DeleteGroupDialog(val group: AccountGroupItem, val accountCount: Int) :
   ManageOverlay
+
+// The pages opened from the account menu, inside the same sheet
+internal enum class AccountPage {
+  Edit,
+  Close,
+  Delete,
+}

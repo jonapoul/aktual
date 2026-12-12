@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,57 +41,50 @@ fun FailureCard(
   Column(
     modifier =
       modifier
-        .padding(30.dp)
+        .padding(Dimens.VeryHuge)
+        .widthIn(max = MaxWidth)
         .clip(RounderCardShape)
         .background(background, RounderCardShape)
         .border(Hairline, colors.cardShadow, RounderCardShape)
-        .padding(30.dp),
+        .padding(Dimens.VeryHuge),
     horizontalAlignment = CenterHorizontally,
   ) {
     if (icon != null) {
       Icon(
-        modifier = Modifier.size(100.dp),
+        modifier = Modifier.size(IconSize),
         imageVector = icon,
         tint =
           when (tone) {
             Warning -> colors.warningText
             Neutral -> colors.textTertiary
           },
-        contentDescription = title,
+        contentDescription = null,
       )
 
-      VerticalSpacer(30.dp)
+      VerticalSpacer(Dimens.Huge)
     }
 
     Text(
       text = title,
-      color =
-        when (tone) {
-          Warning -> colors.warningText
-          Neutral -> colors.pageText
-        },
+      color = colors.pageText,
       textAlign = Center,
       fontSize = textSizes.extraLarge,
       fontWeight = Bold,
     )
 
     if (reason != null) {
-      VerticalSpacer(15.dp)
+      VerticalSpacer(Dimens.Huge)
 
       Text(
         text = reason,
-        color =
-          when (tone) {
-            Warning -> colors.warningTextDark
-            Neutral -> colors.textSecondary
-          },
+        color = colors.textSecondary,
         fontSize = textSizes.large,
         textAlign = Center,
       )
     }
 
     if (action != null) {
-      VerticalSpacer(30.dp)
+      VerticalSpacer(Dimens.VeryHuge)
 
       AktualButton(
         kind = Primary,
@@ -113,7 +107,7 @@ fun FailureScreen(
   tone: FailureTone = Warning,
 ) {
   Box(modifier = modifier.fillMaxSize(), contentAlignment = Center) {
-    Column {
+    Column(modifier = Modifier.verticalScrollWithBar()) {
       FailureCard(
         title = title,
         reason = reason,
@@ -127,6 +121,9 @@ fun FailureScreen(
     }
   }
 }
+
+private val MaxWidth = 480.dp
+private val IconSize = 64.dp
 
 enum class FailureTone {
   Warning,

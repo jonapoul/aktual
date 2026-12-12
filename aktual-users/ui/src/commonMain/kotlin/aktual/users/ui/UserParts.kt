@@ -5,17 +5,9 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipColors
 import aktual.core.ui.ChipDefaults
-import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -49,29 +41,6 @@ internal fun UserChip(
 ) = Chip(text = text, size = Small, textStyle = ChipTextStyle, colors = chipColors)
 
 @Composable
-internal fun UsersSheetPage(
-  title: String,
-  buttons: @Composable RowScope.() -> Unit,
-  content: @Composable ColumnScope.() -> Unit,
-) =
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .verticalScrollWithBar()
-        .padding(horizontal = SheetPadding)
-        .padding(bottom = SheetPadding),
-    verticalArrangement = Arrangement.spacedBy(SheetSpacing),
-  ) {
-    Text(text = title, style = typography.headlineSmall)
-    content()
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(ButtonSpacing),
-      content = buttons,
-    )
-  }
-
-@Composable
 internal fun HintText(text: String) =
   Text(text = text, style = typography.bodySmall, color = colors.textTertiary)
 
@@ -90,7 +59,3 @@ internal val UserNameStyle
 
 internal val RowPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
 internal val AvatarSize = 36.dp
-
-private val SheetPadding = 20.dp
-private val SheetSpacing = 16.dp
-private val ButtonSpacing = 12.dp

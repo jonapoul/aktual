@@ -174,9 +174,9 @@ private const val HIGHLIGHT_SHIFT = 0.1f
 @Composable
 fun Colors.primaryButton(isPressed: Boolean): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = if (isPressed) buttonPrimaryBackground else buttonPrimaryBackgroundHover,
+    containerColor = if (isPressed) buttonPrimaryBackgroundHover else buttonPrimaryBackground,
     disabledContainerColor = buttonPrimaryDisabledBackground,
-    contentColor = if (isPressed) buttonPrimaryText else buttonPrimaryTextHover,
+    contentColor = if (isPressed) buttonPrimaryTextHover else buttonPrimaryText,
     disabledContentColor = buttonPrimaryDisabledText,
   )
 
@@ -210,7 +210,9 @@ fun Colors.tonalButton(isPressed: Boolean): ButtonColors =
 fun Colors.errorButton(isPressed: Boolean): ButtonColors =
   ButtonDefaults.buttonColors(
     containerColor = if (isPressed) error else errorBackground,
+    disabledContainerColor = errorBackground.disabled,
     contentColor = if (isPressed) errorBackground else errorText,
+    disabledContentColor = errorText.disabled,
   )
 
 @Composable
@@ -225,9 +227,9 @@ fun Colors.bareButton(isPressed: Boolean): ButtonColors =
 @Composable
 fun Colors.primaryIconButton(isPressed: Boolean): IconButtonColors =
   IconButtonDefaults.filledIconButtonColors(
-    containerColor = if (isPressed) buttonPrimaryBackground else buttonPrimaryBackgroundHover,
+    containerColor = if (isPressed) buttonPrimaryBackgroundHover else buttonPrimaryBackground,
     disabledContainerColor = buttonPrimaryDisabledBackground,
-    contentColor = if (isPressed) buttonPrimaryText else buttonPrimaryTextHover,
+    contentColor = if (isPressed) buttonPrimaryTextHover else buttonPrimaryText,
     disabledContentColor = buttonPrimaryDisabledText,
   )
 
@@ -265,6 +267,7 @@ fun Colors.errorIconButton(isPressed: Boolean): IconButtonColors =
       containerColor = if (isPressed) error else errorBackground,
       disabledContainerColor = errorBackground.disabled,
       contentColor = if (isPressed) errorBackground else errorText,
+      disabledContentColor = errorText.disabled,
     )
 
 @Composable

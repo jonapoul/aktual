@@ -6,7 +6,6 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.Dimens.Large
 import aktual.theme.Colors
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -206,11 +204,7 @@ fun Modifier.searchResultCard(
   padding: PaddingValues = PaddingValues(12.dp),
   enabled: Boolean = true,
 ): Modifier =
-  fillMaxWidth()
-    .clip(CardShape)
-    .background(colors.background)
-    .clickable(enabled = enabled, onClick = onClick)
-    .padding(padding)
+  fillMaxWidth().card(colors).clickable(enabled = enabled, onClick = onClick).padding(padding)
 
 // Bolds each case-insensitive match of query in text
 @Composable

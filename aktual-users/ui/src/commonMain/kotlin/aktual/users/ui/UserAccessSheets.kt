@@ -12,6 +12,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
+import aktual.core.ui.SheetPage
 import aktual.core.ui.radioButton
 import aktual.users.vm.AccessItem
 import aktual.users.vm.ChangeFailure
@@ -95,7 +96,7 @@ private fun GrantAccessSheetContent(
   onGrant: (AccessItem) -> Unit,
   onCancel: () -> Unit,
 ) =
-  UsersSheetPage(
+  SheetPage(
     title = Strings.userAccessGrantTitle,
     buttons = {
       AktualButton(
@@ -135,7 +136,7 @@ private fun RevokeAccessSheetContent(
   onConfirm: () -> Unit,
   onCancel: () -> Unit,
 ) =
-  UsersSheetPage(
+  SheetPage(
     title = Strings.userAccessRevokeTitle,
     buttons = {
       AktualButton(
@@ -167,7 +168,7 @@ private fun TransferOwnershipSheetContent(
   onConfirm: () -> Unit,
   onCancel: () -> Unit,
 ) =
-  UsersSheetPage(
+  SheetPage(
     title = Strings.userAccessTransferTitle,
     buttons = {
       AktualButton(

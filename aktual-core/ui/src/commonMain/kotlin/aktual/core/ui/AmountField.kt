@@ -663,10 +663,10 @@ private fun PreviewAmountKeypad(
   }
 
 private object AmountFieldDS {
-  val spacing = 6.dp
+  val spacing = 8.dp
   val keySpacing = 8.dp
   val keyFontSize = textSizes.extraLarge
-  val keypadSpacing = 6.dp
+  val keypadSpacing = 8.dp
   val keyHeight = 50.dp
   val compactKeyHeight = 40.dp
   val slotPadding = 12.dp

@@ -113,7 +113,7 @@ private val BuiltInThemes: List<BuiltInTheme> by lazy {
 @Composable
 private fun ThemeDivider() =
   HorizontalDivider(
-    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
     color = colors.settingsCardBorder,
   )
 

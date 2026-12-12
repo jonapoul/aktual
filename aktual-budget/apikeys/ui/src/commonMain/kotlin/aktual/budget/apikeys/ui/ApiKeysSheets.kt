@@ -20,20 +20,17 @@ import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SheetHost
+import aktual.core.ui.SheetPage
 import aktual.core.ui.disabledIf
 import aktual.core.ui.disambiguated
 import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.plainTextClipEntry
 import aktual.core.ui.switch
-import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -137,7 +134,7 @@ private fun CreateKeySheetContent(
 ) {
   val name = state.text.trim().toString()
   val enabled = name.isNotEmpty() && name.length <= MAX_NAME_LENGTH && !sheet.isBusy
-  ApiKeysSheetPage(
+  SheetPage(
     title = Strings.apiKeysCreateTitle,
     buttons = {
       AktualButton(
@@ -227,7 +224,7 @@ private fun CreatedKeySheet(key: Token, onDone: () -> Unit) {
 
 @Composable
 private fun CreatedKeySheetContent(key: Token, onCopy: () -> Unit, onDone: () -> Unit) =
-  ApiKeysSheetPage(
+  SheetPage(
     title = Strings.apiKeysCreatedTitle,
     buttons = {
       AktualButton(
@@ -256,7 +253,7 @@ private fun CreatedKeySheetContent(key: Token, onCopy: () -> Unit, onDone: () ->
 
 @Composable
 private fun RevokeKeySheetContent(sheet: RevokeKey, onConfirm: () -> Unit, onCancel: () -> Unit) =
-  ApiKeysSheetPage(
+  SheetPage(
     title = Strings.apiKeysRevokeTitle,
     buttons = {
       AktualButton(
@@ -279,37 +276,8 @@ private fun RevokeKeySheetContent(sheet: RevokeKey, onConfirm: () -> Unit, onCan
   }
 
 @Composable
-private fun ApiKeysSheetPage(
-  title: String,
-  buttons: @Composable RowScope.() -> Unit,
-  content: @Composable ColumnScope.() -> Unit,
-) =
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .verticalScrollWithBar()
-        .padding(horizontal = ApiKeysSheetDS.padding)
-        .padding(bottom = ApiKeysSheetDS.padding),
-    verticalArrangement = Arrangement.spacedBy(ApiKeysSheetDS.spacing),
-  ) {
-    Text(text = title, style = typography.headlineSmall)
-    content()
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(ApiKeysSheetDS.buttonSpacing),
-      content = buttons,
-    )
-  }
-
-@Composable
 private fun ErrorText(text: String) =
   Text(text = text, style = typography.bodySmall, color = colors.errorText)
-
-private object ApiKeysSheetDS {
-  val padding = 20.dp
-  val spacing = 16.dp
-  val buttonSpacing = 12.dp
-}
 
 private const val MAX_NAME_LENGTH = 100
 

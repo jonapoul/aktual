@@ -1,16 +1,9 @@
 package aktual.core.ui
 
-import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 
 /**
  * A bottom sheet editing one value, with cancel and confirm buttons along the bottom. It opens
@@ -30,53 +23,29 @@ fun EditorSheet(
   content: @Composable EditorSheetScope.() -> Unit,
 ) {
   HostedSheet(onDismiss = onDismiss) {
-    val sheet = this
-    Column(
-      modifier =
-        modifier
-          .verticalScrollWithBar()
-          .padding(horizontal = EditorSheetDS.padding)
-          .padding(bottom = EditorSheetDS.padding),
-      verticalArrangement = Arrangement.spacedBy(EditorSheetDS.spacing),
-    ) {
-      Column(verticalArrangement = Arrangement.spacedBy(EditorSheetDS.titleSpacing)) {
-        Text(text = title, style = typography.headlineSmall)
-        if (subtitle != null) {
-          Text(
-            text = subtitle.redacted(),
-            style = typography.bodyMedium,
-            color = colors.textTertiary,
-          )
-        }
-      }
-
-      EditorSheetScope(column = this, hide = sheet::dismiss).content()
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(EditorSheetDS.buttonSpacing),
-      ) {
+    SheetPage(
+      modifier = modifier,
+      title = title,
+      subtitle = subtitle,
+      buttons = {
         AktualButton(
           modifier = Modifier.weight(1f),
           text = cancelText,
           variant = Secondary,
-          onClick = { sheet.close {} },
+          onClick = { close {} },
         )
         AktualButton(
           kind = Primary,
           modifier = Modifier.weight(1f),
           text = confirmText,
           isEnabled = canConfirm,
-          onClick = { sheet.dismiss(onConfirm) },
+          onClick = { dismiss(onConfirm) },
         )
+      },
+    ) {
+      Column(verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
+        EditorSheetScope(column = this, hide = ::dismiss).content()
       }
     }
   }
-}
-
-private object EditorSheetDS {
-  val padding = 16.dp
-  val spacing = 8.dp
-  val titleSpacing = 4.dp
-  val buttonSpacing = 12.dp
 }

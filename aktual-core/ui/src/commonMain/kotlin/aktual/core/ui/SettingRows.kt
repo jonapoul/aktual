@@ -53,7 +53,7 @@ fun SettingRow(
         .fillMaxWidth()
         .heightIn(min = 56.dp)
         .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
-        .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+        .padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
     verticalAlignment = verticalAlignment,
   ) {
     Row(
@@ -80,7 +80,11 @@ fun SettingRow(
 fun SettingDivider(modifier: Modifier = Modifier) =
   Box(
     modifier =
-      modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(colors.border),
+      modifier
+        .padding(horizontal = Dimens.Huge)
+        .fillMaxWidth()
+        .height(1.dp)
+        .background(colors.border),
   )
 
 private val CHEVRON_SIZE = 20.dp

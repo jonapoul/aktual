@@ -18,6 +18,7 @@ import aktual.core.ui.HostedSheet
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +39,11 @@ import kotlinx.collections.immutable.persistentListOf
 
 // Shows its own snackbar once saved, with an undo
 @Composable
-fun EditAccountSheet(id: AccountId, onDismiss: () -> Unit) {
+fun EditAccountSheet(
+  id: AccountId,
+  onDismiss: () -> Unit,
+  whileLoading: @Composable () -> Unit = {},
+) {
   val viewModel =
     assistedMetroViewModel<EditAccountViewModel, EditAccountViewModel.Factory>(
       viewModelStoreOwner = rememberSheetViewModelStoreOwner(),
@@ -49,7 +54,10 @@ fun EditAccountSheet(id: AccountId, onDismiss: () -> Unit) {
   val snackbars = LocalSnackbars.current
 
   // Opens once loaded, so it slides up to its full height rather than growing after opening
-  if (state == Loading) return
+  if (state == Loading) {
+    whileLoading()
+    return
+  }
 
   HostedSheet(onDismiss = onDismiss) {
     val sheet = this

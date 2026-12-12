@@ -2,7 +2,6 @@ package aktual.budget.accounts.ui.manage
 
 import aktual.budget.accounts.components.ErrorText
 import aktual.budget.accounts.components.FieldLabel
-import aktual.budget.accounts.components.SheetPage
 import aktual.budget.accounts.vm.close.CategoryChoice
 import aktual.budget.accounts.vm.close.CategoryChoiceGroup
 import aktual.budget.accounts.vm.close.CloseAccountEvent
@@ -18,16 +17,15 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.AlertTriangle
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualExposedDropDownMenu
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SheetPage
 import aktual.core.ui.formattedString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +37,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,36 +51,75 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
+// Closing offers deleting instead, as a page of its own. Opens straight on that one when
+// isDeleteOnly
 @Composable
 internal fun CloseAccountSheet(
   id: AccountId,
+  isDeleteOnly: Boolean,
   onDismiss: () -> Unit,
-  onDeleteInstead: () -> Unit,
   onClose: (CloseAccountEvent.Closed) -> Unit,
+  onDelete: (CloseAccountEvent.Deleted) -> Unit,
+  whileLoading: @Composable () -> Unit,
 ) {
   val viewModel = closeAccountViewModel(id)
   val state by viewModel.state.collectAsStateWithLifecycle()
   val latestOnClose by rememberUpdatedState(onClose)
+  val latestOnDelete by rememberUpdatedState(onDelete)
+  var isDeletingInstead by remember { mutableStateOf(false) }
 
   // Its height depends on what loads, so it opens once loaded rather than growing after opening
-  if (state == Loading) return
+  if (state == Loading) {
+    whileLoading()
+    return
+  }
 
   HostedSheet(onDismiss = onDismiss) {
     val sheet = this
     LaunchedEffect(viewModel) {
       viewModel.events.collect { event ->
-        if (event is Closed) sheet.dismiss { latestOnClose(event) }
+        when (event) {
+          is Closed -> sheet.dismiss { latestOnClose(event) }
+          is Deleted -> sheet.dismiss { latestOnDelete(event) }
+        }
       }
     }
 
-    CloseAccountContent(
-      state = state,
-      onTransferTo = viewModel::setTransferTo,
-      onCategory = viewModel::setCategory,
-      onCancel = { sheet.close() },
-      onClose = viewModel::close,
-      onDeleteInstead = { sheet.close(onDeleteInstead) },
-    )
+    when {
+      isDeleteOnly ->
+        DeleteAccountContent(
+          state = state,
+          onCancel = { sheet.close() },
+          onDelete = viewModel::delete,
+        )
+
+      isDeletingInstead ->
+        HostedSheet(
+          onDismiss = {
+            viewModel.dismissError()
+            isDeletingInstead = false
+          },
+        ) {
+          DeleteAccountContent(
+            state = state,
+            onCancel = { close() },
+            onDelete = viewModel::delete,
+          )
+        }
+
+      else ->
+        CloseAccountContent(
+          state = state,
+          onTransferTo = viewModel::setTransferTo,
+          onCategory = viewModel::setCategory,
+          onCancel = { sheet.close() },
+          onClose = viewModel::close,
+          onDeleteInstead = {
+            viewModel.dismissError()
+            isDeletingInstead = true
+          },
+        )
+    }
   }
 }
 
@@ -231,48 +271,35 @@ private fun CategoryPicker(
 }
 
 @Composable
-internal fun DeleteAccountDialog(
-  id: AccountId,
-  onDismiss: () -> Unit,
-  onDelete: (CloseAccountEvent.Deleted) -> Unit,
+private fun DeleteAccountContent(
+  state: CloseAccountState,
+  onCancel: () -> Unit,
+  onDelete: () -> Unit,
 ) {
-  val viewModel = closeAccountViewModel(id)
-  val state by viewModel.state.collectAsStateWithLifecycle()
-  val latestOnDelete by rememberUpdatedState(onDelete)
-  val latestOnDismiss by rememberUpdatedState(onDismiss)
-
-  LaunchedEffect(viewModel) {
-    viewModel.events.collect { event ->
-      if (event is Deleted) {
-        latestOnDelete(event)
-        latestOnDismiss()
-      }
-    }
-  }
-
-  // Opens once loaded, so it doesn't grow from empty to the message
-  if (state == Loading) return
-
   val ready = state as? Ready
-  AktualAlertDialog(
+  SheetPage(
     title = Strings.commonDeleteTitle(ready?.name.orEmpty()),
-    highlight = colors.errorText,
-    onDismissRequest = onDismiss,
     buttons = {
-      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
-      DialogTextButton(
-        kind = Primary,
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.commonCancel,
+        variant = Secondary,
+        onClick = onCancel,
+      )
+      AktualButton(
+        kind = Destructive,
+        modifier = Modifier.weight(1f),
         text = Strings.commonDelete,
         isLoading = ready?.isWorking == true,
         isEnabled = ready != null,
-        onClick = viewModel::delete,
+        onClick = onDelete,
       )
     },
   ) {
-    when (val current = state) {
+    when (state) {
       Loading -> Unit
-      is Failure -> ErrorText("${Strings.accountsCloseFailed}: ${current.message}")
-      is Ready -> DeleteAccountMessage(current)
+      is Failure -> ErrorText("${Strings.accountsCloseFailed}: ${state.message}")
+      is Ready -> DeleteAccountMessage(state)
     }
   }
 }
@@ -309,6 +336,15 @@ private fun PreviewCloseAccount(
     }
   }
 
+@Preview
+@Composable
+private fun PreviewDeleteAccount(
+  @PreviewParameter(DeleteAccountStateProvider::class) params: ColorParams<CloseAccountState>,
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    DeleteAccountContent(state = this, onCancel = {}, onDelete = {})
+  }
+
 private val previewReady =
   Ready(
     name = "Credit card",
@@ -343,4 +379,10 @@ private class CloseAccountStateProvider :
     previewReady,
     previewReady.copy(case = ZeroBalance, isLinked = false, canClose = true),
     previewReady.copy(case = NoTransactions, isLinked = false, canClose = true),
+  )
+
+private class DeleteAccountStateProvider :
+  ColorParamsProvider<CloseAccountState>(
+    previewReady,
+    previewReady.copy(transferCount = 0, isLinked = false, error = "Database is locked"),
   )

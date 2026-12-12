@@ -3,7 +3,7 @@ package aktual.core.ui
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Check
 import aktual.core.icons.CheveronLeft
-import aktual.core.icons.Close
+import aktual.core.icons.Delete
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.Undo
 import aktual.core.l10n.Strings
@@ -33,7 +33,7 @@ fun BackOrDiscardButton(
 ) {
   BasicIconButton(
     modifier = modifier,
-    imageVector = if (hasChanges) AktualIcons.Close else AktualIcons.CheveronLeft,
+    imageVector = if (hasChanges) AktualIcons.Delete else AktualIcons.CheveronLeft,
     contentDescription = if (hasChanges) discardText else Strings.navBack,
     colors = if (hasChanges) DiscardColors else BackColors,
     onClick = if (hasChanges) onDiscard else onBack,

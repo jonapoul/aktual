@@ -134,7 +134,7 @@ private fun IdItem(title: String, subtitle: String, id: String?, onCopy: (String
     bottomContent = {
       if (id != null) {
         Text(
-          modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+          modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
           text = id,
           style = typography.bodyMedium,
           color = colors.settingsCardText,
@@ -153,7 +153,7 @@ private fun ResetSyncItem(state: ResetSyncState, onResetSync: () -> Unit) {
     onClick = null,
     bottomContent = {
       Column(
-        modifier = Modifier.padding(6.dp),
+        modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         AktualButton(
@@ -215,7 +215,7 @@ private fun RepairItem(state: RepairState, onRepair: () -> Unit) {
     onClick = null,
     bottomContent = {
       Column(
-        modifier = Modifier.padding(6.dp),
+        modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         RepairDetails()

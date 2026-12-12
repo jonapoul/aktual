@@ -35,7 +35,7 @@ fun ExportTargetRow(
         .clickable(onClick = onClick)
         .padding(horizontal = Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = spacedBy(14.dp),
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
   ) {
     Icon(imageVector = icon, contentDescription = null, tint = colors.textSecondary)
     Text(text = text, style = typography.bodyLarge, color = colors.tableText)

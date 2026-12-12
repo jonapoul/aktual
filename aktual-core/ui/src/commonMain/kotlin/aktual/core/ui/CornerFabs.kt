@@ -2,7 +2,7 @@ package aktual.core.ui
 
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.Close
+import aktual.core.icons.Delete
 import aktual.core.icons.SearchAlternate
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.typography
@@ -211,7 +211,7 @@ private fun ExpandingSearchFab(
         }
 
         AktualIconButton(
-          imageVector = AktualIcons.Close,
+          imageVector = AktualIcons.Delete,
           contentDescription = Strings.commonCloseSearch,
           onClick = {
             focusManager.clearFocus()

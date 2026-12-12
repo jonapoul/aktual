@@ -5,6 +5,7 @@ import aktual.core.icons.InformationOutline
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.switch
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,7 +17,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 @Composable
 fun BooleanPreferenceItem(
@@ -45,7 +45,7 @@ fun BooleanPreferenceItem(
     bottomContent = bottomContent,
     rightContent = {
       Switch(
-        modifier = Modifier.padding(10.dp),
+        modifier = Modifier.padding(Dimens.Large),
         checked = value,
         onCheckedChange = null,
         enabled = enabled,

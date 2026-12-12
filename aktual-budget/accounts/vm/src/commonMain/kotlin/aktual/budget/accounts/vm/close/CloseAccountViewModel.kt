@@ -43,8 +43,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The close sheet and delete dialog, as upstream's CloseAccountModal. Closing follows
- * closeAccount(), then unlinks bank sync. Deleting is its forced branch, see [AccountDeleter].
+ * The close and delete sheets, as upstream's CloseAccountModal. Closing follows closeAccount(),
+ * then unlinks bank sync. Deleting is its forced branch, see [AccountDeleter].
  */
 @Stable
 @AssistedInject

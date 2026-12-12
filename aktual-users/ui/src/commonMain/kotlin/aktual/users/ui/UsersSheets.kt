@@ -13,6 +13,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
+import aktual.core.ui.SheetPage
 import aktual.core.ui.disabledIf
 import aktual.core.ui.switch
 import aktual.users.vm.ChangeFailure
@@ -126,7 +127,7 @@ private fun EditUserSheetContent(
   val canSave = userName.text.isNotBlank() && !sheet.isBusy
   val save = { onSave(userName.text.toString(), displayName.text.toString(), role, isEnabled) }
 
-  UsersSheetPage(
+  SheetPage(
     title = if (user == null) Strings.usersAddTitle else Strings.usersEditTitle,
     buttons = {
       AktualButton(
@@ -251,7 +252,7 @@ private fun DeleteUserSheetContent(
   onConfirm: () -> Unit,
   onCancel: () -> Unit,
 ) =
-  UsersSheetPage(
+  SheetPage(
     title = Strings.usersDeleteTitle,
     buttons = {
       AktualButton(

@@ -60,7 +60,7 @@ internal fun SystemThemePreference(
     onClick = { onAction(ShowPicker(type)) },
     rightContent = {
       Row(
-        modifier = Modifier.padding(end = 6.dp),
+        modifier = Modifier.padding(end = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = CenterVertically,
       ) {

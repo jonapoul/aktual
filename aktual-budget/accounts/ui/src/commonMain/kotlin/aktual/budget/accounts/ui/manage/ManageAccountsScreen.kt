@@ -117,9 +117,8 @@ internal fun ManageAccountsScreen(
   overlay?.let { current ->
     ManageOverlays(
       overlay = current,
-      state = state as? Success,
-      // A sheet closing after opening another leaves the new one showing
-      onDismiss = { closed -> overlay = overlay.takeIf { it != closed } },
+      state = state,
+      onDismiss = { overlay = null },
       onAction = onAction,
       onClose = { event -> snackbars.show { showClosed(event, viewModel::undo) } },
       onDelete = { event -> snackbars.show { showDeleted(event) } },
