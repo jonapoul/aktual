@@ -4,6 +4,7 @@ import aktual.budget.accounts.components.EditAccountSheet
 import aktual.budget.accounts.components.FieldLabel
 import aktual.budget.accounts.vm.close.CloseAccountEvent
 import aktual.budget.accounts.vm.manage.AccountGroupItem
+import aktual.budget.accounts.vm.manage.ManageAccountsState
 import aktual.budget.accounts.vm.manage.ManagedAccount
 import aktual.budget.accounts.vm.manage.Success
 import aktual.budget.accounts.vm.manage.isGroupNameTaken
@@ -22,8 +23,10 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
+import aktual.core.ui.SheetHost
 import aktual.core.ui.formattedText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +39,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,42 +55,45 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun ManageOverlays(
   overlay: ManageOverlay,
-  state: Success?,
-  onDismiss: (ManageOverlay) -> Unit,
+  state: ManageAccountsState,
+  onDismiss: () -> Unit,
   onAction: OnAction<ManageAccountsAction>,
   onClose: (CloseAccountEvent.Closed) -> Unit,
   onDelete: (CloseAccountEvent.Deleted) -> Unit,
 ) {
-  val dismiss = { onDismiss(overlay) }
+  val loaded = state as? Success
   when (overlay) {
     is AccountMenu ->
       AccountMenuSheet(
         account = overlay.account,
-        groupName = state?.groups?.firstOrNull { it.id == overlay.account.group }?.name,
-        onDismiss = dismiss,
+        groupName = loaded?.groups?.firstOrNull { it.id == overlay.account.group }?.name,
+        onDismiss = onDismiss,
         onAction = onAction,
-      )
+      ) { page, onBack, menu ->
+        val id = overlay.account.id
+        when (page) {
+          Edit -> EditAccountSheet(id = id, onDismiss = onBack, whileLoading = menu)
 
-    is EditAccount -> EditAccountSheet(id = overlay.id, onDismiss = dismiss)
-
-    is CloseAccount ->
-      CloseAccountSheet(
-        id = overlay.id,
-        onDismiss = dismiss,
-        onDeleteInstead = { onAction(Show(DeleteAccount(overlay.id))) },
-        onClose = onClose,
-      )
-
-    is DeleteAccount ->
-      DeleteAccountDialog(id = overlay.id, onDismiss = dismiss, onDelete = onDelete)
+          Close,
+          Delete ->
+            CloseAccountSheet(
+              id = id,
+              isDeleteOnly = page == Delete,
+              onDismiss = onBack,
+              onClose = onClose,
+              onDelete = onDelete,
+              whileLoading = menu,
+            )
+        }
+      }
 
     CreateGroupDialog ->
       GroupNameDialog(
         title = Strings.commonNewGroup,
         initial = "",
         confirmText = Strings.commonCreate,
-        isTaken = { name -> state?.isGroupNameTaken(name) == true },
-        onDismiss = dismiss,
+        isTaken = { name -> loaded?.isGroupNameTaken(name) == true },
+        onDismiss = onDismiss,
         onConfirm = { name -> onAction(CreateGroup(name)) },
       )
 
@@ -90,8 +102,8 @@ internal fun ManageOverlays(
         title = Strings.commonRenameGroup,
         initial = overlay.group.name,
         confirmText = Strings.commonSave,
-        isTaken = { name -> state?.isGroupNameTaken(name, except = overlay.group.id) == true },
-        onDismiss = dismiss,
+        isTaken = { name -> loaded?.isGroupNameTaken(name, except = overlay.group.id) == true },
+        onDismiss = onDismiss,
         onConfirm = { name -> onAction(RenameGroup(overlay.group.id, name)) },
       )
 
@@ -99,23 +111,58 @@ internal fun ManageOverlays(
       DeleteGroupConfirmDialog(
         group = overlay.group,
         accountCount = overlay.accountCount,
-        onDismiss = dismiss,
+        onDismiss = onDismiss,
         onConfirm = { onAction(DeleteGroup(overlay.group.id)) },
       )
   }
 }
 
+// Pages get the menu to show until they've loaded
 @Composable
-private fun AccountMenuSheet(
+internal fun AccountMenuSheet(
   account: ManagedAccount,
   groupName: String?,
   onDismiss: () -> Unit,
+  onAction: OnAction<ManageAccountsAction>,
+  pageContent: @Composable (AccountPage, onBack: () -> Unit, menu: @Composable () -> Unit) -> Unit,
+) {
+  var page by remember { mutableStateOf<AccountPage?>(null) }
+
+  SheetHost(onDismiss = onDismiss) { host ->
+    val latestMenu by
+      rememberUpdatedState<@Composable () -> Unit> {
+        AccountMenuPage(
+          account = account,
+          groupName = groupName,
+          onDismiss = host.dismiss,
+          onOpen = { page = it },
+          onAction = onAction,
+        )
+      }
+    // Movable so it stays the same page when a loading page takes over showing it
+    val menu = remember { movableContentOf { latestMenu() } }
+
+    val current = page
+    if (current == null) {
+      menu()
+    } else {
+      pageContent(current, { page = null }, menu)
+    }
+  }
+}
+
+@Composable
+private fun AccountMenuPage(
+  account: ManagedAccount,
+  groupName: String?,
+  onDismiss: () -> Unit,
+  onOpen: (AccountPage) -> Unit,
   onAction: OnAction<ManageAccountsAction>,
 ) =
   HostedSheet(onDismiss = onDismiss) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
       Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = 8.dp),
         verticalAlignment = CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
@@ -154,17 +201,13 @@ private fun AccountMenuSheet(
 
       HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = colors.border)
 
-      MenuItem(Strings.accountsManageMenuEdit, AktualIcons.Pencil1) {
-        close { onAction(Show(EditAccount(account.id))) }
-      }
+      MenuItem(Strings.accountsManageMenuEdit, AktualIcons.Pencil1) { onOpen(Edit) }
       MenuItem(Strings.commonViewTransactions, MaterialIcons.ReceiptLong) {
         close { onAction(ViewTransactions(account.id)) }
       }
-      MenuItem(Strings.accountsManageMenuClose, MaterialIcons.Archive) {
-        close { onAction(Show(CloseAccount(account.id))) }
-      }
+      MenuItem(Strings.accountsManageMenuClose, MaterialIcons.Archive) { onOpen(Close) }
       MenuItem(Strings.commonDeleteAccount, AktualIcons.Trash, color = colors.errorText) {
-        close { onAction(Show(DeleteAccount(account.id))) }
+        onOpen(Delete)
       }
     }
   }

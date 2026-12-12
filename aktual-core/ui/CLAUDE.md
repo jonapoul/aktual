@@ -42,6 +42,8 @@ For a card of settings (label on the left, value or switch on the right), use `S
 
 Lay out a bottom sheet's page with `SheetPage` (`SheetPage.kt`): a title, the content, and an optional row of `buttons`. Use `EditorSheet` when it edits one value with cancel and confirm. Don't build the title, 16dp margins and button row yourself.
 
+When something in a sheet leads to another sheet, show it as a page of the same one with `SheetHost` (`SheetHost.kt`) instead of closing the first and opening a second.
+
 ## Loading shimmers
 
 - Build placeholders from `ShimmerLine` (a bar the height of one line of a `TextStyle`), `ShimmerBlock` (icons, switches, charts) and `ShimmerChip` (`Shimmer.kt`). Don't hardcode bar heights in dp. Pass `ShimmerLine` the same font size and weight as the text it replaces.
