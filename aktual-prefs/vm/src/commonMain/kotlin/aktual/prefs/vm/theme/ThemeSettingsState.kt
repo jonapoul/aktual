@@ -25,7 +25,12 @@ data class ThemeSettingsState(
 )
 
 @Immutable
-data class ThemePreview(val id: ThemeId, val mode: ThemePreviewMode, val swatch: ThemeSwatch)
+data class ThemePreview(
+  val id: ThemeId,
+  val mode: ThemePreviewMode,
+  // Null while the theme is still being read from disk
+  val swatch: ThemeSwatch?,
+)
 
 enum class ThemePreviewMode {
   Always,

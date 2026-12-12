@@ -58,11 +58,12 @@ internal constructor(
   private val catalogState = catalog.state.stateIn(viewModelScope, Eagerly, Initial)
   private val catalogOptions = MutableStateFlow(CatalogOptions())
 
-  private val customThemes: StateFlow<ImmutableList<CustomColors>> =
+  // Null until they've been read from disk
+  private val customThemes: StateFlow<ImmutableList<CustomColors>?> =
     combine(cache.localThemes(), cache.downloadedThemes()) { local, downloaded ->
         (local + downloaded).sortedBy { it.name.lowercase() }.toImmutableList()
       }
-      .stateIn(viewModelScope, Eagerly, persistentListOf())
+      .stateIn(viewModelScope, Eagerly, null)
 
   private val mutableEvents =
     MutableSharedFlow<ThemeSettingsEvent>(
@@ -79,7 +80,8 @@ internal constructor(
       val lightTheme by lightTheme.collectAsState()
       val darkTheme by darkTheme.collectAsState()
       val constantTheme by constantTheme.collectAsState()
-      val customThemes by customThemes.collectAsState()
+      val loadedThemes by customThemes.collectAsState()
+      val customThemes = loadedThemes ?: persistentListOf()
       val catalog by catalogState.collectAsState()
       val catalogOptions by catalogOptions.collectAsState()
 
@@ -93,7 +95,7 @@ internal constructor(
         localThemes = localThemes(customThemes),
         catalog = filtered(catalog, catalogOptions),
         catalogOptions = catalogOptions,
-        previews = previews(useSystemDefault, lightTheme, darkTheme, constantTheme, customThemes),
+        previews = previews(useSystemDefault, lightTheme, darkTheme, constantTheme, loadedThemes),
         customThemeNames = customThemeNames(customThemes, catalog),
       )
     }
@@ -264,14 +266,13 @@ internal constructor(
     lightTheme: ThemeId,
     darkTheme: ThemeId,
     constantTheme: ThemeId?,
-    customThemes: ImmutableList<CustomColors>,
+    customThemes: ImmutableList<CustomColors>?,
   ): ImmutableList<ThemePreview> =
     remember(useSystemDefault, lightTheme, darkTheme, constantTheme, customThemes) {
       fun preview(id: ThemeId, mode: ThemePreviewMode): ThemePreview? {
-        val colors: Colors =
-          Colors.Defaults.firstOrNull { it.id == id }
-            ?: customThemes.firstOrNull { it.id == id }
-            ?: return null
+        val builtIn = Colors.Defaults.firstOrNull { it.id == id }
+        if (builtIn == null && customThemes == null) return ThemePreview(id, mode, swatch = null)
+        val colors = builtIn ?: customThemes?.firstOrNull { it.id == id } ?: return null
         return ThemePreview(id, mode, colors.swatch())
       }
 
