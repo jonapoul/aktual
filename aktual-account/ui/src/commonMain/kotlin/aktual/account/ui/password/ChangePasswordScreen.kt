@@ -25,6 +25,7 @@ import aktual.core.ui.VersionsText
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.transparentTopAppBarColors
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,10 +54,11 @@ fun ChangePasswordScreen(
   viewModel: ChangePasswordViewModel = metroViewModel(),
 ) {
   val versions by viewModel.versions.collectAsStateWithLifecycle()
+  val currentPassword by viewModel.currentPassword.collectAsStateWithLifecycle()
   val inputPassword1 by viewModel.inputPassword1.collectAsStateWithLifecycle()
   val inputPassword2 by viewModel.inputPassword2.collectAsStateWithLifecycle()
   val showPasswords by viewModel.showPasswords.collectAsStateWithLifecycle()
-  val passwordsMatch by viewModel.passwordsMatch.collectAsStateWithLifecycle()
+  val canSubmit by viewModel.canSubmit.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val newToken by viewModel.token.collectAsStateWithLifecycle(initialValue = null)
 
@@ -66,16 +68,18 @@ fun ChangePasswordScreen(
   }
 
   ChangePasswordScaffold(
+    currentPassword = currentPassword,
     inputPassword1 = inputPassword1,
     inputPassword2 = inputPassword2,
     showPasswords = showPasswords,
-    passwordsMatch = passwordsMatch,
+    canSubmit = canSubmit,
     state = state,
     versions = versions,
     onAction = { action ->
       when (action) {
         NavBack -> navBack()
         Submit -> viewModel.submit()
+        is SetCurrentPassword -> viewModel.setCurrentPassword(action.value)
         is SetPassword1 -> viewModel.setPassword1(action.value)
         is SetPassword2 -> viewModel.setPassword2(action.value)
         is SetPasswordsVisible -> viewModel.setPasswordsVisible(action.visible)
@@ -86,10 +90,11 @@ fun ChangePasswordScreen(
 
 @Composable
 internal fun ChangePasswordScaffold(
+  currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
   showPasswords: Boolean,
-  passwordsMatch: Boolean,
+  canSubmit: Boolean,
   state: ChangePasswordState?,
   versions: AktualVersions,
   onAction: OnAction<PasswordAction>,
@@ -108,10 +113,11 @@ internal fun ChangePasswordScaffold(
 
       ChangePasswordContent(
         modifier = Modifier.padding(innerPadding),
+        currentPassword = currentPassword,
         inputPassword1 = inputPassword1,
         inputPassword2 = inputPassword2,
         showPasswords = showPasswords,
-        passwordsMatch = passwordsMatch,
+        canSubmit = canSubmit,
         state = state,
         versions = versions,
         onAction = onAction,
@@ -123,10 +129,11 @@ internal fun ChangePasswordScaffold(
 @Stable
 @Composable
 private fun ChangePasswordContent(
+  currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
   showPasswords: Boolean,
-  passwordsMatch: Boolean,
+  canSubmit: Boolean,
   state: ChangePasswordState?,
   versions: AktualVersions,
   onAction: OnAction<PasswordAction>,
@@ -134,7 +141,7 @@ private fun ChangePasswordContent(
 ) {
   Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
     Column(
-      modifier = Modifier.wrapContentWidth().weight(1f),
+      modifier = Modifier.wrapContentWidth().weight(1f).verticalScrollWithBar(),
       verticalArrangement = Arrangement.Top,
       horizontalAlignment = Alignment.Start,
     ) {
@@ -152,11 +159,12 @@ private fun ChangePasswordContent(
 
       ConfirmPasswordForm(
         modifier = Modifier.fillMaxWidth(),
+        currentPassword = currentPassword,
         inputPassword1 = inputPassword1,
         inputPassword2 = inputPassword2,
         showPasswords = showPasswords,
         state = state,
-        passwordsMatch = passwordsMatch,
+        canSubmit = canSubmit,
         onAction = onAction,
       )
 
@@ -182,9 +190,12 @@ private fun ChangePasswordContent(
 private fun ChangePasswordState.Failure.errorMessage(): String =
   when (this) {
     InvalidPassword -> Strings.passwordFailureEmpty
+    InvalidCurrentPassword -> Strings.passwordFailureCurrent
     NetworkFailure -> Strings.passwordFailureNetwork
     OtherFailure -> Strings.passwordFailureOther
     PasswordsDontMatch -> Strings.passwordFailureMatch
+    SignInFailed -> Strings.passwordFailureSignIn
+    TooManyRequests -> Strings.passwordFailureTooMany
   }
 
 @PortraitPreview
@@ -195,10 +206,11 @@ private fun PreviewChangePassword(
 ) =
   PreviewWithColorParams(params) {
     ChangePasswordScaffold(
+      currentPassword = currentPassword,
       inputPassword1 = password1,
       inputPassword2 = password2,
       showPasswords = showPasswords,
-      passwordsMatch = passwordsMatch,
+      canSubmit = canSubmit,
       state = state,
       versions = Dummy,
       onAction = {},
@@ -206,18 +218,20 @@ private fun PreviewChangePassword(
   }
 
 private data class ChangePasswordParams(
+  val currentPassword: Password = Dummy,
   val password1: Password = Dummy,
   val password2: Password = Dummy,
   val showPasswords: Boolean = false,
-  val passwordsMatch: Boolean = false,
+  val canSubmit: Boolean = false,
   val state: ChangePasswordState? = null,
 )
 
 private class ChangePasswordProvider :
   ColorParamsProvider<ChangePasswordParams>(
-    ChangePasswordParams(password1 = Empty, password2 = Empty),
-    ChangePasswordParams(showPasswords = true, passwordsMatch = true),
-    ChangePasswordParams(state = Loading, passwordsMatch = true),
-    ChangePasswordParams(state = Success, passwordsMatch = true),
-    ChangePasswordParams(state = NetworkFailure, passwordsMatch = true),
+    ChangePasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
+    ChangePasswordParams(showPasswords = true, canSubmit = true),
+    ChangePasswordParams(state = Loading, canSubmit = true),
+    ChangePasswordParams(state = Success, canSubmit = true),
+    ChangePasswordParams(state = NetworkFailure, canSubmit = true),
+    ChangePasswordParams(state = InvalidCurrentPassword, canSubmit = true),
   )

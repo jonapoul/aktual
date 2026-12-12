@@ -34,11 +34,12 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ConfirmPasswordForm(
+  currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
   showPasswords: Boolean,
   state: ChangePasswordState?,
-  passwordsMatch: Boolean,
+  canSubmit: Boolean,
   onAction: OnAction<PasswordAction>,
   modifier: Modifier = Modifier,
 ) {
@@ -53,8 +54,18 @@ internal fun ConfirmPasswordForm(
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
     PasswordEntryText(
       modifier = Modifier.fillMaxWidth().focusRequester(keyboardFocusRequester(keyboard)),
+      password = currentPassword,
+      placeholderText = Strings.passwordInputCurrent,
+      showPassword = showPasswords,
+      imeAction = Next,
+      onValueChange = { pw -> onAction(SetCurrentPassword(pw)) },
+      onGo = { focusManager.moveFocus(Next) },
+    )
+
+    PasswordEntryText(
+      modifier = Modifier.fillMaxWidth(),
       password = inputPassword1,
-      placeholderText = Strings.commonPassword,
+      placeholderText = Strings.passwordInputNew,
       showPassword = showPasswords,
       imeAction = Next,
       onValueChange = { pw -> onAction(SetPassword1(pw)) },
@@ -69,7 +80,7 @@ internal fun ConfirmPasswordForm(
       imeAction = Go,
       onValueChange = { pw -> onAction(SetPassword2(pw)) },
       onGo = {
-        if (passwordsMatch) onAction(Submit)
+        if (canSubmit) onAction(Submit)
         keyboard?.hide()
       },
     )
@@ -102,7 +113,7 @@ internal fun ConfirmPasswordForm(
       modifier = Modifier.fillMaxWidth(),
       text = Strings.commonOk,
       isLoading = isLoading,
-      isEnabled = passwordsMatch,
+      isEnabled = canSubmit,
       onClick = { onAction(Submit) },
     )
   }
@@ -115,26 +126,33 @@ private fun PreviewConfirmPassword(
 ) =
   PreviewWithColorParams(params) {
     ConfirmPasswordForm(
+      currentPassword = currentPassword,
       inputPassword1 = password1,
       inputPassword2 = password2,
       showPasswords = showPasswords,
       state = state,
-      passwordsMatch = passwordsMatch,
+      canSubmit = canSubmit,
       onAction = {},
     )
   }
 
 private data class ConfirmPasswordParams(
+  val currentPassword: Password = Dummy,
   val password1: Password = Dummy,
   val password2: Password = Dummy,
   val showPasswords: Boolean = true,
   val state: ChangePasswordState? = null,
-  val passwordsMatch: Boolean = false,
+  val canSubmit: Boolean = false,
 )
 
 private class ConfirmPasswordProvider :
   ColorParamsProvider<ConfirmPasswordParams>(
-    ConfirmPasswordParams(password1 = Empty, password2 = Empty, showPasswords = false),
-    ConfirmPasswordParams(showPasswords = true, passwordsMatch = true),
-    ConfirmPasswordParams(state = Loading, passwordsMatch = true),
+    ConfirmPasswordParams(
+      currentPassword = Empty,
+      password1 = Empty,
+      password2 = Empty,
+      showPasswords = false,
+    ),
+    ConfirmPasswordParams(showPasswords = true, canSubmit = true),
+    ConfirmPasswordParams(state = Loading, canSubmit = true),
   )

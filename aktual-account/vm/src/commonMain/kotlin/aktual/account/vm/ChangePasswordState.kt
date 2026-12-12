@@ -12,6 +12,13 @@ sealed interface ChangePasswordState {
 
   data object InvalidPassword : Failure
 
+  data object InvalidCurrentPassword : Failure
+
+  data object TooManyRequests : Failure
+
+  // The password was changed, but logging back in with it failed
+  data object SignInFailed : Failure
+
   data object PasswordsDontMatch : Failure
 
   data object NetworkFailure : Failure
