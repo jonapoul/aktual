@@ -27,16 +27,15 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Bolt
 import aktual.core.icons.CheveronDown
 import aktual.core.icons.Filter
-import aktual.core.icons.InformationOutline
 import aktual.core.icons.Pencil1
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
+import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.AktualTooltip
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardColumn
 import aktual.core.ui.CardShape
@@ -108,13 +107,7 @@ internal fun LazyListScope.stageNode(
       isEndOfStep = true,
     ) {
       NodeHeading(Strings.editRuleStage) {
-        AktualTooltip(
-          modifier = Modifier.size(24.dp),
-          imageVector = AktualIcons.InformationOutline,
-          contentDescription = null,
-          kind = Bare,
-          tooltipText = Strings.editRuleStageDesc,
-        )
+        AktualHelpTooltip(Strings.editRuleStageDesc)
       }
 
       AktualSlidingToggleButton(
