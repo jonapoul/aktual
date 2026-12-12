@@ -15,6 +15,7 @@ import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.SignOutNavigator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParams
@@ -81,6 +82,11 @@ fun ChangePasswordScreen(
 
   LaunchedEffect(viewModel.signedOut) { viewModel.signedOut.collect { signOut() } }
 
+  // A successful change closes any open budget just before leaving this screen, so going back in
+  // between would land on a budget that isn't there
+  val isChanging = state is Loading || state is Success
+  BackHandler(enabled = isChanging) {}
+
   ChangePasswordScaffold(
     serverUrl = viewModel.serverUrl,
     currentPassword = currentPassword,
@@ -91,7 +97,7 @@ fun ChangePasswordScreen(
     versions = versions,
     onAction = { action ->
       when (action) {
-        NavBack -> navBack()
+        NavBack -> if (!isChanging) navBack()
         Submit -> viewModel.submit()
         SignIn -> viewModel.signOut()
         LeaveConfirmPassword -> viewModel.onLeaveConfirmPassword()
