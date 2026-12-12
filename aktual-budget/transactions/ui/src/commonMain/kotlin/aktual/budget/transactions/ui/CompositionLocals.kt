@@ -4,6 +4,7 @@ import aktual.budget.model.TransactionsDensity
 import aktual.budget.tags.domain.TagLabel
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.isCompactWidth
 import aktual.theme.hasAlternateRowColour
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,15 +35,18 @@ internal fun WithLedgerDimens(
 ) {
   // Only themes with their own alternate row colour shade rows, see hasAlternateRowColour
   val shadeRows = alternateRowColours && colors.hasAlternateRowColour
+  val isWide = !isCompactWidth()
   CompositionLocalProvider(
     LocalLedgerDimens provides
-      remember(density, showBalance, showAccount, isReconciling, shadeRows) {
+      remember(density, showBalance, showAccount, isReconciling, shadeRows, isWide) {
         val dimens = LedgerDimens(density)
         dimens.copy(
           showBalance = showBalance,
           showAccount = dimens.showAccount && showAccount,
           isReconciling = isReconciling,
           shadeRows = shadeRows,
+          amountColumn = if (isWide) DenseColumns.wideAmount else DenseColumns.amount,
+          balanceColumn = if (isWide) DenseColumns.wideBalance else DenseColumns.balance,
         )
       },
     content = content,
@@ -74,6 +78,8 @@ internal data class LedgerDimens(
   // Rows end in a column to clear them, as upstream's do while reconciling
   val isReconciling: Boolean = false,
   val shadeRows: Boolean = false,
+  val amountColumn: Dp = DenseColumns.amount,
+  val balanceColumn: Dp = DenseColumns.balance,
 )
 
 internal fun LedgerDimens(density: TransactionsDensity): LedgerDimens =
@@ -153,6 +159,10 @@ internal object DenseColumns {
   val date = 40.dp
   val amount = 74.dp
   val balance = 68.dp
+
+  // Room for longer amounts in windows wider than a phone
+  val wideAmount = 120.dp
+  val wideBalance = 112.dp
   val cleared = 32.dp
   const val PAYEE_WEIGHT = 1.2f
   const val CATEGORY_WEIGHT = 1f

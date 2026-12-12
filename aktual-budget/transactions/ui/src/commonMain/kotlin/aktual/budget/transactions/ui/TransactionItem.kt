@@ -438,9 +438,9 @@ internal fun LedgerTableRow(
       dimens = dimens,
     )
 
-    AmountText(transaction.amount, dimens, Modifier.width(DenseColumns.amount))
+    AmountText(transaction.amount, dimens, Modifier.width(dimens.amountColumn))
     if (dimens.showBalance) {
-      BalanceText(transaction.balance, dimens, Modifier.width(DenseColumns.balance))
+      BalanceText(transaction.balance, dimens, Modifier.width(dimens.balanceColumn))
     }
     if (dimens.isReconciling) {
       ClearedToggle(
@@ -567,11 +567,11 @@ private fun SplitChildTableRow(
     AmountText(
       amount = child.amount,
       dimens = dimens,
-      modifier = Modifier.width(DenseColumns.amount),
+      modifier = Modifier.width(dimens.amountColumn),
       fontSize = dimens.childAmountSize,
       fontWeight = Normal,
     )
-    if (dimens.showBalance) Box(modifier = Modifier.width(DenseColumns.balance))
+    if (dimens.showBalance) Box(modifier = Modifier.width(dimens.balanceColumn))
   }
 
 // A part only names its payee when it differs from the one on the parent's row
@@ -734,7 +734,7 @@ internal fun LedgerShimmerRow(
           ShimmerLine(modifier = Modifier.fillMaxWidth(widths.category), style = small)
         }
 
-        Box(modifier = Modifier.width(DenseColumns.amount), contentAlignment = CenterEnd) {
+        Box(modifier = Modifier.width(dimens.amountColumn), contentAlignment = CenterEnd) {
           ShimmerLine(
             modifier = Modifier.width(ShimmerAmountWidth * widths.amount),
             style = textStyle(dimens.amountSize, dimens.amountWeight),
@@ -742,7 +742,7 @@ internal fun LedgerShimmerRow(
         }
 
         if (dimens.showBalance) {
-          Box(modifier = Modifier.width(DenseColumns.balance), contentAlignment = CenterEnd) {
+          Box(modifier = Modifier.width(dimens.balanceColumn), contentAlignment = CenterEnd) {
             ShimmerLine(modifier = Modifier.width(ShimmerBalanceWidth), style = small)
           }
         }
