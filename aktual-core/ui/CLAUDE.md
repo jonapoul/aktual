@@ -25,8 +25,13 @@ Spacing uses `Dimens` (dp), not `AktualTheme`.
 
 Use `AktualTopAppBar` (`AktualTopAppBar.kt`), not Material's `TopAppBar`. It's transparent, and shrinks to 48dp when the window is short, like a phone in landscape. Custom toolbars use `topAppBarHeight()` to match.
 
-## Cards
+## Labels
 
+Section labels, card titles and table headers are sentence case. Don't `uppercase()` them or add letter spacing.
+
+Text standing in for a missing value, like "No payee" or "Nothing", is italic and subdued so it doesn't read as a real value.
+
+## Cards
 Use the `CardColumn` (column) or `CardRow` composable for card containers, passing `contentPadding` and `onClick` rather than chaining `padding`/`clickable` yourself. `Modifier.card` is for cases `CardColumn` can't cover, like applying the card style conditionally or adding `shimmer()` after the padding.
 
 ## Setting rows

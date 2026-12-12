@@ -18,6 +18,7 @@ import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.slider
+import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -152,7 +153,7 @@ private fun PercentSlider(
     Text(
       modifier = Modifier.widthIn(min = 48.dp),
       text = "${sliderState.value.roundToInt()}%",
-      style = typography.bodyLarge,
+      style = typography.bodyLarge.tabular(),
       color = colors.text,
       textAlign = End,
     )

@@ -17,7 +17,6 @@ import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import kotlinx.collections.immutable.persistentListOf
@@ -52,8 +51,8 @@ internal fun SwipeablePayeeItem(
         SwipeAction(
           text = if (payee.isFavorite) Strings.payeesUnfavorite else Strings.payeesFavorite,
           icon = AktualIcons.Bookmark,
-          background = lerp(colors.background, Black, fraction = 0.1f),
-          foreground = colors.tableText,
+          background = colors.tableRowHeaderBackground,
+          foreground = colors.tableRowHeaderText,
           onClick = {
             onOpenChange(false)
             onAction(ToggleFavorite(payee))
@@ -62,7 +61,7 @@ internal fun SwipeablePayeeItem(
         SwipeAction(
           text = Strings.commonMerge,
           icon = AktualIcons.Merge,
-          background = lerp(colors.background, Black, fraction = 0.2f),
+          background = colors.border,
           foreground = colors.tableText,
           onClick = {
             onOpenChange(false)

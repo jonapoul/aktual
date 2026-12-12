@@ -36,7 +36,6 @@ private val materialIcons =
       CurrencyPound,
       DecimalDecrease,
       DecimalIncrease,
-      DeleteForever,
       Description,
       Dialogs,
       DragIndicator,

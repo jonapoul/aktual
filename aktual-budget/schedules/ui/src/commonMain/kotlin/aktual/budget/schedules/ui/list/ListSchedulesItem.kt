@@ -7,6 +7,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
+import aktual.core.ui.AnimatedFlowRowSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -85,7 +86,7 @@ internal fun ListSchedulesItem(
       ScheduleStatusBadge(schedule.status)
     }
 
-    AnimatedFlowRow {
+    AnimatedFlowRow(horizontalSpacing = ListSchedulesDS.itemDetailSpacing) {
       item {
         LabelValue(
           label = Strings.listSchedulesLabelPayee,
@@ -110,8 +111,8 @@ internal fun ListSchedulesItem(
           valueColor =
             when {
               schedule.isCompleted -> textColor
-              schedule.amount.isPositive() -> colors.budgetNumberPositive
-              else -> colors.budgetNumberNegative
+              schedule.amount.isPositive() -> colors.numberPositive
+              else -> colors.numberNegative
             },
         )
       }
@@ -142,9 +143,12 @@ private fun LabelValue(
   ) {
     Text(label, style = typography.bodySmall, color = colors.textTertiary)
     Text(
+      modifier = Modifier.weight(1f, fill = false),
       text = rememberHighlighted(value, query).redacted(),
       style = typography.bodySmall,
       color = valueColor,
+      maxLines = 1,
+      overflow = Ellipsis,
     )
   }
 }
@@ -175,7 +179,7 @@ internal fun ShimmerListSchedulesItem(modifier: Modifier = Modifier) {
     }
 
     // The label/value pairs usually wrap onto two lines
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(AnimatedFlowRowSpacing)) {
       ShimmerLine(typography.bodySmall, Modifier.fillMaxWidth(fraction = 0.85f))
       ShimmerLine(typography.bodySmall, Modifier.fillMaxWidth(fraction = 0.75f))
     }

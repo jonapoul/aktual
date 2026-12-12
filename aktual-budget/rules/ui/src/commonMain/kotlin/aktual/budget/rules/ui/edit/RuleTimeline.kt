@@ -165,4 +165,4 @@ internal val NodeSize = 28.dp
 private val NodeIconSize = 16.dp
 private val DotSize = 10.dp
 private val RailWidth = 2.dp
-private val NodeSpacing = 24.dp
+private val NodeSpacing = Dimens.VeryHuge

@@ -19,7 +19,6 @@ import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import kotlinx.collections.immutable.ImmutableList
@@ -89,8 +88,8 @@ private fun swipeActions(
     SwipeAction(
       text = Strings.listSchedulesPost,
       icon = MaterialIcons.PostAdd,
-      background = lerp(colors.background, Black, fraction = 0.1f),
-      foreground = colors.tableText,
+      background = colors.tableRowHeaderBackground,
+      foreground = colors.tableRowHeaderText,
       onClick = action(Post(schedule)),
     ),
     SwipeAction(

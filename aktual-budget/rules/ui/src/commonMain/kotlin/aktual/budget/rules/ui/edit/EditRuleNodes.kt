@@ -27,16 +27,15 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Bolt
 import aktual.core.icons.CheveronDown
 import aktual.core.icons.Filter
-import aktual.core.icons.InformationOutline
 import aktual.core.icons.Pencil1
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
+import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.AktualTooltip
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardColumn
 import aktual.core.ui.CardShape
@@ -75,6 +74,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight.Companion.Medium
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -107,13 +107,7 @@ internal fun LazyListScope.stageNode(
       isEndOfStep = true,
     ) {
       NodeHeading(Strings.editRuleStage) {
-        AktualTooltip(
-          modifier = Modifier.size(24.dp),
-          imageVector = AktualIcons.InformationOutline,
-          contentDescription = null,
-          kind = Bare,
-          tooltipText = Strings.editRuleStageDesc,
-        )
+        AktualHelpTooltip(Strings.editRuleStageDesc)
       }
 
       AktualSlidingToggleButton(
@@ -315,7 +309,7 @@ internal fun LazyListScope.actionsNode(
 
     if (isSplit) {
       item(key = "add-action-$splitKey") {
-        TimelineRow(modifier = Modifier.animateItem(), hasRail = false) {
+        TimelineRow(modifier = Modifier.animateItem(), hasRail = false, isEndOfStep = true) {
           AddCard(
             text = Strings.editRuleAddAction,
             isEnabled = isEnabled && onAdd != null,
@@ -377,7 +371,8 @@ private fun SplitHeader(
     Text(
       text =
         if (split.index == 0) Strings.editRuleApplyToAll else Strings.editRuleSplit(split.index),
-      style = typography.titleSmall,
+      style = typography.bodyLarge,
+      fontWeight = Medium,
       color = colors.text,
     )
     val summary = split.amount?.value?.splitSummary()
@@ -420,7 +415,7 @@ private fun RuleCard(
     onClick = onClick,
   ) {
     Text(
-      text = title.uppercase(),
+      text = title.replaceFirstChar { it.titlecase() },
       style = typography.labelSmall,
       color = colors.textTertiary,
       maxLines = 1,
@@ -438,7 +433,7 @@ private fun RuleCard(
       )
     } else if (hasValue) {
       Text(
-        text = Strings.editRuleValueEmpty,
+        text = Strings.reportsFormulaQueryNothing,
         style = typography.bodyLarge,
         color = colors.textTertiary,
         fontStyle = Italic,
@@ -502,7 +497,7 @@ private fun ScheduleCard(
     ) {
       Text(
         modifier = Modifier.weight(1f),
-        text = Strings.editRuleOpLinkSchedule.uppercase(),
+        text = Strings.editRuleOpLinkSchedule,
         style = typography.labelSmall,
         color = colors.textTertiary,
         maxLines = 1,
@@ -543,12 +538,13 @@ private fun ScheduleSummary(schedule: Schedule, modifier: Modifier = Modifier) =
       maxLines = 2,
       overflow = Ellipsis,
     )
-    AnimatedFlowRow {
+    AnimatedFlowRow(horizontalSpacing = Dimens.VeryLarge) {
       item { ScheduleDetail(schedule.payeeName) }
       item { ScheduleDetail(schedule.accountName) }
       item {
         ScheduleDetail(
-          text = schedule.amountOp.amountPrefix() + schedule.amount.formattedString(),
+          text =
+            schedule.amountOp.amountPrefix() + schedule.amount.formattedString(includeSign = true),
           color = if (schedule.amount > Zero) colors.numberPositive else colors.numberNegative,
         )
       }
@@ -558,7 +554,13 @@ private fun ScheduleSummary(schedule: Schedule, modifier: Modifier = Modifier) =
 
 @Composable
 private fun ScheduleDetail(text: String, color: Color = colors.textTertiary) =
-  Text(text = text, style = typography.bodySmall, color = color, maxLines = 1)
+  Text(
+    text = text,
+    style = typography.bodySmall,
+    color = color,
+    maxLines = 1,
+    overflow = Ellipsis,
+  )
 
 @Composable
 internal fun RuleAction.title(): String {

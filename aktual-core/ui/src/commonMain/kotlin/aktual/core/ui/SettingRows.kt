@@ -27,14 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) =
   Text(
     modifier = modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
-    text = text.uppercase(),
-    style = typography.labelMedium.copy(fontWeight = SemiBold, letterSpacing = 0.08.em),
+    text = text,
+    style = typography.labelMedium,
+    fontWeight = SemiBold,
     color = colors.tableHeaderText,
   )
 

@@ -97,7 +97,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableMap
@@ -467,8 +466,9 @@ private fun ResultCard(preview: FormulaData?, isEditing: Boolean) {
     AnimatedVisibility(visible = isEditing, enter = fadeIn(), exit = fadeOut()) {
       Text(
         modifier = Modifier.padding(4.dp),
-        text = Strings.reportsFormulaEditorPreview.uppercase(),
-        style = typography.labelMedium.copy(fontWeight = SemiBold, letterSpacing = 0.08.em),
+        text = Strings.reportsFormulaEditorPreview,
+        style = typography.labelMedium,
+        fontWeight = SemiBold,
         color = colors.tableHeaderText,
       )
     }

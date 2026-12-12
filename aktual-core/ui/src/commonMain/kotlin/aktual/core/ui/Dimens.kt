@@ -11,6 +11,8 @@ object Dimens {
   val Large = 8.dp
   val VeryLarge = 12.dp
   val Huge = 16.dp
+  val VeryHuge = 24.dp
+  val Massive = 32.dp
 
   val ScreenPadding = Large
   val ListItemSpacing = Large

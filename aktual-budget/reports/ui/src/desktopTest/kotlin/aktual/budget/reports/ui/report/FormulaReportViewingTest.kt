@@ -30,7 +30,7 @@ class FormulaReportViewingTest {
     setViewer(FormulaReportMeta())
 
     // then
-    onNodeWithText("QUERIES (0)").assertExists()
+    onNodeWithText("Queries (0)").assertExists()
     onNodeWithText("No queries yet").assertExists()
     onNodeWithText("Dynamic").assertExists()
     onNodeWithText("On").assertExists()
@@ -52,7 +52,7 @@ class FormulaReportViewingTest {
     setViewer(meta(query(conditions = FOUR_CONDITIONS)))
 
     // then
-    onNodeWithText("QUERIES (1)").assertExists()
+    onNodeWithText("Queries (1)").assertExists()
     onNodeWithText("Payee is Employer; Category one of Food, Bills; +2").assertExists()
   }
 

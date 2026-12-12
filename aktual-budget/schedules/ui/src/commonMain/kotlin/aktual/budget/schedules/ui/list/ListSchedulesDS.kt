@@ -6,4 +6,5 @@ internal object ListSchedulesDS {
   val itemHorizontalSpacing = 4.dp
   val itemCardPadding = 8.dp
   val itemContentSpacing = 4.dp
+  val itemDetailSpacing = 12.dp
 }

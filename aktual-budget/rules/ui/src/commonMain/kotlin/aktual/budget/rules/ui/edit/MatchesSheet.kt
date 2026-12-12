@@ -18,7 +18,7 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.checkbox
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -140,7 +139,10 @@ private fun MatchesTitle(state: RuleMatchesState) =
   when (state) {
     Loading -> {
       val shimmer = rememberShimmer(View)
-      ShimmerBlock(Modifier.fillMaxWidth(LOADING_WIDTH).height(20.dp).shimmer(shimmer))
+      ShimmerLine(
+        style = typography.headlineSmall,
+        modifier = Modifier.fillMaxWidth(LOADING_WIDTH).shimmer(shimmer),
+      )
     }
     Invalid -> SubduedText(Strings.editRuleMatchesInvalid)
     Failed -> SubduedText(Strings.editRuleMatchesFailed)
@@ -150,8 +152,7 @@ private fun MatchesTitle(state: RuleMatchesState) =
       } else {
         Text(
           text = Plurals.editRuleMatchesCount(state.total, state.total),
-          style = typography.titleMedium,
-          color = colors.text,
+          style = typography.headlineSmall,
         )
       }
   }
@@ -192,9 +193,10 @@ private fun MatchCard(
       }
       Text(
         modifier = Modifier.weight(1f),
-        text = row.payee.orEmpty(),
+        text = row.payee ?: Strings.editRuleMatchesNoPayee,
         style = typography.bodyLarge,
-        color = colors.text,
+        color = if (row.payee == null) colors.textTertiary else colors.text,
+        fontStyle = if (row.payee == null) Italic else null,
         maxLines = 1,
         overflow = Ellipsis,
       )

@@ -25,13 +25,15 @@ import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 
 /**
  * A [FlowRow] with 4.dp spacing that animates its items. Ones added after the first composition
  * fade and scale in, removed ones fade and scale out, the rest slide to their new place, and the
- * row's size changes smoothly.
+ * row's size changes smoothly. Pass a wider [horizontalSpacing] for plain text items, which run
+ * together without a background to separate them.
  */
 @Composable
 fun AnimatedFlowRow(
@@ -39,6 +41,7 @@ fun AnimatedFlowRow(
   horizontalAlignment: Alignment.Horizontal = Alignment.Start,
   itemVerticalAlignment: Alignment.Vertical = Alignment.Top,
   maxItemsInEachRow: Int = MAX_VALUE,
+  horizontalSpacing: Dp = AnimatedFlowRowSpacing,
   content: AnimatedFlowRowScope.() -> Unit,
 ) {
   val state = remember { AnimatedFlowRowState() }
@@ -49,7 +52,7 @@ fun AnimatedFlowRow(
   LookaheadScope {
     FlowRow(
       modifier = modifier.animateContentSize(),
-      horizontalArrangement = Arrangement.spacedBy(AnimatedFlowRowSpacing, horizontalAlignment),
+      horizontalArrangement = Arrangement.spacedBy(horizontalSpacing, horizontalAlignment),
       verticalArrangement = Arrangement.spacedBy(AnimatedFlowRowSpacing),
       itemVerticalAlignment = itemVerticalAlignment,
       maxItemsInEachRow = maxItemsInEachRow,

@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -83,8 +82,9 @@ private fun ShortcutGroup(label: String, content: AnimatedFlowRowScope.() -> Uni
   Column(verticalArrangement = spacedBy(8.dp)) {
     Text(
       modifier = Modifier.padding(horizontal = 4.dp),
-      text = label.uppercase(),
-      style = typography.labelSmall.copy(fontWeight = SemiBold, letterSpacing = 0.08.em),
+      text = label,
+      style = typography.labelSmall,
+      fontWeight = SemiBold,
       color = colors.tableHeaderText,
     )
     AnimatedFlowRow(content = content)

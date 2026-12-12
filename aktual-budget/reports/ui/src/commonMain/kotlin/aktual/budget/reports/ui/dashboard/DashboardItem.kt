@@ -52,7 +52,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -204,7 +203,7 @@ private fun SwipeableReportCard(
             SwipeAction(
               text = pinText,
               icon = AktualIcons.Pin,
-              background = lerp(colors.background, Black, fraction = 0.2f),
+              background = colors.border,
               foreground = colors.tableText,
               onClick = {
                 currentOnOpenChange(false)
@@ -218,8 +217,8 @@ private fun SwipeableReportCard(
             SwipeAction(
               text = renameText,
               icon = AktualIcons.Pencil1,
-              background = lerp(colors.background, Black, fraction = 0.1f),
-              foreground = colors.tableText,
+              background = colors.tableRowHeaderBackground,
+              foreground = colors.tableRowHeaderText,
               onClick = { currentOnRename() },
             ),
           )
