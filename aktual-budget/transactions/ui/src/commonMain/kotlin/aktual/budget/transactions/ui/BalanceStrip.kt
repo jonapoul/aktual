@@ -8,6 +8,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.formattedText
+import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -57,7 +59,7 @@ internal fun BalanceStrip(
         fontSize = textSizes.mediumPlus,
         fontWeight = SemiBold,
         color = colors.tableText,
-        style = tabularFigures(),
+        style = LocalTextStyle.current.tabular(),
         maxLines = 1,
       )
     }
@@ -92,7 +94,7 @@ private fun ExtraBalance(label: String, amount: Amount) =
       fontSize = textSizes.small,
       fontWeight = Medium,
       color = colors.tableText,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
   }

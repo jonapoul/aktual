@@ -3,7 +3,6 @@ package aktual.budget.transactions.ui.edit
 import aktual.budget.model.Amount
 import aktual.budget.model.toSignedInputText
 import aktual.budget.tags.domain.TagLabel
-import aktual.budget.transactions.ui.tabularFigures
 import aktual.budget.transactions.vm.edit.SplitPartForm
 import aktual.budget.transactions.vm.edit.TransactionForm
 import aktual.core.icons.Add
@@ -22,6 +21,7 @@ import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -389,7 +390,7 @@ private fun PartAmount(
         },
       fontSize = ValueSize,
       color = textColor,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
     if (isTyping && !isSelected) {

@@ -11,7 +11,6 @@ import aktual.budget.transactions.ui.TRANSACTION_OFF_BUDGET
 import aktual.budget.transactions.ui.TRANSACTION_SPLIT_UNBALANCED
 import aktual.budget.transactions.ui.TRANSACTION_TRANSFER
 import aktual.budget.transactions.ui.color
-import aktual.budget.transactions.ui.tabularFigures
 import aktual.budget.transactions.vm.Transaction
 import aktual.budget.transactions.vm.edit.EditTransactionError
 import aktual.budget.transactions.vm.edit.EditTransactionEvent
@@ -82,6 +81,7 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
 import aktual.core.ui.showWarningSnackbar
+import aktual.core.ui.tabular
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,6 +93,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -586,7 +587,7 @@ internal fun BalanceAfter(balance: Amount, modifier: Modifier = Modifier) =
       fontSize = ValueSize,
       fontWeight = SemiBold,
       color = balance.color(),
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
     )
   }
 

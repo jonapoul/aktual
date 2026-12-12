@@ -30,6 +30,7 @@ import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.redacted
 import aktual.core.ui.stringShort
+import aktual.core.ui.tabular
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -422,7 +423,7 @@ internal fun LedgerTableRow(
       text = transaction.date.dayAndMonth(),
       fontSize = dimens.secondLineSize,
       color = colors.textSecondary,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
 
@@ -592,7 +593,7 @@ private fun AmountText(
     fontWeight = fontWeight,
     color = amount.color(),
     textAlign = End,
-    style = tabularFigures(),
+    style = LocalTextStyle.current.tabular(),
     overflow = Ellipsis,
     maxLines = 1,
   )
@@ -605,7 +606,7 @@ private fun BalanceText(balance: Amount?, dimens: LedgerDimens, modifier: Modifi
     fontSize = dimens.balanceSize,
     color = colors.textSecondary,
     textAlign = End,
-    style = tabularFigures(),
+    style = LocalTextStyle.current.tabular(),
     overflow = Ellipsis,
     maxLines = 1,
   )
@@ -613,11 +614,6 @@ private fun BalanceText(balance: Amount?, dimens: LedgerDimens, modifier: Modifi
 @Composable
 @ReadOnlyComposable
 internal fun Amount.color(): Color = if (this > Zero) colors.numberPositive else colors.tableText
-
-@Composable
-@ReadOnlyComposable
-internal fun tabularFigures(style: TextStyle = LocalTextStyle.current): TextStyle =
-  style.copy(fontFeatureSettings = "tnum")
 
 private fun LocalDate.dayAndMonth(): String {
   val day = day.toString().padStart(length = 2, padChar = '0')
@@ -684,12 +680,12 @@ internal fun LedgerShimmerRow(
         ) {
           ShimmerLine(
             modifier = Modifier.width(ShimmerAmountWidth * widths.amount),
-            style = tabularFigures(textStyle(dimens.amountSize, dimens.amountWeight)),
+            style = textStyle(dimens.amountSize, dimens.amountWeight).tabular(),
           )
           if (dimens.showBalance) {
             ShimmerLine(
               modifier = Modifier.width(ShimmerBalanceWidth),
-              style = tabularFigures(textStyle(dimens.balanceSize)),
+              style = textStyle(dimens.balanceSize).tabular(),
             )
           }
         }

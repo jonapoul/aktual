@@ -32,6 +32,7 @@ import aktual.core.ui.checkbox
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedText
 import aktual.core.ui.scrollbar
+import aktual.core.ui.tabular
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -601,7 +602,7 @@ private fun CategoryBalance(balance: Amount) =
   Text(
     text = balance.formattedText(),
     fontSize = BalanceSize,
-    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+    style = LocalTextStyle.current.tabular(),
     color =
       when {
         balance < Zero -> colors.numberNegative

@@ -6,7 +6,6 @@ import aktual.budget.model.toInputText
 import aktual.budget.model.toSignedInputText
 import aktual.budget.tags.domain.TagLabel
 import aktual.budget.transactions.domain.TransactionFields
-import aktual.budget.transactions.ui.tabularFigures
 import aktual.budget.transactions.vm.edit.ChangedElsewhere
 import aktual.budget.transactions.vm.edit.LocationAction
 import aktual.budget.transactions.vm.edit.TransactionForm
@@ -35,6 +34,7 @@ import aktual.core.ui.formattedText
 import aktual.core.ui.keypadDisplayText
 import aktual.core.ui.stringLong
 import aktual.core.ui.switch
+import aktual.core.ui.tabular
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -537,7 +537,7 @@ private fun ShimmerAmount() =
       fontWeight = Bold,
       letterSpacing = HeroAmountTracking,
       color = Color.Transparent,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
     Box(modifier = Modifier.matchParentSize(), contentAlignment = Center) {
@@ -624,7 +624,7 @@ internal fun HeroAmount(
       fontWeight = Bold,
       letterSpacing = HeroAmountTracking,
       color = textColor,
-      style = tabularFigures(),
+      style = LocalTextStyle.current.tabular(),
       maxLines = 1,
     )
     if (isTyping && !showSelection) {
