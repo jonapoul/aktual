@@ -94,7 +94,7 @@ internal fun AccountsCard(
     HeaderRow(
       title = Strings.commonAccounts,
       amount = (state as? Loaded)?.summary?.netWorth,
-      style = typography.titleSmall,
+      style = typography.bodyLarge,
     )
 
     when (state) {

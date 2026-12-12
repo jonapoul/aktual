@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -79,7 +78,7 @@ private fun ShimmerThisMonth(modifier: Modifier = Modifier) {
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = CenterVertically,
     ) {
-      ShimmerLine(typography.titleSmall, Modifier.width(72.dp))
+      ShimmerLine(typography.bodyLarge, Modifier.width(72.dp))
       ShimmerLine(typography.labelMedium, Modifier.width(64.dp))
     }
 
@@ -162,15 +161,7 @@ private fun ThisMonthHeader(month: YearMonth, daysLeft: Int, modifier: Modifier 
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f).semantics { heading() },
-      text = month.month.stringLong(),
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.weight(1f), text = month.month.stringLong())
 
     Text(
       text =

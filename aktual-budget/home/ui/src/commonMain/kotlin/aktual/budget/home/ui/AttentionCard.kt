@@ -104,15 +104,7 @@ private fun AttentionContent(
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxWidth()) {
-    Text(
-      modifier = Modifier.padding(horizontal = CardPadding).semantics { heading() },
-      text = Strings.homeAttentionTitle,
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.padding(horizontal = CardPadding), text = Strings.homeAttentionTitle)
 
     state.items.fastForEach { item ->
       AttentionRow(item = item, onAction = onAction, onShowOverspent = onShowOverspent)
@@ -127,7 +119,7 @@ private fun ShimmerAttention(modifier: Modifier = Modifier) {
     modifier =
       modifier.fillMaxWidth().padding(horizontal = CardPadding).shimmer(rememberShimmer(Window)),
   ) {
-    ShimmerLine(typography.titleSmall, Modifier.width(120.dp))
+    ShimmerLine(typography.bodyLarge, Modifier.width(120.dp))
 
     repeat(SHIMMER_ROWS) {
       Row(

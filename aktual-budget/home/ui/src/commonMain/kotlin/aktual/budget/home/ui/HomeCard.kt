@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,6 +67,18 @@ internal fun HomeCard(
     content = content,
   )
 }
+
+@Composable
+internal fun CardTitle(text: String, modifier: Modifier = Modifier) =
+  Text(
+    modifier = modifier.semantics { heading() },
+    text = text,
+    style = typography.bodyLarge,
+    fontWeight = SemiBold,
+    color = colors.textTertiary,
+    maxLines = 1,
+    overflow = Ellipsis,
+  )
 
 // Stands in while reordering for a card that has nothing to show, so it's clear what's being moved
 @Composable

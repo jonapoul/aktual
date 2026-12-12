@@ -141,15 +141,7 @@ private fun ReportsHeader(onManage: (() -> Unit)?, modifier: Modifier = Modifier
     horizontalArrangement = spacedBy(12.dp),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f).semantics { heading() },
-      text = Strings.commonReports,
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.weight(1f), text = Strings.commonReports)
 
     if (onManage != null) {
       CardLink(text = Strings.homeReportsManage, onClick = onManage)

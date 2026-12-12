@@ -42,8 +42,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -111,7 +109,7 @@ internal fun ShimmerDatedRows(rows: Int, modifier: Modifier = Modifier) {
       horizontalArrangement = spacedBy(12.dp),
       verticalAlignment = CenterVertically,
     ) {
-      ShimmerLine(typography.titleSmall, Modifier.width(140.dp))
+      ShimmerLine(typography.bodyLarge, Modifier.width(140.dp))
       Spacer(Modifier.weight(1f))
       ShimmerBlock(Modifier.width(48.dp).height(24.dp), ChipSize.Small.shape)
     }
@@ -149,15 +147,7 @@ private fun UpcomingHeader(
     horizontalArrangement = spacedBy(12.dp),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f).semantics { heading() },
-      text = Strings.homeUpcomingTitle(length.windowString()),
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.weight(1f), text = Strings.homeUpcomingTitle(length.windowString()))
 
     CardLink(text = Strings.commonSeeAll, onClick = onSeeAll)
   }
@@ -243,7 +233,7 @@ internal fun DateBadge(date: LocalDate, modifier: Modifier = Modifier) {
 
     Text(
       text = date.day.toString(),
-      style = typography.titleMedium.tabularFigures(),
+      style = typography.bodyLarge.tabularFigures(),
       fontWeight = SemiBold,
       maxLines = 1,
     )
@@ -258,7 +248,7 @@ private fun ShimmerDateBadge(modifier: Modifier = Modifier) {
       modifier.width(DateBadgeWidth).background(colors.text, CardShape).padding(vertical = 4.dp),
   ) {
     Text(text = "", style = typography.labelSmall, maxLines = 1)
-    Text(text = "", style = typography.titleMedium, maxLines = 1)
+    Text(text = "", style = typography.bodyLarge, maxLines = 1)
   }
 }
 

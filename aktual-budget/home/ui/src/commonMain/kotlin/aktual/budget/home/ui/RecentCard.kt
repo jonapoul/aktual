@@ -23,8 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -79,15 +77,7 @@ private fun RecentHeader(onSeeAll: () -> Unit, modifier: Modifier = Modifier) {
     horizontalArrangement = spacedBy(12.dp),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f).semantics { heading() },
-      text = Strings.homeRecentTitle,
-      style = typography.titleSmall,
-      fontWeight = SemiBold,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.weight(1f), text = Strings.homeRecentTitle)
 
     CardLink(text = Strings.commonSeeAll, onClick = onSeeAll)
   }

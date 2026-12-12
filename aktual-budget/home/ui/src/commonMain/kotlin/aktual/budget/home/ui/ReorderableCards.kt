@@ -6,8 +6,6 @@ import aktual.core.icons.material.ArrowUpward
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.wiggle
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -310,14 +307,7 @@ private fun ReorderBar(
     modifier = modifier.padding(start = CardPadding),
     verticalAlignment = CenterVertically,
   ) {
-    Text(
-      modifier = Modifier.weight(1f),
-      text = label,
-      style = typography.titleSmall,
-      color = colors.textTertiary,
-      maxLines = 1,
-      overflow = Ellipsis,
-    )
+    CardTitle(modifier = Modifier.weight(1f), text = label)
 
     AktualIconButton(
       imageVector = MaterialIcons.ArrowUpward,
