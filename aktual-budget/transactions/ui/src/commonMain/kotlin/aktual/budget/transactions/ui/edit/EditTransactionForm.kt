@@ -11,7 +11,7 @@ import aktual.budget.transactions.vm.edit.ChangedElsewhere
 import aktual.budget.transactions.vm.edit.LocationAction
 import aktual.budget.transactions.vm.edit.TransactionForm
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.CheveronDown
+import aktual.core.icons.CheveronRight
 import aktual.core.icons.Location
 import aktual.core.icons.Split
 import aktual.core.l10n.Strings
@@ -28,6 +28,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
+import aktual.core.ui.SlidingToggleItemPadding
 import aktual.core.ui.WarningBanner
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedText
@@ -76,7 +77,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -312,7 +312,6 @@ private fun SignedAmount(
       onSelect = onSign,
       string = { income -> if (income) Strings.commonIncome else Strings.commonExpense },
       fontSize = ToggleTextSize,
-      itemPadding = TogglePadding,
     )
 
     HeroAmount(
@@ -481,7 +480,7 @@ internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
       // A full-width bar the height of the toggle's labels and their padding
       Box(modifier = Modifier.width(ToggleWidth)) {
         Text(
-          modifier = Modifier.padding(TogglePadding),
+          modifier = Modifier.padding(SlidingToggleItemPadding),
           text = "",
           style = lineStyle(ToggleTextSize),
         )
@@ -565,8 +564,8 @@ private fun ShimmerFieldRow(shimmer: Shimmer, valueWidth: Float, showChevron: Bo
     }
     if (showChevron) {
       Icon(
-        modifier = Modifier.size(ChevronSize).rotate(degrees = -90f),
-        imageVector = AktualIcons.CheveronDown,
+        modifier = Modifier.size(ChevronSize),
+        imageVector = AktualIcons.CheveronRight,
         contentDescription = null,
         tint = colors.textTertiary,
       )
@@ -684,8 +683,8 @@ internal fun FieldRow(
     trailingContent?.invoke()
     if (showChevron && enabled) {
       Icon(
-        modifier = Modifier.size(ChevronSize).rotate(degrees = -90f),
-        imageVector = AktualIcons.CheveronDown,
+        modifier = Modifier.size(ChevronSize),
+        imageVector = AktualIcons.CheveronRight,
         contentDescription = null,
         tint = colors.textTertiary,
       )
@@ -729,10 +728,9 @@ private fun Amount.signed(isIncome: Boolean): Amount = if (isIncome) abs() else 
 internal fun Amount.negatedIf(negate: Boolean): Amount = if (negate) -this else this
 
 private val AmountPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 4.dp)
-private val AmountSpacing = 10.dp
+private val AmountSpacing = 12.dp
 private val ToggleWidth = 200.dp
 private val ToggleTextSize = textSizes.smallPlus
-private val TogglePadding = PaddingValues(horizontal = 5.dp, vertical = 7.dp)
 private val UnderlineWidth = 2.dp
 private val UnderlinePadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 4.dp)
 internal val CursorGap = 2.dp

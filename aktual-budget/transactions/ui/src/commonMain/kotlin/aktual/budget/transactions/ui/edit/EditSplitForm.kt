@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -318,7 +317,7 @@ private fun PartText(
 ) {
   val textModifier =
     modifier
-      .clip(ChipShape)
+      .clip(RowShape)
       .clickable(enabled = enabled, onClickLabel = label, onClick = onClick)
       .padding(PartTextPadding)
   if (text != null && tags != null) {
@@ -363,7 +362,7 @@ private fun PartAmount(
   val highlight =
     if (isTyping) {
       Modifier.background(colors.formInputBackgroundSelected)
-        .border(PartAmountBorder, colors.formInputBorderSelected, PartAmountShape)
+        .border(PartAmountBorder, colors.formInputBorderSelected, RowShape)
     } else {
       Modifier
     }
@@ -373,7 +372,7 @@ private fun PartAmount(
     modifier =
       Modifier.widthIn(min = PartAmountWidth)
         .height(PartAmountHeight)
-        .clip(PartAmountShape)
+        .clip(RowShape)
         .then(highlight)
         .amountClickable(menu, label = Strings.commonAmount, onClick = onClick)
         .padding(PartAmountPadding),
@@ -447,9 +446,8 @@ private val TotalLabelSize = textSizes.small
 private val CompactRowHeight = 44.dp
 private val CompactFieldPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 private val CompactValueSize = textSizes.medium
-private val ChipShape = RoundedCornerShape(6.dp)
 private val AddSplitHeight = 32.dp
-private val AddSplitPadding = PaddingValues(horizontal = 10.dp)
+private val AddSplitPadding = PaddingValues(horizontal = 12.dp)
 private val PartRowHeight = 56.dp
 private val PartRowPadding = PaddingValues(start = 8.dp, top = 4.dp, bottom = 4.dp)
 private val PartRowGap = 4.dp
@@ -458,7 +456,6 @@ private val PartDetailSize = textSizes.small
 private const val PART_PAYEE_FRACTION = 0.6f
 private val PartAmountWidth = 86.dp
 private val PartAmountHeight = 36.dp
-private val PartAmountShape = RoundedCornerShape(6.dp)
 private val PartAmountBorder = 2.dp
 private val PartAmountPadding = PaddingValues(horizontal = 8.dp)
 private val PartCursorHeight = 18.dp
