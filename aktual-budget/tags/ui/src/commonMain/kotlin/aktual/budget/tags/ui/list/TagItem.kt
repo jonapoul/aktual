@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.valentinilk.shimmer.rememberShimmer
@@ -65,8 +64,8 @@ internal fun TagItem(
         SwipeAction(
           text = if (tag.hidden) Strings.tagsUnhide else Strings.tagsHide,
           icon = if (tag.hidden) AktualIcons.ViewShow else AktualIcons.ViewHide,
-          background = lerp(colors.background, Black, fraction = 0.1f),
-          foreground = colors.tableText,
+          background = colors.tableRowHeaderBackground,
+          foreground = colors.tableRowHeaderText,
           onClick = {
             onOpenChange(false)
             onAction(SetHidden(tag, hidden = !tag.hidden))
