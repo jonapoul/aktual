@@ -15,6 +15,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import kotlin.test.AfterTest
@@ -70,6 +71,13 @@ internal class PasswordChangerTest {
     enqueueFailure(AccountResponses.CHANGE_PASSWORD_TOKEN_NOT_FOUND_401, Unauthorized)
 
     assertThat(submit()).isEqualTo(ChangePasswordResult.HttpFailure(401, "unauthorized"))
+  }
+
+  @Test
+  fun `Failure that isn't from Actual`() = runTest {
+    mockEngine += { respond("<html>Bad gateway</html>", BadGateway) }
+
+    assertThat(submit()).isInstanceOf<ChangePasswordResult.OtherFailure>()
   }
 
   private fun enqueueFailure(body: String, status: HttpStatusCode) {
