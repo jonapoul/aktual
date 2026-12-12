@@ -666,10 +666,18 @@ private fun SideNavRail(
         )
       }
       if (onPasswordWarningClick != null) {
-        WarningRailItem(Strings.passwordWarningTitle, onPasswordWarningClick)
+        WarningRailItem(
+          label = Strings.commonPassword,
+          description = Strings.passwordWarningTitle,
+          onClick = onPasswordWarningClick,
+        )
       }
       if (onSyncHistoryWarningClick != null) {
-        WarningRailItem(Strings.syncHistoryWarningTitle, onSyncHistoryWarningClick)
+        WarningRailItem(
+          label = Strings.budgetNavSyncHistory,
+          description = Strings.syncHistoryWarningTitle,
+          onClick = onSyncHistoryWarningClick,
+        )
       }
       BottomSpacing()
     }
@@ -677,12 +685,12 @@ private fun SideNavRail(
 }
 
 @Composable
-private fun WarningRailItem(description: String, onClick: () -> Unit) =
+private fun WarningRailItem(label: String, description: String, onClick: () -> Unit) =
   NavigationRailItem(
     icon = {
       Icon(AktualIcons.AlertTriangle, contentDescription = description, tint = colors.warningText)
     },
-    label = { Text(text = Strings.commonWarning, color = colors.warningText) },
+    label = { Text(text = label, color = colors.warningText) },
     alwaysShowLabel = true,
     selected = false,
     onClick = onClick,
@@ -763,7 +771,7 @@ private fun PreviewSideNavRail(@PreviewParameter(ColorParameters::class) colors:
         onSelectTab = {},
         onMenuClick = {},
         onPasswordWarningClick = {},
-        onSyncHistoryWarningClick = null,
+        onSyncHistoryWarningClick = {},
       )
       PreviewContent(modifier = Modifier.weight(1f))
     }
