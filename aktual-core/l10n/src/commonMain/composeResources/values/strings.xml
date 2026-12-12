@@ -1837,8 +1837,8 @@
   <string name="rules_field_reconciled">reconciled</string>
   <string name="rules_field_unknown">unknown field</string>
 
-  <string name="edit_rule_toolbar_edit">Edit Rule</string>
-  <string name="edit_rule_toolbar_create">Create Rule</string>
+  <string name="edit_rule_toolbar_edit">Edit rule</string>
+  <string name="edit_rule_toolbar_create">Create rule</string>
   <string name="edit_rule_action_delete">Delete rule</string>
   <string name="edit_rule_failed_no_match">No rule found</string>
   <string name="edit_rule_failed_saving">Couldn't save the rule: %1$s</string>
@@ -1920,8 +1920,8 @@
   <string name="list_schedules_show_completed">Show completed schedules</string>
   <string name="list_schedules_sort_next_date">Next date</string>
   <string name="list_schedules_sort_status">Status</string>
-  <string name="edit_schedule_toolbar_edit">Edit Schedule</string>
-  <string name="edit_schedule_toolbar_create">Create Schedule</string>
+  <string name="edit_schedule_toolbar_edit">Edit schedule</string>
+  <string name="edit_schedule_toolbar_create">Create schedule</string>
   <string name="edit_schedule_saved">Saved the schedule</string>
   <string name="edit_schedule_name_placeholder">Name (optional)</string>
   <string name="edit_schedule_next_due">Next due %1$s</string>
