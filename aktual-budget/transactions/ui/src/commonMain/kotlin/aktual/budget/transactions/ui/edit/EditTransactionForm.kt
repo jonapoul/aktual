@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
@@ -79,6 +80,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -693,7 +695,11 @@ internal fun FieldRow(
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) =
   Row(
-    modifier = Modifier.fillMaxWidth().heightIn(min = FieldRowHeight).padding(SwitchRowPadding),
+    modifier =
+      Modifier.fillMaxWidth()
+        .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+        .heightIn(min = FieldRowHeight)
+        .padding(SwitchRowPadding),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(FieldRowGap),
   ) {
@@ -704,7 +710,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
       color = colors.textTertiary,
     )
 
-    Switch(checked = checked, onCheckedChange = onChange, colors = colors.switch())
+    Switch(checked = checked, onCheckedChange = null, colors = colors.switch())
   }
 
 private fun DrawScope.underline(color: Color, width: Float) =
