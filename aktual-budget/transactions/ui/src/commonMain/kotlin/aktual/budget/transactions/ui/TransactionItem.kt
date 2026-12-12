@@ -23,6 +23,7 @@ import aktual.core.ui.AnimatedIcon
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ExpandChevron
+import aktual.core.ui.LocalDateFormat
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
@@ -615,10 +616,20 @@ private fun BalanceText(balance: Amount?, dimens: LedgerDimens, modifier: Modifi
 @ReadOnlyComposable
 internal fun Amount.color(): Color = if (this > Zero) colors.numberPositive else colors.tableText
 
+// The date format without its year, to fit the Dense column
+@Composable
+@ReadOnlyComposable
 private fun LocalDate.dayAndMonth(): String {
   val day = day.toString().padStart(length = 2, padChar = '0')
   val month = month.number.toString().padStart(length = 2, padChar = '0')
-  return "$day/$month"
+  return when (LocalDateFormat.current) {
+    MmDdYyyy -> "$month/$day"
+    DdMmYyyy -> "$day/$month"
+    YyyyMmDd -> "$month-$day"
+    MmDdYyyyDot -> "$month.$day"
+    DdMmYyyyDot -> "$day.$month"
+    DdMmYyyyDash -> "$day-$month"
+  }
 }
 
 /** Keep in sync with [LedgerRow] and [LedgerTableRow]. [index] varies the bar widths */
