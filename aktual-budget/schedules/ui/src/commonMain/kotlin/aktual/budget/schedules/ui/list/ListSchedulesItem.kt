@@ -142,9 +142,12 @@ private fun LabelValue(
   ) {
     Text(label, style = typography.bodySmall, color = colors.textTertiary)
     Text(
+      modifier = Modifier.weight(1f, fill = false),
       text = rememberHighlighted(value, query).redacted(),
       style = typography.bodySmall,
       color = valueColor,
+      maxLines = 1,
+      overflow = Ellipsis,
     )
   }
 }
