@@ -6,9 +6,12 @@ import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.utils.combineStates
 import aktual.di.LoggedInScope
+import aktual.di.RunLevelController
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
+import aktual.prefs.AppPreferences
+import aktual.prefs.delete
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,6 +36,8 @@ internal constructor(
   versionsStateHolder: AktualVersionsStateHolder,
   private val passwordChanger: PasswordChanger,
   private val loginRequester: LoginRequester,
+  private val preferences: AppPreferences,
+  private val runLevels: RunLevelController,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableCurrentPassword = MutableStateFlow(Password.Empty)
@@ -40,6 +45,7 @@ internal constructor(
   private val mutablePassword2 = MutableStateFlow(Password.Empty)
   private val mutableState = MutableStateFlow<ChangePasswordState?>(null)
   private val mutableToken = Channel<Token?>()
+  private val mutableSignedOut = Channel<Unit>(capacity = Channel.CONFLATED)
 
   val versions: StateFlow<AktualVersions> = versionsStateHolder.asStateFlow()
 
@@ -48,6 +54,7 @@ internal constructor(
   val inputPassword2: StateFlow<Password> = mutablePassword2.asStateFlow()
   val state: StateFlow<ChangePasswordState?> = mutableState.asStateFlow()
   val token: Flow<Token?> = mutableToken.receiveAsFlow()
+  val signedOut: Flow<Unit> = mutableSignedOut.receiveAsFlow()
 
   val canSubmit: StateFlow<Boolean> =
     combineStates(
@@ -107,6 +114,15 @@ internal constructor(
         val loginResult = loginRequester.logIn(password)
         handleLoginResult(loginResult)
       }
+    }
+  }
+
+  // The old token stopped working when the password changed, so drop it before going to login
+  fun signOut() {
+    viewModelScope.launch {
+      preferences.token.delete()
+      runLevels.onLoggedOut()
+      mutableSignedOut.send(Unit)
     }
   }
 

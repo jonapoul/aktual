@@ -113,6 +113,9 @@ flowchart TD
   themeSettings --tap inspect--> inspectTheme
   inspectTheme --tap search--> searchTheme
 
+  password --password changed--> budgetList
+  password --"password changed, signing in failed"--> login
+
   budgetSync --budget synced--> budgetNavRail
 
   info --tap licenses--> licenses

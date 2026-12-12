@@ -82,18 +82,19 @@ internal fun ConfirmPasswordForm(
       hintText = null,
       testTag = PasswordTags.ConfirmPassword,
       onValueChange = { value -> onAction(SetPassword2(Password(value))) },
-      onGo = { if (canSubmit) onAction(Submit) },
+      onGo = { if (canSubmit && state !is SignInFailed) onAction(Submit) },
       requestFocus = false,
       focusRequester = confirmPasswordFocus,
     )
 
+    val isSignInFailed = state is SignInFailed
     AktualButton(
       kind = Primary,
       modifier = Modifier.testTag(PasswordTags.SubmitButton).fillMaxWidth(),
-      text = Strings.passwordTitle,
+      text = if (isSignInFailed) Strings.loginSignIn else Strings.passwordTitle,
       isLoading = state is Loading,
-      isEnabled = canSubmit,
-      onClick = { onAction(Submit) },
+      isEnabled = canSubmit || isSignInFailed,
+      onClick = { onAction(if (isSignInFailed) SignIn else Submit) },
     )
   }
 }

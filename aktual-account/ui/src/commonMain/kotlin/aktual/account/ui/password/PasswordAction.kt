@@ -8,6 +8,8 @@ internal data object NavBack : PasswordAction
 
 internal data object Submit : PasswordAction
 
+internal data object SignIn : PasswordAction
+
 internal data object LeaveConfirmPassword : PasswordAction
 
 @JvmInline internal value class SetCurrentPassword(val value: Password) : PasswordAction

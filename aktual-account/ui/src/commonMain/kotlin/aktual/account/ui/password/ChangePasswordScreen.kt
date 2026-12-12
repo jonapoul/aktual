@@ -9,6 +9,7 @@ import aktual.core.model.AktualVersions
 import aktual.core.model.Password
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.ListBudgetsNavigator
+import aktual.core.nav.SignOutNavigator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
@@ -38,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -52,6 +54,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 fun ChangePasswordScreen(
   navBack: BackNavigator,
   toListBudgets: ListBudgetsNavigator,
+  signOut: SignOutNavigator,
   viewModel: ChangePasswordViewModel = metroViewModel(),
 ) {
   val versions by viewModel.versions.collectAsStateWithLifecycle()
@@ -67,6 +70,8 @@ fun ChangePasswordScreen(
     SideEffect(Unit) { toListBudgets() }
   }
 
+  LaunchedEffect(viewModel.signedOut) { viewModel.signedOut.collect { signOut() } }
+
   ChangePasswordScaffold(
     currentPassword = currentPassword,
     inputPassword1 = inputPassword1,
@@ -78,6 +83,7 @@ fun ChangePasswordScreen(
       when (action) {
         NavBack -> navBack()
         Submit -> viewModel.submit()
+        SignIn -> viewModel.signOut()
         LeaveConfirmPassword -> viewModel.onLeaveConfirmPassword()
         is SetCurrentPassword -> viewModel.setCurrentPassword(action.value)
         is SetPassword1 -> viewModel.setPassword1(action.value)
@@ -224,4 +230,5 @@ private class ChangePasswordProvider :
     ChangePasswordParams(state = Success, canSubmit = true),
     ChangePasswordParams(state = NetworkFailure, canSubmit = true),
     ChangePasswordParams(state = InvalidCurrentPassword, canSubmit = true),
+    ChangePasswordParams(state = SignInFailed, canSubmit = true),
   )

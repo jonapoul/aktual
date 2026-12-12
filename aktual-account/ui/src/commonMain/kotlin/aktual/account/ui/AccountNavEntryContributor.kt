@@ -15,6 +15,7 @@ import aktual.core.nav.NavStack
 import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
+import aktual.core.nav.SignOutNavigator
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppScope
 import aktual.di.RunLevelState
@@ -33,6 +34,7 @@ class AccountNavEntryContributor internal constructor(private val runLevelState:
       ChangePasswordScreen(
         navBack = BackNavigator(stack),
         toListBudgets = ListBudgetsNavigator(stack),
+        signOut = SignOutNavigator(stack),
       )
     }
 

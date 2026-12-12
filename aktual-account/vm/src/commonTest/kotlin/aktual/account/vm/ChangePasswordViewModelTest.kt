@@ -3,10 +3,17 @@ package aktual.account.vm
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.Password
 import aktual.core.model.Token
+import aktual.di.RunLevelController
+import aktual.prefs.AppPreferences
+import aktual.prefs.AppPreferencesImpl
 import aktual.test.TestBuildConfig
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.buildPreferences
+import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
 import app.cash.turbine.test
+import assertk.assertThat
+import assertk.assertions.isNull
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -19,6 +26,8 @@ import kotlinx.coroutines.test.runTest
 internal class ChangePasswordViewModelTest {
   private val passwordChanger = mockk<PasswordChanger>()
   private val loginRequester = mockk<LoginRequester>()
+  private val runLevels = mockk<RunLevelController>(relaxed = true)
+  private lateinit var preferences: AppPreferences
 
   @Test
   fun `Can only submit once every password is entered`() = runTest {
@@ -136,13 +145,31 @@ internal class ChangePasswordViewModelTest {
     }
   }
 
-  private fun TestScope.buildViewModel() =
-    ChangePasswordViewModel(
+  @Test
+  fun `Signing out drops the old token`() = runTest {
+    val viewModel = buildViewModel()
+    preferences.token.set(TOKEN)
+
+    viewModel.signedOut.test {
+      viewModel.signOut()
+      assertThatNextEmissionIsEqualTo(Unit)
+    }
+
+    assertThat(preferences.token.get()).isNull()
+    coVerify { runLevels.onLoggedOut() }
+  }
+
+  private fun TestScope.buildViewModel(): ChangePasswordViewModel {
+    preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
+    return ChangePasswordViewModel(
       versionsStateHolder = AktualVersionsStateHolder(TestBuildConfig),
       passwordChanger = passwordChanger,
       loginRequester = loginRequester,
+      preferences = preferences,
+      runLevels = runLevels,
       viewModelContext = viewModelContext,
     )
+  }
 
   private fun ChangePasswordViewModel.enterPasswords() {
     setCurrentPassword(CURRENT)
