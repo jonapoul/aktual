@@ -6,6 +6,8 @@ import aktual.budget.transactions.vm.Transaction
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
 import aktual.core.icons.Trash
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.ReceiptLong
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.BottomSpacing
@@ -34,7 +36,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
@@ -135,18 +136,17 @@ private fun TransactionsEmpty(
 
     if (isSearched) {
       SearchMessage(modifier = Modifier.weight(1f), text = Strings.transactionsNoMatches)
+      BottomSpacing()
     } else {
-      Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Center) {
-        Text(
-          text = Strings.transactionsEmpty,
-          textAlign = Center,
-          fontStyle = Italic,
-          color = colors.tableText,
-        )
-      }
+      FailureScreen(
+        modifier = Modifier.weight(1f),
+        title = Strings.transactionsEmpty,
+        reason = null,
+        icon = MaterialIcons.ReceiptLong,
+        tone = Neutral,
+        action = null,
+      )
     }
-
-    BottomSpacing()
   }
 }
 
