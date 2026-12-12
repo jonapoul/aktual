@@ -60,7 +60,7 @@ internal fun MoreMenu(
     onDismissRequest = onDismissRequest,
   ) {
     if (canChangePassword) {
-      val passwordText = Strings.listBudgetsChangePassword
+      val passwordText = Strings.commonChangePassword
       AktualDropdownMenuItem(
         text = { Text(passwordText) },
         onClick = {

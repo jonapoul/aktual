@@ -94,7 +94,7 @@ internal fun ConfirmPasswordForm(
     AktualButton(
       kind = Primary,
       modifier = Modifier.testTag(PasswordTags.SubmitButton).fillMaxWidth(),
-      text = if (isSignInFailed) Strings.loginSignIn else Strings.passwordTitle,
+      text = if (isSignInFailed) Strings.loginSignIn else Strings.commonChangePassword,
       isLoading = state is Loading,
       isEnabled = isSignInFailed || canSubmit && canEdit,
       onClick = { onAction(if (isSignInFailed) SignIn else Submit) },

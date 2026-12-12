@@ -65,6 +65,7 @@ fun ChangePasswordScreen(
   navBack: BackNavigator,
   toListBudgets: ListBudgetsNavigator,
   signOut: SignOutNavigator,
+  closesBudget: Boolean = false,
   viewModel: ChangePasswordViewModel = metroViewModel(),
 ) {
   val versions by viewModel.versions.collectAsStateWithLifecycle()
@@ -89,6 +90,7 @@ fun ChangePasswordScreen(
 
   ChangePasswordScaffold(
     serverUrl = viewModel.serverUrl,
+    closesBudget = closesBudget,
     currentPassword = currentPassword,
     inputPassword1 = inputPassword1,
     inputPassword2 = inputPassword2,
@@ -112,6 +114,7 @@ fun ChangePasswordScreen(
 @Composable
 internal fun ChangePasswordScaffold(
   serverUrl: ServerUrl,
+  closesBudget: Boolean,
   currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
@@ -135,6 +138,7 @@ internal fun ChangePasswordScaffold(
       ChangePasswordContent(
         modifier = Modifier.padding(innerPadding),
         serverUrl = serverUrl,
+        closesBudget = closesBudget,
         currentPassword = currentPassword,
         inputPassword1 = inputPassword1,
         inputPassword2 = inputPassword2,
@@ -151,6 +155,7 @@ internal fun ChangePasswordScaffold(
 @Composable
 private fun ChangePasswordContent(
   serverUrl: ServerUrl,
+  closesBudget: Boolean,
   currentPassword: Password,
   inputPassword1: Password,
   inputPassword2: Password,
@@ -168,7 +173,7 @@ private fun ChangePasswordContent(
           .widthIn(max = MaxContentWidth)
           .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
-      Text(text = Strings.passwordTitle, style = typography.headlineLarge)
+      Text(text = Strings.commonChangePassword, style = typography.headlineLarge)
 
       VerticalSpacer(20.dp)
 
@@ -176,7 +181,15 @@ private fun ChangePasswordContent(
 
       VerticalSpacer(20.dp)
 
-      WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.passwordMessage)
+      WarningBanner(
+        modifier = Modifier.fillMaxWidth(),
+        text =
+          if (closesBudget) {
+            Strings.passwordMessage + "\n\n" + Strings.passwordMessageClosesBudget
+          } else {
+            Strings.passwordMessage
+          },
+      )
 
       VerticalSpacer(30.dp)
 
@@ -257,6 +270,7 @@ private fun PreviewChangePassword(
   PreviewWithColorParams(params) {
     ChangePasswordScaffold(
       serverUrl = Demo,
+      closesBudget = closesBudget,
       currentPassword = currentPassword,
       inputPassword1 = password1,
       inputPassword2 = password2,
@@ -273,12 +287,14 @@ private data class ChangePasswordParams(
   val password2: Password = Dummy,
   val canSubmit: Boolean = false,
   val state: ChangePasswordState? = null,
+  val closesBudget: Boolean = false,
 )
 
 private class ChangePasswordProvider :
   ColorParamsProvider<ChangePasswordParams>(
     ChangePasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
     ChangePasswordParams(canSubmit = true),
+    ChangePasswordParams(canSubmit = true, closesBudget = true),
     ChangePasswordParams(state = Loading, canSubmit = true),
     ChangePasswordParams(state = Success, canSubmit = true),
     ChangePasswordParams(state = NetworkFailure, canSubmit = true),

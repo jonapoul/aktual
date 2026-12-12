@@ -36,6 +36,8 @@ internal data object Settings : BudgetNavAction
 
 internal data object OpenUsers : BudgetNavAction
 
+internal data object ChangePassword : BudgetNavAction
+
 internal data object About : BudgetNavAction
 
 @JvmInline internal value class ResetSync(val highlight: SettingsHighlight) : BudgetNavAction

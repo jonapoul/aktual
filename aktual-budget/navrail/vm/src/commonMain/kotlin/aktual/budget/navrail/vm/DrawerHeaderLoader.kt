@@ -67,6 +67,7 @@ internal class DrawerHeaderLoader(
         // Upstream offers it from the user menu, so it doesn't need the budget on the server
         canManageUsers = remote != null && user?.canManageUsers == true,
         canManageAccess = canManageAccess,
+        canChangePassword = remote != null && user?.canChangePassword == true,
         passwordNeedsUpgrade = remote != null && user?.passwordNeedsUpgrade == true,
         canUpload = remote != null && cloudFileId == null,
         // A count from before a reset never shows for the budget after it

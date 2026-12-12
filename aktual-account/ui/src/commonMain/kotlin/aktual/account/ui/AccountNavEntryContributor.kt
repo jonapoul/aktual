@@ -30,11 +30,12 @@ import dev.zacsweers.metro.ContributesIntoSet
 class AccountNavEntryContributor internal constructor(private val runLevelState: RunLevelState) :
   NavEntryContributor {
   override fun EntryProviderScope<NavKey>.contribute(stack: NavStack<NavKey>) {
-    entry<ChangePasswordNavRoute> {
+    entry<ChangePasswordNavRoute> { route ->
       ChangePasswordScreen(
         navBack = BackNavigator(stack),
         toListBudgets = ListBudgetsNavigator(stack),
         signOut = SignOutNavigator(stack),
+        closesBudget = route.closesBudget,
       )
     }
 

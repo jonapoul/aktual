@@ -26,5 +26,5 @@ class ServerUrlNavigator(private val stack: NavStack<NavKey>) {
 
 @Immutable
 class ChangePasswordNavigator(private val stack: NavStack<NavKey>) {
-  operator fun invoke() = stack.push(ChangePasswordNavRoute)
+  operator fun invoke() = stack.push(ChangePasswordNavRoute())
 }

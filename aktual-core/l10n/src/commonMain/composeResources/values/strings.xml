@@ -50,6 +50,7 @@
   <string name="common_dismiss">Dismiss</string>
   <string name="common_error">Error</string>
   <string name="common_password">Password</string>
+  <string name="common_change_password">Change password</string>
   <string name="common_starting_balance">Starting balance</string>
   <string name="common_closed_accounts">Closed accounts</string>
   <string name="common_view_transactions">View transactions</string>
@@ -415,8 +416,8 @@
   <string name="login_openid_open_again">Open again</string>
   <string name="login_openid_done">Signed in to Aktual. You can close this tab.</string>
 
-  <string name="password_title">Change password</string>
   <string name="password_message">Changing the server password signs out everyone using it and revokes their API keys.</string>
+  <string name="password_message_closes_budget">This will also close your open budget. You can open it again from the budget list afterwards.</string>
   <string name="password_input_current">Current password</string>
   <string name="password_input_new">New password</string>
   <string name="password_input_confirm">Confirm new password</string>
@@ -821,7 +822,6 @@
   <string name="sync_history_warning_reset">Go to reset sync</string>
 
   <!-- budget-list -->
-  <string name="list_budgets_change_password">Change password</string>
   <string name="budget_create_sync">Sync with server</string>
   <string name="budget_create_sync_hint">Upload the budget so your other devices can open it. Turn this off to keep it on this device only.</string>
   <string name="budget_create_error_blank">Budget name cannot be blank</string>

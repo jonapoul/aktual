@@ -8,4 +8,5 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object ServerUrlNavRoute : NavKey
 
-@Serializable data object ChangePasswordNavRoute : NavKey
+// closesBudget warns that the open budget will close, when coming from inside one
+@Serializable data class ChangePasswordNavRoute(val closesBudget: Boolean = false) : NavKey
