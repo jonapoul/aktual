@@ -62,6 +62,7 @@ import aktual.core.ui.CardColumn
 import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
@@ -577,8 +578,8 @@ internal fun BalanceAfter(balance: Amount, modifier: Modifier = Modifier) =
   ) {
     Text(
       text = Strings.transactionBalanceAfter,
-      fontSize = DateSize,
-      color = colors.textSecondary,
+      fontSize = FieldLabelSize,
+      color = colors.textTertiary,
     )
     Text(
       text = balance.formattedText(),
@@ -593,9 +594,8 @@ internal val CardInset = 16.dp
 internal val CardSpacing = 12.dp
 internal val HeroAmountSize = textSizes.hero
 internal val HeroAmountTracking = letterSpacings.tight
-private val DateSize = textSizes.medium
 internal val ValueSize = textSizes.mediumPlus
-private val BalancePadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+private val BalancePadding = PaddingValues(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge)
 internal val SplitHeaderPadding = PaddingValues(start = 4.dp, bottom = 8.dp)
 internal val SplitHeaderSize = textSizes.smallPlus
 

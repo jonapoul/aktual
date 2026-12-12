@@ -746,7 +746,7 @@ private val LocationProgressSize = 18.dp
 private val SwitchRowPadding = PaddingValues(horizontal = 16.dp)
 private val FieldRowGap = 12.dp
 private val FieldLabelWidth = 84.dp
-private val FieldLabelSize = textSizes.smallPlus
+internal val FieldLabelSize = textSizes.smallPlus
 private val ChevronSize = 16.dp
 internal const val EMPTY_AMOUNT = "0"
 private val ShimmerAmountWidth = 140.dp
