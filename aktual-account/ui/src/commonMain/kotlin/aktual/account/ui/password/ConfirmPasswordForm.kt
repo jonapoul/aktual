@@ -39,12 +39,15 @@ internal fun ConfirmPasswordForm(
   val confirmPasswordFocus = remember { FocusRequester() }
   var confirmHadFocus by remember { mutableStateOf(false) }
 
+  // Once the password has changed, there's nothing left to edit
+  val canEdit = state !is Loading && state !is Success && state !is SignInFailed
+
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
     SecretField(
       label = Strings.passwordInputCurrent,
       initialValue = currentPassword.value,
       placeholderText = null,
-      isEnabled = true,
+      isEnabled = canEdit,
       errorText = Strings.passwordFailureCurrent.takeIf { state is InvalidCurrentPassword },
       hintText = null,
       testTag = PasswordTags.CurrentPassword,
@@ -57,7 +60,7 @@ internal fun ConfirmPasswordForm(
       label = Strings.passwordInputNew,
       initialValue = inputPassword1.value,
       placeholderText = null,
-      isEnabled = true,
+      isEnabled = canEdit,
       errorText = Strings.passwordFailureEmpty.takeIf { state is InvalidPassword },
       hintText = null,
       testTag = PasswordTags.NewPassword,
@@ -77,12 +80,12 @@ internal fun ConfirmPasswordForm(
       label = Strings.passwordInputConfirm,
       initialValue = inputPassword2.value,
       placeholderText = null,
-      isEnabled = true,
+      isEnabled = canEdit,
       errorText = Strings.passwordFailureMatch.takeIf { state is PasswordsDontMatch },
       hintText = null,
       testTag = PasswordTags.ConfirmPassword,
       onValueChange = { value -> onAction(SetPassword2(Password(value))) },
-      onGo = { if (canSubmit && state !is SignInFailed) onAction(Submit) },
+      onGo = { if (canSubmit && canEdit) onAction(Submit) },
       requestFocus = false,
       focusRequester = confirmPasswordFocus,
     )
@@ -93,7 +96,7 @@ internal fun ConfirmPasswordForm(
       modifier = Modifier.testTag(PasswordTags.SubmitButton).fillMaxWidth(),
       text = if (isSignInFailed) Strings.loginSignIn else Strings.passwordTitle,
       isLoading = state is Loading,
-      isEnabled = canSubmit || isSignInFailed,
+      isEnabled = isSignInFailed || (canSubmit && canEdit),
       onClick = { onAction(if (isSignInFailed) SignIn else Submit) },
     )
   }
