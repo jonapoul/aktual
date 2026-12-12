@@ -58,6 +58,7 @@ import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.CardColumn
 import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -69,6 +70,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RounderCardShape
 import aktual.core.ui.Snackbars
 import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
@@ -80,7 +82,6 @@ import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showSuccessSnackbar
 import aktual.core.ui.showWarningSnackbar
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -91,7 +92,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -558,9 +558,11 @@ private fun NothingToCreateWith(
   }
 
 @Composable
-internal inline fun DetailCard(content: @Composable ColumnScope.() -> Unit) =
-  Column(
-    modifier = Modifier.fillMaxWidth().background(colors.background, DetailCardShape),
+internal fun DetailCard(content: @Composable ColumnScope.() -> Unit) =
+  CardColumn(
+    modifier = Modifier.fillMaxWidth(),
+    shape = RounderCardShape,
+    contentPadding = Zero,
     content = content,
   )
 
@@ -568,6 +570,7 @@ internal inline fun DetailCard(content: @Composable ColumnScope.() -> Unit) =
 internal fun BalanceAfter(balance: Amount, modifier: Modifier = Modifier) =
   CardRow(
     modifier = modifier.fillMaxWidth(),
+    shape = RounderCardShape,
     contentPadding = BalancePadding,
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -588,7 +591,6 @@ internal fun BalanceAfter(balance: Amount, modifier: Modifier = Modifier) =
 
 internal val CardInset = 16.dp
 internal val CardSpacing = 12.dp
-internal val DetailCardShape = RoundedCornerShape(10.dp)
 internal val HeroAmountSize = textSizes.hero
 internal val HeroAmountTracking = letterSpacings.tight
 private val DateSize = textSizes.medium
