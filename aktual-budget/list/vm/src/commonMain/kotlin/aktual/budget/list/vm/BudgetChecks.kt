@@ -15,7 +15,3 @@ val Budget.isDeletableFromServer: Boolean
 
 internal fun Budget.matches(query: String): Boolean =
   query.isEmpty() || name.contains(query, ignoreCase = true)
-
-// Broken ones can't open, and remote ones need downloading first
-internal val Budget.canBeLastOpened: Boolean
-  get() = this !is Broken && this !is Remote
