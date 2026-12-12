@@ -42,7 +42,7 @@ Go through each group and note every problem with its `file:line`.
 
 **Type**
 - A few sizes and weights per screen. Flag neighbouring sizes doing the same job, like `small` beside `smallPlus`.
-- Hierarchy comes from size and color before weight. No italics for emphasis.
+- Hierarchy comes from size and color before weight. No italics for emphasis, but keep them on text standing in for a missing value ("No payee", "Nothing").
 - Numbers that line up use `tabular()`, and amounts share one format.
 
 **Layout**
