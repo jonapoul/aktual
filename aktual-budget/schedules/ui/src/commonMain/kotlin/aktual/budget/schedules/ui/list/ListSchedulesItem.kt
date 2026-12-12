@@ -7,6 +7,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
+import aktual.core.ui.AnimatedFlowRowSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -178,7 +179,7 @@ internal fun ShimmerListSchedulesItem(modifier: Modifier = Modifier) {
     }
 
     // The label/value pairs usually wrap onto two lines
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(AnimatedFlowRowSpacing)) {
       ShimmerLine(typography.bodySmall, Modifier.fillMaxWidth(fraction = 0.85f))
       ShimmerLine(typography.bodySmall, Modifier.fillMaxWidth(fraction = 0.75f))
     }
