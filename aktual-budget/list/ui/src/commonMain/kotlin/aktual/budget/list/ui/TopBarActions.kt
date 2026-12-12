@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 
 @Composable
 internal expect fun TopBarActions(
+  canChangePassword: Boolean,
   canManageUsers: Boolean,
   passwordNeedsUpgrade: Boolean,
   onAction: OnAction<ListBudgetsAction>,
@@ -47,6 +48,7 @@ internal fun MoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
 @Composable
 internal fun MoreMenu(
   showMenu: Boolean,
+  canChangePassword: Boolean,
   canManageUsers: Boolean,
   onAction: OnAction<ListBudgetsAction>,
   onDismissRequest: () -> Unit,
@@ -57,15 +59,17 @@ internal fun MoreMenu(
     expanded = showMenu,
     onDismissRequest = onDismissRequest,
   ) {
-    val passwordText = Strings.listBudgetsChangePassword
-    AktualDropdownMenuItem(
-      text = { Text(passwordText) },
-      onClick = {
-        onDismissRequest()
-        onAction(ChangePassword)
-      },
-      leadingIcon = { Icon(AktualIcons.Key, contentDescription = passwordText) },
-    )
+    if (canChangePassword) {
+      val passwordText = Strings.commonChangePassword
+      AktualDropdownMenuItem(
+        text = { Text(passwordText) },
+        onClick = {
+          onDismissRequest()
+          onAction(ChangePassword)
+        },
+        leadingIcon = { Icon(AktualIcons.Key, contentDescription = passwordText) },
+      )
+    }
 
     if (canManageUsers) {
       val usersText = Strings.usersTitle

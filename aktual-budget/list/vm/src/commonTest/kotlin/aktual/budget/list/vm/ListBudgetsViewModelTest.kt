@@ -131,6 +131,22 @@ class ListBudgetsViewModelTest {
   }
 
   @Test
+  fun `Only admins logged in with the password can change it`() = runVmTest { viewModel ->
+    viewModel.canChangePassword.test {
+      assertThat(awaitItem()).isFalse()
+
+      currentUser.update { ADMIN.copy(loginMethod = Password) }
+      assertThat(awaitItem()).isTrue()
+
+      currentUser.update { ADMIN.copy(loginMethod = Password, role = Basic) }
+      assertThat(awaitItem()).isFalse()
+
+      currentUser.update { ADMIN.copy(loginMethod = OpenId) }
+      expectNoEvents()
+    }
+  }
+
+  @Test
   fun `Only expose the current user on multi-user servers`() = runVmTest { viewModel ->
     viewModel.currentUserId.test {
       assertThat(awaitItem()).isNull()
@@ -430,6 +446,7 @@ class ListBudgetsViewModelTest {
         displayName = null,
         role = Admin,
         isMultiUser = true,
+        loginMethod = OpenId,
       )
     val NEW_ID = BudgetId("Household-0123456")
     val LOCAL_ID = BudgetId("Household-abcdefg")

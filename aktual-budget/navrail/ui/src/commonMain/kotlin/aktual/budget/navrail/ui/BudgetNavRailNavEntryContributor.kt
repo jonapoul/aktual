@@ -3,6 +3,7 @@ package aktual.budget.navrail.ui
 import aktual.budget.demo.DemoBudget
 import aktual.core.nav.AdvancedSettingsNavRoute
 import aktual.core.nav.BudgetNavRailNavRoute
+import aktual.core.nav.ChangePasswordNavRoute
 import aktual.core.nav.InfoNavRoute
 import aktual.core.nav.ListBudgetsNavRoute
 import aktual.core.nav.NavEntryContributor
@@ -50,6 +51,7 @@ internal constructor(
               ExitDemo -> exitDemo(stack)
               Settings -> stack.push(SettingsNavRoute)
               OpenUsers -> stack.push(UsersNavRoute)
+              ChangePassword -> stack.push(ChangePasswordNavRoute(closesBudget = true))
               About -> stack.push(InfoNavRoute)
               is ResetSync -> stack.push(AdvancedSettingsNavRoute(action.highlight))
             }

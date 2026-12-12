@@ -159,6 +159,27 @@ class BudgetNavRailViewModelTest {
   }
 
   @Test
+  fun `Admins logged in with the password can change it`() = runDatabaseTest { scope ->
+    viewModel(REMOTE, scope).headerState.test {
+      assertThat(awaitItem().canChangePassword).isFalse()
+
+      currentUser.update { ADMIN.copy(loginMethod = Password) }
+      assertThat(awaitItem().canChangePassword).isTrue()
+
+      currentUser.update { ADMIN.copy(loginMethod = OpenId) }
+      assertThat(awaitItem().canChangePassword).isFalse()
+    }
+  }
+
+  @Test
+  fun `The password can't be changed without a server`() = runDatabaseTest { scope ->
+    currentUser.update { ADMIN.copy(loginMethod = Password) }
+    viewModel(None, scope).headerState.test {
+      assertThat(awaitItem().canChangePassword).isFalse()
+    }
+  }
+
+  @Test
   fun `Users can't be managed without a server`() = runDatabaseTest { scope ->
     currentUser.update { ADMIN }
     viewModel(None, scope).headerState.test {
@@ -719,6 +740,7 @@ class BudgetNavRailViewModelTest {
         displayName = null,
         role = Admin,
         isMultiUser = true,
+        loginMethod = OpenId,
       )
     val DATE = LocalDate(2026, 1, 1)
     val BUDGET_ID = BudgetId("b328186c-c919-4333-959b-04e676c1ee46")

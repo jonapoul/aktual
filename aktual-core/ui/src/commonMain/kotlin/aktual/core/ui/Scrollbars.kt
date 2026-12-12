@@ -84,7 +84,7 @@ fun Modifier.verticalScrollWithBar(
 
 /**
  * Insets the track by the top of [contentPadding] and by the app's bottom bars, for content that
- * scrolls behind both.
+ * scrolls behind both. Turn off [behindBottomBars] if the content already ends above them.
  */
 @Composable
 fun Modifier.verticalScrollWithBar(
@@ -94,13 +94,16 @@ fun Modifier.verticalScrollWithBar(
   enabled: Boolean = true,
   flingBehavior: FlingBehavior? = null,
   reverseScrolling: Boolean = false,
-): Modifier =
-  scrollbar(
+  behindBottomBars: Boolean = true,
+): Modifier {
+  val top = contentPadding.calculateTopPadding()
+  return scrollbar(
       state = remember(state) { ScrollbarState(state, Vertical) },
       autoHide = autoHide,
-      padding = scrollbarPadding(top = contentPadding.calculateTopPadding()),
+      padding = if (behindBottomBars) scrollbarPadding(top) else PaddingValues(top = top),
     )
     .verticalScroll(state, enabled, flingBehavior, reverseScrolling)
+}
 
 @Composable
 fun Modifier.verticalScrollbar(

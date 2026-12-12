@@ -11,6 +11,7 @@ import aktual.core.icons.Code
 import aktual.core.icons.Cog
 import aktual.core.icons.Download
 import aktual.core.icons.InformationOutline
+import aktual.core.icons.Key
 import aktual.core.icons.Library
 import aktual.core.icons.LockClosed
 import aktual.core.icons.Pencil1
@@ -511,11 +512,7 @@ private fun SideNavLayout(
       )
       BudgetMenu(
         expanded = showMenu,
-        isDemo = headerState.isDemo,
-        canManageApiKeys = headerState.canManageApiKeys,
-        canManageAccess = headerState.canManageAccess,
-        canManageUsers = headerState.canManageUsers,
-        canUpload = headerState.canUpload,
+        state = headerState,
         onSelectTab = onSelectTab,
         onSetPrivacyMode = onSetPrivacyMode,
         onAction = onAction,
@@ -769,11 +766,7 @@ internal fun budgetNavKeyStackSaver() =
 @Composable
 private fun BudgetMenu(
   expanded: Boolean,
-  isDemo: Boolean,
-  canManageApiKeys: Boolean,
-  canManageAccess: Boolean,
-  canManageUsers: Boolean,
-  canUpload: Boolean,
+  state: DrawerHeaderState,
   onDismissRequest: () -> Unit,
   onSelectTab: (BudgetTab) -> Unit,
   onSetPrivacyMode: (Boolean) -> Unit,
@@ -809,7 +802,7 @@ private fun BudgetMenu(
           onAction(ExportBudget)
         },
       )
-      if (canUpload) {
+      if (state.canUpload) {
         AktualDropdownMenuItem(
           text = Strings.budgetNavMenuUploadBudget,
           leadingIcon = AktualIcons.Upload,
@@ -819,7 +812,7 @@ private fun BudgetMenu(
           },
         )
       }
-      if (canManageApiKeys) {
+      if (state.canManageApiKeys) {
         AktualDropdownMenuItem(
           text = Strings.commonApiKeys,
           leadingIcon = AktualIcons.Code,
@@ -829,7 +822,7 @@ private fun BudgetMenu(
           },
         )
       }
-      if (canManageAccess) {
+      if (state.canManageAccess) {
         AktualDropdownMenuItem(
           text = Strings.userAccessTitle,
           leadingIcon = AktualIcons.LockClosed,
@@ -839,13 +832,23 @@ private fun BudgetMenu(
           },
         )
       }
-      if (canManageUsers) {
+      if (state.canManageUsers) {
         AktualDropdownMenuItem(
           text = Strings.usersTitle,
           leadingIcon = AktualIcons.UserGroup,
           onClick = {
             onDismissRequest()
             onAction(OpenUsers)
+          },
+        )
+      }
+      if (state.canChangePassword) {
+        AktualDropdownMenuItem(
+          text = Strings.commonChangePassword,
+          leadingIcon = AktualIcons.Key,
+          onClick = {
+            onDismissRequest()
+            onAction(ChangePassword)
           },
         )
       }
@@ -862,7 +865,7 @@ private fun BudgetMenu(
           onSetPrivacyMode(!isPrivacyEnabled)
         },
       )
-      if (isDemo) {
+      if (state.isDemo) {
         AktualDropdownMenuItem(
           text = Strings.budgetNavMenuExitDemo,
           leadingIcon = MaterialIcons.Logout,

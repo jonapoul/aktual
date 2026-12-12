@@ -7,6 +7,7 @@ data class DrawerHeaderState(
   val budgetName: String?,
   val serverHost: String?,
   val canManageApiKeys: Boolean = false,
+  val canChangePassword: Boolean = false,
   val canManageUsers: Boolean = false,
   val canManageAccess: Boolean = false,
   val passwordNeedsUpgrade: Boolean = false,

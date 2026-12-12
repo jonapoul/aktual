@@ -333,7 +333,7 @@ private fun LoginMethod.message(): String? =
     Unknown -> null
   }
 
-private val MaxContentWidth = 440.dp
+internal val MaxContentWidth = 440.dp
 
 @Composable
 @PortraitPreview

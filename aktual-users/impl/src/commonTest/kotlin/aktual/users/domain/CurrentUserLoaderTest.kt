@@ -182,6 +182,7 @@ internal class CurrentUserLoaderTest {
         displayName = "Alice",
         role = Admin,
         isMultiUser = false,
+        loginMethod = OpenId,
       )
   }
 }

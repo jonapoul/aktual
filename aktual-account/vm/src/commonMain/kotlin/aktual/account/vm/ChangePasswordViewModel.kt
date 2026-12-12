@@ -3,12 +3,16 @@ package aktual.account.vm
 import aktual.core.model.AktualVersions
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.Password
+import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.utils.combineStates
 import aktual.di.LoggedInScope
+import aktual.di.RunLevelController
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
+import aktual.prefs.AppPreferences
+import aktual.prefs.delete
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,41 +35,56 @@ import kotlinx.coroutines.launch
 class ChangePasswordViewModel
 internal constructor(
   versionsStateHolder: AktualVersionsStateHolder,
+  val serverUrl: ServerUrl,
   private val passwordChanger: PasswordChanger,
   private val loginRequester: LoginRequester,
+  private val preferences: AppPreferences,
+  private val runLevels: RunLevelController,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
-  private val mutableShowPasswords = MutableStateFlow(false)
   private val mutableCurrentPassword = MutableStateFlow(Password.Empty)
   private val mutablePassword1 = MutableStateFlow(Password.Empty)
   private val mutablePassword2 = MutableStateFlow(Password.Empty)
   private val mutableState = MutableStateFlow<ChangePasswordState?>(null)
   private val mutableToken = Channel<Token?>()
+  private val mutableSignedOut = Channel<Unit>(capacity = Channel.CONFLATED)
 
   val versions: StateFlow<AktualVersions> = versionsStateHolder.asStateFlow()
 
   val currentPassword: StateFlow<Password> = mutableCurrentPassword.asStateFlow()
   val inputPassword1: StateFlow<Password> = mutablePassword1.asStateFlow()
   val inputPassword2: StateFlow<Password> = mutablePassword2.asStateFlow()
-  val showPasswords: StateFlow<Boolean> = mutableShowPasswords.asStateFlow()
   val state: StateFlow<ChangePasswordState?> = mutableState.asStateFlow()
   val token: Flow<Token?> = mutableToken.receiveAsFlow()
+  val signedOut: Flow<Unit> = mutableSignedOut.receiveAsFlow()
 
   val canSubmit: StateFlow<Boolean> =
     combineStates(
       mutableCurrentPassword,
       mutablePassword1,
       mutablePassword2,
-      ::validPasswords,
+      ::allEntered,
     )
 
-  fun setPasswordsVisible(visible: Boolean) = mutableShowPasswords.update { visible }
+  fun setCurrentPassword(password: Password) = mutableCurrentPassword.edit(password)
 
-  fun setCurrentPassword(password: Password) = mutableCurrentPassword.update { password }
+  fun setPassword1(password: Password) = mutablePassword1.edit(password)
 
-  fun setPassword1(password: Password) = mutablePassword1.update { password }
+  fun setPassword2(password: Password) = mutablePassword2.edit(password)
 
-  fun setPassword2(password: Password) = mutablePassword2.update { password }
+  // The fields send their value again when they're recreated, which shouldn't clear the failure
+  private fun MutableStateFlow<Password>.edit(password: Password) {
+    if (value == password) return
+    update { password }
+    mutableState.update { state -> if (state is Failure && state !is SignInFailed) null else state }
+  }
+
+  fun onLeaveConfirmPassword() {
+    val password2 = mutablePassword2.value
+    if (password2.isNotEmpty() && password2 != mutablePassword1.value) {
+      mutableState.update { PasswordsDontMatch }
+    }
+  }
 
   fun submit() {
     val password = mutablePassword1.value
@@ -100,6 +119,15 @@ internal constructor(
     }
   }
 
+  // The old token stopped working when the password changed, so drop it before going to login
+  fun signOut() {
+    viewModelScope.launch {
+      preferences.token.delete()
+      runLevels.onLoggedOut()
+      mutableSignedOut.send(Unit)
+    }
+  }
+
   private suspend fun handleLoginResult(loginResult: LoginResult) {
     log.d { "loginResult = $loginResult" }
     if (loginResult is Success) {
@@ -111,8 +139,8 @@ internal constructor(
     }
   }
 
-  private fun validPasswords(current: Password, p1: Password, p2: Password) =
-    current.isNotEmpty() && p1.isNotEmpty() && p1 == p2
+  private fun allEntered(current: Password, p1: Password, p2: Password) =
+    current.isNotEmpty() && p1.isNotEmpty() && p2.isNotEmpty()
 
   private companion object {
     const val TAG = "ChangePasswordViewModel"

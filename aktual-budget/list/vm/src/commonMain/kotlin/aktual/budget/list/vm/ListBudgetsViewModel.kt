@@ -65,6 +65,11 @@ internal constructor(
     user?.canManageUsers == true
   }
 
+  // Hidden until the user is loaded, which needs the server anyway
+  val canChangePassword: StateFlow<Boolean> = currentUser.mapState { user ->
+    user?.canChangePassword == true
+  }
+
   // Only set on multi-user servers, where budgets can belong to someone else
   val currentUserId: StateFlow<UserId?> = currentUser.mapState { user ->
     user?.takeIf { it.isMultiUser }?.userId

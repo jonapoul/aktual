@@ -307,6 +307,7 @@ class UserAccessViewModelTest {
         displayName = "Alice",
         role = Admin,
         isMultiUser = true,
+        loginMethod = OpenId,
       )
   }
 }

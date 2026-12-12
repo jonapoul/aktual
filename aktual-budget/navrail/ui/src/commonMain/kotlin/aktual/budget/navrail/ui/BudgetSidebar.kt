@@ -36,6 +36,7 @@ import aktual.core.icons.Delete
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Download
 import aktual.core.icons.InformationOutline
+import aktual.core.icons.Key
 import aktual.core.icons.LockClosed
 import aktual.core.icons.Pencil1
 import aktual.core.icons.SearchAlternate
@@ -933,64 +934,94 @@ private fun DrawerHeader(
         onClick = { showMenu = true },
       )
 
-      AktualDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-        AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuRenameBudget,
-          leadingIcon = AktualIcons.Pencil1,
-          onClick = {
-            showMenu = false
-            onAction(RenameBudget)
-          },
-        )
-        AktualDropdownMenuItem(
-          text = Strings.budgetNavMenuExportBudget,
-          leadingIcon = AktualIcons.Download,
-          onClick = {
-            showMenu = false
-            onAction(ExportBudget)
-          },
-        )
-        if (state.canUpload) {
-          AktualDropdownMenuItem(
-            text = Strings.budgetNavMenuUploadBudget,
-            leadingIcon = AktualIcons.Upload,
-            onClick = {
-              showMenu = false
-              onAction(UploadBudget)
-            },
-          )
-        }
-        if (state.canManageApiKeys) {
-          AktualDropdownMenuItem(
-            text = Strings.commonApiKeys,
-            leadingIcon = AktualIcons.Code,
-            onClick = {
-              showMenu = false
-              onAction(OpenApiKeys)
-            },
-          )
-        }
-        if (state.canManageAccess) {
-          AktualDropdownMenuItem(
-            text = Strings.userAccessTitle,
-            leadingIcon = AktualIcons.LockClosed,
-            onClick = {
-              showMenu = false
-              onAction(OpenUserAccess)
-            },
-          )
-        }
-        if (state.canManageUsers) {
-          AktualDropdownMenuItem(
-            text = Strings.usersTitle,
-            leadingIcon = AktualIcons.UserGroup,
-            onClick = {
-              showMenu = false
-              onAction(OpenUsers)
-            },
-          )
-        }
-      }
+      HeaderMenu(
+        expanded = showMenu,
+        state = state,
+        onAction = onAction,
+        onDismissRequest = { showMenu = false },
+      )
+    }
+  }
+}
+
+@Composable
+private fun HeaderMenu(
+  expanded: Boolean,
+  state: DrawerHeaderState,
+  onAction: OnAction<BudgetMenuAction>,
+  onDismissRequest: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  AktualDropdownMenu(
+    modifier = modifier,
+    expanded = expanded,
+    onDismissRequest = onDismissRequest,
+  ) {
+    AktualDropdownMenuItem(
+      text = Strings.budgetNavMenuRenameBudget,
+      leadingIcon = AktualIcons.Pencil1,
+      onClick = {
+        onDismissRequest()
+        onAction(RenameBudget)
+      },
+    )
+    AktualDropdownMenuItem(
+      text = Strings.budgetNavMenuExportBudget,
+      leadingIcon = AktualIcons.Download,
+      onClick = {
+        onDismissRequest()
+        onAction(ExportBudget)
+      },
+    )
+    if (state.canUpload) {
+      AktualDropdownMenuItem(
+        text = Strings.budgetNavMenuUploadBudget,
+        leadingIcon = AktualIcons.Upload,
+        onClick = {
+          onDismissRequest()
+          onAction(UploadBudget)
+        },
+      )
+    }
+    if (state.canManageApiKeys) {
+      AktualDropdownMenuItem(
+        text = Strings.commonApiKeys,
+        leadingIcon = AktualIcons.Code,
+        onClick = {
+          onDismissRequest()
+          onAction(OpenApiKeys)
+        },
+      )
+    }
+    if (state.canManageAccess) {
+      AktualDropdownMenuItem(
+        text = Strings.userAccessTitle,
+        leadingIcon = AktualIcons.LockClosed,
+        onClick = {
+          onDismissRequest()
+          onAction(OpenUserAccess)
+        },
+      )
+    }
+    if (state.canManageUsers) {
+      AktualDropdownMenuItem(
+        text = Strings.usersTitle,
+        leadingIcon = AktualIcons.UserGroup,
+        onClick = {
+          onDismissRequest()
+          onAction(OpenUsers)
+        },
+      )
+    }
+    if (state.canChangePassword) {
+      AktualDropdownMenuItem(
+        text = Strings.commonChangePassword,
+        leadingIcon = AktualIcons.Key,
+        onClick = {
+          onDismissRequest()
+          onAction(ChangePassword)
+        },
+      )
     }
   }
 }

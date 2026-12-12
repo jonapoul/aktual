@@ -15,6 +15,7 @@ import aktual.core.nav.NavStack
 import aktual.core.nav.ServerUrlNavRoute
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
+import aktual.core.nav.SignOutNavigator
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.di.AppScope
 import aktual.di.RunLevelState
@@ -29,10 +30,12 @@ import dev.zacsweers.metro.ContributesIntoSet
 class AccountNavEntryContributor internal constructor(private val runLevelState: RunLevelState) :
   NavEntryContributor {
   override fun EntryProviderScope<NavKey>.contribute(stack: NavStack<NavKey>) {
-    entry<ChangePasswordNavRoute> {
+    entry<ChangePasswordNavRoute> { route ->
       ChangePasswordScreen(
         navBack = BackNavigator(stack),
         toListBudgets = ListBudgetsNavigator(stack),
+        signOut = SignOutNavigator(stack),
+        closesBudget = route.closesBudget,
       )
     }
 

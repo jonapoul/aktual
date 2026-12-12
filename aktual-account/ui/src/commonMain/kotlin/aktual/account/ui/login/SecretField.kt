@@ -38,10 +38,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.Top
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -51,7 +53,7 @@ import androidx.compose.ui.unit.dp
 internal fun SecretField(
   label: String,
   initialValue: String,
-  placeholderText: String,
+  placeholderText: String?,
   isEnabled: Boolean,
   errorText: String?,
   hintText: String?,
@@ -60,6 +62,8 @@ internal fun SecretField(
   onGo: () -> Unit,
   modifier: Modifier = Modifier,
   requestFocus: Boolean = true,
+  focusRequester: FocusRequester? = null,
+  imeAction: ImeAction = Go,
 ) {
   val keyboard = LocalSoftwareKeyboardController.current
   val textState = rememberTextFieldState(initialText = initialValue)
@@ -73,8 +77,8 @@ internal fun SecretField(
   Column(modifier = modifier) {
     Text(text = label, style = typography.labelLarge, color = colors.pageTextLight)
 
-    val focusModifier =
-      if (requestFocus) Modifier.focusRequester(keyboardFocusRequester(keyboard)) else Modifier
+    val requester = if (requestFocus) keyboardFocusRequester(keyboard) else focusRequester
+    val focusModifier = if (requester != null) Modifier.focusRequester(requester) else Modifier
 
     AktualTextField(
       modifier = Modifier.padding(top = 6.dp).testTag(testTag).fillMaxWidth().then(focusModifier),
@@ -88,10 +92,10 @@ internal fun SecretField(
           autoCorrectEnabled = false,
           capitalization = None,
           keyboardType = Password,
-          imeAction = Go,
+          imeAction = imeAction,
         ),
       onKeyboardAction = { _ ->
-        keyboard?.hide()
+        if (imeAction == Go) keyboard?.hide()
         onGo()
       },
       trailingIcon = {
