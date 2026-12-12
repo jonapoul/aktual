@@ -53,6 +53,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
@@ -91,6 +93,13 @@ import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+
+// Keeps the rows from stretching across a wide window
+private fun Modifier.centredForm(): Modifier =
+  wrapContentWidth(CenterHorizontally)
+    .widthIn(max = FormMaxWidth)
+    .fillMaxWidth()
+    .padding(horizontal = CardInset)
 
 internal fun TextFieldState.isValidAmount(): Boolean = evaluateKeypadInput(text.toString()) != null
 
@@ -142,9 +151,10 @@ internal fun EditTransactionForm(
     Column(
       modifier =
         Modifier.weight(1f)
+          .fillMaxWidth()
           .verticalScrollWithBar(scrollState, contentPadding)
           .padding(contentPadding)
-          .padding(horizontal = CardInset),
+          .centredForm(),
       verticalArrangement = Arrangement.spacedBy(CardSpacing),
     ) {
       changedElsewhere?.let { ChangedElsewhereBanner(it) }
@@ -469,7 +479,7 @@ private fun StatusRow(
 internal fun ShimmerTransaction(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = CardInset),
+    modifier = modifier.fillMaxSize().centredForm(),
     verticalArrangement = Arrangement.spacedBy(CardSpacing),
   ) {
     Column(
@@ -727,6 +737,7 @@ private fun Amount.signed(isIncome: Boolean): Amount = if (isIncome) abs() else 
 // A part's amount is typed and shown from its split's side, so an expense's parts read as positive
 internal fun Amount.negatedIf(negate: Boolean): Amount = if (negate) -this else this
 
+private val FormMaxWidth = 640.dp
 private val AmountPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 4.dp)
 private val AmountSpacing = 12.dp
 private val ToggleWidth = 200.dp
