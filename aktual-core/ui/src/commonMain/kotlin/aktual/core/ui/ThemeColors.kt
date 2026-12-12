@@ -210,7 +210,9 @@ fun Colors.tonalButton(isPressed: Boolean): ButtonColors =
 fun Colors.errorButton(isPressed: Boolean): ButtonColors =
   ButtonDefaults.buttonColors(
     containerColor = if (isPressed) error else errorBackground,
+    disabledContainerColor = errorBackground.disabled,
     contentColor = if (isPressed) errorBackground else errorText,
+    disabledContentColor = errorText.disabled,
   )
 
 @Composable
@@ -265,6 +267,7 @@ fun Colors.errorIconButton(isPressed: Boolean): IconButtonColors =
       containerColor = if (isPressed) error else errorBackground,
       disabledContainerColor = errorBackground.disabled,
       contentColor = if (isPressed) errorBackground else errorText,
+      disabledContentColor = errorText.disabled,
     )
 
 @Composable
