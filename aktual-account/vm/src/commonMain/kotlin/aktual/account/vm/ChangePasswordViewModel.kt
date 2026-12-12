@@ -57,11 +57,18 @@ internal constructor(
       ::allEntered,
     )
 
-  fun setCurrentPassword(password: Password) = mutableCurrentPassword.update { password }
+  fun setCurrentPassword(password: Password) = mutableCurrentPassword.edit(password)
 
-  fun setPassword1(password: Password) = mutablePassword1.update { password }
+  fun setPassword1(password: Password) = mutablePassword1.edit(password)
 
-  fun setPassword2(password: Password) = mutablePassword2.update { password }
+  fun setPassword2(password: Password) = mutablePassword2.edit(password)
+
+  // The fields send their value again when they're recreated, which shouldn't clear the failure
+  private fun MutableStateFlow<Password>.edit(password: Password) {
+    if (value == password) return
+    update { password }
+    mutableState.update { state -> if (state is Failure && state !is SignInFailed) null else state }
+  }
 
   fun onLeaveConfirmPassword() {
     val password2 = mutablePassword2.value

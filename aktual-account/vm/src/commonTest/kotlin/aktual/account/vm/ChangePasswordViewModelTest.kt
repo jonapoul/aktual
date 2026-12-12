@@ -116,6 +116,26 @@ internal class ChangePasswordViewModelTest {
     coVerify(exactly = 0) { passwordChanger.submit(any(), any()) }
   }
 
+  @Test
+  fun `Editing a password clears the failure`() = runTest {
+    coEvery { passwordChanger.submit(NEW, CURRENT) } returns InvalidCurrentPassword
+    val viewModel = buildViewModel()
+    viewModel.enterPasswords()
+
+    viewModel.state.test {
+      assertThatNextEmissionIsEqualTo(null)
+      viewModel.submit()
+      assertThatNextEmissionIsEqualTo(Loading)
+      assertThatNextEmissionIsEqualTo(InvalidCurrentPassword)
+
+      viewModel.setCurrentPassword(CURRENT)
+      expectNoEvents()
+
+      viewModel.setCurrentPassword(Password("another"))
+      assertThatNextEmissionIsEqualTo(null)
+    }
+  }
+
   private fun TestScope.buildViewModel() =
     ChangePasswordViewModel(
       versionsStateHolder = AktualVersionsStateHolder(TestBuildConfig),
