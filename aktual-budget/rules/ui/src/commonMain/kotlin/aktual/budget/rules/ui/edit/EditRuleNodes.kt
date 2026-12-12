@@ -543,12 +543,13 @@ private fun ScheduleSummary(schedule: Schedule, modifier: Modifier = Modifier) =
       maxLines = 2,
       overflow = Ellipsis,
     )
-    AnimatedFlowRow {
+    AnimatedFlowRow(horizontalSpacing = Dimens.VeryLarge) {
       item { ScheduleDetail(schedule.payeeName) }
       item { ScheduleDetail(schedule.accountName) }
       item {
         ScheduleDetail(
-          text = schedule.amountOp.amountPrefix() + schedule.amount.formattedString(),
+          text =
+            schedule.amountOp.amountPrefix() + schedule.amount.formattedString(includeSign = true),
           color = if (schedule.amount > Zero) colors.numberPositive else colors.numberNegative,
         )
       }
@@ -558,7 +559,13 @@ private fun ScheduleSummary(schedule: Schedule, modifier: Modifier = Modifier) =
 
 @Composable
 private fun ScheduleDetail(text: String, color: Color = colors.textTertiary) =
-  Text(text = text, style = typography.bodySmall, color = color, maxLines = 1)
+  Text(
+    text = text,
+    style = typography.bodySmall,
+    color = color,
+    maxLines = 1,
+    overflow = Ellipsis,
+  )
 
 @Composable
 internal fun RuleAction.title(): String {
