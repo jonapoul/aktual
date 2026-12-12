@@ -316,7 +316,7 @@ internal fun LazyListScope.actionsNode(
 
     if (isSplit) {
       item(key = "add-action-$splitKey") {
-        TimelineRow(modifier = Modifier.animateItem(), hasRail = false) {
+        TimelineRow(modifier = Modifier.animateItem(), hasRail = false, isEndOfStep = true) {
           AddCard(
             text = Strings.editRuleAddAction,
             isEnabled = isEnabled && onAdd != null,
