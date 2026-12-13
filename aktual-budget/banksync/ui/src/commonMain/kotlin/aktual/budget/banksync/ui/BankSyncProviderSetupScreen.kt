@@ -21,6 +21,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.ErrorBanner
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
@@ -174,9 +175,7 @@ private fun BankSyncProviderSetupContent(
       )
     }
 
-    state.error?.let { error ->
-      Text(text = errorMessage(error), style = typography.bodyMedium, color = colors.errorText)
-    }
+    state.error?.let { error -> ErrorBanner(text = errorMessage(error)) }
 
     AktualButton(
       kind = Primary,
