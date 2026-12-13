@@ -21,6 +21,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.ErrorBanner
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
@@ -31,6 +32,12 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
+import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +51,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -147,7 +153,7 @@ private fun BankSyncProviderSetupContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScroll(scrollState)
+        .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
@@ -174,18 +180,30 @@ private fun BankSyncProviderSetupContent(
       )
     }
 
-    state.error?.let { error ->
-      Text(text = errorMessage(error), style = typography.bodyMedium, color = colors.errorText)
-    }
+    // The banner holds its own gap, so none is left when it's hidden
+    Column {
+      CapturedAnimatedVisibility(
+        visible = state.error != null,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+      ) {
+        state.error?.let { error ->
+          ErrorBanner(
+            modifier = Modifier.padding(bottom = BankSyncDS.settingsFieldSpacing),
+            text = errorMessage(error),
+          )
+        }
+      }
 
-    AktualButton(
-      kind = Primary,
-      modifier = Modifier.fillMaxWidth(),
-      text = Strings.bankSyncSetupSave,
-      isLoading = state.isSaving,
-      isEnabled = state.canSave,
-      onClick = { onAction(SaveSetup) },
-    )
+      AktualButton(
+        kind = Primary,
+        modifier = Modifier.fillMaxWidth(),
+        text = Strings.bankSyncSetupSave,
+        isLoading = state.isSaving,
+        isEnabled = state.canSave,
+        onClick = { onAction(SaveSetup) },
+      )
+    }
 
     BottomSpacing()
   }

@@ -15,10 +15,8 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ListBottomSheet
 import aktual.core.ui.OnAction
-import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerLine
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import aktual.core.ui.tableRow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import java.util.Locale
@@ -306,9 +303,7 @@ private fun BankRow(bank: LoginBankItem, onClick: () -> Unit, modifier: Modifier
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .clickable(onClick = onClick)
         .padding(BankSyncDS.itemCardPadding),
     text = if (bank.isBeta) Strings.bankSyncLinkLoginBeta(bank.name) else bank.name,
@@ -326,9 +321,7 @@ private fun ShimmerBankRow(modifier: Modifier = Modifier) {
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .padding(BankSyncDS.itemCardPadding)
         .shimmer(rememberShimmer(Window)),
   ) {

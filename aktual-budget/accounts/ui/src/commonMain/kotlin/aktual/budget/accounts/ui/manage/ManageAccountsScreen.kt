@@ -375,10 +375,10 @@ private fun LazyItemScope.DraggableLine(
 }
 
 internal object ManageAccountsDS {
-  val sectionSpacing = 16.dp
+  val sectionSpacing = Dimens.Huge
   val rowHeight = 60.dp
   val headerHeight = 44.dp
-  val rowPadding = 12.dp
+  val rowPadding = Dimens.VeryLarge
   val handleWidth = 44.dp
   val autoScrollEdge = 64.dp
   val autoScrollSpeed = 800.dp

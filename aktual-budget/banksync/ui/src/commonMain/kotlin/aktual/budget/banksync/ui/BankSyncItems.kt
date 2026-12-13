@@ -19,17 +19,15 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
+import aktual.core.ui.tableRow
 import aktual.theme.Colors
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,10 +73,8 @@ internal fun BankSyncAccountItem(
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
+        .tableRow(colors)
         .then(clickModifier)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
         .padding(BankSyncDS.itemCardPadding),
     horizontalArrangement = Arrangement.spacedBy(BankSyncDS.itemHorizontalSpacing),
     verticalAlignment = CenterVertically,
@@ -93,6 +88,7 @@ internal fun BankSyncAccountItem(
         style = typography.bodyMedium,
         fontWeight = SemiBold,
         color = if (account.name != null) colors.tableText else colors.textTertiary,
+        fontStyle = if (account.name == null) Italic else null,
         maxLines = 1,
         overflow = Ellipsis,
       )
@@ -102,6 +98,7 @@ internal fun BankSyncAccountItem(
           text = account.bankName ?: Strings.bankSyncUnknownBank,
           style = typography.bodySmall,
           color = colors.textTertiary,
+          fontStyle = if (account.bankName == null) Italic else null,
           maxLines = 1,
           overflow = Ellipsis,
         )
@@ -297,13 +294,7 @@ internal fun ShimmerBankSyncAccountItem(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
   Row(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
-        .padding(BankSyncDS.itemCardPadding)
-        .shimmer(shimmer),
+      modifier.fillMaxWidth().tableRow(colors).padding(BankSyncDS.itemCardPadding).shimmer(shimmer),
     horizontalArrangement = Arrangement.spacedBy(BankSyncDS.itemHorizontalSpacing),
     verticalAlignment = CenterVertically,
   ) {
