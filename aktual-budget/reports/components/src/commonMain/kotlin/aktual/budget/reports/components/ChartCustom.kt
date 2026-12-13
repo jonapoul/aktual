@@ -146,13 +146,8 @@ private fun CompactHeader(
   data: CustomData,
   modifier: Modifier = Modifier,
 ) =
-  Row(modifier = modifier.fillMaxWidth()) {
-    Text(
-      modifier = Modifier.weight(1f),
-      text = data.title,
-      overflow = Ellipsis,
-    )
-
+  Column(modifier = modifier.fillMaxWidth()) {
+    Text(text = data.title, overflow = Ellipsis)
     DateRangeText(dateRange(data.config.dates))
   }
 
