@@ -15,6 +15,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardColumn
 import aktual.core.ui.Chip
+import aktual.core.ui.Dimens
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingDivider
 import aktual.core.ui.SettingRow
@@ -91,7 +92,7 @@ fun ConditionsList(
   matchLabel: String = Strings.reportsFormulaQueryMatch,
   conditionsLabel: String = Strings.reportsFormulaQueryConditions,
 ) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(22.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge)) {
     Column {
       SectionLabel(matchLabel)
       AktualSlidingToggleButton(
@@ -106,7 +107,7 @@ fun ConditionsList(
       )
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
       Column {
         SectionLabel(conditionsLabel)
         if (conditions.isNotEmpty()) {

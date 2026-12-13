@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 
 // Rules arrive sorted in execution order, so grouping keeps stages in run order too
@@ -59,7 +58,7 @@ internal fun RuleStageHeader(stage: RuleStage, count: Int, modifier: Modifier = 
       modifier
         .fillMaxWidth()
         .background(colors.backgroundPage)
-        .padding(horizontal = 8.dp, vertical = 4.dp),
+        .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
     horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     verticalAlignment = Alignment.Bottom,
   ) {
@@ -85,7 +84,7 @@ internal fun RuleStageHeader(stage: RuleStage, count: Int, modifier: Modifier = 
 }
 
 // On top of the list's own item spacing either side
-private val SectionGap = 6.dp
+private val SectionGap = Dimens.Large
 
 @Composable
 private fun RuleStage.hint(): String? =
