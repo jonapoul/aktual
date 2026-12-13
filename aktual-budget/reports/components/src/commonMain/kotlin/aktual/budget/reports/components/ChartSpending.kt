@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.WrapWidthTable
@@ -66,11 +67,7 @@ internal fun SpendingChart(
     val compact = LocalCompactChart.current
     if (includeHeader) {
       if (compact) {
-        CompactHeader(
-          modifier =
-            Modifier.padding(start = HEADER_PADDING, end = HEADER_PADDING, top = HEADER_PADDING),
-          data = data,
-        )
+        CompactHeader(modifier = Modifier.padding(ChartHeaderPadding), data = data)
       } else {
         RegularLegend(data = data)
       }
@@ -201,7 +198,7 @@ private fun RegularLegend(
 
     val style = typography.bodySmall.copy(textAlign = End)
     val mtdSpending = calculateMtdSpending(data)
-    val padding = PaddingValues(horizontal = 4.dp)
+    val padding = PaddingValues(horizontal = Dimens.Medium)
 
     WrapWidthTable(
       modifier = Modifier.heightIn(max = 200.dp),
@@ -240,7 +237,6 @@ private fun SpendingComparison.string() =
   }
 
 private const val END_DAY = 28
-private val HEADER_PADDING = 8.dp
 
 private suspend fun CartesianChartModelProducer.populate(data: SpendingData, zoom: XRange?) =
   with(data) {

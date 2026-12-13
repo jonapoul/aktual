@@ -15,6 +15,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,7 @@ internal fun TextEditorToolbar(
   onFormat: (MarkdownFormat) -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
     AktualSlidingToggleButton(
       modifier = Modifier.fillMaxWidth(),
       selected = mode,
@@ -56,7 +57,7 @@ internal fun TextEditorToolbar(
 
     Row(
       modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
       verticalAlignment = CenterVertically,
     ) {
       AlignButtons(align, onAlign)

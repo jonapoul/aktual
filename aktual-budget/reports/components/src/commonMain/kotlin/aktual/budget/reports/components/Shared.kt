@@ -12,6 +12,7 @@ import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.LocalCurrencyConfig
 import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.LocalPrivacyEnabled
@@ -21,6 +22,7 @@ import aktual.core.ui.stringShort
 import aktual.theme.Colors
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -204,7 +206,7 @@ fun rememberMarker(
     rememberTextComponent(
       style = TextStyle(color = colors.text, fontFamily = fontFamily, textAlign = Center),
       lineCount = lineCount,
-      padding = Insets(8.dp, 4.dp),
+      padding = Insets(Dimens.Large, Dimens.Medium),
       background = labelBackground,
       minWidth = TextComponent.MinWidth.fixed(40.dp),
     )
@@ -400,3 +402,7 @@ class VerticalLine(private val x: Double, private val line: LineComponent) : Dec
 
 // Vico skips axis labels on the exact edges of the plot, so line charts keep a sliver of padding
 internal val EdgeLayerPadding = CartesianLayerPadding(unscalableStart = 1.dp, unscalableEnd = 1.dp)
+
+// Around the title, date range and summary above each chart
+internal val ChartHeaderPadding =
+  PaddingValues(start = Dimens.Medium, end = Dimens.Medium, top = Dimens.Medium)

@@ -8,6 +8,7 @@ import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.exposedDropDownMenu
@@ -31,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.Month
@@ -136,7 +136,7 @@ internal fun PickDateDialogContent(
       textStyle = centredTextStyle,
     )
 
-    VerticalSpacer(8.dp)
+    VerticalSpacer(Dimens.Large)
 
     AktualExposedDropDownMenu(
       modifier = Modifier.fillMaxWidth(),
@@ -151,7 +151,7 @@ internal fun PickDateDialogContent(
       val start = range.start.stringShort()
       val end = range.endInclusive.stringShort()
       Text(
-        modifier = Modifier.padding(8.dp),
+        modifier = Modifier.padding(Dimens.Large),
         text = Strings.yearMonthPickerOutOfRange(start, end),
         color = colors.errorText,
         textAlign = Center,
@@ -169,7 +169,7 @@ private fun <T : Comparable<T>> YearMonthRange.rangeValues(
 private fun PreviewYearMonthPicker(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
     YearMonthPicker(
-      modifier = Modifier.padding(4.dp),
+      modifier = Modifier.padding(Dimens.Medium),
       value = YearMonth(2025, Month.FEBRUARY),
       onValueChange = {},
       range =

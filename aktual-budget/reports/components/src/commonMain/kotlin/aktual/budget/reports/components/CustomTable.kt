@@ -14,6 +14,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedText
 import aktual.core.ui.horizontalScrollWithBar
@@ -435,7 +436,7 @@ private val COMPACT_AMOUNT_WIDTH = 50.dp
 private val ROW_HEIGHT = 32.dp
 private val COMPACT_ROW_HEIGHT = 20.dp
 private val GAP_HEIGHT = 20.dp
-private val CELL_PADDING = 4.dp
+private val CELL_PADDING = Dimens.Medium
 
 // Totals and average
 private const val BOLD_COLUMNS = 2

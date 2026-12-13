@@ -12,6 +12,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.formattedString
@@ -75,7 +76,7 @@ internal fun MonteCarloChart(
     Chart(modifier = chartModifier, data = data, zoom = zoom)
 
     if (!compact) {
-      MonteCarloSummary(data, Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp))
+      MonteCarloSummary(data, Modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium))
     }
   }
 
@@ -85,7 +86,7 @@ private fun Header(
   modifier: Modifier = Modifier,
 ) =
   Row(
-    modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).fillMaxWidth(),
+    modifier = modifier.padding(ChartHeaderPadding).fillMaxWidth(),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -103,7 +104,7 @@ private fun Header(
         color = successColor(data.successRate),
       )
 
-      VerticalSpacer(4.dp)
+      VerticalSpacer(Dimens.Medium)
 
       Text(
         text = Strings.reportsMonteCarloSuccessToAge(data.targetAge),

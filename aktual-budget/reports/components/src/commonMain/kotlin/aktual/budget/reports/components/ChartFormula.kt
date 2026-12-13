@@ -17,6 +17,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ScaleToFitText
 import aktual.core.ui.formattedString
@@ -69,7 +70,7 @@ fun FormulaChart(
     val text = data.output.displayString()
     val color = data.resolveColor() ?: if (data.output is Failure) colors.errorText else colors.text
     val style = typography.displayLarge.copy(textAlign = Center, lineHeight = 1.em)
-    Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp), contentAlignment = Center) {
+    Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(Dimens.Large), contentAlignment = Center) {
       if (data.fontSizeMode == Static) {
         Text(
           text = text.redacted(),

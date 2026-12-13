@@ -28,6 +28,7 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedText
 import aktual.core.ui.verticalScrollWithBar
@@ -73,9 +74,9 @@ internal fun CustomChart(
     val compact = LocalCompactChart.current
     if (includeHeader) {
       if (compact) {
-        CompactHeader(modifier = Modifier.padding(4.dp).fillMaxWidth(), data = data)
+        CompactHeader(modifier = Modifier.padding(Dimens.Medium).fillMaxWidth(), data = data)
       } else {
-        RegularHeader(modifier = Modifier.padding(4.dp).fillMaxWidth(), data = data)
+        RegularHeader(modifier = Modifier.padding(Dimens.Medium).fillMaxWidth(), data = data)
       }
     }
 
@@ -108,7 +109,7 @@ internal fun CustomChart(
     }
 
     if (!compact && data.config.hasLegend() && bars.isNotEmpty()) {
-      Legend(modifier = Modifier.padding(top = 8.dp).fillMaxWidth(), bars = bars)
+      Legend(modifier = Modifier.padding(top = Dimens.Large).fillMaxWidth(), bars = bars)
     }
   }
 

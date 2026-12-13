@@ -9,6 +9,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
 import androidx.compose.foundation.background
@@ -73,7 +74,7 @@ private fun Header(
   modifier: Modifier = Modifier,
 ) =
   Row(
-    modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).fillMaxWidth(),
+    modifier = modifier.padding(ChartHeaderPadding).fillMaxWidth(),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -96,7 +97,7 @@ private fun Header(
         style = typography.bodyLarge,
       )
 
-      VerticalSpacer(4.dp)
+      VerticalSpacer(Dimens.Medium)
 
       Text(
         text = Strings.reportsCrossoverYearsToRetire,

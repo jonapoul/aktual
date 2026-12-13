@@ -95,7 +95,7 @@ internal fun SankeyChart(
 
     val chartModifier = if (compact) Modifier.fillMaxSize() else Modifier.weight(1f)
     if (data.nodes.isEmpty()) {
-      Box(modifier = chartModifier.padding(16.dp), contentAlignment = Center) {
+      Box(modifier = chartModifier.padding(Dimens.Huge), contentAlignment = Center) {
         Text(
           text = Strings.reportsSankeyEmpty,
           color = colors.textTertiary,
@@ -103,7 +103,7 @@ internal fun SankeyChart(
         )
       }
     } else {
-      BoxWithConstraints(modifier = chartModifier.padding(4.dp)) {
+      BoxWithConstraints(modifier = chartModifier.padding(Dimens.Medium)) {
         val maxNodes =
           if (constraints.hasBoundedHeight) (maxHeight / HEIGHT_PER_NODE).toInt() else Int.MAX_VALUE
         val limited = remember(data, maxNodes) { data.limitTo(maxNodes) }
@@ -114,7 +114,7 @@ internal fun SankeyChart(
 
 @Composable
 private fun Header(data: SankeyData, modifier: Modifier = Modifier) =
-  Column(modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp)) {
+  Column(modifier = modifier.padding(ChartHeaderPadding)) {
     Text(
       text = data.title ?: Strings.reportsChooseTypeSankey,
       overflow = Ellipsis,
@@ -382,7 +382,7 @@ private fun GroupedItemRow(item: SankeyGroupedItem, modifier: Modifier = Modifie
       maxLines = 1,
       overflow = Ellipsis,
     )
-    HorizontalSpacer(8.dp)
+    HorizontalSpacer(Dimens.Large)
     Text(
       text = item.value.formatted(),
       color = colors.menuItemText.copy(alpha = GROUPED_ALPHA),
@@ -465,11 +465,11 @@ private fun SankeyLabel.string(): String =
 
 private val NODE_WIDTH = 8.dp
 private val NODE_PADDING = 16.dp
-private val LABEL_GAP = 4.dp
+private val LABEL_GAP = Dimens.Medium
 private val TAP_SLOP = 8.dp
 // Shorter charts group more of each layer's smallest nodes into "Other", as upstream's topNNodes()
 private val HEIGHT_PER_NODE = 35.dp
-private val TOOLTIP_GAP = 12.dp
+private val TOOLTIP_GAP = Dimens.VeryLarge
 private val TOOLTIP_MAX_WIDTH = 240.dp
 private val TOOLTIP_ELEVATION = 4.dp
 
