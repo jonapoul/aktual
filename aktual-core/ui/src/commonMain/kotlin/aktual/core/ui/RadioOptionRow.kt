@@ -5,17 +5,22 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.theme.Colors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -36,9 +41,41 @@ fun RadioOptionRow(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
+) =
+  RadioOptionRow(
+    isSelected = isSelected,
+    onClick = onClick,
+    modifier = modifier,
+    enabled = enabled,
+  ) {
+    Text(text)
+  }
+
+/**
+ * [RadioOptionRow] with any [content] after the radio button. A plain `Text` in it takes the row's
+ * colour and weight. With [showRadioButton] false the row is a plain button with no radio, for
+ * lists where tapping an option does something other than picking it.
+ */
+@Composable
+fun RadioOptionRow(
+  isSelected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  showRadioButton: Boolean = true,
+  content: @Composable RowScope.() -> Unit,
 ) {
   val isChosen = isSelected && enabled
   val background by animateColorAsState(if (isChosen) colors.accentSubtle else Transparent)
+  val textColor =
+    when {
+      !enabled -> colors.textTertiary
+      isChosen -> colors.accentSubtleText
+      else -> colors.text
+    }
+  val textStyle =
+    typography.bodyLarge.copy(color = textColor, fontWeight = if (isChosen) Medium else null)
+
   Row(
     modifier =
       modifier
@@ -46,33 +83,36 @@ fun RadioOptionRow(
         .heightIn(min = MinRowHeight)
         .clip(CardShape)
         .background(background)
-        .selectable(
-          selected = isSelected,
-          enabled = enabled,
-          role = Role.RadioButton,
-          onClick = onClick,
+        .then(
+          if (showRadioButton) {
+            Modifier.selectable(
+              selected = isSelected,
+              enabled = enabled,
+              role = Role.RadioButton,
+              onClick = onClick,
+            )
+          } else {
+            Modifier.clickable(enabled = enabled, role = Button, onClick = onClick)
+          },
         )
         .padding(horizontal = RowPadding, vertical = Dimens.Medium),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(RowPadding),
   ) {
-    RadioButton(
-      selected = isSelected,
-      onClick = null,
-      enabled = enabled,
-      colors = colors.radioButton(),
-    )
-    Text(
-      text = text,
-      style = typography.bodyLarge,
-      color =
-        when {
-          !enabled -> colors.textTertiary
-          isChosen -> colors.accentSubtleText
-          else -> colors.text
-        },
-      fontWeight = if (isChosen) Medium else null,
-    )
+    if (showRadioButton) {
+      RadioButton(
+        selected = isSelected,
+        onClick = null,
+        enabled = enabled,
+        colors = colors.radioButton(),
+      )
+    }
+    CompositionLocalProvider(
+      LocalContentColor provides textColor,
+      LocalTextStyle provides textStyle,
+    ) {
+      content()
+    }
   }
 }
 

@@ -3,26 +3,24 @@ package aktual.prefs.ui.theme
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualSlidingToggleButton
-import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.SectionLabel
+import aktual.core.ui.SheetPage
 import aktual.prefs.vm.theme.CatalogOptions
 import aktual.prefs.vm.theme.DownloadFilter
 import aktual.prefs.vm.theme.ThemeFilter
 import aktual.prefs.vm.theme.ThemeSorting
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
@@ -45,10 +43,7 @@ private fun CatalogOptionsContent(
   onAction: OnAction<ThemeSettingsAction>,
   modifier: Modifier = Modifier,
 ) =
-  Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
+  SheetPage(modifier = modifier, title = Strings.settingsThemeSortFilter) {
     Section(Strings.commonSort) {
       AktualSlidingToggleButton(
         selected = options.sorting,
@@ -79,11 +74,10 @@ private fun CatalogOptionsContent(
   }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) =
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Text(text = title, fontSize = textSizes.smallPlus, color = colors.textSecondary)
-    content()
-  }
+private fun Section(title: String, content: @Composable () -> Unit) = Column {
+  SectionLabel(title)
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Large)) { content() }
+}
 
 private val SortingOptions = ThemeSorting.entries.toImmutableList()
 private val FilterOptions = ThemeFilter.entries.toImmutableList()

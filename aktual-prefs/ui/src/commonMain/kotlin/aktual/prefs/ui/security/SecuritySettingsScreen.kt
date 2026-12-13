@@ -12,6 +12,7 @@ import aktual.core.icons.material.Timer
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.SettingsHighlight
+import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.PortraitPreview
@@ -143,6 +144,7 @@ private fun LocationPermissionItem(hasPermission: Boolean, onRequest: () -> Unit
       title = Strings.settingsSecurityLocationDenied,
       subtitle = Strings.settingsSecurityLocationDeniedDesc,
       icon = AktualIcons.ExclamationOutline,
+      iconTint = colors.warningText,
       onClick = onRequest,
     )
   }

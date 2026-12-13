@@ -5,9 +5,11 @@ import aktual.core.icons.InformationOutline
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.disabledIf
 import aktual.core.ui.slider
+import aktual.core.ui.tabular
 import aktual.prefs.components.BasicPreferenceItem
 import aktual.prefs.vm.SliderPreference
 import androidx.compose.foundation.layout.Row
@@ -28,7 +30,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun SliderPreferenceItem(
@@ -92,12 +93,12 @@ internal fun SliderPreferenceItem(
         )
 
         val measurer = rememberTextMeasurer()
-        val style = LocalTextStyle.current
+        val style = LocalTextStyle.current.tabular()
         val result =
           remember(measurer, style) { measurer.measure("%.1f".format(MEASURE_VALUE), style) }
         val width = with(LocalDensity.current) { result.size.width.toDp() }
         Text(
-          modifier = Modifier.padding(horizontal = 8.dp).width(width),
+          modifier = Modifier.padding(horizontal = Dimens.Large).width(width),
           text = "%.1f".format(sliderState.value),
           textAlign = End,
           maxLines = 1,

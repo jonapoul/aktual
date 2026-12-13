@@ -6,15 +6,12 @@ import aktual.core.l10n.Strings
 import aktual.core.model.ThemeId
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.Chip
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.RowShape
-import aktual.core.ui.disabled
-import aktual.core.ui.disabledIf
-import aktual.core.ui.radioButton
+import aktual.core.ui.RadioOptionRow
 import aktual.prefs.components.PreferenceGroup
 import aktual.prefs.vm.theme.LocalTheme
 import aktual.prefs.vm.theme.ThemeSwatch
@@ -23,32 +20,19 @@ import aktual.theme.Colors
 import aktual.theme.DarkColors
 import aktual.theme.LightColors
 import aktual.theme.MidnightColors
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -110,10 +94,11 @@ private val BuiltInThemes: List<BuiltInTheme> by lazy {
   listOf(LightColors, DarkColors, MidnightColors).map { BuiltInTheme(it.id, it.swatch()) }
 }
 
+// Between groups of rows in a theme list
 @Composable
-private fun ThemeDivider() =
+internal fun ThemeDivider() =
   HorizontalDivider(
-    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+    modifier = Modifier.padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
     color = colors.settingsCardBorder,
   )
 
@@ -127,55 +112,21 @@ private fun ThemeItem(
   enabled: Boolean,
   onAction: OnAction<ThemeSettingsAction>,
 ) {
-  val isSelected = selectedId == id
-  val isChosen = isSelected && enabled
-  val backgroundColor by
-    animateColorAsState(
-      if (isChosen) colors.accentSubtle else Color.Transparent,
-    )
-
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .heightIn(min = 52.dp)
-        .clip(RowShape)
-        .background(backgroundColor, RowShape)
-        .selectable(
-          selected = isSelected,
-          enabled = enabled,
-          role = Role.RadioButton,
-          onClick = { onAction(SelectTheme(id)) },
-        )
-        .padding(start = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = CenterVertically,
+  RadioOptionRow(
+    isSelected = selectedId == id,
+    enabled = enabled,
+    onClick = { onAction(SelectTheme(id)) },
   ) {
-    RadioButton(
-      modifier = Modifier.padding(8.dp),
-      enabled = enabled,
-      selected = isSelected,
-      onClick = null,
-      colors = colors.radioButton(),
-    )
-
     Row(
       modifier = Modifier.weight(1f),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
       verticalAlignment = CenterVertically,
     ) {
       Text(
         modifier = Modifier.weight(1f, fill = false),
         text = name,
-        style = typography.bodyLarge,
-        fontWeight = if (isChosen) Medium else Normal,
         maxLines = 1,
         overflow = Ellipsis,
-        color =
-          when {
-            !enabled -> colors.settingsCardText.disabled
-            isChosen -> colors.accentSubtleText
-            else -> colors.settingsCardText
-          },
       )
 
       if (isLocal) {
@@ -183,7 +134,9 @@ private fun ThemeItem(
       }
     }
 
-    SwatchDots(swatch = swatch, enabled = enabled)
+    val palette =
+      remember(swatch) { persistentListOf(swatch.background, swatch.surface, swatch.accent) }
+    PaletteDots(palette = palette, enabled = enabled)
 
     AktualIconButton(
       imageVector = AktualIcons.CheveronRight,
@@ -192,27 +145,6 @@ private fun ThemeItem(
     )
   }
 }
-
-@Composable
-private fun SwatchDots(swatch: ThemeSwatch, enabled: Boolean) {
-  val dots = remember(swatch) { listOf(swatch.background, swatch.surface, swatch.accent) }
-  val ring = colors.settingsCardBackground
-  Row(horizontalArrangement = Arrangement.spacedBy(-DotOverlap)) {
-    dots.fastForEach { color ->
-      Box(
-        modifier =
-          Modifier.size(DotSize)
-            .background(color.disabledIf(!enabled), CircleShape)
-            .border(2.dp, ring, CircleShape),
-      )
-    }
-  }
-}
-
-private val DotSize = 18.dp
-
-// Each dot tucks under the one before it
-private val DotOverlap = 6.dp
 
 @Preview
 @Composable

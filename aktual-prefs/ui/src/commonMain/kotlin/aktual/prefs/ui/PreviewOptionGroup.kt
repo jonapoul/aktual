@@ -1,37 +1,19 @@
 package aktual.prefs.ui
 
-import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.radioButton
+import aktual.core.ui.RadioOptionRow
 import aktual.prefs.components.PreferenceGroup
 import aktual.prefs.vm.ListPreference
 import aktual.theme.Colors
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -94,53 +76,11 @@ private fun PreviewOptionRow(
   enabled: Boolean,
   onClick: () -> Unit,
   preview: (@Composable () -> Unit)?,
-) {
-  val background by
-    animateColorAsState(
-      if (isSelected && enabled) colors.accentSubtle else Transparent,
-    )
-  val contentColor =
-    when {
-      !enabled -> colors.textTertiary
-      isSelected -> colors.accentSubtleText
-      else -> colors.text
-    }
-  CompositionLocalProvider(LocalContentColor provides contentColor) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .heightIn(min = MinTouchHeight)
-          .clip(CardShape)
-          .background(background)
-          .selectable(
-            selected = isSelected,
-            enabled = enabled,
-            role = Role.RadioButton,
-            onClick = onClick,
-          )
-          .padding(horizontal = 8.dp, vertical = 4.dp),
-      verticalAlignment = CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      preview?.invoke()
-      Text(
-        text = label,
-        style = typography.bodyLarge,
-        color = contentColor,
-        fontWeight = if (isSelected) Medium else Normal,
-        modifier = Modifier.weight(1f),
-      )
-      RadioButton(
-        selected = isSelected,
-        onClick = null,
-        enabled = enabled,
-        colors = colors.radioButton(),
-      )
-    }
+) =
+  RadioOptionRow(isSelected = isSelected, enabled = enabled, onClick = onClick) {
+    preview?.invoke()
+    Text(text = label, modifier = Modifier.weight(1f))
   }
-}
-
-private val MinTouchHeight = 52.dp
 
 @Preview
 @Composable

@@ -2295,7 +2295,7 @@
   <string name="budget_missing_close">Close budget</string>
 
   <!-- settings -->
-  <string name="settings_toolbar">App Settings</string>
+  <string name="settings_toolbar">Settings</string>
   <string name="settings_budget_synced">Synced to every device using this budget.</string>
   <string name="settings_budget_unnamed">This budget</string>
   <string name="settings_budget_closed">Open a budget to change these. Each budget keeps its own, synced to every device using it.</string>
@@ -2382,7 +2382,7 @@
   <string name="settings_currency_desc">These affect how amounts are displayed throughout the application. Changing the currency will affect the number format, symbol position, and whether fractions are shown. These can be adjusted after the currency is set.</string>
   <string name="settings_currency_default">Default currency</string>
   <string name="settings_currency_search">Search currencies</string>
-  <string name="settings_currency_symbol_position">Symbol Position</string>
+  <string name="settings_currency_symbol_position">Symbol position</string>
   <string name="settings_currency_symbol_position_before">Before amount (e.g. %1$s)</string>
   <string name="settings_currency_symbol_position_after">After amount (e.g. %1$s)</string>
   <string name="settings_currency_add_space">Add space between amount and symbol</string>

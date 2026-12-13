@@ -65,6 +65,7 @@ fun BasicPreferenceItem(
   includeBackground: Boolean = true,
   backgroundColor: Color? = null,
   headerStyle: TextStyle = typography.bodyLarge,
+  iconTint: Color? = null,
   topRightContent: (@Composable BoxScope.() -> Unit)? = null,
   rightContent: (@Composable RowScope.() -> Unit)? = null,
   bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
@@ -114,8 +115,8 @@ fun BasicPreferenceItem(
       AnimatedIcon(
         modifier = Modifier.padding(start = Dimens.Large, end = Dimens.Medium).size(IconSize),
         imageVector = icon,
-        contentDescription = title,
-        tint = contentColor,
+        contentDescription = null,
+        tint = iconTint?.disabledIf(!enabled) ?: contentColor,
       )
     }
 
