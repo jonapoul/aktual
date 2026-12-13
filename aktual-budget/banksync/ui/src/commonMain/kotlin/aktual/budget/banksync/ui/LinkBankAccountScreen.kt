@@ -39,7 +39,6 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.formattedText
@@ -48,8 +47,7 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import aktual.core.ui.tableRow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,7 +72,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -384,9 +381,7 @@ private fun ExternalAccountRow(
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .clickable(enabled = enabled, onClick = onClick)
         .padding(BankSyncDS.itemCardPadding),
     horizontalArrangement = Arrangement.spacedBy(BankSyncDS.itemHorizontalSpacing),
