@@ -20,6 +20,7 @@ import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BasicTextButton
+import aktual.core.ui.CardRow
 import aktual.core.ui.CardShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipColors
@@ -30,6 +31,7 @@ import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.StuckHeaders
+import aktual.core.ui.card
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.redacted
@@ -71,7 +73,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -199,15 +200,10 @@ private fun SummaryCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .clip(CardShape)
-        .background(colors.background, CardShape)
-        .border(1.dp, colors.border, CardShape)
-        .clickable(onClickLabel = label, role = Button, onClick = onClick)
-        .padding(12.dp),
+  CardRow(
+    modifier = modifier.fillMaxWidth(),
+    onClick = onClick,
+    onClickLabel = label,
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
@@ -878,9 +874,8 @@ private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) 
     modifier =
       modifier
         .fillMaxWidth()
-        .background(colors.background, CardShape)
-        .border(1.dp, colors.border, CardShape)
-        .padding(12.dp)
+        .card(colors)
+        .padding(Dimens.VeryLarge)
         .shimmer(shimmer),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
