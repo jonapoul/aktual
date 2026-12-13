@@ -88,6 +88,7 @@ internal fun BankSyncAccountItem(
         style = typography.bodyMedium,
         fontWeight = SemiBold,
         color = if (account.name != null) colors.tableText else colors.textTertiary,
+        fontStyle = if (account.name == null) Italic else null,
         maxLines = 1,
         overflow = Ellipsis,
       )
@@ -97,6 +98,7 @@ internal fun BankSyncAccountItem(
           text = account.bankName ?: Strings.bankSyncUnknownBank,
           style = typography.bodySmall,
           color = colors.textTertiary,
+          fontStyle = if (account.bankName == null) Italic else null,
           maxLines = 1,
           overflow = Ellipsis,
         )
