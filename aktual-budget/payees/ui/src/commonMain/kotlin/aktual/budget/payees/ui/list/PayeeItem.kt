@@ -79,7 +79,7 @@ internal fun PayeeItem(
             query = query,
           ),
         style = typography.bodyLarge,
-        color = if (payee.isTransfer) colors.textSecondary else colors.text,
+        color = if (payee.isTransfer) colors.tableTextSubdued else colors.tableText,
         maxLines = 1,
         overflow = Ellipsis,
       )
@@ -87,7 +87,7 @@ internal fun PayeeItem(
       Text(
         text = Plurals.payeesNumTransactions(payee.numTransactions, payee.numTransactions),
         style = typography.bodySmall,
-        color = colors.textTertiary,
+        color = colors.tableTextLight,
       )
     }
 
