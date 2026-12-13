@@ -37,6 +37,7 @@ import aktual.core.ui.formattedText
 import aktual.core.ui.redacted
 import aktual.core.ui.stringLong
 import aktual.core.ui.stuckHeader
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -270,7 +271,7 @@ private fun Headline(headline: SummaryHeadline, modifier: Modifier = Modifier) {
     )
     Text(
       text = headline.amount.formattedText(includeSign = true),
-      style = typography.headlineSmall.tabularFigures(),
+      style = typography.headlineSmall.tabular(),
       fontWeight = SemiBold,
       color = headline.color,
       maxLines = 1,
@@ -944,12 +945,10 @@ private val ShimmerGroupWidths =
 
 private val ShimmerIncomeWidths = persistentListOf(48.dp, 72.dp)
 
-internal fun TextStyle.tabularFigures() = copy(fontFeatureSettings = "tnum")
-
 internal val TabularFigures: TextStyle
   @Composable
   @ReadOnlyComposable
-  get() = TextStyle(fontFamily = fontFamily, fontFeatureSettings = "tnum")
+  get() = TextStyle(fontFamily = fontFamily).tabular()
 
 internal val TopShape = CardShape.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
 private val CategoryInset = BudgetDS.categoryIndent - BudgetDS.rowPadding
