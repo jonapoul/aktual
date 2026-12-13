@@ -380,7 +380,7 @@ private fun HistoryCard(
               }
             },
           text = point.month.stringShort().take(MONTH_LABEL_LENGTH),
-          fontSize = textSizes.extraSmall,
+          fontSize = textSizes.small,
           fontWeight = if (isSelected) SemiBold else Normal,
           color = if (isSelected) colors.text else colors.textTertiary,
           textAlign = Center,
