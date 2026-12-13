@@ -31,6 +31,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +45,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -147,7 +147,7 @@ private fun BankSyncProviderSetupContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScroll(scrollState)
+        .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
