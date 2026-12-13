@@ -144,7 +144,7 @@ private fun InfoButtonItem(
 }
 
 private val ItemPadding = 8.dp
-private val ItemHeight = 50.dp
+private val ItemHeight = 48.dp
 
 @Composable
 @Preview(name = "Narrow", widthDp = 300)

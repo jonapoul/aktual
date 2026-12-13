@@ -197,19 +197,19 @@ private fun InfoHeader(year: Int, modifier: Modifier = Modifier) {
   CardRow(
     modifier = modifier.fillMaxWidth(),
     shape = RounderCardShape,
-    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+    contentPadding = PaddingValues(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = CenterVertically,
   ) {
     val appName = Strings.appName
 
     Image(
-      modifier = Modifier.size(50.dp),
+      modifier = Modifier.size(48.dp),
       painter = Drawables.appIcon192,
       contentDescription = appName,
     )
 
-    HorizontalSpacer(10.dp)
+    HorizontalSpacer(Dimens.VeryLarge)
 
     Column(
       horizontalAlignment = CenterHorizontally,
@@ -325,7 +325,7 @@ private fun BuildStateItem(
 }
 
 private val ItemPadding = 8.dp
-private val ItemHeight = 50.dp
+private val ItemHeight = 48.dp
 
 @PortraitPreview
 @LandscapePreview
