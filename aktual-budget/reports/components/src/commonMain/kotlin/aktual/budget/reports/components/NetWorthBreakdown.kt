@@ -138,7 +138,8 @@ private fun BreakdownRow(
   amountColor: Color = colors.text,
 ) =
   Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     if (dot != null) {

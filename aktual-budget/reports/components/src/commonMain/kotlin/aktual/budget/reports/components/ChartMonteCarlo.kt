@@ -76,7 +76,10 @@ internal fun MonteCarloChart(
     Chart(modifier = chartModifier, data = data, zoom = zoom)
 
     if (!compact) {
-      MonteCarloSummary(data, Modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium))
+      MonteCarloSummary(
+        data,
+        Modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
+      )
     }
   }
 

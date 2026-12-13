@@ -70,7 +70,10 @@ fun FormulaChart(
     val text = data.output.displayString()
     val color = data.resolveColor() ?: if (data.output is Failure) colors.errorText else colors.text
     val style = typography.displayLarge.copy(textAlign = Center, lineHeight = 1.em)
-    Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(Dimens.Large), contentAlignment = Center) {
+    Box(
+      modifier = Modifier.weight(1f).fillMaxWidth().padding(Dimens.Large),
+      contentAlignment = Center,
+    ) {
       if (data.fontSizeMode == Static) {
         Text(
           text = text.redacted(),

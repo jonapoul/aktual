@@ -246,7 +246,10 @@ private fun AmountRow(
         .padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
-    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
+    Column(
+      modifier = Modifier.weight(1f),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Small),
+    ) {
       Text(
         text = name,
         color = nameColor,

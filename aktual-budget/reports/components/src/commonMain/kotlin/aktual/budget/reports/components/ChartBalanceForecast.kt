@@ -99,7 +99,8 @@ internal fun BalanceForecastChart(
 
     if (!compact && data.items.isNotEmpty()) {
       Text(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
+        modifier =
+          Modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
         text = data.summary(),
         style = typography.bodySmall,
         color = colors.textTertiary,
