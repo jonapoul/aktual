@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
 import androidx.compose.foundation.background
@@ -94,7 +95,7 @@ private fun Header(
   modifier: Modifier = Modifier,
 ) {
   Row(
-    modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).fillMaxWidth(),
+    modifier = modifier.padding(ChartHeaderPadding).fillMaxWidth(),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -126,7 +127,7 @@ private fun Header(
       )
 
       if (age != null) {
-        VerticalSpacer(4.dp)
+        VerticalSpacer(Dimens.Medium)
         Text(
           text = data.trend.string(),
           textAlign = End,
@@ -136,7 +137,7 @@ private fun Header(
       }
 
       if (data.insufficientData) {
-        VerticalSpacer(2.dp)
+        VerticalSpacer(Dimens.Small)
         Text(
           text = Strings.reportsAgeOfMoneyIncomplete,
           textAlign = End,

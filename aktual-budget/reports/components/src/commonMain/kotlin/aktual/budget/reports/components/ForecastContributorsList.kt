@@ -17,6 +17,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
@@ -63,7 +64,7 @@ internal fun ForecastContributorsSheet(
 ) =
   AktualModalBottomSheet(modifier = modifier, onDismissRequest = onDismiss) {
     ForecastContributorsList(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.VeryLarge),
       contributors = contributors,
       onEditSchedule = onEditSchedule,
     )
@@ -78,20 +79,20 @@ internal fun ForecastContributorsList(
 ) =
   Column(modifier = modifier.verticalScrollWithBar()) {
     Text(
-      modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+      modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
       text = Strings.reportsBalanceForecastContributorsTitle,
       style = typography.bodyLarge,
       fontWeight = Bold,
     )
 
     Text(
-      modifier = Modifier.padding(horizontal = 4.dp),
+      modifier = Modifier.padding(horizontal = Dimens.Medium),
       text = Strings.reportsBalanceForecastContributorsDescription,
       color = colors.textTertiary,
       style = typography.bodySmall,
     )
 
-    VerticalSpacer(8.dp)
+    VerticalSpacer(Dimens.Large)
 
     AmountRow(name = Strings.reportsBalanceForecastOpening, amount = contributors.openingBalance)
     AmountRow(
@@ -110,7 +111,7 @@ internal fun ForecastContributorsList(
       isBold = true,
     )
 
-    VerticalSpacer(12.dp)
+    VerticalSpacer(Dimens.VeryLarge)
 
     ContributorsTable(
       title = Strings.reportsBalanceForecastInflows,
@@ -118,7 +119,7 @@ internal fun ForecastContributorsList(
       onEditSchedule = onEditSchedule,
     )
 
-    VerticalSpacer(12.dp)
+    VerticalSpacer(Dimens.VeryLarge)
 
     ContributorsTable(
       title = Strings.reportsBalanceForecastOutflows,
@@ -129,7 +130,7 @@ internal fun ForecastContributorsList(
     val transfers = contributors.internalTransferCount
     if (transfers > 0) {
       Text(
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
         text = Plurals.reportsBalanceForecastInternalTransfers(transfers, transfers),
         color = colors.textTertiary,
         style = typography.bodySmall,
@@ -153,7 +154,7 @@ private fun ContributorsTable(
     val remaining = contributors.drop(visible.size)
 
     Text(
-      modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+      modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
       text = title,
       style = typography.bodyMedium,
       fontWeight = Bold,
@@ -178,7 +179,7 @@ private fun ContributorsTable(
 
     if (contributors.isEmpty()) {
       Text(
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
         text = Strings.reportsBalanceForecastNoContributors,
         color = colors.textTertiary,
         style = typography.bodyMedium,
@@ -196,7 +197,7 @@ private fun ContributorsTable(
       BasicTextButton(
         border = BorderStroke(Hairline, colors.buttonNormalBorder),
         style = typography.buttonTextStyle,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
         text =
           if (showAll) {
             Strings.reportsBalanceForecastShowTop
@@ -242,10 +243,13 @@ private fun AmountRow(
       modifier
         .fillMaxWidth()
         .then(if (onClickName == null) Modifier else Modifier.clickable(onClick = onClickName))
-        .padding(horizontal = 4.dp, vertical = 4.dp),
+        .padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
-    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(
+      modifier = Modifier.weight(1f),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Small),
+    ) {
       Text(
         text = name,
         color = nameColor,
@@ -260,7 +264,7 @@ private fun AmountRow(
       }
     }
 
-    HorizontalSpacer(8.dp)
+    HorizontalSpacer(Dimens.Large)
 
     Text(
       text = amount.formattedText(includeSign = includeSign),
@@ -289,7 +293,7 @@ private fun AmountRow(
 
 private const val TOP_COUNT = 5
 private val CHEVRON_SIZE = 16.dp
-private val CHEVRON_PADDING = 4.dp
+private val CHEVRON_PADDING = Dimens.Medium
 
 @Preview
 @Composable

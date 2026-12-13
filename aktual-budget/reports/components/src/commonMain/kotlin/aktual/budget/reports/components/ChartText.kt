@@ -12,6 +12,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.verticalScrollWithBar
@@ -63,7 +64,7 @@ internal fun TextChart(
   modifier: Modifier = Modifier,
 ) {
   val compact = LocalCompactChart.current
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
     val editState =
       rememberSaveable(data, saver = TextFieldState.Saver) { TextFieldState(data.content) }
@@ -201,7 +202,7 @@ private fun TextChartButtons(
 ) =
   Row(
     modifier = modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     if (isEditing) {
       if (hasChanges) {
@@ -363,7 +364,7 @@ private val MARKDOWN_1 =
               .fillMaxWidth()
               .background(MaterialTheme.colors.surface)
               .verticalScroll(scrollState)
-              .padding(8.dp)
+              .padding(Dimens.Large)
       ) {
           BasicTextField(
               value = text,

@@ -9,6 +9,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.plainTextClipEntry
 import aktual.core.ui.verticalScrollWithBar
@@ -35,7 +36,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun UnsupportedChart(data: UnsupportedData, modifier: Modifier = Modifier) =
-  Column(modifier = modifier.padding(4.dp)) {
+  Column(modifier = modifier.padding(Dimens.Medium)) {
     val type = data.type.string()
     Text(text = data.name ?: type, overflow = Ellipsis, maxLines = 1)
     if (data.name != null) {
@@ -43,7 +44,7 @@ internal fun UnsupportedChart(data: UnsupportedData, modifier: Modifier = Modifi
     }
 
     Box(
-      modifier = Modifier.fillMaxWidth().weight(1f).padding(16.dp),
+      modifier = Modifier.fillMaxWidth().weight(1f).padding(Dimens.Huge),
       contentAlignment = Center,
     ) {
       Text(

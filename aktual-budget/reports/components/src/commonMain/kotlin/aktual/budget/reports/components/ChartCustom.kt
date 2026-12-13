@@ -28,6 +28,7 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedText
 import aktual.core.ui.verticalScrollWithBar
@@ -39,9 +40,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -75,9 +74,9 @@ internal fun CustomChart(
     val compact = LocalCompactChart.current
     if (includeHeader) {
       if (compact) {
-        CompactHeader(modifier = Modifier.padding(4.dp).fillMaxWidth(), data = data)
+        CompactHeader(modifier = Modifier.padding(Dimens.Medium).fillMaxWidth(), data = data)
       } else {
-        RegularHeader(modifier = Modifier.padding(4.dp).fillMaxWidth(), data = data)
+        RegularHeader(modifier = Modifier.padding(Dimens.Medium).fillMaxWidth(), data = data)
       }
     }
 
@@ -110,7 +109,7 @@ internal fun CustomChart(
     }
 
     if (!compact && data.config.hasLegend() && bars.isNotEmpty()) {
-      Legend(modifier = Modifier.padding(top = 8.dp).fillMaxWidth(), bars = bars)
+      Legend(modifier = Modifier.padding(top = Dimens.Large).fillMaxWidth(), bars = bars)
     }
   }
 
@@ -147,13 +146,8 @@ private fun CompactHeader(
   data: CustomData,
   modifier: Modifier = Modifier,
 ) =
-  Row(modifier = modifier.fillMaxWidth()) {
-    Text(
-      modifier = Modifier.weight(1f),
-      text = data.title,
-      overflow = Ellipsis,
-    )
-
+  Column(modifier = modifier.fillMaxWidth()) {
+    Text(text = data.title, overflow = Ellipsis)
     DateRangeText(dateRange(data.config.dates))
   }
 
@@ -171,7 +165,7 @@ private fun RegularHeader(
 
     Text(
       text = data.totals[data.config.balanceType.metric].formattedText(),
-      style = typography.titleMedium,
+      style = typography.bodyLarge,
     )
   }
 
@@ -194,17 +188,6 @@ private fun Legend(
 ) =
   AnimatedFlowRow(modifier = modifier.heightIn(max = LegendMaxHeight).verticalScrollWithBar()) {
     bars.fastForEach { bar -> item(key = bar.name) { LegendItem(bar.name, bar.color) } }
-  }
-
-@Composable
-private fun LegendItem(text: String, color: Color, modifier: Modifier = Modifier) =
-  Row(modifier = modifier, verticalAlignment = CenterVertically) {
-    Box(modifier = Modifier.size(12.dp).background(color, CircleShape))
-    Text(
-      modifier = Modifier.padding(start = 4.dp),
-      text = text,
-      style = typography.bodySmall,
-    )
   }
 
 private val LegendMaxHeight = 96.dp

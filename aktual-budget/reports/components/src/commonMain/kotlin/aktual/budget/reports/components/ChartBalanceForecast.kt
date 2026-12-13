@@ -10,6 +10,7 @@ import aktual.core.ui.BasicTextButton
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
@@ -98,7 +99,8 @@ internal fun BalanceForecastChart(
 
     if (!compact && data.items.isNotEmpty()) {
       Text(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier =
+          Modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
         text = data.summary(),
         style = typography.bodySmall,
         color = colors.textTertiary,
@@ -140,7 +142,7 @@ private fun Header(
   modifier: Modifier = Modifier,
 ) =
   Row(
-    modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).fillMaxWidth(),
+    modifier = modifier.padding(ChartHeaderPadding).fillMaxWidth(),
     verticalAlignment = CenterVertically,
   ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -166,7 +168,7 @@ private fun Header(
         color = if (ending.isPositive()) colors.text else colors.errorText,
       )
 
-      VerticalSpacer(4.dp)
+      VerticalSpacer(Dimens.Medium)
 
       Text(
         text = Strings.commonEndingBalance,
@@ -178,7 +180,7 @@ private fun Header(
       // Like upstream, the low point only shows when it isn't the ending balance
       val lowest = remember(data) { data.items.entries.minBy { it.value } }
       if (lowest.key != data.items.keys.last()) {
-        VerticalSpacer(2.dp)
+        VerticalSpacer(Dimens.Small)
         Text(
           text = Strings.reportsBalanceForecastLow(lowest.value.formattedString()).redacted(),
           textAlign = End,
@@ -191,7 +193,7 @@ private fun Header(
 
 @Composable
 private fun Empty(modifier: Modifier = Modifier) =
-  Box(modifier = modifier.padding(16.dp), contentAlignment = Center) {
+  Box(modifier = modifier.padding(Dimens.Huge), contentAlignment = Center) {
     Text(
       text = Strings.reportsBalanceForecastEmpty,
       textAlign = Center,

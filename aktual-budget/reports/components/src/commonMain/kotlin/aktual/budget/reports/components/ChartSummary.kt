@@ -27,6 +27,7 @@ import aktual.core.ui.CardShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
@@ -134,7 +135,7 @@ private fun CompactAmount(
   modifier: Modifier = Modifier,
 ) {
   ScaleToFitText(
-    modifier = modifier.padding(16.dp),
+    modifier = modifier.padding(Dimens.Huge),
     style = summaryTextStyle(),
     color =
       when {
@@ -152,7 +153,7 @@ private fun CompactPercent(
   modifier: Modifier = Modifier,
 ) {
   ScaleToFitText(
-    modifier = modifier.padding(16.dp),
+    modifier = modifier.padding(Dimens.Huge),
     style = summaryTextStyle(),
     color = if (percent == Zero) colors.reportsNumberNeutral else colors.reportsNumberPositive,
     text = percent.toString(decimalPlaces = 2),
@@ -182,7 +183,7 @@ private fun RegularPerMonth(
       Column(
         modifier = Modifier.weight(1f, fill = false).width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -203,14 +204,14 @@ private fun RegularPerMonth(
         )
       }
 
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
       Equals()
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
 
       Column(
         modifier = Modifier.width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Text(
           modifier = Modifier.fillMaxWidth(),
@@ -250,7 +251,7 @@ private fun RegularPerYear(
       Column(
         modifier = Modifier.weight(1f, fill = false).width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -271,14 +272,14 @@ private fun RegularPerYear(
         )
       }
 
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
       Equals()
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
 
       Column(
         modifier = Modifier.width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Text(
           modifier = Modifier.fillMaxWidth(),
@@ -318,7 +319,7 @@ private fun RegularPerTransaction(
       Column(
         modifier = Modifier.weight(1f, fill = false).width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -339,14 +340,14 @@ private fun RegularPerTransaction(
         )
       }
 
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
       Equals()
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
 
       Column(
         modifier = Modifier.width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Text(
           modifier = Modifier.fillMaxWidth(),
@@ -387,7 +388,7 @@ private fun RegularPercent(
       Column(
         modifier = Modifier.weight(1f, fill = false).width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -410,14 +411,14 @@ private fun RegularPercent(
         }
       }
 
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
       Equals()
-      HorizontalSpacer(10.dp)
+      HorizontalSpacer(Dimens.VeryLarge)
 
       Column(
         modifier = Modifier.width(Max),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         Text(
           modifier = Modifier.fillMaxWidth(),
@@ -472,7 +473,7 @@ private fun Result(
     verticalAlignment = CenterVertically,
   ) {
     Equals()
-    HorizontalSpacer(10.dp)
+    HorizontalSpacer(Dimens.VeryLarge)
     Box(modifier = Modifier.width(250.dp)) { content() }
   }
 
@@ -485,7 +486,7 @@ private fun ShowAs(
   Row(modifier = modifier.wrapContentSize(), verticalAlignment = CenterVertically) {
     Text(text = Strings.reportsSummaryShowAs)
 
-    HorizontalSpacer(5.dp)
+    HorizontalSpacer(Dimens.Medium)
 
     val chartTypeMap: ImmutableMap<String, SummaryChartType> =
       SummaryChartType.entries.associateBy { it.label() }.toImmutableMap()
@@ -544,7 +545,7 @@ private fun DivisorCheckbox(
       colors = colors.checkbox(),
     )
 
-    HorizontalSpacer(4.dp)
+    HorizontalSpacer(Dimens.Medium)
 
     Text(
       modifier = Modifier.weight(1f),
@@ -575,7 +576,7 @@ private fun FilterDisplay(filter: SummaryFilter) =
       Column(
         modifier = Modifier.weight(1f, fill = false),
         horizontalAlignment = CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
       ) {
         if (conditions.size > 1) {
           Text(

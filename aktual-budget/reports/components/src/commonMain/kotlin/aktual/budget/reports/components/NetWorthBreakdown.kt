@@ -7,18 +7,15 @@ import aktual.budget.reports.vm.NetWorthData
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.formattedText
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight.Companion.Bold
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -93,7 +89,7 @@ internal fun NetWorthBreakdownList(
   val monthStrings = monthStringsMap()
   Column(modifier = modifier.verticalScrollWithBar()) {
     Text(
-      modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+      modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
       text = periodLabel(data.interval, period, monthStrings),
       style = typography.bodyLarge,
       fontWeight = Bold,
@@ -112,7 +108,7 @@ internal fun NetWorthBreakdownList(
 
     if (breakdown.rows.isNotEmpty()) {
       HorizontalDivider(
-        modifier = Modifier.padding(vertical = 4.dp),
+        modifier = Modifier.padding(vertical = Dimens.Medium),
       )
     }
 
@@ -124,7 +120,7 @@ internal fun NetWorthBreakdownList(
         name = Strings.reportsNetWorthChange,
         amount = change,
         includeSign = true,
-        amountColor = if (change.isPositive()) colors.noticeText else colors.errorText,
+        amountColor = colors.amountColor(change),
       )
     }
   }
@@ -142,12 +138,13 @@ private fun BreakdownRow(
   amountColor: Color = colors.text,
 ) =
   Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {
     if (dot != null) {
-      Box(modifier = Modifier.size(10.dp).background(dot.copy(alpha = alpha), CircleShape))
-      HorizontalSpacer(8.dp)
+      LegendDot(dot.copy(alpha = alpha))
+      HorizontalSpacer(LegendDotGap)
     }
 
     Text(
@@ -160,7 +157,7 @@ private fun BreakdownRow(
       overflow = Ellipsis,
     )
 
-    HorizontalSpacer(8.dp)
+    HorizontalSpacer(Dimens.Large)
 
     Text(
       text = amount.formattedText(includeSign = includeSign),

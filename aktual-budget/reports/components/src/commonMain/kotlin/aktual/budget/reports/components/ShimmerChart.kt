@@ -22,7 +22,7 @@ import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 
 val ChartHeight = 200.dp
-val ChartPadding = 8.dp
+val ChartPadding = Dimens.Large
 
 /** Keep in sync with ReportCard on the dashboard */
 @Composable

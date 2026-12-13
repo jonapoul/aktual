@@ -8,6 +8,7 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.VerticalSpacer
@@ -28,7 +29,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.Month
@@ -104,7 +104,7 @@ private fun DateRangeTypeButton(
 ) = AktualButton(modifier = modifier, text = type.string(), onClick = { onClick(type) })
 
 private const val MONTH_PICKER_WEIGHT = 1.5f
-private val SPACING = 8.dp
+private val SPACING = Dimens.Large
 
 @Composable
 private fun DateRangeMode.string() =
@@ -118,7 +118,7 @@ private fun DateRangeMode.string() =
 private fun PreviewChartDateConfig(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
     ChartDateConfig(
-      modifier = Modifier.padding(8.dp),
+      modifier = Modifier.padding(Dimens.Large),
       onNewConfig = {},
       onDateRangeType = {},
       config =

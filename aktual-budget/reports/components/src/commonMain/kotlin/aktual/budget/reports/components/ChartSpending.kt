@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.WrapWidthTable
@@ -18,7 +19,6 @@ import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.stringShort
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,9 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -70,11 +67,7 @@ internal fun SpendingChart(
     val compact = LocalCompactChart.current
     if (includeHeader) {
       if (compact) {
-        CompactHeader(
-          modifier =
-            Modifier.padding(start = HEADER_PADDING, end = HEADER_PADDING, top = HEADER_PADDING),
-          data = data,
-        )
+        CompactHeader(modifier = Modifier.padding(ChartHeaderPadding), data = data)
       } else {
         RegularLegend(data = data)
       }
@@ -205,7 +198,7 @@ private fun RegularLegend(
 
     val style = typography.bodySmall.copy(textAlign = End)
     val mtdSpending = calculateMtdSpending(data)
-    val padding = PaddingValues(horizontal = 4.dp)
+    val padding = PaddingValues(horizontal = Dimens.Medium)
 
     WrapWidthTable(
       modifier = Modifier.heightIn(max = 200.dp),
@@ -236,16 +229,6 @@ private fun calculateMtdSpending(data: SpendingData): MtdSpending {
 }
 
 @Composable
-private fun LegendItem(text: String, color: Color, modifier: Modifier = Modifier) =
-  Row(modifier = modifier, verticalAlignment = CenterVertically) {
-    Box(modifier = Modifier.size(12.dp).background(color, CircleShape))
-
-    HorizontalSpacer(4.dp)
-
-    Text(text = text, style = typography.bodySmall)
-  }
-
-@Composable
 private fun SpendingComparison.string() =
   when (this) {
     Average -> Strings.reportsSpendingAverage
@@ -254,7 +237,6 @@ private fun SpendingComparison.string() =
   }
 
 private const val END_DAY = 28
-private val HEADER_PADDING = 8.dp
 
 private suspend fun CartesianChartModelProducer.populate(data: SpendingData, zoom: XRange?) =
   with(data) {

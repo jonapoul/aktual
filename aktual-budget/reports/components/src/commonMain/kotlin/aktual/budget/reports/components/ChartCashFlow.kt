@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.WrapWidthTable
 import aktual.core.ui.formattedString
@@ -221,7 +222,7 @@ private fun RegularHeader(
   zoom: ChartZoomState,
   modifier: Modifier = Modifier,
 ) =
-  Row(modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).fillMaxWidth()) {
+  Row(modifier = modifier.padding(ChartHeaderPadding).fillMaxWidth()) {
     DateRangeText(
       modifier = Modifier.weight(1f),
       text = dateRange(data.items.keys),
@@ -230,8 +231,8 @@ private fun RegularHeader(
       color = colors.text,
     )
 
-    val padding = PaddingValues(horizontal = 2.dp)
-    val normalStyle = typography.labelMedium.copy(textAlign = Start, color = colors.text)
+    val padding = PaddingValues(horizontal = Dimens.Small)
+    val normalStyle = typography.bodySmall.copy(textAlign = Start, color = colors.text)
     val boldStyle = normalStyle.copy(textAlign = End, fontWeight = W600)
     val summaryData = summaryData(data)
 
@@ -260,7 +261,7 @@ private fun RegularHeader(
         text = summaryData.net.formattedText(includeSign = true),
         textAlign = End,
         style = boldStyle,
-        color = if (summaryData.net.isPositive()) colors.noticeText else colors.errorText,
+        color = colors.amountColor(summaryData.net),
       )
     }
   }
@@ -270,7 +271,7 @@ private fun CompactHeader(
   data: CashFlowData,
   modifier: Modifier = Modifier,
 ) =
-  Row(modifier = modifier.padding(4.dp), verticalAlignment = CenterVertically) {
+  Row(modifier = modifier.padding(Dimens.Medium), verticalAlignment = CenterVertically) {
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = data.title ?: Strings.reportsChooseTypeCashFlow,
@@ -282,7 +283,7 @@ private fun CompactHeader(
     val netFlow = calculateNetFlow(data)
     Text(
       text = netFlow.formattedText(includeSign = true),
-      color = if (netFlow.isPositive()) colors.noticeText else colors.errorText,
+      color = colors.amountColor(netFlow),
       overflow = Ellipsis,
     )
   }

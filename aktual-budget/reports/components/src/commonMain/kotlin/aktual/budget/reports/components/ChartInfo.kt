@@ -20,6 +20,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.Dimens
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -117,11 +117,11 @@ fun ChartInfoSheet(
         Modifier.testTag(ChartTags.ChartInfoSheet)
           .fillMaxWidth()
           .verticalScrollWithBar()
-          .padding(horizontal = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+          .padding(horizontal = Dimens.Huge),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Huge),
     ) {
       info.fastForEach { item ->
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
           Text(text = item.title, fontWeight = Bold, style = typography.bodyLarge)
           Text(text = item.text, style = typography.bodyMedium)
         }

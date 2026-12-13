@@ -9,6 +9,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.WrapWidthTable
 import aktual.core.ui.formattedString
@@ -87,7 +88,7 @@ private fun CompactHeader(
   data: BudgetAnalysisData,
   modifier: Modifier = Modifier,
 ) =
-  Row(modifier = modifier.padding(4.dp), verticalAlignment = CenterVertically) {
+  Row(modifier = modifier.padding(Dimens.Medium), verticalAlignment = CenterVertically) {
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = data.title ?: Strings.reportsChooseTypeBudgetAnalysis,
@@ -98,7 +99,7 @@ private fun CompactHeader(
 
     Text(
       text = data.endingBalance.formattedText(),
-      color = data.endingBalance.color(),
+      color = colors.amountColor(data.endingBalance),
       overflow = Ellipsis,
     )
   }
@@ -109,7 +110,7 @@ private fun RegularHeader(
   zoom: ChartZoomState,
   modifier: Modifier = Modifier,
 ) =
-  Row(modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).fillMaxWidth()) {
+  Row(modifier = modifier.padding(ChartHeaderPadding).fillMaxWidth()) {
     DateRangeText(
       modifier = Modifier.weight(1f),
       text = dateRange(data.items.keys),
@@ -118,8 +119,8 @@ private fun RegularHeader(
       color = colors.text,
     )
 
-    val padding = PaddingValues(horizontal = 2.dp)
-    val normalStyle = typography.labelMedium.copy(textAlign = Start, color = colors.text)
+    val padding = PaddingValues(horizontal = Dimens.Small)
+    val normalStyle = typography.bodySmall.copy(textAlign = Start, color = colors.text)
     val boldStyle = normalStyle.copy(textAlign = End, fontWeight = W600)
 
     WrapWidthTable(
@@ -145,10 +146,6 @@ private fun RegularHeader(
       paddings = persistentListOf(padding, padding),
     )
   }
-
-@Composable
-@ReadOnlyComposable
-private fun Amount.color(): Color = if (isPositive()) colors.noticeText else colors.errorText
 
 private enum class Series {
   Budgeted,
