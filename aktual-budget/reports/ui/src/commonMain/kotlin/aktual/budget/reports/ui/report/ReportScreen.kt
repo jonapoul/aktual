@@ -28,6 +28,7 @@ import aktual.budget.reports.vm.withSummaryType
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Tuning
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.ZoomOut
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
@@ -45,6 +46,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.EditFabs
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.OnAction
@@ -368,9 +370,13 @@ private fun ReportContent(
       Loading -> LoadingScreen(contentModifier)
 
       NotFound ->
-        Box(modifier = contentModifier, contentAlignment = Center) {
-          Text(text = Strings.reportsNotFound)
-        }
+        FailureScreen(
+          modifier = contentModifier,
+          title = Strings.reportsNotFound,
+          reason = null,
+          action = null,
+          icon = MaterialIcons.SearchOff,
+        )
 
       // Shown by their own screens instead
       MonteCarlo,
