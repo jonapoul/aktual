@@ -17,6 +17,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.abs
@@ -53,7 +54,10 @@ fun screenshot(
     interact()
     waitForIdle()
     // The whole surface, so dialogs and popups in their own roots are included
-    val image = if (fitContent) onNodeWithTag(CONTENT_TAG).captureToImage() else captureToImage()
+    val contentNode = onNodeWithTag(CONTENT_TAG)
+    // A real Dialog draws in its own root, leaving nothing to crop to
+    val hasContentSize = contentNode.fetchSemanticsNode().size != IntSize.Zero
+    val image = if (fitContent && hasContentSize) contentNode.captureToImage() else captureToImage()
     val bitmap = image.asSkiaBitmap()
     val bytes = Image.makeFromBitmap(bitmap).encodeToData(PNG)?.bytes
     val file = outputDir.resolve("$name.png").absoluteFile
