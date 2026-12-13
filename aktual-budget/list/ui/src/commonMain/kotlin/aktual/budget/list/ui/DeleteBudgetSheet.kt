@@ -14,6 +14,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RounderCardShape
+import aktual.core.ui.SheetPage
 import aktual.core.ui.radioButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,12 +87,25 @@ private fun DeleteBudgetSheetContent(
       Remote -> Strings.listBudgetsDeleteConfirmServer
     }
 
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+  SheetPage(
+    title = Strings.commonDeleteTitle(budget.name),
+    buttons = {
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        text = Strings.commonCancel,
+        variant = Secondary,
+        onClick = onCancel,
+      )
+      AktualButton(
+        modifier = Modifier.weight(1f),
+        kind = Destructive,
+        text = confirmText,
+        isLoading = isDeleting,
+        isEnabled = target != None,
+        onClick = { onDelete(target) },
+      )
+    },
   ) {
-    Text(text = Strings.commonDeleteTitle(budget.name), style = typography.headlineSmall)
-
     val groupDescription = Strings.listBudgetsDeleteWhere
     Column(
       modifier = Modifier.selectableGroup().semantics { contentDescription = groupDescription },
@@ -114,26 +128,6 @@ private fun DeleteBudgetSheetContent(
           onClick = { target = Remote },
         )
       }
-    }
-
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
-    ) {
-      AktualButton(
-        modifier = Modifier.weight(1f),
-        text = Strings.commonCancel,
-        variant = Secondary,
-        onClick = onCancel,
-      )
-      AktualButton(
-        modifier = Modifier.weight(1f),
-        kind = Destructive,
-        text = confirmText,
-        isLoading = isDeleting,
-        isEnabled = target != None,
-        onClick = { onDelete(target) },
-      )
     }
   }
 }
