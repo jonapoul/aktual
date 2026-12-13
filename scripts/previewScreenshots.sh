@@ -60,10 +60,6 @@ render() {
   ./gradlew "${tasks[@]}"
   rm -rf "${out:?}"
   mkdir -p "$out"
-  # Commits from before the tasks were cached render straight into build/preview-screenshots
-  if [[ -d build/preview-screenshots && "$(realpath build/preview-screenshots)" != "$(realpath -m "$out")" ]]; then
-    cp -r build/preview-screenshots/. "$out/"
-  fi
   while IFS= read -r module; do
     if [[ -d "$module/build/preview-screenshots" ]]; then
       mkdir -p "$out/$module"
