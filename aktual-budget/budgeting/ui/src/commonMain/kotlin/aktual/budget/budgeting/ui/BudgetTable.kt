@@ -53,7 +53,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -956,6 +956,6 @@ internal val TabularFigures: TextStyle
   @ReadOnlyComposable
   get() = TextStyle(fontFamily = fontFamily, fontFeatureSettings = "tnum")
 
-internal val TopShape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+internal val TopShape = CardShape.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
 private val CategoryInset = BudgetDS.categoryIndent - BudgetDS.rowPadding
 internal const val HIDDEN_ALPHA = 0.5f
