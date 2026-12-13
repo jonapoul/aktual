@@ -8,9 +8,11 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.disambiguated
 import aktual.core.ui.formatted
 import aktual.core.ui.plainTextClipEntry
 import aktual.prefs.components.BasicPreferenceItem
@@ -128,7 +130,6 @@ private fun IdItem(title: String, subtitle: String, id: String?, onCopy: (String
     title = title,
     subtitle = subtitle,
     icon = null,
-    modifier = Modifier.padding(vertical = 2.dp),
     onClick = id?.let { { onCopy(it) } },
     backgroundColor = id?.let { colors.backgroundHover },
     bottomContent = {
@@ -136,7 +137,7 @@ private fun IdItem(title: String, subtitle: String, id: String?, onCopy: (String
         Text(
           modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
           text = id,
-          style = typography.bodyMedium,
+          style = typography.bodyMedium.disambiguated(),
           color = colors.settingsCardText,
         )
       }
@@ -221,7 +222,7 @@ private fun RepairItem(state: RepairState, onRepair: () -> Unit) {
         RepairDetails()
         AktualButton(
           text = Strings.settingsAdvancedRepairButton,
-          kind = Destructive,
+          kind = Normal,
           variant = Secondary,
           onClick = onRepair,
           isLoading = state == Running,
@@ -259,7 +260,7 @@ private fun RepairDetails() {
       enter = fadeIn() + expandVertically(expandFrom = Top),
       exit = fadeOut() + shrinkVertically(shrinkTowards = Top),
     ) {
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
         Bullet(Strings.settingsAdvancedRepairDetailDeleted)
         Bullet(Strings.settingsAdvancedRepairDetailParent)
         Bullet(Strings.settingsAdvancedRepairDetailAmounts)
@@ -321,8 +322,6 @@ private fun RepairState.Done.summary(): String {
   }
   return lines.joinToString(separator = "\n")
 }
-
-// The details chevron points right while they are hidden
 
 @PortraitPreview
 @Composable
