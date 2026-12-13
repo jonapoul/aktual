@@ -39,9 +39,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -194,17 +192,6 @@ private fun Legend(
 ) =
   AnimatedFlowRow(modifier = modifier.heightIn(max = LegendMaxHeight).verticalScrollWithBar()) {
     bars.fastForEach { bar -> item(key = bar.name) { LegendItem(bar.name, bar.color) } }
-  }
-
-@Composable
-private fun LegendItem(text: String, color: Color, modifier: Modifier = Modifier) =
-  Row(modifier = modifier, verticalAlignment = CenterVertically) {
-    Box(modifier = Modifier.size(12.dp).background(color, CircleShape))
-    Text(
-      modifier = Modifier.padding(start = 4.dp),
-      text = text,
-      style = typography.bodySmall,
-    )
   }
 
 private val LegendMaxHeight = 96.dp

@@ -10,15 +10,11 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.formattedText
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -146,8 +142,8 @@ private fun BreakdownRow(
     verticalAlignment = CenterVertically,
   ) {
     if (dot != null) {
-      Box(modifier = Modifier.size(10.dp).background(dot.copy(alpha = alpha), CircleShape))
-      HorizontalSpacer(8.dp)
+      LegendDot(dot.copy(alpha = alpha))
+      HorizontalSpacer(LegendDotGap)
     }
 
     Text(
