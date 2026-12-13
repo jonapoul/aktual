@@ -73,6 +73,7 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -93,7 +94,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -383,7 +383,7 @@ private fun EditPayeeContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScroll(scrollState)
+        .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(EditPayeeDS.fieldSpacing),
