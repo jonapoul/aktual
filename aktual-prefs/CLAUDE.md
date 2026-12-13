@@ -1,6 +1,6 @@
 # aktual-prefs
 
-Preferences and settings, split into `vm` (state) and `ui` (Compose). `impl` stores this device's settings in DataStore (`AppScope`). `budget` implements `BudgetFormatPreferences`, the formatting synced with the open budget (`BudgetScope`). `components` holds the preference item composables shared with other features: `BasicPreferenceItem`, `PreferenceGroup` and the value-based `BooleanPreferenceItem`. A `PreferenceGroup` is a `SectionLabel` above a card, with dividers drawn between its children and its subtitle as a footer under the card. Items inside it drop their own card background and use the group's, so don't add dividers between them yourself.
+Preferences and settings, split into `vm` (state) and `ui` (Compose). `impl` stores this device's settings in DataStore (`AppScope`). `budget` implements `BudgetFormatPreferences`, the formatting synced with the open budget (`BudgetScope`). `components` holds the preference item composables shared with other features: `BasicPreferenceItem`, `PreferenceGroup` and the value-based `BooleanPreferenceItem`. A `PreferenceGroup` is a rounded card holding a `SectionLabel`, an optional subtitle, and its children with dividers drawn between them. Items inside it drop their own card background and use the group's, so don't add dividers between them yourself.
 
 ## Device vs budget settings
 
