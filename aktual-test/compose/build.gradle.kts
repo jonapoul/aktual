@@ -12,7 +12,6 @@ kotlin {
   }
 
   desktopMainDependencies {
-    api(compose.desktop.currentOs)
     implementation(libs.composablePreviewScanner)
   }
 }
