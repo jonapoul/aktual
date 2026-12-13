@@ -124,9 +124,11 @@ jobs:
               - '**/components/src/**'
               - '**/*.gradle.kts'
               - '.github/workflows/pr.yml'
+              - 'aktual-app/nav/**'
               - 'aktual-core/icons/**'
               - 'aktual-core/l10n/**'
               - 'aktual-core/ui/**'
+              - 'aktual-crashes/dialog/**'
               - 'aktual-test/compose/**'
               - 'aktual-theme/**'
               - 'build-logic/**'
@@ -566,19 +568,34 @@ jobs:
       - uses: ./.github/actions/setup-java
       - uses: ./.github/actions/setup-gradle
       - uses: ./.github/actions/setup-gradle-properties
-      # Saved by main.yml. Without it, the base gets rendered here
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: baseline
-        with:
-          path: build/preview-screenshots
-          key: preview-screenshots-${{ steps.base.outputs.sha }}
-      - name: Render and compare previews
+      # Uploaded by main.yml. Without it, the base gets rendered here
+      - id: baseline-run
         env:
-          CACHE_HIT: ${{ steps.baseline.outputs.cache-hit }}
+          GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          if [[ "$CACHE_HIT" == "true" ]]; then
-            mv build/preview-screenshots build/preview-screenshots-base
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow main.yml --commit "$BASE_SHA" \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          # Older runs, and expired artifacts, have nothing to download
+          if [[ -n "$run_id" ]]; then
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=preview-screenshots" \
+              --jq '[.artifacts[] | select(.expired | not)] | length')
+            [[ "$found" -gt 0 ]] || run_id=""
+          fi
+          echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ steps.baseline-run.outputs.run-id != '' }}
+        continue-on-error: true
+        with:
+          name: preview-screenshots
+          path: build/preview-screenshots-base
+          run-id: ${{ steps.baseline-run.outputs.run-id }}
+          github-token: ${{ github.token }}
+      - name: Render and compare previews
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: |
+          if [[ -d build/preview-screenshots-base ]]; then
             ./scripts/previewScreenshots.sh --baseline-dir build/preview-screenshots-base
           else
             ./scripts/previewScreenshots.sh --base "$BASE_SHA"

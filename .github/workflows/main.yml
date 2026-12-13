@@ -51,10 +51,14 @@ jobs:
       - run: ./gradlew testAll koverXmlReport koverVerify -Pkover
       # The baseline that PR jobs compare their preview screenshots against
       - run: ./scripts/previewScreenshots.sh
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # An artifact rather than a cache, which is already full with Gradle's
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: preview-screenshots
           path: build/preview-screenshots
-          key: preview-screenshots-${{ github.sha }}
+          retention-days: 30
+          # PNGs are already compressed
+          compression-level: 0
       # Fills the Gradle cache that PR jobs restore, so they don't hit Maven Central. Runs after the
       # tests so a failed download can't fail the build
       - run: ./gradlew resolveDependencies --continue

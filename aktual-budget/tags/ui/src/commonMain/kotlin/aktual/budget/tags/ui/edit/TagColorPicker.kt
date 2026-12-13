@@ -358,7 +358,7 @@ private fun PreviewTagColorPicker(
   @PreviewParameter(BooleanColorParameters::class) params: ColorParams<Boolean>,
 ) =
   PreviewWithColorParams(params) {
-    var color by remember { mutableStateOf<Color?>(TAG_COLOR_PRESETS.random()) }
+    var color by remember { mutableStateOf<Color?>(TAG_COLOR_PRESETS.first()) }
     TagColorPicker(
       modifier = Modifier.padding(16.dp),
       color = color,

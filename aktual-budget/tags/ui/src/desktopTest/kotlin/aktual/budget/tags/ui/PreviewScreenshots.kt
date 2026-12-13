@@ -1,0 +1,8 @@
+package aktual.budget.tags.ui
+
+import aktual.test.previewScreenshots
+import kotlin.test.Test
+
+class PreviewScreenshots {
+  @Test fun previews() = previewScreenshots()
+}

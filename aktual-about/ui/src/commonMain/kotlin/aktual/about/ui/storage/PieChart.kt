@@ -1,6 +1,7 @@
 package aktual.about.ui.storage
 
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.NoScreenshot
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.animation.core.Animatable
@@ -137,6 +138,7 @@ private fun PreviewPieChart(@PreviewParameter(ColorParameters::class) colors: Co
   }
 
 /** Run in interactive mode to watch slices get deleted, shrink and come back */
+@NoScreenshot
 @Preview
 @Composable
 private fun PreviewAnimatedPieChart(@PreviewParameter(ColorParameters::class) colors: Colors) =
