@@ -44,6 +44,8 @@ compose.desktop {
       version = libs.proguard.map { it.version }
       obfuscate = true
       optimize = true
+      // The default heap is a quarter of RAM, which made it take 12 minutes on macOS CI runners
+      maxHeapSize = "4g"
       configurationFiles.from(file("proguard-rules.pro"), file("../common-rules.pro"))
     }
 
