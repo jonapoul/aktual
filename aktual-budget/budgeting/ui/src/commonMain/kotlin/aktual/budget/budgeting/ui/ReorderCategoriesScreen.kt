@@ -372,7 +372,7 @@ private fun ReorderHeader(
     ) {
       Row(
         modifier = Modifier.weight(1f).alpha(if (group.isHidden) HIDDEN_ALPHA else 1f),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
         verticalAlignment = CenterVertically,
       ) {
         ExpandChevron(
@@ -426,7 +426,7 @@ private fun ReorderItem(
           Modifier.weight(1f)
             .padding(start = BudgetDS.categoryIndent - BudgetDS.rowPadding)
             .alpha(if (category.isHidden) HIDDEN_ALPHA else 1f),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
         verticalAlignment = CenterVertically,
       ) {
         Text(
