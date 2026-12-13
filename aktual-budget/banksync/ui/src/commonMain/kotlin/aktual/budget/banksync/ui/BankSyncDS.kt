@@ -1,29 +1,36 @@
 package aktual.budget.banksync.ui
 
+import aktual.core.ui.Dimens
 import aktual.core.ui.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 
 internal object BankSyncDS {
-  val headerPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)
-  val headerSpacing = 8.dp
+  val headerPadding =
+    PaddingValues(
+      start = Dimens.Medium,
+      end = Dimens.Medium,
+      top = Dimens.VeryLarge,
+      bottom = Dimens.Medium,
+    )
+  val headerSpacing = Dimens.Large
 
-  val itemHorizontalSpacing = 8.dp
-  val flagPadding = 12.dp
-  val itemCardPadding = 12.dp.padding
-  val itemContentSpacing = 2.dp
+  val itemHorizontalSpacing = Dimens.Large
+  val flagPadding = Dimens.VeryLarge
+  val itemCardPadding = Dimens.VeryLarge.padding
+  val itemContentSpacing = Dimens.Small
 
   val progressSize = 20.dp
 
   val shimmerChipWidth = 48.dp
 
-  val settingsItemSpacing = 10.dp
-  val settingsFieldSpacing = 12.dp
-  val settingsLabelSpacing = 6.dp
-  val settingsTogglePadding = PaddingValues(8.dp)
+  val settingsItemSpacing = Dimens.VeryLarge
+  val settingsFieldSpacing = Dimens.VeryLarge
+  val settingsLabelSpacing = Dimens.Large
+  val settingsTogglePadding = Dimens.Large.padding
 
   val shimmerToggleHeight = 40.dp
-  val shimmerGroupPadding = 12.dp
+  val shimmerGroupPadding = Dimens.VeryLarge
   val shimmerIconSize = 24.dp
   val shimmerDropDownHeight = 48.dp
   val shimmerSwitchWidth = 52.dp

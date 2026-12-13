@@ -346,7 +346,7 @@ private fun ShimmerGroupRow(content: @Composable RowScope.() -> Unit) {
   }
 }
 
-private val UnlinkButtonPadding = PaddingValues(all = 16.dp)
+private val UnlinkButtonPadding = PaddingValues(all = Dimens.Huge)
 
 @Composable
 private fun UnlinkButton(
