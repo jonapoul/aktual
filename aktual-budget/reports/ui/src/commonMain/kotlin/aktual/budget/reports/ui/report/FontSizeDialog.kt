@@ -18,6 +18,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.slider
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,7 +126,7 @@ private fun FontSizeDialogContent(
       },
     )
 
-    if (mode == Static) {
+    AnimatedVisibility(visible = mode == Static) {
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = CenterVertically) {
           Text(
@@ -141,6 +142,8 @@ private fun FontSizeDialogContent(
             singleLine = true,
             textStyle = typography.bodyMedium.copy(textAlign = Center),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = Done),
+            isError =
+              sizeText.text.toString().toDoubleOrNull()?.let { it in MIN_SIZE..MAX_SIZE } != true,
           )
         }
         val sliderState = remember {

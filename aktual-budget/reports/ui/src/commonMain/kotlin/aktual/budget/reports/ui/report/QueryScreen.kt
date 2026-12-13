@@ -13,7 +13,6 @@ import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -26,6 +25,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.IconButtonColorProvider
+import aktual.core.ui.LoadingScreen
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -33,11 +33,17 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingRow
 import aktual.core.ui.bareIconButton
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -147,11 +153,14 @@ internal fun QueryScaffold(
   onRename: () -> Unit,
   onDelete: () -> Unit,
   onBack: () -> Unit,
-) =
+) {
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     topBar = {
       AktualTopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = name) },
         actions = {
@@ -175,10 +184,12 @@ internal fun QueryScaffold(
     Box(modifier = Modifier.fillMaxSize()) {
       PageBackground()
       if (data == null) {
-        AktualProgressIndicator(Modifier.align(Center))
+        LoadingScreen(Modifier.padding(innerPadding))
       } else {
         QueryContent(
-          modifier = Modifier.padding(innerPadding),
+          modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
+          scrollState = scrollState,
+          contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
           query = query,
           data = data,
           onChange = onChange,
@@ -186,11 +197,14 @@ internal fun QueryScaffold(
       }
     }
   }
+}
 
 @Composable
 private fun QueryContent(
   query: FormulaQuery,
   data: QueryEditorData,
+  scrollState: ScrollState,
+  contentPadding: PaddingValues,
   onChange: (FormulaQuery) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -200,9 +214,10 @@ private fun QueryContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScrollWithBar(rememberScrollState(), contentPadding = Zero)
-        .padding(horizontal = Dimens.ScreenPadding, vertical = 4.dp),
-    verticalArrangement = Arrangement.spacedBy(22.dp),
+        .verticalScrollWithBar(scrollState, contentPadding)
+        .padding(contentPadding)
+        .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Medium),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
   ) {
     ConditionsEditor(
       conditions = query.conditions.toImmutableList(),

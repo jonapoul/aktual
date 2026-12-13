@@ -1,6 +1,7 @@
 package aktual.budget.reports.ui.report
 
 import aktual.budget.reports.components.ChartAction
+import aktual.budget.reports.components.ChartPadding
 import aktual.budget.reports.components.ChartTags
 import aktual.budget.reports.components.ChartZoomState
 import aktual.budget.reports.components.ReportChart
@@ -163,7 +164,7 @@ private fun ChartCard(
   onAction: OnAction<ChartAction>,
   modifier: Modifier = Modifier,
 ) =
-  Box(modifier = modifier.background(colors.background, CardShape).padding(8.dp)) {
+  Box(modifier = modifier.background(colors.background, CardShape).padding(ChartPadding)) {
     if (preview == null) {
       AktualProgressIndicator(Modifier.align(Center))
     } else {

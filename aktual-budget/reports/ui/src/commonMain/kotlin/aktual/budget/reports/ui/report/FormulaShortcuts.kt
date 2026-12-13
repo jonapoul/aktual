@@ -8,14 +8,13 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.AnimatedFlowRowScope
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
+import aktual.core.ui.SectionLabel
 import aktual.core.ui.disambiguated
 import aktual.theme.attributes
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -78,17 +77,10 @@ internal fun FormulaShortcuts(
   }
 
 @Composable
-private fun ShortcutGroup(label: String, content: AnimatedFlowRowScope.() -> Unit) =
-  Column(verticalArrangement = spacedBy(8.dp)) {
-    Text(
-      modifier = Modifier.padding(horizontal = 4.dp),
-      text = label,
-      style = typography.labelSmall,
-      fontWeight = SemiBold,
-      color = colors.tableHeaderText,
-    )
-    AnimatedFlowRow(content = content)
-  }
+private fun ShortcutGroup(label: String, content: AnimatedFlowRowScope.() -> Unit) = Column {
+  SectionLabel(label)
+  AnimatedFlowRow(content = content)
+}
 
 @Composable
 private fun ShortcutChip(
@@ -97,15 +89,14 @@ private fun ShortcutChip(
   highlight: Boolean = false,
   tint: Color? = null,
 ) {
-  val accent = colors.accent
   Chip(
     modifier = Modifier.height(CHIP_HEIGHT),
     text = text,
     colors =
       ChipDefaults.colors(
-        background = if (highlight) accent.copy(alpha = HIGHLIGHT_ALPHA) else colors.background,
-        content = tint ?: colors.tableText,
-        border = if (highlight) accent else colors.border,
+        background = if (highlight) colors.accentSubtle else colors.background,
+        content = tint ?: if (highlight) colors.accentSubtleText else colors.tableText,
+        border = if (highlight) colors.accent else colors.border,
       ),
     textStyle = typography.labelMedium.disambiguated(),
     onClick = onClick,
@@ -120,7 +111,6 @@ private fun TextFieldState.insert(value: String, cursor: Int = value.length) = e
 }
 
 private const val RESULT = "RESULT"
-private const val HIGHLIGHT_ALPHA = 0.18f
 private val CHIP_HEIGHT = 36.dp
 
 private val FUNCTIONS =

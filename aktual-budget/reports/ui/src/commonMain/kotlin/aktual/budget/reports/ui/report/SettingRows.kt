@@ -7,6 +7,7 @@ import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingRow
 import aktual.core.ui.disambiguated
@@ -133,7 +134,7 @@ private fun LabelWithHelp(
   Row(
     modifier = modifier,
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     text()
     help?.let { AktualHelpTooltip(it) }

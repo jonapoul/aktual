@@ -23,6 +23,9 @@ import aktual.budget.rules.components.label
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
+import aktual.core.icons.Pylon
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
@@ -40,6 +43,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.HazedTopBarState
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.PageBackground
@@ -327,14 +331,23 @@ internal fun FormulaReportScaffold(
           LoadingScreen(contentModifier)
         }
         NotFound -> {
-          Box(modifier = contentModifier, contentAlignment = Center) {
-            Text(text = Strings.reportsNotFound)
-          }
+          FailureScreen(
+            modifier = contentModifier,
+            title = Strings.reportsNotFound,
+            reason = null,
+            action = null,
+            icon = MaterialIcons.SearchOff,
+          )
         }
         FeatureDisabled -> {
-          Box(modifier = contentModifier, contentAlignment = Center) {
-            Text(text = Strings.reportsUnsupportedFeatureDisabled, textAlign = Center)
-          }
+          FailureScreen(
+            modifier = contentModifier,
+            title = Strings.reportsUnsupportedFeatureDisabled,
+            reason = null,
+            action = null,
+            icon = AktualIcons.Pylon,
+            tone = Neutral,
+          )
         }
         is Loaded -> {
           Column(
@@ -346,7 +359,7 @@ internal fun FormulaReportScaffold(
                 )
                 .padding(hazedTopBarContentPadding(hazeState, innerPadding))
                 .padding(Dimens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
           ) {
             ResultCard(preview = state.preview, isEditing = state.isEditing)
             Settings(
@@ -456,7 +469,7 @@ private fun ResultCard(preview: FormulaData?, isEditing: Boolean) {
             drawOutline(outline = outline, color = border, alpha = outlineAlpha, style = stroke)
           }
         }
-        .padding(8.dp),
+        .padding(Dimens.Large),
   ) {
     if (preview == null) {
       AktualProgressIndicator(Modifier.align(Center))
@@ -545,7 +558,7 @@ private fun Settings(
   }
 
   // The add button waits for the editor data, which a new query takes its month from
-  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     Section(label = Strings.reportsFormulaViewerQueries(draft.queries.size)) {
       if (draft.queries.isEmpty()) {
         SettingRow(onClick = null) {

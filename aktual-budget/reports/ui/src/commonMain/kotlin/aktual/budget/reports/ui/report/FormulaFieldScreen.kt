@@ -25,7 +25,11 @@ import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.disambiguated
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.keyboardFocusRequester
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -101,11 +105,14 @@ private fun FormulaFieldScaffold(
   queryNames: ImmutableList<String>,
   onBack: () -> Unit,
   onDone: () -> Unit,
-) =
+) {
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     topBar = {
       AktualTopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = field.title()) },
         actions = {
@@ -124,10 +131,11 @@ private fun FormulaFieldScaffold(
       PageBackground()
       Column(
         modifier =
-          Modifier.fillMaxSize()
-            .padding(innerPadding)
+          Modifier.hazedTopBarContent(hazeState, innerPadding)
+            .fillMaxSize()
             .imePadding()
-            .verticalScrollWithBar(rememberScrollState())
+            .verticalScrollWithBar(scrollState, hazedTopBarContentPadding(hazeState, innerPadding))
+            .padding(hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
@@ -158,6 +166,7 @@ private fun FormulaFieldScaffold(
       }
     }
   }
+}
 
 @Composable
 private fun Result(preview: FormulaData?) {
@@ -167,7 +176,7 @@ private fun Result(preview: FormulaData?) {
       modifier =
         Modifier.fillMaxWidth()
           .background(colors.errorBackground, CardShape)
-          .padding(horizontal = 14.dp, vertical = 10.dp),
+          .padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
       text = output.displayString(),
       style = typography.bodySmall,
       color = colors.errorText,
@@ -177,7 +186,7 @@ private fun Result(preview: FormulaData?) {
       modifier =
         Modifier.fillMaxWidth()
           .background(colors.background, CardShape)
-          .padding(horizontal = 14.dp, vertical = 12.dp),
+          .padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
       verticalAlignment = CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

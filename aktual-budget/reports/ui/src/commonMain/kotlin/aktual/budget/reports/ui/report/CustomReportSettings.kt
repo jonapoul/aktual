@@ -48,6 +48,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.Dimens
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingDivider
 import aktual.core.ui.SettingRow
@@ -64,7 +65,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
@@ -172,7 +172,7 @@ private fun DisplaySection(
   open: (CustomSheet) -> Unit,
 ) =
   Section(label = Strings.reportsCustomEditorDisplay) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(modifier = Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge)) {
       AktualSlidingToggleButton(
         modifier = Modifier.fillMaxWidth(),
         selected = draft.mode,
@@ -221,7 +221,7 @@ private fun DatesSection(
 ) =
   Section(label = Strings.commonDates) {
     val dates = draft.dates
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(modifier = Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge)) {
       AktualSlidingToggleButton(
         modifier = Modifier.fillMaxWidth(),
         selected = dates is Static,
@@ -271,8 +271,9 @@ private fun StaticMonths(
   val available = editorData.query.months
   val range = YearMonthRange(minOf(available.start, start), maxOf(available.endInclusive, end))
   Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    modifier =
+      Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Column(modifier = Modifier.weight(1f)) {
       SectionLabel(Strings.reportsCustomEditorStart)
