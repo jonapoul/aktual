@@ -13,7 +13,6 @@ import aktual.core.icons.material.UnfoldMore
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
@@ -23,7 +22,7 @@ import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
+import aktual.core.ui.DiscardChangesDialog
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.ExpandChevron
@@ -224,7 +223,11 @@ internal fun ReorderCategoriesScaffold(
   }
 
   if (showDiscardDialog) {
-    DiscardDialog(
+    DiscardChangesDialog(
+      title = Strings.commonDiscardChanges,
+      message = Strings.budgetingReorderDiscardMessage,
+      confirm = Strings.commonDiscard,
+      cancel = Strings.commonKeepEditing,
       onCancel = { showDiscardDialog = false },
       onDiscard = {
         showDiscardDialog = false
@@ -462,24 +465,6 @@ private fun HiddenLabel(modifier: Modifier = Modifier) =
     color = colors.tableTextSubdued,
     maxLines = 1,
   )
-
-@Composable
-private fun DiscardDialog(onCancel: () -> Unit, onDiscard: () -> Unit) {
-  AktualAlertDialog(
-    title = Strings.commonDiscardChanges,
-    highlight = colors.warningText,
-    onDismissRequest = onCancel,
-    buttons = {
-      DialogTextButton(text = Strings.commonKeepEditing, onClick = onCancel)
-      DialogTextButton(
-        kind = Destructive,
-        text = Strings.commonDiscard,
-        onClick = onDiscard,
-      )
-    },
-    content = { Text(Strings.budgetingReorderDiscardMessage) },
-  )
-}
 
 private val HandleWidth = 40.dp
 private val AutoScrollEdge = 64.dp
