@@ -227,7 +227,7 @@ private fun totalsText(rows: ImmutableList<McRunDetailRow>): String {
 @Composable
 private fun HeaderRow(columns: Columns) =
   Row(
-    modifier = Modifier.padding(vertical = 8.dp),
+    modifier = Modifier.padding(vertical = Dimens.Large),
     horizontalArrangement = Arrangement.spacedBy(CELL_SPACING),
     verticalAlignment = CenterVertically,
   ) {
@@ -269,7 +269,7 @@ private fun YearRow(
   onToggle: () -> Unit,
 ) =
   Row(
-    modifier = Modifier.clickable(onClick = onToggle).padding(vertical = 6.dp),
+    modifier = Modifier.clickable(onClick = onToggle).padding(vertical = Dimens.Large),
     horizontalArrangement = Arrangement.spacedBy(CELL_SPACING),
     verticalAlignment = CenterVertically,
   ) {
@@ -348,7 +348,7 @@ private fun YearBreakdown(
   modifier: Modifier = Modifier,
 ) =
   Column(
-    modifier = modifier.padding(start = EXPAND_WIDTH + CELL_SPACING, end = 12.dp, bottom = 12.dp),
+    modifier = modifier.padding(start = EXPAND_WIDTH + CELL_SPACING, end = Dimens.VeryLarge, bottom = Dimens.VeryLarge),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     val surplusPotName = surplusPotLabel(config.pots)
@@ -377,14 +377,14 @@ private fun YearBreakdown(
 
     if (showsWorking) {
       Column(
-        modifier = Modifier.padding(top = 6.dp).widthIn(max = TEXT_MAX_WIDTH),
+        modifier = Modifier.padding(top = Dimens.Large).widthIn(max = TEXT_MAX_WIDTH),
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         for (line in workingLines(row, config, surplusPotName)) DetailText(line)
       }
     }
 
-    PotTable(row, config, hasContributions, surplusPotName, Modifier.padding(top = 14.dp))
+    PotTable(row, config, hasContributions, surplusPotName, Modifier.padding(top = Dimens.Huge))
   }
 
 @Composable
@@ -556,7 +556,7 @@ private fun PotTable(
 
     config.pots.forEachIndexed { i, pot ->
       Row(
-        modifier = Modifier.padding(vertical = 3.dp),
+        modifier = Modifier.padding(vertical = Dimens.Medium),
         horizontalArrangement = Arrangement.spacedBy(CELL_SPACING),
         verticalAlignment = CenterVertically,
       ) {
@@ -665,7 +665,7 @@ private val RUN_CHARTS = RunChart.entries.toImmutableList()
 
 // Start, withdrawal, spent, growth and end balance
 private const val BASE_AMOUNT_COLUMNS = 5
-private val CELL_SPACING = 10.dp
+private val CELL_SPACING = Dimens.VeryLarge
 private val EXPAND_WIDTH = 28.dp
 private val AGE_WIDTH = 40.dp
 private val AMOUNT_WIDTH = 110.dp
