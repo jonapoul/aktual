@@ -7,10 +7,15 @@ import aktual.theme.DarkColors
 import aktual.theme.DefaultColors
 import aktual.theme.LightColors
 import aktual.theme.MidnightColors
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -112,7 +117,7 @@ fun PreviewWithColors(
 ) =
   WithCompositionLocals(isPrivacyEnabled = isPrivacyEnabled) {
     AktualTheme(colors) {
-      Surface(modifier = modifier, color = colors.previewBackground(isModal), content = content)
+      PreviewSurface(colors.previewBackground(isModal), modifier, content)
     }
   }
 
@@ -126,9 +131,21 @@ fun <T> PreviewWithColorParams(
 ) {
   WithCompositionLocals(isPrivacyEnabled = isPrivacyEnabled) {
     AktualTheme(params.colors) {
-      Surface(modifier = modifier, color = params.colors.previewBackground(isModal)) {
+      PreviewSurface(params.colors.previewBackground(isModal), modifier) {
         with(params.data) { content() }
       }
+    }
+  }
+}
+
+// Like the app root, with an overlay above the content for things like the docked keypad
+@Composable
+private fun PreviewSurface(color: Color, modifier: Modifier, content: @Composable () -> Unit) {
+  val overlay = remember { RootOverlay() }
+  CompositionLocalProvider(LocalRootOverlay provides overlay) {
+    Box(propagateMinConstraints = true) {
+      Surface(modifier = modifier, color = color, content = content)
+      Box(Modifier.matchParentSize(), contentAlignment = BottomCenter) { overlay.Content() }
     }
   }
 }

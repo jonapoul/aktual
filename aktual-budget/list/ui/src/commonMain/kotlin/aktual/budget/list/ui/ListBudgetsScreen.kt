@@ -28,7 +28,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
-import aktual.core.ui.FailureScreen
+import aktual.core.ui.FailureCard
 import aktual.core.ui.HazedPullToRefreshBox
 import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.OnAction
@@ -390,8 +390,9 @@ private fun StateContent(
       when (state) {
         is Loading -> ShimmerBudgetList(state.numLoadingItems)
 
+        // The column already scrolls, and FailureScreen's own scroll can't nest in it
         is Failure ->
-          FailureScreen(
+          FailureCard(
             title = Strings.budgetFailureMessage,
             icon = AktualIcons.CloudWarning,
             reason = state.reason ?: Strings.budgetFailureDefaultMessage,

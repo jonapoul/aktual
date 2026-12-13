@@ -230,7 +230,12 @@ private fun PreviewLicenses(
 
 private val LOADED_STATE =
   LicensesState.Loaded(
-    List(size = 5) { listOf(MoleculeRuntime, ComposeMaterialRipple, FragmentKtx, Slf4jApi) }
+    List(size = 5) { i ->
+        // Distinct versions, since the list is keyed by artifact ID
+        listOf(MoleculeRuntime, ComposeMaterialRipple, FragmentKtx, Slf4jApi).map {
+          it.copy(version = "${it.version}-$i")
+        }
+      }
       .flatten()
       .toImmutableList(),
   )
