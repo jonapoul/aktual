@@ -27,9 +27,7 @@ pluginManagement {
         includeGroupByRegex(".*google.*")
       }
     }
-    maven("https://maven-central.storage-download.googleapis.com/maven2/") {
-      mavenContent { excludeModuleByRegex(".*", ".*\\.gradle\\.plugin") }
-    }
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     gradlePluginPortal()
     maven("https://central.sonatype.com/repository/maven-snapshots/") {
       mavenContent { snapshotsOnly() }
