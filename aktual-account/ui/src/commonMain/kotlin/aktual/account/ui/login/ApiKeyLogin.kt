@@ -5,6 +5,7 @@ import aktual.core.model.Token
 import aktual.core.ui.AktualButton
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ApiKeyLogin(
@@ -25,7 +25,7 @@ internal fun ApiKeyLogin(
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Huge)) {
     SecretField(
       label = Strings.commonApiKey,
       initialValue = enteredApiKey.value,

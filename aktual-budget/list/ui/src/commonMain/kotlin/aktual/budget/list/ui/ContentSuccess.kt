@@ -45,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -106,7 +105,7 @@ internal fun ContentSuccess(
     if (state.isOffline) {
       item(key = "offlineFooter") {
         Text(
-          modifier = Modifier.padding(horizontal = 4.dp, vertical = Dimens.Large),
+          modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
           text = Strings.listBudgetsOfflineFooter,
           style = typography.bodySmall,
           color = colors.pageTextLight,
@@ -158,7 +157,7 @@ private fun SectionHeader(title: String, count: Int, modifier: Modifier = Modifi
   ) {
     SectionLabel(text = title)
     Text(
-      modifier = Modifier.padding(end = 4.dp),
+      modifier = Modifier.padding(end = Dimens.Medium),
       text = count.toString(),
       style = typography.labelMedium,
       color = colors.tableHeaderText,

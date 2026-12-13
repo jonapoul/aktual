@@ -16,12 +16,12 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.RounderCardShape
+import aktual.core.ui.padding
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -43,7 +43,7 @@ internal fun ContentEmpty(
   modifier: Modifier = Modifier,
 ) {
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 48.dp),
+    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = 48.dp),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Text(
@@ -101,9 +101,9 @@ private fun EmptyOption(icon: ImageVector, title: String, hint: String, onClick:
   CardRow(
     modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
     shape = RounderCardShape,
-    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+    contentPadding = Dimens.VeryLarge.padding,
     onClick = onClick,
-    horizontalArrangement = Arrangement.spacedBy(14.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Box(
@@ -113,7 +113,7 @@ private fun EmptyOption(icon: ImageVector, title: String, hint: String, onClick:
       contentAlignment = Center,
     ) {
       Icon(
-        modifier = Modifier.size(22.dp),
+        modifier = Modifier.size(20.dp),
         imageVector = icon,
         contentDescription = null,
         tint = colors.pageTextPositive,

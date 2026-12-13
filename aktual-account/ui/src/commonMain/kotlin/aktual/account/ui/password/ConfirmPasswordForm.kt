@@ -7,6 +7,7 @@ import aktual.core.model.Password
 import aktual.core.ui.AktualButton
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +20,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ConfirmPasswordForm(
@@ -36,7 +36,7 @@ internal fun ConfirmPasswordForm(
   // Once the password has changed, there's nothing left to edit
   val canEdit = state !is Loading && state !is Success && state !is SignInFailed
 
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Huge)) {
     SecretField(
       label = Strings.passwordInputCurrent,
       initialValue = currentPassword.value,

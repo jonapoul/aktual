@@ -65,7 +65,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import java.io.InputStream
@@ -305,7 +304,7 @@ internal fun ListBudgetsScaffold(
       WavyBackground()
 
       HazedPullToRefreshBox(
-        modifier = Modifier.padding(horizontal = 8.dp),
+        modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
         onRefresh = { onAction(Reload) },
         isRefreshing = state is Loading,
         contentAlignment = Center,

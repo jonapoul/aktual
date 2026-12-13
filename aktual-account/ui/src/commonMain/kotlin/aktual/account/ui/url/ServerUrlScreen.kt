@@ -53,7 +53,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
@@ -159,7 +158,7 @@ internal fun ServerUrlScaffold(
         actions = {
           AktualIconButton(
             kind = Normal,
-            modifier = Modifier.padding(horizontal = 5.dp),
+            modifier = Modifier.padding(horizontal = Dimens.Medium),
             onClick = { onAction(OpenAbout) },
             imageVector = AktualIcons.InformationOutline,
             contentDescription = Strings.commonAbout,
@@ -167,7 +166,7 @@ internal fun ServerUrlScaffold(
 
           AktualIconButton(
             kind = Normal,
-            modifier = Modifier.padding(end = 5.dp),
+            modifier = Modifier.padding(end = Dimens.Medium),
             onClick = { onAction(OpenSettings) },
             imageVector = AktualIcons.Cog,
             contentDescription = Strings.commonSettings,
@@ -219,15 +218,15 @@ private fun ServerUrlContent(
           .overlappingImePadding()
           .verticalScrollWithBar(scrollState, contentPadding, behindBottomBars = false)
           .padding(contentPadding)
-          .padding(horizontal = 16.dp),
+          .padding(horizontal = Dimens.Huge),
     ) {
       Text(text = Strings.serverUrlTitle, style = typography.headlineLarge)
 
-      VerticalSpacer(Dimens.Huge)
+      VerticalSpacer(Dimens.Large)
 
       Text(
         text = Strings.serverUrlMessage,
-        color = colors.tableRowHeaderText,
+        color = colors.pageTextLight,
         style = typography.bodyLarge,
       )
 
@@ -263,6 +262,8 @@ private fun ServerUrlContent(
       )
 
       if (errorMessage != null) {
+        VerticalSpacer(Dimens.Huge)
+
         ErrorBanner(
           text = errorMessage,
           onClick = { onAction(ViewCertificate) }.takeIf { isErrorClickable },
@@ -270,7 +271,7 @@ private fun ServerUrlContent(
       }
     }
 
-    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge)) {
       VersionsText(modifier = Modifier.align(BottomEnd), versions = versions)
     }
 

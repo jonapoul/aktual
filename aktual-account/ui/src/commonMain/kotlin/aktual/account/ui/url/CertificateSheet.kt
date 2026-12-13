@@ -83,7 +83,7 @@ private fun CertificateSheetContent(
         .fillMaxWidth()
         .verticalScrollWithBar()
         .padding(horizontal = Dimens.Huge)
-        .padding(bottom = 24.dp),
+        .padding(bottom = Dimens.VeryHuge),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Header(isChanged = previous != null)

@@ -58,7 +58,7 @@ internal fun AccountChip(
           .clickable { showMenu = true }
           .semantics { contentDescription = description }
           .heightIn(min = 36.dp)
-          .padding(horizontal = Dimens.Large, vertical = 6.dp),
+          .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
       verticalAlignment = CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     ) {
@@ -95,7 +95,10 @@ internal fun AccountChip(
 
 @Composable
 private fun ChipPart(icon: ImageVector, text: String) =
-  Row(verticalAlignment = CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+  Row(
+    verticalAlignment = CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
     Icon(
       modifier = Modifier.size(16.dp),
       imageVector = icon,
