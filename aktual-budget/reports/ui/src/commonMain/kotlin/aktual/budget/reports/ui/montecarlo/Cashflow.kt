@@ -19,6 +19,7 @@ import aktual.core.ui.redacted
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,25 +78,10 @@ private fun YearBreakdown(
   config: McConfig,
   year: CashflowYear,
 ) =
-  Column(
-    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(Dimens.VeryLarge),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    val textColor = colors.menuItemText
-    Text(
-      text = Strings.monteCarloAge(year.age),
-      style = typography.bodyMedium,
-      fontWeight = Bold,
-      color = textColor,
-    )
-    if (year.afterDepletion) {
-      Text(
-        text = Strings.monteCarloCashflowAfterDepletion,
-        style = typography.bodySmall,
-        color = colors.errorText,
-      )
-    }
-    if (year.unspentIncome > 0) {
+  YearBox(
+    age = year.age,
+    afterDepletion = if (year.afterDepletion) Strings.monteCarloCashflowAfterDepletion else null,
+  ) { textColor ->    if (year.unspentIncome > 0) {
       Text(
         text = Strings.monteCarloCashflowUnspent(year.unspentIncome.money()).redacted(),
         style = typography.bodySmall,
@@ -129,6 +115,33 @@ private fun YearBreakdown(
         }
       }
     }
+  }
+
+// The selected year under a chart, styled like the chart tooltips upstream
+@Composable
+internal fun YearBox(
+  age: Int,
+  afterDepletion: String?,
+  content: @Composable ColumnScope.(textColor: Color) -> Unit,
+) =
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .background(colors.menuBackground, CardShape)
+        .padding(Dimens.VeryLarge),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
+    val textColor = colors.menuItemText
+    Text(
+      text = Strings.monteCarloAge(age),
+      style = typography.bodyMedium,
+      fontWeight = Bold,
+      color = textColor,
+    )
+    if (afterDepletion != null) {
+      Text(text = afterDepletion, style = typography.bodySmall, color = colors.errorText)
+    }
+    content(textColor)
   }
 
 @Composable

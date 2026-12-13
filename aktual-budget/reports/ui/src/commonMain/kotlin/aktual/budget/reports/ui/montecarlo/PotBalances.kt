@@ -6,17 +6,13 @@ import aktual.budget.reports.vm.montecarlo.PotBalancesChart
 import aktual.budget.reports.vm.montecarlo.PotBalancesYear
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.CardShape
 import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,25 +62,10 @@ internal fun PotBalancesGraph(
 // total, since balances read better with nothing hidden
 @Composable
 private fun YearBalances(chart: PotBalancesChart, config: McConfig, year: PotBalancesYear) =
-  Column(
-    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(Dimens.VeryLarge),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    val textColor = colors.menuItemText
-    Text(
-      text = Strings.monteCarloAge(year.age),
-      style = typography.bodyMedium,
-      fontWeight = Bold,
-      color = textColor,
-    )
-    if (year.afterDepletion) {
-      Text(
-        text = Strings.monteCarloPotBalancesAfterDepletion,
-        style = typography.bodySmall,
-        color = colors.errorText,
-      )
-    }
-    BreakdownRow(
+  YearBox(
+    age = year.age,
+    afterDepletion = if (year.afterDepletion) Strings.monteCarloPotBalancesAfterDepletion else null,
+  ) { textColor ->    BreakdownRow(
       label = Strings.commonTotal,
       amount = year.total.money(),
       color = null,
