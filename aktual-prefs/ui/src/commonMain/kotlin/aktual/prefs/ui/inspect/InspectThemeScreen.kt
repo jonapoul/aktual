@@ -1,8 +1,8 @@
 package aktual.prefs.ui.inspect
 
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Copy
+import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Refresh
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Trash
@@ -25,7 +25,6 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
-import aktual.core.ui.disambiguated
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LoadingScreen
@@ -33,6 +32,7 @@ import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.contrastingTextColor
+import aktual.core.ui.disambiguated
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding

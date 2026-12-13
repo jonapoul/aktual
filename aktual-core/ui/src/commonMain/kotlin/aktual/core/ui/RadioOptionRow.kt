@@ -92,7 +92,7 @@ fun RadioOptionRow(
               onClick = onClick,
             )
           } else {
-            Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            Modifier.clickable(enabled = enabled, role = Button, onClick = onClick)
           },
         )
         .padding(horizontal = RowPadding, vertical = Dimens.Medium),

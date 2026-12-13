@@ -23,12 +23,9 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RadioOptionRow
-import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.disabled
 import aktual.core.ui.disabledIf
-import aktual.core.ui.radioButton
 import aktual.prefs.components.PreferenceGroup
 import aktual.prefs.vm.theme.CatalogItem
 import aktual.prefs.vm.theme.CatalogState
@@ -36,7 +33,6 @@ import aktual.prefs.vm.theme.CatalogStatus
 import aktual.prefs.vm.theme.DownloadState
 import aktual.theme.CustomThemeRepo
 import aktual.theme.CustomThemeSummary
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,11 +45,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,7 +55,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -162,10 +154,7 @@ private fun LoadingItem() {
 
   Row(
     modifier =
-      Modifier.fillMaxWidth()
-        .heightIn(min = MinRowHeight)
-        .padding(ItemPadding)
-        .shimmer(shimmer),
+      Modifier.fillMaxWidth().heightIn(min = MinRowHeight).padding(ItemPadding).shimmer(shimmer),
     horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
