@@ -164,7 +164,7 @@ private fun SyncBudgetSheetContent(
         .fillMaxWidth()
         .verticalScrollWithBar()
         .padding(horizontal = Dimens.Huge)
-        .padding(bottom = 24.dp),
+        .padding(bottom = Dimens.VeryHuge),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Header(budgetName, serverUrl, overallState, stepStates, passwordState)
@@ -281,7 +281,7 @@ private fun StepList(stepStates: ImmutableMap<SyncStep, SyncStepState>) {
 @Composable
 private fun StepRow(step: SyncStep, state: SyncStepState) {
   Row(
-    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge + Dimens.Medium),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Huge),
     verticalAlignment = CenterVertically,
   ) {
     StepIcon(step, state)
