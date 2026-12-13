@@ -209,7 +209,6 @@ private fun CloseAccountFields(
 
 @Composable private fun Message(text: String) = Text(text = text, style = typography.bodyMedium)
 
-
 @Composable
 private fun TransferPicker(
   value: AccountId?,

@@ -294,11 +294,7 @@ internal fun ShimmerBankSyncAccountItem(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
   Row(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .tableRow(colors)
-        .padding(BankSyncDS.itemCardPadding)
-        .shimmer(shimmer),
+      modifier.fillMaxWidth().tableRow(colors).padding(BankSyncDS.itemCardPadding).shimmer(shimmer),
     horizontalArrangement = Arrangement.spacedBy(BankSyncDS.itemHorizontalSpacing),
     verticalAlignment = CenterVertically,
   ) {
