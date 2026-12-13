@@ -1,8 +1,5 @@
 package aktual.budget.reports.ui.report
 
-import aktual.core.ui.FailureScreen
-import aktual.core.icons.material.SearchOff
-import aktual.core.icons.material.MaterialIcons
 import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.components.FormulaChart
@@ -27,6 +24,8 @@ import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Pylon
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
@@ -44,6 +43,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.HazedTopBarState
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.PageBackground

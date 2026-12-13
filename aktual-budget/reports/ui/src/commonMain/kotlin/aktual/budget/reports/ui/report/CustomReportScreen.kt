@@ -1,11 +1,5 @@
 package aktual.budget.reports.ui.report
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import aktual.core.ui.Dimens
-import aktual.core.ui.NoticeBanner
-import aktual.core.ui.FailureScreen
-import aktual.core.icons.material.SearchOff
-import aktual.core.icons.material.MaterialIcons
 import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.components.ChartInfoSheet
@@ -17,19 +11,25 @@ import aktual.budget.reports.components.string
 import aktual.budget.reports.vm.report.CustomReportEditorData
 import aktual.budget.reports.vm.report.CustomReportState
 import aktual.budget.reports.vm.report.CustomReportViewModel
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.core.ui.BackHandler
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.LoadingScreen
+import aktual.core.ui.NoticeBanner
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable

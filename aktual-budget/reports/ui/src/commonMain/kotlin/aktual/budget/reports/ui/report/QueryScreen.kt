@@ -1,11 +1,5 @@
 package aktual.budget.reports.ui.report
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.ScrollState
-import aktual.core.ui.hazedTopBarContentPadding
-import aktual.core.ui.hazedTopBarContent
-import aktual.core.ui.hazedTopBar
-import aktual.core.ui.rememberHazedTopBarState
 import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.ui.dashboard.NameDialog
 import aktual.budget.reports.vm.FormulaQuery
@@ -19,7 +13,6 @@ import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.LoadingScreen
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -32,6 +25,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.IconButtonColorProvider
+import aktual.core.ui.LoadingScreen
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -39,11 +33,17 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingRow
 import aktual.core.ui.bareIconButton
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size

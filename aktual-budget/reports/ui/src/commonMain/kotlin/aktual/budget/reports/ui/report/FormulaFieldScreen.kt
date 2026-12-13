@@ -1,9 +1,5 @@
 package aktual.budget.reports.ui.report
 
-import aktual.core.ui.hazedTopBarContentPadding
-import aktual.core.ui.hazedTopBarContent
-import aktual.core.ui.hazedTopBar
-import aktual.core.ui.rememberHazedTopBarState
 import aktual.budget.formula.ErrorValue
 import aktual.budget.reports.components.PREVIEW_FORMULA_DATA
 import aktual.budget.reports.components.displayString
@@ -29,7 +25,11 @@ import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.disambiguated
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.keyboardFocusRequester
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

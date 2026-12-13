@@ -1,6 +1,5 @@
 package aktual.budget.reports.ui.report
 
-import aktual.core.ui.Dimens
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.FirstDayOfWeek
@@ -49,6 +48,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.Dimens
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingDivider
 import aktual.core.ui.SettingRow
@@ -271,7 +271,8 @@ private fun StaticMonths(
   val available = editorData.query.months
   val range = YearMonthRange(minOf(available.start, start), maxOf(available.endInclusive, end))
   Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
+    modifier =
+      Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
     horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Column(modifier = Modifier.weight(1f)) {

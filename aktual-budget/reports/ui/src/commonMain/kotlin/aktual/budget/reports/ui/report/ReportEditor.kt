@@ -1,7 +1,7 @@
 package aktual.budget.reports.ui.report
 
-import aktual.budget.reports.components.ChartPadding
 import aktual.budget.reports.components.ChartAction
+import aktual.budget.reports.components.ChartPadding
 import aktual.budget.reports.components.ChartTags
 import aktual.budget.reports.components.ChartZoomState
 import aktual.budget.reports.components.ReportChart

@@ -77,11 +77,10 @@ internal fun FormulaShortcuts(
   }
 
 @Composable
-private fun ShortcutGroup(label: String, content: AnimatedFlowRowScope.() -> Unit) =
-  Column {
-    SectionLabel(label)
-    AnimatedFlowRow(content = content)
-  }
+private fun ShortcutGroup(label: String, content: AnimatedFlowRowScope.() -> Unit) = Column {
+  SectionLabel(label)
+  AnimatedFlowRow(content = content)
+}
 
 @Composable
 private fun ShortcutChip(
