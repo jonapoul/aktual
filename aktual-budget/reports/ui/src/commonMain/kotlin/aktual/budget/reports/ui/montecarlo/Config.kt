@@ -27,6 +27,7 @@ import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
@@ -41,7 +42,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.persistentListOf
 
@@ -218,7 +218,7 @@ private val RETURN_MODELS =
 
 private const val MAX_INFLATION_MEAN = 100.0
 private const val MAX_INFLATION_STD_DEV = 50.0
-private val TAB_SPACING = 6.dp
+private val TAB_SPACING = Dimens.Large
 
 @PortraitPreview
 @Composable

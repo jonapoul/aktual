@@ -42,6 +42,8 @@ For a card of settings (label on the left, value or switch on the right), use `S
 
 Lay out a bottom sheet's page with `SheetPage` (`SheetPage.kt`): a title, the content, and an optional row of `buttons`. Use `EditorSheet` when it edits one value with cancel and confirm. Don't build the title, 16dp margins and button row yourself.
 
+For a list of single choices with a leading radio button, use `RadioOptionRow` (`RadioOptionRow.kt`) in a `selectableGroup()` column. Indent content under a row by `RadioOptionTextInset` to line it up with the row's text.
+
 When something in a sheet leads to another sheet, show it as a page of the same one with `SheetHost` (`SheetHost.kt`) instead of closing the first and opening a second.
 
 ## Loading shimmers

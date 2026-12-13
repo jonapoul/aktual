@@ -11,6 +11,7 @@ import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.ProvideSurfaceColor
 import aktual.core.ui.checkbox
@@ -297,7 +298,7 @@ internal fun NumberField(
 internal const val PERCENT_SCALE = 100
 private const val ZERO_PLACEHOLDER = "0.00"
 private val ITEM_PADDING = 12.dp
-private val FIELD_SPACING = 10.dp
+private val FIELD_SPACING = Dimens.VeryLarge
 private val FIELD_ROW_SPACING = 16.dp
 private val LABEL_SPACING = 4.dp
 private val CHECKBOX_SPACING = 8.dp

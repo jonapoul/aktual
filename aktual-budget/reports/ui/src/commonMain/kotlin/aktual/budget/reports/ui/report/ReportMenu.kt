@@ -29,6 +29,7 @@ internal fun ReportMenu(
   modifier: Modifier = Modifier,
   takenNames: ImmutableSet<String> = persistentSetOf(),
   onShowInfo: (() -> Unit)? = null,
+  extraItems: @Composable (dismiss: () -> Unit) -> Unit = {},
 ) {
   var expanded by remember { mutableStateOf(false) }
   var showRenameDialog by remember { mutableStateOf(false) }
@@ -63,6 +64,7 @@ internal fun ReportMenu(
           },
         )
       }
+      extraItems { expanded = false }
     }
   }
 

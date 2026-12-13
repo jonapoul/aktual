@@ -12,8 +12,10 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.ProvideSurfaceColor
 import aktual.core.ui.padding
 import aktual.core.ui.redacted
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +25,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableSet
 
 // One section of the page on its own card
@@ -35,7 +36,7 @@ internal fun SectionCard(
   CardColumn(
     modifier = modifier.fillMaxWidth(),
     contentPadding = Dimens.Huge.padding,
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+    verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     content = { ProvideSurfaceColor(colors.background) { content() } },
   )
 
@@ -67,7 +68,9 @@ internal fun CollapsibleSectionCard(
       ExpandChevron(isExpanded = isExpanded, contentDescription = null)
       SectionTitle(modifier = Modifier.weight(1f), text = title)
     }
-    if (isExpanded) content()
+    AnimatedVisibility(visible = isExpanded) {
+      Column(verticalArrangement = Arrangement.spacedBy(SectionSpacing), content = content)
+    }
   }
 
 @Composable
@@ -101,3 +104,5 @@ internal fun BodyText(text: String, modifier: Modifier = Modifier) =
     text = text.redacted(),
     style = typography.bodyMedium,
   )
+
+private val SectionSpacing = Dimens.VeryLarge

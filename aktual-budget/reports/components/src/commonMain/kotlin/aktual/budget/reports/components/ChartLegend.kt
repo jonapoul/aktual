@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun LegendItem(text: String, color: Color, modifier: Modifier = Modifier) =
+fun LegendItem(text: String, color: Color, modifier: Modifier = Modifier) =
   Row(modifier = modifier, verticalAlignment = CenterVertically) {
     LegendDot(color)
     HorizontalSpacer(LegendDotGap)
@@ -24,7 +24,7 @@ internal fun LegendItem(text: String, color: Color, modifier: Modifier = Modifie
   }
 
 @Composable
-internal fun LegendDot(color: Color, modifier: Modifier = Modifier) =
+fun LegendDot(color: Color, modifier: Modifier = Modifier) =
   Box(modifier = modifier.size(LegendDotSize).background(color, CircleShape))
 
 internal val LegendDotGap = Dimens.Medium

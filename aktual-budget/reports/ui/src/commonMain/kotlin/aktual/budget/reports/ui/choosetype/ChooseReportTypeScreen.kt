@@ -3,6 +3,8 @@ package aktual.budget.reports.ui.choosetype
 import aktual.budget.model.DashboardPageId
 import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
+import aktual.budget.reports.components.ChartHeight
+import aktual.budget.reports.components.ChartPadding
 import aktual.budget.reports.components.JUL_2025
 import aktual.budget.reports.components.PER_TRANSACTION_DATA
 import aktual.budget.reports.components.PREVIEW_AGE_OF_MONEY_DATA
@@ -18,6 +20,7 @@ import aktual.budget.reports.components.PREVIEW_SANKEY_DATA
 import aktual.budget.reports.components.PREVIEW_SHORT_TEXT_DATA
 import aktual.budget.reports.components.ReportChart
 import aktual.budget.reports.components.THREE_MONTHS
+import aktual.budget.reports.components.dashboardItem
 import aktual.budget.reports.components.string
 import aktual.budget.reports.vm.ChartData
 import aktual.budget.reports.vm.choosetype.ChooseReportTypeDialog
@@ -32,7 +35,6 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
-import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
@@ -47,7 +49,6 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,9 +71,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -191,13 +190,12 @@ private fun WidgetType(
   Column(
     modifier =
       modifier
-        .clip(CardShape)
-        .background(colors.background.disabledIf(!enabled), CardShape)
-        .border(Hairline, colors.pillBorderDark, CardShape)
+        .dashboardItem(colors)
         .clickable(enabled) { onAction(Create(type)) }
-        .padding(8.dp),
+        .padding(ChartPadding),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
-    Row(modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
       Text(
         modifier = Modifier.weight(1f),
         text = type.string(),
@@ -216,7 +214,7 @@ private fun WidgetType(
     }
 
     ReportChart(
-      modifier = Modifier.fillMaxWidth().height(REPORT_HEIGHT),
+      modifier = Modifier.fillMaxWidth().height(ChartHeight),
       data = type.sampleData(),
       compact = true,
       includeHeader = false,
@@ -265,8 +263,6 @@ private fun WidgetType.isEnabled(): Boolean =
     MonteCarlo,
     AgeOfMoney -> true
   }
-
-private val REPORT_HEIGHT = 250.dp
 
 @PortraitPreview
 @Composable

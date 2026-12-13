@@ -1,20 +1,17 @@
 package aktual.budget.reports.ui.montecarlo
 
 import aktual.budget.model.WidgetId
-import aktual.budget.reports.ui.dashboard.NameDialog
+import aktual.budget.reports.ui.report.ReportMenu
 import aktual.budget.reports.vm.montecarlo.MonteCarloSection
 import aktual.budget.reports.vm.montecarlo.MonteCarloState
 import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
 import aktual.budget.reports.vm.montecarlo.previewMonteCarloState
-import aktual.core.icons.AktualIcons
-import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualCheckableDropdownMenuItem
-import aktual.core.ui.AktualDropdownMenu
-import aktual.core.ui.AktualDropdownMenuItem
-import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
@@ -26,13 +23,18 @@ import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +57,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.persistentSetOf
@@ -136,10 +137,12 @@ internal fun MonteCarloScaffold(
 ) {
   val focusManager = LocalFocusManager.current
   val scrollState = rememberScrollState()
+  val hazeState = rememberHazedTopBarState()
   Scaffold(
     modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
       AktualTopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = (state as? Loaded)?.hasChanges == true,
@@ -173,19 +176,25 @@ internal fun MonteCarloScaffold(
         Loading -> LoadingScreen()
 
         NotFound ->
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-            Text(text = Strings.reportsNotFound)
-          }
+          FailureScreen(
+            modifier = Modifier.padding(innerPadding),
+            title = Strings.reportsNotFound,
+            reason = null,
+            action = null,
+            icon = MaterialIcons.SearchOff,
+          )
 
-        is Loaded ->
+        is Loaded -> {
+          val contentPadding = hazedTopBarContentPadding(hazeState, innerPadding)
           Column(
             modifier =
-              Modifier.padding(innerPadding)
-                .verticalScrollWithBar(scrollState, contentPadding = Zero)
+              Modifier.hazedTopBarContent(hazeState, innerPadding)
+                .verticalScrollWithBar(scrollState, contentPadding)
+                .padding(contentPadding)
                 // Tapping away from a field ends its edit
                 .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
                 .padding(horizontal = Dimens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
           ) {
             MonteCarloConfiguration(state = state, onAction = onAction)
             MonteCarloResults(state = state, onAction = onAction)
@@ -193,6 +202,7 @@ internal fun MonteCarloScaffold(
             VerticalSpacer(FabClearance)
             BottomSpacing()
           }
+        }
       }
 
       Column(modifier = Modifier.align(BottomCenter)) {
@@ -216,50 +226,22 @@ private fun MonteCarloMenu(
   showTodaysMoney: Boolean,
   onAction: OnAction<MonteCarloAction>,
   modifier: Modifier = Modifier,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  var showRenameDialog by remember { mutableStateOf(false) }
-
-  if (showRenameDialog) {
-    NameDialog(
-      title = Strings.reportsDashboardRenameReport,
-      placeholder = Strings.reportsDashboardReportName,
-      confirmText = Strings.commonSave,
-      initialName = title,
-      onConfirm = { name ->
-        showRenameDialog = false
-        onAction(MonteCarloAction.Rename(name))
-      },
-      onDismiss = { showRenameDialog = false },
-    )
-  }
-
-  Box(modifier = modifier) {
-    AktualIconButton(
-      imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.commonMenu,
-      onClick = { expanded = true },
-    )
-
-    AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      AktualDropdownMenuItem(
-        text = { Text(Strings.commonRename) },
-        onClick = {
-          expanded = false
-          showRenameDialog = true
-        },
-      )
+) =
+  ReportMenu(
+    modifier = modifier,
+    name = title,
+    onRename = { name -> onAction(MonteCarloAction.Rename(name)) },
+    extraItems = { dismiss ->
       AktualCheckableDropdownMenuItem(
         isChecked = showTodaysMoney,
         text = Strings.monteCarloTodaysMoney,
         onCheckedChange = { isChecked ->
-          expanded = false
+          dismiss()
           onAction(MonteCarloAction.SetShowTodaysMoney(isChecked))
         },
       )
-    }
-  }
-}
+    },
+  )
 
 @PortraitPreview
 @Composable

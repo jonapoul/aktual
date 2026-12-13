@@ -1,5 +1,7 @@
 package aktual.budget.reports.ui.montecarlo
 
+import aktual.budget.reports.components.LegendDot
+import aktual.budget.reports.components.LegendItem
 import aktual.budget.reports.vm.McConfig
 import aktual.budget.reports.vm.montecarlo.CashflowChart
 import aktual.budget.reports.vm.montecarlo.CashflowSeries
@@ -10,18 +12,18 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.redacted
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,7 +34,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 
@@ -50,7 +51,7 @@ internal fun CashflowView(state: MonteCarloState.Loaded, onAction: OnAction<Mont
 // filled in by tapping a year
 @Composable
 internal fun CashflowGraph(chart: CashflowChart, config: McConfig, modifier: Modifier = Modifier) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     var selectedAge by remember(chart) { mutableStateOf<Int?>(null) }
 
     CashflowBars(
@@ -77,24 +78,10 @@ private fun YearBreakdown(
   config: McConfig,
   year: CashflowYear,
 ) =
-  Column(
-    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(10.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    val textColor = colors.menuItemText
-    Text(
-      text = Strings.monteCarloAge(year.age),
-      style = typography.bodyMedium,
-      fontWeight = Bold,
-      color = textColor,
-    )
-    if (year.afterDepletion) {
-      Text(
-        text = Strings.monteCarloCashflowAfterDepletion,
-        style = typography.bodySmall,
-        color = colors.errorText,
-      )
-    }
+  YearBox(
+    age = year.age,
+    afterDepletion = if (year.afterDepletion) Strings.monteCarloCashflowAfterDepletion else null,
+  ) { textColor ->
     if (year.unspentIncome > 0) {
       Text(
         text = Strings.monteCarloCashflowUnspent(year.unspentIncome.money()).redacted(),
@@ -131,6 +118,33 @@ private fun YearBreakdown(
     }
   }
 
+// The selected year under a chart, styled like the chart tooltips upstream
+@Composable
+internal fun YearBox(
+  age: Int,
+  afterDepletion: String?,
+  content: @Composable ColumnScope.(textColor: Color) -> Unit,
+) =
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .background(colors.menuBackground, CardShape)
+        .padding(Dimens.VeryLarge),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
+    val textColor = colors.menuItemText
+    Text(
+      text = Strings.monteCarloAge(age),
+      style = typography.bodyMedium,
+      fontWeight = Bold,
+      color = textColor,
+    )
+    if (afterDepletion != null) {
+      Text(text = afterDepletion, style = typography.bodySmall, color = colors.errorText)
+    }
+    content(textColor)
+  }
+
 @Composable
 internal fun BreakdownRow(
   label: String,
@@ -143,9 +157,9 @@ internal fun BreakdownRow(
   Row(
     modifier = modifier.fillMaxWidth(),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
-    color?.let { Swatch(it) }
+    color?.let { LegendDot(it) }
     val weight = if (isBold) FontWeight.Bold else FontWeight.Normal
     Text(
       modifier = Modifier.weight(1f),
@@ -156,7 +170,7 @@ internal fun BreakdownRow(
     )
     Text(
       text = amount.redacted(),
-      style = typography.bodySmall,
+      style = typography.bodySmall.tabular(),
       fontWeight = weight,
       color = textColor,
     )
@@ -164,27 +178,15 @@ internal fun BreakdownRow(
 
 @Composable
 internal fun LegendGroup(heading: String, series: ImmutableList<CashflowSeries>, config: McConfig) =
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
     GroupHeading(heading)
     AnimatedFlowRow {
       for (entry in series) {
         item {
-          Row(
-            verticalAlignment = CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            Swatch(seriesColor(entry.colorIndex, colors), size = 12.dp)
-            Text(text = entry.label(config), style = typography.bodySmall)
-          }
+          LegendItem(text = entry.label(config), color = seriesColor(entry.colorIndex, colors))
         }
       }
     }
   }
-
-@Composable
-internal fun Swatch(color: Color, size: Dp = 10.dp) =
-  Box(modifier = Modifier.size(size).background(color, SwatchShape))
-
-private val SwatchShape = RoundedCornerShape(2.dp)
 
 private const val CHART_HEIGHT = 320
