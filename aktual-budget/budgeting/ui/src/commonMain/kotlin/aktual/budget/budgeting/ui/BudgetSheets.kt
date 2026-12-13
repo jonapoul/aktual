@@ -26,6 +26,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AmountField
 import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.EditorSheet
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.OnAction
@@ -55,7 +56,6 @@ import androidx.compose.ui.graphics.Color.Companion.Unspecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.YearMonth
@@ -451,7 +451,7 @@ private fun MenuSheet(
 ) {
   HostedSheet(onDismiss = onDismiss) {
     Text(
-      modifier = modifier.padding(horizontal = SheetsDS.padding).padding(bottom = 8.dp),
+      modifier = modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Large),
       text = title,
       style = typography.headlineSmall,
     )
@@ -565,8 +565,8 @@ private fun SummarySheet(
 ) {
   HostedSheet(onDismiss = onDismiss) {
     Column(
-      modifier = modifier.padding(horizontal = SheetsDS.padding).padding(bottom = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Large),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
     ) {
       Text(text = month.stringLong(), style = typography.headlineSmall)
       for ((label, amount) in summary.rows()) SummaryRow(label, amount)
@@ -642,7 +642,3 @@ private fun AmountLabel(text: String) =
     style = TabularFigures,
     color = colors.textTertiary,
   )
-
-private object SheetsDS {
-  val padding = 20.dp
-}
