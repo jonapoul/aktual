@@ -67,6 +67,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
@@ -251,21 +252,22 @@ private fun SuccessContent(
   }
 }
 
+// Every unit from the largest non-zero one down, e.g. "2h 0m 5s"
 @Composable
-private fun formatted(duration: Duration): String =
-  remember(duration) {
-    val d = duration.inWholeDays
-    val h = duration.inWholeHours % 24
-    val m = duration.inWholeMinutes % 60
-    val s = duration.inWholeSeconds % 60
+private fun formatted(duration: Duration, withSeconds: Boolean = true): String {
+  val days = Strings.metricsDays(duration.inWholeDays.toInt())
+  val hours = Strings.metricsHours((duration.inWholeHours % 24).toInt())
+  val minutes = Strings.metricsMinutes((duration.inWholeMinutes % 60).toInt())
+  val seconds = Strings.metricsSeconds((duration.inWholeSeconds % 60).toInt())
+  val parts =
     when {
-      d >= 1 -> "${d}d ${h}h ${m}m ${s}s"
-      h >= 1 -> "${h}h ${m}m ${s}s"
-      m >= 1 -> "${m}m ${s}s"
-      s >= 1 -> "${s}s"
-      else -> "0s"
+      duration >= 1.days -> listOf(days, hours, minutes, seconds)
+      duration >= 1.hours -> listOf(hours, minutes, seconds)
+      duration >= 1.minutes -> listOf(minutes, seconds)
+      else -> listOf(seconds)
     }
-  }
+  return (if (withSeconds || parts.size == 1) parts else parts.dropLast(1)).joinToString(" ")
+}
 
 private val VERTICAL_SPACING = Dimens.Large
 private const val MEMORY_ROWS = 5
@@ -292,12 +294,18 @@ private fun formatted(instant: Instant): String {
     produceState(Duration.ZERO, instant) {
       while (true) {
         value = clock.now() - instant
-        delay(1.seconds)
+        // Shown to the minute, so there's no need to tick every second
+        delay(1.minutes)
       }
     }
 
-  val dt = formatted(elapsed)
-  return "$timestamp\n(${Strings.metricsAgo(dt)})"
+  val ago =
+    if (elapsed < 1.minutes) {
+      Strings.metricsJustNow
+    } else {
+      Strings.metricsAgo(formatted(elapsed, withSeconds = false))
+    }
+  return "$timestamp\n($ago)"
 }
 
 /** Keep in sync with [LoadingRow] */

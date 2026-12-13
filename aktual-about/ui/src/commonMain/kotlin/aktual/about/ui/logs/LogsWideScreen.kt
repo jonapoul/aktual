@@ -98,7 +98,6 @@ internal fun LogsWideScaffold(
   Column(modifier = modifier.fillMaxSize().background(colors.backgroundPage).imePadding()) {
     WideToolbar(
       initialQuery = filters.query,
-      live = loaded?.live ?: None,
       onExport = { showExport = true },
       onAction = onAction,
     )
@@ -114,6 +113,11 @@ internal fun LogsWideScaffold(
           is Loaded -> if (loaded != null) WideTable(loaded, onAction)
         }
       }
+    }
+
+    // Same bar as the phone layout, so live mode looks the same on both
+    if (loaded != null && loaded.live != None) {
+      LiveBar(loaded.live, onAction)
     }
   }
 
@@ -137,14 +141,16 @@ internal fun LogsWideScaffold(
 @Composable
 private fun WideToolbar(
   initialQuery: String,
-  live: LiveState,
   onExport: () -> Unit,
   onAction: OnAction<LogsAction>,
 ) =
   Row(
-    modifier = Modifier.fillMaxWidth().height(topAppBarHeight()).padding(start = 4.dp, end = 12.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(topAppBarHeight())
+        .padding(start = Dimens.Medium, end = Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     NavBackIconButton { onAction(NavBack) }
     Text(
@@ -159,25 +165,6 @@ private fun WideToolbar(
       showBorder = true,
       clearable = true,
     )
-
-    if (live != None) {
-      val isFollowing = live == Following
-      Row(
-        verticalAlignment = CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
-      ) {
-        Box(
-          modifier =
-            Modifier.size(8.dp)
-              .background(
-                if (isFollowing) colors.numberPositive else colors.textTertiary,
-                CircleShape,
-              ),
-        )
-        Text(text = Strings.logsLive, style = typography.labelLarge, color = colors.textSecondary)
-      }
-      LiveButton(isFollowing, onAction)
-    }
 
     AktualButton(
       kind = Primary,

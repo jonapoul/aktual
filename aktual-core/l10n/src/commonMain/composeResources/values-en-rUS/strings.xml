@@ -1,12 +1,11 @@
 <resources>
   <string name="common_uncategorized">Uncategorized</string>
-  <string name="info_licenses">Third party licenses</string>
-  <string name="licenses_toolbar_title">Third-Party Licenses</string>
+  <string name="info_licenses">Third-party licenses</string>
+  <string name="licenses_toolbar_title">Third-party licenses</string>
   <string name="licenses_failed">Failed reading licenses: %1$s</string>
   <string name="licenses_none_found">No licenses found</string>
   <string name="licenses_item_license">License:</string>
   <string name="licenses_search_placeholder">Search licenses</string>
-  <string name="licenses_search_prompt">Enter some text to search by name, artifact, version or license</string>
   <string name="licenses_search_no_results">No licenses match “%1$s”</string>
   <string name="licenses_toolbar_sort">Sort licenses</string>
   <string name="licenses_sort_by_license">Sort by license</string>

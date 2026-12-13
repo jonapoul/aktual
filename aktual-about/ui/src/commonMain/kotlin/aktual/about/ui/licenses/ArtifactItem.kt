@@ -43,12 +43,14 @@ import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.persistentListOf
@@ -72,12 +74,12 @@ internal fun ArtifactItem(
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Top) {
       Text(
         text = artifact.name ?: artifact.artifactId,
-        fontWeight = W700,
+        fontWeight = TitleWeight,
         color = colors.accentText,
         fontSize = TitleSize,
       )
 
-      val headerStyle = LocalTextStyle.current.copy(fontWeight = Bold, fontSize = TextSize)
+      val headerStyle = LocalTextStyle.current.copy(fontSize = TextSize)
 
       val headerWidth =
         persistentListOf(
@@ -123,8 +125,8 @@ internal fun ArtifactItem(
 
 /** Keep in sync with [ArtifactItem] */
 @Composable
-internal fun ShimmerArtifactItem(modifier: Modifier = Modifier) {
-  val titleStyle = LocalTextStyle.current.copy(fontWeight = W700, fontSize = TitleSize)
+internal fun ShimmerArtifactItem(shimmer: Shimmer, modifier: Modifier = Modifier) {
+  val titleStyle = LocalTextStyle.current.copy(fontWeight = TitleWeight, fontSize = TitleSize)
   val rowStyle = LocalTextStyle.current.copy(fontSize = TextSize, lineHeight = LineHeight)
 
   Row(
@@ -133,7 +135,7 @@ internal fun ShimmerArtifactItem(modifier: Modifier = Modifier) {
         .padding(horizontal = Dimens.Large, vertical = Dimens.Small)
         .card(colors)
         .padding(Dimens.Large)
-        .shimmer(rememberShimmer(Window)),
+        .shimmer(shimmer),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
@@ -160,7 +162,7 @@ private fun estimateTextWidth(
   style: TextStyle = LocalTextStyle.current,
   localeList: LocaleList = LocalLocaleList.current,
 ): Dp {
-  val textStyle = remember(style) { style.copy(fontSize = TextSize, fontWeight = Bold) }
+  val textStyle = remember(style) { style.copy(fontSize = TextSize) }
   val widthInPx =
     remember(text, textStyle, density, resolver, localeList) {
       ParagraphIntrinsics(
@@ -230,6 +232,7 @@ private fun LibraryTableRow(
 private val LineHeight = lineHeights.mediumPlus
 private val TextSize = textSizes.small
 private val TitleSize = textSizes.mediumPlus
+private val TitleWeight = FontWeight.SemiBold
 
 private val ShimmerHeaderWidth = 48.dp
 private val ChevronSize = 16.dp
@@ -251,4 +254,4 @@ private class ArtifactItemProvider :
 @Preview
 @Composable
 private fun PreviewShimmerArtifactItem(@PreviewParameter(ColorParameters::class) colors: Colors) =
-  PreviewWithColors(colors) { ShimmerArtifactItem() }
+  PreviewWithColors(colors) { ShimmerArtifactItem(rememberShimmer(Window)) }

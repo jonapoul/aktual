@@ -58,7 +58,7 @@ class InfoScaffoldTest {
     setScaffold()
 
     // then
-    onNodeWithText("Build Type").assertDoesNotExist()
+    onNodeWithText("Build type").assertDoesNotExist()
   }
 
   @Test
@@ -67,7 +67,7 @@ class InfoScaffoldTest {
     setScaffold(BUILD_STATE.copy(buildType = "debug"))
 
     // then
-    onNodeWithText("Build Type").assertExists()
+    onNodeWithText("Build type").assertExists()
     onNodeWithText("debug").assertExists()
   }
 

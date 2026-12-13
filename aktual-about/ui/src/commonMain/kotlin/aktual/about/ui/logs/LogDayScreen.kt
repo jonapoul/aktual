@@ -350,7 +350,7 @@ private fun LogLines(
 }
 
 @Composable
-private fun LiveBar(live: LiveState, onAction: OnAction<LogsAction>) =
+internal fun LiveBar(live: LiveState, onAction: OnAction<LogsAction>) =
   CardColumn(modifier = Modifier.fillMaxWidth(), contentPadding = Zero) {
     Row(
       modifier =

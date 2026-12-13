@@ -29,7 +29,9 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.SectionLabel
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.WavyBackground
+import aktual.core.ui.card
 import aktual.core.ui.horizontalScrollWithBar
 import aktual.core.ui.verticalScrollWithBar
 import aktual.crashes.vm.CrashReportState
@@ -59,6 +61,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
@@ -137,7 +141,7 @@ internal fun CrashReportScaffold(
     Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       WavyBackground()
       when (state) {
-        Loading -> Unit
+        Loading -> ShimmerCrashReport()
         Missing -> SearchMessage(text = Strings.crashesMissing, icon = MaterialIcons.SearchOff)
         is Loaded -> CrashReportContent(state.report)
       }
@@ -179,6 +183,7 @@ internal fun CrashReportScaffold(
   }
 }
 
+/** Keep in sync with [ShimmerCrashReport] */
 @Composable
 private fun CrashReportContent(report: CrashReport) =
   Column(
@@ -220,6 +225,39 @@ private fun CrashReportContent(report: CrashReport) =
 
     BottomSpacing()
   }
+
+/** Keep in sync with [CrashReportContent] */
+@Composable
+private fun ShimmerCrashReport() {
+  val shimmer = rememberShimmer(Window)
+  val cardModifier = Modifier.fillMaxWidth().card(colors).padding(Dimens.VeryLarge)
+
+  Column(
+    modifier = Modifier.fillMaxSize().padding(Dimens.Large),
+    verticalArrangement = spacedBy(Dimens.Large),
+  ) {
+    Column(
+      modifier = cardModifier.shimmer(shimmer),
+      verticalArrangement = spacedBy(Dimens.Medium),
+    ) {
+      ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.7f))
+      repeat(times = 4) {
+        Row(horizontalArrangement = spacedBy(Dimens.Large)) {
+          ShimmerLine(typography.labelMedium, Modifier.width(LabelWidth))
+          ShimmerLine(typography.labelMedium, Modifier.weight(1f))
+        }
+      }
+    }
+
+    SectionLabel(Strings.crashesStackTrace, Modifier.padding(top = Dimens.Large))
+
+    Column(modifier = cardModifier.shimmer(shimmer)) {
+      repeat(times = 4) {
+        ShimmerLine(typography.labelSmall, Modifier.fillMaxWidth(fraction = 0.8f))
+      }
+    }
+  }
+}
 
 @Composable
 private fun CrashDetail(label: String, value: String) =
@@ -291,4 +329,5 @@ private class CrashReportProvider :
   ColorParamsProvider<CrashReportState>(
     CrashReportState.Loaded(PREVIEW_REPORT, issueUrl = ""),
     Missing,
+    Loading,
   )

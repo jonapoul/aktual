@@ -31,16 +31,19 @@ internal constructor(
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableState = MutableStateFlow<LicensesState>(Loading)
   private val mutableSorting = MutableStateFlow<LicenseSorting>(ByArtifact)
+  private val mutableQuery = MutableStateFlow("")
 
   val sorting: StateFlow<LicenseSorting> = mutableSorting.asStateFlow()
+  val query: StateFlow<String> = mutableQuery.asStateFlow()
 
   val licensesState: StateFlow<LicensesState> =
     viewModelScope.launchMolecule(Immediate) {
       val licensesState by mutableState.collectAsState()
       val sorting by mutableSorting.collectAsState()
+      val query by mutableQuery.collectAsState()
 
       when (val licenses = licensesState) {
-        is Loaded -> licenses.sortedBy(sorting)
+        is Loaded -> licenses.sortedBy(sorting).filteredBy(query)
         Loading,
         NoneFound,
         is Failure -> licenses
@@ -75,5 +78,9 @@ internal constructor(
   fun setSorting(sorting: LicenseSorting) {
     log.d { "setSorting $sorting" }
     mutableSorting.update { sorting }
+  }
+
+  fun setQuery(query: String) {
+    mutableQuery.update { query }
   }
 }

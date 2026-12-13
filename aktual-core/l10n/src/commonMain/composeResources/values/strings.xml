@@ -261,25 +261,29 @@
   <string name="app_lock_disabled_message">Your device no longer has a screen lock, so the app lock has been turned off. Set up a screen lock to turn it back on.</string>
 
   <!-- about -->
-  <string name="info_app_version">App Version</string>
-  <string name="info_server_version">Server Version</string>
-  <string name="info_date">Build Time</string>
-  <string name="info_build_type">Build Type</string>
+  <string name="info_section_build">Build</string>
+  <string name="info_section_help">Help</string>
+  <string name="info_section_diagnostics">Diagnostics</string>
+  <string name="info_section_legal">Legal</string>
+  <string name="info_app_version">App version</string>
+  <string name="info_server_version">Server version</string>
+  <string name="info_date">Build time</string>
+  <string name="info_build_type">Build type</string>
   <string name="info_subtitle1">Jon Poulton, %1$d</string>
   <string name="info_subtitle2">Apache 2.0 License</string>
   <string name="info_check_updates">Check for updates</string>
   <string name="info_report_issues">Report issues</string>
-  <string name="info_licenses">Third party licenses</string>
+  <string name="info_licenses">Third-party licenses</string>
   <string name="info_checking_updates_loading">Checking for updates…</string>
-  <string name="info_no_update_title">No New Updates</string>
+  <string name="info_no_update_title">No new updates</string>
   <string name="info_no_update_message">You currently have the latest version installed.</string>
-  <string name="info_check_failed_title">Update Check Failed</string>
-  <string name="info_update_found_title">Update Released</string>
+  <string name="info_check_failed_title">Update check failed</string>
+  <string name="info_update_found_title">Update released</string>
   <string name="info_update_found_installed">Installed version:</string>
   <string name="info_update_found_latest">Latest version:</string>
   <string name="info_update_found_view">Download</string>
 
-  <string name="licenses_toolbar_title">Third-Party Licenses</string>
+  <string name="licenses_toolbar_title">Third-party licenses</string>
   <string name="licenses_failed">Failed reading licenses: %1$s</string>
   <string name="licenses_none_found">No licenses found</string>
   <string name="licenses_item_artifact">Artifact:</string>
@@ -287,7 +291,6 @@
   <string name="licenses_item_license">License:</string>
   <string name="licenses_item_launch">Open in browser</string>
   <string name="licenses_search_placeholder">Search licenses</string>
-  <string name="licenses_search_prompt">Enter some text to search by name, artifact, version or license</string>
   <string name="licenses_search_no_results">No licenses match “%1$s”</string>
   <string name="licenses_toolbar_sort">Sort licenses</string>
   <string name="licenses_sort_by_artifact">Sort by artifact</string>
@@ -2246,6 +2249,11 @@
 
   <string name="metrics_last_update">Last fetched</string>
   <string name="metrics_ago">%1$s ago</string>
+  <string name="metrics_just_now">just now</string>
+  <string name="metrics_days">%1$dd</string>
+  <string name="metrics_hours">%1$dh</string>
+  <string name="metrics_minutes">%1$dm</string>
+  <string name="metrics_seconds">%1$ds</string>
 
   <string name="metrics_uptime">Uptime</string>
   <string name="metrics_disconnected">Not connected to the server</string>

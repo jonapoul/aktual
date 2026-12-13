@@ -10,6 +10,10 @@ internal data object Reload : LicensesAction
 
 internal data object OpenSearch : LicensesAction
 
+internal data object CloseSearch : LicensesAction
+
+@JvmInline internal value class SetQuery(val query: String) : LicensesAction
+
 internal data object ShowSortSheet : LicensesAction
 
 internal data object DismissSortSheet : LicensesAction
