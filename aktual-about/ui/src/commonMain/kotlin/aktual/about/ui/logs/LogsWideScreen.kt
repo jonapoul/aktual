@@ -23,10 +23,12 @@ import aktual.core.ui.ButtonShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.SectionLabel
 import aktual.core.ui.plainTextClipEntry
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
@@ -162,7 +164,7 @@ private fun WideToolbar(
       val isFollowing = live == Following
       Row(
         verticalAlignment = CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
       ) {
         Box(
           modifier =
@@ -199,7 +201,7 @@ private fun WideSidebar(
         .background(colors.cardBackground)
         .verticalScrollWithBar()
         .padding(horizontal = 12.dp, vertical = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(20.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
   ) {
     if (files is Loaded) {
       SidebarSection(Strings.logsFiles) {
@@ -249,13 +251,7 @@ private fun WideSidebar(
 @Composable
 private fun SidebarSection(title: String, content: @Composable () -> Unit) =
   Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    Text(
-      modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
-      text = title,
-      style = typography.labelMedium,
-      fontWeight = SemiBold,
-      color = colors.textSecondary,
-    )
+    SectionLabel(title, Modifier.padding(horizontal = Dimens.Medium))
     content()
   }
 
@@ -463,7 +459,7 @@ private fun DetailPane(line: LogLine?) {
           modifier =
             Modifier.fillMaxSize()
               .verticalScroll(rememberScrollState())
-              .padding(horizontal = 16.dp, vertical = 10.dp),
+              .padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
           text = line.message,
           color = line.priority.messageColor(colors),
           fontFamily = Monospace,

@@ -10,6 +10,7 @@ import aktual.core.ui.CardColumn
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.Rectangle
@@ -20,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentSetOf
 
 @Composable
@@ -33,7 +33,7 @@ internal fun LogFilterChips(
   CardColumn(
     modifier = modifier.fillMaxWidth(),
     shape = Rectangle,
-    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+    contentPadding = PaddingValues(Dimens.Large),
   ) {
     AnimatedFlowRow(modifier = Modifier.fillMaxWidth()) {
       item {
