@@ -1,5 +1,9 @@
 package aktual.budget.reports.ui.report
 
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.budget.formula.ErrorValue
 import aktual.budget.reports.components.PREVIEW_FORMULA_DATA
 import aktual.budget.reports.components.displayString
@@ -101,11 +105,14 @@ private fun FormulaFieldScaffold(
   queryNames: ImmutableList<String>,
   onBack: () -> Unit,
   onDone: () -> Unit,
-) =
+) {
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     topBar = {
       AktualTopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = field.title()) },
         actions = {
@@ -124,10 +131,11 @@ private fun FormulaFieldScaffold(
       PageBackground()
       Column(
         modifier =
-          Modifier.fillMaxSize()
-            .padding(innerPadding)
+          Modifier.hazedTopBarContent(hazeState, innerPadding)
+            .fillMaxSize()
             .imePadding()
-            .verticalScrollWithBar(rememberScrollState())
+            .verticalScrollWithBar(scrollState, hazedTopBarContentPadding(hazeState, innerPadding))
+            .padding(hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
@@ -158,6 +166,7 @@ private fun FormulaFieldScaffold(
       }
     }
   }
+}
 
 @Composable
 private fun Result(preview: FormulaData?) {
