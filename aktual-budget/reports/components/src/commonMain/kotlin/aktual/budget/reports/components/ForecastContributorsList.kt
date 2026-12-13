@@ -24,6 +24,7 @@ import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.buttonTextStyle
 import aktual.core.ui.formattedText
 import aktual.core.ui.normalButton
+import aktual.core.ui.tabular
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -274,7 +275,7 @@ private fun AmountRow(
           amount.isPositive() -> colors.reportsNumberPositive
           else -> colors.reportsNumberNegative
         },
-      style = typography.bodyMedium,
+      style = typography.bodyMedium.tabular(),
       fontWeight = if (isBold) Bold else null,
     )
 
