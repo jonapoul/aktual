@@ -29,6 +29,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LoadingScreen
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.PageBackground
@@ -200,7 +201,7 @@ internal fun BudgetCategoryScaffold(
       PageBackground()
 
       when (state) {
-        Loading -> Unit
+        Loading -> LoadingScreen(Modifier.padding(innerPadding))
 
         Failed ->
           FailureScreen(
