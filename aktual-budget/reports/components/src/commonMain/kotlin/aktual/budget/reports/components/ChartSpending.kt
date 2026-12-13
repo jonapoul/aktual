@@ -17,6 +17,7 @@ import aktual.core.ui.WrapWidthTable
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.stringShort
+import aktual.core.utils.capitalized
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -187,8 +188,6 @@ private fun CompactHeader(
       color = if (data.difference.isPositive()) colors.errorText else colors.noticeTextLight,
     )
   }
-
-@Stable private fun String.capitalized() = replaceFirstChar { it.uppercaseChar() }
 
 @Composable
 private fun RegularLegend(

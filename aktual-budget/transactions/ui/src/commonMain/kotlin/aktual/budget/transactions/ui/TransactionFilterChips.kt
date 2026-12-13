@@ -32,6 +32,7 @@ import aktual.core.ui.Rectangle
 import aktual.core.ui.SheetHost
 import aktual.core.ui.rememberStableKeys
 import aktual.core.ui.verticalScrollWithBar
+import aktual.core.utils.capitalized
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -246,7 +247,7 @@ private fun FieldList(onSelect: (Field) -> Unit) =
       style = typography.headlineSmall,
     )
     val labelled = FILTER_FIELDS.fastMap { field ->
-      field to field.label().replaceFirstChar { it.titlecase() }
+      field to field.label().capitalized()
     }
     val sorted = labelled.sortedBy { (_, label) -> label.lowercase() }
     sorted.fastForEach { (field, label) ->

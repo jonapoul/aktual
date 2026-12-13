@@ -15,6 +15,7 @@ import aktual.budget.schedules.components.description
 import aktual.core.l10n.Strings
 import aktual.core.ui.LocalDateFormatter
 import aktual.core.ui.formattedString
+import aktual.core.utils.capitalized
 import androidx.compose.runtime.Composable
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.serialization.json.JsonArray
@@ -126,7 +127,7 @@ fun Condition.description(
   schema: ConditionSchema = FilterConditions,
 ): String =
   listOfNotNull(
-      fieldLabel().replaceFirstChar { it.titlecase() },
+      fieldLabel().capitalized(),
       operator.label(),
       valueLabel(names, schema),
     )
