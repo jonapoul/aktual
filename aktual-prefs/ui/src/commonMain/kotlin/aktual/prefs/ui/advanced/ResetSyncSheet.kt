@@ -8,6 +8,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.SheetPage
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,23 +37,10 @@ private fun ResetSyncSheetContent(
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
-    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
-  ) {
-    Text(
-      modifier = Modifier.semantics { heading() },
-      text = Strings.settingsAdvancedResetSyncTitle,
-      style = typography.headlineSmall,
-    )
-
-    Text(
-      text = Strings.settingsAdvancedResetSyncMessage,
-      style = typography.bodyLarge,
-      color = colors.pageTextLight,
-    )
-
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
+  SheetPage(
+    modifier = modifier,
+    title = Strings.settingsAdvancedResetSyncTitle,
+    buttons = {
       AktualButton(
         modifier = Modifier.weight(1f),
         text = Strings.commonCancel,
@@ -66,7 +54,13 @@ private fun ResetSyncSheetContent(
         kind = Destructive,
         onClick = onConfirm,
       )
-    }
+    },
+  ) {
+    Text(
+      text = Strings.settingsAdvancedResetSyncMessage,
+      style = typography.bodyLarge,
+      color = colors.pageTextLight,
+    )
   }
 }
 
