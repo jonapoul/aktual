@@ -19,8 +19,10 @@ import aktual.core.ui.ButtonShape
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RadioOptionRow
 import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
@@ -44,6 +46,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -88,18 +91,18 @@ internal fun CatalogPreference(
   ) {
     if (catalog.status == Failed) {
       FailureRow(onAction)
-      if (catalog.items.isNotEmpty()) CatalogDivider()
+      if (catalog.items.isNotEmpty()) ThemeDivider()
     }
 
     if (catalog.status == Loading && catalog.items.isEmpty()) {
       repeat(times = 4) { index ->
-        if (index > 0) CatalogDivider()
+        if (index > 0) ThemeDivider()
         LoadingItem()
       }
     }
 
     catalog.items.fastForEachIndexed { index, item ->
-      if (index > 0) CatalogDivider()
+      if (index > 0) ThemeDivider()
       CatalogThemeItem(
         item = item,
         isSelected = isSelectable && selectedTheme == item.id,
@@ -130,17 +133,10 @@ private fun CatalogActions(
 }
 
 @Composable
-private fun CatalogDivider() =
-  HorizontalDivider(
-    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-    color = colors.settingsCardBorder,
-  )
-
-@Composable
 private fun FailureRow(onAction: OnAction<ThemeSettingsAction>) {
   Row(
     modifier = Modifier.fillMaxWidth().padding(ItemPadding),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Icon(AktualIcons.CloudWarning, null, StateIconModifier, colors.errorText)
@@ -165,17 +161,24 @@ private fun LoadingItem() {
   val shimmer = rememberShimmer(Window)
 
   Row(
-    modifier = Modifier.fillMaxWidth().padding(ItemPadding).shimmer(shimmer),
+    modifier =
+      Modifier.fillMaxWidth()
+        .heightIn(min = MinRowHeight)
+        .padding(ItemPadding)
+        .shimmer(shimmer),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
-    ShimmerBlock(Modifier.padding(8.dp).size(20.dp), CircleShape)
+    ShimmerBlock(Modifier.padding(RadioPadding).size(RadioSize), CircleShape)
 
     Column(
-      modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
+      modifier = Modifier.weight(1f),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
     ) {
-      ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.55f))
-      ShimmerLine(typography.bodySmall, Modifier.fillMaxWidth(fraction = 0.35f))
+      Column {
+        ShimmerLine(typography.bodyLarge, Modifier.fillMaxWidth(fraction = 0.55f))
+        ShimmerLine(typography.bodySmall, Modifier.fillMaxWidth(fraction = 0.35f))
+      }
       Row(horizontalArrangement = Arrangement.spacedBy(PaletteSpacing)) {
         repeat(times = 6) { ShimmerBlock(Modifier.weight(1f).height(PaletteHeight)) }
       }
@@ -191,65 +194,19 @@ private fun CatalogThemeItem(
   onAction: OnAction<ThemeSettingsAction>,
 ) {
   val enabled = item.download != Downloading
-  val isChosen = isSelected && enabled
-  val background by
-    animateColorAsState(
-      if (isChosen) colors.accentSubtle else Color.Transparent,
-    )
-
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .clip(RowShape)
-        .background(background, RowShape)
-        .then(
-          if (isSelectable) {
-            Modifier.selectable(
-              selected = isSelected,
-              enabled = enabled,
-              role = Role.RadioButton,
-              onClick = { onAction(SelectCatalogTheme(item.summary)) },
-            )
-          } else {
-            Modifier.clickable(
-              enabled = enabled,
-              role = Button,
-              onClick = { onAction(SelectCatalogTheme(item.summary)) },
-            )
-          },
-        )
-        .padding(ItemPadding),
-    verticalAlignment = CenterVertically,
+  RadioOptionRow(
+    isSelected = isSelected,
+    enabled = enabled,
+    showRadioButton = isSelectable,
+    onClick = { onAction(SelectCatalogTheme(item.summary)) },
   ) {
-    if (isSelectable) {
-      RadioButton(
-        modifier = Modifier.padding(8.dp),
-        enabled = enabled,
-        selected = isSelected,
-        onClick = null,
-        colors = colors.radioButton(),
-      )
-    }
-
     Column(
-      modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
+      modifier = Modifier.weight(1f).padding(vertical = Dimens.Medium),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
     ) {
       Row(verticalAlignment = CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = item.summary.name,
-            style = typography.bodyLarge,
-            fontWeight = if (isChosen) Medium else Normal,
-            color =
-              when {
-                !enabled -> colors.settingsCardText.disabled
-                isChosen -> colors.accentSubtleText
-                else -> colors.settingsCardText
-              },
-            maxLines = 1,
-            overflow = Ellipsis,
-          )
+          Text(text = item.summary.name, maxLines = 1, overflow = Ellipsis)
 
           Text(
             text = item.summary.repo.toString(),
@@ -287,7 +244,7 @@ internal fun DownloadStateIcon(
   onAction: OnAction<ThemeSettingsAction>,
 ) {
   when (state) {
-    Downloading -> AktualProgressIndicator(Modifier.padding(4.dp), size = StateIconSize)
+    Downloading -> AktualProgressIndicator(Modifier.padding(StateIconPadding), size = StateIconSize)
     Downloaded -> Icon(MaterialIcons.OfflinePin, null, StateIconModifier, colors.text)
     Remote -> Icon(AktualIcons.Cloud, null, StateIconModifier, colors.text)
     is Failed -> {
@@ -323,9 +280,15 @@ internal fun Palette(
   }
 }
 
-private val ItemPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
-private val StateIconSize = 25.dp
-private val StateIconModifier = Modifier.padding(4.dp).size(StateIconSize)
+// Match RadioOptionRow, so the shimmer and failure rows line up with the themes
+private val ItemPadding = PaddingValues(horizontal = Dimens.Large, vertical = Dimens.Medium)
+private val MinRowHeight = 48.dp
+private val RadioSize = 20.dp
+private val RadioPadding = 2.dp
+
+private val StateIconSize = 24.dp
+private val StateIconPadding = Dimens.Medium
+private val StateIconModifier = Modifier.padding(StateIconPadding).size(StateIconSize)
 private val PaletteSpacing = 2.dp
 private val PaletteHeight = 16.dp
 
