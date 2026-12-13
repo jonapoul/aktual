@@ -16,12 +16,12 @@ import aktual.budget.reports.vm.search.SearchReportsState
 import aktual.budget.reports.vm.search.SearchReportsState.Results
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.Reports
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.CreateReportNavigator
 import aktual.core.nav.ReportNavigator
 import aktual.core.ui.AktualAlertDialog
-import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
@@ -32,6 +32,8 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
+import aktual.core.ui.FailureAction
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.FabClearance
 import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LocalSnackbars
@@ -78,7 +80,6 @@ import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.BottomCenter
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -457,21 +458,19 @@ private fun ContentLoading(contentPadding: PaddingValues, modifier: Modifier = M
 
 @Composable
 private fun ContentEmpty(onAction: OnAction<Action>, modifier: Modifier = Modifier) =
-  Column(
-    modifier = modifier.fillMaxSize().padding(40.dp),
-    horizontalAlignment = CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
-  ) {
-    Text(text = Strings.reportsDashboardEmpty, textAlign = Center)
-
-    VerticalSpacer(20.dp)
-
-    AktualButton(
-      kind = Primary,
-      text = Strings.reportsDashboardCreate,
-      onClick = { onAction(CreateNewReport) },
-    )
-  }
+  FailureScreen(
+    modifier = modifier,
+    title = Strings.reportsDashboardEmpty,
+    reason = null,
+    icon = AktualIcons.Reports,
+    tone = Neutral,
+    action =
+      FailureAction(
+        text = { Strings.reportsDashboardCreate },
+        icon = AktualIcons.Add,
+        onClick = { onAction(CreateNewReport) },
+      ),
+  )
 
 @Composable
 private fun ContentList(
