@@ -1,5 +1,10 @@
 package aktual.core.ui
 
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Column
+import aktual.theme.Colors
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheveronRight
 import aktual.core.ui.AktualTheme.colors
@@ -88,3 +93,31 @@ fun SettingDivider(modifier: Modifier = Modifier) =
   )
 
 private val CHEVRON_SIZE = 20.dp
+
+@Preview
+@Composable
+private fun PreviewSettingRows(@PreviewParameter(ColorParameters::class) colors: Colors) =
+  PreviewWithColors(colors) {
+    Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
+      SectionLabel("Section label")
+      Column(modifier = Modifier.clip(CardShape).background(colors.background)) {
+        SettingRow(onClick = {}) {
+          Text(
+            modifier = Modifier.weight(1f),
+            text = "Clickable",
+            style = typography.bodyLarge,
+            color = colors.tableText,
+          )
+          Text(text = "Value", style = typography.bodyMedium, color = colors.tableHeaderText)
+        }
+        SettingDivider()
+        SettingRow(onClick = null) {
+          Text(text = "Not clickable", style = typography.bodyLarge, color = colors.tableText)
+        }
+        SettingDivider()
+        SettingRow(onClick = {}, showChevron = false) {
+          Text(text = "No chevron", style = typography.bodyLarge, color = colors.tableText)
+        }
+      }
+    }
+  }
