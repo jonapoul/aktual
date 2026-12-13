@@ -1,6 +1,7 @@
 package aktual.budget.accounts.ui
 
 import aktual.budget.accounts.components.AccountGroupPicker
+import aktual.budget.accounts.components.FieldLabel
 import aktual.budget.accounts.vm.CreateAccountState
 import aktual.budget.accounts.vm.CreateAccountViewModel
 import aktual.budget.accounts.vm.manage.AccountGroupItem
@@ -19,6 +20,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.DockedKeypad
 import aktual.core.ui.KeypadAmount
 import aktual.core.ui.NavBackIconButton
@@ -204,11 +206,8 @@ private fun ColumnScope.CreateAccountForm(
   onTypeBalance: (Boolean) -> Unit,
   onAction: OnAction<CreateAccountAction>,
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
-    Text(
-      text = Strings.commonName,
-      style = typography.bodyLarge,
-    )
+  Column {
+    FieldLabel(Strings.commonName)
     AktualTextField(
       // The keypad would cover the system keyboard
       modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) onTypeBalance(false) },
@@ -248,11 +247,8 @@ private fun ColumnScope.CreateAccountForm(
 
   // Nothing to pick until a group exists
   if (state.groups.isNotEmpty()) {
-    Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
-      Text(
-        text = Strings.commonGroup,
-        style = typography.bodyLarge,
-      )
+    Column {
+      FieldLabel(Strings.commonGroup)
       AccountGroupPicker(
         value = state.group,
         groups = state.groups,
@@ -261,11 +257,8 @@ private fun ColumnScope.CreateAccountForm(
     }
   }
 
-  Column(verticalArrangement = Arrangement.spacedBy(CreateAccountDS.labelSpacing)) {
-    Text(
-      text = Strings.commonStartingBalance,
-      style = typography.bodyLarge,
-    )
+  Column {
+    FieldLabel(Strings.commonStartingBalance)
     KeypadAmount(
       modifier = Modifier.fillMaxWidth(),
       state = balanceState,
@@ -278,6 +271,7 @@ private fun ColumnScope.CreateAccountForm(
       exit = fadeOut() + shrinkVertically(shrinkTowards = Top),
     ) {
       Text(
+        modifier = Modifier.padding(top = Dimens.Medium),
         text = Strings.accountsCreateBalanceInvalid,
         style = typography.bodySmall,
         color = colors.errorText,
@@ -296,9 +290,8 @@ private fun ColumnScope.CreateAccountForm(
 }
 
 private object CreateAccountDS {
-  val contentPadding = 16.dp
-  val fieldSpacing = 16.dp
-  val labelSpacing = 4.dp
+  val contentPadding = Dimens.Huge
+  val fieldSpacing = Dimens.Huge
 }
 
 @PortraitPreview
