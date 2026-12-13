@@ -37,6 +37,7 @@ jobs:
       build-logic: ${{ steps.filter.outputs.build-logic }}
       strings: ${{ steps.filter.outputs.strings }}
       readme-screenshots: ${{ steps.filter.outputs.readme-screenshots }}
+      preview-screenshots: ${{ steps.filter.outputs.preview-screenshots }}
       comment-id: ${{ steps.comment.outputs.id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,6 +119,20 @@ jobs:
               - 'docs/img/**'
               - 'gradle/**'
               - 'scripts/readmeScreenshots.sh'
+            preview-screenshots:
+              - '**/ui/src/**'
+              - '**/components/src/**'
+              - '**/*.gradle.kts'
+              - '.github/workflows/pr.yml'
+              - 'aktual-core/icons/**'
+              - 'aktual-core/l10n/**'
+              - 'aktual-core/ui/**'
+              - 'aktual-test/compose/**'
+              - 'aktual-theme/**'
+              - 'build-logic/**'
+              - 'gradle/**'
+              - '.github/preview-screenshots/**'
+              - 'scripts/previewScreenshots.sh'
       # Separate step because "every" needs all patterns to match, which breaks the filters above
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: gradle-filter
@@ -135,6 +150,7 @@ jobs:
               - '!.github/workflows/check-upstream-changes.yml'
               - '!.github/workflows/main.yml'
               - '!.github/workflows/nightly.yml'
+              - '!.github/workflows/preview-screenshots-cleanup.yml'
               - '!config/betterleaks.toml'
 
   validate-renovate:
@@ -525,6 +541,126 @@ jobs:
           title: README screenshots
           status: ${{ job.status }}
 
+  preview-screenshots:
+    needs: [ changed-files, validation ]
+    if: >-
+      ${{ !cancelled() && needs.validation.result == 'success' &&
+        needs.changed-files.outputs.preview-screenshots == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.upload.outputs.artifact-url != '' }}
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+    defaults:
+      run:
+        # Keeps a failing step's output for the PR comment
+        shell: bash .github/actions/pr-comment/run-step.sh {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The merge commit's first parent is the base branch commit to compare against
+          fetch-depth: 2
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup-java
+      - uses: ./.github/actions/setup-gradle
+      - uses: ./.github/actions/setup-gradle-properties
+      # Saved by main.yml. Without it, the base gets rendered here
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: baseline
+        with:
+          path: build/preview-screenshots
+          key: preview-screenshots-${{ steps.base.outputs.sha }}
+      - name: Render and compare previews
+        env:
+          CACHE_HIT: ${{ steps.baseline.outputs.cache-hit }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: |
+          if [[ "$CACHE_HIT" == "true" ]]; then
+            mv build/preview-screenshots build/preview-screenshots-base
+            ./scripts/previewScreenshots.sh --baseline-dir build/preview-screenshots-base
+          else
+            ./scripts/previewScreenshots.sh --base "$BASE_SHA"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        if: ${{ hashFiles('build/preview-screenshots-diff/changes.md') != '' }}
+        with:
+          name: preview-screenshots-diff
+          path: build/preview-screenshots-diff
+          retention-days: 14
+      - uses: ./.github/actions/report-build-results
+        if: ${{ failure() }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: preview-screenshots
+          title: Preview screenshots
+          status: ${{ job.status }}
+      # No changes clears the section. Changes are posted by preview-screenshots-publish
+      - uses: ./.github/actions/pr-comment
+        if: ${{ success() && !steps.upload.outputs.artifact-url && needs.changed-files.outputs.comment-id }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: preview-screenshots
+          status: success
+
+  # Separate from preview-screenshots so the token that can push never reaches the Gradle build.
+  # Changes don't fail anything, they're shown for review
+  preview-screenshots-publish:
+    needs: [ changed-files, preview-screenshots ]
+    if: ${{ !cancelled() && needs.preview-screenshots.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      # Pushes the changed images to a branch, so the PR comment can show them
+      contents: write
+      pull-requests: write
+    defaults:
+      run:
+        # Keeps a failing step's output for the PR comment
+        shell: bash .github/actions/pr-comment/run-step.sh {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-screenshots-diff
+          path: build/preview-screenshots-diff
+      - id: summary
+        env:
+          URL: ${{ needs.preview-screenshots.outputs.artifact-url }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          # Fork PRs get a read-only token, so they only get the list and the download link
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          body="$RUNNER_TEMP/preview-screenshots.md"
+          if [[ "$SAME_REPO" == "true" ]]; then
+            .github/preview-screenshots/publish.sh "$PR" > "$body"
+          else
+            cp build/preview-screenshots-diff/changes.md "$body"
+          fi
+          delimiter="$(openssl rand -hex 8)"
+          {
+            echo "body<<$delimiter"
+            cat "$body"
+            echo
+            echo "[Download the before and after images]($URL)"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/pr-comment
+        if: ${{ !cancelled() && needs.changed-files.outputs.comment-id }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: preview-screenshots
+          title: Preview screenshots
+          status: ${{ job.status }}
+          body: ${{ steps.summary.outputs.body }}
+
   finish:
     if: ${{ !cancelled() }}
     needs:
@@ -537,6 +673,8 @@ jobs:
       - tests
       - other-checks
       - readme-screenshots
+      - preview-screenshots
+      - preview-screenshots-publish
       - claude-review
     runs-on: ubuntu-latest
     timeout-minutes: 5

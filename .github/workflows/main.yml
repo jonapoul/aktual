@@ -12,6 +12,8 @@ on:
       - '!.github/upstream-*/**'
       - '!.github/workflows/check-upstream-changes.yml'
       - '!.github/workflows/nightly.yml'
+      - '!.github/workflows/preview-screenshots-cleanup.yml'
+      - '!.github/preview-screenshots/**'
       - '!.github/workflows/pr.yml'
       - '!config/betterleaks.toml'
 
@@ -47,6 +49,12 @@ jobs:
       - uses: ./.github/actions/setup-gradle
       - uses: ./.github/actions/setup-gradle-properties
       - run: ./gradlew testAll koverXmlReport koverVerify -Pkover
+      # The baseline that PR jobs compare their preview screenshots against
+      - run: ./scripts/previewScreenshots.sh
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/preview-screenshots
+          key: preview-screenshots-${{ github.sha }}
       # Fills the Gradle cache that PR jobs restore, so they don't hit Maven Central. Runs after the
       # tests so a failed download can't fail the build
       - run: ./gradlew resolveDependencies --continue

@@ -53,7 +53,10 @@ fun screenshot(
     interact()
     waitForIdle()
     // The whole surface, so dialogs and popups in their own roots are included
-    val image = if (fitContent) onNodeWithTag(CONTENT_TAG).captureToImage() else captureToImage()
+    val contentNode = onNodeWithTag(CONTENT_TAG)
+    // A real Dialog draws in its own root, leaving nothing to crop to
+    val hasContentSize = contentNode.fetchSemanticsNode().size != Zero
+    val image = if (fitContent && hasContentSize) contentNode.captureToImage() else captureToImage()
     val bitmap = image.asSkiaBitmap()
     val bytes = Image.makeFromBitmap(bitmap).encodeToData(PNG)?.bytes
     val file = outputDir.resolve("$name.png").absoluteFile
