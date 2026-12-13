@@ -13,8 +13,6 @@ import aktual.budget.accounts.vm.close.TransferTarget
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
-import aktual.core.icons.AktualIcons
-import aktual.core.icons.AlertTriangle
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
@@ -23,16 +21,15 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetPage
+import aktual.core.ui.WarningBanner
 import aktual.core.ui.formattedString
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,11 +38,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -172,7 +167,7 @@ private fun CloseAccountFields(
   onCategory: (CategoryId?) -> Unit,
   onDeleteInstead: () -> Unit,
 ) {
-  Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Huge)) {
     when (state.case) {
       HasBalance -> {
         Message(Strings.accountsCloseBalance(state.balance.formattedString()))
@@ -197,7 +192,7 @@ private fun CloseAccountFields(
       NoTransactions -> Message(Strings.accountsCloseEmpty)
     }
 
-    if (state.isLinked) LinkedWarning()
+    if (state.isLinked) WarningBanner(text = Strings.accountsCloseLinked)
     state.error?.let { error -> ErrorText("${Strings.accountsCloseWorkFailed}: $error") }
 
     if (state.case != NoTransactions) {
@@ -214,25 +209,6 @@ private fun CloseAccountFields(
 
 @Composable private fun Message(text: String) = Text(text = text, style = typography.bodyMedium)
 
-@Composable
-private fun LinkedWarning() {
-  Row(
-    verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    Icon(
-      modifier = Modifier.size(18.dp),
-      imageVector = AktualIcons.AlertTriangle,
-      contentDescription = null,
-      tint = colors.warningText,
-    )
-    Text(
-      text = Strings.accountsCloseLinked,
-      style = typography.bodyMedium,
-      color = colors.warningText,
-    )
-  }
-}
 
 @Composable
 private fun TransferPicker(
@@ -306,7 +282,7 @@ private fun DeleteAccountContent(
 
 @Composable
 private fun DeleteAccountMessage(state: Ready) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
     val count = state.transactionCount.toInt()
     Text(Plurals.accountsDeleteMessage(count, count))
     if (state.transferCount > 0) {
