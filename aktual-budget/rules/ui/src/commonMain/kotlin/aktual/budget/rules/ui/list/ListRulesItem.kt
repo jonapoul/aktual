@@ -236,7 +236,7 @@ private fun Modifier.rulePill(colors: Colors): Modifier =
     .background(colors.pillBackgroundLight, CardShape)
     .padding(horizontal = 6.dp, vertical = 3.dp)
 
-private val ItemSpacing = 3.dp
+private val ItemSpacing = Dimens.Medium
 
 @Preview
 @Composable
