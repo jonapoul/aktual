@@ -338,7 +338,7 @@ private fun PreviewMetricsScaffold(
 
 private object PreviewClock : Clock {
   // A minute after the previews' last update
-  override fun now() = Instant.fromEpochMilliseconds(1765211893825L)
+  override fun now() = Instant.fromEpochMilliseconds(epochMilliseconds = 1765211893825L)
 }
 
 @Suppress("MagicNumber")

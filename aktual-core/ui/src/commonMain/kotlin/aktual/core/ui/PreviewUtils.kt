@@ -140,6 +140,7 @@ fun <T> PreviewWithColorParams(
 
 // Like the app root, with an overlay above the content for things like the docked keypad
 @Composable
+@Suppress("ModifierNotUsedAtRoot", "ModifierWithoutDefault")
 private fun PreviewSurface(color: Color, modifier: Modifier, content: @Composable () -> Unit) {
   val overlay = remember { RootOverlay() }
   CompositionLocalProvider(LocalRootOverlay provides overlay) {
