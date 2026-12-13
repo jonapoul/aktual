@@ -17,6 +17,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
@@ -35,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -341,9 +341,9 @@ private fun Tooltip(
     modifier =
       modifier
         .widthIn(max = TOOLTIP_MAX_WIDTH)
-        .shadow(TOOLTIP_ELEVATION, TOOLTIP_SHAPE)
-        .background(colors.menuBackground, TOOLTIP_SHAPE)
-        .padding(10.dp),
+        .shadow(TOOLTIP_ELEVATION, CardShape)
+        .background(colors.menuBackground, CardShape)
+        .padding(Dimens.VeryLarge),
   ) {
     Text(text = title, color = colors.menuItemText, style = typography.bodyMedium)
     Row {
@@ -355,7 +355,7 @@ private fun Tooltip(
       )
 
       if (percent != null) {
-        HorizontalSpacer(6.dp)
+        HorizontalSpacer(Dimens.Large)
         Text(
           text = percent.toString(PERCENT_DECIMALS),
           color = colors.menuItemText.copy(alpha = GROUPED_ALPHA),
@@ -365,7 +365,7 @@ private fun Tooltip(
     }
 
     if (grouped.isNotEmpty()) {
-      VerticalSpacer(6.dp)
+      VerticalSpacer(Dimens.Large)
       grouped.fastForEach { item -> GroupedItemRow(item) }
     }
   }
@@ -472,7 +472,6 @@ private val HEIGHT_PER_NODE = 35.dp
 private val TOOLTIP_GAP = 12.dp
 private val TOOLTIP_MAX_WIDTH = 240.dp
 private val TOOLTIP_ELEVATION = 4.dp
-private val TOOLTIP_SHAPE = RoundedCornerShape(4.dp)
 
 @Preview
 @Composable
