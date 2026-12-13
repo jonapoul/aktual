@@ -217,7 +217,8 @@ internal fun BudgetCategoryScaffold(
               Modifier.fillMaxSize()
                 .verticalScrollWithBar(scroll, innerPadding)
                 .padding(innerPadding)
-                .padding(horizontal = Dimens.ScreenPadding),
+                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(top = Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
           ) {
             state.selectedMonth?.let { selected ->
