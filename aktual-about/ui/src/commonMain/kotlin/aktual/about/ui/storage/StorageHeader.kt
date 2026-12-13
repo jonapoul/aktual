@@ -5,6 +5,7 @@ import aktual.core.l10n.Strings
 import aktual.core.model.percent
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.Dimens
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.tabular
 import androidx.compose.foundation.border
@@ -82,7 +83,7 @@ internal fun StorageHeader(
 
     Column(
       modifier =
-        Modifier.offset(x = CollapsedStart + CollapsedDonut + 14.dp, y = 0.dp)
+        Modifier.offset(x = CollapsedStart + CollapsedDonut + Dimens.VeryLarge, y = 0.dp)
           .height(CollapsedHeight)
           .graphicsLayer { alpha = collapsedAlpha },
       verticalArrangement = Arrangement.Center,

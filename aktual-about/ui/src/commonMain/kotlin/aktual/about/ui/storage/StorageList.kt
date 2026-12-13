@@ -48,7 +48,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -323,7 +322,7 @@ private fun StorageRow(
       contentAlignment = Center,
     ) {
       Icon(
-        modifier = Modifier.size(22.dp),
+        modifier = Modifier.size(20.dp),
         imageVector = icon,
         contentDescription = null,
         tint = color,
@@ -420,7 +419,7 @@ private const val SHIMMER_BUDGET_ROWS = 2
 private const val APP_DATA_ROWS = 4
 private val RowMinHeight = 64.dp
 private val TileSize = 40.dp
-private val TileShape = RoundedCornerShape(8.dp)
+private val TileShape = RowShape
 private val TrailingIconSize = 24.dp
 private val ShimmerTitleWidth = 96.dp
 private val ShimmerSizeWidth = 56.dp
