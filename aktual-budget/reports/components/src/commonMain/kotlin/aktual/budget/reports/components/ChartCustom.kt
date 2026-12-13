@@ -32,6 +32,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedText
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,17 +42,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.util.fastForEachIndexed
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -64,6 +72,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.yearMonth
 
 @Composable
+@Suppress("CyclomaticComplexMethod")
 internal fun CustomChart(
   data: CustomData,
   modifier: Modifier = Modifier,
@@ -86,6 +95,9 @@ internal fun CustomChart(
     val chartModifier = Modifier.fillMaxWidth().weight(1f)
     // As upstream, cards on the dashboard and the editor's preview don't drill down
     val drilldown = onDrilldown?.takeIf { !compact && data.canDrillDown }
+    // A full-size donut starts with its first slice selected, as upstream does
+    val selectable = graphType == DonutGraph && !compact && bars.isNotEmpty()
+    var selected by remember(bars, selectable) { mutableStateOf(if (selectable) 0 else null) }
     when {
       !data.config.isSupported() ->
         Message(Strings.reportsCustomGraphUnsupported, colors.warningText, chartModifier)
@@ -103,13 +115,26 @@ internal fun CustomChart(
 
       graphType == TableGraph -> CustomTable(data, chartModifier, drilldown)
 
-      graphType == DonutGraph -> CustomDonutChart(bars, metric, chartModifier, drilldown)
+      graphType == DonutGraph ->
+        CustomDonutChart(
+          slices = bars,
+          metric = metric,
+          modifier = chartModifier,
+          selected = selected,
+          onSelect = { selected = it },
+          onDrilldown = drilldown,
+        )
 
       else -> CustomBarLineChart(data, chartModifier, drilldown)
     }
 
     if (!compact && data.config.hasLegend() && bars.isNotEmpty()) {
-      Legend(modifier = Modifier.padding(top = Dimens.Large).fillMaxWidth(), bars = bars)
+      Legend(
+        modifier = Modifier.padding(top = Dimens.Large).fillMaxWidth(),
+        bars = bars,
+        selected = selected,
+        onSelect = { selected = it },
+      )
     }
   }
 
@@ -180,15 +205,38 @@ internal data class CustomBar(
   val drilldown: CustomDrilldown = CustomDrilldown(),
 )
 
-// packages/desktop-client/src/components/reports/ReportLegend.tsx
+// packages/desktop-client/src/components/reports/ReportLegend.tsx. With a [selected] bar, the
+// entries pick it and the others fade
 @Composable
 private fun Legend(
   bars: ImmutableList<CustomBar>,
   modifier: Modifier = Modifier,
+  selected: Int? = null,
+  onSelect: (Int) -> Unit = {},
 ) =
   AnimatedFlowRow(modifier = modifier.heightIn(max = LegendMaxHeight).verticalScrollWithBar()) {
-    bars.fastForEach { bar -> item(key = bar.name) { LegendItem(bar.name, bar.color) } }
+    bars.fastForEachIndexed { index, bar ->
+      item(key = bar.name) {
+        if (selected == null) {
+          LegendItem(bar.name, bar.color)
+        } else {
+          val isSelected = index == selected
+          val alpha by animateFloatAsState(if (isSelected) 1f else LEGEND_FADED_ALPHA)
+          LegendItem(
+            modifier =
+              Modifier.clip(CardShape)
+                .selectable(selected = isSelected, role = Tab, onClick = { onSelect(index) })
+                .graphicsLayer { this.alpha = alpha }
+                .padding(horizontal = Dimens.Medium, vertical = Dimens.Small),
+            text = bar.name,
+            color = bar.color,
+          )
+        }
+      }
+    }
   }
+
+private const val LEGEND_FADED_ALPHA = 0.5f
 
 private val LegendMaxHeight = 96.dp
 
