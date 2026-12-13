@@ -1,14 +1,14 @@
 package aktual.prefs.ui.inspect
 
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.CloudUnknown
 import aktual.core.icons.DotsHorizontalTriple
-import aktual.core.icons.Pencil1
+import aktual.core.icons.Copy
 import aktual.core.icons.Refresh
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Trash
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.OpenInNew
+import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.Sort
 import aktual.core.l10n.Strings
 import aktual.core.model.ThemeId
@@ -25,6 +25,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.disambiguated
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LoadingScreen
@@ -269,7 +270,7 @@ private fun MoreMenu(source: ThemeSource, onAction: OnAction<InspectThemeAction>
         showMenu = false
         onAction(ShowSortSheet)
       },
-      leadingIcon = { Icon(MaterialIcons.Sort, contentDescription = sortText) },
+      leadingIcon = { Icon(MaterialIcons.Sort, contentDescription = null) },
     )
 
     val duplicateText = Strings.settingsThemeInspectDuplicate
@@ -279,7 +280,7 @@ private fun MoreMenu(source: ThemeSource, onAction: OnAction<InspectThemeAction>
         showMenu = false
         onAction(ShowDuplicateDialog)
       },
-      leadingIcon = { Icon(AktualIcons.Pencil1, contentDescription = duplicateText) },
+      leadingIcon = { Icon(AktualIcons.Copy, contentDescription = null) },
     )
 
     if (source == Downloaded) {
@@ -290,7 +291,7 @@ private fun MoreMenu(source: ThemeSource, onAction: OnAction<InspectThemeAction>
           showMenu = false
           onAction(OpenRepo)
         },
-        leadingIcon = { Icon(MaterialIcons.OpenInNew, contentDescription = repoText) },
+        leadingIcon = { Icon(MaterialIcons.OpenInNew, contentDescription = null) },
       )
     }
 
@@ -302,7 +303,7 @@ private fun MoreMenu(source: ThemeSource, onAction: OnAction<InspectThemeAction>
           showMenu = false
           onAction(ShowDeleteDialog)
         },
-        leadingIcon = { Icon(AktualIcons.Trash, contentDescription = deleteText) },
+        leadingIcon = { Icon(AktualIcons.Trash, contentDescription = null) },
       )
     }
   }
@@ -325,7 +326,7 @@ private fun InspectThemeContent(
       FailureScreen(
         modifier = modifier,
         title = Strings.settingsThemeInspectNotFound,
-        icon = AktualIcons.CloudUnknown,
+        icon = MaterialIcons.SearchOff,
         reason = Strings.settingsThemeInspectNotFoundReason(state.id.value),
         action =
           FailureAction(
@@ -401,7 +402,7 @@ internal fun ThemePropertyRow(
     Text(
       text = rememberHighlighted(property.color.toHexString(), query),
       color = textColor,
-      style = typography.labelMedium,
+      style = typography.bodySmall.disambiguated(),
       textAlign = End,
       maxLines = 1,
     )
