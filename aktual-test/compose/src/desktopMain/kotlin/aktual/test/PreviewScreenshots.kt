@@ -23,6 +23,7 @@ inline fun <reified T : Any> T.previewScreenshots() {
       .getPreviews()
 
   val generatedFiles = mutableSetOf<File>()
+  val failures = mutableListOf<Pair<String, Throwable>>()
 
   previews.forEach { preview ->
     val info = preview.previewInfo
@@ -44,21 +45,30 @@ inline fun <reified T : Any> T.previewScreenshots() {
       error("Couldn't generate '$screenshotFile', probably a duplicate? Try renaming one of them.")
     }
 
-    screenshot(
-      name = screenshotFilename,
-      widthDp = info.widthDp.takeIf { it > 0 } ?: MY_PHONE_WIDTH_DP,
-      heightDp = if (hasSize) info.heightDp else MY_PHONE_HEIGHT_DP,
-      density = 1f,
-      fitContent = !hasSize,
-      outputDir = File(dir),
-      tolerance = 8,
-      content = preview::invoke,
-    )
+    // Keep going, so one broken preview doesn't hide the rest
+    runCatching {
+      screenshot(
+        name = screenshotFilename,
+        widthDp = info.widthDp.takeIf { it > 0 } ?: MY_PHONE_WIDTH_DP,
+        heightDp = if (hasSize) info.heightDp else MY_PHONE_HEIGHT_DP,
+        density = 1f,
+        fitContent = !hasSize,
+        outputDir = File(dir),
+        tolerance = 8,
+        content = preview::invoke,
+      )
+    }
+      .onFailure { failures += screenshotFilename to it }
   }
 
   // Drop images of previews that were renamed or removed
   val expected = generatedFiles.map { "${it.name}.png" }.toSet()
   File(dir).listFiles { f -> f.extension == "png" && f.name !in expected }?.forEach { it.delete() }
+
+  if (failures.isNotEmpty()) {
+    val names = failures.joinToString("\n") { (name, e) -> "  $name: $e" }
+    throw AssertionError("${failures.size} previews failed to render:\n$names", failures[0].second)
+  }
 }
 
 // Lambdas and classes without their own toString print hashes that change on every run

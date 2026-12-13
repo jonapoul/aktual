@@ -48,9 +48,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -282,10 +284,13 @@ private val TIMESTAMP_FORMAT = DateTimeComponents.Format {
   second()
 }
 
+// Previews pin it, so the time since the last update doesn't change between renders
+private val LocalMetricsClock = staticCompositionLocalOf<Clock> { Clock.System }
+
 @Composable
 private fun formatted(instant: Instant): String {
   val timestamp = remember(instant) { instant.format(TIMESTAMP_FORMAT) }
-  val clock = remember { Clock.System }
+  val clock = LocalMetricsClock.current
 
   val elapsed by
     produceState(Duration.ZERO, instant) {
@@ -324,7 +329,17 @@ private fun SuccessContentRow(title: String, value: String, modifier: Modifier =
 @Composable
 private fun PreviewMetricsScaffold(
   @PreviewParameter(MetricsStateProvider::class) params: ColorParams<MetricsState>,
-) = PreviewWithColorParams(params) { MetricsScaffold(state = this, onAction = {}) }
+) =
+  PreviewWithColorParams(params) {
+    CompositionLocalProvider(LocalMetricsClock provides PreviewClock) {
+      MetricsScaffold(state = this, onAction = {})
+    }
+  }
+
+private object PreviewClock : Clock {
+  // A minute after the previews' last update
+  override fun now() = Instant.fromEpochMilliseconds(1765211893825L)
+}
 
 @Suppress("MagicNumber")
 private class MetricsStateProvider :

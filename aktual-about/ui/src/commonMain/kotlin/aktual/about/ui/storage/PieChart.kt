@@ -1,7 +1,7 @@
 package aktual.about.ui.storage
 
-import aktual.core.ui.NoScreenshot
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.NoScreenshot
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.animation.core.Animatable
