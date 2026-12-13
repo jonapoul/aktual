@@ -9,10 +9,10 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheveronRight
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
+import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.BasicTextButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
@@ -21,12 +21,9 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
-import aktual.core.ui.buttonTextStyle
 import aktual.core.ui.formattedText
-import aktual.core.ui.normalButton
 import aktual.core.ui.tabular
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -195,9 +192,7 @@ private fun ContributorsTable(
     )
 
     if (contributors.size > TOP_COUNT) {
-      BasicTextButton(
-        border = BorderStroke(Hairline, colors.buttonNormalBorder),
-        style = typography.buttonTextStyle,
+      AktualButton(
         modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
         text =
           if (showAll) {
@@ -206,9 +201,6 @@ private fun ContributorsTable(
             Strings.reportsBalanceForecastShowAll
           },
         onClick = { showAll = !showAll },
-        colors = { pressed ->
-          colors.normalButton(pressed, container = colors.tableRowHeaderBackground)
-        },
       )
     }
   }
