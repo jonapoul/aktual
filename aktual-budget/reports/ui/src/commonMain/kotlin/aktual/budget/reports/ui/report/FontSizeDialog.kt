@@ -142,6 +142,7 @@ private fun FontSizeDialogContent(
             singleLine = true,
             textStyle = typography.bodyMedium.copy(textAlign = Center),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = Done),
+            isError = sizeText.text.toString().toDoubleOrNull()?.let { it in MIN_SIZE..MAX_SIZE } != true,
           )
         }
         val sliderState = remember {
