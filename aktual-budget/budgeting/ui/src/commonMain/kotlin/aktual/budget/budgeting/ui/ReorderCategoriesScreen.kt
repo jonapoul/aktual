@@ -286,7 +286,7 @@ private fun ReorderList(
   ) {
     item(key = "hint") {
       Text(
-        modifier = Modifier.padding(horizontal = Dimens.ScreenPadding, vertical = 12.dp),
+        modifier = Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
         text = Strings.budgetingReorderHint,
         fontSize = textSizes.smallPlus,
         color = colors.textTertiary,
@@ -299,7 +299,7 @@ private fun ReorderList(
       if (isIncomeHeader && !previousIncome) {
         item(key = "income") {
           Text(
-            modifier = Modifier.padding(horizontal = Dimens.ScreenPadding, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
             text = Strings.budgetingReorderIncomeLocked,
             fontSize = textSizes.smallPlus,
             color = colors.textTertiary,
