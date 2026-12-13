@@ -3,9 +3,11 @@ package aktual.budget.reports.components
 import aktual.budget.model.Amount
 import aktual.theme.Colors
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import kotlin.test.Test
 
 class CustomDonutChartTest {
@@ -50,6 +52,23 @@ class CustomDonutChartTest {
     assertThat(sliceAt(Offset(1f, -1f), center, values, startAngle = 0f)).isEqualTo(3)
     // A start past a full turn wraps around
     assertThat(sliceAt(Offset(1f, 1f), center, values, startAngle = 360f)).isEqualTo(0)
+  }
+
+  @Test
+  fun `Points in the hole or outside the donut miss every slice`() {
+    val size = Size(100f, 100f)
+    val values = listOf(1.0, 1.0)
+    // Outer radius 50, and the hole is half of what's left after the 10px push-out
+    assertThat(donutSliceAt(Offset(50f, 50f), size, values, startAngle = -90f, offset = 10f))
+      .isNull()
+    assertThat(donutSliceAt(Offset(50f, 31f), size, values, startAngle = -90f, offset = 10f))
+      .isNull()
+    assertThat(donutSliceAt(Offset(100f, 100f), size, values, startAngle = -90f, offset = 10f))
+      .isNull()
+    assertThat(donutSliceAt(Offset(95f, 50f), size, values, startAngle = -90f, offset = 10f))
+      .isEqualTo(0)
+    assertThat(donutSliceAt(Offset(5f, 50f), size, values, startAngle = -90f, offset = 10f))
+      .isEqualTo(1)
   }
 
   private fun bar(name: String, amount: Int) = CustomBar(name, Amount(amount.toDouble()), Red)
