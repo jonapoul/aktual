@@ -1,23 +1,18 @@
 package aktual.budget.reports.ui.montecarlo
 
+
+import aktual.budget.reports.ui.report.ReportMenu
 import aktual.budget.model.WidgetId
-import aktual.budget.reports.ui.dashboard.NameDialog
 import aktual.budget.reports.vm.montecarlo.MonteCarloSection
 import aktual.budget.reports.vm.montecarlo.MonteCarloState
 import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
 import aktual.budget.reports.vm.montecarlo.previewMonteCarloState
-import aktual.core.icons.AktualIcons
-import aktual.core.icons.DotsHorizontalTriple
-import aktual.core.icons.Pencil1
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualCheckableDropdownMenuItem
-import aktual.core.ui.AktualDropdownMenu
-import aktual.core.ui.AktualDropdownMenuItem
-import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
@@ -223,51 +218,22 @@ private fun MonteCarloMenu(
   showTodaysMoney: Boolean,
   onAction: OnAction<MonteCarloAction>,
   modifier: Modifier = Modifier,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  var showRenameDialog by remember { mutableStateOf(false) }
-
-  if (showRenameDialog) {
-    NameDialog(
-      title = Strings.reportsDashboardRenameReport,
-      placeholder = Strings.reportsDashboardReportName,
-      confirmText = Strings.commonSave,
-      initialName = title,
-      onConfirm = { name ->
-        showRenameDialog = false
-        onAction(MonteCarloAction.Rename(name))
-      },
-      onDismiss = { showRenameDialog = false },
-    )
-  }
-
-  Box(modifier = modifier) {
-    AktualIconButton(
-      imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.reportsReportMenu,
-      onClick = { expanded = true },
-    )
-
-    AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      AktualDropdownMenuItem(
-        text = Strings.commonRename,
-        leadingIcon = AktualIcons.Pencil1,
-        onClick = {
-          expanded = false
-          showRenameDialog = true
-        },
-      )
+) =
+  ReportMenu(
+    modifier = modifier,
+    name = title,
+    onRename = { name -> onAction(MonteCarloAction.Rename(name)) },
+    extraItems = { dismiss ->
       AktualCheckableDropdownMenuItem(
         isChecked = showTodaysMoney,
         text = Strings.monteCarloTodaysMoney,
         onCheckedChange = { isChecked ->
-          expanded = false
+          dismiss()
           onAction(MonteCarloAction.SetShowTodaysMoney(isChecked))
         },
       )
-    }
-  }
-}
+    },
+  )
 
 @PortraitPreview
 @Composable
