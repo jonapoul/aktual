@@ -824,9 +824,13 @@ internal fun balanceColors(balance: Amount): ChipColors =
 @Composable
 internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
-  val header = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
-  val row = TextStyle(fontFamily = fontFamily, fontSize = textSizes.medium)
-  val pill = TabularFigures.copy(fontSize = textSizes.smallPlus)
+  // Labels and names take the ambient line height, amounts only their own font's
+  val ambient = LocalTextStyle.current
+  val header = ambient.copy(fontSize = textSizes.smallPlus)
+  val group = ambient.copy(fontSize = textSizes.medium, fontWeight = SemiBold)
+  val name = ambient.copy(fontSize = textSizes.medium)
+  val amount = TabularFigures.copy(fontSize = textSizes.medium)
+  val pill = TabularFigures.copy(fontSize = textSizes.smallPlus, fontWeight = Medium)
 
   Column(modifier = modifier.fillMaxWidth()) {
     ShimmerSummaryCard(shimmer, modifier = Modifier.padding(bottom = Dimens.Large))
@@ -835,14 +839,14 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
       modifier = Modifier.background(colors.tableHeaderBackground, TopShape).shimmer(shimmer),
       height = BudgetDS.headerHeight,
     ) {
-      ShimmerCells(header, nameWidth = 56.dp, valueWidth = 48.dp, balanceWidth = 48.dp)
+      ShimmerCells(header, header, nameWidth = 56.dp, valueWidth = 48.dp, balanceWidth = 48.dp)
     }
 
     ShimmerGroupWidths.fastForEach { widths ->
-      ShimmerGroupRow(shimmer, row, widths.name)
+      ShimmerGroupRow(shimmer, group, amount, widths.name)
       widths.categories.fastForEach { nameWidth ->
         ShimmerCategoryRow(shimmer) {
-          ShimmerCells(row, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = null)
+          ShimmerCells(name, amount, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = null)
           Box(modifier = Modifier.width(BudgetDS.balanceWidth), contentAlignment = CenterEnd) {
             ShimmerChip(pill, Modifier.width(48.dp), size = Small)
           }
@@ -858,12 +862,12 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
       height = BudgetDS.headerHeight,
     ) {
       Spacer(modifier = Modifier.weight(1f))
-      ShimmerCells(header, nameWidth = null, valueWidth = 56.dp, balanceWidth = 56.dp)
+      ShimmerCells(header, header, nameWidth = null, valueWidth = 56.dp, balanceWidth = 56.dp)
     }
-    ShimmerGroupRow(shimmer, row, nameWidth = 64.dp)
+    ShimmerGroupRow(shimmer, group, amount, nameWidth = 64.dp)
     ShimmerIncomeWidths.fastForEach { nameWidth ->
       ShimmerCategoryRow(shimmer) {
-        ShimmerCells(row, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = 64.dp)
+        ShimmerCells(name, amount, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = 64.dp)
       }
     }
   }
@@ -871,7 +875,7 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) {
-  val small = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
+  val small = LocalTextStyle.current.copy(fontSize = textSizes.smallPlus)
   Row(
     modifier = modifier.fillMaxWidth().card(colors).padding(Dimens.VeryLarge).shimmer(shimmer),
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -891,13 +895,24 @@ private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun ShimmerGroupRow(shimmer: Shimmer, style: TextStyle, nameWidth: Dp) =
+private fun ShimmerGroupRow(
+  shimmer: Shimmer,
+  nameStyle: TextStyle,
+  amountStyle: TextStyle,
+  nameWidth: Dp,
+) =
   Column(modifier = Modifier.fillMaxWidth().background(colors.tableRowHeaderBackground)) {
     HorizontalDivider()
     TableRow(modifier = Modifier.shimmer(shimmer), height = BudgetDS.headerHeight) {
       ShimmerBlock(Modifier.size(16.dp))
       Spacer(modifier = Modifier.width(Dimens.Medium))
-      ShimmerCells(style, nameWidth = nameWidth, valueWidth = 64.dp, balanceWidth = 48.dp)
+      ShimmerCells(
+        nameStyle,
+        amountStyle,
+        nameWidth = nameWidth,
+        valueWidth = 64.dp,
+        balanceWidth = 48.dp,
+      )
     }
   }
 
@@ -915,20 +930,21 @@ private fun ShimmerCategoryRow(shimmer: Shimmer, content: @Composable RowScope.(
 // Null widths leave that cell out
 @Composable
 private fun RowScope.ShimmerCells(
-  style: TextStyle,
+  nameStyle: TextStyle,
+  amountStyle: TextStyle,
   nameWidth: Dp?,
   valueWidth: Dp,
   balanceWidth: Dp?,
 ) {
   if (nameWidth != null) {
-    Box(modifier = Modifier.weight(1f)) { ShimmerLine(style, Modifier.width(nameWidth)) }
+    Box(modifier = Modifier.weight(1f)) { ShimmerLine(nameStyle, Modifier.width(nameWidth)) }
   }
   Box(modifier = Modifier.width(BudgetDS.valueWidth), contentAlignment = CenterEnd) {
-    ShimmerLine(style, Modifier.width(valueWidth))
+    ShimmerLine(amountStyle, Modifier.width(valueWidth))
   }
   if (balanceWidth != null) {
     Box(modifier = Modifier.width(BudgetDS.balanceWidth), contentAlignment = CenterEnd) {
-      ShimmerLine(style, Modifier.width(balanceWidth))
+      ShimmerLine(amountStyle, Modifier.width(balanceWidth))
     }
   }
 }
