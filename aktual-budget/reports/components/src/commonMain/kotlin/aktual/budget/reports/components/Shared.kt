@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.CardShape
 import aktual.core.ui.LocalCurrencyConfig
 import aktual.core.ui.LocalNumberFormatConfig
 import aktual.core.ui.LocalPrivacyEnabled
@@ -194,7 +195,7 @@ fun rememberMarker(
     if (labelPosition == AroundPoint) {
       rememberShapeComponent(
         fill = Fill(colors.background.copy(alpha = MARKER_BACKGROUND_ALPHA)),
-        shape = RoundedCornerShape(8.dp),
+        shape = CardShape,
       )
     } else {
       null
