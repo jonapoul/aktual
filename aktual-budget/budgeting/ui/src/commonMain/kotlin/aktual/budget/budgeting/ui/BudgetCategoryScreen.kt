@@ -21,6 +21,7 @@ import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
@@ -29,12 +30,15 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureScreen
-import aktual.core.ui.LoadingScreen
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerChip
+import aktual.core.ui.ShimmerLine
+import aktual.core.ui.card
 import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.padding
@@ -55,6 +59,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
@@ -79,9 +84,12 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlin.math.abs
@@ -197,11 +205,18 @@ internal fun BudgetCategoryScaffold(
       )
     },
   ) { innerPadding ->
+    val contentModifier =
+      Modifier.fillMaxSize()
+        .verticalScrollWithBar(scroll, innerPadding)
+        .padding(innerPadding)
+        .padding(horizontal = Dimens.ScreenPadding)
+        .padding(top = Dimens.ScreenPadding)
+
     Box {
       PageBackground()
 
       when (state) {
-        Loading -> LoadingScreen(Modifier.padding(innerPadding))
+        Loading -> ShimmerCategory(modifier = contentModifier)
 
         Failed ->
           FailureScreen(
@@ -213,12 +228,7 @@ internal fun BudgetCategoryScaffold(
 
         is Loaded ->
           Column(
-            modifier =
-              Modifier.fillMaxSize()
-                .verticalScrollWithBar(scroll, innerPadding)
-                .padding(innerPadding)
-                .padding(horizontal = Dimens.ScreenPadding)
-                .padding(top = Dimens.ScreenPadding),
+            modifier = contentModifier,
             verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
           ) {
             state.selectedMonth?.let { selected ->
@@ -484,6 +494,66 @@ private fun HistoryChart(
   }
 }
 
+// Keep in sync with MonthCard, HistoryCard and the button below them
+@Composable
+private fun ShimmerCategory(modifier: Modifier = Modifier) {
+  val shimmer = rememberShimmer(Window)
+  val title =
+    TextStyle(fontFamily = fontFamily, fontSize = textSizes.mediumPlus, fontWeight = SemiBold)
+  val label = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
+  val figure = TextStyle(fontFamily = fontFamily, fontSize = textSizes.large, fontWeight = Medium)
+  val small = TextStyle(fontFamily = fontFamily, fontSize = textSizes.small)
+
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth().card(colors).padding(CategoryDS.cardPadding).shimmer(shimmer),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+    ) {
+      ShimmerLine(title, Modifier.width(112.dp))
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        repeat(times = 2) {
+          Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
+            ShimmerLine(label, Modifier.width(56.dp))
+            ShimmerLine(figure, Modifier.width(72.dp))
+          }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
+          ShimmerLine(label, Modifier.width(56.dp))
+          ShimmerChip(
+            TabularFigures.copy(fontSize = textSizes.smallPlus),
+            Modifier.width(64.dp),
+            Small,
+          )
+        }
+      }
+    }
+
+    Column(
+      modifier =
+        Modifier.fillMaxWidth().card(colors).padding(CategoryDS.cardPadding).shimmer(shimmer),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+    ) {
+      ShimmerLine(title, Modifier.width(64.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
+        repeat(times = 3) { ShimmerLine(small, Modifier.width(64.dp)) }
+      }
+      ShimmerBlock(Modifier.fillMaxWidth().height(CategoryDS.chartHeight))
+      ShimmerLine(small, Modifier.fillMaxWidth())
+    }
+
+    AktualButton(
+      kind = Primary,
+      modifier = Modifier.fillMaxWidth(),
+      text = Strings.commonViewTransactions,
+      isEnabled = false,
+      onClick = {},
+    )
+
+    BottomSpacing()
+  }
+}
+
 private fun Amount.cents(): Long = toLong()
 
 private const val BAR_FRACTION = 0.3f
@@ -531,6 +601,7 @@ private class BudgetCategoryStateProvider :
     PREVIEW_CATEGORY.copy(type = Tracking, selected = PREVIEW_EARLIER_MONTH),
     PREVIEW_CATEGORY.copy(history = persistentListOf(PREVIEW_HISTORY.last())),
     PREVIEW_CATEGORY.copy(isHidden = true),
+    Loading,
     Failed,
   )
 
