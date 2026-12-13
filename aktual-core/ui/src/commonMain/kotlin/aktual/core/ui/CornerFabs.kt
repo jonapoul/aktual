@@ -270,6 +270,7 @@ private fun PreviewSearchCornerFabs(
   }
 
 @Preview
+@NoScreenshot
 @Composable
 private fun PreviewSearchCornerFabsAnimating(
   @PreviewParameter(ColorParameters::class) colors: Colors,

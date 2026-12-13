@@ -2,13 +2,14 @@ package aktual.test
 
 import aktual.core.ui.MY_PHONE_HEIGHT_DP
 import aktual.core.ui.MY_PHONE_WIDTH_DP
+import aktual.core.ui.NoScreenshot
 import java.io.File
 import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreviewScanner
 
 /**
  * Renders the `@Preview` functions under the caller's package as PNGs, one per preview annotation
  * and `@PreviewParameter` value. Only runs through the `previewScreenshots` task, which passes the
- * output dir. CI reruns it and fails if any image changed.
+ * output dir. CI reruns it and fails if any image changed. Skips previews marked [NoScreenshot].
  */
 inline fun <reified T : Any> T.previewScreenshots() {
   val dir = System.getProperty("aktual.previews.dir")
@@ -17,6 +18,7 @@ inline fun <reified T : Any> T.previewScreenshots() {
   val previews =
     AndroidComposablePreviewScanner()
       .scanPackageTrees(javaClass.packageName)
+      .excludeIfAnnotatedWithAnyOf(NoScreenshot::class.java)
       .includePrivatePreviews()
       .getPreviews()
 

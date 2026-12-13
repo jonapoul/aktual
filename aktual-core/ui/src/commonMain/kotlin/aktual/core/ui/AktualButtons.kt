@@ -665,6 +665,7 @@ private fun PreviewDialogTextButtons(@PreviewParameter(ColorParameters::class) c
   }
 
 @Preview
+@NoScreenshot
 @Composable
 private fun PreviewButtonIconChanges(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
