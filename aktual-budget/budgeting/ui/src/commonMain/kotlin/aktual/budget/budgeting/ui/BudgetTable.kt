@@ -23,6 +23,7 @@ import aktual.core.ui.BasicTextButton
 import aktual.core.ui.CardShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipColors
+import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.OnAction
 import aktual.core.ui.ShimmerBlock
@@ -46,6 +47,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,9 +57,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -323,10 +327,10 @@ internal fun BannerRow(
     modifier =
       modifier
         .fillMaxWidth()
-        .height(40.dp)
+        .heightIn(min = 40.dp)
         .background(background, CardShape)
         .border(1.dp, border, CardShape)
-        .padding(start = 12.dp, end = 4.dp),
+        .padding(start = Dimens.VeryLarge, end = Dimens.Medium),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = CenterVertically,
   ) {
@@ -338,7 +342,7 @@ internal fun BannerRow(
     )
 
     Text(
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).padding(vertical = Dimens.Large),
       text =
         when (banner) {
           is Uncategorised -> Plurals.homeAttentionUncategorised(banner.count, banner.count)
@@ -367,13 +371,16 @@ internal fun BannerRow(
         is Overbudgeted ->
           Strings.budgetingBannerCover to OpenSheet(SheetRequest.CoverOverbudgetedSheet(month))
       }
+    // Keeps a one-line banner 40dp tall, as the button would otherwise pad itself to 48dp
     if (action != null) {
-      BasicTextButton(
-        text = action.first,
-        style = LocalTextStyle.current.copy(fontWeight = SemiBold),
-        colors = { ButtonDefaults.textButtonColors(contentColor = text) },
-        onClick = { onAction(action.second) },
-      )
+      CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Unspecified) {
+        BasicTextButton(
+          text = action.first,
+          style = LocalTextStyle.current.copy(fontWeight = SemiBold),
+          colors = { ButtonDefaults.textButtonColors(contentColor = text) },
+          onClick = { onAction(action.second) },
+        )
+      }
     }
   }
 }
