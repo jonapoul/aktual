@@ -184,7 +184,7 @@ private fun WideSidebar(
         .fillMaxHeight()
         .background(colors.cardBackground)
         .verticalScrollWithBar()
-        .padding(horizontal = 12.dp, vertical = 16.dp),
+        .padding(horizontal = Dimens.VeryLarge, vertical = Dimens.Huge),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
   ) {
     if (files is Loaded) {
@@ -209,13 +209,13 @@ private fun WideSidebar(
     SidebarSection(Strings.logsTags) {
       if (filters.tags.isEmpty()) {
         Text(
-          modifier = Modifier.padding(horizontal = 8.dp),
+          modifier = Modifier.padding(horizontal = Dimens.Large),
           text = Strings.logsTagsHint,
           style = typography.labelMedium,
           color = colors.textTertiary,
         )
       } else {
-        AnimatedFlowRow(modifier = Modifier.padding(horizontal = 4.dp)) {
+        AnimatedFlowRow(modifier = Modifier.padding(horizontal = Dimens.Medium)) {
           for (tag in filters.tags) {
             item(key = tag) {
               Chip(
@@ -234,7 +234,7 @@ private fun WideSidebar(
 
 @Composable
 private fun SidebarSection(title: String, content: @Composable () -> Unit) =
-  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
     SectionLabel(title, Modifier.padding(horizontal = Dimens.Medium))
     content()
   }
@@ -255,7 +255,7 @@ private fun SidebarFile(
           ButtonShape,
         )
         .clickable { onAction(OpenDay(file.date)) }
-        .padding(horizontal = 8.dp),
+        .padding(horizontal = Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -281,7 +281,7 @@ private fun WideTable(state: LogEntriesState.Loaded, onAction: OnAction<LogsActi
         Modifier.fillMaxWidth()
           .height(32.dp)
           .background(colors.tableHeaderBackground)
-          .padding(horizontal = 16.dp),
+          .padding(horizontal = Dimens.Huge),
       verticalAlignment = CenterVertically,
     ) {
       HeaderCell(Strings.logsColumnTime, TimeWidth)
@@ -342,7 +342,7 @@ private fun WideRows(
             .height(28.dp)
             .background(background)
             .clickable { onSelect(line) }
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Dimens.Huge),
         verticalAlignment = CenterVertically,
       ) {
         MonoCell(line.timestamp.time.timeString(), TimeWidth, colors.textSecondary)
@@ -375,7 +375,7 @@ private fun RowScope.MonoCell(
     modifier =
       (if (width == null) Modifier.weight(1f) else Modifier.width(width))
         .then(modifier)
-        .padding(end = 12.dp),
+        .padding(end = Dimens.VeryLarge),
     text = text,
     color = color,
     style = LocalTextStyle.current.tabular(),
@@ -392,7 +392,7 @@ private fun DetailPane(line: LogLine?) {
   Column(modifier = Modifier.fillMaxWidth().height(168.dp).background(colors.cardBackground)) {
     if (line == null) {
       Text(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(Dimens.Huge),
         text = Strings.logsSelectLine,
         style = typography.labelMedium,
         color = colors.textTertiary,
@@ -403,12 +403,13 @@ private fun DetailPane(line: LogLine?) {
     SelectionContainer {
       Column {
         Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+          modifier =
+            Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
           verticalAlignment = CenterVertically,
         ) {
           Row(
             modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
             verticalAlignment = CenterVertically,
           ) {
             Text(
