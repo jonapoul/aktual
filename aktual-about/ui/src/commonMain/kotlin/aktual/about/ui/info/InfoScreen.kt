@@ -18,7 +18,6 @@ import aktual.core.nav.LogsNavigator
 import aktual.core.nav.ManageStorageNavigator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardRow

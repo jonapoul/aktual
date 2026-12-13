@@ -1,7 +1,6 @@
 package aktual.about.ui.logs
 
 import aktual.about.model.LogFile
-import aktual.about.vm.logs.LiveState
 import aktual.about.vm.logs.LogEntriesState
 import aktual.about.vm.logs.LogExportScope
 import aktual.about.vm.logs.LogExportScope.Day
@@ -55,7 +54,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
