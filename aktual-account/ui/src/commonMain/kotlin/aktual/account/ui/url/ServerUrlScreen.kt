@@ -158,7 +158,7 @@ internal fun ServerUrlScaffold(
         actions = {
           AktualIconButton(
             kind = Normal,
-            modifier = Modifier.padding(horizontal = 5.dp),
+            modifier = Modifier.padding(horizontal = Dimens.Medium),
             onClick = { onAction(OpenAbout) },
             imageVector = AktualIcons.InformationOutline,
             contentDescription = Strings.commonAbout,
@@ -166,7 +166,7 @@ internal fun ServerUrlScaffold(
 
           AktualIconButton(
             kind = Normal,
-            modifier = Modifier.padding(end = 5.dp),
+            modifier = Modifier.padding(end = Dimens.Medium),
             onClick = { onAction(OpenSettings) },
             imageVector = AktualIcons.Cog,
             contentDescription = Strings.commonSettings,
