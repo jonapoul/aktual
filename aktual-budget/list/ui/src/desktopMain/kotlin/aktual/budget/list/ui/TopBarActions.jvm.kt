@@ -23,7 +23,10 @@ internal actual fun TopBarActions(
   onAction: OnAction<ListBudgetsAction>,
 ) = Row {
   if (passwordNeedsUpgrade) {
-    PasswordWarningButton(modifier = Modifier.padding(horizontal = Dimens.Medium), onAction = onAction)
+    PasswordWarningButton(
+      modifier = Modifier.padding(horizontal = Dimens.Medium),
+      onAction = onAction,
+    )
   }
 
   AktualIconButton(
@@ -37,7 +40,10 @@ internal actual fun TopBarActions(
   SettingsButton(modifier = Modifier.padding(horizontal = Dimens.Medium), onAction = onAction)
 
   var showMenu by remember { mutableStateOf(false) }
-  MoreButton(modifier = Modifier.padding(horizontal = Dimens.Medium), onClick = { showMenu = !showMenu })
+  MoreButton(
+    modifier = Modifier.padding(horizontal = Dimens.Medium),
+    onClick = { showMenu = !showMenu },
+  )
 
   MoreMenu(
     showMenu = showMenu,
