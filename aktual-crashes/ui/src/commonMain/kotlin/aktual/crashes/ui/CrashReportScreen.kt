@@ -6,6 +6,7 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.Trash
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.OpenInNew
+import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.Share
 import aktual.core.l10n.Strings
 import aktual.core.model.CrashFile
@@ -27,6 +28,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.SectionLabel
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.horizontalScrollWithBar
 import aktual.core.ui.verticalScrollWithBar
@@ -136,7 +138,7 @@ internal fun CrashReportScaffold(
       WavyBackground()
       when (state) {
         Loading -> Unit
-        Missing -> SearchMessage(text = Strings.crashesMissing, icon = AktualIcons.Trash)
+        Missing -> SearchMessage(text = Strings.crashesMissing, icon = MaterialIcons.SearchOff)
         is Loaded -> CrashReportContent(state.report)
       }
     }
@@ -201,12 +203,7 @@ private fun CrashReportContent(report: CrashReport) =
       CrashDetail(Strings.crashesThread, report.thread)
     }
 
-    Text(
-      modifier = Modifier.padding(horizontal = Dimens.Medium),
-      text = Strings.crashesStackTrace,
-      style = typography.labelLarge,
-      color = colors.textSecondary,
-    )
+    SectionLabel(Strings.crashesStackTrace, Modifier.padding(top = Dimens.Large))
 
     CardColumn(modifier = Modifier.fillMaxWidth()) {
       SelectionContainer {
