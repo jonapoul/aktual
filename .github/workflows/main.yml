@@ -12,6 +12,8 @@ on:
       - '!.github/upstream-*/**'
       - '!.github/workflows/check-upstream-changes.yml'
       - '!.github/workflows/nightly.yml'
+      - '!.github/workflows/preview-screenshots-cleanup.yml'
+      - '!.github/preview-screenshots/**'
       - '!.github/workflows/pr.yml'
       - '!config/betterleaks.toml'
 

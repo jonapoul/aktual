@@ -131,6 +131,7 @@ jobs:
               - 'aktual-theme/**'
               - 'build-logic/**'
               - 'gradle/**'
+              - '.github/preview-screenshots/**'
               - 'scripts/previewScreenshots.sh'
       # Separate step because "every" needs all patterns to match, which breaks the filters above
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -149,6 +150,7 @@ jobs:
               - '!.github/workflows/check-upstream-changes.yml'
               - '!.github/workflows/main.yml'
               - '!.github/workflows/nightly.yml'
+              - '!.github/workflows/preview-screenshots-cleanup.yml'
               - '!config/betterleaks.toml'
 
   validate-renovate:
@@ -546,6 +548,11 @@ jobs:
         needs.changed-files.outputs.preview-screenshots == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      actions: read
+      # Pushes the changed images to a branch, so the PR comment can show them
+      contents: write
+      pull-requests: write
     defaults:
       run:
         # Keeps a failing step's output for the PR comment
@@ -589,11 +596,21 @@ jobs:
         if: ${{ steps.upload.outputs.artifact-url }}
         env:
           URL: ${{ steps.upload.outputs.artifact-url }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          # Fork PRs get a read-only token, so they only get the list and the download link
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
+          body="$RUNNER_TEMP/preview-screenshots.md"
+          if [[ "$SAME_REPO" == "true" ]]; then
+            .github/preview-screenshots/publish.sh "$PR" > "$body"
+          else
+            cp build/preview-screenshots-diff/changes.md "$body"
+          fi
           delimiter="$(openssl rand -hex 8)"
           {
             echo "body<<$delimiter"
-            cat build/preview-screenshots-diff/changes.md
+            cat "$body"
             echo
             echo "[Download the before and after images]($URL)"
             echo "$delimiter"

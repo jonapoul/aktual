@@ -1,0 +1,22 @@
+name: Preview screenshots cleanup
+
+# Deletes the branch holding a PR's changed preview images, pushed by the PR workflow
+on:
+  pull_request:
+    types: [ closed ]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-branch:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/preview-screenshots/pr-$PR" ||
+            echo "No preview screenshots branch for #$PR"
