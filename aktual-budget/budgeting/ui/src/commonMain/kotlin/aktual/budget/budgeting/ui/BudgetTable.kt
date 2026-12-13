@@ -105,7 +105,7 @@ internal fun LazyListScope.budgetTable(
       summary = budget.summary,
       label = Strings.budgetingSummaryOpen(budget.month.stringLong()),
       onClick = { onAction(OpenSheet(SheetRequest.SummarySheet(budget.month))) },
-      modifier = Modifier.padding(bottom = 8.dp),
+      modifier = Modifier.padding(bottom = Dimens.Large),
     )
   }
 
@@ -119,7 +119,7 @@ internal fun LazyListScope.budgetTable(
       month = budget.month,
       type = type,
       onAction = onAction,
-      modifier = Modifier.padding(bottom = 8.dp),
+      modifier = Modifier.padding(bottom = Dimens.Large),
     )
   }
 
@@ -263,7 +263,7 @@ internal fun BudgetSummary.breakdown(): ImmutableList<Pair<String, Amount>> =
 
 @Composable
 private fun Headline(headline: SummaryHeadline, modifier: Modifier = Modifier) {
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
     Text(
       text = headline.label,
       fontSize = textSizes.smallPlus,
@@ -284,11 +284,11 @@ private fun Breakdown(lines: ImmutableList<Pair<String, Amount>>, modifier: Modi
   Column(
     modifier = modifier,
     horizontalAlignment = Alignment.End,
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
     lines.fastForEach { (label, amount) ->
       Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
         verticalAlignment = CenterVertically,
       ) {
         Text(
@@ -328,7 +328,7 @@ internal fun BannerRow(
         .background(background, CardShape)
         .border(1.dp, border, CardShape)
         .padding(start = Dimens.VeryLarge, end = Dimens.Medium),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Icon(
@@ -431,7 +431,7 @@ private fun ColumnHeader(
 @Composable
 private fun IncomeColumnHeader(isTracking: Boolean, modifier: Modifier = Modifier) {
   TableRow(
-    modifier = modifier.padding(top = 16.dp).background(colors.tableHeaderBackground, TopShape),
+    modifier = modifier.padding(top = Dimens.Huge).background(colors.tableHeaderBackground, TopShape),
     height = BudgetDS.headerHeight,
   ) {
     Spacer(modifier = Modifier.weight(1f))
@@ -617,7 +617,7 @@ private fun GroupHeaderContent(
   ) {
     Row(
       modifier = if (nameWidth == null) Modifier.weight(1f) else Modifier.width(nameWidth),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
       verticalAlignment = CenterVertically,
     ) {
       ExpandChevron(
@@ -797,7 +797,7 @@ internal fun BalancePill(balance: Amount, carryover: Boolean, modifier: Modifier
     colors = pill,
     size = Small,
     textStyle = TabularFigures.copy(fontSize = textSizes.smallPlus, fontWeight = Medium),
-    spacing = 2.dp,
+    spacing = Dimens.Small,
   ) {
     Text(text = balance.formattedText(includeSign = true), maxLines = 1)
     if (carryover) {
@@ -828,7 +828,7 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
   val pill = TabularFigures.copy(fontSize = textSizes.smallPlus)
 
   Column(modifier = modifier.fillMaxWidth()) {
-    ShimmerSummaryCard(shimmer, modifier = Modifier.padding(bottom = 8.dp))
+    ShimmerSummaryCard(shimmer, modifier = Modifier.padding(bottom = Dimens.Large))
 
     TableRow(
       modifier = Modifier.background(colors.tableHeaderBackground, TopShape).shimmer(shimmer),
@@ -851,7 +851,7 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
 
     TableRow(
       modifier =
-        Modifier.padding(top = 16.dp)
+        Modifier.padding(top = Dimens.Huge)
           .background(colors.tableHeaderBackground, TopShape)
           .shimmer(shimmer),
       height = BudgetDS.headerHeight,
@@ -881,11 +881,11 @@ private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) 
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
       ShimmerLine(small, Modifier.width(96.dp))
       ShimmerLine(typography.headlineSmall, Modifier.width(88.dp))
     }
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
       repeat(times = 2) { ShimmerLine(small, Modifier.width(112.dp)) }
     }
   }
@@ -897,7 +897,7 @@ private fun ShimmerGroupRow(shimmer: Shimmer, style: TextStyle, nameWidth: Dp) =
     HorizontalDivider()
     TableRow(modifier = Modifier.shimmer(shimmer), height = BudgetDS.headerHeight) {
       ShimmerBlock(Modifier.size(16.dp))
-      Spacer(modifier = Modifier.width(4.dp))
+      Spacer(modifier = Modifier.width(Dimens.Medium))
       ShimmerCells(style, nameWidth = nameWidth, valueWidth = 64.dp, balanceWidth = 48.dp)
     }
   }

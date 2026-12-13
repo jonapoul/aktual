@@ -339,7 +339,7 @@ private fun Summaries(
 
   Row(
     modifier =
-      modifier.fillMaxWidth().padding(horizontal = BudgetDS.rowPadding).padding(bottom = 8.dp),
+      modifier.fillMaxWidth().padding(horizontal = BudgetDS.rowPadding).padding(bottom = Dimens.Large),
     verticalAlignment = Bottom,
   ) {
     Box(modifier = Modifier.width(ColumnsDS.categoryWidth).padding(end = ColumnsDS.monthGap)) {
@@ -394,7 +394,7 @@ private fun SummaryCard(
       )
       if (isCurrent) {
         Text(
-          modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+          modifier = Modifier.weight(1f).padding(horizontal = Dimens.Medium),
           text = Strings.commonThisMonth,
           fontSize = textSizes.smallPlus,
           fontWeight = Medium,
@@ -722,10 +722,10 @@ private fun BudgetState.Loaded.columns(): ImmutableList<MonthColumn> =
 private object ColumnsDS {
   val categoryWidth = 220.dp
   val monthWidth = 280.dp
-  val monthGap = 8.dp
+  val monthGap = Dimens.Large
 
   // Everything beside the months: list and row padding, and the category names
-  val chrome = categoryWidth + (BudgetDS.rowPadding + 8.dp) * 2
+  val chrome = categoryWidth + (BudgetDS.rowPadding + Dimens.ScreenPadding) * 2
 }
 
 private const val MAX_MONTHS = 4
