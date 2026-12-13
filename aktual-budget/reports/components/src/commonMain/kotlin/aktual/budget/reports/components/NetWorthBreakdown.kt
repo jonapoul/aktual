@@ -124,7 +124,7 @@ internal fun NetWorthBreakdownList(
         name = Strings.reportsNetWorthChange,
         amount = change,
         includeSign = true,
-        amountColor = if (change.isPositive()) colors.noticeText else colors.errorText,
+        amountColor = colors.amountColor(change),
       )
     }
   }

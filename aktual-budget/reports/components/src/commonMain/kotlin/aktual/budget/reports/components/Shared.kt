@@ -295,6 +295,14 @@ internal fun Colors.qualitative(index: Int): Color =
     )
     .let { it[index % it.size] }
 
+// Upstream's getAmountColor() and Change component
+internal fun Colors.amountColor(amount: Amount): Color =
+  when {
+    amount == Zero -> reportsNumberNeutral
+    amount > Zero -> reportsNumberPositive
+    else -> reportsNumberNegative
+  }
+
 private const val MONTHS_PER_YEAR = 12L
 
 internal fun YearMonth.monthNumber(): Long = year * MONTHS_PER_YEAR + month.number

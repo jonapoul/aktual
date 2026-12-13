@@ -98,7 +98,7 @@ private fun CompactHeader(
 
     Text(
       text = data.endingBalance.formattedText(),
-      color = data.endingBalance.color(),
+      color = colors.amountColor(data.endingBalance),
       overflow = Ellipsis,
     )
   }
@@ -145,10 +145,6 @@ private fun RegularHeader(
       paddings = persistentListOf(padding, padding),
     )
   }
-
-@Composable
-@ReadOnlyComposable
-private fun Amount.color(): Color = if (isPositive()) colors.noticeText else colors.errorText
 
 private enum class Series {
   Budgeted,

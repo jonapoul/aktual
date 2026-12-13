@@ -260,7 +260,7 @@ private fun RegularHeader(
         text = summaryData.net.formattedText(includeSign = true),
         textAlign = End,
         style = boldStyle,
-        color = if (summaryData.net.isPositive()) colors.noticeText else colors.errorText,
+        color = colors.amountColor(summaryData.net),
       )
     }
   }
@@ -282,7 +282,7 @@ private fun CompactHeader(
     val netFlow = calculateNetFlow(data)
     Text(
       text = netFlow.formattedText(includeSign = true),
-      color = if (netFlow.isPositive()) colors.noticeText else colors.errorText,
+      color = colors.amountColor(netFlow),
       overflow = Ellipsis,
     )
   }

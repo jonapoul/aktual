@@ -18,7 +18,6 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedText
 import aktual.core.ui.horizontalScrollWithBar
 import aktual.core.ui.scrollbar
-import aktual.theme.Colors
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -251,14 +250,6 @@ private fun TableCell(
     maxLines = 1,
     overflow = Ellipsis,
   )
-
-// ReportTableRow.tsx getAmountColor()
-private fun Colors.amountColor(amount: Amount): Color =
-  when {
-    amount == Zero -> reportsNumberNeutral
-    amount > Zero -> reportsNumberPositive
-    else -> reportsNumberNegative
-  }
 
 @Immutable
 internal sealed interface CustomTableRow {

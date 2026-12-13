@@ -144,7 +144,7 @@ private fun Header(
         text = netWorthChange.formattedText(includeSign = true),
         textAlign = End,
         style = typography.bodySmall,
-        color = if (netWorthChange.isPositive()) colors.noticeText else colors.errorText,
+        color = colors.amountColor(netWorthChange),
       )
     }
   }
