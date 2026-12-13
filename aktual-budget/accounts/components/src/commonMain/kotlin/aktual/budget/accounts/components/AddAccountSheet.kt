@@ -9,6 +9,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSheetIcon
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.foundation.clickable
@@ -26,7 +27,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 /**
  * Adds an account from [showSheet], where a local account or bank sync can be chosen as upstream's
@@ -57,9 +57,12 @@ private fun AddAccountSheetContent(
   onBankSync: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+  Column(modifier = modifier.fillMaxWidth().padding(bottom = Dimens.VeryHuge)) {
     Text(
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
+      modifier =
+        Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.Large).semantics {
+          heading()
+        },
       text = Strings.commonAddAccount,
       style = typography.headlineSmall,
     )
