@@ -425,7 +425,7 @@ private fun ExternalAccountRow(
       Text(
         text = balance.formattedText(),
         style = typography.bodyMedium,
-        color = if (balance.isPositive()) colors.tableText else colors.errorText,
+        color = if (balance.isPositive()) colors.tableText else colors.numberNegative,
         maxLines = 1,
       )
     }
