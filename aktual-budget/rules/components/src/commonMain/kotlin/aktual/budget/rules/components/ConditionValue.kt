@@ -63,7 +63,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -418,7 +417,7 @@ private fun EntitySheet(
       }
 
     AktualTextField(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
       state = search,
       placeholderText = Strings.commonSearch,
       singleLine = true,

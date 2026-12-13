@@ -217,7 +217,7 @@ private fun ApiKeysContent(
           color = colors.textTertiary,
         )
 
-        VerticalSpacer(4.dp)
+        VerticalSpacer(Dimens.Medium)
 
         if (state is Loaded) {
           KeysList(keys = state.keys, onAction = onAction)

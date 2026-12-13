@@ -1,14 +1,15 @@
 package aktual.budget.tags.ui.edit
 
+import aktual.core.ui.Dimens
 import aktual.core.ui.padding
 import androidx.compose.ui.unit.dp
 
 internal object EditTagDS {
-  val fieldSpacing = 16.dp
-  val labelSpacing = 4.dp
-  val cardPadding = 12.dp.padding
+  val fieldSpacing = Dimens.Huge
+  val labelSpacing = Dimens.Medium
+  val cardPadding = Dimens.VeryLarge.padding
 
-  val colorPickerSectionSpacing = 12.dp
+  val colorPickerSectionSpacing = Dimens.VeryLarge
   val colorWheelSize = 220.dp
   val brightnessSliderHeight = 28.dp
   val colorPresetSize = 30.dp
