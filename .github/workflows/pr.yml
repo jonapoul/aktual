@@ -576,10 +576,15 @@ jobs:
         run: |
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow main.yml --commit "$BASE_SHA" \
             --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          # Older runs, and expired artifacts, have nothing to download
+          if [[ -n "$run_id" ]]; then
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=preview-screenshots" \
+              --jq '[.artifacts[] | select(.expired | not)] | length')
+            [[ "$found" -gt 0 ]] || run_id=""
+          fi
           echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ steps.baseline-run.outputs.run-id != '' }}
-        # It may have expired
         continue-on-error: true
         with:
           name: preview-screenshots
