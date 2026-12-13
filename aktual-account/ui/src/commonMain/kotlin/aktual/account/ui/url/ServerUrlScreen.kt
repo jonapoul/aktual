@@ -1,5 +1,7 @@
 package aktual.account.ui.url
 
+import aktual.account.ui.password.AnimatedBanner
+import aktual.account.ui.password.SpacedBanner
 import aktual.account.vm.ServerUrlError
 import aktual.account.vm.ServerUrlViewModel
 import aktual.core.icons.AktualIcons
@@ -261,13 +263,15 @@ private fun ServerUrlContent(
         onClick = { onAction(TryDemo) },
       )
 
-      if (errorMessage != null) {
-        VerticalSpacer(Dimens.Huge)
-
-        ErrorBanner(
-          text = errorMessage,
-          onClick = { onAction(ViewCertificate) }.takeIf { isErrorClickable },
-        )
+      AnimatedBanner(visible = errorMessage != null) {
+        errorMessage?.let { message ->
+          SpacedBanner {
+            ErrorBanner(
+              text = message,
+              onClick = { onAction(ViewCertificate) }.takeIf { isErrorClickable },
+            )
+          }
+        }
       }
     }
 

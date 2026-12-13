@@ -1,5 +1,6 @@
 package aktual.account.ui.login
 
+import aktual.account.ui.password.AnimatedBanner
 import aktual.account.vm.LoginResult
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.OpenIdFirstLogin
@@ -318,10 +319,9 @@ private fun Content(
       }
 
       // Wrong passwords and keys show under their field instead
-      if (
-        loginFailure != null && loginFailure !is InvalidPassword && loginFailure !is InvalidApiKey
-      ) {
-        LoginFailureText(modifier = Modifier.fillMaxWidth(), result = loginFailure)
+      val bannerFailure = loginFailure?.takeIf { it !is InvalidPassword && it !is InvalidApiKey }
+      AnimatedBanner(visible = bannerFailure != null) {
+        bannerFailure?.let { LoginFailureText(modifier = Modifier.fillMaxWidth(), result = it) }
       }
 
       val otherMethods =
