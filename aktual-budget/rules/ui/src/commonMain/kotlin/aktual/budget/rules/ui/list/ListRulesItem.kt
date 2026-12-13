@@ -229,7 +229,7 @@ private fun Modifier.ruleRow(colors: Colors, onClick: (() -> Unit)?): Modifier =
   fillMaxWidth()
     .tableRow(colors)
     .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
-    .padding(horizontal = 12.dp, vertical = 10.dp)
+    .padding(horizontal = Dimens.VeryLarge, vertical = Dimens.Large)
 
 private fun Modifier.rulePill(colors: Colors): Modifier =
   clip(CardShape)
