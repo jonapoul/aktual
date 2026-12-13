@@ -1,5 +1,6 @@
 package aktual.budget.reports.ui.report
 
+import aktual.core.ui.Dimens
 import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.vm.FontSizeMode
 import aktual.core.l10n.Strings
@@ -133,7 +134,7 @@ private fun LabelWithHelp(
   Row(
     modifier = modifier,
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     text()
     help?.let { AktualHelpTooltip(it) }

@@ -167,7 +167,7 @@ private fun Result(preview: FormulaData?) {
       modifier =
         Modifier.fillMaxWidth()
           .background(colors.errorBackground, CardShape)
-          .padding(horizontal = 14.dp, vertical = 10.dp),
+          .padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
       text = output.displayString(),
       style = typography.bodySmall,
       color = colors.errorText,
@@ -177,7 +177,7 @@ private fun Result(preview: FormulaData?) {
       modifier =
         Modifier.fillMaxWidth()
           .background(colors.background, CardShape)
-          .padding(horizontal = 14.dp, vertical = 12.dp),
+          .padding(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
       verticalAlignment = CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

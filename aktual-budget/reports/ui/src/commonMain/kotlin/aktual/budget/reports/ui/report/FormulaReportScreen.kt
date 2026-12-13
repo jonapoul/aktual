@@ -359,7 +359,7 @@ internal fun FormulaReportScaffold(
                 )
                 .padding(hazedTopBarContentPadding(hazeState, innerPadding))
                 .padding(Dimens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
           ) {
             ResultCard(preview = state.preview, isEditing = state.isEditing)
             Settings(
@@ -469,7 +469,7 @@ private fun ResultCard(preview: FormulaData?, isEditing: Boolean) {
             drawOutline(outline = outline, color = border, alpha = outlineAlpha, style = stroke)
           }
         }
-        .padding(8.dp),
+        .padding(Dimens.Large),
   ) {
     if (preview == null) {
       AktualProgressIndicator(Modifier.align(Center))
@@ -558,7 +558,7 @@ private fun Settings(
   }
 
   // The add button waits for the editor data, which a new query takes its month from
-  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     Section(label = Strings.reportsFormulaViewerQueries(draft.queries.size)) {
       if (draft.queries.isEmpty()) {
         SettingRow(onClick = null) {
