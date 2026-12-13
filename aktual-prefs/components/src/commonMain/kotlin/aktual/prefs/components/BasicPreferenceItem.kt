@@ -114,7 +114,7 @@ fun BasicPreferenceItem(
       AnimatedIcon(
         modifier = Modifier.padding(start = Dimens.Large, end = Dimens.Medium).size(IconSize),
         imageVector = icon,
-        contentDescription = title,
+        contentDescription = null,
         tint = contentColor,
       )
     }
