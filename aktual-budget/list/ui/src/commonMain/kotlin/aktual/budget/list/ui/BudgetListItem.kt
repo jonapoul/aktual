@@ -163,7 +163,7 @@ private fun ShimmerBudgetListItem(shimmer: Shimmer, modifier: Modifier = Modifie
 }
 
 private val RowMinHeight = 64.dp
-private val RowPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+private val RowPadding = PaddingValues(horizontal = Dimens.VeryLarge, vertical = Dimens.Large)
 private val ChevronSize = 20.dp
 
 internal val NameStyle

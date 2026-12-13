@@ -20,6 +20,7 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.theme.Colors
 import androidx.compose.foundation.background
@@ -61,7 +62,7 @@ internal fun BudgetStatusIcon(budget: Budget, modifier: Modifier = Modifier) {
 internal fun BudgetMeta(budget: Budget, owner: BudgetOwner?, modifier: Modifier = Modifier) {
   FlowRow(
     modifier = modifier.padding(top = 2.dp),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     itemVerticalAlignment = CenterVertically,
   ) {
     when {
@@ -129,9 +130,9 @@ private fun MetaText(text: String) =
 
 @Composable
 private fun Encrypted() =
-  Row(verticalAlignment = CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+  Row(verticalAlignment = CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
     Icon(
-      modifier = Modifier.size(13.dp),
+      modifier = Modifier.size(12.dp),
       imageVector = AktualIcons.LockClosed,
       contentDescription = null,
       tint = colors.pageTextLight,
