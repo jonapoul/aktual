@@ -10,8 +10,4 @@ kotlin {
     api(libs.kotlinx.coroutines.test)
     api(project(":aktual-core:ui"))
   }
-
-  desktopMainDependencies {
-    implementation(libs.composablePreviewScanner)
-  }
 }

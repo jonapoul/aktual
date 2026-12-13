@@ -55,7 +55,6 @@ private val ProgressIndicatorSize = 40.dp
 private const val STROKE_RATIO = 10
 
 @Preview
-@NoScreenshot
 @Composable
 private fun PreviewSizes(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
@@ -68,7 +67,6 @@ private fun PreviewSizes(@PreviewParameter(ColorParameters::class) colors: Color
   }
 
 @Preview
-@NoScreenshot
 @Composable
 private fun PreviewLoadingScreen(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) { LoadingScreen() }

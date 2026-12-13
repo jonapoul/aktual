@@ -4,7 +4,6 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.InformationOutline
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
-import aktual.core.ui.NoScreenshot
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.BoxScope
@@ -82,7 +81,6 @@ private fun PreviewPreferenceGroup(@PreviewParameter(ColorParameters::class) col
   }
 
 // Loops the highlight on and off. Run it in interactive mode to see the fade
-@NoScreenshot
 @Preview
 @Composable
 private fun PreviewHighlightAnimation(@PreviewParameter(ColorParameters::class) colors: Colors) =
