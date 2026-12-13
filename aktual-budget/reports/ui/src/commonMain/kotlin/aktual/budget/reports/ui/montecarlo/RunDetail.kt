@@ -12,11 +12,11 @@ import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.tabular
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.redacted
+import aktual.core.ui.tabular
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -348,7 +348,12 @@ private fun YearBreakdown(
   modifier: Modifier = Modifier,
 ) =
   Column(
-    modifier = modifier.padding(start = EXPAND_WIDTH + CELL_SPACING, end = Dimens.VeryLarge, bottom = Dimens.VeryLarge),
+    modifier =
+      modifier.padding(
+        start = EXPAND_WIDTH + CELL_SPACING,
+        end = Dimens.VeryLarge,
+        bottom = Dimens.VeryLarge,
+      ),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     val surplusPotName = surplusPotLabel(config.pots)

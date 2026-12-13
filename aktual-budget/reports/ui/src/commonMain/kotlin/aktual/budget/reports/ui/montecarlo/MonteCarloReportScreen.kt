@@ -1,11 +1,7 @@
 package aktual.budget.reports.ui.montecarlo
 
-import aktual.core.ui.rememberHazedTopBarState
-import aktual.core.ui.hazedTopBarContentPadding
-import aktual.core.ui.hazedTopBarContent
-import aktual.core.ui.hazedTopBar
-import aktual.budget.reports.ui.report.ReportMenu
 import aktual.budget.model.WidgetId
+import aktual.budget.reports.ui.report.ReportMenu
 import aktual.budget.reports.vm.montecarlo.MonteCarloSection
 import aktual.budget.reports.vm.montecarlo.MonteCarloState
 import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
@@ -34,7 +30,11 @@ import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.VerticalSpacer
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement

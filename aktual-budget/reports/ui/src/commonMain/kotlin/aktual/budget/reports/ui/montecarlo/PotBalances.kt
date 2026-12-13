@@ -65,7 +65,8 @@ private fun YearBalances(chart: PotBalancesChart, config: McConfig, year: PotBal
   YearBox(
     age = year.age,
     afterDepletion = if (year.afterDepletion) Strings.monteCarloPotBalancesAfterDepletion else null,
-  ) { textColor ->    BreakdownRow(
+  ) { textColor ->
+    BreakdownRow(
       label = Strings.commonTotal,
       amount = year.total.money(),
       color = null,
