@@ -19,6 +19,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingDivider
 import aktual.core.ui.SettingRow
+import aktual.core.utils.capitalized
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -177,7 +178,7 @@ private fun ConditionRow(
   SettingRow(modifier = Modifier.testTag(ConditionTags.ConditionRow), onClick = onClick) {
     Text(
       modifier = Modifier.width(FIELD_WIDTH),
-      text = condition.fieldLabel().replaceFirstChar { it.titlecase() },
+      text = condition.fieldLabel().capitalized(),
       style = typography.bodyMedium,
       color = colors.tableHeaderText,
     )

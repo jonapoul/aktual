@@ -48,6 +48,7 @@ import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
+import aktual.core.utils.capitalized
 import aktual.theme.Colors
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -415,7 +416,7 @@ private fun RuleCard(
     onClick = onClick,
   ) {
     Text(
-      text = title.replaceFirstChar { it.titlecase() },
+      text = title.capitalized(),
       style = typography.labelSmall,
       color = colors.textTertiary,
       maxLines = 1,
