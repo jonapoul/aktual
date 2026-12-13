@@ -41,6 +41,7 @@ import aktual.core.ui.padding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.stringLong
 import aktual.core.ui.stringShort
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -56,7 +57,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -215,7 +215,7 @@ internal fun BudgetCategoryScaffold(
           Column(
             modifier =
               Modifier.fillMaxSize()
-                .verticalScroll(scroll)
+                .verticalScrollWithBar(scroll, innerPadding)
                 .padding(innerPadding)
                 .padding(horizontal = Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
