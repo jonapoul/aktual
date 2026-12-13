@@ -29,18 +29,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier) =
+fun SectionLabel(
+  text: String,
+  modifier: Modifier = Modifier,
+  color: Color = colors.tableHeaderText,
+) =
   Text(
     modifier = modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
     text = text,
     style = typography.labelMedium,
     fontWeight = SemiBold,
-    color = colors.tableHeaderText,
+    color = color,
   )
 
 // The chevron slides in and out with [showChevron], so rows can change between viewing and editing
