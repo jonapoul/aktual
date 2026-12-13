@@ -20,6 +20,7 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens.Large
 import aktual.core.ui.Dimens.Medium
 import aktual.core.ui.Dimens.Small
+import aktual.core.ui.Dimens.VeryLarge
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
@@ -45,7 +46,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
 
 // Reports on every page matching the dashboard's search, shown in place of the current page
@@ -108,7 +108,7 @@ private fun GroupHeader(page: DashboardPage, count: Int, modifier: Modifier = Mo
       modifier
         .fillMaxWidth()
         .background(colors.backgroundPage)
-        .padding(start = Large + 12.dp, end = Large, top = 12.dp, bottom = Medium),
+        .padding(start = Large + VeryLarge, end = Large, top = VeryLarge, bottom = Medium),
     horizontalArrangement = Arrangement.spacedBy(Large),
     verticalAlignment = CenterVertically,
   ) {
