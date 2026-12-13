@@ -1,5 +1,8 @@
 package aktual.budget.reports.ui.report
 
+import aktual.core.ui.FailureScreen
+import aktual.core.icons.material.SearchOff
+import aktual.core.icons.material.MaterialIcons
 import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.components.FormulaChart
@@ -23,6 +26,7 @@ import aktual.budget.rules.components.label
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
+import aktual.core.icons.Pylon
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
@@ -327,14 +331,23 @@ internal fun FormulaReportScaffold(
           LoadingScreen(contentModifier)
         }
         NotFound -> {
-          Box(modifier = contentModifier, contentAlignment = Center) {
-            Text(text = Strings.reportsNotFound)
-          }
+          FailureScreen(
+            modifier = contentModifier,
+            title = Strings.reportsNotFound,
+            reason = null,
+            action = null,
+            icon = MaterialIcons.SearchOff,
+          )
         }
         FeatureDisabled -> {
-          Box(modifier = contentModifier, contentAlignment = Center) {
-            Text(text = Strings.reportsUnsupportedFeatureDisabled, textAlign = Center)
-          }
+          FailureScreen(
+            modifier = contentModifier,
+            title = Strings.reportsUnsupportedFeatureDisabled,
+            reason = null,
+            action = null,
+            icon = AktualIcons.Pylon,
+            tone = Neutral,
+          )
         }
         is Loaded -> {
           Column(

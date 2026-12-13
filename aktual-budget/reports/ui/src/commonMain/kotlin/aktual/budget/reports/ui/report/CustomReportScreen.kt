@@ -1,5 +1,8 @@
 package aktual.budget.reports.ui.report
 
+import aktual.core.ui.FailureScreen
+import aktual.core.icons.material.SearchOff
+import aktual.core.icons.material.MaterialIcons
 import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.components.ChartInfoSheet
@@ -168,9 +171,13 @@ internal fun CustomReportScaffold(
           LoadingScreen(contentModifier)
         }
         NotFound -> {
-          Box(modifier = contentModifier, contentAlignment = Center) {
-            Text(text = Strings.reportsNotFound)
-          }
+          FailureScreen(
+            modifier = contentModifier,
+            title = Strings.reportsNotFound,
+            reason = null,
+            action = null,
+            icon = MaterialIcons.SearchOff,
+          )
         }
         is Loaded -> {
           CustomReportContent(
