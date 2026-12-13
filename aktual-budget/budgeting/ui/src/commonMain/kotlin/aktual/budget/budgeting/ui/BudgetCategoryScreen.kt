@@ -21,10 +21,10 @@ import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.ButtonShape
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -62,6 +62,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,18 +74,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -165,6 +167,10 @@ internal fun BudgetCategoryScaffold(
         modifier = Modifier.hazedTopBar(hazeState, scroll),
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = {
+          if (state == Loading) {
+            ShimmerTitle()
+            return@AktualTopAppBar
+          }
           val loaded = state as? Loaded
           Column {
             Text(
@@ -498,11 +504,12 @@ private fun HistoryChart(
 @Composable
 private fun ShimmerCategory(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
-  val title =
-    TextStyle(fontFamily = fontFamily, fontSize = textSizes.mediumPlus, fontWeight = SemiBold)
-  val label = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
-  val figure = TextStyle(fontFamily = fontFamily, fontSize = textSizes.large, fontWeight = Medium)
-  val small = TextStyle(fontFamily = fontFamily, fontSize = textSizes.small)
+  // The labels and titles take the ambient line height, the figures only their own font's
+  val ambient = LocalTextStyle.current
+  val title = ambient.copy(fontSize = textSizes.mediumPlus, fontWeight = SemiBold)
+  val label = ambient.copy(fontSize = textSizes.smallPlus)
+  val figure = TabularFigures.copy(fontSize = textSizes.large, fontWeight = Medium)
+  val small = ambient.copy(fontSize = textSizes.small)
 
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
     Column(
@@ -542,15 +549,28 @@ private fun ShimmerCategory(modifier: Modifier = Modifier) {
       ShimmerLine(small, Modifier.fillMaxWidth())
     }
 
-    AktualButton(
-      kind = Primary,
-      modifier = Modifier.fillMaxWidth(),
-      text = Strings.commonViewTransactions,
-      isEnabled = false,
-      onClick = {},
-    )
+    // An invisible button gives the bar its height
+    Box(modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}.shimmer(shimmer)) {
+      AktualButton(
+        modifier = Modifier.fillMaxWidth().alpha(0f),
+        text = Strings.commonViewTransactions,
+        isEnabled = false,
+        onClick = {},
+      )
+      ShimmerBlock(modifier = Modifier.matchParentSize(), shape = ButtonShape)
+    }
 
     BottomSpacing()
+  }
+}
+
+@Composable
+private fun ShimmerTitle(modifier: Modifier = Modifier) {
+  val shimmer = rememberShimmer(Window)
+  val style = LocalTextStyle.current
+  Column(modifier = modifier.shimmer(shimmer)) {
+    ShimmerLine(style, Modifier.width(112.dp))
+    ShimmerLine(style.copy(fontSize = textSizes.smallPlus), Modifier.width(72.dp))
   }
 }
 
