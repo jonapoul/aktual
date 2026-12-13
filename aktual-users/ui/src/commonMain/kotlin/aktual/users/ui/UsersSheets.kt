@@ -10,6 +10,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
@@ -305,7 +306,7 @@ private fun UserRole?.editable(): UserRole =
 
 private val EditableRoles = persistentListOf<UserRole>(Basic, Admin)
 
-private val HintSpacing = 6.dp
+private val HintSpacing = Dimens.Medium
 
 @Preview
 @Composable
