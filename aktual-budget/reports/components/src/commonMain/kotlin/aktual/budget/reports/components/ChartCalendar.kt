@@ -14,6 +14,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
@@ -102,13 +103,13 @@ private fun CompactCalendarChart(
 ) =
   Column(modifier = modifier) {
     if (includeHeader) {
-      CalendarSummary(modifier = Modifier.padding(10.dp), data = data)
+      CalendarSummary(modifier = Modifier.padding(Dimens.VeryLarge), data = data)
     }
 
     val listState = rememberLazyListState()
     LazyRow(
       modifier = Modifier.scrollbar(listState),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
       state = listState,
     ) {
       items(items = data.months, key = { it.month.toString() }) { month ->
@@ -133,12 +134,12 @@ private fun RegularCalendarChart(
   Column(modifier = modifier) {
     if (includeHeader) {
       CalendarSummary(
-        modifier = Modifier.padding(10.dp).fillMaxWidth().wrapContentHeight(),
+        modifier = Modifier.padding(Dimens.VeryLarge).fillMaxWidth().wrapContentHeight(),
         data = data,
       )
     }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
       items(items = data.months, key = { it.month.toString() }) { month ->
         CalendarMonth(
           modifier = Modifier.animateItem(),
@@ -171,7 +172,7 @@ internal fun MonthHeader(
     if (compact) {
       Income(modifier = Modifier.wrapContentWidth(), month = month)
 
-      HorizontalSpacer(4.dp)
+      HorizontalSpacer(Dimens.Medium)
 
       Expenses(modifier = Modifier.wrapContentWidth(), month = month)
     } else {
@@ -365,8 +366,8 @@ private fun DayBarChart(
   }
 
 private val CalendarMonthCompactPadding =
-  PaddingValues(start = 10.dp, end = 10.dp, bottom = 10.dp, top = 0.dp)
-private val CalendarMonthRegularPadding = PaddingValues(all = 10.dp)
+  PaddingValues(start = Dimens.VeryLarge, end = Dimens.VeryLarge, bottom = Dimens.VeryLarge)
+private val CalendarMonthRegularPadding = PaddingValues(all = Dimens.VeryLarge)
 
 @Composable
 internal fun CalendarMonth(
@@ -390,7 +391,7 @@ internal fun CalendarMonth(
       month = month,
     )
 
-    VerticalSpacer(5.dp)
+    VerticalSpacer(Dimens.Medium)
 
     Row(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
       val weekdays = remember(firstDayOfWeek) { weekdays(firstDayOfWeek) }
@@ -404,7 +405,7 @@ internal fun CalendarMonth(
       }
     }
 
-    VerticalSpacer(5.dp)
+    VerticalSpacer(Dimens.Medium)
 
     val weeks = remember(month) { month.toWeeks() }
     val textMeasurer = rememberTextMeasurer()
@@ -492,8 +493,8 @@ private fun weekdays(first: DayOfWeek): List<DayOfWeek> =
 
 private const val DAYS_PER_WEEK = 7
 private val PaddingDay = CalendarDay(day = 0, income = Zero, expenses = Zero)
-private val TABLE_SPACING = 2.dp
-private val DAY_TEXT_PADDING = 2.dp
+private val TABLE_SPACING = Dimens.Small
+private val DAY_TEXT_PADDING = Dimens.Small
 private const val FIT_SLACK = 0.95f
 
 // Matches ScaleToFitText's cap, which the day numbers used to size themselves with
