@@ -8,6 +8,7 @@ import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
 import aktual.budget.reports.vm.montecarlo.previewMonteCarloState
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.Pencil1
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
@@ -243,13 +244,14 @@ private fun MonteCarloMenu(
   Box(modifier = modifier) {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
-      contentDescription = Strings.commonMenu,
+      contentDescription = Strings.reportsReportMenu,
       onClick = { expanded = true },
     )
 
     AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
       AktualDropdownMenuItem(
-        text = { Text(Strings.commonRename) },
+        text = Strings.commonRename,
+        leadingIcon = AktualIcons.Pencil1,
         onClick = {
           expanded = false
           showRenameDialog = true
