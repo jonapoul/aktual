@@ -1,5 +1,7 @@
 package aktual.budget.reports.ui.montecarlo
 
+import aktual.budget.reports.components.LegendItem
+import aktual.budget.reports.components.LegendDot
 import aktual.budget.reports.vm.McConfig
 import aktual.budget.reports.vm.montecarlo.CashflowChart
 import aktual.budget.reports.vm.montecarlo.CashflowSeries
@@ -16,14 +18,11 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.redacted
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +33,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 
@@ -147,7 +145,7 @@ internal fun BreakdownRow(
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
-    color?.let { Swatch(it) }
+    color?.let { LegendDot(it) }
     val weight = if (isBold) FontWeight.Bold else FontWeight.Normal
     Text(
       modifier = Modifier.weight(1f),
@@ -171,22 +169,10 @@ internal fun LegendGroup(heading: String, series: ImmutableList<CashflowSeries>,
     AnimatedFlowRow {
       for (entry in series) {
         item {
-          Row(
-            verticalAlignment = CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
-          ) {
-            Swatch(seriesColor(entry.colorIndex, colors), size = 12.dp)
-            Text(text = entry.label(config), style = typography.bodySmall)
-          }
+          LegendItem(text = entry.label(config), color = seriesColor(entry.colorIndex, colors))
         }
       }
     }
   }
-
-@Composable
-internal fun Swatch(color: Color, size: Dp = 10.dp) =
-  Box(modifier = Modifier.size(size).background(color, SwatchShape))
-
-private val SwatchShape = RoundedCornerShape(2.dp)
 
 private const val CHART_HEIGHT = 320
