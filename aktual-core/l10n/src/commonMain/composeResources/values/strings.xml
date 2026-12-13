@@ -332,7 +332,6 @@
   <string name="logs_level_error">Error</string>
   <string name="logs_level_assert">Assert</string>
   <string name="logs_live_following">Live - following new lines</string>
-  <string name="logs_live">Live</string>
   <string name="logs_pause">Pause</string>
   <string name="logs_resume">Resume</string>
   <string name="logs_no_matches">No matching lines</string>
