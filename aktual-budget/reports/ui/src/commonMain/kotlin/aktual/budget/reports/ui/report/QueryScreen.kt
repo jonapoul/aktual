@@ -13,7 +13,7 @@ import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualProgressIndicator
+import aktual.core.ui.LoadingScreen
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -175,7 +175,7 @@ internal fun QueryScaffold(
     Box(modifier = Modifier.fillMaxSize()) {
       PageBackground()
       if (data == null) {
-        AktualProgressIndicator(Modifier.align(Center))
+        LoadingScreen(Modifier.padding(innerPadding))
       } else {
         QueryContent(
           modifier = Modifier.padding(innerPadding),
