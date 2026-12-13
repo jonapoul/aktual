@@ -125,11 +125,10 @@ internal fun ServerRow(serverUrl: ServerUrl, modifier: Modifier = Modifier) =
 
 // A banner with a gap above it, so the gap goes away with the banner
 @Composable
-internal fun SpacedBanner(gap: Dp = Dimens.Huge, content: @Composable () -> Unit) =
-  Column {
-    VerticalSpacer(gap)
-    content()
-  }
+internal fun SpacedBanner(gap: Dp = Dimens.Huge, content: @Composable () -> Unit) = Column {
+  VerticalSpacer(gap)
+  content()
+}
 
 @Composable
 internal fun AnimatedBanner(visible: Boolean, content: @Composable () -> Unit) =

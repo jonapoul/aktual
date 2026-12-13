@@ -95,7 +95,10 @@ internal fun AccountChip(
 
 @Composable
 private fun ChipPart(icon: ImageVector, text: String) =
-  Row(verticalAlignment = CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+  Row(
+    verticalAlignment = CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
     Icon(
       modifier = Modifier.size(16.dp),
       imageVector = icon,

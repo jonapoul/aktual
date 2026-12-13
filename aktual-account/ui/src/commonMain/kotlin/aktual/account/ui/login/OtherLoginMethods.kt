@@ -32,7 +32,10 @@ internal fun OtherLoginMethods(
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge), verticalAlignment = CenterVertically) {
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+      verticalAlignment = CenterVertically,
+    ) {
       HorizontalDivider(modifier = Modifier.weight(1f), color = colors.tableBorder)
       Text(
         text = Strings.loginOtherMethods,

@@ -81,7 +81,8 @@ internal fun SecretField(
     val focusModifier = if (requester != null) Modifier.focusRequester(requester) else Modifier
 
     AktualTextField(
-      modifier = Modifier.padding(top = Dimens.Large).testTag(testTag).fillMaxWidth().then(focusModifier),
+      modifier =
+        Modifier.padding(top = Dimens.Large).testTag(testTag).fillMaxWidth().then(focusModifier),
       state = textState,
       isEnabled = isEnabled,
       singleLine = true,

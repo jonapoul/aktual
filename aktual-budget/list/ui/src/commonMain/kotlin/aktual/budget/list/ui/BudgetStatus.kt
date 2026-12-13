@@ -130,7 +130,10 @@ private fun MetaText(text: String) =
 
 @Composable
 private fun Encrypted() =
-  Row(verticalAlignment = CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+  Row(
+    verticalAlignment = CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
+  ) {
     Icon(
       modifier = Modifier.size(12.dp),
       imageVector = AktualIcons.LockClosed,

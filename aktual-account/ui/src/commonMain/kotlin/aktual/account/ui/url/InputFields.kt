@@ -33,7 +33,10 @@ internal fun InputFields(
   onAction: OnAction<ServerUrlAction>,
   modifier: Modifier = Modifier,
 ) {
-  Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
+  Row(
+    modifier = modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
+  ) {
     AktualExposedDropDownMenu(
       value = protocol.toString(),
       options = PROTOCOLS,

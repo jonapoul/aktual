@@ -48,7 +48,10 @@ internal fun HeaderLogin(
 
 @Composable
 private fun HeaderChecking() =
-  Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge), verticalAlignment = CenterVertically) {
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+    verticalAlignment = CenterVertically,
+  ) {
     AktualProgressIndicator(size = 24.dp, color = colors.pageTextLight)
 
     Column {

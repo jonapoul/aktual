@@ -41,7 +41,8 @@ internal fun ServerCard(
 ) {
   CardRow(
     modifier = modifier,
-    contentPadding = PaddingValues(
+    contentPadding =
+      PaddingValues(
         start = Dimens.VeryLarge,
         top = Dimens.Large,
         end = Dimens.Medium,
