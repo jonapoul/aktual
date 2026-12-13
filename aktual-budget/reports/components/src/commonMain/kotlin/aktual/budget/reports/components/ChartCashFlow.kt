@@ -231,7 +231,7 @@ private fun RegularHeader(
     )
 
     val padding = PaddingValues(horizontal = 2.dp)
-    val normalStyle = typography.labelMedium.copy(textAlign = Start, color = colors.text)
+    val normalStyle = typography.bodySmall.copy(textAlign = Start, color = colors.text)
     val boldStyle = normalStyle.copy(textAlign = End, fontWeight = W600)
     val summaryData = summaryData(data)
 
