@@ -396,7 +396,7 @@ private fun SummaryCard(
         Text(
           modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
           text = Strings.commonThisMonth,
-          fontSize = textSizes.small,
+          fontSize = textSizes.smallPlus,
           fontWeight = Medium,
           color = colors.accentText,
           maxLines = 1,
