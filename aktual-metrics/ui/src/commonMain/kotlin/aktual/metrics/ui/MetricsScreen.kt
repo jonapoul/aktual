@@ -33,6 +33,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
+import aktual.core.ui.tabular
 import aktual.metrics.vm.MetricsState
 import aktual.metrics.vm.MetricsViewModel
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
@@ -115,7 +115,7 @@ internal fun MetricsScaffold(
       Column(modifier = Modifier.hazedTopBarContent(hazeState, innerPadding)) {
         HazedTopBarSpacing(hazeState, innerPadding)
         PullToRefreshBox(
-          modifier = Modifier.padding(8.dp),
+          modifier = Modifier.padding(Dimens.Large),
           contentAlignment = Center,
           onRefresh = { onAction(Refresh) },
           isRefreshing = state is Loading,
@@ -159,7 +159,7 @@ private fun LoadingContent(modifier: Modifier = Modifier) {
 
     Column(modifier = dataModifier) {
       ShimmerLine(typography.titleLarge, Modifier.fillMaxWidth(fraction = 0.3f))
-      VerticalSpacer(10.dp)
+      VerticalSpacer(Dimens.Large)
       repeat(times = MEMORY_ROWS) { LoadingRow() }
     }
   }
@@ -173,8 +173,8 @@ private fun LoadingRow(modifier: Modifier = Modifier) {
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
-    ShimmerLine(typography.bodyLarge, Modifier.fillMaxWidth(fraction = 0.35f))
-    ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.3f))
+    ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.35f))
+    ShimmerLine(typography.bodyMedium.tabular(), Modifier.fillMaxWidth(fraction = 0.3f))
   }
 }
 
@@ -230,13 +230,9 @@ private fun SuccessContent(
 
     item {
       Column(modifier = dataModifier) {
-        Text(
-          text = Strings.metricsMemory,
-          fontWeight = Bold,
-          style = typography.titleLarge,
-        )
+        Text(text = Strings.metricsMemory, style = typography.titleLarge)
 
-        VerticalSpacer(10.dp)
+        VerticalSpacer(Dimens.Large)
 
         with(state.memory) {
           SuccessContentRow(title = Strings.metricsMemoryRss, value = rss.toString())
@@ -271,7 +267,7 @@ private fun formatted(duration: Duration): String =
     }
   }
 
-private val VERTICAL_SPACING = 8.dp
+private val VERTICAL_SPACING = Dimens.Large
 private const val MEMORY_ROWS = 5
 
 private val TIMESTAMP_FORMAT = DateTimeComponents.Format {
@@ -301,7 +297,7 @@ private fun formatted(instant: Instant): String {
     }
 
   val dt = formatted(elapsed)
-  return "$timestamp\n($dt ago)"
+  return "$timestamp\n(${Strings.metricsAgo(dt)})"
 }
 
 /** Keep in sync with [LoadingRow] */
@@ -311,15 +307,14 @@ private fun SuccessContentRow(title: String, value: String, modifier: Modifier =
     Text(
       modifier = Modifier.weight(1f),
       text = title,
-      style = typography.bodyLarge,
-      fontWeight = Bold,
+      style = typography.bodyMedium,
+      color = colors.textSecondary,
       textAlign = Start,
     )
     Text(
       modifier = Modifier.weight(1f),
       text = value,
-      style = typography.bodyMedium,
-      fontWeight = Normal,
+      style = typography.bodyMedium.tabular(),
       textAlign = End,
     )
   }
