@@ -8,14 +8,13 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.AnimatedFlowRowScope
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
+import aktual.core.ui.SectionLabel
 import aktual.core.ui.disambiguated
 import aktual.theme.attributes
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -79,14 +78,8 @@ internal fun FormulaShortcuts(
 
 @Composable
 private fun ShortcutGroup(label: String, content: AnimatedFlowRowScope.() -> Unit) =
-  Column(verticalArrangement = spacedBy(8.dp)) {
-    Text(
-      modifier = Modifier.padding(horizontal = 4.dp),
-      text = label,
-      style = typography.labelSmall,
-      fontWeight = SemiBold,
-      color = colors.tableHeaderText,
-    )
+  Column {
+    SectionLabel(label)
     AnimatedFlowRow(content = content)
   }
 
