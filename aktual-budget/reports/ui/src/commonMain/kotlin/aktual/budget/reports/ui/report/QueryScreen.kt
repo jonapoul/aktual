@@ -1,5 +1,11 @@
 package aktual.budget.reports.ui.report
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.ScrollState
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBar
+import aktual.core.ui.rememberHazedTopBarState
 import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.ui.dashboard.NameDialog
 import aktual.budget.reports.vm.FormulaQuery
@@ -147,11 +153,14 @@ internal fun QueryScaffold(
   onRename: () -> Unit,
   onDelete: () -> Unit,
   onBack: () -> Unit,
-) =
+) {
+  val hazeState = rememberHazedTopBarState()
+  val scrollState = rememberScrollState()
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     topBar = {
       AktualTopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = name) },
         actions = {
@@ -178,7 +187,9 @@ internal fun QueryScaffold(
         LoadingScreen(Modifier.padding(innerPadding))
       } else {
         QueryContent(
-          modifier = Modifier.padding(innerPadding),
+          modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
+          scrollState = scrollState,
+          contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
           query = query,
           data = data,
           onChange = onChange,
@@ -186,11 +197,14 @@ internal fun QueryScaffold(
       }
     }
   }
+}
 
 @Composable
 private fun QueryContent(
   query: FormulaQuery,
   data: QueryEditorData,
+  scrollState: ScrollState,
+  contentPadding: PaddingValues,
   onChange: (FormulaQuery) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -200,8 +214,9 @@ private fun QueryContent(
     modifier =
       modifier
         .fillMaxSize()
-        .verticalScrollWithBar(rememberScrollState(), contentPadding = Zero)
-        .padding(horizontal = Dimens.ScreenPadding, vertical = 4.dp),
+        .verticalScrollWithBar(scrollState, contentPadding)
+        .padding(contentPadding)
+        .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Medium),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
   ) {
     ConditionsEditor(
