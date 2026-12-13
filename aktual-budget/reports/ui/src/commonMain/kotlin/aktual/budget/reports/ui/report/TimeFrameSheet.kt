@@ -6,30 +6,18 @@ import aktual.budget.reports.vm.TimeFrame
 import aktual.budget.reports.vm.TimeFrameMode
 import aktual.budget.rules.components.QuerySheet
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
+import aktual.core.ui.RadioOptionRow
+import aktual.core.ui.RadioOptionTextInset
 import aktual.core.ui.SectionLabel
-import aktual.core.ui.radioButton
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.YearMonthRange
@@ -46,10 +34,10 @@ internal fun TimeFrameSheet(
     val selected = timeFrame?.mode ?: Full
     Column(modifier = Modifier.selectableGroup()) {
       TIME_FRAME_MODES.fastForEach { mode ->
-        ModeRow(
-          mode = mode,
+        RadioOptionRow(
+          text = mode.label(),
           isSelected = mode == selected,
-          onSelect = {
+          onClick = {
             val current = data.currentMonth
             onChange(timeFrame?.copy(mode = mode) ?: TimeFrame(current, current, mode))
           },
@@ -60,29 +48,6 @@ internal fun TimeFrameSheet(
       }
     }
   }
-
-@Composable
-private fun ModeRow(mode: TimeFrameMode, isSelected: Boolean, onSelect: () -> Unit) {
-  val background by animateColorAsState(if (isSelected) colors.accentSubtle else Transparent)
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .heightIn(min = 48.dp)
-        .clip(CardShape)
-        .drawBehind { drawRect(background) }
-        .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect),
-    verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    RadioButton(selected = isSelected, onClick = null, colors = colors.radioButton())
-    Text(
-      text = mode.label(),
-      style = typography.bodyLarge,
-      color = if (isSelected) colors.accentSubtleText else Unspecified,
-      fontWeight = if (isSelected) Medium else null,
-    )
-  }
-}
 
 @Composable
 private fun MonthPickers(
@@ -96,8 +61,8 @@ private fun MonthPickers(
       maxOf(data.months.endInclusive, timeFrame.end),
     )
   Row(
-    modifier = Modifier.fillMaxWidth().padding(start = 32.dp, bottom = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    modifier = Modifier.fillMaxWidth().padding(start = RadioOptionTextInset, bottom = Dimens.Large),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     Column(modifier = Modifier.weight(1f)) {
       SectionLabel(Strings.reportsFormulaQueryStart)
