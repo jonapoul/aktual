@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ManageOverlays(
@@ -160,13 +159,17 @@ private fun AccountMenuPage(
   onAction: OnAction<ManageAccountsAction>,
 ) =
   HostedSheet(onDismiss = onDismiss) {
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.Huge)) {
       Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = 8.dp),
+        modifier =
+          Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
         verticalAlignment = CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+          modifier = Modifier.weight(1f),
+          verticalArrangement = Arrangement.spacedBy(Dimens.Small),
+        ) {
           Text(
             text = account.name,
             style = typography.headlineSmall,
@@ -199,7 +202,7 @@ private fun AccountMenuPage(
         )
       }
 
-      HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = colors.border)
+      HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.Large), color = colors.border)
 
       MenuItem(Strings.accountsManageMenuEdit, AktualIcons.Pencil1) { onOpen(Edit) }
       MenuItem(Strings.commonViewTransactions, MaterialIcons.ReceiptLong) {
