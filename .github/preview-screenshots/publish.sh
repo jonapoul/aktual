@@ -12,7 +12,7 @@ set -euo pipefail
 
 PR="${1:?Usage: $0 <pr number>}"
 DIFF="$PWD/build/preview-screenshots-diff"
-BRANCH="preview-screenshots-pr-$PR"
+BRANCH="previewscreenshots/pr-$PR"
 SERVER="${GITHUB_SERVER_URL:-https://github.com}"
 MAX_ROWS=20
 WIDTH=200
