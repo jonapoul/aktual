@@ -10,6 +10,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.redacted
 import androidx.compose.foundation.background
@@ -50,7 +51,7 @@ internal fun CashflowView(state: MonteCarloState.Loaded, onAction: OnAction<Mont
 // filled in by tapping a year
 @Composable
 internal fun CashflowGraph(chart: CashflowChart, config: McConfig, modifier: Modifier = Modifier) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     var selectedAge by remember(chart) { mutableStateOf<Int?>(null) }
 
     CashflowBars(
@@ -78,7 +79,7 @@ private fun YearBreakdown(
   year: CashflowYear,
 ) =
   Column(
-    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(10.dp),
+    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(Dimens.VeryLarge),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     val textColor = colors.menuItemText

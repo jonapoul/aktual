@@ -17,6 +17,7 @@ import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.formattedString
 import aktual.core.ui.redacted
@@ -45,13 +46,13 @@ internal fun MonteCarloResults(
   onAction: OnAction<MonteCarloAction>,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
     val results = state.results
     if (results == null) {
       SectionCard {
         Row(
           verticalAlignment = CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
         ) {
           AktualProgressIndicator()
           BodyText(Strings.monteCarloSimulating)

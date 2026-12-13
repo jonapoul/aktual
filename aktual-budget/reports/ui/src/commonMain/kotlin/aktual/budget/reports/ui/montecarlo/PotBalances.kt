@@ -8,6 +8,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +45,7 @@ internal fun PotBalancesGraph(
   config: McConfig,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     var selectedAge by remember(chart) { mutableStateOf<Int?>(null) }
 
     PotBalancesAreas(
@@ -66,7 +67,7 @@ internal fun PotBalancesGraph(
 @Composable
 private fun YearBalances(chart: PotBalancesChart, config: McConfig, year: PotBalancesYear) =
   Column(
-    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(10.dp),
+    modifier = Modifier.fillMaxWidth().background(colors.menuBackground, CardShape).padding(Dimens.VeryLarge),
     verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     val textColor = colors.menuItemText

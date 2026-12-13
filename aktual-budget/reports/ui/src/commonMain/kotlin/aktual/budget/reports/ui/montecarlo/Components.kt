@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableSet
 
 // One section of the page on its own card
@@ -35,7 +34,7 @@ internal fun SectionCard(
   CardColumn(
     modifier = modifier.fillMaxWidth(),
     contentPadding = Dimens.Huge.padding,
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     content = { ProvideSurfaceColor(colors.background) { content() } },
   )
 

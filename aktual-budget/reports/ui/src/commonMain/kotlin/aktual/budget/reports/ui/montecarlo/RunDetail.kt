@@ -13,6 +13,7 @@ import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
+import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.redacted
 import androidx.compose.foundation.clickable
@@ -56,7 +57,7 @@ internal fun RunDetailView(
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
     // After a failure the capture continues with unfunded years for the cashflow chart; the table
     // ends at the failure
     val rows = remember(detail) { detail.rows.filter { !it.afterDepletion }.toImmutableList() }

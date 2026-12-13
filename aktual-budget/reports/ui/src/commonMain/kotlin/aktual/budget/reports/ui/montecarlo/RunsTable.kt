@@ -11,6 +11,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedString
 import aktual.core.ui.redacted
@@ -97,8 +98,8 @@ internal fun RunsTable(
 
     Column {
       Row(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(horizontal = Dimens.Large, vertical = Dimens.Large),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
       ) {
         GroupHeading(Strings.monteCarloRunsRank, Modifier.width(RANK_WIDTH.dp))
         GroupHeading(Strings.monteCarloRunsOutcome, Modifier.weight(1f))
@@ -176,8 +177,8 @@ private fun RunRow(
       Modifier.fillMaxWidth()
         .background(background)
         .clickable { onClick(run.index) }
-        .padding(horizontal = 8.dp, vertical = 10.dp),
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
+        .padding(horizontal = Dimens.Large, vertical = Dimens.VeryLarge),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Cell("${rank + 1}", Modifier.width(RANK_WIDTH.dp))
