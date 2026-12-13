@@ -1,5 +1,8 @@
 package aktual.budget.reports.ui.report
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import aktual.core.ui.Dimens
+import aktual.core.ui.NoticeBanner
 import aktual.core.ui.FailureScreen
 import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.MaterialIcons
@@ -17,8 +20,6 @@ import aktual.budget.reports.vm.report.CustomReportViewModel
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.TransactionsNavigator
-import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BackHandler
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +40,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableSet
@@ -213,11 +212,9 @@ private fun CustomReportContent(
     },
   ) {
     if (state.draft == null) {
-      Text(
-        modifier = Modifier.padding(8.dp),
+      NoticeBanner(
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.Large),
         text = Strings.reportsCustomEditorUnreadable,
-        style = typography.bodyMedium,
-        color = colors.textTertiary,
       )
     }
   }
