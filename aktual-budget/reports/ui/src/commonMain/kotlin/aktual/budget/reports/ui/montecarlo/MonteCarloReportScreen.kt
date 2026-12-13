@@ -1,6 +1,9 @@
 package aktual.budget.reports.ui.montecarlo
 
-
+import aktual.core.ui.rememberHazedTopBarState
+import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.hazedTopBar
 import aktual.budget.reports.ui.report.ReportMenu
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.montecarlo.MonteCarloSection
@@ -134,10 +137,12 @@ internal fun MonteCarloScaffold(
 ) {
   val focusManager = LocalFocusManager.current
   val scrollState = rememberScrollState()
+  val hazeState = rememberHazedTopBarState()
   Scaffold(
     modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
       AktualTopAppBar(
+        modifier = Modifier.hazedTopBar(hazeState, scrollState),
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = (state as? Loaded)?.hasChanges == true,
@@ -179,11 +184,13 @@ internal fun MonteCarloScaffold(
             icon = MaterialIcons.SearchOff,
           )
 
-        is Loaded ->
+        is Loaded -> {
+          val contentPadding = hazedTopBarContentPadding(hazeState, innerPadding)
           Column(
             modifier =
-              Modifier.padding(innerPadding)
-                .verticalScrollWithBar(scrollState, contentPadding = Zero)
+              Modifier.hazedTopBarContent(hazeState, innerPadding)
+                .verticalScrollWithBar(scrollState, contentPadding)
+                .padding(contentPadding)
                 // Tapping away from a field ends its edit
                 .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
                 .padding(horizontal = Dimens.ScreenPadding),
@@ -195,6 +202,7 @@ internal fun MonteCarloScaffold(
             VerticalSpacer(FabClearance)
             BottomSpacing()
           }
+        }
       }
 
       Column(modifier = Modifier.align(BottomCenter)) {
