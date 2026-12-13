@@ -19,6 +19,7 @@ import aktual.core.ui.DialogTextButton
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.slider
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,7 +126,7 @@ private fun FontSizeDialogContent(
       },
     )
 
-    if (mode == Static) {
+    AnimatedVisibility(visible = mode == Static) {
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = CenterVertically) {
           Text(
