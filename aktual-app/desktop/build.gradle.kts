@@ -174,7 +174,6 @@ dependencies {
   implementation(project(":aktual-core:jvm"))
   implementation(project(":aktual-logging"))
   implementation(project(":aktual-prefs:components"))
-  implementation(compose.desktop.currentOs)
   implementation(libs.androidx.lifecycle.viewmodel)
   implementation(libs.kotlinx.coroutines.swing)
   implementation(libs.metrox.viewmodel)
