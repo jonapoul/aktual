@@ -33,6 +33,11 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -175,16 +180,30 @@ private fun BankSyncProviderSetupContent(
       )
     }
 
-    state.error?.let { error -> ErrorBanner(text = errorMessage(error)) }
+    // The banner holds its own gap, so none is left when it's hidden
+    Column {
+      CapturedAnimatedVisibility(
+        visible = state.error != null,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+      ) {
+        state.error?.let { error ->
+          ErrorBanner(
+            modifier = Modifier.padding(bottom = BankSyncDS.settingsFieldSpacing),
+            text = errorMessage(error),
+          )
+        }
+      }
 
-    AktualButton(
-      kind = Primary,
-      modifier = Modifier.fillMaxWidth(),
-      text = Strings.bankSyncSetupSave,
-      isLoading = state.isSaving,
-      isEnabled = state.canSave,
-      onClick = { onAction(SaveSetup) },
-    )
+      AktualButton(
+        kind = Primary,
+        modifier = Modifier.fillMaxWidth(),
+        text = Strings.bankSyncSetupSave,
+        isLoading = state.isSaving,
+        isEnabled = state.canSave,
+        onClick = { onAction(SaveSetup) },
+      )
+    }
 
     BottomSpacing()
   }
