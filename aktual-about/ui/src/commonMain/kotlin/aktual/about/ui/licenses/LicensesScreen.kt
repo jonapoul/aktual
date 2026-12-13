@@ -17,6 +17,7 @@ import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.NavBackIconButton
@@ -50,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -155,8 +155,8 @@ private fun LicensesContent(
 @Composable
 private fun LoadingContent(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = 4.dp).padding(contentPadding),
-    verticalArrangement = Arrangement.spacedBy(2.dp),
+    modifier = modifier.fillMaxSize().padding(horizontal = Dimens.Medium).padding(contentPadding),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
     repeat(times = 10) { ShimmerArtifactItem() }
   }
@@ -182,10 +182,13 @@ private fun ArtifactList(
 ) {
   LazyColumn(
     modifier =
-      modifier.fillMaxSize().padding(horizontal = 4.dp).scrollbar(listState, contentPadding),
+      modifier
+        .fillMaxSize()
+        .padding(horizontal = Dimens.Medium)
+        .scrollbar(listState, contentPadding),
     contentPadding = contentPadding,
     state = listState,
-    verticalArrangement = Arrangement.spacedBy(2.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
     items(artifacts, key = { it.id }) { artifact ->
       ArtifactItem(

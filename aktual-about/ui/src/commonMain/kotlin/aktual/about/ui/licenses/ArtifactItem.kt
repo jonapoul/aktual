@@ -8,7 +8,6 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.lineHeights
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.CardRow
-import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -16,17 +15,16 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.card
 import aktual.core.ui.padding
 import aktual.core.ui.rememberHighlighted
 import aktual.theme.Colors
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -76,7 +74,7 @@ internal fun ArtifactItem(
         text = artifact.name ?: artifact.artifactId,
         fontWeight = W700,
         color = colors.accentText,
-        fontSize = textSizes.mediumPlus,
+        fontSize = TitleSize,
       )
 
       val headerStyle = LocalTextStyle.current.copy(fontWeight = Bold, fontSize = TextSize)
@@ -126,7 +124,8 @@ internal fun ArtifactItem(
 /** Keep in sync with [ArtifactItem] */
 @Composable
 internal fun ShimmerArtifactItem(modifier: Modifier = Modifier) {
-  val bar = Modifier.background(colors.text, CardShape)
+  val titleStyle = LocalTextStyle.current.copy(fontWeight = W700, fontSize = TitleSize)
+  val rowStyle = LocalTextStyle.current.copy(fontSize = TextSize, lineHeight = LineHeight)
 
   Row(
     modifier =
@@ -138,20 +137,17 @@ internal fun ShimmerArtifactItem(modifier: Modifier = Modifier) {
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
-    Column(
-      modifier = Modifier.weight(1f),
-      verticalArrangement = Arrangement.spacedBy(ShimmerRowSpacing),
-    ) {
-      Box(bar.fillMaxWidth(fraction = 0.5f).height(ShimmerTitleHeight))
+    Column(modifier = Modifier.weight(1f)) {
+      ShimmerLine(titleStyle, Modifier.fillMaxWidth(fraction = 0.5f))
       repeat(times = 3) {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
-          Box(bar.size(width = ShimmerHeaderWidth, height = ShimmerTextHeight))
-          Box(bar.weight(1f).height(ShimmerTextHeight))
+          ShimmerLine(rowStyle, Modifier.width(ShimmerHeaderWidth))
+          ShimmerLine(rowStyle, Modifier.weight(1f))
         }
       }
     }
 
-    Box(bar.size(ChevronSize))
+    ShimmerBlock(Modifier.size(ChevronSize))
   }
 }
 
@@ -187,12 +183,12 @@ private fun estimateTextWidth(
 private val ArtifactDetail.fullArtifact
   get() = "$groupId:$artifactId"
 
-@Stable
+@Composable
 private fun ArtifactDetail.license(): String {
   val known = spdxLicenses.firstOrNull()
   if (known != null) return known.name
   val unknown = unknownLicenses.firstOrNull()
-  if (unknown != null) return unknown.name ?: "Unknown"
+  if (unknown != null) return unknown.name ?: Strings.commonUnknown
   error("No licenses for $this?")
 }
 
@@ -233,11 +229,9 @@ private fun LibraryTableRow(
 
 private val LineHeight = lineHeights.mediumPlus
 private val TextSize = textSizes.small
+private val TitleSize = textSizes.mediumPlus
 
-private val ShimmerTitleHeight = 18.dp
-private val ShimmerTextHeight = 12.dp
-private val ShimmerRowSpacing = 3.dp
-private val ShimmerHeaderWidth = 50.dp
+private val ShimmerHeaderWidth = 48.dp
 private val ChevronSize = 16.dp
 
 @Preview

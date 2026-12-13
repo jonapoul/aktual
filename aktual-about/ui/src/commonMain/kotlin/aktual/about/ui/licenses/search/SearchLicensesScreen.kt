@@ -13,6 +13,7 @@ import aktual.core.nav.BackNavigator
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
@@ -36,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -110,9 +110,9 @@ private fun ResultsList(
   modifier: Modifier = Modifier,
 ) =
   LazyColumn(
-    modifier = modifier.fillMaxSize().padding(horizontal = 4.dp).scrollbar(listState),
+    modifier = modifier.fillMaxSize().padding(horizontal = Dimens.Medium).scrollbar(listState),
     state = listState,
-    verticalArrangement = Arrangement.spacedBy(2.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
     items(results.artifacts, key = { it.id }) { artifact ->
       ArtifactItem(
