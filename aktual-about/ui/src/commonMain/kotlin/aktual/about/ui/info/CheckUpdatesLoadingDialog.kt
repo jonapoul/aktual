@@ -8,7 +8,6 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HorizontalSpacer
-import aktual.core.ui.NoScreenshot
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +62,6 @@ internal fun CheckUpdatesLoadingDialogContent(
   )
 }
 
-@NoScreenshot
 @Preview
 @Composable
 private fun PreviewCheckUpdatesContent(@PreviewParameter(ColorParameters::class) colors: Colors) =

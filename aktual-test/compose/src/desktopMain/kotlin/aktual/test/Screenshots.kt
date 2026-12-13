@@ -10,7 +10,6 @@ import aktual.theme.DarkColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
@@ -53,13 +52,11 @@ fun screenshot(
     waitForIdle()
     interact()
     waitForIdle()
-    val image = captureWhenStable {
-      val contentNode = onNodeWithTag(CONTENT_TAG)
-      // A real Dialog draws in its own root, leaving nothing to crop to
-      val hasContentSize = contentNode.fetchSemanticsNode().size != Zero
-      // Otherwise the whole surface, so dialogs and popups in their own roots are included
-      if (fitContent && hasContentSize) contentNode.captureToImage() else captureToImage()
-    }
+    // The whole surface, so dialogs and popups in their own roots are included
+    val contentNode = onNodeWithTag(CONTENT_TAG)
+    // A real Dialog draws in its own root, leaving nothing to crop to
+    val hasContentSize = contentNode.fetchSemanticsNode().size != Zero
+    val image = if (fitContent && hasContentSize) contentNode.captureToImage() else captureToImage()
     val bitmap = image.asSkiaBitmap()
     val bytes = Image.makeFromBitmap(bitmap).encodeToData(PNG)?.bytes
     val file = outputDir.resolve("$name.png").absoluteFile
@@ -75,28 +72,6 @@ fun screenshot(
 }
 
 private const val CONTENT_TAG = "screenshot-content"
-
-// Some content loads off the main thread or animates in, which waitForIdle doesn't cover, so
-// capture until two in a row match. Content that never settles, like a shimmer, gets the same
-// number of tries every time, so it still renders the same frame
-@OptIn(ExperimentalTestApi::class)
-private fun ComposeUiTest.captureWhenStable(capture: () -> ImageBitmap): ImageBitmap {
-  var previous = capture()
-  repeat(STABLE_TRIES) {
-    Thread.sleep(STABLE_WAIT_MS)
-    mainClock.advanceTimeBy(STABLE_WAIT_MS)
-    waitForIdle()
-    val next = capture()
-    if (next.pixels().contentEquals(previous.pixels())) return next
-    previous = next
-  }
-  return previous
-}
-
-private fun ImageBitmap.pixels(): IntArray = IntArray(width * height).also { readPixels(it) }
-
-private const val STABLE_TRIES = 10
-private const val STABLE_WAIT_MS = 50L
 
 // Anti-aliasing can shift a few channel values between machines, so small differences don't
 // count as a change
