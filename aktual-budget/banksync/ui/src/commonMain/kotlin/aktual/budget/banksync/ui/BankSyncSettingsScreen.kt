@@ -54,7 +54,6 @@ import aktual.core.ui.verticalScrollWithBar
 import aktual.prefs.components.BasicPreferenceItem
 import aktual.prefs.components.BooleanPreferenceItem
 import aktual.prefs.components.PreferenceGroup
-import aktual.prefs.components.preferenceGroupTitleStyle
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -321,16 +320,20 @@ private fun ShimmerSettings(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ShimmerGroup(content: @Composable ColumnScope.() -> Unit) {
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .background(colors.settingsCardBackground, CardShape)
-        .border(1.dp, colors.settingsCardBorder, CardShape)
-        .padding(BankSyncDS.shimmerGroupPadding),
-    verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
-  ) {
-    ShimmerLine(preferenceGroupTitleStyle(), Modifier.fillMaxWidth(fraction = 0.3f))
-    content()
+  Column(modifier = Modifier.fillMaxWidth()) {
+    ShimmerLine(
+      typography.labelMedium.copy(fontWeight = SemiBold),
+      Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp).fillMaxWidth(fraction = 0.3f),
+    )
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .background(colors.settingsCardBackground, CardShape)
+          .border(1.dp, colors.settingsCardBorder, CardShape)
+          .padding(BankSyncDS.shimmerGroupPadding),
+      verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
+      content = content,
+    )
   }
 }
 

@@ -76,15 +76,7 @@ fun BasicPreferenceItem(
   val background =
     backgroundColor ?: colors.settingsCardBackground.takeIf { shouldIncludeBackground }
 
-  val isHighlighted = isHighlightTarget(groupTitle, title)
-  val highlightAnimation = remember { Animatable(0f) }
-  LaunchedEffect(isHighlighted) {
-    val target = if (isHighlighted) HIGHLIGHT_FRACTION else 0f
-    highlightAnimation.animateTo(target, tween(HIGHLIGHT_FADE_MILLIS))
-  }
-  val highlightFraction = highlightAnimation.value
-  val requester = remember { BringIntoViewRequester() }
-  if (isHighlighted) RegisterHighlight(requester)
+  val highlight = highlightModifier(groupTitle, title, background ?: colors.settingsCardBackground)
 
   Row(
     modifier =
@@ -92,17 +84,7 @@ fun BasicPreferenceItem(
         .clip(CardShape)
         .ifNotNull(background) { background(it, CardShape) }
         .ifTrue(shouldIncludeBackground) { border(1.dp, colors.settingsCardBorder, CardShape) }
-        .ifTrue(highlightFraction > 0f) {
-          background(
-            lerp(
-              background ?: colors.settingsCardBackground,
-              colors.settingsCardText,
-              highlightFraction,
-            ),
-            CardShape,
-          )
-        }
-        .bringIntoViewRequester(requester)
+        .then(highlight)
         .ifNotNull(onClick) { action ->
           clickable(enabled, onClick = action, interactionSource = interactionSource)
             .heightIn(min = MinClickableHeight)
@@ -170,6 +152,26 @@ private val MinClickableHeight = 52.dp
 private const val HIGHLIGHT_FRACTION = 0.15f
 
 private const val HIGHLIGHT_FADE_MILLIS = 500
+
+// Fades the background from [background] towards the text colour while the item with this title is
+// the highlight target, and lets the highlighter scroll it into view
+@Composable
+internal fun highlightModifier(groupTitle: String?, title: String, background: Color): Modifier {
+  val isHighlighted = isHighlightTarget(groupTitle, title)
+  val animation = remember { Animatable(0f) }
+  LaunchedEffect(isHighlighted) {
+    val target = if (isHighlighted) HIGHLIGHT_FRACTION else 0f
+    animation.animateTo(target, tween(HIGHLIGHT_FADE_MILLIS))
+  }
+  val requester = remember { BringIntoViewRequester() }
+  if (isHighlighted) RegisterHighlight(requester)
+
+  val fraction = animation.value
+  val highlightColor = lerp(background, colors.settingsCardText, fraction)
+  return Modifier.bringIntoViewRequester(requester).ifTrue(fraction > 0f) {
+    background(highlightColor, CardShape)
+  }
+}
 
 @Composable
 @ReadOnlyComposable

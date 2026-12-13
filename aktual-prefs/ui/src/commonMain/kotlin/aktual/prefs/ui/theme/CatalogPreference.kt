@@ -59,7 +59,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import androidx.compose.ui.util.fastForEachIndexed
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
@@ -83,18 +82,13 @@ internal fun CatalogPreference(
   ) {
     if (catalog.status == Failed) {
       FailureRow(onAction)
-      if (catalog.items.isNotEmpty()) ThemeDivider()
     }
 
     if (catalog.status == Loading && catalog.items.isEmpty()) {
-      repeat(times = 4) { index ->
-        if (index > 0) ThemeDivider()
-        LoadingItem()
-      }
+      repeat(times = 4) { LoadingItem() }
     }
 
-    catalog.items.fastForEachIndexed { index, item ->
-      if (index > 0) ThemeDivider()
+    catalog.items.fastForEach { item ->
       CatalogThemeItem(
         item = item,
         isSelected = isSelectable && selectedTheme == item.id,

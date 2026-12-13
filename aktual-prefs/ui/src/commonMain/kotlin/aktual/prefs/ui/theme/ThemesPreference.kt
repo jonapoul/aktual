@@ -5,7 +5,6 @@ import aktual.core.icons.CheveronRight
 import aktual.core.l10n.Strings
 import aktual.core.model.ThemeId
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.Chip
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
@@ -22,12 +21,8 @@ import aktual.theme.LightColors
 import aktual.theme.MidnightColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -62,19 +57,16 @@ internal fun ThemesPreference(
       )
     }
 
-    if (localThemes.isNotEmpty()) {
-      ThemeDivider()
-      localThemes.fastForEach { theme ->
-        ThemeItem(
-          id = theme.id,
-          name = theme.name,
-          swatch = theme.swatch,
-          isLocal = true,
-          selectedId = selectedTheme,
-          enabled = enabled,
-          onAction = onAction,
-        )
-      }
+    localThemes.fastForEach { theme ->
+      ThemeItem(
+        id = theme.id,
+        name = theme.name,
+        swatch = theme.swatch,
+        isLocal = true,
+        selectedId = selectedTheme,
+        enabled = enabled,
+        onAction = onAction,
+      )
     }
   }
 }
@@ -93,14 +85,6 @@ private fun BuiltInTheme.name(): String =
 private val BuiltInThemes: List<BuiltInTheme> by lazy {
   listOf(LightColors, DarkColors, MidnightColors).map { BuiltInTheme(it.id, it.swatch()) }
 }
-
-// Between groups of rows in a theme list
-@Composable
-internal fun ThemeDivider() =
-  HorizontalDivider(
-    modifier = Modifier.padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
-    color = colors.settingsCardBorder,
-  )
 
 @Composable
 private fun ThemeItem(
