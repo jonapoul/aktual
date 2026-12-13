@@ -22,8 +22,8 @@ import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DiscardChangesDialog
 import aktual.core.ui.Dimens
+import aktual.core.ui.DiscardChangesDialog
 import aktual.core.ui.EditFabs
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.FabClearance
@@ -299,7 +299,8 @@ private fun ReorderList(
       if (isIncomeHeader && !previousIncome) {
         item(key = "income") {
           Text(
-            modifier = Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
+            modifier =
+              Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
             text = Strings.budgetingReorderIncomeLocked,
             fontSize = textSizes.smallPlus,
             color = colors.textTertiary,

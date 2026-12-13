@@ -339,7 +339,10 @@ private fun Summaries(
 
   Row(
     modifier =
-      modifier.fillMaxWidth().padding(horizontal = BudgetDS.rowPadding).padding(bottom = Dimens.Large),
+      modifier
+        .fillMaxWidth()
+        .padding(horizontal = BudgetDS.rowPadding)
+        .padding(bottom = Dimens.Large),
     verticalAlignment = Bottom,
   ) {
     Box(modifier = Modifier.width(ColumnsDS.categoryWidth).padding(end = ColumnsDS.monthGap)) {

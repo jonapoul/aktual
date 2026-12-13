@@ -431,7 +431,8 @@ private fun ColumnHeader(
 @Composable
 private fun IncomeColumnHeader(isTracking: Boolean, modifier: Modifier = Modifier) {
   TableRow(
-    modifier = modifier.padding(top = Dimens.Huge).background(colors.tableHeaderBackground, TopShape),
+    modifier =
+      modifier.padding(top = Dimens.Huge).background(colors.tableHeaderBackground, TopShape),
     height = BudgetDS.headerHeight,
   ) {
     Spacer(modifier = Modifier.weight(1f))
@@ -872,12 +873,7 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
 private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) {
   val small = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
   Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .card(colors)
-        .padding(Dimens.VeryLarge)
-        .shimmer(shimmer),
+    modifier = modifier.fillMaxWidth().card(colors).padding(Dimens.VeryLarge).shimmer(shimmer),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
@@ -885,7 +881,10 @@ private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) 
       ShimmerLine(small, Modifier.width(96.dp))
       ShimmerLine(typography.headlineSmall, Modifier.width(88.dp))
     }
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+    Column(
+      horizontalAlignment = Alignment.End,
+      verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+    ) {
       repeat(times = 2) { ShimmerLine(small, Modifier.width(112.dp)) }
     }
   }
@@ -946,9 +945,7 @@ private val ShimmerGroupWidths =
 private val ShimmerIncomeWidths = persistentListOf(48.dp, 72.dp)
 
 internal val TabularFigures: TextStyle
-  @Composable
-  @ReadOnlyComposable
-  get() = TextStyle(fontFamily = fontFamily).tabular()
+  @Composable @ReadOnlyComposable get() = TextStyle(fontFamily = fontFamily).tabular()
 
 internal val TopShape = CardShape.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
 private val CategoryInset = BudgetDS.categoryIndent - BudgetDS.rowPadding

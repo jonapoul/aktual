@@ -290,7 +290,8 @@ private fun MonthPickerContent(
   var year by remember { mutableIntStateOf(state.month.year) }
 
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Huge),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Huge),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = CenterVertically) {
