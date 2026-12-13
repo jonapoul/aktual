@@ -10,6 +10,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +48,7 @@ internal fun HeaderLogin(
 
 @Composable
 private fun HeaderChecking() =
-  Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = CenterVertically) {
+  Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge), verticalAlignment = CenterVertically) {
     AktualProgressIndicator(size = 24.dp, color = colors.pageTextLight)
 
     Column {
@@ -67,8 +68,8 @@ private fun HeaderChecking() =
 
 @Composable
 private fun HeaderFailed(onAction: OnAction<LoginAction>) =
-  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
       Icon(
         modifier = Modifier.size(20.dp),
         imageVector = AktualIcons.ExclamationOutline,

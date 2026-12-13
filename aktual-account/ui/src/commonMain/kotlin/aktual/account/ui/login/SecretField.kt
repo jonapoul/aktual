@@ -10,6 +10,7 @@ import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.PasswordTransformation
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.keyboardFocusRequester
@@ -46,7 +47,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 // A labelled text field for a password or key, hidden unless the user asks to see it
 @Composable
@@ -81,7 +81,7 @@ internal fun SecretField(
     val focusModifier = if (requester != null) Modifier.focusRequester(requester) else Modifier
 
     AktualTextField(
-      modifier = Modifier.padding(top = 6.dp).testTag(testTag).fillMaxWidth().then(focusModifier),
+      modifier = Modifier.padding(top = Dimens.Large).testTag(testTag).fillMaxWidth().then(focusModifier),
       state = textState,
       isEnabled = isEnabled,
       singleLine = true,
@@ -128,7 +128,7 @@ private fun ExpandingText(text: String?, color: Color, modifier: Modifier = Modi
   ) {
     text?.let { shown ->
       Text(
-        modifier = modifier.padding(top = 6.dp),
+        modifier = modifier.padding(top = Dimens.Medium),
         text = shown,
         style = typography.bodySmall,
         color = color,
@@ -144,7 +144,7 @@ private fun PreviewSecretField(@PreviewParameter(ColorParameters::class) colors:
     var showError by remember { mutableStateOf(false) }
     var showHint by remember { mutableStateOf(true) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
       SecretField(
         label = Strings.loginPasswordLabel,
         initialValue = "hunter2",
@@ -158,7 +158,7 @@ private fun PreviewSecretField(@PreviewParameter(ColorParameters::class) colors:
         requestFocus = false,
       )
 
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
         AktualButton(text = "Toggle error", onClick = { showError = !showError })
         AktualButton(text = "Toggle hint", onClick = { showHint = !showHint })
       }

@@ -14,6 +14,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.layout.Arrangement
@@ -40,8 +41,13 @@ internal fun ServerCard(
 ) {
   CardRow(
     modifier = modifier,
-    contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    contentPadding = PaddingValues(
+        start = Dimens.VeryLarge,
+        top = Dimens.Large,
+        end = Dimens.Medium,
+        bottom = Dimens.Large,
+      ),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
   ) {
     Icon(
@@ -66,7 +72,7 @@ internal fun ServerCard(
       )
 
       Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
         verticalAlignment = CenterVertically,
       ) {
         if (status == Checking) {

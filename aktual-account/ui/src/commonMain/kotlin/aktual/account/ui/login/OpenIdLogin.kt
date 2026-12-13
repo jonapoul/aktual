@@ -12,6 +12,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.WarningBanner
@@ -38,7 +39,7 @@ internal fun OpenIdLogin(
   onAction: OnAction<LoginAction>,
   modifier: Modifier = Modifier,
 ) {
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Huge)) {
     if (firstLogin != NotFirst) {
       WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.loginOpenidFirstOwner)
     }
@@ -80,7 +81,7 @@ private fun WaitingForBrowser(
   CardColumn(
     modifier = modifier.fillMaxWidth(),
     horizontalAlignment = CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     AktualProgressIndicator(size = 24.dp, color = colors.pageTextLight)
 
@@ -97,7 +98,7 @@ private fun WaitingForBrowser(
       textAlign = Center,
     )
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Large)) {
       AktualButton(
         modifier = Modifier.weight(1f),
         text = Strings.commonCancel,

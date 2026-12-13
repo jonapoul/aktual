@@ -25,6 +25,7 @@ import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.LandscapePreview
 import aktual.core.ui.LocalBottomSpacing
 import aktual.core.ui.NavBackIconButton
@@ -247,8 +248,8 @@ private fun Content(
           .wrapContentWidth(CenterHorizontally)
           .widthIn(max = MaxContentWidth)
           .padding(contentPadding)
-          .padding(horizontal = 16.dp, vertical = 4.dp),
-      verticalArrangement = Arrangement.spacedBy(24.dp),
+          .padding(horizontal = Dimens.Huge, vertical = Dimens.Medium),
+      verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
     ) {
       if (sessionEnded) {
         WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.loginSessionEnded)
@@ -261,7 +262,7 @@ private fun Content(
         onAction = onAction,
       )
 
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
         Text(text = Strings.loginTitle, style = typography.headlineLarge)
 
         selectedLoginMethod.message()?.let { message ->
