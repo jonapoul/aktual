@@ -97,15 +97,14 @@ private fun ShortcutChip(
   highlight: Boolean = false,
   tint: Color? = null,
 ) {
-  val accent = colors.accent
   Chip(
     modifier = Modifier.height(CHIP_HEIGHT),
     text = text,
     colors =
       ChipDefaults.colors(
-        background = if (highlight) accent.copy(alpha = HIGHLIGHT_ALPHA) else colors.background,
-        content = tint ?: colors.tableText,
-        border = if (highlight) accent else colors.border,
+        background = if (highlight) colors.accentSubtle else colors.background,
+        content = tint ?: if (highlight) colors.accentSubtleText else colors.tableText,
+        border = if (highlight) colors.accent else colors.border,
       ),
     textStyle = typography.labelMedium.disambiguated(),
     onClick = onClick,
@@ -120,7 +119,6 @@ private fun TextFieldState.insert(value: String, cursor: Int = value.length) = e
 }
 
 private const val RESULT = "RESULT"
-private const val HIGHLIGHT_ALPHA = 0.18f
 private val CHIP_HEIGHT = 36.dp
 
 private val FUNCTIONS =
