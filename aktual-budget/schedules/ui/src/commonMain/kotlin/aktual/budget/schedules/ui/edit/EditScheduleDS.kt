@@ -1,20 +1,22 @@
 package aktual.budget.schedules.ui.edit
 
+import aktual.core.ui.Dimens
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 
 internal object EditScheduleDS {
-  val sectionSpacing = 20.dp
-  val fieldSpacing = 12.dp
-  val badgeSpacing = 10.dp
+  val sectionSpacing = Dimens.VeryHuge
+  val fieldSpacing = Dimens.VeryLarge
+  val badgeSpacing = Dimens.VeryLarge
   val dayWidth = 36.dp
   val changedEdge = 3.dp
 
   // Lines up with SettingRow's content
-  val rowPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+  val rowPadding = PaddingValues(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge)
 
   // Matches SectionLabel's padding
-  val sectionLabelPadding = PaddingValues(start = 4.dp, end = 4.dp, bottom = 8.dp)
+  val sectionLabelPadding =
+    PaddingValues(start = Dimens.Medium, end = Dimens.Medium, bottom = Dimens.Large)
 
   // AktualTextField's minimum height
   val shimmerNameHeight = 40.dp
