@@ -72,6 +72,7 @@ import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.patrykandpatrick.vico.compose.pie.PieChart
 import com.patrykandpatrick.vico.compose.pie.PieChartHost
+import com.patrykandpatrick.vico.compose.pie.PieRotationState
 import com.patrykandpatrick.vico.compose.pie.PieSize
 import com.patrykandpatrick.vico.compose.pie.data.PieChartModel
 import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
@@ -102,7 +103,6 @@ internal fun CustomDonutChart(
   onSelect: (Int) -> Unit = {},
   onDrilldown: OnDrilldown? = null,
 ) {
-  val compact = LocalCompactChart.current
   val modelProducer = remember { PieChartModelProducer() }
   if (isInPreview()) {
     runBlocking { modelProducer.populateSlices(slices, metric) }
@@ -110,25 +110,13 @@ internal fun CustomDonutChart(
     LaunchedEffect(slices, metric) { modelProducer.populateSlices(slices, metric) }
   }
 
-  val values = remember(slices, metric) { slices.map { it.amount.plotted(metric).toDouble() } }
+  val values =
+    remember(slices, metric) {
+      slices.map { it.amount.plotted(metric).toDouble() }.toImmutableList()
+    }
   val emphasis = rememberEmphasis(slices.size, selected)
 
-  val labelColor = colors.reportsInnerLabel
-  val label = rememberSliceLabel(labelColor, textSizes.small, FontWeight.Normal).takeIf { !compact }
-  val selectedLabel = rememberSliceLabel(labelColor, textSizes.large, FontWeight.Bold)
-  val sliceProvider =
-    remember(slices, values, label, selectedLabel, emphasis, selected != null) {
-      val total = values.sum()
-      DonutSlices(
-        colors = slices.map { it.color },
-        labels =
-          values.map { value ->
-            if (label != null && value / total >= LABEL_THRESHOLD) label to selectedLabel else null
-          },
-        emphasis = emphasis,
-        fadeOthers = selected != null,
-      )
-    }
+  val sliceProvider = rememberDonutSlices(slices, values, emphasis, fadeOthers = selected != null)
 
   val rotation = rememberPieRotationState()
   val haptics = LocalHapticFeedback.current
@@ -136,37 +124,23 @@ internal fun CustomDonutChart(
   val currentOnSelect by rememberUpdatedState(onSelect)
   val currentOnDrilldown by rememberUpdatedState(onDrilldown)
   var menu by remember(slices) { mutableStateOf<DonutMenu?>(null) }
-  val interactive = selected != null
   val pointerModifier =
-    if (!interactive) {
+    if (selected == null) {
       Modifier
     } else {
-      Modifier.pointerInput(slices, values, rotation) {
-          val grow = SelectedGrowth.toPx()
-          detectTapGestures { tap ->
-            val index =
-              donutSliceAt(tap, size.toSize(), values, rotation.angle, grow)
-                ?: return@detectTapGestures
-            if (index != currentSelected) {
-              haptics.performHapticFeedback(SegmentTick)
-              currentOnSelect(index)
-            }
-            if (currentOnDrilldown != null) menu = DonutMenu(index, tap)
+      Modifier.donutGestures(
+        values = values,
+        rotation = rotation,
+        isMenuOpen = { menu != null },
+        onHover = { index -> if (index != currentSelected) currentOnSelect(index) },
+        onTap = { index, tap ->
+          if (index != currentSelected) {
+            haptics.performHapticFeedback(SegmentTick)
+            currentOnSelect(index)
           }
-        }
-        .pointerInput(values, rotation) {
-          val grow = SelectedGrowth.toPx()
-          awaitPointerEventScope {
-            @Suppress("LoopWithTooManyJumpStatements")
-            while (true) {
-              val event = awaitPointerEvent()
-              val change = event.changes.firstOrNull() ?: continue
-              if (event.type != Move || change.type != Mouse || menu != null) continue
-              val index = donutSliceAt(change.position, size.toSize(), values, rotation.angle, grow)
-              if (index != null && index != currentSelected) currentOnSelect(index)
-            }
-          }
-        }
+          if (currentOnDrilldown != null) menu = DonutMenu(index, tap)
+        },
+      )
     }
 
   BoxWithConstraints(modifier = modifier.then(pointerModifier), contentAlignment = Center) {
@@ -205,30 +179,102 @@ internal fun CustomDonutChart(
     }
 
     menu?.let { shown ->
-      Box(Modifier.align(TopStart).offset { shown.position.round() }) {
-        AktualDropdownMenu(expanded = true, onDismissRequest = { menu = null }) {
-          slices.getOrNull(shown.index)?.let { slice ->
-            MenuHeader(
-              modifier = Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
-              slice = slice,
-              metric = metric,
-              percent = Percent(values[shown.index], values.sum()),
-            )
-            HorizontalDivider(color = colors.menuBorder)
-          }
-          AktualDropdownMenuItem(
-            text = Strings.commonViewTransactions,
-            leadingIcon = MaterialIcons.ReceiptLong,
-            onClick = {
-              menu = null
-              slices.getOrNull(shown.index)?.let { onDrilldown?.invoke(it.drilldown) }
-            },
-          )
-        }
-      }
+      DrilldownMenu(
+        modifier = Modifier.align(TopStart).offset { shown.position.round() },
+        slice = slices.getOrNull(shown.index),
+        metric = metric,
+        percent = Percent(values.getOrElse(shown.index) { 0.0 }, values.sum()),
+        onDismiss = { menu = null },
+        onDrilldown = { drilldown ->
+          menu = null
+          onDrilldown?.invoke(drilldown)
+        },
+      )
     }
   }
 }
+
+@Composable
+private fun rememberDonutSlices(
+  slices: ImmutableList<CustomBar>,
+  values: ImmutableList<Double>,
+  emphasis: ImmutableList<Animatable<Float, AnimationVector1D>>,
+  fadeOthers: Boolean,
+): PieChart.SliceProvider {
+  val labelColor = colors.reportsInnerLabel
+  val label = rememberSliceLabel(labelColor, textSizes.small, Normal)
+  val selectedLabel = rememberSliceLabel(labelColor, textSizes.large, Bold)
+  val compact = LocalCompactChart.current
+  return remember(slices, values, label, selectedLabel, emphasis, fadeOthers, compact) {
+    val total = values.sum()
+    DonutSlices(
+      colors = slices.map { it.color },
+      labels =
+        values.map { value ->
+          if (!compact && value / total >= LABEL_THRESHOLD) label to selectedLabel else null
+        },
+      emphasis = emphasis,
+      fadeOthers = fadeOthers,
+    )
+  }
+}
+
+// Hovering a mouse over a slice passes it to [onHover], unless the menu is open. Tapping one
+// passes it to [onTap] with where it was tapped
+private fun Modifier.donutGestures(
+  values: List<Double>,
+  rotation: PieRotationState,
+  isMenuOpen: () -> Boolean,
+  onHover: (Int) -> Unit,
+  onTap: (Int, Offset) -> Unit,
+): Modifier =
+  pointerInput(values, rotation) {
+      val grow = SelectedGrowth.toPx()
+      detectTapGestures { tap ->
+        donutSliceAt(tap, size.toSize(), values, rotation.angle, grow)?.let { onTap(it, tap) }
+      }
+    }
+    .pointerInput(values, rotation) {
+      val grow = SelectedGrowth.toPx()
+      awaitPointerEventScope {
+        @Suppress("LoopWithTooManyJumpStatements")
+        while (true) {
+          val event = awaitPointerEvent()
+          val change = event.changes.firstOrNull() ?: continue
+          if (event.type != Move || change.type != Mouse || isMenuOpen()) continue
+          donutSliceAt(change.position, size.toSize(), values, rotation.angle, grow)?.let(onHover)
+        }
+      }
+    }
+
+// Offers to drill into the tapped slice, under its details
+@Composable
+private fun DrilldownMenu(
+  slice: CustomBar?,
+  metric: CustomMetric,
+  percent: Percent,
+  onDismiss: () -> Unit,
+  onDrilldown: OnDrilldown,
+  modifier: Modifier = Modifier,
+) =
+  Box(modifier) {
+    AktualDropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+      if (slice != null) {
+        MenuHeader(
+          modifier = Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
+          slice = slice,
+          metric = metric,
+          percent = percent,
+        )
+        HorizontalDivider(color = colors.menuBorder)
+      }
+      AktualDropdownMenuItem(
+        text = Strings.commonViewTransactions,
+        leadingIcon = MaterialIcons.ReceiptLong,
+        onClick = { slice?.let { onDrilldown(it.drilldown) } ?: onDismiss() },
+      )
+    }
+  }
 
 // The tapped slice's details, above the drilldown menu's options
 @Composable
@@ -254,7 +300,7 @@ private fun MenuHeader(
           text = slice.amount.plotted(metric).formattedText(),
           style = typography.bodyMedium,
           color = colors.menuItemText,
-          fontWeight = FontWeight.Bold,
+          fontWeight = Bold,
         )
         HorizontalSpacer(Dimens.Large)
         Text(
@@ -355,9 +401,11 @@ private fun SelectedDetails(
 private fun rememberEmphasis(
   count: Int,
   selected: Int?,
-): List<Animatable<Float, AnimationVector1D>> {
+): ImmutableList<Animatable<Float, AnimationVector1D>> {
   val emphasis =
-    remember(count) { List(count) { index -> Animatable(if (index == selected) 1f else 0f) } }
+    remember(count) {
+      List(count) { index -> Animatable(if (index == selected) 1f else 0f) }.toImmutableList()
+    }
   LaunchedEffect(emphasis, selected) {
     emphasis.forEachIndexed { index, animatable ->
       launch { animatable.animateTo(if (index == selected) 1f else 0f, EmphasisSpec) }
