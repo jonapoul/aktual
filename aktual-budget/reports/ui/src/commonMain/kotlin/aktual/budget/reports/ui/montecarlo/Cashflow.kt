@@ -145,7 +145,7 @@ internal fun BreakdownRow(
   Row(
     modifier = modifier.fillMaxWidth(),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     color?.let { Swatch(it) }
     val weight = if (isBold) FontWeight.Bold else FontWeight.Normal
@@ -166,14 +166,14 @@ internal fun BreakdownRow(
 
 @Composable
 internal fun LegendGroup(heading: String, series: ImmutableList<CashflowSeries>, config: McConfig) =
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
     GroupHeading(heading)
     AnimatedFlowRow {
       for (entry in series) {
         item {
           Row(
             verticalAlignment = CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
           ) {
             Swatch(seriesColor(entry.colorIndex, colors), size = 12.dp)
             Text(text = entry.label(config), style = typography.bodySmall)
