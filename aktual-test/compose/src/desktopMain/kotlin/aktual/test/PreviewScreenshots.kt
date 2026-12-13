@@ -24,15 +24,15 @@ inline fun <reified T : Any> T.previewScreenshots() {
 
   previews.forEach { preview ->
     val info = preview.previewInfo
-    // Previews without a fixed size get cropped to their content
-    val hasSize = info.widthDp > 0 && info.heightDp > 0
+    // Previews without a fixed height get cropped to their content
+    val hasSize = info.heightDp > 0
 
     val fileContainingPreview = preview.declaringClass.substringAfterLast('.').removeSuffix("Kt")
     val parts =
       listOfNotNull(
         "$fileContainingPreview.${preview.methodName}",
         preview.previewInfo.name.ifBlank { null },
-        preview.previewIndexDisplayName ?: preview.previewIndex?.toString(),
+        preview.previewIndexDisplayName?.takeIf(::isStableName) ?: preview.previewIndex?.toString(),
       )
     val screenshotFilename =
       parts.joinToString("_").replace(Regex("[^A-Za-z0-9._-]+"), "-").take(250)
@@ -44,7 +44,7 @@ inline fun <reified T : Any> T.previewScreenshots() {
 
     screenshot(
       name = screenshotFilename,
-      widthDp = if (hasSize) info.widthDp else MY_PHONE_WIDTH_DP,
+      widthDp = info.widthDp.takeIf { it > 0 } ?: MY_PHONE_WIDTH_DP,
       heightDp = if (hasSize) info.heightDp else MY_PHONE_HEIGHT_DP,
       density = 1f,
       fitContent = !hasSize,
@@ -53,4 +53,16 @@ inline fun <reified T : Any> T.previewScreenshots() {
       content = preview::invoke,
     )
   }
+
+  // Drop images of previews that were renamed or removed
+  val expected = generatedFiles.map { "${it.name}.png" }.toSet()
+  File(dir).listFiles { f -> f.extension == "png" && f.name !in expected }?.forEach { it.delete() }
 }
+
+// Lambdas and classes without their own toString print hashes that change on every run
+@PublishedApi
+internal fun isStableName(name: String): Boolean =
+  name.length <= MAX_NAME_LENGTH && UNSTABLE_NAME.find(name) == null
+
+private const val MAX_NAME_LENGTH = 40
+private val UNSTABLE_NAME = Regex("@|0x|Lambda")
