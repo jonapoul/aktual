@@ -4,8 +4,6 @@ import aktual.budget.model.DashboardPageId
 import aktual.budget.reports.ui.Action
 import aktual.budget.reports.ui.Action.SelectPage
 import aktual.budget.reports.vm.dashboard.DashboardPage
-import aktual.core.icons.AktualIcons
-import aktual.core.icons.CheveronDown
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualSelectableDropdownMenuItem
@@ -13,6 +11,8 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
+import aktual.core.ui.ExpandChevron
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import androidx.compose.foundation.background
@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +33,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -58,7 +56,7 @@ internal fun DashboardSelector(
       modifier =
         Modifier.background(colors.pillBackgroundLight, CardShape)
           .clickable { expanded = true }
-          .padding(horizontal = 8.dp, vertical = 4.dp),
+          .padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
       verticalAlignment = CenterVertically,
     ) {
       Text(
@@ -66,9 +64,10 @@ internal fun DashboardSelector(
         maxLines = 1,
         overflow = Ellipsis,
       )
-      Icon(
-        imageVector = AktualIcons.CheveronDown,
+      ExpandChevron(
+        isExpanded = expanded,
         contentDescription = Strings.reportsDashboardChoose,
+        style = DownToUp,
       )
     }
 
