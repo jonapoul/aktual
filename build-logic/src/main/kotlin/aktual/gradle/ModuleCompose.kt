@@ -8,12 +8,16 @@ import aktual.gradle.dsl.kotlin
 import blueprint.core.get
 import blueprint.core.libs
 import org.gradle.api.Project
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.androidHostTestDependencies
 import org.gradle.kotlin.dsl.androidMainDependencies
 import org.gradle.kotlin.dsl.commonMainDependencies
 import org.gradle.kotlin.dsl.commonTestDependencies
 import org.gradle.language.base.plugins.LifecycleBasePlugin.VERIFICATION_GROUP
+import org.gradle.process.CommandLineArgumentProvider
 
 class ModuleCompose : ProjectPlugin {
   override fun Project.applyTo() {
@@ -55,8 +59,8 @@ class ModuleCompose : ProjectPlugin {
     registerScreenshotTasks()
   }
 
-  // Screenshot tests only run through their own tasks, which write into the repo: README images
-  // into docs/img, preview images into the root build dir for CI to compare against main
+  // Screenshot tests only run through their own tasks. README images go into docs/img in the repo.
+  // Preview images go into this module's build dir, cached, so only modules with changes render
   private fun Project.registerScreenshotTasks() {
     val readmePattern = "*.ReadmeScreenshots"
     val previewPattern = "*.PreviewScreenshots"
@@ -72,29 +76,30 @@ class ModuleCompose : ProjectPlugin {
       name = "readmeScreenshots",
       description = "Renders this module's README screenshots into docs/img",
       pattern = readmePattern,
-      outputProperty = "aktual.readme.dir",
-      outputDir = rootProject.isolated.projectDirectory.dir("docs/img").asFile.absolutePath,
-    )
+    ) { t ->
+      t.systemProperty(
+        "aktual.readme.dir",
+        rootProject.isolated.projectDirectory.dir("docs/img").asFile.absolutePath,
+      )
+      t.outputs.upToDateWhen { false }
+    }
 
     registerScreenshotTask(
       name = "previewScreenshots",
       description = "Renders this module's previews into build/preview-screenshots",
       pattern = previewPattern,
-      outputProperty = "aktual.previews.dir",
-      outputDir =
-        rootProject.isolated.projectDirectory
-          .dir("build/preview-screenshots/${path.removePrefix(":").replace(':', '/')}")
-          .asFile
-          .absolutePath,
-    )
+    ) { t ->
+      val outputDir = objects.directoryProperty()
+      outputDir.set(layout.buildDirectory.dir("preview-screenshots"))
+      t.jvmArgumentProviders.add(OutputDirArgument("aktual.previews.dir", outputDir))
+    }
   }
 
   private fun Project.registerScreenshotTask(
     name: String,
     description: String,
     pattern: String,
-    outputProperty: String,
-    outputDir: String,
+    configure: (Test) -> Unit,
   ) {
     val desktopTest = tasks.named("desktopTest", Test::class.java)
     tasks.register(name, Test::class.java) { t ->
@@ -104,8 +109,16 @@ class ModuleCompose : ProjectPlugin {
       t.classpath = desktopTest.get().classpath
       t.filter.includeTestsMatching(pattern)
       t.filter.isFailOnNoMatchingTests = false
-      t.systemProperty(outputProperty, outputDir)
-      t.outputs.upToDateWhen { false }
+      configure(t)
     }
+  }
+
+  // Passes the dir as a system property without its absolute path becoming a cache key input
+  private class OutputDirArgument(
+    @get:Input val property: String,
+    @get:OutputDirectory val dir: DirectoryProperty,
+  ) : CommandLineArgumentProvider {
+    override fun asArguments(): List<String> =
+      listOf("-D$property=${dir.get().asFile.absolutePath}")
   }
 }

@@ -54,7 +54,6 @@ inline fun <reified T : Any> T.previewScreenshots() {
         density = 1f,
         fitContent = !hasSize,
         outputDir = File(dir),
-        tolerance = 8,
         content = preview::invoke,
       )
     }

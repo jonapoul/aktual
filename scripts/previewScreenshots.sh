@@ -21,6 +21,8 @@ cd "$ROOT"
 OUT="$ROOT/build/preview-screenshots"
 DIFF="$ROOT/build/preview-screenshots-diff"
 MAX_LISTED=50
+# Most a colour channel can differ by and still count as unchanged
+TOLERANCE=8
 
 DRY_RUN=false
 BASE_REF=""
@@ -35,24 +37,35 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-# Prints the previewScreenshots task of every module in the current dir with a PreviewScreenshots test
-tasks() {
+# Prints the dir of every module in the current dir with a PreviewScreenshots test
+modules() {
   git ls-files --cached --others --exclude-standard -- '*/src/desktopTest/**/PreviewScreenshots.kt' |
-    while IFS= read -r file; do
-      module="${file%%/src/desktopTest/*}"
-      echo ":${module//\//:}:previewScreenshots"
-    done | sort -u
+    while IFS= read -r file; do echo "${file%%/src/desktopTest/*}"; done | sort -u
 }
 
-# Renders the previews of the checkout in the current dir
+tasks() {
+  local module
+  modules | while IFS= read -r module; do echo ":${module//\//:}:previewScreenshots"; done
+}
+
+# Renders the previews of the checkout in the current dir, then gathers them into the given dir.
+# The tasks are cached, so modules without changes come from the build cache instead of rendering
 render() {
-  local tasks
+  local out="$1" tasks module
   mapfile -t tasks < <(tasks)
   if [[ ${#tasks[@]} -eq 0 ]]; then
     echo "No PreviewScreenshots tests found in $PWD" >&2
     return
   fi
   ./gradlew "${tasks[@]}"
+  rm -rf "${out:?}"
+  mkdir -p "$out"
+  while IFS= read -r module; do
+    if [[ -d "$module/build/preview-screenshots" ]]; then
+      mkdir -p "$out/$module"
+      cp -r "$module/build/preview-screenshots/." "$out/$module/"
+    fi
+  done < <(modules)
 }
 
 if [[ "$DRY_RUN" == "true" ]]; then
@@ -67,22 +80,10 @@ if [[ -n "$BASE_REF" ]]; then
   git worktree add --detach "$worktree" "$BASE_REF"
   [[ -f local.properties ]] && cp local.properties "$worktree/"
   echo "Rendering $BASE_REF previews in $worktree"
-  (cd "$worktree" && render)
-  rm -rf "${BASELINE:?}"
-  mkdir -p "$BASELINE"
-  if [[ -d "$worktree/build/preview-screenshots" ]]; then
-    cp -r "$worktree/build/preview-screenshots/." "$BASELINE/"
-  fi
+  (cd "$worktree" && render "$BASELINE")
 fi
 
-# Start from the baseline, so images within tolerance of it are kept byte for byte
-rm -rf "${OUT:?}"
-mkdir -p "$OUT"
-if [[ -n "$BASELINE" ]]; then
-  cp -r "$BASELINE/." "$OUT/"
-fi
-
-render
+render "$OUT"
 
 if [[ -z "$BASELINE" ]]; then
   echo "Rendered previews into $OUT"
@@ -91,16 +92,31 @@ fi
 
 pngs() { (cd "$1" && find . -name '*.png' | sed 's|^\./||' | sort); }
 
-changed=()
+differing=()
 added=()
 removed=()
 while IFS= read -r f; do
   if [[ ! -f "$BASELINE/$f" ]]; then
     added+=("$f")
   elif ! cmp -s "$BASELINE/$f" "$OUT/$f"; then
-    changed+=("$f")
+    differing+=("$f")
   fi
 done < <(pngs "$OUT")
+
+# Images within the render tolerance count as unchanged, and keep the baseline's bytes
+declare -A similar=()
+if [[ ${#differing[@]} -gt 0 ]]; then
+  java="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+  while IFS= read -r f; do
+    similar["$f"]=1
+    cp "$BASELINE/$f" "$OUT/$f"
+  done < <(printf '%s\n' "${differing[@]}" |
+    "$java" "$ROOT/scripts/lib/ImagesWithinTolerance.java" "$BASELINE" "$OUT" "$TOLERANCE")
+fi
+changed=()
+for f in "${differing[@]}"; do
+  [[ -n "${similar[$f]:-}" ]] || changed+=("$f")
+done
 while IFS= read -r f; do
   [[ -f "$OUT/$f" ]] || removed+=("$f")
 done < <(pngs "$BASELINE")
