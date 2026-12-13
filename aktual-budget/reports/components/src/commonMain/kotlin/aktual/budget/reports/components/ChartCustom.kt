@@ -165,7 +165,7 @@ private fun RegularHeader(
 
     Text(
       text = data.totals[data.config.balanceType.metric].formattedText(),
-      style = typography.titleMedium,
+      style = typography.bodyLarge,
     )
   }
 
