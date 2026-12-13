@@ -136,5 +136,5 @@ internal fun AnimatedBanner(visible: Boolean, content: @Composable () -> Unit) =
     visible = visible,
     enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
     exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
-    content = { content() },
+    content = content,
   )
