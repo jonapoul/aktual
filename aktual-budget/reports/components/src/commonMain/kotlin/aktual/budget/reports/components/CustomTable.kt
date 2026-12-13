@@ -435,7 +435,7 @@ private val AMOUNT_WIDTH = 85.dp
 private val COMPACT_AMOUNT_WIDTH = 50.dp
 private val ROW_HEIGHT = 32.dp
 private val COMPACT_ROW_HEIGHT = 20.dp
-private val GAP_HEIGHT = 20.dp
+private val GAP_HEIGHT = Dimens.VeryHuge
 private val CELL_PADDING = Dimens.Medium
 
 // Totals and average
