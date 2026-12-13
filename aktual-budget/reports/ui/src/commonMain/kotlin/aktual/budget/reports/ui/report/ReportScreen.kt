@@ -3,6 +3,7 @@ package aktual.budget.reports.ui.report
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.components.ChartAction
 import aktual.budget.reports.components.ChartInfoSheet
+import aktual.budget.reports.components.ChartPadding
 import aktual.budget.reports.components.ChartTags
 import aktual.budget.reports.components.ChartZoomState
 import aktual.budget.reports.components.PREVIEW_AGE_OF_MONEY_DATA
@@ -77,7 +78,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -385,7 +385,7 @@ private fun ReportContent(
 
       is Loaded ->
         ReportChart(
-          modifier = contentModifier.dashboardItem(colors).padding(8.dp),
+          modifier = contentModifier.dashboardItem(colors).padding(ChartPadding),
           data = state.data,
           compact = false,
           onAction = { onAction(Action.Chart(it)) },
