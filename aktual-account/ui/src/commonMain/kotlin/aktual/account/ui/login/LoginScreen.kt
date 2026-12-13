@@ -178,7 +178,6 @@ internal fun LoginScaffold(
         actions = {
           AktualIconButton(
             kind = Normal,
-            modifier = Modifier.padding(horizontal = 5.dp),
             onClick = { onAction(OpenSettings) },
             imageVector = AktualIcons.Cog,
             contentDescription = Strings.commonSettings,
