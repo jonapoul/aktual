@@ -48,8 +48,8 @@ jobs:
       - uses: ./.github/actions/setup-java
       - uses: ./.github/actions/setup-gradle
       - uses: ./.github/actions/setup-gradle-properties
-      - run: ./gradlew testAll koverXmlReport koverVerify -Pkover
-      # The baseline that PR jobs compare their preview screenshots against
+      # The baseline that PR jobs compare their preview screenshots against. Before the tests, so PR
+      # jobs waiting on it get it sooner
       - run: ./scripts/previewScreenshots.sh
       # An artifact rather than a cache, which is already full with Gradle's
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -59,6 +59,7 @@ jobs:
           retention-days: 30
           # PNGs are already compressed
           compression-level: 0
+      - run: ./gradlew testAll koverXmlReport koverVerify -Pkover
       # Fills the Gradle cache that PR jobs restore, so they don't hit Maven Central. Runs after the
       # tests so a failed download can't fail the build
       - run: ./gradlew resolveDependencies --continue
