@@ -26,9 +26,8 @@ import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.TagChip
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.rememberHighlighted
+import aktual.core.ui.tableRow
 import aktual.theme.Colors
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.valentinilk.shimmer.rememberShimmer
@@ -95,9 +93,7 @@ internal fun ShimmerTagItem(modifier: Modifier = Modifier) {
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .padding(ListTagsDS.itemPadding)
         .shimmer(rememberShimmer(Window)),
     verticalArrangement = Arrangement.spacedBy(ListTagsDS.itemContentSpacing),
@@ -119,9 +115,7 @@ private fun TagItemRow(
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .clickable { onAction(EditTag(tag.id)) }
         .padding(ListTagsDS.itemPadding),
     horizontalArrangement = Arrangement.spacedBy(ListTagsDS.itemHorizontalSpacing),

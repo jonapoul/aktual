@@ -16,13 +16,11 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
-import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.rememberHighlighted
+import aktual.core.ui.tableRow
 import aktual.theme.Colors
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.valentinilk.shimmer.rememberShimmer
@@ -57,9 +54,7 @@ internal fun PayeeItem(
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .clickable(onClick = onClick)
         .padding(ListPayeesDS.itemPadding),
     horizontalArrangement = Arrangement.spacedBy(ListPayeesDS.itemHorizontalSpacing),
@@ -138,9 +133,7 @@ internal fun ShimmerPayeeItem(modifier: Modifier = Modifier) {
     modifier =
       modifier
         .fillMaxWidth()
-        .clip(RowShape)
-        .background(colors.background, RowShape)
-        .border(Hairline, colors.border, RowShape)
+        .tableRow(colors)
         .padding(ListPayeesDS.itemPadding)
         .shimmer(rememberShimmer(Window)),
     horizontalArrangement = Arrangement.spacedBy(ListPayeesDS.itemHorizontalSpacing),
