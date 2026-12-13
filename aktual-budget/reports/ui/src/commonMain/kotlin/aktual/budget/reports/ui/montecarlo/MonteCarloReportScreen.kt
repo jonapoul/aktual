@@ -8,6 +8,8 @@ import aktual.budget.reports.vm.montecarlo.MonteCarloViewModel
 import aktual.budget.reports.vm.montecarlo.previewMonteCarloState
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualAlertDialog
@@ -26,6 +28,7 @@ import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
+import aktual.core.ui.FailureScreen
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
@@ -173,9 +176,13 @@ internal fun MonteCarloScaffold(
         Loading -> LoadingScreen()
 
         NotFound ->
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-            Text(text = Strings.reportsNotFound)
-          }
+          FailureScreen(
+            modifier = Modifier.padding(innerPadding),
+            title = Strings.reportsNotFound,
+            reason = null,
+            action = null,
+            icon = MaterialIcons.SearchOff,
+          )
 
         is Loaded ->
           Column(
