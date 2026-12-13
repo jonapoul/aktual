@@ -130,7 +130,7 @@ internal fun CheckRow(
   label: @Composable RowScope.() -> Unit,
 ) {
   Row(
-    modifier = modifier.fillMaxWidth().heightIn(min = 44.dp),
+    modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
     verticalAlignment = CenterVertically,
     horizontalArrangement = spacedBy(8.dp),
   ) {
