@@ -30,6 +30,7 @@ ORDER = [
     "tests",
     "other-checks",
     "readme-screenshots",
+    "preview-screenshots",
 ]
 MAX_ITEMS = 15
 MAX_BODY = 60000

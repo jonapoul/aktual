@@ -11,5 +11,8 @@ kotlin {
     api(project(":aktual-core:ui"))
   }
 
-  desktopMainDependencies { api(compose.desktop.currentOs) }
+  desktopMainDependencies {
+    api(compose.desktop.currentOs)
+    implementation(libs.composablePreviewScanner)
+  }
 }
