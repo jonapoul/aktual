@@ -8,6 +8,7 @@ import aktual.budget.reports.vm.montecarlo.MonteCarloState
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.tabular
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.CardShape
 import aktual.core.ui.Dimens
@@ -157,7 +158,7 @@ internal fun BreakdownRow(
     )
     Text(
       text = amount.redacted(),
-      style = typography.bodySmall,
+      style = typography.bodySmall.tabular(),
       fontWeight = weight,
       color = textColor,
     )

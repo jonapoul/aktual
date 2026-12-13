@@ -8,6 +8,7 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualExposedDropDownMenu
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.tabular
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -213,7 +214,7 @@ private fun Cell(
   Text(
     modifier = modifier,
     text = text.redacted(),
-    style = typography.bodyMedium,
+    style = typography.bodyMedium.tabular(),
     color = color,
     textAlign = textAlign,
   )

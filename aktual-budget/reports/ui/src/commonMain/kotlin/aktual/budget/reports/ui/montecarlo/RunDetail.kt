@@ -12,6 +12,7 @@ import aktual.core.ui.AktualHelpTooltip
 import aktual.core.ui.AktualSlidingToggleButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.tabular
 import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
@@ -331,7 +332,7 @@ private fun TableCell(
   Text(
     modifier = modifier,
     text = text.redacted(),
-    style = typography.bodySmall,
+    style = typography.bodySmall.tabular(),
     color = color,
     textAlign = textAlign,
     maxLines = 1,
