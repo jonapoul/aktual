@@ -262,8 +262,9 @@ private fun AmountRow(
     Text(
       text = amount.formattedText(includeSign = includeSign),
       color =
+        // Only the net changes are colored, so the balances and totals read as plain figures
         when {
-          amount == Zero -> colors.text
+          !includeSign || amount == Zero -> colors.text
           amount.isPositive() -> colors.reportsNumberPositive
           else -> colors.reportsNumberNegative
         },
