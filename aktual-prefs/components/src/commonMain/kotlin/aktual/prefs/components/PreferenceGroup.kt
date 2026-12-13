@@ -4,17 +4,16 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.InformationOutline
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.ProvideSurfaceColor
+import aktual.core.ui.RounderCardShape
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.disabledIf
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -47,8 +46,8 @@ import kotlinx.coroutines.delay
 // the group's
 internal val LocalPreferenceGroupTitle = compositionLocalOf<String?> { null }
 
-// A SectionLabel above a card of preference items, with dividers between them and the subtitle as a
-// footer under the card
+// A card of preference items under a SectionLabel and optional subtitle, with dividers between the
+// items
 @Composable
 fun PreferenceGroup(
   title: String,
@@ -58,39 +57,39 @@ fun PreferenceGroup(
   actions: (@Composable RowScope.() -> Unit)? = null,
   content: @Composable () -> Unit,
 ) {
-  Column(modifier = modifier.fillMaxWidth()) {
-    Row(verticalAlignment = CenterVertically) {
-      SectionLabel(
-        modifier = Modifier.weight(1f),
-        text = title,
-        color = colors.tableHeaderText.disabledIf(!enabled),
-      )
+  val background = colors.settingsCardBackground
+  Column(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(RounderCardShape)
+        .background(background, RounderCardShape)
+        .border(1.dp, colors.settingsCardBorder, RounderCardShape)
+        .then(highlightModifier(groupTitle = null, title = title, background = background))
+        .padding(Dimens.Large),
+  ) {
+    Row(
+      modifier = Modifier.padding(start = Dimens.Large, top = Dimens.Large),
+      verticalAlignment = CenterVertically,
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        SectionLabel(text = title, color = colors.tableHeaderText.disabledIf(!enabled))
+        if (subtitle != null) {
+          Text(
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = Dimens.Large),
+            text = subtitle,
+            style = typography.labelMedium,
+            color = colors.settingsCardTextSubdued,
+          )
+        }
+      }
       if (actions != null) Row(content = actions)
     }
 
-    val background = colors.settingsCardBackground
-    Box(
-      modifier =
-        Modifier.fillMaxWidth()
-          .clip(CardShape)
-          .background(background, CardShape)
-          .border(1.dp, colors.settingsCardBorder, CardShape)
-          .then(highlightModifier(groupTitle = null, title = title, background = background)),
-    ) {
-      ProvideSurfaceColor(background) {
-        CompositionLocalProvider(LocalPreferenceGroupTitle provides title) {
-          DividedColumn(dividerColor = colors.settingsCardBorder, content = content)
-        }
+    ProvideSurfaceColor(background) {
+      CompositionLocalProvider(LocalPreferenceGroupTitle provides title) {
+        DividedColumn(dividerColor = colors.settingsCardBorder, content = content)
       }
-    }
-
-    if (subtitle != null) {
-      Text(
-        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = Dimens.Large),
-        text = subtitle,
-        style = typography.labelMedium,
-        color = colors.textSecondary,
-      )
     }
   }
 }

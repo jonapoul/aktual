@@ -28,7 +28,6 @@ import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
-import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
@@ -43,6 +42,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RounderCardShape
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.hazedTopBar
@@ -320,20 +320,19 @@ private fun ShimmerSettings(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ShimmerGroup(content: @Composable ColumnScope.() -> Unit) {
-  Column(modifier = Modifier.fillMaxWidth()) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .background(colors.settingsCardBackground, RounderCardShape)
+        .border(1.dp, colors.settingsCardBorder, RounderCardShape)
+        .padding(BankSyncDS.shimmerGroupPadding),
+    verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
+  ) {
     ShimmerLine(
       typography.labelMedium.copy(fontWeight = SemiBold),
-      Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp).fillMaxWidth(fraction = 0.3f),
+      Modifier.fillMaxWidth(fraction = 0.3f),
     )
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .background(colors.settingsCardBackground, CardShape)
-          .border(1.dp, colors.settingsCardBorder, CardShape)
-          .padding(BankSyncDS.shimmerGroupPadding),
-      verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
-      content = content,
-    )
+    content()
   }
 }
 

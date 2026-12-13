@@ -7,12 +7,12 @@ import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimatedIcon
-import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ProvideSurfaceColor
+import aktual.core.ui.RounderCardShape
 import aktual.core.ui.disabledIf
 import aktual.core.utils.ifNotNull
 import aktual.core.utils.ifTrue
@@ -81,9 +81,11 @@ fun BasicPreferenceItem(
   Row(
     modifier =
       modifier
-        .clip(CardShape)
-        .ifNotNull(background) { background(it, CardShape) }
-        .ifTrue(shouldIncludeBackground) { border(1.dp, colors.settingsCardBorder, CardShape) }
+        .clip(RounderCardShape)
+        .ifNotNull(background) { background(it, RounderCardShape) }
+        .ifTrue(shouldIncludeBackground) {
+          border(1.dp, colors.settingsCardBorder, RounderCardShape)
+        }
         .then(highlight)
         .ifNotNull(onClick) { action ->
           clickable(enabled, onClick = action, interactionSource = interactionSource)
@@ -169,7 +171,7 @@ internal fun highlightModifier(groupTitle: String?, title: String, background: C
   val fraction = animation.value
   val highlightColor = lerp(background, colors.settingsCardText, fraction)
   return Modifier.bringIntoViewRequester(requester).ifTrue(fraction > 0f) {
-    background(highlightColor, CardShape)
+    background(highlightColor, RounderCardShape)
   }
 }
 
