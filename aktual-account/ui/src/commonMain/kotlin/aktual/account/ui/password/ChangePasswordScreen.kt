@@ -15,6 +15,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BackHandler
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.ErrorBanner
 import aktual.core.ui.LandscapePreview
 import aktual.core.ui.NoticeBanner
@@ -33,7 +34,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
@@ -129,15 +129,13 @@ private fun ChangePasswordContent(
   Column {
     Text(text = Strings.commonChangePassword, style = typography.headlineLarge)
 
-    VerticalSpacer(10.dp)
+    VerticalSpacer(Dimens.VeryLarge)
 
     ServerRow(modifier = Modifier.fillMaxWidth(), serverUrl = serverUrl)
 
-    VerticalSpacer(10.dp)
-
     // Nothing left to warn about once the password has changed
     AnimatedBanner(visible = state !is Success && state !is SignInFailed) {
-      Column {
+      SpacedBanner(gap = Dimens.VeryLarge) {
         WarningBanner(
           modifier = Modifier.fillMaxWidth(),
           text =
@@ -147,9 +145,10 @@ private fun ChangePasswordContent(
               Strings.passwordMessage
             },
         )
-        VerticalSpacer(10.dp)
       }
     }
+
+    VerticalSpacer(Dimens.VeryHuge)
 
     ConfirmPasswordForm(
       modifier = Modifier.fillMaxWidth(),
@@ -161,15 +160,13 @@ private fun ChangePasswordContent(
       onAction = onAction,
     )
 
-    VerticalSpacer(20.dp)
-
     val failureMessage = (state as? Failure)?.bannerMessage()
     AnimatedBanner(visible = failureMessage != null) {
-      failureMessage?.let { message -> ErrorBanner(text = message) }
+      failureMessage?.let { message -> SpacedBanner { ErrorBanner(text = message) } }
     }
 
     AnimatedBanner(visible = state is Success) {
-      NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check)
+      SpacedBanner { NoticeBanner(text = Strings.passwordSuccess, icon = AktualIcons.Check) }
     }
   }
 }

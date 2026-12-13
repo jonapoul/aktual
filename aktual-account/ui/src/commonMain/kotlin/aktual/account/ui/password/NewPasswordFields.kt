@@ -3,6 +3,7 @@ package aktual.account.ui.password
 import aktual.account.ui.login.SecretField
 import aktual.core.l10n.Strings
 import aktual.core.model.Password
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.unit.dp
 
 // Takes focus straight away, unless given a focusRequester for something else to pass it on
 @Composable
@@ -32,7 +32,7 @@ internal fun NewPasswordFields(
   val confirmPasswordFocus = remember { FocusRequester() }
   var confirmHadFocus by remember { mutableStateOf(false) }
 
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Huge)) {
     SecretField(
       label = Strings.passwordInputNew,
       initialValue = inputPassword1.value,

@@ -13,6 +13,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.ErrorBanner
 import aktual.core.ui.LandscapePreview
 import aktual.core.ui.OnAction
@@ -28,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
@@ -105,7 +105,7 @@ private fun BootstrapContent(
   Column {
     Text(text = Strings.bootstrapTitle, style = typography.headlineLarge)
 
-    VerticalSpacer(10.dp)
+    VerticalSpacer(Dimens.Large)
 
     Text(
       text = Strings.bootstrapMessage,
@@ -113,11 +113,11 @@ private fun BootstrapContent(
       style = typography.bodyLarge,
     )
 
-    VerticalSpacer(10.dp)
+    VerticalSpacer(Dimens.VeryLarge)
 
     ServerRow(modifier = Modifier.fillMaxWidth(), serverUrl = serverUrl)
 
-    VerticalSpacer(20.dp)
+    VerticalSpacer(Dimens.VeryHuge)
 
     NewPasswordFields(
       modifier = Modifier.fillMaxWidth(),
@@ -130,7 +130,7 @@ private fun BootstrapContent(
       onAction = onAction,
     )
 
-    VerticalSpacer(16.dp)
+    VerticalSpacer(Dimens.Huge)
 
     AktualButton(
       kind = Primary,
@@ -141,11 +141,9 @@ private fun BootstrapContent(
       onClick = { onAction(if (isAlreadySetUp) SignIn else Submit) },
     )
 
-    VerticalSpacer(20.dp)
-
     val failureMessage = (state as? Failure)?.bannerMessage()
     AnimatedBanner(visible = failureMessage != null) {
-      failureMessage?.let { message -> ErrorBanner(text = message) }
+      failureMessage?.let { message -> SpacedBanner { ErrorBanner(text = message) } }
     }
   }
 }
