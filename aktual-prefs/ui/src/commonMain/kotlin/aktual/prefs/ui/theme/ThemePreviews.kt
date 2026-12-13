@@ -10,6 +10,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.formattedString
@@ -109,7 +110,7 @@ private fun PreviewItem(
 ) {
   Column(
     modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(6.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     val swatch = preview.swatch
     if (swatch == null) {
@@ -153,7 +154,7 @@ private fun ColumnScope.LoadingPreview() {
       modifier =
         Modifier.padding(top = ButtonSpacing)
           .width(44.dp)
-          .background(colors.text, ButtonShape)
+          .background(colors.text, MiniButtonShape)
           .padding(ButtonPadding)
           .align(End),
       text = "",
@@ -207,8 +208,8 @@ private fun Thumbnail(swatch: ThemeSwatch) {
       Column(
         modifier =
           Modifier.fillMaxWidth()
-            .background(surface, CardShape)
-            .border(1.dp, surfaceBorder, CardShape)
+            .background(surface, MiniCardShape)
+            .border(1.dp, surfaceBorder, MiniCardShape)
             .padding(CardPadding),
       ) {
         TransactionRow(
@@ -228,7 +229,7 @@ private fun Thumbnail(swatch: ThemeSwatch) {
     Text(
       modifier =
         Modifier.padding(top = ButtonSpacing)
-          .background(accent, ButtonShape)
+          .background(accent, MiniButtonShape)
           .padding(ButtonPadding)
           .align(End),
       text = Strings.commonSave,
@@ -302,8 +303,9 @@ private val CardPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 private val ButtonSpacing = 6.dp
 private val ButtonPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
 private val ThumbnailShape = RoundedCornerShape(6.dp)
-private val CardShape = RoundedCornerShape(4.dp)
-private val ButtonShape = RoundedCornerShape(3.dp)
+// Scaled down to fit the thumbnail
+private val MiniCardShape = RoundedCornerShape(4.dp)
+private val MiniButtonShape = RoundedCornerShape(3.dp)
 
 @Preview
 @Composable
