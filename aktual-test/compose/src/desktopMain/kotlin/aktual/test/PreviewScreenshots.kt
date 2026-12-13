@@ -9,7 +9,7 @@ import sergio.sastre.composable.preview.scanner.android.AndroidComposablePreview
 /**
  * Renders the `@Preview` functions under the caller's package as PNGs, one per preview annotation
  * and `@PreviewParameter` value. Only runs through the `previewScreenshots` task, which passes the
- * output dir. CI reruns it and fails if any image changed. Skips previews marked [NoScreenshot].
+ * output dir. CI compares them against main's. Skips previews marked [NoScreenshot].
  */
 inline fun <reified T : Any> T.previewScreenshots() {
   val dir = System.getProperty("aktual.previews.dir")

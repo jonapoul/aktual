@@ -122,7 +122,6 @@ jobs:
             preview-screenshots:
               - '**/ui/src/**'
               - '**/components/src/**'
-              - '**/screenshots/**'
               - '**/*.gradle.kts'
               - '.github/workflows/pr.yml'
               - 'aktual-core/icons/**'
@@ -546,7 +545,7 @@ jobs:
       ${{ !cancelled() && needs.validation.result == 'success' &&
         needs.changed-files.outputs.preview-screenshots == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         # Keeps a failing step's output for the PR comment
@@ -555,30 +554,65 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit's first parent is the base branch commit to compare against
+          fetch-depth: 2
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup-java
       - uses: ./.github/actions/setup-gradle
       - uses: ./.github/actions/setup-gradle-properties
-      - run: ./scripts/previewScreenshots.sh
-      - name: Check preview screenshots are up to date
+      # Saved by main.yml. Without it, the base gets rendered here
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: baseline
+        with:
+          path: build/preview-screenshots
+          key: preview-screenshots-${{ steps.base.outputs.sha }}
+      - name: Render and compare previews
+        env:
+          CACHE_HIT: ${{ steps.baseline.outputs.cache-hit }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          if [[ -n "$(git status --porcelain -- '**/screenshots/**')" ]]; then
-            git status --porcelain -- '**/screenshots/**'
-            echo "::error::Preview screenshots are out of date. Please run './scripts/previewScreenshots.sh' locally, check the images and commit them."
-            exit 1
+          if [[ "$CACHE_HIT" == "true" ]]; then
+            mv build/preview-screenshots build/preview-screenshots-base
+            ./scripts/previewScreenshots.sh --baseline-dir build/preview-screenshots-base
+          else
+            ./scripts/previewScreenshots.sh --base "$BASE_SHA"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ failure() }}
+        id: upload
+        if: ${{ hashFiles('build/preview-screenshots-diff/changes.md') != '' }}
         with:
-          name: preview-screenshots
-          path: '**/screenshots/**'
-          retention-days: 7
+          name: preview-screenshots-diff
+          path: build/preview-screenshots-diff
+          retention-days: 14
+      - id: summary
+        if: ${{ steps.upload.outputs.artifact-url }}
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          delimiter="$(openssl rand -hex 8)"
+          {
+            echo "body<<$delimiter"
+            cat build/preview-screenshots-diff/changes.md
+            echo
+            echo "[Download the before and after images]($URL)"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/report-build-results
-        if: ${{ !cancelled() }}
+        if: ${{ failure() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
           section: preview-screenshots
           title: Preview screenshots
           status: ${{ job.status }}
+      # Changes don't fail the job, they're listed for review. No changes clears the section
+      - uses: ./.github/actions/pr-comment
+        if: ${{ success() && needs.changed-files.outputs.comment-id }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: preview-screenshots
+          status: success
+          body: ${{ steps.summary.outputs.body }}
 
   finish:
     if: ${{ !cancelled() }}

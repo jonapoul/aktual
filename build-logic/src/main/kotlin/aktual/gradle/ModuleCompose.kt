@@ -56,7 +56,7 @@ class ModuleCompose : ProjectPlugin {
   }
 
   // Screenshot tests only run through their own tasks, which write into the repo: README images
-  // into docs/img, preview images into the module's screenshots dir
+  // into docs/img, preview images into the root build dir for CI to compare against main
   private fun Project.registerScreenshotTasks() {
     val readmePattern = "*.ReadmeScreenshots"
     val previewPattern = "*.PreviewScreenshots"
@@ -78,10 +78,14 @@ class ModuleCompose : ProjectPlugin {
 
     registerScreenshotTask(
       name = "previewScreenshots",
-      description = "Renders this module's chosen previews into its screenshots dir",
+      description = "Renders this module's previews into build/preview-screenshots",
       pattern = previewPattern,
       outputProperty = "aktual.previews.dir",
-      outputDir = isolated.projectDirectory.dir("screenshots").asFile.absolutePath,
+      outputDir =
+        rootProject.isolated.projectDirectory
+          .dir("build/preview-screenshots/${path.removePrefix(":").replace(':', '/')}")
+          .asFile
+          .absolutePath,
     )
   }
 
