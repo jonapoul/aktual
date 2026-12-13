@@ -383,7 +383,7 @@ private fun SummaryCard(
         .then(if (isCurrent) Modifier.border(2.dp, colors.accentBorder, CardShape) else Modifier)
         .clickable(onClickLabel = label, role = Button, onClick = onClick)
         .padding(Dimens.VeryLarge),
-    verticalArrangement = Arrangement.spacedBy(6.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     SummaryLine {
       Text(
