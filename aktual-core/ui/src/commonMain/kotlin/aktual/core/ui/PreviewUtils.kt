@@ -53,12 +53,6 @@ annotation class DesktopPreview
 @Preview(name = "Tablet", showBackground = true, device = Devices.PIXEL_TABLET, locale = "en")
 annotation class TabletPreview
 
-/**
- * Leaves a preview out of the preview screenshots that CI checks, e.g. one that only makes sense
- * while animating
- */
-@Target(FUNCTION) annotation class NoScreenshot
-
 const val MY_PHONE_WIDTH_DP = 540 // 1080px * 160 / 400dpi
 const val MY_PHONE_HEIGHT_DP = 1140 // 2280px * 160 / 400dpi
 

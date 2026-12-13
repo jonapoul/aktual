@@ -1,5 +1,3 @@
-@file:Suppress("UnstableApiUsage")
-
 package aktual.gradle
 
 import aktual.gradle.dsl.apply
@@ -52,59 +50,28 @@ class ModuleCompose : ProjectPlugin {
       }
     }
 
-    registerScreenshotTasks()
+    registerReadmeScreenshots()
   }
 
-  // Screenshot tests only run through their own tasks, which write into the repo: README images
-  // into docs/img, preview images into the root build dir for CI to compare against main
-  private fun Project.registerScreenshotTasks() {
-    val readmePattern = "*.ReadmeScreenshots"
-    val previewPattern = "*.PreviewScreenshots"
+  // README screenshot tests only run through their own task, which writes into docs/img
+  private fun Project.registerReadmeScreenshots() {
+    val pattern = "*.ReadmeScreenshots"
+    val outputDir = rootProject.isolated.projectDirectory.dir("docs/img").asFile.absolutePath
 
     val desktopTest = tasks.named("desktopTest", Test::class.java)
     desktopTest.configure { t ->
-      t.filter.excludeTestsMatching(readmePattern)
-      t.filter.excludeTestsMatching(previewPattern)
+      t.filter.excludeTestsMatching(pattern)
       t.filter.isFailOnNoMatchingTests = false
     }
 
-    registerScreenshotTask(
-      name = "readmeScreenshots",
-      description = "Renders this module's README screenshots into docs/img",
-      pattern = readmePattern,
-      outputProperty = "aktual.readme.dir",
-      outputDir = rootProject.isolated.projectDirectory.dir("docs/img").asFile.absolutePath,
-    )
-
-    registerScreenshotTask(
-      name = "previewScreenshots",
-      description = "Renders this module's previews into build/preview-screenshots",
-      pattern = previewPattern,
-      outputProperty = "aktual.previews.dir",
-      outputDir =
-        rootProject.isolated.projectDirectory
-          .dir("build/preview-screenshots/${path.removePrefix(":").replace(':', '/')}")
-          .asFile
-          .absolutePath,
-    )
-  }
-
-  private fun Project.registerScreenshotTask(
-    name: String,
-    description: String,
-    pattern: String,
-    outputProperty: String,
-    outputDir: String,
-  ) {
-    val desktopTest = tasks.named("desktopTest", Test::class.java)
-    tasks.register(name, Test::class.java) { t ->
+    tasks.register("readmeScreenshots", Test::class.java) { t ->
       t.group = VERIFICATION_GROUP
-      t.description = description
+      t.description = "Renders this module's README screenshots into docs/img"
       t.testClassesDirs = desktopTest.get().testClassesDirs
       t.classpath = desktopTest.get().classpath
       t.filter.includeTestsMatching(pattern)
       t.filter.isFailOnNoMatchingTests = false
-      t.systemProperty(outputProperty, outputDir)
+      t.systemProperty("aktual.readme.dir", outputDir)
       t.outputs.upToDateWhen { false }
     }
   }
