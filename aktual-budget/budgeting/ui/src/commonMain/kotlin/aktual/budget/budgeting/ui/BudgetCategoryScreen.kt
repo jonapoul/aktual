@@ -24,6 +24,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.ButtonShape
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -34,12 +35,17 @@ import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerChip
+import aktual.core.ui.ShimmerLine
+import aktual.core.ui.card
 import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.padding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.stringLong
 import aktual.core.ui.stringShort
+import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -53,9 +59,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,12 +74,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -81,6 +90,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlin.math.abs
@@ -156,6 +167,10 @@ internal fun BudgetCategoryScaffold(
         modifier = Modifier.hazedTopBar(hazeState, scroll),
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = {
+          if (state == Loading) {
+            ShimmerTitle()
+            return@AktualTopAppBar
+          }
           val loaded = state as? Loaded
           Column {
             Text(
@@ -196,11 +211,18 @@ internal fun BudgetCategoryScaffold(
       )
     },
   ) { innerPadding ->
+    val contentModifier =
+      Modifier.fillMaxSize()
+        .verticalScrollWithBar(scroll, innerPadding)
+        .padding(innerPadding)
+        .padding(horizontal = Dimens.ScreenPadding)
+        .padding(top = Dimens.ScreenPadding)
+
     Box {
       PageBackground()
 
       when (state) {
-        Loading -> Unit
+        Loading -> ShimmerCategory(modifier = contentModifier)
 
         Failed ->
           FailureScreen(
@@ -212,11 +234,7 @@ internal fun BudgetCategoryScaffold(
 
         is Loaded ->
           Column(
-            modifier =
-              Modifier.fillMaxSize()
-                .verticalScroll(scroll)
-                .padding(innerPadding)
-                .padding(horizontal = Dimens.ScreenPadding),
+            modifier = contentModifier,
             verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
           ) {
             state.selectedMonth?.let { selected ->
@@ -378,7 +396,7 @@ private fun HistoryCard(
               }
             },
           text = point.month.stringShort().take(MONTH_LABEL_LENGTH),
-          fontSize = textSizes.extraSmall,
+          fontSize = textSizes.small,
           fontWeight = if (isSelected) SemiBold else Normal,
           color = if (isSelected) colors.text else colors.textTertiary,
           textAlign = Center,
@@ -482,6 +500,80 @@ private fun HistoryChart(
   }
 }
 
+// Keep in sync with MonthCard, HistoryCard and the button below them
+@Composable
+private fun ShimmerCategory(modifier: Modifier = Modifier) {
+  val shimmer = rememberShimmer(Window)
+  // The labels and titles take the ambient line height, the figures only their own font's
+  val ambient = LocalTextStyle.current
+  val title = ambient.copy(fontSize = textSizes.mediumPlus, fontWeight = SemiBold)
+  val label = ambient.copy(fontSize = textSizes.smallPlus)
+  val figure = TabularFigures.copy(fontSize = textSizes.large, fontWeight = Medium)
+  val small = ambient.copy(fontSize = textSizes.small)
+
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth().card(colors).padding(CategoryDS.cardPadding).shimmer(shimmer),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+    ) {
+      ShimmerLine(title, Modifier.width(112.dp))
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        repeat(times = 2) {
+          Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
+            ShimmerLine(label, Modifier.width(56.dp))
+            ShimmerLine(figure, Modifier.width(72.dp))
+          }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
+          ShimmerLine(label, Modifier.width(56.dp))
+          ShimmerChip(
+            TabularFigures.copy(fontSize = textSizes.smallPlus),
+            Modifier.width(64.dp),
+            Small,
+          )
+        }
+      }
+    }
+
+    Column(
+      modifier =
+        Modifier.fillMaxWidth().card(colors).padding(CategoryDS.cardPadding).shimmer(shimmer),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+    ) {
+      ShimmerLine(title, Modifier.width(64.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge)) {
+        repeat(times = 3) { ShimmerLine(small, Modifier.width(64.dp)) }
+      }
+      ShimmerBlock(Modifier.fillMaxWidth().height(CategoryDS.chartHeight))
+      ShimmerLine(small, Modifier.fillMaxWidth())
+    }
+
+    // An invisible button gives the bar its height
+    Box(modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}.shimmer(shimmer)) {
+      AktualButton(
+        modifier = Modifier.fillMaxWidth().alpha(0f),
+        text = Strings.commonViewTransactions,
+        isEnabled = false,
+        onClick = {},
+      )
+      ShimmerBlock(modifier = Modifier.matchParentSize(), shape = ButtonShape)
+    }
+
+    BottomSpacing()
+  }
+}
+
+@Composable
+private fun ShimmerTitle(modifier: Modifier = Modifier) {
+  val shimmer = rememberShimmer(Window)
+  val style = LocalTextStyle.current
+  Column(modifier = modifier.shimmer(shimmer)) {
+    ShimmerLine(style, Modifier.width(112.dp))
+    ShimmerLine(style.copy(fontSize = textSizes.smallPlus), Modifier.width(72.dp))
+  }
+}
+
 private fun Amount.cents(): Long = toLong()
 
 private const val BAR_FRACTION = 0.3f
@@ -529,6 +621,7 @@ private class BudgetCategoryStateProvider :
     PREVIEW_CATEGORY.copy(type = Tracking, selected = PREVIEW_EARLIER_MONTH),
     PREVIEW_CATEGORY.copy(history = persistentListOf(PREVIEW_HISTORY.last())),
     PREVIEW_CATEGORY.copy(isHidden = true),
+    Loading,
     Failed,
   )
 

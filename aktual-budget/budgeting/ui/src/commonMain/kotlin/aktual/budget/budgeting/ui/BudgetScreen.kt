@@ -696,7 +696,7 @@ internal object BudgetDS {
   val balanceWidth = 96.dp
   val rowHeight = 44.dp
   val headerHeight = 36.dp
-  val rowPadding = 12.dp
+  val rowPadding = Dimens.VeryLarge
   val categoryIndent = 32.dp
 
   fun listPadding(top: Dp) =

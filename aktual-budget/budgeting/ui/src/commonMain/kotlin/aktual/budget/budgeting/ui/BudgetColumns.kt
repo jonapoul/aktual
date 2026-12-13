@@ -19,10 +19,12 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardShape
+import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.OnAction
 import aktual.core.ui.StuckHeaders
 import aktual.core.ui.VerticalSpacer
+import aktual.core.ui.card
 import aktual.core.ui.formattedText
 import aktual.core.ui.scrollbar
 import aktual.core.ui.stringLong
@@ -65,7 +67,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.Bottom
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -338,7 +339,10 @@ private fun Summaries(
 
   Row(
     modifier =
-      modifier.fillMaxWidth().padding(horizontal = BudgetDS.rowPadding).padding(bottom = 8.dp),
+      modifier
+        .fillMaxWidth()
+        .padding(horizontal = BudgetDS.rowPadding)
+        .padding(bottom = Dimens.Large),
     verticalAlignment = Bottom,
   ) {
     Box(modifier = Modifier.width(ColumnsDS.categoryWidth).padding(end = ColumnsDS.monthGap)) {
@@ -378,16 +382,11 @@ private fun SummaryCard(
   Column(
     modifier =
       modifier
-        .background(colors.background, CardShape)
-        .border(
-          width = if (isCurrent) 2.dp else 1.dp,
-          color = if (isCurrent) colors.accentBorder else colors.border,
-          shape = CardShape,
-        )
-        .clip(CardShape)
+        .card(colors)
+        .then(if (isCurrent) Modifier.border(2.dp, colors.accentBorder, CardShape) else Modifier)
         .clickable(onClickLabel = label, role = Button, onClick = onClick)
-        .padding(12.dp),
-    verticalArrangement = Arrangement.spacedBy(6.dp),
+        .padding(Dimens.VeryLarge),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     SummaryLine {
       Text(
@@ -398,9 +397,9 @@ private fun SummaryCard(
       )
       if (isCurrent) {
         Text(
-          modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+          modifier = Modifier.weight(1f).padding(horizontal = Dimens.Medium),
           text = Strings.commonThisMonth,
-          fontSize = textSizes.small,
+          fontSize = textSizes.smallPlus,
           fontWeight = Medium,
           color = colors.accentText,
           maxLines = 1,
@@ -726,10 +725,10 @@ private fun BudgetState.Loaded.columns(): ImmutableList<MonthColumn> =
 private object ColumnsDS {
   val categoryWidth = 220.dp
   val monthWidth = 280.dp
-  val monthGap = 8.dp
+  val monthGap = Dimens.Large
 
   // Everything beside the months: list and row padding, and the category names
-  val chrome = categoryWidth + (BudgetDS.rowPadding + 8.dp) * 2
+  val chrome = categoryWidth + (BudgetDS.rowPadding + Dimens.ScreenPadding) * 2
 }
 
 private const val MAX_MONTHS = 4

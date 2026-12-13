@@ -14,6 +14,7 @@ import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
@@ -289,7 +290,8 @@ private fun MonthPickerContent(
   var year by remember { mutableIntStateOf(state.month.year) }
 
   Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 20.dp),
+    modifier =
+      modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Huge),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = CenterVertically) {

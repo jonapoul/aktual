@@ -20,20 +20,24 @@ import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BasicTextButton
+import aktual.core.ui.CardRow
 import aktual.core.ui.CardShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipColors
+import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.OnAction
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.StuckHeaders
+import aktual.core.ui.card
 import aktual.core.ui.formattedString
 import aktual.core.ui.formattedText
 import aktual.core.ui.redacted
 import aktual.core.ui.stringLong
 import aktual.core.ui.stuckHeader
+import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,18 +50,21 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +74,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -99,7 +105,7 @@ internal fun LazyListScope.budgetTable(
       summary = budget.summary,
       label = Strings.budgetingSummaryOpen(budget.month.stringLong()),
       onClick = { onAction(OpenSheet(SheetRequest.SummarySheet(budget.month))) },
-      modifier = Modifier.padding(bottom = 8.dp),
+      modifier = Modifier.padding(bottom = Dimens.Large),
     )
   }
 
@@ -113,7 +119,7 @@ internal fun LazyListScope.budgetTable(
       month = budget.month,
       type = type,
       onAction = onAction,
-      modifier = Modifier.padding(bottom = 8.dp),
+      modifier = Modifier.padding(bottom = Dimens.Large),
     )
   }
 
@@ -195,15 +201,10 @@ private fun SummaryCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .clip(CardShape)
-        .background(colors.background, CardShape)
-        .border(1.dp, colors.border, CardShape)
-        .clickable(onClickLabel = label, role = Button, onClick = onClick)
-        .padding(12.dp),
+  CardRow(
+    modifier = modifier.fillMaxWidth(),
+    onClick = onClick,
+    onClickLabel = label,
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
@@ -262,7 +263,7 @@ internal fun BudgetSummary.breakdown(): ImmutableList<Pair<String, Amount>> =
 
 @Composable
 private fun Headline(headline: SummaryHeadline, modifier: Modifier = Modifier) {
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
     Text(
       text = headline.label,
       fontSize = textSizes.smallPlus,
@@ -270,7 +271,7 @@ private fun Headline(headline: SummaryHeadline, modifier: Modifier = Modifier) {
     )
     Text(
       text = headline.amount.formattedText(includeSign = true),
-      style = typography.headlineSmall.tabularFigures(),
+      style = typography.headlineSmall.tabular(),
       fontWeight = SemiBold,
       color = headline.color,
       maxLines = 1,
@@ -283,11 +284,11 @@ private fun Breakdown(lines: ImmutableList<Pair<String, Amount>>, modifier: Modi
   Column(
     modifier = modifier,
     horizontalAlignment = Alignment.End,
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
     lines.fastForEach { (label, amount) ->
       Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
         verticalAlignment = CenterVertically,
       ) {
         Text(
@@ -323,11 +324,11 @@ internal fun BannerRow(
     modifier =
       modifier
         .fillMaxWidth()
-        .height(40.dp)
+        .heightIn(min = 40.dp)
         .background(background, CardShape)
         .border(1.dp, border, CardShape)
-        .padding(start = 12.dp, end = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+        .padding(start = Dimens.VeryLarge, end = Dimens.Medium),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Icon(
@@ -338,7 +339,7 @@ internal fun BannerRow(
     )
 
     Text(
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).padding(vertical = Dimens.Large),
       text =
         when (banner) {
           is Uncategorised -> Plurals.homeAttentionUncategorised(banner.count, banner.count)
@@ -367,13 +368,16 @@ internal fun BannerRow(
         is Overbudgeted ->
           Strings.budgetingBannerCover to OpenSheet(SheetRequest.CoverOverbudgetedSheet(month))
       }
+    // Keeps a one-line banner 40dp tall, as the button would otherwise pad itself to 48dp
     if (action != null) {
-      BasicTextButton(
-        text = action.first,
-        style = LocalTextStyle.current.copy(fontWeight = SemiBold),
-        colors = { ButtonDefaults.textButtonColors(contentColor = text) },
-        onClick = { onAction(action.second) },
-      )
+      CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Unspecified) {
+        BasicTextButton(
+          text = action.first,
+          style = LocalTextStyle.current.copy(fontWeight = SemiBold),
+          colors = { ButtonDefaults.textButtonColors(contentColor = text) },
+          onClick = { onAction(action.second) },
+        )
+      }
     }
   }
 }
@@ -427,7 +431,8 @@ private fun ColumnHeader(
 @Composable
 private fun IncomeColumnHeader(isTracking: Boolean, modifier: Modifier = Modifier) {
   TableRow(
-    modifier = modifier.padding(top = 16.dp).background(colors.tableHeaderBackground, TopShape),
+    modifier =
+      modifier.padding(top = Dimens.Huge).background(colors.tableHeaderBackground, TopShape),
     height = BudgetDS.headerHeight,
   ) {
     Spacer(modifier = Modifier.weight(1f))
@@ -613,7 +618,7 @@ private fun GroupHeaderContent(
   ) {
     Row(
       modifier = if (nameWidth == null) Modifier.weight(1f) else Modifier.width(nameWidth),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
       verticalAlignment = CenterVertically,
     ) {
       ExpandChevron(
@@ -793,7 +798,7 @@ internal fun BalancePill(balance: Amount, carryover: Boolean, modifier: Modifier
     colors = pill,
     size = Small,
     textStyle = TabularFigures.copy(fontSize = textSizes.smallPlus, fontWeight = Medium),
-    spacing = 2.dp,
+    spacing = Dimens.Small,
   ) {
     Text(text = balance.formattedText(includeSign = true), maxLines = 1)
     if (carryover) {
@@ -819,25 +824,29 @@ internal fun balanceColors(balance: Amount): ChipColors =
 @Composable
 internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
-  val header = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
-  val row = TextStyle(fontFamily = fontFamily, fontSize = textSizes.medium)
-  val pill = TabularFigures.copy(fontSize = textSizes.smallPlus)
+  // Labels and names take the ambient line height, amounts only their own font's
+  val ambient = LocalTextStyle.current
+  val header = ambient.copy(fontSize = textSizes.smallPlus)
+  val group = ambient.copy(fontSize = textSizes.medium, fontWeight = SemiBold)
+  val name = ambient.copy(fontSize = textSizes.medium)
+  val amount = TabularFigures.copy(fontSize = textSizes.medium)
+  val pill = TabularFigures.copy(fontSize = textSizes.smallPlus, fontWeight = Medium)
 
   Column(modifier = modifier.fillMaxWidth()) {
-    ShimmerSummaryCard(shimmer, modifier = Modifier.padding(bottom = 8.dp))
+    ShimmerSummaryCard(shimmer, modifier = Modifier.padding(bottom = Dimens.Large))
 
     TableRow(
       modifier = Modifier.background(colors.tableHeaderBackground, TopShape).shimmer(shimmer),
       height = BudgetDS.headerHeight,
     ) {
-      ShimmerCells(header, nameWidth = 56.dp, valueWidth = 48.dp, balanceWidth = 48.dp)
+      ShimmerCells(header, header, nameWidth = 56.dp, valueWidth = 48.dp, balanceWidth = 48.dp)
     }
 
     ShimmerGroupWidths.fastForEach { widths ->
-      ShimmerGroupRow(shimmer, row, widths.name)
+      ShimmerGroupRow(shimmer, group, amount, widths.name)
       widths.categories.fastForEach { nameWidth ->
         ShimmerCategoryRow(shimmer) {
-          ShimmerCells(row, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = null)
+          ShimmerCells(name, amount, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = null)
           Box(modifier = Modifier.width(BudgetDS.balanceWidth), contentAlignment = CenterEnd) {
             ShimmerChip(pill, Modifier.width(48.dp), size = Small)
           }
@@ -847,18 +856,18 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
 
     TableRow(
       modifier =
-        Modifier.padding(top = 16.dp)
+        Modifier.padding(top = Dimens.Huge)
           .background(colors.tableHeaderBackground, TopShape)
           .shimmer(shimmer),
       height = BudgetDS.headerHeight,
     ) {
       Spacer(modifier = Modifier.weight(1f))
-      ShimmerCells(header, nameWidth = null, valueWidth = 56.dp, balanceWidth = 56.dp)
+      ShimmerCells(header, header, nameWidth = null, valueWidth = 56.dp, balanceWidth = 56.dp)
     }
-    ShimmerGroupRow(shimmer, row, nameWidth = 64.dp)
+    ShimmerGroupRow(shimmer, group, amount, nameWidth = 64.dp)
     ShimmerIncomeWidths.fastForEach { nameWidth ->
       ShimmerCategoryRow(shimmer) {
-        ShimmerCells(row, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = 64.dp)
+        ShimmerCells(name, amount, nameWidth = nameWidth, valueWidth = 56.dp, balanceWidth = 64.dp)
       }
     }
   }
@@ -866,36 +875,44 @@ internal fun ShimmerBudgetTable(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ShimmerSummaryCard(shimmer: Shimmer, modifier: Modifier = Modifier) {
-  val small = TextStyle(fontFamily = fontFamily, fontSize = textSizes.smallPlus)
+  val small = LocalTextStyle.current.copy(fontSize = textSizes.smallPlus)
   Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .background(colors.background, CardShape)
-        .border(1.dp, colors.border, CardShape)
-        .padding(12.dp)
-        .shimmer(shimmer),
+    modifier = modifier.fillMaxWidth().card(colors).padding(Dimens.VeryLarge).shimmer(shimmer),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
       ShimmerLine(small, Modifier.width(96.dp))
       ShimmerLine(typography.headlineSmall, Modifier.width(88.dp))
     }
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+      horizontalAlignment = Alignment.End,
+      verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+    ) {
       repeat(times = 2) { ShimmerLine(small, Modifier.width(112.dp)) }
     }
   }
 }
 
 @Composable
-private fun ShimmerGroupRow(shimmer: Shimmer, style: TextStyle, nameWidth: Dp) =
+private fun ShimmerGroupRow(
+  shimmer: Shimmer,
+  nameStyle: TextStyle,
+  amountStyle: TextStyle,
+  nameWidth: Dp,
+) =
   Column(modifier = Modifier.fillMaxWidth().background(colors.tableRowHeaderBackground)) {
     HorizontalDivider()
     TableRow(modifier = Modifier.shimmer(shimmer), height = BudgetDS.headerHeight) {
       ShimmerBlock(Modifier.size(16.dp))
-      Spacer(modifier = Modifier.width(4.dp))
-      ShimmerCells(style, nameWidth = nameWidth, valueWidth = 64.dp, balanceWidth = 48.dp)
+      Spacer(modifier = Modifier.width(Dimens.Medium))
+      ShimmerCells(
+        nameStyle,
+        amountStyle,
+        nameWidth = nameWidth,
+        valueWidth = 64.dp,
+        balanceWidth = 48.dp,
+      )
     }
   }
 
@@ -913,20 +930,21 @@ private fun ShimmerCategoryRow(shimmer: Shimmer, content: @Composable RowScope.(
 // Null widths leave that cell out
 @Composable
 private fun RowScope.ShimmerCells(
-  style: TextStyle,
+  nameStyle: TextStyle,
+  amountStyle: TextStyle,
   nameWidth: Dp?,
   valueWidth: Dp,
   balanceWidth: Dp?,
 ) {
   if (nameWidth != null) {
-    Box(modifier = Modifier.weight(1f)) { ShimmerLine(style, Modifier.width(nameWidth)) }
+    Box(modifier = Modifier.weight(1f)) { ShimmerLine(nameStyle, Modifier.width(nameWidth)) }
   }
   Box(modifier = Modifier.width(BudgetDS.valueWidth), contentAlignment = CenterEnd) {
-    ShimmerLine(style, Modifier.width(valueWidth))
+    ShimmerLine(amountStyle, Modifier.width(valueWidth))
   }
   if (balanceWidth != null) {
     Box(modifier = Modifier.width(BudgetDS.balanceWidth), contentAlignment = CenterEnd) {
-      ShimmerLine(style, Modifier.width(balanceWidth))
+      ShimmerLine(amountStyle, Modifier.width(balanceWidth))
     }
   }
 }
@@ -942,13 +960,9 @@ private val ShimmerGroupWidths =
 
 private val ShimmerIncomeWidths = persistentListOf(48.dp, 72.dp)
 
-internal fun TextStyle.tabularFigures() = copy(fontFeatureSettings = "tnum")
-
 internal val TabularFigures: TextStyle
-  @Composable
-  @ReadOnlyComposable
-  get() = TextStyle(fontFamily = fontFamily, fontFeatureSettings = "tnum")
+  @Composable @ReadOnlyComposable get() = TextStyle(fontFamily = fontFamily).tabular()
 
-internal val TopShape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+internal val TopShape = CardShape.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
 private val CategoryInset = BudgetDS.categoryIndent - BudgetDS.rowPadding
 internal const val HIDDEN_ALPHA = 0.5f
