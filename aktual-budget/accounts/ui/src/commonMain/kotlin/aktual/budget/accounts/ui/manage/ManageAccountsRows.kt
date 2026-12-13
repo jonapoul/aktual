@@ -62,7 +62,7 @@ internal fun SectionHeader(title: String, total: Amount, modifier: Modifier = Mo
       modifier
         .fillMaxWidth()
         .padding(horizontal = Dimens.ScreenPadding)
-        .padding(top = ManageAccountsDS.sectionSpacing, bottom = 6.dp),
+        .padding(top = ManageAccountsDS.sectionSpacing, bottom = Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -193,12 +193,15 @@ internal fun AccountRow(
             .clickable(role = Button, onClick = onClick)
             .padding(start = ManageAccountsDS.rowPadding),
         verticalAlignment = CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
       ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+          modifier = Modifier.weight(1f),
+          verticalArrangement = Arrangement.spacedBy(Dimens.Small),
+        ) {
           Row(
             verticalAlignment = CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
           ) {
             Text(
               modifier = Modifier.weight(1f, fill = false),
@@ -264,7 +267,7 @@ internal fun ClosedHeader(
         .height(ManageAccountsDS.headerHeight)
         .padding(horizontal = ManageAccountsDS.rowPadding),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     ExpandChevron(
       modifier = Modifier.size(16.dp),
@@ -297,11 +300,11 @@ internal fun ClosedAccountRow(
           .height(ManageAccountsDS.rowHeight)
           .padding(horizontal = ManageAccountsDS.rowPadding),
       verticalAlignment = CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
     ) {
       Column(
         modifier = Modifier.weight(1f).alpha(CLOSED_ALPHA),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Small),
       ) {
         Text(
           text = account.name,
