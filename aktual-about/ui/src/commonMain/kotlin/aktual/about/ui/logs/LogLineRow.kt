@@ -3,6 +3,7 @@ package aktual.about.ui.logs
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.lineHeights
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.Dimens
 import aktual.core.ui.tabular
 import aktual.logging.LogLine
 import androidx.compose.foundation.clickable
@@ -22,7 +23,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun LogLineRow(
@@ -32,8 +32,8 @@ internal fun LogLineRow(
   modifier: Modifier = Modifier,
 ) =
   Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     Text(
       text = line.timestamp.time.timeString().take(TIME_LENGTH),

@@ -61,7 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.rememberShimmer
@@ -300,7 +299,7 @@ private fun PaddingValues.sidePadding(): Modifier {
   )
 }
 
-private val WideGap = 16.dp
+private val WideGap = Dimens.Huge
 
 @Composable
 private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStorageAction>) {

@@ -2,11 +2,11 @@ package aktual.about.ui.logs
 
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.ButtonShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +22,7 @@ internal fun LogLetterBadge(
   modifier: Modifier = Modifier,
 ) {
   Text(
-    modifier =
-      modifier.width(14.dp).background(priority.background(colors), RoundedCornerShape(2.dp)),
+    modifier = modifier.width(14.dp).background(priority.background(colors), ButtonShape),
     text = priority.letter.toString(),
     color = priority.foreground(colors),
     fontWeight = Medium,

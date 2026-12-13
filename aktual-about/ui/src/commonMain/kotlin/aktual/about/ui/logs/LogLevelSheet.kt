@@ -9,6 +9,8 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.SheetPage
+import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -69,11 +71,7 @@ private fun LogLevelSheetContent(
   onAction: OnAction<LogsAction>,
   modifier: Modifier = Modifier,
 ) =
-  Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
-    verticalArrangement = spacedBy(Dimens.Large),
-  ) {
-    Text(text = Strings.logsLevels, style = typography.headlineSmall)
+  SheetPage(title = Strings.logsLevels, modifier = modifier) {
     Column {
       for (priority in LogPriority.entries) {
         LogLevelRow(
@@ -104,9 +102,9 @@ internal fun LogLevelRow(
           role = Role.Checkbox,
           onValueChange = { onAction(TogglePriority(priority)) },
         )
-        .padding(end = 8.dp),
+        .padding(end = Dimens.Large),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = spacedBy(8.dp),
+    horizontalArrangement = spacedBy(Dimens.Large),
   ) {
     Checkbox(
       checked = isChecked,
@@ -119,7 +117,11 @@ internal fun LogLevelRow(
       text = priority.label(),
       style = typography.bodyMedium,
     )
-    Text(text = count.toString(), style = typography.labelSmall, color = colors.textSecondary)
+    Text(
+      text = count.toString(),
+      style = typography.labelSmall.tabular(),
+      color = colors.textSecondary,
+    )
   }
 
 @Preview

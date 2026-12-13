@@ -7,9 +7,11 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.tabular
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -89,12 +91,13 @@ private fun TextContent(
       modifier = Modifier.weight(1f),
       text = text,
       textAlign = Start,
-      fontWeight = Bold,
+      color = colors.textSecondary,
     )
     Text(
       modifier = Modifier.weight(1f).testTag(valueNodeTag),
       text = value,
       textAlign = End,
+      style = LocalTextStyle.current.tabular(),
     )
   }
 }

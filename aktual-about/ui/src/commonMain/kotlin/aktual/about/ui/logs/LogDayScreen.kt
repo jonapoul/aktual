@@ -191,7 +191,7 @@ internal fun LogDayScaffold(
 @Composable
 private fun LogMatchCount(count: Int) =
   Text(
-    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+    modifier = Modifier.padding(horizontal = Dimens.VeryLarge, vertical = Dimens.Large),
     text = Plurals.logsMatches(count, count),
     style = typography.labelMedium,
     color = colors.textSecondary,
@@ -350,7 +350,7 @@ private fun LogLines(
 }
 
 @Composable
-private fun LiveBar(live: LiveState, onAction: OnAction<LogsAction>) =
+internal fun LiveBar(live: LiveState, onAction: OnAction<LogsAction>) =
   CardColumn(modifier = Modifier.fillMaxWidth(), contentPadding = Zero) {
     Row(
       modifier =

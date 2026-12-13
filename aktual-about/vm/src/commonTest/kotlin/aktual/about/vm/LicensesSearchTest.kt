@@ -3,36 +3,36 @@ package aktual.about.vm
 import aktual.about.data.LicensesRepository
 import aktual.about.model.Apache2
 import aktual.about.model.ArtifactDetail
-import aktual.about.model.LicensesLoadState.Failure
 import aktual.about.model.LicensesLoadState.Success
-import aktual.about.vm.SearchLicensesState.Results
+import aktual.about.vm.LicensesState.Loaded
 import aktual.test.assertThatNextEmissionIsEqualTo
-import aktual.test.viewModelContext
+import aktual.test.unconfinedViewModelContext
 import app.cash.turbine.test
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
-class SearchLicensesViewModelTest {
+class LicensesSearchTest {
   private val repository = mockk<LicensesRepository>()
 
   private fun TestScope.buildViewModel(
-    artifacts: List<ArtifactDetail> = listOf(MANGO, KIWI, PLUM),
-  ): SearchLicensesViewModel {
+    artifacts: List<ArtifactDetail> = ALL,
+  ): LicensesViewModel {
     coEvery { repository.loadLicenses() } returns Success(artifacts)
-    return SearchLicensesViewModel(repository, viewModelContext = viewModelContext)
+    return LicensesViewModel(repository, viewModelContext = unconfinedViewModelContext)
   }
 
   @Test
-  fun `Blank query prompts for input`() = runTest {
+  fun `Blank query shows everything`() = runTest {
     val viewModel = buildViewModel()
 
-    viewModel.state.test {
-      assertThatNextEmissionIsEqualTo(NoQuery)
+    viewModel.licensesState.test {
+      assertThatNextEmissionIsEqualTo(Loaded(ALL.toImmutableList()))
       viewModel.setQuery("   ")
       advanceUntilIdle()
       expectNoEvents()
@@ -40,25 +40,15 @@ class SearchLicensesViewModelTest {
   }
 
   @Test
-  fun `Query matching nothing gives no results`() = runTest {
+  fun `Query matching nothing gives an empty list`() = runTest {
     val viewModel = buildViewModel()
 
-    viewModel.state.test {
-      assertThatNextEmissionIsEqualTo(NoQuery)
+    viewModel.licensesState.test {
+      assertThatNextEmissionIsEqualTo(Loaded(ALL.toImmutableList()))
       viewModel.setQuery("definitely not a library")
-      assertThatNextEmissionIsEqualTo(NoResults)
-    }
-  }
-
-  @Test
-  fun `Failing to load gives no results`() = runTest {
-    coEvery { repository.loadLicenses() } returns Failure("something broke")
-    val viewModel = SearchLicensesViewModel(repository, viewModelContext = viewModelContext)
-
-    viewModel.state.test {
-      assertThatNextEmissionIsEqualTo(NoQuery)
-      viewModel.setQuery("mango")
-      assertThatNextEmissionIsEqualTo(NoResults)
+      assertThatNextEmissionIsEqualTo(
+        Loaded(persistentListOf(), query = "definitely not a library"),
+      )
     }
   }
 
@@ -66,10 +56,10 @@ class SearchLicensesViewModelTest {
   fun `Matches names case-insensitively`() = runTest {
     val viewModel = buildViewModel()
 
-    viewModel.state.test {
-      assertThatNextEmissionIsEqualTo(NoQuery)
+    viewModel.licensesState.test {
+      assertThatNextEmissionIsEqualTo(Loaded(ALL.toImmutableList()))
       viewModel.setQuery(" MANGO ")
-      assertThatNextEmissionIsEqualTo(Results("MANGO", persistentListOf(MANGO)))
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(MANGO), query = "MANGO"))
     }
   }
 
@@ -77,17 +67,17 @@ class SearchLicensesViewModelTest {
   fun `Matches artifact, version and license`() = runTest {
     val viewModel = buildViewModel()
 
-    viewModel.state.test {
-      assertThatNextEmissionIsEqualTo(NoQuery)
+    viewModel.licensesState.test {
+      assertThatNextEmissionIsEqualTo(Loaded(ALL.toImmutableList()))
 
       viewModel.setQuery("com.fruit:kiwi")
-      assertThatNextEmissionIsEqualTo(Results("com.fruit:kiwi", persistentListOf(KIWI)))
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(KIWI), query = "com.fruit:kiwi"))
 
       viewModel.setQuery("7.8.9")
-      assertThatNextEmissionIsEqualTo(Results("7.8.9", persistentListOf(PLUM)))
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(PLUM), query = "7.8.9"))
 
       viewModel.setQuery("mit license")
-      assertThatNextEmissionIsEqualTo(Results("mit license", persistentListOf(KIWI)))
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(KIWI), query = "mit license"))
     }
   }
 
@@ -96,10 +86,10 @@ class SearchLicensesViewModelTest {
     val byGroup = MANGO.copy(groupId = "com.plum", artifactId = "other", name = "Other")
     val viewModel = buildViewModel(listOf(byGroup, PLUM))
 
-    viewModel.state.test {
-      assertThatNextEmissionIsEqualTo(NoQuery)
+    viewModel.licensesState.test {
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(byGroup, PLUM)))
       viewModel.setQuery("plum")
-      assertThatNextEmissionIsEqualTo(Results("plum", persistentListOf(PLUM, byGroup)))
+      assertThatNextEmissionIsEqualTo(Loaded(persistentListOf(PLUM, byGroup), query = "plum"))
     }
   }
 
@@ -121,5 +111,7 @@ class SearchLicensesViewModelTest {
       )
 
     val PLUM = MANGO.copy(artifactId = "plum", name = "Plum", version = "7.8.9")
+
+    val ALL = listOf(MANGO, KIWI, PLUM)
   }
 }

@@ -1,7 +1,6 @@
 package aktual.about.ui.logs
 
 import aktual.about.model.LogFile
-import aktual.about.vm.logs.LiveState
 import aktual.about.vm.logs.LogEntriesState
 import aktual.about.vm.logs.LogExportScope
 import aktual.about.vm.logs.LogExportScope.Day
@@ -23,10 +22,12 @@ import aktual.core.ui.ButtonShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParameters
+import aktual.core.ui.Dimens
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.SectionLabel
 import aktual.core.ui.plainTextClipEntry
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
@@ -48,12 +49,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -96,7 +95,6 @@ internal fun LogsWideScaffold(
   Column(modifier = modifier.fillMaxSize().background(colors.backgroundPage).imePadding()) {
     WideToolbar(
       initialQuery = filters.query,
-      live = loaded?.live ?: None,
       onExport = { showExport = true },
       onAction = onAction,
     )
@@ -112,6 +110,11 @@ internal fun LogsWideScaffold(
           is Loaded -> if (loaded != null) WideTable(loaded, onAction)
         }
       }
+    }
+
+    // Same bar as the phone layout, so live mode looks the same on both
+    if (loaded != null && loaded.live != None) {
+      LiveBar(loaded.live, onAction)
     }
   }
 
@@ -135,14 +138,16 @@ internal fun LogsWideScaffold(
 @Composable
 private fun WideToolbar(
   initialQuery: String,
-  live: LiveState,
   onExport: () -> Unit,
   onAction: OnAction<LogsAction>,
 ) =
   Row(
-    modifier = Modifier.fillMaxWidth().height(topAppBarHeight()).padding(start = 4.dp, end = 12.dp),
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(topAppBarHeight())
+        .padding(start = Dimens.Medium, end = Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
   ) {
     NavBackIconButton { onAction(NavBack) }
     Text(
@@ -157,25 +162,6 @@ private fun WideToolbar(
       showBorder = true,
       clearable = true,
     )
-
-    if (live != None) {
-      val isFollowing = live == Following
-      Row(
-        verticalAlignment = CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        Box(
-          modifier =
-            Modifier.size(8.dp)
-              .background(
-                if (isFollowing) colors.numberPositive else colors.textTertiary,
-                CircleShape,
-              ),
-        )
-        Text(text = Strings.logsLive, style = typography.labelLarge, color = colors.textSecondary)
-      }
-      LiveButton(isFollowing, onAction)
-    }
 
     AktualButton(
       kind = Primary,
@@ -198,8 +184,8 @@ private fun WideSidebar(
         .fillMaxHeight()
         .background(colors.cardBackground)
         .verticalScrollWithBar()
-        .padding(horizontal = 12.dp, vertical = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(20.dp),
+        .padding(horizontal = Dimens.VeryLarge, vertical = Dimens.Huge),
+    verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
   ) {
     if (files is Loaded) {
       SidebarSection(Strings.logsFiles) {
@@ -223,13 +209,13 @@ private fun WideSidebar(
     SidebarSection(Strings.logsTags) {
       if (filters.tags.isEmpty()) {
         Text(
-          modifier = Modifier.padding(horizontal = 8.dp),
+          modifier = Modifier.padding(horizontal = Dimens.Large),
           text = Strings.logsTagsHint,
           style = typography.labelMedium,
           color = colors.textTertiary,
         )
       } else {
-        AnimatedFlowRow(modifier = Modifier.padding(horizontal = 4.dp)) {
+        AnimatedFlowRow(modifier = Modifier.padding(horizontal = Dimens.Medium)) {
           for (tag in filters.tags) {
             item(key = tag) {
               Chip(
@@ -248,14 +234,8 @@ private fun WideSidebar(
 
 @Composable
 private fun SidebarSection(title: String, content: @Composable () -> Unit) =
-  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    Text(
-      modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
-      text = title,
-      style = typography.labelMedium,
-      fontWeight = SemiBold,
-      color = colors.textSecondary,
-    )
+  Column(verticalArrangement = Arrangement.spacedBy(Dimens.Small)) {
+    SectionLabel(title, Modifier.padding(horizontal = Dimens.Medium))
     content()
   }
 
@@ -275,7 +255,7 @@ private fun SidebarFile(
           ButtonShape,
         )
         .clickable { onAction(OpenDay(file.date)) }
-        .padding(horizontal = 8.dp),
+        .padding(horizontal = Dimens.Large),
     verticalAlignment = CenterVertically,
   ) {
     Text(
@@ -301,7 +281,7 @@ private fun WideTable(state: LogEntriesState.Loaded, onAction: OnAction<LogsActi
         Modifier.fillMaxWidth()
           .height(32.dp)
           .background(colors.tableHeaderBackground)
-          .padding(horizontal = 16.dp),
+          .padding(horizontal = Dimens.Huge),
       verticalAlignment = CenterVertically,
     ) {
       HeaderCell(Strings.logsColumnTime, TimeWidth)
@@ -362,7 +342,7 @@ private fun WideRows(
             .height(28.dp)
             .background(background)
             .clickable { onSelect(line) }
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Dimens.Huge),
         verticalAlignment = CenterVertically,
       ) {
         MonoCell(line.timestamp.time.timeString(), TimeWidth, colors.textSecondary)
@@ -395,7 +375,7 @@ private fun RowScope.MonoCell(
     modifier =
       (if (width == null) Modifier.weight(1f) else Modifier.width(width))
         .then(modifier)
-        .padding(end = 12.dp),
+        .padding(end = Dimens.VeryLarge),
     text = text,
     color = color,
     style = LocalTextStyle.current.tabular(),
@@ -412,7 +392,7 @@ private fun DetailPane(line: LogLine?) {
   Column(modifier = Modifier.fillMaxWidth().height(168.dp).background(colors.cardBackground)) {
     if (line == null) {
       Text(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(Dimens.Huge),
         text = Strings.logsSelectLine,
         style = typography.labelMedium,
         color = colors.textTertiary,
@@ -423,12 +403,13 @@ private fun DetailPane(line: LogLine?) {
     SelectionContainer {
       Column {
         Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+          modifier =
+            Modifier.fillMaxWidth().padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
           verticalAlignment = CenterVertically,
         ) {
           Row(
             modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
             verticalAlignment = CenterVertically,
           ) {
             Text(
@@ -463,7 +444,7 @@ private fun DetailPane(line: LogLine?) {
           modifier =
             Modifier.fillMaxSize()
               .verticalScroll(rememberScrollState())
-              .padding(horizontal = 16.dp, vertical = 10.dp),
+              .padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
           text = line.message,
           color = line.priority.messageColor(colors),
           fontFamily = Monospace,

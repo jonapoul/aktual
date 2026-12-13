@@ -9,7 +9,9 @@ import kotlinx.collections.immutable.toImmutableList
 sealed interface LicensesState {
   data object Loading : LicensesState
 
-  data class Loaded(val artifacts: ImmutableList<ArtifactDetail>) : LicensesState
+  /** [query] is the trimmed search the [artifacts] were filtered by, empty when not searching */
+  data class Loaded(val artifacts: ImmutableList<ArtifactDetail>, val query: String = "") :
+    LicensesState
 
   data object NoneFound : LicensesState
 
@@ -36,6 +38,25 @@ internal fun LicensesState.Loaded.sortedBy(sorting: LicenseSorting) =
             .toImmutableList(),
       )
   }
+
+internal fun LicensesState.Loaded.filteredBy(query: String): LicensesState.Loaded {
+  val trimmed = query.trim()
+  if (trimmed.isEmpty()) return this
+
+  // Artifacts matching by name come before those only matching on other fields
+  val matching =
+    artifacts
+      .filter { it.matches(trimmed) }
+      .sortedBy { !it.displayName().contains(trimmed, ignoreCase = true) }
+
+  return copy(artifacts = matching.toImmutableList(), query = trimmed)
+}
+
+private fun ArtifactDetail.matches(query: String): Boolean =
+  displayName().contains(query, ignoreCase = true) ||
+    "$groupId:$artifactId".contains(query, ignoreCase = true) ||
+    version.contains(query, ignoreCase = true) ||
+    licenseName()?.contains(query, ignoreCase = true) == true
 
 internal fun ArtifactDetail.displayName(): String = name ?: artifactId
 

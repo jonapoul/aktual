@@ -2,7 +2,6 @@ package aktual.about.ui
 
 import aktual.about.ui.info.InfoScreen
 import aktual.about.ui.licenses.LicensesScreen
-import aktual.about.ui.licenses.search.SearchLicensesScreen
 import aktual.about.ui.logs.LogDayScreen
 import aktual.about.ui.logs.LogsScreen
 import aktual.about.ui.storage.ManageStorageScreen
@@ -21,8 +20,6 @@ import aktual.core.nav.ManageStorageNavRoute
 import aktual.core.nav.ManageStorageNavigator
 import aktual.core.nav.NavEntryContributor
 import aktual.core.nav.NavStack
-import aktual.core.nav.SearchLicensesNavRoute
-import aktual.core.nav.SearchLicensesNavigator
 import aktual.di.AppScope
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -45,11 +42,7 @@ class AboutNavEntryContributor : NavEntryContributor {
 
     entry<LogDayNavRoute> { route -> LogDayScreen(date = route.date, back = BackNavigator(stack)) }
 
-    entry<LicensesNavRoute> {
-      LicensesScreen(back = BackNavigator(stack), toSearch = SearchLicensesNavigator(stack))
-    }
-
-    entry<SearchLicensesNavRoute> { SearchLicensesScreen(BackNavigator(stack)) }
+    entry<LicensesNavRoute> { LicensesScreen(back = BackNavigator(stack)) }
 
     entry<ManageStorageNavRoute> {
       ManageStorageScreen(

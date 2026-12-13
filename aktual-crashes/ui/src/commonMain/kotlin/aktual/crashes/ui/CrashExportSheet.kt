@@ -17,11 +17,10 @@ import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.ExportTargetRow
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.SheetPage
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +32,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun CrashExportSheet(
@@ -60,12 +58,7 @@ private fun CrashExportSheetContent(
 ) {
   var includeLogs by remember { mutableStateOf(true) }
 
-  Column(
-    modifier = modifier.fillMaxWidth().padding(horizontal = Dimens.Huge).padding(bottom = 24.dp),
-    verticalArrangement = spacedBy(Dimens.Huge),
-  ) {
-    Text(text = Strings.crashesExportTitle, style = typography.headlineSmall)
-
+  SheetPage(title = Strings.crashesExportTitle, modifier = modifier) {
     Column(verticalArrangement = spacedBy(Dimens.Large)) {
       Text(
         text = Strings.commonWhatToInclude,

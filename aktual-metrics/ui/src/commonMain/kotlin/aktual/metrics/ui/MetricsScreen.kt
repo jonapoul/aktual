@@ -33,6 +33,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
+import aktual.core.ui.tabular
 import aktual.metrics.vm.MetricsState
 import aktual.metrics.vm.MetricsViewModel
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
@@ -67,6 +67,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
@@ -115,7 +116,7 @@ internal fun MetricsScaffold(
       Column(modifier = Modifier.hazedTopBarContent(hazeState, innerPadding)) {
         HazedTopBarSpacing(hazeState, innerPadding)
         PullToRefreshBox(
-          modifier = Modifier.padding(8.dp),
+          modifier = Modifier.padding(Dimens.Large),
           contentAlignment = Center,
           onRefresh = { onAction(Refresh) },
           isRefreshing = state is Loading,
@@ -159,7 +160,7 @@ private fun LoadingContent(modifier: Modifier = Modifier) {
 
     Column(modifier = dataModifier) {
       ShimmerLine(typography.titleLarge, Modifier.fillMaxWidth(fraction = 0.3f))
-      VerticalSpacer(10.dp)
+      VerticalSpacer(Dimens.Large)
       repeat(times = MEMORY_ROWS) { LoadingRow() }
     }
   }
@@ -173,8 +174,8 @@ private fun LoadingRow(modifier: Modifier = Modifier) {
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = CenterVertically,
   ) {
-    ShimmerLine(typography.bodyLarge, Modifier.fillMaxWidth(fraction = 0.35f))
-    ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.3f))
+    ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.35f))
+    ShimmerLine(typography.bodyMedium.tabular(), Modifier.fillMaxWidth(fraction = 0.3f))
   }
 }
 
@@ -230,13 +231,9 @@ private fun SuccessContent(
 
     item {
       Column(modifier = dataModifier) {
-        Text(
-          text = Strings.metricsMemory,
-          fontWeight = Bold,
-          style = typography.titleLarge,
-        )
+        Text(text = Strings.metricsMemory, style = typography.titleLarge)
 
-        VerticalSpacer(10.dp)
+        VerticalSpacer(Dimens.Large)
 
         with(state.memory) {
           SuccessContentRow(title = Strings.metricsMemoryRss, value = rss.toString())
@@ -255,23 +252,24 @@ private fun SuccessContent(
   }
 }
 
+// Every unit from the largest non-zero one down, e.g. "2h 0m 5s"
 @Composable
-private fun formatted(duration: Duration): String =
-  remember(duration) {
-    val d = duration.inWholeDays
-    val h = duration.inWholeHours % 24
-    val m = duration.inWholeMinutes % 60
-    val s = duration.inWholeSeconds % 60
+private fun formatted(duration: Duration, withSeconds: Boolean = true): String {
+  val days = Strings.metricsDays(duration.inWholeDays.toInt())
+  val hours = Strings.metricsHours((duration.inWholeHours % 24).toInt())
+  val minutes = Strings.metricsMinutes((duration.inWholeMinutes % 60).toInt())
+  val seconds = Strings.metricsSeconds((duration.inWholeSeconds % 60).toInt())
+  val parts =
     when {
-      d >= 1 -> "${d}d ${h}h ${m}m ${s}s"
-      h >= 1 -> "${h}h ${m}m ${s}s"
-      m >= 1 -> "${m}m ${s}s"
-      s >= 1 -> "${s}s"
-      else -> "0s"
+      duration >= 1.days -> listOf(days, hours, minutes, seconds)
+      duration >= 1.hours -> listOf(hours, minutes, seconds)
+      duration >= 1.minutes -> listOf(minutes, seconds)
+      else -> listOf(seconds)
     }
-  }
+  return (if (withSeconds || parts.size == 1) parts else parts.dropLast(1)).joinToString(" ")
+}
 
-private val VERTICAL_SPACING = 8.dp
+private val VERTICAL_SPACING = Dimens.Large
 private const val MEMORY_ROWS = 5
 
 private val TIMESTAMP_FORMAT = DateTimeComponents.Format {
@@ -296,12 +294,18 @@ private fun formatted(instant: Instant): String {
     produceState(Duration.ZERO, instant) {
       while (true) {
         value = clock.now() - instant
-        delay(1.seconds)
+        // Shown to the minute, so there's no need to tick every second
+        delay(1.minutes)
       }
     }
 
-  val dt = formatted(elapsed)
-  return "$timestamp\n($dt ago)"
+  val ago =
+    if (elapsed < 1.minutes) {
+      Strings.metricsJustNow
+    } else {
+      Strings.metricsAgo(formatted(elapsed, withSeconds = false))
+    }
+  return "$timestamp\n($ago)"
 }
 
 /** Keep in sync with [LoadingRow] */
@@ -311,15 +315,14 @@ private fun SuccessContentRow(title: String, value: String, modifier: Modifier =
     Text(
       modifier = Modifier.weight(1f),
       text = title,
-      style = typography.bodyLarge,
-      fontWeight = Bold,
+      style = typography.bodyMedium,
+      color = colors.textSecondary,
       textAlign = Start,
     )
     Text(
       modifier = Modifier.weight(1f),
       text = value,
-      style = typography.bodyMedium,
-      fontWeight = Normal,
+      style = typography.bodyMedium.tabular(),
       textAlign = End,
     )
   }

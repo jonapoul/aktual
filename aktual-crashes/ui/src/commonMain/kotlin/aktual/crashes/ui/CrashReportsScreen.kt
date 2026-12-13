@@ -27,9 +27,12 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RowShape
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.ShimmerBlock
+import aktual.core.ui.ShimmerLine
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.WavyBackground
+import aktual.core.ui.card
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
@@ -37,9 +40,11 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.normalButton
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
+import aktual.core.ui.tabular
 import aktual.crashes.vm.CrashReportsState
 import aktual.crashes.vm.CrashReportsViewModel
 import aktual.logging.CrashReport
+import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -51,6 +56,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -69,6 +75,9 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valentinilk.shimmer.Shimmer
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.persistentListOf
 
@@ -141,7 +150,7 @@ internal fun CrashReportsScaffold(
       Box(modifier = Modifier.hazedTopBarContent(hazeState, innerPadding)) {
         val contentPadding = hazedTopBarContentPadding(hazeState, innerPadding)
         when (state) {
-          Loading -> Unit
+          Loading -> ShimmerCrashReports(contentPadding)
           Empty -> SearchMessage(text = Strings.crashesEmpty, icon = AktualIcons.CheckCircle1)
           is Loaded -> CrashReportsList(state, contentPadding, listState, onAction)
         }
@@ -236,6 +245,7 @@ private fun CrashReportsSummary(count: Int, modifier: Modifier = Modifier) =
     )
   }
 
+/** Keep in sync with [ShimmerCrashReportItem] */
 @Composable
 private fun CrashReportItem(
   report: CrashReport,
@@ -243,18 +253,7 @@ private fun CrashReportItem(
   modifier: Modifier = Modifier,
 ) =
   Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .heightIn(min = 56.dp)
-        .normalButton(colors, RowShape)
-        .clickable(onClick = onClick)
-        .padding(
-          start = Dimens.VeryLarge,
-          end = Dimens.Medium,
-          top = Dimens.Large,
-          bottom = Dimens.Large,
-        ),
+    modifier = modifier.crashRow(colors, onClick),
     verticalAlignment = CenterVertically,
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
   ) {
@@ -282,7 +281,7 @@ private fun CrashReportItem(
       Row(horizontalArrangement = spacedBy(Dimens.Large)) {
         Text(
           text = report.timeLabel(),
-          style = typography.labelSmall,
+          style = typography.labelSmall.tabular(),
           color = colors.textTertiary,
         )
         Text(
@@ -299,6 +298,61 @@ private fun CrashReportItem(
       tint = colors.textTertiary,
     )
   }
+
+private fun Modifier.crashRow(colors: Colors, onClick: (() -> Unit)? = null) =
+  fillMaxWidth()
+    .heightIn(min = 56.dp)
+    .normalButton(colors, RowShape)
+    .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+    .padding(
+      start = Dimens.VeryLarge,
+      end = Dimens.Medium,
+      top = Dimens.Large,
+      bottom = Dimens.Large,
+    )
+
+@Composable
+private fun ShimmerCrashReports(contentPadding: PaddingValues) {
+  val shimmer = rememberShimmer(Window)
+  Column(
+    modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = Dimens.Large),
+    verticalArrangement = spacedBy(Dimens.Medium),
+  ) {
+    ShimmerCrashReportsSummary(shimmer, Modifier.padding(vertical = Dimens.Huge))
+    repeat(times = 4) { ShimmerCrashReportItem(shimmer) }
+  }
+}
+
+/** Keep in sync with [CrashReportsSummary] */
+@Composable
+private fun ShimmerCrashReportsSummary(shimmer: Shimmer, modifier: Modifier = Modifier) =
+  Column(
+    modifier = modifier.fillMaxWidth().card(colors).padding(Dimens.VeryLarge).shimmer(shimmer),
+    verticalArrangement = spacedBy(Dimens.Medium),
+  ) {
+    ShimmerLine(typography.labelMedium, Modifier.fillMaxWidth(fraction = 0.3f))
+    ShimmerLine(typography.headlineMedium, Modifier.fillMaxWidth(fraction = 0.4f))
+    ShimmerLine(typography.labelMedium, Modifier.fillMaxWidth(fraction = 0.5f))
+  }
+
+/** Keep in sync with [CrashReportItem] */
+@Composable
+private fun ShimmerCrashReportItem(shimmer: Shimmer) =
+  Row(
+    modifier = Modifier.crashRow(colors).shimmer(shimmer),
+    verticalAlignment = CenterVertically,
+    horizontalArrangement = spacedBy(Dimens.VeryLarge),
+  ) {
+    ShimmerBlock(Modifier.size(IconSize))
+    Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
+      ShimmerLine(typography.bodyMedium, Modifier.fillMaxWidth(fraction = 0.5f))
+      ShimmerLine(typography.labelSmall, Modifier.fillMaxWidth(fraction = 0.8f))
+      ShimmerLine(typography.labelSmall, Modifier.fillMaxWidth(fraction = 0.4f))
+    }
+    ShimmerBlock(Modifier.size(IconSize))
+  }
+
+private val IconSize = 24.dp
 
 @Composable
 internal fun CrashDeleteDialog(
@@ -337,4 +391,5 @@ private class CrashReportsProvider :
       ),
     ),
     Empty,
+    Loading,
   )

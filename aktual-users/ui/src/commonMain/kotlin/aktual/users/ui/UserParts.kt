@@ -5,6 +5,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipColors
 import aktual.core.ui.ChipDefaults
+import aktual.core.ui.Dimens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,5 +58,5 @@ internal val NameStyle
 internal val UserNameStyle
   @Composable @ReadOnlyComposable get() = typography.bodySmall
 
-internal val RowPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
+internal val RowPadding = PaddingValues(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge)
 internal val AvatarSize = 36.dp

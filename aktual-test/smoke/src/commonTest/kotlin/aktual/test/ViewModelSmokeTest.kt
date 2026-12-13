@@ -2,7 +2,6 @@ package aktual.test
 
 import aktual.about.vm.AboutViewModel
 import aktual.about.vm.LicensesViewModel
-import aktual.about.vm.SearchLicensesViewModel
 import aktual.account.vm.BootstrapViewModel
 import aktual.account.vm.ChangePasswordViewModel
 import aktual.account.vm.LoginViewModel
@@ -308,8 +307,6 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test
   fun inspectTheme() =
     testAssistedVM<InspectThemeViewModel, InspectThemeViewModel.Factory> { create(DarkColors.id) }
-
-  @Test fun searchLicenses() = testVm<SearchLicensesViewModel>()
 
   @Test
   fun searchTheme() =

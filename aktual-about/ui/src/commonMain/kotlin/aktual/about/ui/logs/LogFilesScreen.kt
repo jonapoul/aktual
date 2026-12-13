@@ -20,6 +20,8 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
+import aktual.core.ui.Chip
+import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
@@ -30,6 +32,7 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RowShape
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.SectionLabel
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.SwipeAction
@@ -63,7 +66,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -77,6 +79,7 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.persistentListOf
@@ -200,7 +203,7 @@ private fun LogFilesSummary(state: LogFilesState.Loaded, modifier: Modifier = Mo
       style = typography.labelMedium,
       color = colors.textSecondary,
     )
-    Row(verticalAlignment = Bottom, horizontalArrangement = spacedBy(8.dp)) {
+    Row(verticalAlignment = Bottom, horizontalArrangement = spacedBy(Dimens.Large)) {
       val count = state.files.size
       Text(
         text = Plurals.logsSummaryFiles(count, count),
@@ -289,13 +292,11 @@ private fun LogFileItem(
     }
 
     if (file.errorCount > 0) {
-      Text(
-        modifier =
-          Modifier.background(colors.errorBackground, RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+      Chip(
         text = Plurals.logsErrors(file.errorCount, file.errorCount),
-        style = typography.labelSmall,
-        color = colors.errorText,
+        colors = ChipDefaults.colors(colors.errorBackground, colors.errorText),
+        size = Small,
+        textStyle = typography.labelSmall,
       )
     }
 
@@ -306,40 +307,30 @@ private fun LogFileItem(
     )
   }
 
-@Composable
-private fun LogFilesDailyHeader() =
-  Text(
-    modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Medium),
-    text = Strings.logsDailyHeader,
-    style = typography.labelLarge,
-    color = colors.textSecondary,
-  )
+@Composable private fun LogFilesDailyHeader() = SectionLabel(Strings.logsDailyHeader)
 
 @Composable
-private fun ShimmerLogFiles(contentPadding: PaddingValues) =
+private fun ShimmerLogFiles(contentPadding: PaddingValues) {
+  val shimmer = rememberShimmer(Window)
   Column(
     modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = Dimens.Large),
     verticalArrangement = spacedBy(Dimens.Medium),
   ) {
-    ShimmerLogFilesSummary(Modifier.padding(vertical = Dimens.Huge))
+    ShimmerLogFilesSummary(shimmer, Modifier.padding(vertical = Dimens.Huge))
     LogFilesDailyHeader()
-    repeat(times = 6) { ShimmerLogFileItem() }
+    repeat(times = 6) { ShimmerLogFileItem(shimmer) }
   }
+}
 
 /** Keep in sync with [LogFilesSummary] */
 @Composable
-private fun ShimmerLogFilesSummary(modifier: Modifier = Modifier) =
+private fun ShimmerLogFilesSummary(shimmer: Shimmer, modifier: Modifier = Modifier) =
   Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .card(colors)
-        .padding(Dimens.VeryLarge)
-        .shimmer(rememberShimmer(Window)),
+    modifier = modifier.fillMaxWidth().card(colors).padding(Dimens.VeryLarge).shimmer(shimmer),
     verticalArrangement = spacedBy(Dimens.Medium),
   ) {
     ShimmerLine(typography.labelMedium, Modifier.fillMaxWidth(fraction = 0.3f))
-    Row(verticalAlignment = Bottom, horizontalArrangement = spacedBy(8.dp)) {
+    Row(verticalAlignment = Bottom, horizontalArrangement = spacedBy(Dimens.Large)) {
       ShimmerLine(typography.headlineMedium, Modifier.width(ShimmerCountWidth))
       ShimmerLine(typography.bodyMedium, Modifier.width(ShimmerSizeWidth))
     }
@@ -348,9 +339,9 @@ private fun ShimmerLogFilesSummary(modifier: Modifier = Modifier) =
 
 /** Keep in sync with [LogFileItem] */
 @Composable
-private fun ShimmerLogFileItem() =
+private fun ShimmerLogFileItem(shimmer: Shimmer) =
   Row(
-    modifier = Modifier.logFileRow(colors).shimmer(rememberShimmer(Window)),
+    modifier = Modifier.logFileRow(colors).shimmer(shimmer),
     verticalAlignment = CenterVertically,
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
   ) {
@@ -362,6 +353,7 @@ private fun ShimmerLogFileItem() =
         Modifier.fillMaxWidth(fraction = 0.6f),
       )
     }
+    ShimmerBlock(Modifier.size(ShimmerIconSize))
   }
 
 private fun Modifier.logFileRow(colors: Colors, onClick: (() -> Unit)? = null) =

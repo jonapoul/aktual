@@ -7,6 +7,7 @@ import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.DialogTextButton
+import aktual.core.ui.Dimens
 import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.PreviewWithColors
 import aktual.theme.Colors
@@ -19,7 +20,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 @Composable
@@ -45,13 +45,13 @@ internal fun CheckUpdatesLoadingDialogContent(
     title = null,
     content = {
       Row(
-        modifier = Modifier.padding(vertical = 15.dp),
+        modifier = Modifier.padding(vertical = Dimens.Huge),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = CenterVertically,
       ) {
         AktualProgressIndicator()
 
-        HorizontalSpacer(15.dp)
+        HorizontalSpacer(Dimens.Huge)
 
         Text(text = Strings.infoCheckingUpdatesLoading)
       }

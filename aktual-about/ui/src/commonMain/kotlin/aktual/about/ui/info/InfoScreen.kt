@@ -8,7 +8,6 @@ import aktual.core.icons.Cloud
 import aktual.core.icons.material.Apps
 import aktual.core.icons.material.Build
 import aktual.core.icons.material.MaterialIcons
-import aktual.core.icons.material.OpenInNew
 import aktual.core.l10n.Drawables
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
@@ -19,10 +18,8 @@ import aktual.core.nav.LogsNavigator
 import aktual.core.nav.ManageStorageNavigator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
-import aktual.core.ui.CardColumn
 import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
@@ -34,33 +31,29 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.RounderCardShape
+import aktual.core.ui.SettingDivider
 import aktual.core.ui.TabletPreview
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isCompactWidth
-import aktual.core.ui.padding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +61,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -182,7 +174,7 @@ private fun InfoScreenContent(
           .padding(contentPadding)
           .padding(Dimens.Large),
       horizontalAlignment = CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+      verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
     ) {
       InfoHeader(buildState.year, contentModifier)
       InfoBuildState(buildState, onAction, contentModifier)
@@ -197,19 +189,19 @@ private fun InfoHeader(year: Int, modifier: Modifier = Modifier) {
   CardRow(
     modifier = modifier.fillMaxWidth(),
     shape = RounderCardShape,
-    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+    contentPadding = PaddingValues(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge),
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = CenterVertically,
   ) {
     val appName = Strings.appName
 
     Image(
-      modifier = Modifier.size(50.dp),
+      modifier = Modifier.size(48.dp),
       painter = Drawables.appIcon192,
       contentDescription = appName,
     )
 
-    HorizontalSpacer(10.dp)
+    HorizontalSpacer(Dimens.VeryLarge)
 
     Column(
       horizontalAlignment = CenterHorizontally,
@@ -233,99 +225,40 @@ private fun InfoBuildState(
   onAction: OnAction<InfoAction>,
   modifier: Modifier = Modifier,
 ) {
-  CardColumn(
-    modifier = modifier,
-    shape = RounderCardShape,
-    contentPadding = Dimens.Large.padding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
-  ) {
-    BuildStateItem(
+  InfoSection(Strings.infoSectionBuild, modifier) {
+    InfoRow(
       icon = MaterialIcons.Apps,
       title = Strings.infoAppVersion,
-      subtitle = buildState.versions.app,
+      value = buildState.versions.app,
+      isExternal = true,
       onClick = { onAction(OpenUrl(buildState.appSourceUrl)) },
     )
-
-    BuildStateItem(
+    SettingDivider()
+    InfoRow(
       modifier = Modifier.testTag(Tags.ServerVersionText),
       icon = AktualIcons.Cloud,
       title = Strings.infoServerVersion,
-      subtitle = buildState.versions.server ?: Strings.commonUnknown,
+      value = buildState.versions.server ?: Strings.commonUnknown,
+      isExternal = true,
       onClick = { onAction(OpenUrl(buildState.serverSourceUrl)) },
     )
-
-    BuildStateItem(
+    SettingDivider()
+    InfoRow(
       icon = AktualIcons.Calendar3,
       title = Strings.infoDate,
-      subtitle = buildState.buildDate,
+      value = buildState.buildDate,
     )
 
     buildState.buildType?.let { buildType ->
-      BuildStateItem(
+      SettingDivider()
+      InfoRow(
         icon = MaterialIcons.Build,
         title = Strings.infoBuildType,
-        subtitle = buildType,
+        value = buildType,
       )
     }
   }
 }
-
-@Composable
-private fun BuildStateItem(
-  icon: ImageVector,
-  title: String,
-  subtitle: String,
-  modifier: Modifier = Modifier,
-  onClick: (() -> Unit)? = null,
-) {
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .height(ItemHeight)
-        .clickable(
-          enabled = onClick != null,
-          role = Button,
-          onClick = { onClick?.invoke() },
-        )
-        .padding(horizontal = ItemPadding),
-    verticalAlignment = CenterVertically,
-  ) {
-    Icon(
-      modifier = Modifier.padding(ItemPadding),
-      imageVector = icon,
-      contentDescription = title,
-      tint = colors.pillText,
-    )
-
-    Column(modifier = Modifier.weight(1f).padding(ItemPadding)) {
-      Text(
-        modifier = Modifier.testTag(Tags.BuildStateItemTitle),
-        text = title,
-        style = typography.bodyLarge,
-        color = colors.pillText,
-      )
-      Text(
-        modifier = Modifier.testTag(Tags.BuildStateItemValue),
-        text = subtitle,
-        style = typography.labelMedium,
-        color = colors.textTertiary,
-      )
-    }
-
-    if (onClick != null) {
-      Icon(
-        modifier = Modifier.padding(ItemPadding),
-        imageVector = MaterialIcons.OpenInNew,
-        contentDescription = null,
-        tint = colors.pillText,
-      )
-    }
-  }
-}
-
-private val ItemPadding = 8.dp
-private val ItemHeight = 50.dp
 
 @PortraitPreview
 @LandscapePreview
