@@ -1,11 +1,18 @@
 package aktual.budget.reports.components
 
 import aktual.budget.reports.vm.CustomMetric
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.ReceiptLong
+import aktual.core.l10n.Strings
 import aktual.core.model.Percent
+import aktual.core.ui.AktualDropdownMenu
+import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.fontFamily
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.Dimens
+import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.formattedText
 import aktual.core.ui.isInPreview
 import androidx.compose.animation.AnimatedContent
@@ -16,32 +23,47 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
+import androidx.compose.ui.Alignment.Companion.CenterVertically
+import androidx.compose.ui.Alignment.Companion.TopStart
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.SegmentTick
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import com.patrykandpatrick.vico.compose.common.Fill
@@ -67,9 +89,9 @@ import kotlinx.coroutines.runBlocking
  * packages/desktop-client/src/components/reports/graphs/DonutGraph.tsx: one slice per group, or per
  * interval when grouped by interval. Slices come from [donutSlices], so none are negative.
  *
- * With a [selected] slice, it's pushed out, the others fade and its details show in the hole.
- * Tapping or hovering over another slice passes it to [onSelect], and tapping the selected one
- * drills down.
+ * With a [selected] slice, it grows with a bolder label, the others fade and its details show in
+ * the hole. Hovering over another slice passes it to [onSelect]. Tapping one selects it too, and
+ * offers to drill down from a menu by the tap.
  */
 @Composable
 internal fun CustomDonutChart(
@@ -92,63 +114,55 @@ internal fun CustomDonutChart(
   val emphasis = rememberEmphasis(slices.size, selected)
 
   val labelColor = colors.reportsInnerLabel
-  val label =
-    if (compact) {
-      null
-    } else {
-      PieChart.SliceLabel.Inside(
-        rememberTextComponent(
-          style =
-            TextStyle(color = labelColor, fontFamily = fontFamily, fontSize = textSizes.small),
-        ),
-      )
-    }
+  val label = rememberSliceLabel(labelColor, textSizes.small, FontWeight.Normal).takeIf { !compact }
+  val selectedLabel = rememberSliceLabel(labelColor, textSizes.large, FontWeight.Bold)
   val sliceProvider =
-    remember(slices, values, label, emphasis, selected != null) {
+    remember(slices, values, label, selectedLabel, emphasis, selected != null) {
       val total = values.sum()
       DonutSlices(
         colors = slices.map { it.color },
-        labels = values.map { value -> label?.takeIf { value / total >= LABEL_THRESHOLD } },
+        labels =
+          values.map { value ->
+            if (label != null && value / total >= LABEL_THRESHOLD) label to selectedLabel else null
+          },
         emphasis = emphasis,
         fadeOthers = selected != null,
       )
     }
-  val outerSize = remember(emphasis) { DonutOuter(emphasis) }
 
   val rotation = rememberPieRotationState()
   val haptics = LocalHapticFeedback.current
   val currentSelected by rememberUpdatedState(selected)
   val currentOnSelect by rememberUpdatedState(onSelect)
   val currentOnDrilldown by rememberUpdatedState(onDrilldown)
+  var menu by remember(slices) { mutableStateOf<DonutMenu?>(null) }
   val interactive = selected != null
   val pointerModifier =
     if (!interactive) {
       Modifier
     } else {
       Modifier.pointerInput(slices, values, rotation) {
-          val offset = SelectedOffset.toPx()
+          val grow = SelectedGrowth.toPx()
           detectTapGestures { tap ->
             val index =
-              donutSliceAt(tap, size.toSize(), values, rotation.angle, offset)
+              donutSliceAt(tap, size.toSize(), values, rotation.angle, grow)
                 ?: return@detectTapGestures
-            if (index == currentSelected) {
-              currentOnDrilldown?.invoke(slices[index].drilldown)
-            } else {
+            if (index != currentSelected) {
               haptics.performHapticFeedback(SegmentTick)
               currentOnSelect(index)
             }
+            if (currentOnDrilldown != null) menu = DonutMenu(index, tap)
           }
         }
         .pointerInput(values, rotation) {
-          val offset = SelectedOffset.toPx()
+          val grow = SelectedGrowth.toPx()
           awaitPointerEventScope {
             @Suppress("LoopWithTooManyJumpStatements")
             while (true) {
               val event = awaitPointerEvent()
               val change = event.changes.firstOrNull() ?: continue
-              if (event.type != Move || change.type != Mouse) continue
-              val index =
-                donutSliceAt(change.position, size.toSize(), values, rotation.angle, offset)
+              if (event.type != Move || change.type != Mouse || menu != null) continue
+              val index = donutSliceAt(change.position, size.toSize(), values, rotation.angle, grow)
               if (index != null && index != currentSelected) currentOnSelect(index)
             }
           }
@@ -156,6 +170,11 @@ internal fun CustomDonutChart(
     }
 
   BoxWithConstraints(modifier = modifier.then(pointerModifier), contentAlignment = Center) {
+    val sliceColors = slices.map { it.color }
+    Canvas(Modifier.fillMaxSize()) {
+      drawGrowth(values, sliceColors, emphasis, rotation.angle, fadeOthers = selected != null)
+    }
+
     PieChartHost(
       modifier = Modifier.fillMaxSize(),
       modelProducer = modelProducer,
@@ -164,16 +183,18 @@ internal fun CustomDonutChart(
       chart =
         rememberPieChart(
           sliceProvider = sliceProvider,
-          outerSize = outerSize,
+          outerSize = DonutOuter,
           innerSize = DonutHole,
           valueFormatter = PercentFormatter,
         ),
     )
 
     if (selected != null) {
-      val hole = (minOf(maxWidth, maxHeight) - SelectedOffset * 2) * HOLE_FRACTION
+      val hole =
+        (minOf(maxWidth, maxHeight) / 2 - SelectedGrowth) * HOLE_FRACTION -
+          SelectedGrowth * INWARD_GROWTH
       AnimatedContent(
-        modifier = Modifier.width(hole * DETAILS_WIDTH_FRACTION),
+        modifier = Modifier.width(hole * 2 * DETAILS_WIDTH_FRACTION),
         targetState = selected,
         transitionSpec = { fadeIn() togetherWith fadeOut() },
       ) { index ->
@@ -182,8 +203,123 @@ internal fun CustomDonutChart(
         }
       }
     }
+
+    menu?.let { shown ->
+      Box(Modifier.align(TopStart).offset { shown.position.round() }) {
+        AktualDropdownMenu(expanded = true, onDismissRequest = { menu = null }) {
+          slices.getOrNull(shown.index)?.let { slice ->
+            MenuHeader(
+              modifier = Modifier.padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
+              slice = slice,
+              metric = metric,
+              percent = Percent(values[shown.index], values.sum()),
+            )
+            HorizontalDivider(color = colors.menuBorder)
+          }
+          AktualDropdownMenuItem(
+            text = Strings.commonViewTransactions,
+            leadingIcon = MaterialIcons.ReceiptLong,
+            onClick = {
+              menu = null
+              slices.getOrNull(shown.index)?.let { onDrilldown?.invoke(it.drilldown) }
+            },
+          )
+        }
+      }
+    }
   }
 }
+
+// The tapped slice's details, above the drilldown menu's options
+@Composable
+private fun MenuHeader(
+  slice: CustomBar,
+  metric: CustomMetric,
+  percent: Percent,
+  modifier: Modifier = Modifier,
+) =
+  Row(modifier = modifier, verticalAlignment = CenterVertically) {
+    LegendDot(slice.color)
+    HorizontalSpacer(LegendDotGap)
+    Column {
+      Text(
+        text = slice.name,
+        style = typography.bodySmall,
+        color = colors.menuItemText,
+        maxLines = 2,
+        overflow = Ellipsis,
+      )
+      Row(verticalAlignment = CenterVertically) {
+        Text(
+          text = slice.amount.plotted(metric).formattedText(),
+          style = typography.bodyMedium,
+          color = colors.menuItemText,
+          fontWeight = FontWeight.Bold,
+        )
+        HorizontalSpacer(Dimens.Large)
+        Text(
+          text = percent.toString(PERCENT_DECIMALS),
+          style = typography.bodySmall,
+          color = colors.textTertiary,
+        )
+      }
+    }
+  }
+
+// Where a tap opened the drilldown menu, and the slice it was on
+private data class DonutMenu(val index: Int, val position: Offset)
+
+@Composable
+private fun rememberSliceLabel(color: Color, size: TextUnit, weight: FontWeight) =
+  PieChart.SliceLabel.Inside(
+    rememberTextComponent(
+      style =
+        TextStyle(color = color, fontFamily = fontFamily, fontSize = size, fontWeight = weight),
+    ),
+  )
+
+// Vico can't size one slice differently, so draw the extra width of each growing slice behind it,
+// out past the donut and in towards the hole
+private fun DrawScope.drawGrowth(
+  values: List<Double>,
+  colors: List<Color>,
+  emphasis: List<Animatable<Float, AnimationVector1D>>,
+  startAngle: Float,
+  fadeOthers: Boolean,
+) {
+  val total = values.sum()
+  if (total <= 0.0) return
+  val grow = SelectedGrowth.toPx()
+  val outer = size.minDimension / 2 - grow
+  val hole = outer * HOLE_FRACTION
+  var angle = startAngle
+  values.forEachIndexed { index, value ->
+    val sweep = (value / total * FULL_TURN).toFloat()
+    val amount = emphasis.getOrNull(index)?.value ?: 0f
+    if (amount > 0f) {
+      val color = colors[index].copy(alpha = sliceAlpha(amount, fadeOthers))
+      drawRing(color, angle, sweep, from = outer, to = outer + grow * amount)
+      drawRing(color, angle, sweep, from = hole - grow * INWARD_GROWTH * amount, to = hole)
+    }
+    angle += sweep
+  }
+}
+
+private fun DrawScope.drawRing(color: Color, start: Float, sweep: Float, from: Float, to: Float) {
+  val radius = (from + to) / 2
+  drawArc(
+    color = color,
+    startAngle = start,
+    sweepAngle = sweep,
+    useCenter = false,
+    topLeft = center - Offset(radius, radius),
+    size = Size(radius * 2, radius * 2),
+    style = Stroke(width = to - from),
+  )
+}
+
+private fun sliceAlpha(emphasis: Float, fadeOthers: Boolean): Float =
+  if (fadeOthers) lerp(FADED_ALPHA, 1f, emphasis) else 1f
 
 @Composable
 private fun SelectedDetails(
@@ -231,10 +367,10 @@ private fun rememberEmphasis(
 }
 
 // Builds each slice from its emphasis when drawn, so animating it only redraws the chart. Slices
-// are cached until their emphasis changes
+// are cached until their emphasis changes. Each label pair is the usual one and the selected one
 private class DonutSlices(
   private val colors: List<Color>,
-  private val labels: List<PieChart.SliceLabel?>,
+  private val labels: List<Pair<PieChart.SliceLabel, PieChart.SliceLabel>?>,
   private val emphasis: List<Animatable<Float, AnimationVector1D>>,
   private val fadeOthers: Boolean,
 ) : PieChart.SliceProvider {
@@ -249,45 +385,38 @@ private class DonutSlices(
     val i = index % colors.size
     val amount = emphasis.getOrNull(i)?.value ?: 0f
     cache[i]?.let { (cached, slice) -> if (cached == amount) return slice }
-    val alpha = if (fadeOthers) lerp(FADED_ALPHA, 1f, amount) else 1f
     val slice =
       PieChart.Slice(
-        fill = Fill(colors[i].copy(alpha = alpha)),
-        offsetFromCenter = SelectedOffset * amount,
-        label = labels[i],
+        fill = Fill(colors[i].copy(alpha = sliceAlpha(amount, fadeOthers))),
+        label = labels[i]?.let { (usual, bold) -> if (amount > HALF) bold else usual },
       )
     cache[i] = amount to slice
     return slice
   }
 }
 
-// Vico shrinks the donut by the furthest pushed-out slice. Grow it back by the same amount, so it
-// keeps one size while the selection animates
-private class DonutOuter(private val emphasis: List<Animatable<Float, AnimationVector1D>>) :
-  PieSize.Outer {
-  override fun getRadius(
-    context: MeasuringContext,
-    availableWidth: Float,
-    availableHeight: Float,
-  ): Float {
-    val furthest = emphasis.maxOfOrNull { it.value } ?: 0f
-    val offset = with(context) { SelectedOffset.pixels }
-    return minOf(availableWidth, availableHeight) / 2 - offset + offset * furthest
+// Leaves room around the donut for a selected slice to grow into
+private val DonutOuter =
+  object : PieSize.Outer {
+    override fun getRadius(
+      context: MeasuringContext,
+      availableWidth: Float,
+      availableHeight: Float,
+    ): Float = minOf(availableWidth, availableHeight) / 2 - with(context) { SelectedGrowth.pixels }
   }
-}
 
-// The slice under a point on a donut filling [size], or null in the hole or outside it. [offset] is
-// how far a selected slice is pushed out, which the donut leaves room for
+// The slice under a point on a donut filling [size], or null in the hole or outside it. [grow] is
+// how far a selected slice grows out, which the donut leaves room for
 internal fun donutSliceAt(
   point: Offset,
   size: Size,
   values: List<Double>,
   startAngle: Float,
-  offset: Float,
+  grow: Float,
 ): Int? {
   val center = size.center
   val outer = size.minDimension / 2
-  val hole = (outer - offset) * HOLE_FRACTION
+  val hole = (outer - grow) * HOLE_FRACTION - grow * INWARD_GROWTH
   val distance = (point - center).getDistance()
   return if (distance in hole..outer) sliceAt(point, center, values, startAngle) else null
 }
@@ -322,12 +451,17 @@ private val PercentFormatter = PieValueFormatter { context, value, _ ->
   "${(value / context.model.sum * 100).roundToInt()}%"
 }
 
-private val SelectedOffset: Dp = 8.dp
+private val SelectedGrowth: Dp = 8.dp
 private val EmphasisSpec = spring<Float>(stiffness = StiffnessMediumLow)
 
 private const val HOLE_FRACTION = 0.5f
 private const val FADED_ALPHA = 0.45f
 private const val PERCENT_DECIMALS = 1
+private const val FULL_TURN = 360.0
+private const val HALF = 0.5f
+
+// How far a selected slice grows in towards the hole, as a share of how far it grows out
+private const val INWARD_GROWTH = 0.5f
 
 // The widest text that fits inside the hole, as a share of its diameter
 private const val DETAILS_WIDTH_FRACTION = 0.8f

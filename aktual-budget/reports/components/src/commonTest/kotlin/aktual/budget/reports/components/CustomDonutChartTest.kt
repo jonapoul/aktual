@@ -58,16 +58,16 @@ class CustomDonutChartTest {
   fun `Points in the hole or outside the donut miss every slice`() {
     val size = Size(100f, 100f)
     val values = listOf(1.0, 1.0)
-    // Outer radius 50, and the hole is half of what's left after the 10px push-out
-    assertThat(donutSliceAt(Offset(50f, 50f), size, values, startAngle = -90f, offset = 10f))
+    // Outer radius 50. The hole is half of what's left after 10px of growth, less 5px grown inwards
+    assertThat(donutSliceAt(Offset(50f, 50f), size, values, startAngle = -90f, grow = 10f)).isNull()
+    assertThat(donutSliceAt(Offset(50f, 36f), size, values, startAngle = -90f, grow = 10f)).isNull()
+    assertThat(donutSliceAt(Offset(100f, 100f), size, values, startAngle = -90f, grow = 10f))
       .isNull()
-    assertThat(donutSliceAt(Offset(50f, 31f), size, values, startAngle = -90f, offset = 10f))
-      .isNull()
-    assertThat(donutSliceAt(Offset(100f, 100f), size, values, startAngle = -90f, offset = 10f))
-      .isNull()
-    assertThat(donutSliceAt(Offset(95f, 50f), size, values, startAngle = -90f, offset = 10f))
+    assertThat(donutSliceAt(Offset(55f, 35f), size, values, startAngle = -90f, grow = 10f))
       .isEqualTo(0)
-    assertThat(donutSliceAt(Offset(5f, 50f), size, values, startAngle = -90f, offset = 10f))
+    assertThat(donutSliceAt(Offset(95f, 50f), size, values, startAngle = -90f, grow = 10f))
+      .isEqualTo(0)
+    assertThat(donutSliceAt(Offset(5f, 50f), size, values, startAngle = -90f, grow = 10f))
       .isEqualTo(1)
   }
 
