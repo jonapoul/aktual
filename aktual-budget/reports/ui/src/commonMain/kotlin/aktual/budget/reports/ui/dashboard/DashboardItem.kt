@@ -39,6 +39,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -70,6 +72,7 @@ internal fun DashboardItem(
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
   isEditing: Boolean = false,
+  fillHeight: Boolean = false,
   canPin: Boolean = LocalCanPinReports.current,
   customReportNames: ImmutableMap<CustomReportId, String> = LocalCustomReportNames.current,
 ) {
@@ -85,6 +88,7 @@ internal fun DashboardItem(
     onAction = onAction,
     modifier = modifier,
     isEditing = isEditing,
+    fillHeight = fillHeight,
     canPin = canPin,
     customReportNames = customReportNames,
   )
@@ -100,6 +104,7 @@ private fun DashboardItem(
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
   isEditing: Boolean = false,
+  fillHeight: Boolean = false,
   canPin: Boolean = LocalCanPinReports.current,
   customReportNames: ImmutableMap<CustomReportId, String> = LocalCustomReportNames.current,
 ) {
@@ -110,7 +115,7 @@ private fun DashboardItem(
   // The Box keeps the modifier on one node, so a drag gesture survives editing starting
   Box(modifier = modifier) {
     if (isEditing) {
-      EditingReportCard(chartData = chartData, onAction = onAction)
+      EditingReportCard(chartData = chartData, onAction = onAction, fillHeight = fillHeight)
     } else {
       SwipeableReportCard(
         item = item,
@@ -122,6 +127,8 @@ private fun DashboardItem(
         onRename = { showRenameDialog = true },
         onDelete = { showDeleteDialog = true },
         canPin = canPin,
+        fillHeight = fillHeight,
+        modifier = if (fillHeight) Modifier.fillMaxSize() else Modifier,
       )
     }
   }
@@ -182,6 +189,7 @@ private fun SwipeableReportCard(
   onRename: () -> Unit,
   onDelete: () -> Unit,
   canPin: Boolean,
+  fillHeight: Boolean,
   modifier: Modifier = Modifier,
 ) {
   val colors = colors
@@ -251,6 +259,7 @@ private fun SwipeableReportCard(
         }
       },
       onAction = onAction,
+      fillHeight = fillHeight,
     )
   }
 }
@@ -260,10 +269,11 @@ private fun SwipeableReportCard(
 private fun EditingReportCard(
   chartData: ChartData?,
   onAction: OnAction<Action>,
+  fillHeight: Boolean,
   modifier: Modifier = Modifier,
 ) =
   Box(modifier = modifier) {
-    ReportCard(chartData = chartData, onClick = {}, onAction = onAction)
+    ReportCard(chartData = chartData, onClick = {}, onAction = onAction, fillHeight = fillHeight)
     Box(modifier = Modifier.matchParentSize().pointerInput(Unit) {})
   }
 
@@ -273,21 +283,28 @@ private fun ReportCard(
   chartData: ChartData?,
   onClick: () -> Unit,
   onAction: OnAction<Action>,
+  fillHeight: Boolean,
   modifier: Modifier = Modifier,
 ) =
   Box(
-    modifier = modifier.fillMaxWidth().wrapContentHeight().clickable(onClick = onClick),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier.wrapContentHeight())
+        .clickable(onClick = onClick),
   ) {
     if (chartData != null) {
       ReportChart(
         modifier =
-          Modifier.fillMaxWidth().dashboardItem(colors).padding(ChartPadding).height(ChartHeight),
+          Modifier.dashboardItem(colors)
+            .padding(ChartPadding)
+            .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier.height(ChartHeight)),
         data = chartData,
         compact = true,
         onAction = { onAction(Action.Chart(it)) },
       )
     } else {
-      ShimmerDashboardItem()
+      ShimmerDashboardItem(fillHeight = fillHeight)
     }
   }
 
