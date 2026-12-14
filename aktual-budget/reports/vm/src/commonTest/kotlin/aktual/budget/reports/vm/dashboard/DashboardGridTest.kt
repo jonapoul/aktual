@@ -21,7 +21,8 @@ class DashboardGridTest {
   fun `Empty rows above a widget are closed`() {
     val grid = dashboardGrid(listOf(item(A, x = 0, y = 0), item(B, x = 0, y = 7)))
 
-    assertThat(grid.placements).containsExactly(place(A, col = 0, row = 0), place(B, col = 0, row = 2))
+    assertThat(grid.placements)
+      .containsExactly(place(A, col = 0, row = 0), place(B, col = 0, row = 2))
     assertThat(grid.rows).isEqualTo(4)
   }
 
@@ -29,14 +30,15 @@ class DashboardGridTest {
   fun `A widget beside a gap moves up to the top`() {
     val grid = dashboardGrid(listOf(item(A, x = 0, y = 0), item(B, x = 4, y = 3)))
 
-    assertThat(grid.placements).containsExactly(place(A, col = 0, row = 0), place(B, col = 4, row = 0))
+    assertThat(grid.placements)
+      .containsExactly(place(A, col = 0, row = 0), place(B, col = 4, row = 0))
   }
 
   @Test
   fun `A widget doesn't jump over another one above it`() {
     val grid =
       dashboardGrid(
-        listOf(item(A, x = 0, y = 0, height = 1), item(B, x = 0, y = 1), item(C, x = 0, y = 5))
+        listOf(item(A, x = 0, y = 0, height = 1), item(B, x = 0, y = 1), item(C, x = 0, y = 5)),
       )
 
     assertThat(grid.placements)
@@ -51,7 +53,8 @@ class DashboardGridTest {
   fun `Overlapping widgets are pushed down`() {
     val grid = dashboardGrid(listOf(item(A, x = 0, y = 0), item(B, x = 2, y = 1)))
 
-    assertThat(grid.placements).containsExactly(place(A, col = 0, row = 0), place(B, col = 2, row = 2))
+    assertThat(grid.placements)
+      .containsExactly(place(A, col = 0, row = 0), place(B, col = 2, row = 2))
   }
 
   @Test
@@ -73,7 +76,8 @@ class DashboardGridTest {
   fun `Placements keep the order of the items`() {
     val grid = dashboardGrid(listOf(item(B, x = 4, y = 2), item(A, x = 0, y = 0)))
 
-    assertThat(grid.placements).containsExactly(place(B, col = 4, row = 0), place(A, col = 0, row = 0))
+    assertThat(grid.placements)
+      .containsExactly(place(B, col = 4, row = 0), place(A, col = 0, row = 0))
   }
 
   @Test

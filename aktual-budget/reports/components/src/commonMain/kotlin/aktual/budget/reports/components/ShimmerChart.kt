@@ -10,6 +10,7 @@ import aktual.core.ui.tableRow
 import aktual.theme.Colors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,15 +27,21 @@ val ChartPadding = Dimens.Large
 
 /** Keep in sync with ReportCard on the dashboard */
 @Composable
-fun ShimmerDashboardItem(modifier: Modifier = Modifier) =
-  ShimmerChart(modifier = modifier.dashboardItem(colors))
+fun ShimmerDashboardItem(modifier: Modifier = Modifier, fillHeight: Boolean = false) =
+  ShimmerChart(modifier = modifier.dashboardItem(colors), fillHeight = fillHeight)
 
-/** Keep in sync with [ReportChart] */
+/** Keep in sync with [ReportChart]. With [fillHeight], it fills the height it's given instead */
 @Composable
-fun ShimmerChart(modifier: Modifier = Modifier) {
+fun ShimmerChart(modifier: Modifier = Modifier, fillHeight: Boolean = false) {
   val shimmer = rememberShimmer(Window)
   Column(
-    modifier = modifier.fillMaxWidth().padding(ChartPadding).height(ChartHeight).shimmer(shimmer),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
+        .padding(ChartPadding)
+        .then(if (fillHeight) Modifier else Modifier.height(ChartHeight))
+        .shimmer(shimmer),
     verticalArrangement = Arrangement.spacedBy(Dimens.Large),
   ) {
     ShimmerBlock(Modifier.fillMaxWidth(fraction = 0.4f).height(Dimens.VeryLarge))

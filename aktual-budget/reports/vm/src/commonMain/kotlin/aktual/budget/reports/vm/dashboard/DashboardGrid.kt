@@ -10,7 +10,13 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
-data class GridPlacement(val id: WidgetId, val col: Int, val row: Int, val span: Int, val depth: Int)
+data class GridPlacement(
+  val id: WidgetId,
+  val col: Int,
+  val row: Int,
+  val span: Int,
+  val depth: Int,
+)
 
 @Immutable
 data class DashboardGrid(val placements: ImmutableList<GridPlacement>, val rows: Int) {
