@@ -44,6 +44,7 @@ import aktual.core.ui.PageBackground
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ScrollToTopOnNewQuery
 import aktual.core.ui.SearchCornerFabs
+import aktual.core.ui.TabletPreview
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
@@ -688,6 +689,7 @@ private fun ContentGrid(
 }
 
 @Preview
+@TabletPreview
 @Composable
 private fun PreviewReportsDashboardScaffold(
   @PreviewParameter(ReportsDashboardScaffoldProvider::class)
@@ -719,12 +721,7 @@ private class ReportsDashboardScaffoldProvider :
           DashboardPage(DashboardPageId("a"), "Main"),
           DashboardPage(DashboardPageId("b"), "Savings"),
         ),
-      items =
-        persistentListOf(
-          PREVIEW_DASHBOARD_ITEM_1,
-          PREVIEW_DASHBOARD_ITEM_2,
-          PREVIEW_DASHBOARD_ITEM_3,
-        ),
+      items = PREVIEW_DASHBOARD_ITEMS,
       chartData = PREVIEW_CASH_FLOW_DATA,
     ),
     ReportsDashboardScaffoldParams(
