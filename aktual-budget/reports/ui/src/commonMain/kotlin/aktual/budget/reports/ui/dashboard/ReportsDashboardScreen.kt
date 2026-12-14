@@ -674,7 +674,7 @@ private fun ContentGrid(
                 }
             },
             onAction = onAction,
-            fillHeight = true,
+            isGrid = true,
             canPin = canPin,
             customReportNames = customReportNames,
           )
