@@ -144,9 +144,8 @@ fun BoxScope.SearchCornerFabs(
         visible = !isSearching,
         enter = scaleIn(initialScale = FAB_HIDDEN_SCALE) + fadeIn(),
         exit = scaleOut(targetScale = FAB_HIDDEN_SCALE) + fadeOut(),
-      ) {
-        Box(content = end)
-      }
+        content = { Box(content = end) },
+      )
     },
   )
 }
