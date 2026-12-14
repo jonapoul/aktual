@@ -282,11 +282,13 @@ internal fun ReportsDashboardScaffold(
 
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.commonSave,
+          // With nothing to save, the button just stops editing
+          saveText = if (reorder.hasChanges) Strings.commonSave else Strings.commonDone,
           discardText = Strings.commonDiscard,
           onSave = ::save,
           onDiscard = reorder::revert,
-          isSaveVisible = reorder.isEditing && reorder.hasChanges,
+          isSaveVisible = reorder.isEditing,
+          isDiscardVisible = reorder.isEditing && reorder.hasChanges,
           isExpanded = isScrollingUp(false, isGrid, searchListState, gridState, listState),
         )
         BottomSpacing()
@@ -687,9 +689,11 @@ private fun ContentGrid(
     with(density) { drag.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
   }
 
+  // Fills the screen even with few reports, since the scroll clips a dragged card to its bounds
   Column(
     modifier =
       modifier
+        .fillMaxSize()
         .onGloballyPositioned { drag.placeViewport(it, topInset) }
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
