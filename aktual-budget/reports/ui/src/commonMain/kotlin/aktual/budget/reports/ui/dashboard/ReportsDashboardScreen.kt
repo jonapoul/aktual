@@ -12,6 +12,7 @@ import aktual.budget.reports.vm.ChartData
 import aktual.budget.reports.vm.dashboard.DashboardItem
 import aktual.budget.reports.vm.dashboard.DashboardPage
 import aktual.budget.reports.vm.dashboard.ReportsDashboardViewModel
+import aktual.budget.reports.vm.dashboard.dashboardGrid
 import aktual.budget.reports.vm.search.SearchReportsState
 import aktual.budget.reports.vm.search.SearchReportsState.Results
 import aktual.core.icons.Add
@@ -47,11 +48,14 @@ import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.isCompactWidth
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.verticalScrollWithBar
 import aktual.core.ui.wiggle
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -72,6 +76,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -82,11 +87,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -178,18 +185,22 @@ internal fun ReportsDashboardScaffold(
   isSearching: Boolean = false,
   query: String = "",
   searchState: SearchReportsState = NoQuery,
+  isGrid: Boolean = !isCompactWidth(),
 ) {
   val hazeState = rememberHazedTopBarState()
   val listState = rememberPageListState(selectedPage?.id)
+  val gridState = rememberPageScrollState(selectedPage?.id)
   val searchListState = rememberLazyListState()
   val showResults = isSearching && searchState !is NoQuery
+  val reorder = rememberReorderState(listState, items)
+  // Reordering happens in the list until the grid supports dragging
+  val showGrid = isGrid && !reorder.isEditing
 
   if (isSearching) {
-    HideKeyboardOnScroll(listState)
+    if (showGrid) HideKeyboardOnScroll(gridState) else HideKeyboardOnScroll(listState)
     HideKeyboardOnScroll(searchListState)
   }
   ScrollToTopOnNewQuery(searchListState, (searchState as? Results)?.query)
-  val reorder = rememberReorderState(listState, items)
   var showSavePrompt by rememberSaveable { mutableStateOf(false) }
 
   fun save() {
@@ -206,7 +217,12 @@ internal fun ReportsDashboardScaffold(
     modifier = Modifier.fillMaxSize().imePadding(),
     topBar = {
       DashboardTopBar(
-        modifier = Modifier.hazedTopBar(hazeState, listState),
+        modifier =
+          if (showGrid) {
+            Modifier.hazedTopBar(hazeState, gridState)
+          } else {
+            Modifier.hazedTopBar(hazeState, listState)
+          },
         pages = pages,
         selectedPage = selectedPage,
         canReorder = items.orEmpty().size > 1,
@@ -239,7 +255,9 @@ internal fun ReportsDashboardScaffold(
             items = items,
             pinnedIds = pinnedIds,
             observer = observer,
+            isGrid = showGrid,
             listState = listState,
+            gridState = gridState,
             reorder = reorder,
             onAction = onAction,
           )
@@ -247,7 +265,12 @@ internal fun ReportsDashboardScaffold(
       }
 
       DashboardFabs(
-        listState = if (showResults) searchListState else listState,
+        isExpanded =
+          when {
+            showResults -> searchListState.isScrollingUp()
+            showGrid -> gridState.isScrollingUp()
+            else -> listState.isScrollingUp()
+          },
         isVisible = !reorder.isEditing,
         canCreate = !items.isNullOrEmpty(),
         isSearching = isSearching,
@@ -330,14 +353,13 @@ private fun DashboardTopBar(
 
 @Composable
 private fun BoxScope.DashboardFabs(
-  listState: LazyListState,
+  isExpanded: Boolean,
   isVisible: Boolean,
   canCreate: Boolean,
   isSearching: Boolean,
   query: String,
   onAction: OnAction<Action>,
 ) {
-  val isExpanded = listState.isScrollingUp()
   SearchCornerFabs(
     isSearching = isSearching,
     query = query,
@@ -399,6 +421,12 @@ private fun rememberPageListState(page: DashboardPageId?): LazyListState {
   return remember(page) { states.getOrPut(page?.value.orEmpty()) { LazyListState() } }
 }
 
+@Composable
+private fun rememberPageScrollState(page: DashboardPageId?): ScrollState {
+  val states = rememberSaveable(saver = PageScrollStatesSaver) { mutableMapOf() }
+  return remember(page) { states.getOrPut(page?.value.orEmpty()) { ScrollState(initial = 0) } }
+}
+
 private const val PINNED_SNACKBAR = "pinned"
 private const val DRAGGED_SCALE = 1.03f
 private val AutoScrollEdge = 64.dp
@@ -419,20 +447,41 @@ private val PageListStatesSaver: Saver<MutableMap<String, LazyListState>, Any> =
     },
   )
 
+private val PageScrollStatesSaver: Saver<MutableMap<String, ScrollState>, Any> =
+  mapSaver(
+    save = { states -> states.mapValues { (_, state) -> state.value } },
+    restore = { saved ->
+      saved.mapValuesTo(mutableMapOf()) { (_, value) -> ScrollState(value as? Int ?: 0) }
+    },
+  )
+
 @Composable
 private fun ReportsDashboardContent(
   items: ImmutableList<DashboardItem>?,
   pinnedIds: ImmutableSet<WidgetId>,
   observer: DashboardItemObserver,
+  isGrid: Boolean,
   listState: LazyListState,
+  gridState: ScrollState,
   reorder: DashboardReorderState,
   onAction: OnAction<Action>,
   contentPadding: PaddingValues,
   modifier: Modifier = Modifier,
 ) {
   when {
+    items == null && isGrid -> ContentLoadingGrid(contentPadding, modifier)
     items == null -> ContentLoading(contentPadding, modifier)
     items.isEmpty() -> ContentEmpty(onAction, modifier)
+    isGrid ->
+      ContentGrid(
+        items = items,
+        pinnedIds = pinnedIds,
+        observer = observer,
+        scrollState = gridState,
+        onAction = onAction,
+        contentPadding = contentPadding,
+        modifier = modifier,
+      )
     else ->
       ContentList(
         items = items,
@@ -455,6 +504,19 @@ private fun ContentLoading(contentPadding: PaddingValues, modifier: Modifier = M
   ) {
     repeat(times = 5) { ShimmerDashboardItem() }
   }
+
+@Composable
+private fun ContentLoadingGrid(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+  val grid = remember { loadingGrid(count = 6) }
+  DashboardGridLayout(
+    grid = grid,
+    modifier = modifier.padding(horizontal = Dimens.ScreenPadding).padding(contentPadding),
+  ) {
+    grid.placements.fastForEach { placement ->
+      ShimmerDashboardItem(modifier = Modifier.layoutId(placement.id), fillHeight = true)
+    }
+  }
+}
 
 @Composable
 private fun ContentEmpty(onAction: OnAction<Action>, modifier: Modifier = Modifier) =
@@ -557,6 +619,60 @@ private fun ContentList(
       VerticalSpacer(FabClearance)
       BottomSpacing()
     }
+  }
+}
+
+@Composable
+private fun ContentGrid(
+  items: ImmutableList<DashboardItem>,
+  pinnedIds: ImmutableSet<WidgetId>,
+  observer: DashboardItemObserver,
+  scrollState: ScrollState,
+  onAction: OnAction<Action>,
+  contentPadding: PaddingValues,
+  modifier: Modifier = Modifier,
+) {
+  var openItemId by remember { mutableStateOf<WidgetId?>(null) }
+  val canPin = LocalCanPinReports.current
+  val customReportNames = LocalCustomReportNames.current
+  val grid = remember(items) { dashboardGrid(items) }
+
+  Column(
+    modifier =
+      modifier
+        .verticalScrollWithBar(scrollState, contentPadding)
+        .padding(contentPadding)
+        .padding(horizontal = Dimens.ScreenPadding),
+  ) {
+    DashboardGridLayout(grid = grid) {
+      items.fastForEach { item ->
+        key(item.id.value) {
+          DashboardItem(
+            modifier = Modifier.layoutId(item.id),
+            item = item,
+            isPinned = item.id in pinnedIds,
+            observer = observer,
+            isOpen = openItemId == item.id,
+            onOpenChange = { open ->
+              openItemId =
+                when {
+                  open -> item.id
+                  openItemId == item.id -> null
+                  else -> openItemId
+                }
+            },
+            onAction = onAction,
+            fillHeight = true,
+            canPin = canPin,
+            customReportNames = customReportNames,
+          )
+        }
+      }
+    }
+
+    // Room to scroll the last report out from under the FABs
+    VerticalSpacer(FabClearance)
+    BottomSpacing()
   }
 }
 

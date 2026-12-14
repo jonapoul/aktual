@@ -7,6 +7,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.Dimens.Large
 import aktual.theme.Colors
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,12 +93,12 @@ fun SearchScaffold(
 }
 
 @Composable
-fun HideKeyboardOnScroll(listState: LazyListState) {
+fun HideKeyboardOnScroll(state: ScrollableState) {
   val keyboard = LocalSoftwareKeyboardController.current
   val focusManager = LocalFocusManager.current
 
-  LaunchedEffect(listState) {
-    snapshotFlow { listState.isScrollInProgress }
+  LaunchedEffect(state) {
+    snapshotFlow { state.isScrollInProgress }
       .filter { it }
       .collect {
         keyboard?.hide()

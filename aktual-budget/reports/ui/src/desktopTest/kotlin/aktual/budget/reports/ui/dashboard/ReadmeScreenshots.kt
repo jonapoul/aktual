@@ -42,6 +42,8 @@ class ReadmeScreenshots {
           canPin = true,
           observer = { item -> flowOf(WIDGETS.getValue(item)) },
           onAction = {},
+          // The screenshot is phone sized, whatever the test window is
+          isGrid = false,
         )
       }
     }
