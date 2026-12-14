@@ -33,6 +33,13 @@ class BarSettingsViewModelTest {
         prop(BarSettingsState::glassStyle).prop(ListPreference<*>::enabled).isTrue()
       }
 
+      preferences.appBarEffect.set(ProgressiveBlur)
+      assertThat(awaitItem()).all {
+        prop(BarSettingsState::blurRadius).prop(SliderPreference::enabled).isFalse()
+        prop(BarSettingsState::blurAlpha).prop(SliderPreference::enabled).isTrue()
+        prop(BarSettingsState::glassStyle).prop(ListPreference<*>::enabled).isFalse()
+      }
+
       preferences.appBarEffect.set(None)
       assertThat(awaitItem()).all {
         prop(BarSettingsState::blurRadius).prop(SliderPreference::enabled).isFalse()

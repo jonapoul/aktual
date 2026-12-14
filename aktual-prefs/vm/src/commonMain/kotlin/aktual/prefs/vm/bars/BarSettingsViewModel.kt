@@ -31,6 +31,8 @@ internal constructor(preferences: SystemUiPreferences, viewModelContext: ViewMod
       val blurAlpha by collectAsState(preferences.barBlurAlpha)
       val glassStyle by collectAsState(preferences.glassStyle)
       val glassCornerRadius by collectAsState(preferences.glassCornerRadius)
+      // The progressive blur has a fixed radius, but still tints with the alpha
+      val isBlurred = barEffect == Blur || barEffect == ProgressiveBlur
       BarSettingsState(
         barEffect =
           ListPreference(
@@ -46,7 +48,7 @@ internal constructor(preferences: SystemUiPreferences, viewModelContext: ViewMod
         blurAlpha =
           BlurAlphaPreference(
             value = blurAlpha,
-            enabled = barEffect == Blur,
+            enabled = isBlurred,
             onChange = { launchAndSet(preferences.barBlurAlpha, it) },
           ),
         glassStyle =

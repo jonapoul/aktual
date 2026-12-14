@@ -30,8 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
@@ -67,6 +70,9 @@ fun Modifier.hazedBottomBar(
     None -> background(color)
     Blur ->
       hazeBlur(input = input, style = blurStyle(color, config.barBlurRadius, config.barBlurAlpha))
+    ProgressiveBlur ->
+      hazeBlur(input = input, style = progressiveBlurStyle(BottomBarProgressive))
+        .progressiveTint(color, config.barBlurAlpha, fadeDown = false)
     Glass -> hazeGlass(input = input, style = barGlassStyle(color, config, Bottom))
   }
 }
@@ -125,6 +131,10 @@ fun Modifier.hazedTopBar(
         input = input,
         style = blurStyle(color, config.barBlurRadius, config.barBlurAlpha) { progress.value },
       )
+    ProgressiveBlur ->
+      measured
+        .hazeBlur(input = input, style = progressiveBlurStyle(TopBarProgressive) { progress.value })
+        .progressiveTint(color, config.barBlurAlpha, fadeDown = true) { progress.value }
     Glass ->
       measured.hazeGlass(
         input = input,
@@ -233,7 +243,12 @@ fun Modifier.dialogBlur(
   hazeBlur(
     input = HazeInput.Sources(state),
     style =
-      blurStyle(colors.cardBackground, config.dialogBlurRadius, config.dialogBlurAlpha, progress),
+      blurStyle(
+        colors.cardBackground,
+        config.dialogBlurRadius,
+        config.dialogBlurAlpha,
+        progress = progress,
+      ),
   )
 
 // Shape covering the full composable area minus rectangular holes, used to punch the blur
@@ -258,6 +273,17 @@ private val DefaultAnimationSpec = tween<Float>(durationMillis = 200, easing = F
 
 private const val BarGlassTintAlpha = 0.15f
 
+// Blur radius at the outer edge of a progressively blurred bar. Higher than the constant blur's
+// default, since the strength tails off to nothing towards the content.
+private val ProgressiveBarBlurRadius = 16.dp
+
+// Full strength at the screen edge of each bar, fading to nothing at the edge facing the content
+private val TopBarProgressive =
+  HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0f)
+
+private val BottomBarProgressive =
+  HazeProgressive.verticalGradient(startIntensity = 0f, endIntensity = 1f)
+
 private enum class BarPosition {
   Top,
   Bottom,
@@ -280,6 +306,36 @@ private fun blurStyle(
       colorEffects(listOf(HazeColorEffect.tint(color.copy(alpha = alpha * p))))
     }
   }
+}
+
+// Blur only, with no background or tint: haze draws those flat across the whole bar rather than
+// following the gradient on some platforms, so progressiveTint draws them instead
+@Composable
+private fun progressiveBlurStyle(
+  progressive: HazeProgressive,
+  progress: () -> Float = { 1f },
+): HazeBlurStyle {
+  val currentProgress by rememberUpdatedState(progress)
+  return remember(progressive) {
+    HazeBlurStyle {
+      progressive(progressive)
+      blurRadius(ProgressiveBarBlurRadius * currentProgress())
+    }
+  }
+}
+
+// Scrim over the blur that's strongest at the bar's screen edge and clear at the edge facing the
+// content. Reads progress while drawing, so scrolling doesn't recompose.
+private fun Modifier.progressiveTint(
+  color: Color,
+  alpha: Float,
+  fadeDown: Boolean,
+  progress: () -> Float = { 1f },
+): Modifier = drawBehind {
+  val strong = color.copy(alpha = alpha * progress())
+  val clear = color.copy(alpha = 0f)
+  val colors = if (fadeDown) listOf(strong, clear) else listOf(clear, strong)
+  drawRect(Brush.verticalGradient(colors))
 }
 
 @Composable
