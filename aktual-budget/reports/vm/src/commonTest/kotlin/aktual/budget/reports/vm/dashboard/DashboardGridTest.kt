@@ -85,6 +85,41 @@ class DashboardGridTest {
     assertThat(dashboardGrid(emptyList()).rows).isEqualTo(0)
   }
 
+  @Test
+  fun `Reordering swaps widgets into each other's slots`() {
+    val items = listOf(item(A, x = 0, y = 0), item(B, x = 4, y = 0), item(C, x = 8, y = 0))
+
+    assertThat(dashboardGrid(items, order = listOf(C, A, B)).placements)
+      .containsExactly(
+        place(A, col = 4, row = 0),
+        place(B, col = 8, row = 0),
+        place(C, col = 0, row = 0),
+      )
+  }
+
+  @Test
+  fun `Reordering packs widgets when they don't fit each other's slots`() {
+    val items = listOf(item(A, x = 0, y = 0, width = 8), item(B, x = 8, y = 0))
+
+    assertThat(dashboardGrid(items, order = listOf(B, A)).placements)
+      .containsExactly(place(A, col = 4, row = 0, span = 8), place(B, col = 0, row = 0))
+  }
+
+  @Test
+  fun `Reordering reads missing sizes as the defaults`() {
+    val items = listOf(item(A, x = 0, y = 0, width = 0, height = 0), item(B, x = 4, y = 0))
+
+    assertThat(dashboardGrid(items, order = listOf(B, A)).placements)
+      .containsExactly(place(A, col = 4, row = 0), place(B, col = 0, row = 0))
+  }
+
+  @Test
+  fun `The saved order leaves the grid as it is`() {
+    val items = listOf(item(A, x = 0, y = 0), item(B, x = 4, y = 3))
+
+    assertThat(dashboardGrid(items, order = listOf(A, B))).isEqualTo(dashboardGrid(items))
+  }
+
   private fun item(id: WidgetId, x: Int, y: Int, width: Int = 4, height: Int = 2) =
     DashboardItem(id, x, y, MarkdownReportMeta(), width, height)
 
