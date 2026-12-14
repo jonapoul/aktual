@@ -53,6 +53,7 @@ import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.topBarHazeOffset
 import aktual.core.ui.verticalScrollWithBar
 import aktual.core.ui.wiggle
 import androidx.compose.foundation.ScrollState
@@ -218,11 +219,12 @@ internal fun ReportsDashboardScaffold(
     topBar = {
       DashboardTopBar(
         modifier =
-          if (showGrid) {
-            Modifier.hazedTopBar(hazeState, gridState)
-          } else {
-            Modifier.hazedTopBar(hazeState, listState)
-          },
+          Modifier.hazedTopBar(
+            hazeState,
+            scrollOffset = {
+              if (showGrid) gridState.value.toFloat() else listState.topBarHazeOffset()
+            },
+          ),
         pages = pages,
         selectedPage = selectedPage,
         canReorder = items.orEmpty().size > 1,
@@ -265,12 +267,7 @@ internal fun ReportsDashboardScaffold(
       }
 
       DashboardFabs(
-        isExpanded =
-          when {
-            showResults -> searchListState.isScrollingUp()
-            showGrid -> gridState.isScrollingUp()
-            else -> listState.isScrollingUp()
-          },
+        isExpanded = isScrollingUp(showResults, showGrid, searchListState, gridState, listState),
         isVisible = !reorder.isEditing,
         canCreate = !items.isNullOrEmpty(),
         isSearching = isSearching,
@@ -381,6 +378,20 @@ private fun BoxScope.DashboardFabs(
     },
   )
 }
+
+@Composable
+private fun isScrollingUp(
+  showResults: Boolean,
+  showGrid: Boolean,
+  searchListState: LazyListState,
+  gridState: ScrollState,
+  listState: LazyListState,
+): Boolean =
+  when {
+    showResults -> searchListState.isScrollingUp()
+    showGrid -> gridState.isScrollingUp()
+    else -> listState.isScrollingUp()
+  }
 
 @Composable
 private fun SaveOrderDialog(onSave: () -> Unit, onDiscard: () -> Unit, onCancel: () -> Unit) =

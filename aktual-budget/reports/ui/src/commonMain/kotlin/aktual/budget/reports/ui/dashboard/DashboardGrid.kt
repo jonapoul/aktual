@@ -58,8 +58,8 @@ internal fun loadingGrid(count: Int): DashboardGrid {
     List(count) { i ->
       GridPlacement(
         id = WidgetId("loading-$i"),
-        col = (i % LOADING_PER_ROW) * LOADING_SPAN,
-        row = (i / LOADING_PER_ROW) * LOADING_DEPTH,
+        col = i % LOADING_PER_ROW * LOADING_SPAN,
+        row = i / LOADING_PER_ROW * LOADING_DEPTH,
         span = LOADING_SPAN,
         depth = LOADING_DEPTH,
       )
