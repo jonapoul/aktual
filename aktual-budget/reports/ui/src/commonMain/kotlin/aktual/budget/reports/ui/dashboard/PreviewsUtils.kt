@@ -10,7 +10,7 @@ internal val PREVIEW_DASHBOARD_ITEM_1 =
   DashboardItem(id = WidgetId("abc-123"), x = 0, y = 0, meta = PREVIEW_CASH_FLOW_META)
 
 internal val PREVIEW_DASHBOARD_ITEM_2 =
-  DashboardItem(id = WidgetId("def-456"), x = 0, y = 0, meta = PREVIEW_NET_WORTH_META)
+  DashboardItem(id = WidgetId("def-456"), x = 4, y = 0, meta = PREVIEW_NET_WORTH_META)
 
 internal val PREVIEW_DASHBOARD_ITEM_3 =
-  DashboardItem(id = WidgetId("xyz-789"), x = 0, y = 0, meta = PER_TRANSACTION_META)
+  DashboardItem(id = WidgetId("xyz-789"), x = 8, y = 0, meta = PER_TRANSACTION_META)
