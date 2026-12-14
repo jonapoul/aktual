@@ -23,6 +23,8 @@ import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualAlertDialogContent
+import aktual.core.ui.AktualDropdownMenu
+import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
@@ -35,7 +37,7 @@ import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import aktual.theme.Colors
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
@@ -54,11 +57,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import androidx.compose.ui.util.fastForEach
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableList
 
@@ -72,7 +83,7 @@ internal fun DashboardItem(
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
   isEditing: Boolean = false,
-  fillHeight: Boolean = false,
+  isGrid: Boolean = false,
   canPin: Boolean = LocalCanPinReports.current,
   customReportNames: ImmutableMap<CustomReportId, String> = LocalCustomReportNames.current,
 ) {
@@ -88,7 +99,7 @@ internal fun DashboardItem(
     onAction = onAction,
     modifier = modifier,
     isEditing = isEditing,
-    fillHeight = fillHeight,
+    isGrid = isGrid,
     canPin = canPin,
     customReportNames = customReportNames,
   )
@@ -104,32 +115,54 @@ private fun DashboardItem(
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
   isEditing: Boolean = false,
-  fillHeight: Boolean = false,
+  isGrid: Boolean = false,
   canPin: Boolean = LocalCanPinReports.current,
   customReportNames: ImmutableMap<CustomReportId, String> = LocalCustomReportNames.current,
 ) {
   var showRenameDialog by remember { mutableStateOf(false) }
   var showDeleteDialog by remember { mutableStateOf(false) }
+  val actions = remember(item, isPinned, canPin) { item.cardActions(isPinned, canPin) }
+
+  fun onCardAction(action: ReportCardAction) {
+    when (action) {
+      ReportCardAction.Pin -> {
+        onOpenChange(false)
+        onAction(Action.Pin(item.id))
+      }
+      Unpin -> {
+        onOpenChange(false)
+        onAction(Action.Unpin(item.id))
+      }
+      Rename -> showRenameDialog = true
+      Delete -> showDeleteDialog = true
+    }
+  }
 
   // The chart stays loaded while editing, so the card doesn't reload when editing starts or stops.
   // The Box keeps the modifier on one node, so a drag gesture survives editing starting
   Box(modifier = modifier) {
-    if (isEditing) {
-      EditingReportCard(chartData = chartData, onAction = onAction, fillHeight = fillHeight)
-    } else {
-      SwipeableReportCard(
-        item = item,
-        chartData = chartData,
-        isPinned = isPinned,
-        isOpen = isOpen,
-        onOpenChange = onOpenChange,
-        onAction = onAction,
-        onRename = { showRenameDialog = true },
-        onDelete = { showDeleteDialog = true },
-        canPin = canPin,
-        fillHeight = fillHeight,
-        modifier = if (fillHeight) Modifier.fillMaxSize() else Modifier,
-      )
+    when {
+      isEditing ->
+        EditingReportCard(chartData = chartData, onAction = onAction, fillHeight = isGrid)
+      isGrid ->
+        MenuReportCard(
+          item = item,
+          chartData = chartData,
+          actions = actions,
+          onCardAction = ::onCardAction,
+          onAction = onAction,
+          modifier = Modifier.fillMaxSize(),
+        )
+      else ->
+        SwipeableReportCard(
+          item = item,
+          chartData = chartData,
+          actions = actions,
+          isOpen = isOpen,
+          onOpenChange = onOpenChange,
+          onCardAction = ::onCardAction,
+          onAction = onAction,
+        )
     }
   }
 
@@ -178,74 +211,39 @@ private fun DashboardItem(
   }
 }
 
+// Swiping still works while loading, so a chart that never loads can be deleted
 @Composable
 private fun SwipeableReportCard(
   item: DashboardItem,
   chartData: ChartData?,
-  isPinned: Boolean,
+  actions: ImmutableList<ReportCardAction>,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
+  onCardAction: (ReportCardAction) -> Unit,
   onAction: OnAction<Action>,
-  onRename: () -> Unit,
-  onDelete: () -> Unit,
-  canPin: Boolean,
-  fillHeight: Boolean,
   modifier: Modifier = Modifier,
 ) {
   val colors = colors
-  val renameText = Strings.commonRename
-  val deleteText = Strings.commonDelete
-  val pinText = if (isPinned) Strings.reportsDashboardUnpin else Strings.reportsDashboardPin
-  val currentOnRename by rememberUpdatedState(onRename)
-  val currentOnDelete by rememberUpdatedState(onDelete)
-  val currentOnOpenChange by rememberUpdatedState(onOpenChange)
-  val currentOnAction by rememberUpdatedState(onAction)
-
-  // Swiping still works while loading, so a chart that never loads can be deleted. The home page
-  // only has room for a few reports, so pinning goes once it's full
-  val actions =
-    remember(item.id, item.isRenamable, isPinned, canPin, colors, renameText, deleteText, pinText) {
-      buildList {
-        if (isPinned || canPin) {
-          add(
-            SwipeAction(
-              text = pinText,
-              icon = AktualIcons.Pin,
-              background = colors.border,
-              foreground = colors.tableText,
-              onClick = {
-                currentOnOpenChange(false)
-                currentOnAction(if (isPinned) Action.Unpin(item.id) else Action.Pin(item.id))
-              },
-            ),
-          )
-        }
-        if (item.isRenamable) {
-          add(
-            SwipeAction(
-              text = renameText,
-              icon = AktualIcons.Pencil1,
-              background = colors.tableRowHeaderBackground,
-              foreground = colors.tableRowHeaderText,
-              onClick = { currentOnRename() },
-            ),
-          )
-        }
-        add(
+  val texts = actions.map { it.text() }
+  val currentOnCardAction by rememberUpdatedState(onCardAction)
+  val swipeActions =
+    remember(actions, colors, texts) {
+      actions
+        .mapIndexed { i, action ->
+          val (background, foreground) = action.swipeColors(colors)
           SwipeAction(
-            text = deleteText,
-            icon = AktualIcons.Trash,
-            background = colors.errorText,
-            foreground = colors.errorText.contrastingTextColor(colors.errorBackground),
-            onClick = { currentOnDelete() },
-          ),
-        )
-      }
+            text = texts[i],
+            icon = action.icon,
+            background = background,
+            foreground = foreground,
+            onClick = { currentOnCardAction(action) },
+          )
+        }
         .toImmutableList()
     }
 
   SwipeToReveal(
-    actions = actions,
+    actions = swipeActions,
     isOpen = isOpen,
     onOpenChange = onOpenChange,
     modifier = modifier,
@@ -259,10 +257,115 @@ private fun SwipeableReportCard(
         }
       },
       onAction = onAction,
-      fillHeight = fillHeight,
+      fillHeight = false,
     )
   }
 }
+
+// Opens a menu of the card's actions where it was right-clicked or long-pressed. Like swiping, this
+// works while loading
+@Composable
+private fun MenuReportCard(
+  item: DashboardItem,
+  chartData: ChartData?,
+  actions: ImmutableList<ReportCardAction>,
+  onCardAction: (ReportCardAction) -> Unit,
+  onAction: OnAction<Action>,
+  modifier: Modifier = Modifier,
+) {
+  var isMenuOpen by remember { mutableStateOf(false) }
+  var pressPosition by remember { mutableStateOf(IntOffset.Zero) }
+
+  Box(
+    modifier =
+      modifier.menuPress(
+        onPress = { pressPosition = it.round() },
+        onSecondaryPress = { isMenuOpen = true },
+      ),
+  ) {
+    ReportCard(
+      chartData = chartData,
+      onClick = { if (chartData != null) onAction(Action.OpenItem(item.id)) },
+      onLongClick = { isMenuOpen = true },
+      onAction = onAction,
+      fillHeight = true,
+    )
+
+    // Anchors the menu at the press
+    Box(modifier = Modifier.offset { pressPosition }) {
+      AktualDropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+        actions.fastForEach { action ->
+          AktualDropdownMenuItem(
+            text = action.text(),
+            leadingIcon = action.icon,
+            color = if (action == Delete) colors.errorText else colors.menuItemText,
+            onClick = {
+              isMenuOpen = false
+              onCardAction(action)
+            },
+          )
+        }
+      }
+    }
+  }
+}
+
+// Keeps where the card was last pressed, and opens the menu on a right-click before the card sees
+// it
+private fun Modifier.menuPress(onPress: (Offset) -> Unit, onSecondaryPress: () -> Unit): Modifier =
+  pointerInput(onPress, onSecondaryPress) {
+    awaitPointerEventScope {
+      while (true) {
+        val event = awaitPointerEvent(Initial)
+        if (event.type != Press) continue
+        event.changes.firstOrNull()?.let { onPress(it.position) }
+        if (event.buttons.isSecondaryPressed) {
+          event.changes.fastForEach { it.consume() }
+          onSecondaryPress()
+        }
+      }
+    }
+  }
+
+private enum class ReportCardAction(val icon: ImageVector) {
+  Pin(AktualIcons.Pin),
+  Unpin(AktualIcons.Pin),
+  Rename(AktualIcons.Pencil1),
+  Delete(AktualIcons.Trash),
+}
+
+// The home page only has room for a few reports, so pinning goes once it's full
+private fun DashboardItem.cardActions(
+  isPinned: Boolean,
+  canPin: Boolean,
+): ImmutableList<ReportCardAction> =
+  listOfNotNull(
+      when {
+        isPinned -> Unpin
+        canPin -> ReportCardAction.Pin
+        else -> null
+      },
+      ReportCardAction.Rename.takeIf { isRenamable },
+      ReportCardAction.Delete,
+    )
+    .toImmutableList()
+
+@Composable
+private fun ReportCardAction.text(): String =
+  when (this) {
+    ReportCardAction.Pin -> Strings.reportsDashboardPin
+    Unpin -> Strings.reportsDashboardUnpin
+    Rename -> Strings.commonRename
+    Delete -> Strings.commonDelete
+  }
+
+private fun ReportCardAction.swipeColors(colors: Colors): Pair<Color, Color> =
+  when (this) {
+    ReportCardAction.Pin,
+    Unpin -> colors.border to colors.tableText
+    Rename -> colors.tableRowHeaderBackground to colors.tableRowHeaderText
+    Delete -> colors.errorText to colors.errorText.contrastingTextColor(colors.errorBackground)
+  }
 
 // Covers the card, so its chart doesn't react while editing
 @Composable
@@ -285,13 +388,14 @@ private fun ReportCard(
   onAction: OnAction<Action>,
   fillHeight: Boolean,
   modifier: Modifier = Modifier,
+  onLongClick: (() -> Unit)? = null,
 ) =
   Box(
     modifier =
       modifier
         .fillMaxWidth()
         .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier.wrapContentHeight())
-        .clickable(onClick = onClick),
+        .combinedClickable(onLongClick = onLongClick, onClick = onClick),
   ) {
     if (chartData != null) {
       ReportChart(

@@ -9,20 +9,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.toImmutableList
 
 /**
  * Lays out [content] on the dashboard's 12 column grid. Each child must have a [layoutId] of its
- * widget's [WidgetId], and is sized and placed by that widget's [GridPlacement]
+ * widget's [WidgetId], and is sized and placed by that widget's [GridPlacement]. The [dragged] card
+ * is drawn at [dragPosition] instead, on top of the others. [onPlaced] gets each card's slot
  */
 @Composable
 internal fun DashboardGridLayout(
   grid: DashboardGrid,
   modifier: Modifier = Modifier,
+  dragged: WidgetId? = null,
+  dragPosition: () -> IntOffset = { Zero },
+  onPlaced: (Map<WidgetId, IntRect>, LayoutCoordinates?) -> Unit = { _, _ -> },
   content: @Composable () -> Unit,
 ) {
   val byId = remember(grid) { grid.placements.associateBy { it.id } }
@@ -45,8 +53,17 @@ internal fun DashboardGridLayout(
 
     val height = if (grid.rows == 0) 0 else top(grid.rows) - gap
     layout(width, height) {
+      val slots = placed.associate { (placement, placeable) ->
+        val topLeft = IntOffset(left(placement.col), top(placement.row))
+        placement.id to IntRect(topLeft, IntSize(placeable.width, placeable.height))
+      }
+      onPlaced(slots, coordinates)
       placed.forEach { (placement, placeable) ->
-        placeable.place(left(placement.col), top(placement.row))
+        if (placement.id == dragged) {
+          placeable.place(dragPosition(), zIndex = 1f)
+        } else {
+          placeable.place(slots.getValue(placement.id).topLeft)
+        }
       }
     }
   }

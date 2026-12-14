@@ -4,7 +4,9 @@ import aktual.budget.db.dao.DashboardDao.Companion.DEFAULT_HEIGHT
 import aktual.budget.db.dao.DashboardDao.Companion.DEFAULT_WIDTH
 import aktual.budget.db.dao.DashboardDao.Companion.MAX_WIDTH
 import aktual.budget.model.WidgetId
+import aktual.budget.reports.vm.WidgetBox
 import aktual.budget.reports.vm.dashboard.DashboardGrid.Companion.COLUMNS
+import aktual.budget.reports.vm.reorderLayout
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -46,6 +48,27 @@ fun dashboardGrid(items: List<DashboardItem>): DashboardGrid {
     rows = placed.maxOfOrNull { it.row + it.depth } ?: 0,
   )
 }
+
+// Where the widgets go once [order] is saved: DashboardSync moves them into each other's slots with
+// the same reorderLayout
+fun dashboardGrid(items: List<DashboardItem>, order: List<WidgetId>): DashboardGrid {
+  val moved = reorderLayout(items.map { it.box() }, order).associateBy { it.id }
+  val reordered = items.map { item ->
+    val box = moved[item.id] ?: return@map item
+    item.copy(x = box.x.toInt(), y = box.y.toInt())
+  }
+  return dashboardGrid(reordered)
+}
+
+// Like DashboardSync, which reads missing sizes as the defaults
+private fun DashboardItem.box() =
+  WidgetBox(
+    id = id,
+    x = x.toLong(),
+    y = y.toLong(),
+    width = if (width <= 0) DEFAULT_WIDTH else width.toLong(),
+    height = if (height <= 0) DEFAULT_HEIGHT else height.toLong(),
+  )
 
 private fun DashboardItem.bounded(): GridPlacement {
   val span = if (width <= 0) DEFAULT_WIDTH.toInt() else width.coerceAtMost(COLUMNS)

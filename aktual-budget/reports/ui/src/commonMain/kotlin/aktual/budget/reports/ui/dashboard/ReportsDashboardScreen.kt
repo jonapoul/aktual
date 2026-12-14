@@ -57,6 +57,7 @@ import aktual.core.ui.showSuccessSnackbar
 import aktual.core.ui.topBarHazeOffset
 import aktual.core.ui.verticalScrollWithBar
 import aktual.core.ui.wiggle
+import androidx.compose.animation.animateBounds
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,6 +75,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -89,13 +91,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -195,11 +201,9 @@ internal fun ReportsDashboardScaffold(
   val searchListState = rememberLazyListState()
   val showResults = isSearching && searchState !is NoQuery
   val reorder = rememberReorderState(listState, items)
-  // Reordering happens in the list until the grid supports dragging
-  val showGrid = isGrid && !reorder.isEditing
 
   if (isSearching) {
-    if (showGrid) HideKeyboardOnScroll(gridState) else HideKeyboardOnScroll(listState)
+    if (isGrid) HideKeyboardOnScroll(gridState) else HideKeyboardOnScroll(listState)
     HideKeyboardOnScroll(searchListState)
   }
   ScrollToTopOnNewQuery(searchListState, (searchState as? Results)?.query)
@@ -223,7 +227,7 @@ internal fun ReportsDashboardScaffold(
           Modifier.hazedTopBar(
             hazeState,
             scrollOffset = {
-              if (showGrid) gridState.value.toFloat() else listState.topBarHazeOffset()
+              if (isGrid) gridState.value.toFloat() else listState.topBarHazeOffset()
             },
           ),
         pages = pages,
@@ -258,7 +262,7 @@ internal fun ReportsDashboardScaffold(
             items = items,
             pinnedIds = pinnedIds,
             observer = observer,
-            isGrid = showGrid,
+            isGrid = isGrid,
             listState = listState,
             gridState = gridState,
             reorder = reorder,
@@ -268,7 +272,7 @@ internal fun ReportsDashboardScaffold(
       }
 
       DashboardFabs(
-        isExpanded = isScrollingUp(showResults, showGrid, searchListState, gridState, listState),
+        isExpanded = isScrollingUp(showResults, isGrid, searchListState, gridState, listState),
         isVisible = !reorder.isEditing,
         canCreate = !items.isNullOrEmpty(),
         isSearching = isSearching,
@@ -278,12 +282,14 @@ internal fun ReportsDashboardScaffold(
 
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
-          saveText = Strings.commonSave,
+          // With nothing to save, the button just stops editing
+          saveText = if (reorder.hasChanges) Strings.commonSave else Strings.commonDone,
           discardText = Strings.commonDiscard,
           onSave = ::save,
           onDiscard = reorder::revert,
-          isSaveVisible = reorder.isEditing && reorder.hasChanges,
-          isExpanded = listState.isScrollingUp(),
+          isSaveVisible = reorder.isEditing,
+          isDiscardVisible = reorder.isEditing && reorder.hasChanges,
+          isExpanded = isScrollingUp(false, isGrid, searchListState, gridState, listState),
         )
         BottomSpacing()
       }
@@ -415,11 +421,9 @@ private fun rememberReorderState(
   listState: LazyListState,
   items: ImmutableList<DashboardItem>?,
 ): DashboardReorderState {
-  val scope = rememberCoroutineScope()
+  // Keyed on the page's list, so each page has its own
   val reorder =
-    rememberSaveable(listState, saver = DashboardReorderState.saver(listState, scope)) {
-      DashboardReorderState(listState, scope)
-    }
+    rememberSaveable(listState, saver = DashboardReorderState.Saver) { DashboardReorderState() }
   val ids = remember(items) { items.orEmpty().map { it.id } }
   SideEffect { reorder.sync(ids) }
   return reorder
@@ -437,6 +441,20 @@ private fun rememberPageListState(page: DashboardPageId?): LazyListState {
 private fun rememberPageScrollState(page: DashboardPageId?): ScrollState {
   val states = rememberSaveable(saver = PageScrollStatesSaver) { mutableMapOf() }
   return remember(page) { states.getOrPut(page?.value.orEmpty()) { ScrollState(initial = 0) } }
+}
+
+@Composable
+private fun rememberListDrag(
+  reorder: DashboardReorderState,
+  listState: LazyListState,
+): ListDragState {
+  val scope = rememberCoroutineScope()
+  val drag = remember(reorder, listState) { ListDragState(reorder, listState, scope) }
+  DisposableEffect(reorder, drag) {
+    reorder.drag = drag
+    onDispose { if (reorder.drag === drag) reorder.drag = null }
+  }
+  return drag
 }
 
 private const val PINNED_SNACKBAR = "pinned"
@@ -490,6 +508,7 @@ private fun ReportsDashboardContent(
         pinnedIds = pinnedIds,
         observer = observer,
         scrollState = gridState,
+        reorder = reorder,
         onAction = onAction,
         contentPadding = contentPadding,
         modifier = modifier,
@@ -572,9 +591,11 @@ private fun ContentList(
 
   SideEffect(isEditing) { openItemId = null }
 
-  LaunchedEffect(reorder, reorder.held) {
-    val held = reorder.held ?: return@LaunchedEffect
-    with(density) { reorder.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
+  val drag = rememberListDrag(reorder, listState)
+
+  LaunchedEffect(drag, drag.held) {
+    val held = drag.held ?: return@LaunchedEffect
+    with(density) { drag.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
   }
 
   LazyColumn(
@@ -590,16 +611,16 @@ private fun ContentList(
       contentType = { _, item -> item.meta::class },
     ) { index, item ->
       // Derived per card, so only the cards that change recompose
-      val isDragged by remember(item.id) { derivedStateOf { reorder.dragged == item.id } }
+      val isDragged by remember(item.id) { derivedStateOf { drag.dragged == item.id } }
       val isOpen by remember(item.id) { derivedStateOf { openItemId == item.id } }
       DashboardItem(
         // The handle comes first, so its gesture survives the rest of the chain changing
         modifier =
-          Modifier.reorderHandle(reorder, item.id, haptics)
+          Modifier.reorderHandle(drag, item.id, haptics)
             .then(
               if (isDragged) {
                 Modifier.zIndex(1f).graphicsLayer {
-                  translationY = reorder.offsetOf(item.id)
+                  translationY = drag.offsetOf(item.id)
                   scaleX = DRAGGED_SCALE
                   scaleY = DRAGGED_SCALE
                 }
@@ -640,44 +661,80 @@ private fun ContentGrid(
   pinnedIds: ImmutableSet<WidgetId>,
   observer: DashboardItemObserver,
   scrollState: ScrollState,
+  reorder: DashboardReorderState,
   onAction: OnAction<Action>,
   contentPadding: PaddingValues,
   modifier: Modifier = Modifier,
 ) {
-  var openItemId by remember { mutableStateOf<WidgetId?>(null) }
+  val haptics = LocalHapticFeedback.current
+  val density = LocalDensity.current
   val canPin = LocalCanPinReports.current
   val customReportNames = LocalCustomReportNames.current
-  val grid = remember(items) { dashboardGrid(items) }
+  val isEditing = reorder.isEditing
+  val drag = rememberGridDrag(reorder, scrollState)
+  val topInset = with(density) { contentPadding.calculateTopPadding().toPx() }
+  val order = reorder.order
+  val grid =
+    remember(items, order) {
+      // Stored layouts that don't fit the grid are shown as upstream shows them, until reordered
+      if (order.isEmpty() || order == items.map { it.id }) {
+        dashboardGrid(items)
+      } else {
+        dashboardGrid(items, order)
+      }
+    }
 
+  LaunchedEffect(drag, drag.held) {
+    val held = drag.held ?: return@LaunchedEffect
+    with(density) { drag.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
+  }
+
+  // Fills the screen even with few reports, since the scroll clips a dragged card to its bounds
   Column(
     modifier =
       modifier
+        .fillMaxSize()
+        .onGloballyPositioned { drag.placeViewport(it, topInset) }
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
         .padding(horizontal = Dimens.ScreenPadding),
   ) {
-    DashboardGridLayout(grid = grid) {
-      items.fastForEach { item ->
-        key(item.id.value) {
-          DashboardItem(
-            modifier = Modifier.layoutId(item.id),
-            item = item,
-            isPinned = item.id in pinnedIds,
-            observer = observer,
-            isOpen = openItemId == item.id,
-            onOpenChange = { open ->
-              openItemId =
-                when {
-                  open -> item.id
-                  openItemId == item.id -> null
-                  else -> openItemId
-                }
-            },
-            onAction = onAction,
-            fillHeight = true,
-            canPin = canPin,
-            customReportNames = customReportNames,
-          )
+    LookaheadScope {
+      DashboardGridLayout(
+        grid = grid,
+        dragged = drag.dragged,
+        dragPosition = { drag.position.round() },
+        onPlaced = { slots, coordinates -> drag.place(order, slots, coordinates) },
+      ) {
+        items.fastForEachIndexed { index, item ->
+          key(item.id.value) {
+            val isDragged = drag.dragged == item.id
+            val isMovable = isEditing && !isDragged
+            DashboardItem(
+              modifier =
+                Modifier.layoutId(item.id)
+                  .then(
+                    if (isEditing) Modifier.gridReorderHandle(drag, item.id, haptics) else Modifier,
+                  )
+                  .then(if (isMovable) Modifier.animateBounds(this@LookaheadScope) else Modifier)
+                  .wiggle(enabled = isMovable, index = index)
+                  .graphicsLayer {
+                    val scale = if (isDragged) DRAGGED_SCALE else 1f
+                    scaleX = scale
+                    scaleY = scale
+                  },
+              item = item,
+              isPinned = item.id in pinnedIds,
+              observer = observer,
+              isOpen = false,
+              onOpenChange = {},
+              onAction = onAction,
+              isEditing = isEditing,
+              isGrid = true,
+              canPin = canPin,
+              customReportNames = customReportNames,
+            )
+          }
         }
       }
     }
@@ -686,6 +743,20 @@ private fun ContentGrid(
     VerticalSpacer(FabClearance)
     BottomSpacing()
   }
+}
+
+@Composable
+private fun rememberGridDrag(
+  reorder: DashboardReorderState,
+  scrollState: ScrollState,
+): GridDragState {
+  val scope = rememberCoroutineScope()
+  val drag = remember(reorder, scrollState) { GridDragState(reorder, scrollState, scope) }
+  DisposableEffect(reorder, drag) {
+    reorder.drag = drag
+    onDispose { if (reorder.drag === drag) reorder.drag = null }
+  }
+  return drag
 }
 
 @Preview
