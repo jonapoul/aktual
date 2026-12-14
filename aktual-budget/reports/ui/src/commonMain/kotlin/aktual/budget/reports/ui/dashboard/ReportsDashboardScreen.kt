@@ -74,6 +74,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -415,11 +416,9 @@ private fun rememberReorderState(
   listState: LazyListState,
   items: ImmutableList<DashboardItem>?,
 ): DashboardReorderState {
-  val scope = rememberCoroutineScope()
+  // Keyed on the page's list, so each page has its own
   val reorder =
-    rememberSaveable(listState, saver = DashboardReorderState.saver(listState, scope)) {
-      DashboardReorderState(listState, scope)
-    }
+    rememberSaveable(listState, saver = DashboardReorderState.Saver) { DashboardReorderState() }
   val ids = remember(items) { items.orEmpty().map { it.id } }
   SideEffect { reorder.sync(ids) }
   return reorder
@@ -437,6 +436,20 @@ private fun rememberPageListState(page: DashboardPageId?): LazyListState {
 private fun rememberPageScrollState(page: DashboardPageId?): ScrollState {
   val states = rememberSaveable(saver = PageScrollStatesSaver) { mutableMapOf() }
   return remember(page) { states.getOrPut(page?.value.orEmpty()) { ScrollState(initial = 0) } }
+}
+
+@Composable
+private fun rememberListDrag(
+  reorder: DashboardReorderState,
+  listState: LazyListState,
+): ListDragState {
+  val scope = rememberCoroutineScope()
+  val drag = remember(reorder, listState) { ListDragState(reorder, listState, scope) }
+  DisposableEffect(reorder, drag) {
+    reorder.drag = drag
+    onDispose { if (reorder.drag === drag) reorder.drag = null }
+  }
+  return drag
 }
 
 private const val PINNED_SNACKBAR = "pinned"
@@ -572,9 +585,11 @@ private fun ContentList(
 
   SideEffect(isEditing) { openItemId = null }
 
-  LaunchedEffect(reorder, reorder.held) {
-    val held = reorder.held ?: return@LaunchedEffect
-    with(density) { reorder.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
+  val drag = rememberListDrag(reorder, listState)
+
+  LaunchedEffect(drag, drag.held) {
+    val held = drag.held ?: return@LaunchedEffect
+    with(density) { drag.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
   }
 
   LazyColumn(
@@ -590,16 +605,16 @@ private fun ContentList(
       contentType = { _, item -> item.meta::class },
     ) { index, item ->
       // Derived per card, so only the cards that change recompose
-      val isDragged by remember(item.id) { derivedStateOf { reorder.dragged == item.id } }
+      val isDragged by remember(item.id) { derivedStateOf { drag.dragged == item.id } }
       val isOpen by remember(item.id) { derivedStateOf { openItemId == item.id } }
       DashboardItem(
         // The handle comes first, so its gesture survives the rest of the chain changing
         modifier =
-          Modifier.reorderHandle(reorder, item.id, haptics)
+          Modifier.reorderHandle(drag, item.id, haptics)
             .then(
               if (isDragged) {
                 Modifier.zIndex(1f).graphicsLayer {
-                  translationY = reorder.offsetOf(item.id)
+                  translationY = drag.offsetOf(item.id)
                   scaleX = DRAGGED_SCALE
                   scaleY = DRAGGED_SCALE
                 }
