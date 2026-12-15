@@ -225,8 +225,8 @@ class SyncStatusUseCase(
   fun canSync(scope: CoroutineScope): StateFlow<Boolean> =
     runLevelState
       .budget()
-      .flatMapLatest { bg ->
-        bg?.localPreferences?.map { meta -> meta[CloudFileId] != null } ?: flowOf(false)
+      .flatMapLatest { graph ->
+        graph?.localPreferences?.map { meta -> meta[CloudFileId] != null } ?: flowOf(false)
       }
       .stateIn(scope = scope, started = Eagerly, initialValue = false)
 }
