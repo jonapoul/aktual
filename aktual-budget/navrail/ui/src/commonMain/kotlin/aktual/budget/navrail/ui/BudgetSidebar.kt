@@ -39,6 +39,7 @@ import aktual.core.icons.InformationOutline
 import aktual.core.icons.Key
 import aktual.core.icons.LockClosed
 import aktual.core.icons.Pencil1
+import aktual.core.icons.Pin
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Upload
 import aktual.core.icons.UserGroup
@@ -127,6 +128,7 @@ import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -169,6 +171,7 @@ private fun Modifier.leaveEndGap(): Modifier = layout { measurable, constraints 
 }
 
 private val DrawerEndGap = 56.dp
+private const val PinTilt = 45f
 private val SidebarPadding = Dimens.Large
 
 // The built-in light theme draws the sidebar with its own palette, see sidebarColors()
@@ -178,7 +181,8 @@ internal fun ProvideSidebarColors(content: @Composable () -> Unit) {
   CompositionLocalProvider(LocalColors provides sidebarColors, content = content)
 }
 
-// transactionsRoot is what the transactions tab is showing, or null if another tab is selected
+// transactionsRoot is what the transactions tab is showing, or null if another tab is selected.
+// isPinned is null where the sidebar can't be pinned, on compact windows
 @Composable
 internal fun ColumnScope.BudgetSidebarContent(
   headerState: DrawerHeaderState,
@@ -191,6 +195,7 @@ internal fun ColumnScope.BudgetSidebarContent(
   onAccountsAction: OnAction<SidebarAccountsAction>,
   onAction: OnAction<BudgetMenuAction>,
   hasNightlyUpdate: Boolean = false,
+  isPinned: Boolean? = null,
 ) {
   Column(
     modifier =
@@ -203,6 +208,7 @@ internal fun ColumnScope.BudgetSidebarContent(
     DrawerHeader(
       state = headerState,
       onAction = onAction,
+      isPinned = isPinned,
       modifier = Modifier.padding(bottom = Dimens.VeryLarge),
     )
 
@@ -926,6 +932,7 @@ private val DrawerButtonColors = IconButtonColorProvider { theme, isPressed ->
 private fun DrawerHeader(
   state: DrawerHeaderState,
   onAction: OnAction<BudgetMenuAction>,
+  isPinned: Boolean?,
   modifier: Modifier = Modifier,
 ) {
   var showMenu by remember { mutableStateOf(false) }
@@ -962,6 +969,18 @@ private fun DrawerHeader(
           overflow = Ellipsis,
         )
       }
+    }
+
+    if (isPinned != null) {
+      BasicIconButton(
+        // Tilted while unpinned, like upstream's floating sidebar
+        modifier = Modifier.rotate(if (isPinned) 0f else PinTilt),
+        imageVector = AktualIcons.Pin,
+        contentDescription =
+          if (isPinned) Strings.budgetNavUnpinSidebar else Strings.budgetNavPinSidebar,
+        colors = HeaderButtonColors,
+        onClick = { onAction(SetSidebarPinned(!isPinned)) },
+      )
     }
 
     Box {

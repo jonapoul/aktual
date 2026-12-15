@@ -15,4 +15,5 @@ interface SystemUiPreferences {
   val glassStyle: Preference<BarGlassStyle>
   val glassCornerRadius: Preference<Float>
   val startTab: Preference<BudgetTab>
+  val pinSidebar: NullablePreference<Boolean>
 }

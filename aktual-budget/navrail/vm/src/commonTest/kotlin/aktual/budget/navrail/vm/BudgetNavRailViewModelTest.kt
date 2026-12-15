@@ -673,6 +673,24 @@ class BudgetNavRailViewModelTest {
     }
   }
 
+  @Test
+  fun `Pinning the sidebar saves the preference`() = runDatabaseTest { scope ->
+    val systemUiPreferences =
+      SystemUiPreferencesImpl(scope.buildPreferences(scope.unconfinedDispatcher))
+    val viewModel = viewModel(None, scope, systemUiPreferences)
+
+    viewModel.pinSidebar.test {
+      assertThatNextEmissionIsEqualTo(null)
+
+      viewModel.setPinSidebar(isPinned = true)
+      assertThatNextEmissionIsEqualTo(true)
+      assertThat(systemUiPreferences.pinSidebar.get()).isEqualTo(true)
+
+      viewModel.setPinSidebar(isPinned = false)
+      assertThatNextEmissionIsEqualTo(false)
+    }
+  }
+
   private fun BudgetDatabase.viewModel(
     server: BudgetServer,
     scope: TestScope,

@@ -3,9 +3,7 @@ package aktual.budget.navrail.ui
 import aktual.account.components.PasswordWarningDialog
 import aktual.budget.model.BudgetTab
 import aktual.budget.navrail.vm.BudgetNavRailViewModel
-import aktual.budget.navrail.vm.DrawerHeaderState
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.AlertTriangle
 import aktual.core.icons.Calendar3
 import aktual.core.icons.Library
 import aktual.core.icons.Reports
@@ -15,7 +13,6 @@ import aktual.core.icons.UserGroup
 import aktual.core.icons.Wallet
 import aktual.core.icons.material.Home
 import aktual.core.icons.material.MaterialIcons
-import aktual.core.icons.material.Menu
 import aktual.core.icons.material.ReceiptLong
 import aktual.core.l10n.Strings
 import aktual.core.nav.ApiKeysNavRoute
@@ -37,27 +34,19 @@ import aktual.core.nav.TransactionsNavRoute
 import aktual.core.nav.UserAccessNavRoute
 import aktual.core.nav.budgetTabOf
 import aktual.core.ui.AktualTheme.colors
-import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AnimateScreenTransitions
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
-import aktual.core.ui.ColorParameters
-import aktual.core.ui.Dimens
 import aktual.core.ui.HideBottomStatusBar
 import aktual.core.ui.LocalNavDrawerOpener
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
-import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.RootOverlayContent
 import aktual.core.ui.SnackbarsHost
-import aktual.core.ui.TabletPreview
-import aktual.core.ui.disabled
 import aktual.core.ui.isCompactWidth
 import aktual.core.ui.isExpandedWidth
 import aktual.core.ui.rememberSnackbars
 import aktual.core.ui.startNavBarBackground
-import aktual.core.ui.verticalScrollWithBar
-import aktual.theme.Colors
 import aktual.theme.LightColors
 import aktual.updates.vm.NightlyUpdateState
 import aktual.updates.vm.NightlyUpdateViewModel
@@ -66,26 +55,16 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DrawerDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailDefaults
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemColors
 import androidx.compose.material3.PermanentDrawerSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -93,6 +72,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,7 +81,6 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.BottomCenter
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -109,11 +88,14 @@ import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.platform.InspectorInfo
-import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -125,7 +107,6 @@ import kotlin.math.abs
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
@@ -145,6 +126,7 @@ internal fun BudgetNavRail(
   val accounts by viewModel.accounts.collectAsState()
   val hasUnpostedSchedules by viewModel.hasUnpostedSchedules.collectAsState()
   val nightlyUpdate by nightlyViewModel.state.collectAsState()
+  val pinSidebar by viewModel.pinSidebar.collectAsState()
   // Wait for the stored start tab, so the rail doesn't open on the default first
   val startTab = viewModel.startTab.collectAsState().value ?: return
 
@@ -181,34 +163,37 @@ internal fun BudgetNavRail(
       OpenNightlyUpdate -> dialog = NightlyUpdate
       OpenPasswordWarning -> dialog = PasswordWarning
       OpenSyncHistoryWarning -> dialog = SyncHistoryWarning
+      is SetSidebarPinned -> viewModel.setPinSidebar(action.isPinned)
       is BudgetNavAction -> onAction(action)
     }
   }
 
-  val sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit = { close ->
-    BudgetSidebarContent(
-      headerState = headerState,
-      accounts = accounts,
-      selectedTab = selectedTab,
-      transactionsRoot = transactionsStack.firstOrNull().takeIf { selectedTab == Transactions },
-      onSelectTab = { tab ->
-        close()
-        onSelectTab(tab)
-      },
-      onOpenTransactions = { route ->
-        close()
-        onOpenTransactions(route)
-      },
-      // Stays open, so the balances can be seen changing
-      onSetPrivacyMode = viewModel::setPrivacyMode,
-      onAccountsAction = viewModel::onAccountsAction,
-      onAction = { action ->
-        close()
-        onMenuAction(action)
-      },
-      hasNightlyUpdate = nightlyUpdate is Available,
-    )
-  }
+  val sidebar: @Composable ColumnScope.(isPinned: Boolean?, close: () -> Unit) -> Unit =
+    { isPinned, close ->
+      BudgetSidebarContent(
+        headerState = headerState,
+        accounts = accounts,
+        selectedTab = selectedTab,
+        transactionsRoot = transactionsStack.firstOrNull().takeIf { selectedTab == Transactions },
+        onSelectTab = { tab ->
+          close()
+          onSelectTab(tab)
+        },
+        onOpenTransactions = { route ->
+          close()
+          onOpenTransactions(route)
+        },
+        // Stays open, so the balances can be seen changing
+        onSetPrivacyMode = viewModel::setPrivacyMode,
+        onAccountsAction = viewModel::onAccountsAction,
+        onAction = { action ->
+          close()
+          onMenuAction(action)
+        },
+        hasNightlyUpdate = nightlyUpdate is Available,
+        isPinned = isPinned,
+      )
+    }
 
   // NavDisplay only handles back when the stack has more than one entry
   BackHandler(enabled = selectedTab != startTab && activeStack.size == 1) { selectedTab = startTab }
@@ -219,28 +204,27 @@ internal fun BudgetNavRail(
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
-      sidebar = sidebar,
+      openOnHover = false,
+      sidebar = { close -> sidebar(null, close) },
       modifier = modifier,
     )
-  } else if (isExpandedWidth()) {
+  } else if (pinSidebar ?: isExpandedWidth()) {
     SidebarNavLayout(
       contributors = contributors,
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
-      sidebar = { sidebar {} },
+      sidebar = { sidebar(true) {} },
       modifier = modifier,
     )
   } else {
-    SideNavLayout(
+    DrawerNavLayout(
       contributors = contributors,
-      headerState = headerState,
       appStack = appStack,
       activeStack = activeStack,
       selectedTab = selectedTab,
-      sidebar = sidebar,
-      onSelectTab = onSelectTab,
-      onAction = onMenuAction,
+      openOnHover = true,
+      sidebar = { close -> sidebar(false, close) },
       modifier = modifier,
     )
   }
@@ -382,17 +366,18 @@ private fun DrawerNavLayout(
   appStack: NavStack<NavKey>,
   activeStack: NavStack<BudgetNavKey>,
   selectedTab: BudgetTab,
+  openOnHover: Boolean,
   sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  NavDrawer(sidebar) { openDrawer ->
+  NavDrawer(sidebar, openOnHover) { openDrawer, hoverModifier ->
     CompositionLocalProvider(LocalNavDrawerOpener provides openDrawer) {
       BudgetNavDisplay(
         contributors = contributors,
         appStack = appStack,
         activeStack = activeStack,
         selectedTab = selectedTab,
-        modifier = modifier.fillMaxSize().openOnSwipe(openDrawer),
+        modifier = modifier.fillMaxSize().openOnSwipe(openDrawer).then(hoverModifier),
       )
     }
   }
@@ -400,13 +385,34 @@ private fun DrawerNavLayout(
 @Composable
 private fun NavDrawer(
   sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
-  content: @Composable (openDrawer: () -> Unit) -> Unit,
+  openOnHover: Boolean,
+  content: @Composable (openDrawer: () -> Unit, hoverModifier: Modifier) -> Unit,
 ) {
   val drawerState = rememberDrawerState(initialValue = Closed)
   val scope = rememberCoroutineScope()
+  var openedByHover by remember { mutableStateOf(false) }
+  var sheetWidth by remember { mutableIntStateOf(0) }
   val openDrawer: () -> Unit =
-    remember(drawerState, scope) { { scope.launch { drawerState.open() } } }
+    remember(drawerState, scope) {
+      {
+        openedByHover = false
+        scope.launch { drawerState.open() }
+      }
+    }
   val closeDrawer: () -> Unit = { scope.launch { drawerState.close() } }
+  val layoutDirection = LocalLayoutDirection.current
+
+  val hoverModifier =
+    if (openOnHover) {
+      Modifier.onMouseMove(layoutDirection) { distanceFromStart ->
+        if (drawerState.isClosed && distanceFromStart <= HoverEdgeWidth.toPx()) {
+          openedByHover = true
+          scope.launch { drawerState.open() }
+        }
+      }
+    } else {
+      Modifier
+    }
 
   BackHandler(enabled = drawerState.isOpen) { closeDrawer() }
 
@@ -414,18 +420,54 @@ private fun NavDrawer(
   RootOverlayContent {
     ModalNavigationDrawer(
       modifier =
-        Modifier.passTouchesThrough(!drawerState.isOpen && !drawerState.isAnimationRunning),
+        Modifier.passTouchesThrough(!drawerState.isOpen && !drawerState.isAnimationRunning)
+          .then(
+            // Opened by hovering the edge, so close it again once the mouse moves away
+            if (openedByHover && drawerState.isOpen) {
+              Modifier.onMouseMove(layoutDirection) { distanceFromStart ->
+                if (distanceFromStart > sheetWidth + HoverCloseSlack.toPx()) closeDrawer()
+              }
+            } else {
+              Modifier
+            },
+          ),
       drawerState = drawerState,
       // Only allow swiping to close here. Opening is left to the content, with openOnSwipe or a
       // menu button, so horizontal gestures in the content still win
       gesturesEnabled = drawerState.isOpen,
-      drawerContent = { BudgetDrawerSheet { sidebar(closeDrawer) } },
+      drawerContent = {
+        BudgetDrawerSheet(modifier = Modifier.onSizeChanged { sheetWidth = it.width }) {
+          sidebar(closeDrawer)
+        }
+      },
       content = {},
     )
   }
 
-  content(openDrawer)
+  content(openDrawer, hoverModifier)
 }
+
+// Watches mouse moves without consuming them, passing how far the pointer is from the start edge.
+// onMove should read state rather than capture values, since changing it doesn't restart this
+private fun Modifier.onMouseMove(
+  layoutDirection: LayoutDirection,
+  onMove: Density.(distanceFromStart: Float) -> Unit,
+): Modifier =
+  pointerInput(layoutDirection) {
+    awaitPointerEventScope {
+      while (true) {
+        val event = awaitPointerEvent(Initial)
+        if (event.type != Move && event.type != Enter) continue
+        val change = event.changes.firstOrNull() ?: continue
+        if (change.type != Mouse) continue
+        val x = change.position.x
+        onMove(if (layoutDirection == Ltr) x else size.width - x)
+      }
+    }
+  }
+
+private val HoverEdgeWidth = 8.dp
+private val HoverCloseSlack = 24.dp
 
 // Children see drags first, so anything in the content that handles horizontal drags consumes
 // them before this does
@@ -477,49 +519,6 @@ private class PassTouchesThroughNode(var enabled: Boolean) :
 
   override fun sharePointerInputWithSiblings(): Boolean = enabled
 }
-
-@Composable
-private fun SideNavLayout(
-  contributors: ImmutableSet<BudgetNavEntryContributor>,
-  headerState: DrawerHeaderState,
-  appStack: NavStack<NavKey>,
-  activeStack: NavStack<BudgetNavKey>,
-  selectedTab: BudgetTab,
-  sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
-  onSelectTab: (BudgetTab) -> Unit,
-  onAction: OnAction<BudgetMenuAction>,
-  modifier: Modifier = Modifier,
-) =
-  NavDrawer(sidebar) { openDrawer ->
-    Row(modifier = modifier.fillMaxSize()) {
-      SideNavRail(
-        selectedTab = selectedTab,
-        onSelectTab = onSelectTab,
-        onMenuClick = openDrawer,
-        onPasswordWarningClick =
-          if (headerState.passwordNeedsUpgrade) {
-            { onAction(OpenPasswordWarning) }
-          } else {
-            null
-          },
-        onSyncHistoryWarningClick =
-          if (headerState.syncHistoryIsLarge) {
-            { onAction(OpenSyncHistoryWarning) }
-          } else {
-            null
-          },
-      )
-      BudgetNavDisplay(
-        contributors = contributors,
-        appStack = appStack,
-        activeStack = activeStack,
-        selectedTab = selectedTab,
-        // The rail already keeps clear of the cutout on its side
-        modifier =
-          Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(Start)),
-      )
-    }
-  }
 
 // Wide windows have room to keep the drawer's content open beside the screen
 @Composable
@@ -632,88 +631,6 @@ private fun BudgetNavEntries(
 }
 
 @Composable
-private fun SideNavRail(
-  selectedTab: BudgetTab,
-  onSelectTab: (BudgetTab) -> Unit,
-  onMenuClick: () -> Unit,
-  onPasswordWarningClick: (() -> Unit)?,
-  onSyncHistoryWarningClick: (() -> Unit)?,
-  modifier: Modifier = Modifier,
-) = ProvideSidebarColors {
-  NavigationRail(
-    modifier = modifier.startNavBarBackground(colors.sidebarBackground),
-    containerColor = colors.sidebarBackground,
-    contentColor = colors.sidebarItemText,
-  ) {
-    Column(
-      modifier = Modifier.verticalScrollWithBar(rememberScrollState(), contentPadding = Zero),
-      horizontalAlignment = CenterHorizontally,
-      verticalArrangement = spacedBy(Dimens.Medium),
-    ) {
-      NavigationRailItem(
-        icon = { Icon(MaterialIcons.Menu, contentDescription = Strings.commonMenu) },
-        label = { Text(text = Strings.commonMenu, color = LocalContentColor.current) },
-        alwaysShowLabel = true,
-        // Secondary tabs are opened from the menu, so highlight it while one of those is showing
-        selected = selectedTab in SecondaryTabs,
-        onClick = onMenuClick,
-        colors = colors.navRailItem(),
-      )
-      for (tab in PrimaryTabs) {
-        NavigationRailItem(
-          icon = { Icon(tab.icon(), contentDescription = tab.label()) },
-          label = { Text(text = tab.label(), color = LocalContentColor.current) },
-          alwaysShowLabel = true,
-          selected = selectedTab == tab,
-          onClick = { onSelectTab(tab) },
-          colors = colors.navRailItem(),
-        )
-      }
-      if (onPasswordWarningClick != null) {
-        WarningRailItem(
-          label = Strings.commonPassword,
-          description = Strings.passwordWarningTitle,
-          onClick = onPasswordWarningClick,
-        )
-      }
-      if (onSyncHistoryWarningClick != null) {
-        WarningRailItem(
-          label = Strings.budgetNavSyncHistory,
-          description = Strings.syncHistoryWarningTitle,
-          onClick = onSyncHistoryWarningClick,
-        )
-      }
-      BottomSpacing()
-    }
-  }
-}
-
-@Composable
-private fun WarningRailItem(label: String, description: String, onClick: () -> Unit) =
-  NavigationRailItem(
-    icon = {
-      Icon(AktualIcons.AlertTriangle, contentDescription = description, tint = colors.warningText)
-    },
-    label = { Text(text = label, color = colors.warningText) },
-    alwaysShowLabel = true,
-    selected = false,
-    onClick = onClick,
-    colors = colors.navRailItem(),
-  )
-
-@Stable
-private fun Colors.navRailItem(): NavigationRailItemColors =
-  NavigationRailItemColors(
-    selectedIconColor = sidebarItemTextSelected,
-    selectedTextColor = sidebarItemTextSelected,
-    selectedIndicatorColor = sidebarItemBackgroundSelected,
-    unselectedIconColor = sidebarItemTextSubdued,
-    unselectedTextColor = sidebarItemText,
-    disabledIconColor = sidebarItemText.disabled,
-    disabledTextColor = sidebarItemText.disabled,
-  )
-
-@Composable
 internal fun BudgetTab.label(): String =
   when (this) {
     BudgetTab.Home -> Strings.homeTitle
@@ -741,12 +658,6 @@ internal fun BudgetTab.icon(): ImageVector =
     BankSync -> AktualIcons.Library
   }
 
-// Less frequently used tabs, which the side rail keeps in its menu
-private val SecondaryTabs: ImmutableList<BudgetTab> = persistentListOf(Payees, BankSync)
-
-private val PrimaryTabs: ImmutableList<BudgetTab> =
-  BudgetTab.entries.filterNot { it in SecondaryTabs }.toImmutableList()
-
 // The sidebar has room for every tab. Transactions are reached through its account list instead
 internal val SidebarTabs: ImmutableList<BudgetTab> =
   BudgetTab.entries.filterNot { it == Transactions }.toImmutableList()
@@ -764,27 +675,3 @@ internal fun budgetNavKeyStackSaver() =
       )
     },
   )
-
-@TabletPreview
-@Composable
-private fun PreviewSideNavRail(@PreviewParameter(ColorParameters::class) colors: Colors) {
-  PreviewWithColors(colors) {
-    Row(modifier = Modifier.fillMaxSize()) {
-      SideNavRail(
-        selectedTab = Transactions,
-        onSelectTab = {},
-        onMenuClick = {},
-        onPasswordWarningClick = {},
-        onSyncHistoryWarningClick = {},
-      )
-      PreviewContent(modifier = Modifier.weight(1f))
-    }
-  }
-}
-
-@Composable
-private fun PreviewContent(modifier: Modifier = Modifier) {
-  Box(modifier = modifier.fillMaxSize(), contentAlignment = Center) {
-    Text(text = "Content", style = typography.headlineMedium)
-  }
-}

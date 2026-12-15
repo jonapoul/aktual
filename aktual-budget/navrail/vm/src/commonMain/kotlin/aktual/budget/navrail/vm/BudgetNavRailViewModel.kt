@@ -39,7 +39,7 @@ internal constructor(
   accountsLoader: DrawerAccountsLoader,
   private val formatPreferences: BudgetFormatPreferences,
   private val unpostedSchedules: UnpostedSchedules,
-  systemUiPreferences: SystemUiPreferences,
+  private val systemUiPreferences: SystemUiPreferences,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   val budgetNavEntryContributors: ImmutableSet<BudgetNavEntryContributor> =
@@ -50,6 +50,10 @@ internal constructor(
   // Null until the stored value loads
   val startTab: StateFlow<BudgetTab?> =
     systemUiPreferences.startTab.asFlow().stateIn(viewModelScope, Eagerly, initialValue = null)
+
+  // Null until the user picks, so the layout uses its default for the window width
+  val pinSidebar: StateFlow<Boolean?> =
+    systemUiPreferences.pinSidebar.asFlow().stateIn(viewModelScope, Eagerly, initialValue = null)
 
   private val search = MutableStateFlow<String?>(null)
 
@@ -96,6 +100,10 @@ internal constructor(
 
   fun setPrivacyMode(isEnabled: Boolean) {
     viewModelScope.launch { formatPreferences.isPrivacyEnabled.set(isEnabled) }
+  }
+
+  fun setPinSidebar(isPinned: Boolean) {
+    viewModelScope.launch { systemUiPreferences.pinSidebar.set(isPinned) }
   }
 
   fun rename(name: String) {

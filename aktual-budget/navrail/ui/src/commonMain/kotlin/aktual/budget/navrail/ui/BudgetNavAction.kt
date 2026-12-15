@@ -22,6 +22,8 @@ internal data object OpenPasswordWarning : BudgetMenuAction
 
 internal data object OpenSyncHistoryWarning : BudgetMenuAction
 
+@JvmInline internal value class SetSidebarPinned(val isPinned: Boolean) : BudgetMenuAction
+
 @Immutable internal sealed interface BudgetNavAction : BudgetMenuAction
 
 internal data object SwitchFile : BudgetNavAction
