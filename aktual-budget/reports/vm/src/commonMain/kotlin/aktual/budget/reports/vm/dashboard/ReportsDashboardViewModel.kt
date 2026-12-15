@@ -61,6 +61,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@Suppress("LongParameterList") // Injected
 @Stable
 @ViewModelKey
 @ContributesIntoMap(BudgetScope::class)

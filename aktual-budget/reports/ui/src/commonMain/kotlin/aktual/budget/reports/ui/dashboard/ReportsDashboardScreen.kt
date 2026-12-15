@@ -198,7 +198,7 @@ internal fun ReportsDashboardScaffold(
   query: String = "",
   searchState: SearchReportsState = NoQuery,
   canShowGrid: Boolean = !isCompactWidth(),
-  view: DashboardView = DashboardView.Grid,
+  view: DashboardView = Grid,
   onViewChange: (DashboardView) -> Unit = {},
 ) {
   val isGrid = canShowGrid && view == Grid
@@ -209,10 +209,7 @@ internal fun ReportsDashboardScaffold(
   val showResults = isSearching && searchState !is NoQuery
   val reorder = rememberReorderState(listState, items)
 
-  if (isSearching) {
-    if (isGrid) HideKeyboardOnScroll(gridState) else HideKeyboardOnScroll(listState)
-    HideKeyboardOnScroll(searchListState)
-  }
+  HideKeyboardWhileSearching(isSearching, isGrid, gridState, listState, searchListState)
   ScrollToTopOnNewQuery(searchListState, (searchState as? Results)?.query)
   var showSavePrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -318,6 +315,19 @@ internal fun ReportsDashboardScaffold(
       onCancel = { showSavePrompt = false },
     )
   }
+}
+
+@Composable
+private fun HideKeyboardWhileSearching(
+  isSearching: Boolean,
+  isGrid: Boolean,
+  gridState: ScrollState,
+  listState: LazyListState,
+  searchListState: LazyListState,
+) {
+  if (!isSearching) return
+  if (isGrid) HideKeyboardOnScroll(gridState) else HideKeyboardOnScroll(listState)
+  HideKeyboardOnScroll(searchListState)
 }
 
 @Composable

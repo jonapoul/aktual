@@ -233,7 +233,7 @@ private fun PreviewDashboardMenuItems(
         canDelete = params.data,
         canReorder = params.data,
         onClick = {},
-        view = if (params.data) DashboardView.Grid else DashboardView.Rows,
+        view = if (params.data) Grid else Rows,
       )
     }
   }
