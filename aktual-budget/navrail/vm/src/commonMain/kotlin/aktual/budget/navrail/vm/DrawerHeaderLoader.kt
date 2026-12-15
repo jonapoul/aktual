@@ -12,6 +12,7 @@ import aktual.budget.utils.BudgetLocalPreferences
 import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
+import aktual.core.model.PingStateHolder
 import aktual.core.utils.runSuspendCatching
 import aktual.log
 import aktual.users.domain.CurrentUser
@@ -36,12 +37,14 @@ internal class DrawerHeaderLoader(
   private val ownershipChanges: OwnershipChanges,
   private val syncHistoryHolder: SyncHistoryHolder,
   private val syncHistoryDao: SyncHistoryDao,
+  private val pingStateHolder: PingStateHolder,
 ) {
   fun launchIn(scope: CoroutineScope): StateFlow<DrawerHeaderState> =
     scope.launchMolecule(Immediate) {
       val budgetName by remember { localPreferences.observe(BudgetName) }.collectAsState()
       val cloudFileId by remember { localPreferences.observe(CloudFileId) }.collectAsState()
       val syncState by syncStateHolder.collectAsState()
+      val pingState by pingStateHolder.collectAsState()
       val user by currentUser.collectAsState()
       val remote = server as? Remote
       val ownershipVersion by ownershipChanges.collectAsState()
@@ -73,7 +76,12 @@ internal class DrawerHeaderLoader(
         // A count from before a reset never shows for the budget after it
         syncHistoryIsLarge = canResetSync && isInSync && groupId != null && largeGroupId == groupId,
         syncStatus =
-          syncStatus(hasServer = remote != null, isSynced = cloudFileId != null, syncState),
+          syncStatus(
+            hasServer = remote != null,
+            isSynced = cloudFileId != null,
+            isConnected = pingState != Failure,
+            state = syncState,
+          ),
       )
     }
 
@@ -105,11 +113,14 @@ internal class DrawerHeaderLoader(
   private fun syncStatus(
     hasServer: Boolean,
     isSynced: Boolean,
+    isConnected: Boolean,
     state: SyncState,
   ): SidebarSyncStatus =
     when {
       !hasServer -> Demo
       !isSynced -> LocalOnly
+      // Syncs fail while the server is unreachable, and this says why
+      !isConnected && state != Syncing -> Disconnected
       else ->
         when (state) {
           is Failure -> SyncError

@@ -24,6 +24,7 @@ enum class SidebarSyncStatus {
   Demo,
   LocalOnly,
   Syncing,
+  Disconnected,
   SyncError,
   Synced,
 }
