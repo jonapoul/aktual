@@ -3,12 +3,10 @@ package aktual.budget.home.ui
 import aktual.budget.accounts.components.AddAccountSheet
 import aktual.budget.accounts.components.addAccount
 import aktual.budget.home.vm.AccountsCardState
-import aktual.budget.home.vm.AttentionCardState
 import aktual.budget.home.vm.HomeCardType
 import aktual.budget.home.vm.HomeState
 import aktual.budget.home.vm.HomeViewModel
 import aktual.budget.home.vm.RecentCardState
-import aktual.budget.home.vm.ReportsCardState
 import aktual.budget.home.vm.UpcomingCardState
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Check
@@ -163,12 +161,7 @@ private fun HomeCardFor(
   when (card) {
     ThisMonth -> ThisMonthCard(state = state.thisMonth, onAction = onAction)
 
-    Attention ->
-      if (isEditing && state.attention.isHidden) {
-        HiddenCard(message = Strings.homeAttentionHidden)
-      } else {
-        AttentionCard(state = state.attention, onAction = onAction)
-      }
+    Attention -> AttentionCard(state = state.attention, onAction = onAction)
 
     Upcoming ->
       if (isEditing && state.upcoming.isHidden) {
@@ -187,11 +180,7 @@ private fun HomeCardFor(
     Accounts -> AccountsCard(state = state.accounts, onAction = onAction)
 
     Reports ->
-      if (isEditing && state.reports.isHidden) {
-        HiddenCard(message = Strings.homeReportsHidden)
-      } else {
-        ReportsCard(state = state.reports, choices = state.reportChoices, onAction = onAction)
-      }
+      ReportsCard(state = state.reports, choices = state.reportChoices, onAction = onAction)
   }
 
 @Composable
@@ -278,16 +267,10 @@ private fun CardGrid(
 }
 
 // These cards draw nothing when empty
-private val AttentionCardState.isHidden: Boolean
-  get() = this == Empty
-
 private val UpcomingCardState.isHidden: Boolean
   get() = this == Empty
 
 private val RecentCardState.isHidden: Boolean
-  get() = this == Empty
-
-private val ReportsCardState.isHidden: Boolean
   get() = this == Empty
 
 private val TwoColumnMinWidth = 640.dp
