@@ -4,6 +4,7 @@ import aktual.budget.db.dao.CustomReportsDao
 import aktual.budget.db.dao.DashboardDao
 import aktual.budget.model.CustomReportId
 import aktual.budget.model.DashboardPageId
+import aktual.budget.model.DashboardView
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.AgeOfMoneyReportMeta
 import aktual.budget.reports.vm.BalanceForecastReportMeta
@@ -32,6 +33,8 @@ import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
+import aktual.prefs.ReportPreferences
+import aktual.prefs.asStateFlow
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -58,6 +61,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@Suppress("LongParameterList") // Injected
 @Stable
 @ViewModelKey
 @ContributesIntoMap(BudgetScope::class)
@@ -72,6 +76,7 @@ internal constructor(
   private val customReports: CustomReportSync,
   customReportsDao: CustomReportsDao,
   search: ReportsSearch,
+  private val preferences: ReportPreferences,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val createReportChannel = Channel<DashboardPageId>()
@@ -119,6 +124,12 @@ internal constructor(
       .observeNames()
       .map { it.toImmutableMap() }
       .stateIn(viewModelScope, Eagerly, initialValue = persistentMapOf())
+
+  val view: StateFlow<DashboardView> = preferences.dashboardView.asStateFlow(viewModelScope)
+
+  fun setView(view: DashboardView) {
+    viewModelScope.launch { preferences.dashboardView.set(view) }
+  }
 
   fun setQuery(query: String) {
     mutableQuery.update { query }
