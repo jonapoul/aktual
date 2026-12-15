@@ -190,7 +190,7 @@ class BottomBarStateUseCase(
     val budget: Flow<OpenBudget?> =
       runLevelState.budget().flatMapLatestNotNull { bg ->
         bg.localPreferences.map { meta ->
-          OpenBudget(name = meta[BudgetName], isLocalOnly = meta[CloudFileId] == null)
+          OpenBudget(name = meta[BudgetName], isLocalOnly = CloudFileId !in meta)
         }
       }
 
@@ -226,7 +226,7 @@ class SyncStatusUseCase(
     runLevelState
       .budget()
       .flatMapLatest { graph ->
-        graph?.localPreferences?.map { meta -> meta[CloudFileId] != null } ?: flowOf(false)
+        graph?.localPreferences?.map { meta -> CloudFileId in meta } ?: flowOf(false)
       }
       .stateIn(scope = scope, started = Eagerly, initialValue = false)
 }

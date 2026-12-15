@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.update
 interface BudgetLocalPreferences : MutableStateFlow<DbMetadata> {
   operator fun <T : Any> get(key: DbMetadataKey<T>): T? = value[key]
 
+  operator fun contains(key: DbMetadataKey<*>): Boolean = key in value
+
   operator fun <T : Any> set(key: DbMetadataKey<T>, value: T?): DbMetadata =
     this.value.set(key, value)
 

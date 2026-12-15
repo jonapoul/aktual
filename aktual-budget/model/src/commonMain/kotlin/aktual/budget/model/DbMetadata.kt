@@ -67,6 +67,10 @@ data class DbMetadata(val data: PersistentMap<String, JsonElement> = persistentM
   operator fun <T : Any> get(key: DbMetadataKey<T>): T? =
     data[key.name]?.let { element -> runCatching { key.decode(element) }.getOrNull() }
 
+  /** Matches [get]: false if the key is missing or its value can't be decoded. */
+  operator fun contains(key: DbMetadataKey<*>): Boolean =
+    data[key.name]?.let { element -> runCatching { key.decode(element) }.isSuccess } == true
+
   operator fun <T : Any> set(key: DbMetadataKey<T>, value: T?): DbMetadata =
     DbMetadata(
       if (value == null) data.removing(key.name) else data.putting(key.name, key.encode(value)),

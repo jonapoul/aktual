@@ -40,7 +40,7 @@ internal constructor(
   localPreferences: BudgetLocalPreferences,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
-  val isEncrypted: Boolean = localPreferences[EncryptKeyId] != null
+  val isEncrypted: Boolean = EncryptKeyId in localPreferences
 
   private val mutableState = MutableStateFlow<ExportBudgetState>(Idle)
   val state: StateFlow<ExportBudgetState> = mutableState.asStateFlow()
