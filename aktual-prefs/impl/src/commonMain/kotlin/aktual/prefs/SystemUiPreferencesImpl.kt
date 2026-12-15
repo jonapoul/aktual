@@ -61,7 +61,4 @@ class SystemUiPreferencesImpl(dataStore: DataStore<Preferences>) : SystemUiPrefe
         translator = enumNameTranslator(),
       )
       .required()
-
-  override val pinSidebar: NullablePreference<Boolean> =
-    dataStore.boolean(key = booleanPreferencesKey("pinSidebar"), default = null)
 }

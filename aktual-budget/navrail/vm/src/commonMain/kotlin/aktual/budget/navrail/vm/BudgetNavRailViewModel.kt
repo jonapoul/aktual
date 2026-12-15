@@ -10,6 +10,7 @@ import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
+import aktual.prefs.AppPreferences
 import aktual.prefs.BudgetFormatPreferences
 import aktual.prefs.SystemUiPreferences
 import androidx.compose.runtime.Stable
@@ -39,7 +40,8 @@ internal constructor(
   accountsLoader: DrawerAccountsLoader,
   private val formatPreferences: BudgetFormatPreferences,
   private val unpostedSchedules: UnpostedSchedules,
-  private val systemUiPreferences: SystemUiPreferences,
+  systemUiPreferences: SystemUiPreferences,
+  private val appPreferences: AppPreferences,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   val budgetNavEntryContributors: ImmutableSet<BudgetNavEntryContributor> =
@@ -53,7 +55,7 @@ internal constructor(
 
   // Null until the user picks, so the layout uses its default for the window width
   val pinSidebar: StateFlow<Boolean?> =
-    systemUiPreferences.pinSidebar.asFlow().stateIn(viewModelScope, Eagerly, initialValue = null)
+    appPreferences.pinSidebar.asFlow().stateIn(viewModelScope, Eagerly, initialValue = null)
 
   private val search = MutableStateFlow<String?>(null)
 
@@ -103,7 +105,7 @@ internal constructor(
   }
 
   fun setPinSidebar(isPinned: Boolean) {
-    viewModelScope.launch { systemUiPreferences.pinSidebar.set(isPinned) }
+    viewModelScope.launch { appPreferences.pinSidebar.set(isPinned) }
   }
 
   fun rename(name: String) {

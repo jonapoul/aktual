@@ -36,6 +36,8 @@ import aktual.core.model.PingStateHolder
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
+import aktual.prefs.AppPreferences
+import aktual.prefs.AppPreferencesImpl
 import aktual.prefs.SystemUiPreferences
 import aktual.prefs.SystemUiPreferencesImpl
 import aktual.test.FakeBudgetFormatPreferences
@@ -675,16 +677,15 @@ class BudgetNavRailViewModelTest {
 
   @Test
   fun `Pinning the sidebar saves the preference`() = runDatabaseTest { scope ->
-    val systemUiPreferences =
-      SystemUiPreferencesImpl(scope.buildPreferences(scope.unconfinedDispatcher))
-    val viewModel = viewModel(None, scope, systemUiPreferences)
+    val appPreferences = AppPreferencesImpl(scope.buildPreferences(scope.unconfinedDispatcher))
+    val viewModel = viewModel(None, scope, appPreferences = appPreferences)
 
     viewModel.pinSidebar.test {
       assertThatNextEmissionIsEqualTo(null)
 
       viewModel.setPinSidebar(isPinned = true)
       assertThatNextEmissionIsEqualTo(true)
-      assertThat(systemUiPreferences.pinSidebar.get()).isEqualTo(true)
+      assertThat(appPreferences.pinSidebar.get()).isEqualTo(true)
 
       viewModel.setPinSidebar(isPinned = false)
       assertThatNextEmissionIsEqualTo(false)
@@ -696,6 +697,8 @@ class BudgetNavRailViewModelTest {
     scope: TestScope,
     systemUiPreferences: SystemUiPreferences =
       SystemUiPreferencesImpl(scope.buildPreferences(scope.unconfinedDispatcher)),
+    appPreferences: AppPreferences =
+      AppPreferencesImpl(scope.buildPreferences(scope.unconfinedDispatcher)),
   ) =
     BudgetNavRailViewModel(
       contributors = emptySet(),
@@ -718,6 +721,7 @@ class BudgetNavRailViewModelTest {
       formatPreferences = formatPreferences,
       unpostedSchedules = unpostedSchedules,
       systemUiPreferences = systemUiPreferences,
+      appPreferences = appPreferences,
       viewModelContext = scope.viewModelContext,
     )
 

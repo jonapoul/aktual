@@ -59,4 +59,7 @@ class AppPreferencesImpl(dataStore: DataStore<Preferences>) : AppPreferences {
         translator = TrustedCertificatesTranslator,
       )
       .required()
+
+  override val pinSidebar: NullablePreference<Boolean> =
+    dataStore.boolean(key = booleanPreferencesKey("pinSidebar"), default = null)
 }

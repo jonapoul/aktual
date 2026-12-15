@@ -457,11 +457,11 @@ private fun Modifier.onMouseMove(
     awaitPointerEventScope {
       while (true) {
         val event = awaitPointerEvent(Initial)
-        if (event.type != Move && event.type != Enter) continue
-        val change = event.changes.firstOrNull() ?: continue
-        if (change.type != Mouse) continue
-        val x = change.position.x
-        onMove(if (layoutDirection == Ltr) x else size.width - x)
+        val change = event.changes.firstOrNull()
+        if ((event.type == Move || event.type == Enter) && change?.type == Mouse) {
+          val x = change.position.x
+          onMove(if (layoutDirection == Ltr) x else size.width - x)
+        }
       }
     }
   }
