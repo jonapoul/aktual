@@ -1,5 +1,6 @@
 package aktual.prefs.vm.bars
 
+import aktual.budget.model.BarEffect
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -16,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import app.cash.molecule.launchMolecule
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.StateFlow
 
 @Stable
@@ -37,6 +39,7 @@ internal constructor(preferences: SystemUiPreferences, viewModelContext: ViewMod
         barEffect =
           ListPreference(
             value = barEffect,
+            options = BarEffectOptions,
             onChange = { launchAndSet(preferences.appBarEffect, it) },
           ),
         blurRadius =
@@ -65,4 +68,9 @@ internal constructor(preferences: SystemUiPreferences, viewModelContext: ViewMod
           ),
       )
     }
+
+  private companion object {
+    // Keeps the two blurs together, since the enum order is fixed by storage
+    val BarEffectOptions = persistentListOf<BarEffect>(None, Blur, ProgressiveBlur, Glass)
+  }
 }

@@ -4,8 +4,8 @@ package aktual.budget.model
 enum class BarEffect {
   None,
   Blur,
-  ProgressiveBlur,
-  Glass;
+  Glass,
+  ProgressiveBlur;
 
   companion object {
     val Default = Blur
