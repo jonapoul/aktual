@@ -89,10 +89,8 @@ internal fun AccountsCard(
   state: AccountsCardState,
   onAction: OnAction<HomeAction>,
   modifier: Modifier = Modifier,
-  isBoxed: Boolean = true,
-  showAll: Boolean = false,
 ) {
-  HomeCard(modifier = modifier.animateContentSize(), isBoxed = isBoxed) {
+  HomeCard(modifier = modifier.animateContentSize()) {
     HeaderRow(
       title = Strings.commonAccounts,
       amount = (state as? Loaded)?.summary?.netWorth,
@@ -108,7 +106,7 @@ internal fun AccountsCard(
           message = Strings.commonLoadAccountsFailed,
           onAction = onAction,
         )
-      is Loaded -> AccountsContent(state, showAll, onAction)
+      is Loaded -> AccountsContent(state, onAction)
     }
   }
 }
@@ -116,11 +114,10 @@ internal fun AccountsCard(
 @Composable
 private fun ColumnScope.AccountsContent(
   state: Loaded,
-  showAll: Boolean,
   onAction: OnAction<HomeAction>,
 ) {
   var isExpanded by rememberSaveable { mutableStateOf(false) }
-  val recent = if (showAll) null else state.recent
+  val recent = state.recent
   val visibleIds =
     remember(state, recent, isExpanded) {
       val summary = if (isExpanded || recent == null) state.summary else recent
