@@ -20,8 +20,8 @@ internal fun BarEffect.label(): String =
   when (this) {
     None -> Strings.settingsUiBarEffectNone
     Blur -> Strings.settingsUiBarEffectBlur
-    Glass -> Strings.settingsUiBarEffectGlass
     ProgressiveBlur -> Strings.settingsUiBarEffectProgressiveBlur
+    Glass -> Strings.settingsUiBarEffectGlass
   }
 
 @Composable
@@ -36,8 +36,8 @@ internal val BarEffect.icon: ImageVector
     when (this) {
       None -> MaterialIcons.Square
       Blur -> MaterialIcons.BlurOn
-      Glass -> MaterialIcons.Window
       ProgressiveBlur -> MaterialIcons.BlurLinearVertical
+      Glass -> MaterialIcons.Window
     }
 
 internal val BarGlassStyle.icon: ImageVector

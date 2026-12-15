@@ -4,11 +4,8 @@ package aktual.budget.model
 enum class BarEffect {
   None,
   Blur,
-  Glass,
-
-  // Blur that's strongest at each bar's screen edge, fading to nothing at the edge facing the
-  // content
-  ProgressiveBlur;
+  ProgressiveBlur,
+  Glass;
 
   companion object {
     val Default = Blur
