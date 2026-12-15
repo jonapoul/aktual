@@ -216,9 +216,19 @@ class BottomBarStateUseCase(
 class SyncStatusUseCase(
   private val syncStateHolder: SyncStateHolder,
   private val syncHistoryHolder: SyncHistoryHolder,
+  private val runLevelState: RunLevelState,
 ) {
   operator fun invoke(): StateFlow<SyncStatus> =
     combineStates(syncStateHolder, syncHistoryHolder, ::SyncStatus)
+
+  // Whether the open budget is on a server, so the sync status sheet has something to show
+  fun canSync(scope: CoroutineScope): StateFlow<Boolean> =
+    runLevelState
+      .budget()
+      .flatMapLatest { bg ->
+        bg?.localPreferences?.map { meta -> meta[CloudFileId] != null } ?: flowOf(false)
+      }
+      .stateIn(scope = scope, started = Eagerly, initialValue = false)
 }
 
 private data class OpenBudget(val name: String?, val isLocalOnly: Boolean)

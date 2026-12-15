@@ -32,6 +32,7 @@ import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.BudgetServer
 import aktual.core.model.KeyId
+import aktual.core.model.PingStateHolder
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
@@ -86,6 +87,7 @@ class BudgetNavRailViewModelTest {
   private val newTransactions = FakeNewTransactions()
   private val formatPreferences = FakeBudgetFormatPreferences()
   private val syncStateHolder = SyncStateHolder()
+  private val pingStateHolder = PingStateHolder()
   private val currentUser = CurrentUserHolder()
   private val ownershipChanges = OwnershipChanges()
   private val clock = TestClock()
@@ -568,6 +570,25 @@ class BudgetNavRailViewModelTest {
   }
 
   @Test
+  fun `Losing the server shows as disconnected unless syncing`() = runDatabaseTest { scope ->
+    viewModel(REMOTE, scope).headerState.test {
+      assertThat(awaitItem().syncStatus).isEqualTo(Synced)
+
+      pingStateHolder.update { Failure }
+      assertThat(awaitItem().syncStatus).isEqualTo(Disconnected)
+
+      syncStateHolder.update { Syncing }
+      assertThat(awaitItem().syncStatus).isEqualTo(Syncing)
+
+      syncStateHolder.update { Inactive }
+      assertThat(awaitItem().syncStatus).isEqualTo(Disconnected)
+
+      pingStateHolder.update { Success }
+      assertThat(awaitItem().syncStatus).isEqualTo(Synced)
+    }
+  }
+
+  @Test
   fun `Budget without a cloud file is local-only even with a server`() = runDatabaseTest { scope ->
     prefs.update { metadata -> metadata - CloudFileId }
 
@@ -672,6 +693,7 @@ class BudgetNavRailViewModelTest {
           ownershipChanges = ownershipChanges,
           syncHistoryHolder = syncHistoryHolder,
           syncHistoryDao = SyncHistoryDao(this),
+          pingStateHolder = pingStateHolder,
         ),
       accountsLoader =
         DrawerAccountsLoader(AccountDao(this), AccountGroupDao(this), newTransactions),

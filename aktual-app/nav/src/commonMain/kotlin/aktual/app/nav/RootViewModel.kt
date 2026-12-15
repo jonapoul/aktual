@@ -45,6 +45,7 @@ abstract class RootViewModel(
   val hazeConfig: StateFlow<HazeConfig> = hazeConfigUseCase(viewModelScope)
   val initialRoutes: StateFlow<List<NavKey>?> = initialRouteUseCase(viewModelScope)
   val bottomBarState: StateFlow<BottomBarState> = bottomBarStateUseCase(viewModelScope)
+  val canSync: StateFlow<Boolean> = syncStatusUseCase.canSync(viewModelScope)
   val tokenExpired: Flow<Unit> = appLifecycleManager.tokenExpired
 
   private var backStack: SnapshotStateList<NavKey>? = null

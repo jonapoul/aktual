@@ -67,6 +67,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.IconButtonColorProvider
 import aktual.core.ui.LocalPrivacyEnabled
+import aktual.core.ui.LocalSyncSheetOpener
 import aktual.core.ui.NoticeBanner
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -1081,13 +1082,23 @@ private fun SyncStatusLine(status: SidebarSyncStatus, modifier: Modifier = Modif
       LocalOnly ->
         Triple(AktualIcons.CloudUnknown, colors.sidebarTextSubdued, Strings.budgetNavSyncLocal)
       Syncing -> Triple(AktualIcons.CloudCheck, colors.sidebarTextSubdued, Strings.commonSyncing)
+      Disconnected ->
+        Triple(AktualIcons.CloudWarning, colors.sidebarTextFailed, Strings.connectionDisconnected)
       SyncError ->
         Triple(AktualIcons.CloudWarning, colors.sidebarTextFailed, Strings.budgetNavSyncError)
       Synced -> Triple(AktualIcons.CloudCheck, colors.sidebarTextPositive, Strings.commonSynced)
     }
 
+  val openSyncSheet = LocalSyncSheetOpener.current
+  val clickable =
+    if (openSyncSheet == null) {
+      Modifier
+    } else {
+      Modifier.clickable(onClickLabel = Strings.syncSheetTitle, onClick = openSyncSheet)
+    }
+
   Row(
-    modifier = modifier,
+    modifier = modifier.then(clickable),
     horizontalArrangement = spacedBy(Dimens.Medium),
     verticalAlignment = CenterVertically,
   ) {

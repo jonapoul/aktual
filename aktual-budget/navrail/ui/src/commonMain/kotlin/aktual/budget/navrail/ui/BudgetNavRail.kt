@@ -43,6 +43,7 @@ import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
+import aktual.core.ui.HideBottomStatusBar
 import aktual.core.ui.LocalNavDrawerOpener
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
@@ -530,6 +531,9 @@ private fun SidebarNavLayout(
   sidebar: @Composable ColumnScope.() -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  // The sidebar header already shows the budget, sync and connection state
+  HideBottomStatusBar()
+
   Row(modifier = modifier.fillMaxSize()) {
     // Upstream only borders the sidebar in the light theme, where it's white like the page
     val showBorder = colors == LightColors

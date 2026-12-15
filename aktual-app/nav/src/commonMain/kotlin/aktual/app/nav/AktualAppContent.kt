@@ -6,10 +6,13 @@ import aktual.core.nav.NavStackImpl
 import aktual.core.nav.replaceAllWithLogin
 import aktual.core.ui.AktualTheme
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.BottomStatusBarVisibility
 import aktual.core.ui.DialogBlurOverlay
 import aktual.core.ui.LocalBottomBarThemeAttrs
 import aktual.core.ui.LocalBottomSpacing
+import aktual.core.ui.LocalBottomStatusBarVisibility
 import aktual.core.ui.LocalRootOverlay
+import aktual.core.ui.LocalSyncSheetOpener
 import aktual.core.ui.RootOverlay
 import aktual.core.ui.WithCompositionLocals
 import aktual.core.ui.hazedBottomBar
@@ -71,6 +74,7 @@ fun AktualAppContent(
 
   val colors by viewModel.colors.collectAsStateWithLifecycle()
   val bottomBarState by viewModel.bottomBarState.collectAsStateWithLifecycle()
+  val canSync by viewModel.canSync.collectAsStateWithLifecycle()
   val formatConfig by viewModel.formatConfig.collectAsStateWithLifecycle()
   val hazeConfig by viewModel.hazeConfig.collectAsStateWithLifecycle()
 
@@ -93,10 +97,16 @@ fun AktualAppContent(
       Box(modifier = modifier, contentAlignment = BottomCenter) {
         var bottomStatusBarHeight by remember { mutableStateOf(0.dp) }
         var showSyncSheet by remember { mutableStateOf(false) }
+        val barVisibility = remember { BottomStatusBarVisibility() }
+        val bbs = bottomBarState
+        val showBottomBar = bbs is Visible && !barVisibility.isHidden
+        val openSyncSheet = remember { { showSyncSheet = true } }
 
         CompositionLocalProvider(
-          LocalBottomSpacing provides bottomStatusBarHeight,
+          LocalBottomSpacing provides if (showBottomBar) bottomStatusBarHeight else 0.dp,
           LocalRootOverlay provides rootOverlay,
+          LocalBottomStatusBarVisibility provides barVisibility,
+          LocalSyncSheetOpener provides openSyncSheet.takeIf { canSync },
         ) {
           AktualNavHost(
             modifier =
@@ -117,23 +127,21 @@ fun AktualAppContent(
           if (attrs.shouldHazeOnRootLevel) Modifier.hazedBottomBar(attrs) else Modifier
         // an empty pointer input stops clicks reaching the content underneath
         Column(modifier = bottomModifier.pointerInput(Unit) {}) {
-          val bbs = bottomBarState
-          if (bbs is Visible) {
+          if (showBottomBar) {
             BottomStatusBar(
               modifier = Modifier.sideNavBarPadding().wrapContentHeight(),
               state = bbs,
               attrs = attrs,
               onMeasureHeight = { bottomStatusBarHeight = it },
-              onClickSyncState = { showSyncSheet = true },
+              onClickSyncState = openSyncSheet,
             )
           }
           BottomSpacing()
         }
 
         // Closes with the budget, or when it turns out to be local-only
-        val canShowSyncSheet = (bottomBarState as? Visible)?.syncState != null
-        SideEffect(canShowSyncSheet) { if (!canShowSyncSheet) showSyncSheet = false }
-        if (showSyncSheet && canShowSyncSheet) {
+        SideEffect(canSync) { if (!canSync) showSyncSheet = false }
+        if (showSyncSheet && canSync) {
           // Built each time the sheet opens, so it never starts from a stale state
           val syncStatus = remember { viewModel.syncStatus() }
           SyncStatusSheet(
