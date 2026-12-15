@@ -49,24 +49,34 @@ import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.HazedTopBarState
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
+import aktual.core.ui.SidePanelHost
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.isCompactWidth
 import aktual.core.ui.rememberHazedTopBarState
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,9 +85,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -225,8 +237,9 @@ internal fun ReportScaffold(
     ChartInfoSheet(info = info, onDismiss = { showInfo = false })
   }
 
+  val isWide = !isCompactWidth()
   val settingsSheet = loaded?.draft?.settingsSheet()
-  if (showSettings && settingsSheet != null) {
+  if (!isWide && showSettings && settingsSheet != null) {
     SheetHost(onDismiss = { showSettings = false }) { host ->
       settingsSheet(
         editorData,
@@ -245,37 +258,97 @@ internal fun ReportScaffold(
         zoom = zoom,
         hasInfo = info.isNotEmpty(),
         onShowInfo = { showInfo = true },
-        onShowSettings = { showSettings = true },
+        onShowSettings = { showSettings = !(isWide && showSettings) },
         onAction = onAction,
       )
     },
   ) { innerPadding ->
-    Box(modifier = Modifier.fillMaxSize()) {
-      PageBackground()
-      ReportContent(
-        modifier = Modifier.hazedTopBarContent(hazeState, innerPadding).fillMaxSize(),
-        contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
+    Row(modifier = Modifier.fillMaxSize()) {
+      ReportBody(
+        modifier = Modifier.weight(1f),
         state = state,
+        hazeState = hazeState,
+        innerPadding = innerPadding,
         zoom = zoom,
+        onSave = {
+          showSettings = false
+          onAction(SaveSettings)
+        },
         onAction = onAction,
       )
-
-      val hasChanges = loaded?.hasChanges == true
-      Column(modifier = Modifier.align(BottomCenter)) {
-        EditFabs(
-          saveText = Strings.commonSave,
-          discardText = Strings.commonDiscard,
-          onSave = {
-            showSettings = false
-            onAction(SaveSettings)
-          },
-          onDiscard = { onAction(RevertSettings) },
-          isSaveVisible = hasChanges,
-          saveModifier = Modifier.testTag(Tags.SaveReport),
-          discardModifier = Modifier.testTag(Tags.RevertReport),
+      if (isWide) {
+        SettingsPanel(
+          modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
+          settingsSheet = settingsSheet.takeIf { showSettings },
+          editorData = editorData,
+          onAction = onAction,
+          onDismiss = { showSettings = false },
         )
-        BottomSpacing()
       }
+    }
+  }
+}
+
+// Shows beside the chart, so changes show in it straight away. Keeps the last settings while it
+// slides out
+@Composable
+private fun SettingsPanel(
+  settingsSheet: SettingsSheet?,
+  editorData: QueryEditorData?,
+  onAction: OnAction<Action>,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var lastSheet by remember { mutableStateOf(settingsSheet) }
+  if (settingsSheet != null) lastSheet = settingsSheet
+  AnimatedVisibility(
+    modifier = modifier,
+    visible = settingsSheet != null,
+    enter = slideInHorizontally { it } + expandHorizontally(expandFrom = Alignment.Start),
+    exit = slideOutHorizontally { it } + shrinkHorizontally(shrinkTowards = Alignment.Start),
+  ) {
+    val sheet = lastSheet ?: return@AnimatedVisibility
+    SidePanelHost(modifier = Modifier.width(SettingsPanelWidth), onDismiss = onDismiss) { host ->
+      sheet(editorData, { transform -> onAction(Action.EditSettings(transform)) }, host.dismiss)
+    }
+  }
+}
+
+private val SettingsPanelWidth = 360.dp
+
+@Composable
+private fun ReportBody(
+  state: ReportState,
+  hazeState: HazedTopBarState,
+  innerPadding: PaddingValues,
+  zoom: ChartZoomState,
+  onSave: () -> Unit,
+  onAction: OnAction<Action>,
+  modifier: Modifier = Modifier,
+) {
+  val loaded = state as? Loaded
+  Box(modifier = modifier.fillMaxHeight()) {
+    PageBackground()
+    ReportContent(
+      modifier = Modifier.hazedTopBarContent(hazeState, innerPadding).fillMaxSize(),
+      contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
+      state = state,
+      zoom = zoom,
+      onAction = onAction,
+    )
+
+    val hasChanges = loaded?.hasChanges == true
+    Column(modifier = Modifier.align(BottomCenter)) {
+      EditFabs(
+        saveText = Strings.commonSave,
+        discardText = Strings.commonDiscard,
+        onSave = onSave,
+        onDiscard = { onAction(RevertSettings) },
+        isSaveVisible = hasChanges,
+        saveModifier = Modifier.testTag(Tags.SaveReport),
+        discardModifier = Modifier.testTag(Tags.RevertReport),
+      )
+      BottomSpacing()
     }
   }
 }
