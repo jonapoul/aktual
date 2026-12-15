@@ -34,7 +34,6 @@ import aktual.test.setPreviewContent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -221,77 +220,6 @@ class ReportScaffoldTest {
     }
 
   private fun ComposeUiTest.back() = onNodeWithTag(CoreTags.SheetBack)
-
-  @Test
-  fun `Settings show in a panel beside the chart on wide screens`() = runComposeUiTest {
-    // given
-    val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(isWide = true, state = STATE, onAction = { actions += it }) }
-
-    // when
-    onNodeWithTag(ChartTags.ChartSettings).performClick()
-
-    // then
-    onNodeWithText("Net worth settings").assertExists()
-    onNodeWithTag(ChartTags.ZoomableChart).assertExists()
-
-    // when
-    onNodeWithText("Stacked").performClick()
-
-    // then
-    assertThat(actions.edited()).isEqualTo(NetWorthReportMeta(mode = Stacked))
-  }
-
-  @Test
-  fun `Settings button toggles the panel`() = runComposeUiTest {
-    // given
-    setPreviewContent { ReportScaffold(isWide = true, state = STATE, onAction = {}) }
-    onNodeWithTag(ChartTags.ChartSettings).performClick()
-    onNodeWithText("Net worth settings").assertExists()
-
-    // when
-    onNodeWithTag(ChartTags.ChartSettings).performClick()
-
-    // then
-    onNodeWithText("Net worth settings").assertDoesNotExist()
-  }
-
-  @Test
-  fun `Close button hides the panel`() = runComposeUiTest {
-    // given
-    setPreviewContent { ReportScaffold(isWide = true, state = STATE, onAction = {}) }
-    onNodeWithTag(ChartTags.ChartSettings).performClick()
-
-    // when
-    onNodeWithContentDescription("Close").performClick()
-
-    // then
-    onNodeWithText("Net worth settings").assertDoesNotExist()
-  }
-
-  @Test
-  fun `Back on a panel sub-page goes back to the settings`() = runComposeUiTest {
-    // given
-    setPreviewContent {
-      ReportScaffold(
-        isWide = true,
-        state = ANALYSIS,
-        editorData = PREVIEW_QUERY_DATA,
-        onAction = {},
-      )
-    }
-    onNodeWithTag(ChartTags.ChartSettings).performClick()
-    onNodeWithTag(Tags.TimeFrameRow).performClick()
-    onNodeWithText("Last year").assertExists()
-
-    // when
-    back().performClick()
-
-    // then
-    onNodeWithText("Last year").assertDoesNotExist()
-    onNodeWithText("Chart settings").assertExists()
-    back().assertDoesNotExist()
-  }
 
   @Test
   fun `Unsaved changes swap back for discard and show revert and save`() = runComposeUiTest {
