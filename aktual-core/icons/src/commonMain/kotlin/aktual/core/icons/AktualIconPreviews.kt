@@ -90,7 +90,9 @@ private val aktualIcons =
       User,
       UserGroup,
       ViewHide,
+      ViewList,
       ViewShow,
+      ViewTile,
       Wallet,
     )
   }

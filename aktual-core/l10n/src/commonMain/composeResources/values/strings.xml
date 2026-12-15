@@ -1386,6 +1386,8 @@
   <string name="reports_dashboard_reorder_cancel">Stop reordering</string>
   <string name="reports_dashboard_reorder_save_title">Save new order?</string>
   <string name="reports_dashboard_reorder_save_message">You’ve moved some reports.</string>
+  <string name="reports_dashboard_show_as_list">Show as list</string>
+  <string name="reports_dashboard_show_as_grid">Show as grid</string>
 
   <string name="reports_search_placeholder">Search reports</string>
   <string name="reports_search_no_results">No reports match “%1$s”</string>
