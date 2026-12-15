@@ -15,4 +15,5 @@ interface AppPreferences {
   val lastSeenCrash: NullablePreference<CrashFile>
   val checkForNightlyUpdates: Preference<Boolean>
   val trustedCertificates: Preference<List<TrustedCertificate>>
+  val pinSidebar: NullablePreference<Boolean>
 }

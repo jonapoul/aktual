@@ -39,6 +39,7 @@ import aktual.core.icons.InformationOutline
 import aktual.core.icons.Key
 import aktual.core.icons.LockClosed
 import aktual.core.icons.Pencil1
+import aktual.core.icons.Pin
 import aktual.core.icons.SearchAlternate
 import aktual.core.icons.Upload
 import aktual.core.icons.UserGroup
@@ -178,7 +179,8 @@ internal fun ProvideSidebarColors(content: @Composable () -> Unit) {
   CompositionLocalProvider(LocalColors provides sidebarColors, content = content)
 }
 
-// transactionsRoot is what the transactions tab is showing, or null if another tab is selected
+// transactionsRoot is what the transactions tab is showing, or null if another tab is selected.
+// isPinned is null where the sidebar can't be pinned, on compact windows
 @Composable
 internal fun ColumnScope.BudgetSidebarContent(
   headerState: DrawerHeaderState,
@@ -191,6 +193,7 @@ internal fun ColumnScope.BudgetSidebarContent(
   onAccountsAction: OnAction<SidebarAccountsAction>,
   onAction: OnAction<BudgetMenuAction>,
   hasNightlyUpdate: Boolean = false,
+  isPinned: Boolean? = null,
 ) {
   Column(
     modifier =
@@ -203,6 +206,7 @@ internal fun ColumnScope.BudgetSidebarContent(
     DrawerHeader(
       state = headerState,
       onAction = onAction,
+      isPinned = isPinned,
       modifier = Modifier.padding(bottom = Dimens.VeryLarge),
     )
 
@@ -926,6 +930,7 @@ private val DrawerButtonColors = IconButtonColorProvider { theme, isPressed ->
 private fun DrawerHeader(
   state: DrawerHeaderState,
   onAction: OnAction<BudgetMenuAction>,
+  isPinned: Boolean?,
   modifier: Modifier = Modifier,
 ) {
   var showMenu by remember { mutableStateOf(false) }
@@ -975,6 +980,7 @@ private fun DrawerHeader(
       HeaderMenu(
         expanded = showMenu,
         state = state,
+        isPinned = isPinned,
         onAction = onAction,
         onDismissRequest = { showMenu = false },
       )
@@ -986,6 +992,7 @@ private fun DrawerHeader(
 private fun HeaderMenu(
   expanded: Boolean,
   state: DrawerHeaderState,
+  isPinned: Boolean?,
   onAction: OnAction<BudgetMenuAction>,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
@@ -1058,6 +1065,16 @@ private fun HeaderMenu(
         onClick = {
           onDismissRequest()
           onAction(ChangePassword)
+        },
+      )
+    }
+    if (isPinned != null) {
+      AktualDropdownMenuItem(
+        text = if (isPinned) Strings.budgetNavUnpinSidebar else Strings.budgetNavPinSidebar,
+        leadingIcon = AktualIcons.Pin,
+        onClick = {
+          onDismissRequest()
+          onAction(SetSidebarPinned(!isPinned))
         },
       )
     }

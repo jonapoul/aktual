@@ -22,4 +22,5 @@ internal class FakeAppPreferences(checkForNightlyUpdates: Boolean) : AppPreferen
     InMemoryPreference(checkForNightlyUpdates)
   override val trustedCertificates: Preference<List<TrustedCertificate>> =
     InMemoryPreference(emptyList())
+  override val pinSidebar: NullablePreference<Boolean> = InMemoryNullablePreference()
 }
