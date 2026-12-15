@@ -10,6 +10,7 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.containsOnly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
@@ -125,6 +126,15 @@ class DbMetadataTest {
     val decoded = PrettyJson.decodeFromString<DbMetadata>(json)
     assertThat(decoded[BudgetMonthCount]).isNull()
     assertThat(decoded[Id]).isEqualTo("abc")
+  }
+
+  @Test
+  fun `Contains only keys with decodable values`() {
+    val json = """{ "budget.monthCount": "x", "id": "abc" }"""
+    val decoded = PrettyJson.decodeFromString<DbMetadata>(json)
+    assertThat(Id in decoded).isTrue()
+    assertThat(BudgetMonthCount in decoded).isFalse()
+    assertThat(BudgetName in decoded).isFalse()
   }
 
   @Test

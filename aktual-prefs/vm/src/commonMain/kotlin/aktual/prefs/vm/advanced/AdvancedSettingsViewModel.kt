@@ -47,7 +47,7 @@ internal constructor(
         budgetId = metadata[Id],
         syncId = metadata[GroupId],
         repair = repair,
-        canResetSync = metadata[CloudFileId] != null,
+        canResetSync = CloudFileId in metadata,
         resetSync = resetSync,
       )
     }

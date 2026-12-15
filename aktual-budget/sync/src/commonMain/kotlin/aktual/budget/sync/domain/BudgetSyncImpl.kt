@@ -93,7 +93,7 @@ internal constructor(
   }
 
   private suspend fun scheduleSync() {
-    if (budgetMetadata[CloudFileId] == null) {
+    if (CloudFileId !in budgetMetadata) {
       log.d { "Local-only budget, skipping sync" }
       syncEvents.complete(Succeeded)
       return
