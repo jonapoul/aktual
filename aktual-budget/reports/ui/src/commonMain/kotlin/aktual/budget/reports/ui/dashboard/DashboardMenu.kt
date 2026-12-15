@@ -1,5 +1,6 @@
 package aktual.budget.reports.ui.dashboard
 
+import aktual.budget.model.DashboardView
 import aktual.budget.reports.ui.Action
 import aktual.budget.reports.ui.Action.CreatePage
 import aktual.budget.reports.ui.Action.DeletePage
@@ -10,6 +11,8 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Trash
+import aktual.core.icons.ViewList
+import aktual.core.icons.ViewTile
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.Sort
 import aktual.core.l10n.Strings
@@ -57,6 +60,9 @@ internal fun DashboardMenu(
   modifier: Modifier = Modifier,
   canReorder: Boolean = false,
   onReorder: () -> Unit = {},
+  // Null where the screen is too narrow for the grid
+  view: DashboardView? = null,
+  onViewChange: (DashboardView) -> Unit = {},
 ) {
   var expanded by remember { mutableStateOf(false) }
   var dialog by remember { mutableStateOf<PageDialog?>(null) }
@@ -80,6 +86,11 @@ internal fun DashboardMenu(
         onReorder = {
           expanded = false
           onReorder()
+        },
+        view = view,
+        onViewChange = { newView ->
+          expanded = false
+          onViewChange(newView)
         },
       )
     }
@@ -139,6 +150,8 @@ private fun DashboardMenuItems(
   onClick: (PageDialog) -> Unit,
   canReorder: Boolean = false,
   onReorder: () -> Unit = {},
+  view: DashboardView? = null,
+  onViewChange: (DashboardView) -> Unit = {},
 ) {
   AktualDropdownMenuItem(
     text = Strings.reportsDashboardNewPage,
@@ -160,6 +173,22 @@ private fun DashboardMenuItems(
       leadingIcon = MaterialIcons.Sort,
       onClick = onReorder,
     )
+  }
+
+  when (view) {
+    null -> Unit
+    Grid ->
+      AktualDropdownMenuItem(
+        text = Strings.reportsDashboardShowAsList,
+        leadingIcon = AktualIcons.ViewList,
+        onClick = { onViewChange(Rows) },
+      )
+    Rows ->
+      AktualDropdownMenuItem(
+        text = Strings.reportsDashboardShowAsGrid,
+        leadingIcon = AktualIcons.ViewTile,
+        onClick = { onViewChange(Grid) },
+      )
   }
 
   if (hasPage && canDelete) {
@@ -204,6 +233,7 @@ private fun PreviewDashboardMenuItems(
         canDelete = params.data,
         canReorder = params.data,
         onClick = {},
+        view = if (params.data) DashboardView.Grid else DashboardView.Rows,
       )
     }
   }

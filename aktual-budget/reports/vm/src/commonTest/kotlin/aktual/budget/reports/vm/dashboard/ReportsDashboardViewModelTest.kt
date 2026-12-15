@@ -9,6 +9,7 @@ import aktual.budget.db.withResult
 import aktual.budget.db.withoutResult
 import aktual.budget.model.CustomReportId
 import aktual.budget.model.DashboardPageId
+import aktual.budget.model.DashboardView
 import aktual.budget.model.SORT_INCREMENT
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.vm.CustomReportMeta
@@ -20,6 +21,8 @@ import aktual.budget.reports.vm.pinned.PinnedReportsImpl
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.search.ReportsSearch
 import aktual.core.utils.Calendar
+import aktual.prefs.ReportPreferences
+import aktual.test.InMemoryPreference
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
@@ -117,6 +120,20 @@ class ReportsDashboardViewModelTest {
       assertThat(name(REPORT)).isEqualTo("Groceries")
     }
 
+  @Test
+  fun `Switching between grid and list`() =
+    runDashboardTest(PAGE) { viewModel, _, _ ->
+      viewModel.view.test {
+        assertThatNextEmissionIsEqualTo(Grid)
+
+        viewModel.setView(Rows)
+        assertThatNextEmissionIsEqualTo(Rows)
+
+        viewModel.setView(Grid)
+        assertThatNextEmissionIsEqualTo(Grid)
+      }
+    }
+
   private suspend fun BudgetDatabase.name(id: CustomReportId): String? =
     customReportsQueries.withResult { getById(id).awaitAsOneOrNull() }?.name
 
@@ -166,6 +183,10 @@ class ReportsDashboardViewModelTest {
         customReports = CustomReportSync(customReports, controller, calendar),
         customReportsDao = customReports,
         search = ReportsSearch(dao, customReports, dashboardPages, DashboardItemDecoder()),
+        preferences =
+          object : ReportPreferences {
+            override val dashboardView = InMemoryPreference(DashboardView.Grid)
+          },
         viewModelContext = scope.viewModelContext,
       )
     action(viewModel, sync, scope)

@@ -2,6 +2,7 @@ package aktual.budget.reports.ui.dashboard
 
 import aktual.budget.model.CustomReportId
 import aktual.budget.model.DashboardPageId
+import aktual.budget.model.DashboardView
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.components.PREVIEW_CASH_FLOW_DATA
 import aktual.budget.reports.components.ShimmerDashboardItem
@@ -127,6 +128,7 @@ fun ReportsDashboardScreen(
   val customReportNames by viewModel.customReportNames.collectAsStateWithLifecycle()
   val query by viewModel.query.collectAsStateWithLifecycle()
   val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+  val view by viewModel.view.collectAsStateWithLifecycle()
   var isSearching by rememberSaveable { mutableStateOf(false) }
   val snackbars = LocalSnackbars.current
   val pinnedMessage = Strings.reportsDashboardPinned
@@ -148,6 +150,8 @@ fun ReportsDashboardScreen(
     isSearching = isSearching,
     query = query,
     searchState = searchState,
+    view = view,
+    onViewChange = viewModel::setView,
     observer = viewModel::observeChartData,
     onAction = { action ->
       when (action) {
@@ -193,8 +197,11 @@ internal fun ReportsDashboardScaffold(
   isSearching: Boolean = false,
   query: String = "",
   searchState: SearchReportsState = NoQuery,
-  isGrid: Boolean = !isCompactWidth(),
+  canShowGrid: Boolean = !isCompactWidth(),
+  view: DashboardView = DashboardView.Grid,
+  onViewChange: (DashboardView) -> Unit = {},
 ) {
+  val isGrid = canShowGrid && view == Grid
   val hazeState = rememberHazedTopBarState()
   val listState = rememberPageListState(selectedPage?.id)
   val gridState = rememberPageScrollState(selectedPage?.id)
@@ -236,6 +243,8 @@ internal fun ReportsDashboardScaffold(
         reorder = reorder,
         onStopEditing = ::stopEditing,
         onAction = onAction,
+        view = view.takeIf { canShowGrid },
+        onViewChange = onViewChange,
       )
     },
   ) { innerPadding ->
@@ -320,6 +329,8 @@ private fun DashboardTopBar(
   onStopEditing: () -> Unit,
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
+  view: DashboardView? = null,
+  onViewChange: (DashboardView) -> Unit = {},
 ) {
   AktualTopAppBar(
     modifier = modifier,
@@ -350,6 +361,8 @@ private fun DashboardTopBar(
         canReorder = canReorder,
         onReorder = reorder::startEditing,
         onAction = onAction,
+        view = view,
+        onViewChange = onViewChange,
       )
     },
   )
