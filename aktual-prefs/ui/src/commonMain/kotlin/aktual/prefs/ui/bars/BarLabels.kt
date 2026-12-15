@@ -2,6 +2,7 @@ package aktual.prefs.ui.bars
 
 import aktual.budget.model.BarEffect
 import aktual.budget.model.BarGlassStyle
+import aktual.core.icons.material.BlurLinearVertical
 import aktual.core.icons.material.BlurOn
 import aktual.core.icons.material.CropSquare
 import aktual.core.icons.material.MaterialIcons
@@ -19,6 +20,7 @@ internal fun BarEffect.label(): String =
   when (this) {
     None -> Strings.settingsUiBarEffectNone
     Blur -> Strings.settingsUiBarEffectBlur
+    ProgressiveBlur -> Strings.settingsUiBarEffectProgressiveBlur
     Glass -> Strings.settingsUiBarEffectGlass
   }
 
@@ -34,6 +36,7 @@ internal val BarEffect.icon: ImageVector
     when (this) {
       None -> MaterialIcons.Square
       Blur -> MaterialIcons.BlurOn
+      ProgressiveBlur -> MaterialIcons.BlurLinearVertical
       Glass -> MaterialIcons.Window
     }
 

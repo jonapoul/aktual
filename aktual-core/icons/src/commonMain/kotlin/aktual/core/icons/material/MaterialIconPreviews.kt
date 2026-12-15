@@ -29,6 +29,7 @@ private val materialIcons =
       ArrowUpward,
       Badge,
       BlurCircular,
+      BlurLinearVertical,
       BlurOn,
       Build,
       CalendarViewWeek,
