@@ -42,27 +42,18 @@ import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -136,8 +127,6 @@ internal fun HomeScreen(
   }
 }
 
-// Measured against the screen's own width rather than the window's, since the nav rail takes some
-// of it. A brand new budget has no accounts to list, so the onboarding card gets the whole width
 @Composable
 private fun HomeScaffold(
   state: HomeState,
@@ -146,57 +135,20 @@ private fun HomeScaffold(
   initialEditing: Boolean = false,
 ) {
   var isEditing by rememberSaveable { mutableStateOf(initialEditing) }
-  val onToggleEditing = { isEditing = !isEditing }
   val scrollState = rememberScrollState()
   val scrollArea = remember(scrollState) { AutoScrollArea(scrollState) }
 
-  BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-    if (maxWidth < SidePanelMinWidth || state.isEmpty) {
-      HomeContent(
-        state = state,
-        isEditing = isEditing,
-        scrollArea = scrollArea,
-        onToggleEditing = onToggleEditing,
-      ) {
-        if (state.isEmpty) {
-          OnboardingCard(onAction = onAction)
-        } else {
-          ReorderableCards(
-            cards = state.cards,
-            columns = 1,
-            isEditing = isEditing,
-            scrollArea = scrollArea,
-            onAction = onAction,
-          ) { card ->
-            HomeCardFor(card = card, state = state, isEditing = isEditing, onAction = onAction)
-          }
-        }
-      }
+  HomeContent(
+    state = state,
+    isEditing = isEditing,
+    scrollArea = scrollArea,
+    onToggleEditing = { isEditing = !isEditing },
+    modifier = modifier,
+  ) {
+    if (state.isEmpty) {
+      OnboardingCard(onAction = onAction)
     } else {
-      Row(modifier = Modifier.fillMaxSize()) {
-        AccountsPanel(
-          modifier = Modifier.width(AccountsPanelWidth).fillMaxHeight(),
-          state = state.accounts,
-          onAction = onAction,
-        )
-
-        VerticalDivider()
-
-        HomeContent(
-          state = state,
-          isEditing = isEditing,
-          scrollArea = scrollArea,
-          onToggleEditing = onToggleEditing,
-          modifier = Modifier.weight(1f),
-        ) {
-          CardGrid(
-            state = state,
-            isEditing = isEditing,
-            scrollArea = scrollArea,
-            onAction = onAction,
-          )
-        }
-      }
+      CardGrid(state = state, isEditing = isEditing, scrollArea = scrollArea, onAction = onAction)
     }
   }
 }
@@ -297,27 +249,8 @@ private fun HomeContent(
   }
 }
 
-// Scrolls separately from the cards, so the account list is always to hand
-@Composable
-private fun AccountsPanel(
-  state: AccountsCardState,
-  onAction: OnAction<HomeAction>,
-  modifier: Modifier = Modifier,
-) {
-  Column(
-    modifier =
-      modifier
-        .background(colors.background)
-        .windowInsetsPadding(WindowInsets.safeDrawing.only(Top))
-        .verticalScrollWithBar(rememberScrollState(), contentPadding = Zero),
-  ) {
-    AccountsCard(state = state, onAction = onAction, isBoxed = false, showAll = true)
-    BottomSpacing()
-  }
-}
-
 // Two columns once there's room for both, capped so the cards don't stretch across a wide monitor.
-// Accounts has its own panel here
+// Wide layouts leave out the accounts card, since the sidebar lists them
 @Composable
 private fun CardGrid(
   state: HomeState,
@@ -326,11 +259,15 @@ private fun CardGrid(
   onAction: OnAction<HomeAction>,
   modifier: Modifier = Modifier,
 ) {
-  val cards = remember(state.cards) { state.cards.filter { it != Accounts }.toImmutableList() }
   BoxWithConstraints(modifier = modifier.widthIn(max = CardGridMaxWidth)) {
+    val columns = if (maxWidth < TwoColumnMinWidth) 1 else 2
+    val cards =
+      remember(state.cards, columns) {
+        if (columns == 1) state.cards else state.cards.filter { it != Accounts }.toImmutableList()
+      }
     ReorderableCards(
       cards = cards,
-      columns = if (maxWidth < TwoColumnMinWidth) 1 else 2,
+      columns = columns,
       isEditing = isEditing,
       scrollArea = scrollArea,
       onAction = onAction,
@@ -353,9 +290,7 @@ private val RecentCardState.isHidden: Boolean
 private val ReportsCardState.isHidden: Boolean
   get() = this == Empty
 
-private val AccountsPanelWidth = 360.dp
 private val TwoColumnMinWidth = 640.dp
-private val SidePanelMinWidth = AccountsPanelWidth + 400.dp
 private val CardGridMaxWidth = 1200.dp
 
 @Composable

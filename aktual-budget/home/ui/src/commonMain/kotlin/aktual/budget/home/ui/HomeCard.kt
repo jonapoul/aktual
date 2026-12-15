@@ -53,19 +53,14 @@ import androidx.compose.ui.unit.dp
 
 internal val CardPadding = Dimens.Huge
 
-// Unboxed cards draw no frame of their own, for when their container already provides one
 @Composable
 internal fun HomeCard(
   modifier: Modifier = Modifier,
-  isBoxed: Boolean = true,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   Column(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .then(if (isBoxed) Modifier.card(colors, RounderCardShape) else Modifier)
-        .padding(vertical = CardPadding),
+      modifier.fillMaxWidth().card(colors, RounderCardShape).padding(vertical = CardPadding),
     content = content,
   )
 }
