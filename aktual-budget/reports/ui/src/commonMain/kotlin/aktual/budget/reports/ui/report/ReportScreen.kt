@@ -224,6 +224,7 @@ internal fun ReportScaffold(
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
   editorData: QueryEditorData? = null,
+  isWide: Boolean = !isCompactWidth(),
 ) {
   val loaded = state as? Loaded
   val data = loaded?.data
@@ -237,7 +238,6 @@ internal fun ReportScaffold(
     ChartInfoSheet(info = info, onDismiss = { showInfo = false })
   }
 
-  val isWide = !isCompactWidth()
   val settingsSheet = loaded?.draft?.settingsSheet()
   if (!isWide && showSettings && settingsSheet != null) {
     SheetHost(onDismiss = { showSettings = false }) { host ->
