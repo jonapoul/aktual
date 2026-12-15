@@ -58,7 +58,7 @@ class ReportScaffoldTest {
   @Test
   fun `Reset zoom button shows in the top bar while zoomed`() = runComposeUiTest {
     // given
-    setPreviewContent { ReportScaffold(state = STATE, onAction = {}) }
+    setPreviewContent { ReportScaffold(isWide = false, state = STATE, onAction = {}) }
     onNodeWithTag(ChartTags.ResetZoom).assertDoesNotExist()
 
     // when zooming
@@ -84,7 +84,7 @@ class ReportScaffoldTest {
   @Test
   fun `Info button shows the chart explanation`() = runComposeUiTest {
     // given
-    setPreviewContent { ReportScaffold(state = STATE, onAction = {}) }
+    setPreviewContent { ReportScaffold(isWide = false, state = STATE, onAction = {}) }
     onNodeWithTag(ChartTags.ChartInfoSheet).assertDoesNotExist()
 
     // when
@@ -99,7 +99,9 @@ class ReportScaffoldTest {
   fun `Settings sheet edits the net worth mode`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = STATE, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = STATE, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -113,7 +115,9 @@ class ReportScaffoldTest {
   fun `Settings sheet edits the net worth interval`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = STATE, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = STATE, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -131,7 +135,12 @@ class ReportScaffoldTest {
     // given
     val actions = mutableListOf<Action>()
     setPreviewContent {
-      ReportScaffold(state = STATE, editorData = PREVIEW_QUERY_DATA, onAction = { actions += it })
+      ReportScaffold(
+        isWide = false,
+        state = STATE,
+        editorData = PREVIEW_QUERY_DATA,
+        onAction = { actions += it },
+      )
     }
 
     // when
@@ -150,7 +159,12 @@ class ReportScaffoldTest {
   fun `Done on the time frame picker goes back to the settings`() = runComposeUiTest {
     // given
     setPreviewContent {
-      ReportScaffold(state = ANALYSIS, editorData = PREVIEW_QUERY_DATA, onAction = {})
+      ReportScaffold(
+        isWide = false,
+        state = ANALYSIS,
+        editorData = PREVIEW_QUERY_DATA,
+        onAction = {},
+      )
     }
     onNodeWithTag(ChartTags.ChartSettings).performClick()
     onNodeWithTag(Tags.TimeFrameRow).performClick()
@@ -173,7 +187,12 @@ class ReportScaffoldTest {
       // given
       val state = ANALYSIS.copy(draft = ANALYSIS_META.copy(conditions = listOf(CATEGORY_CONDITION)))
       setPreviewContent {
-        ReportScaffold(state = state, editorData = PREVIEW_QUERY_DATA, onAction = {})
+        ReportScaffold(
+          isWide = false,
+          state = state,
+          editorData = PREVIEW_QUERY_DATA,
+          onAction = {},
+        )
       }
       onNodeWithTag(ChartTags.ChartSettings).performClick()
       onNodeWithTag(ConditionTags.ConditionRow).performScrollTo().performClick()
@@ -206,7 +225,9 @@ class ReportScaffoldTest {
   fun `Unsaved changes swap back for discard and show revert and save`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = CHANGED, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = CHANGED, onAction = { actions += it })
+    }
     onNodeWithText("Unsaved changes").assertExists()
 
     // when
@@ -221,7 +242,7 @@ class ReportScaffoldTest {
   @Test
   fun `No revert or save without changes`() = runComposeUiTest {
     // when
-    setPreviewContent { ReportScaffold(state = STATE, onAction = {}) }
+    setPreviewContent { ReportScaffold(isWide = false, state = STATE, onAction = {}) }
 
     // then
     onNodeWithTag(Tags.RevertReport).assertDoesNotExist()
@@ -232,7 +253,9 @@ class ReportScaffoldTest {
   fun `Settings sheet picks a summary type`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = SUMMARY, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = SUMMARY, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -250,7 +273,9 @@ class ReportScaffoldTest {
   fun `Settings sheet picks a budget analysis graph`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = ANALYSIS, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = ANALYSIS, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -268,7 +293,9 @@ class ReportScaffoldTest {
   fun `Settings sheet toggles budget analysis switches`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = ANALYSIS, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = ANALYSIS, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -286,7 +313,9 @@ class ReportScaffoldTest {
   fun `Settings sheet hides the cash flow balance`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = CASH_FLOW, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = CASH_FLOW, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -304,7 +333,9 @@ class ReportScaffoldTest {
   fun `Settings sheet turns on crossover custom growth at 6 percent`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = CROSSOVER, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = CROSSOVER, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -321,7 +352,9 @@ class ReportScaffoldTest {
   fun `Settings sheet picks a crossover projection type`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = CROSSOVER, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = CROSSOVER, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -340,7 +373,9 @@ class ReportScaffoldTest {
     runComposeUiTest {
       // given
       val actions = mutableListOf<Action>()
-      setPreviewContent { ReportScaffold(state = SANKEY, onAction = { actions += it }) }
+      setPreviewContent {
+        ReportScaffold(isWide = false, state = SANKEY, onAction = { actions += it })
+      }
 
       // when
       onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -358,7 +393,9 @@ class ReportScaffoldTest {
   fun `Settings sheet picks a sankey category limit`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = SANKEY, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = SANKEY, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -376,7 +413,9 @@ class ReportScaffoldTest {
   fun `Settings sheet picks a daily balance forecast`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = FORECAST, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = FORECAST, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -393,7 +432,9 @@ class ReportScaffoldTest {
   fun `Settings sheet picks an age of money granularity`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = AGE_OF_MONEY, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = AGE_OF_MONEY, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
@@ -414,7 +455,9 @@ class ReportScaffoldTest {
   fun `Menu renames the report`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
-    setPreviewContent { ReportScaffold(state = STATE, onAction = { actions += it }) }
+    setPreviewContent {
+      ReportScaffold(isWide = false, state = STATE, onAction = { actions += it })
+    }
 
     // when
     onNodeWithTag(Tags.ReportMenu).performClick()

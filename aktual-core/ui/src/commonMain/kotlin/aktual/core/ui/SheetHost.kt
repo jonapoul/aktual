@@ -163,6 +163,6 @@ fun HostedSheet(onDismiss: () -> Unit, content: @Composable HostedSheetScope.() 
 
 internal data class Page(val key: Any, val depth: Int, val order: Int, val onBack: (() -> Unit)?)
 
-private val LocalSheetHost = staticCompositionLocalOf<SheetHostState?> { null }
+internal val LocalSheetHost = staticCompositionLocalOf<SheetHostState?> { null }
 
 private val LocalSheetDepth = staticCompositionLocalOf { 0 }
