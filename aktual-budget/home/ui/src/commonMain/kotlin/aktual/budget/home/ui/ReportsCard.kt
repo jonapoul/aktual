@@ -67,7 +67,6 @@ import kotlinx.datetime.LocalDate
 
 private val RowMinHeight = 48.dp
 
-// Shows nothing when no reports are pinned
 @Composable
 internal fun ReportsCard(
   state: ReportsCardState,
@@ -75,13 +74,11 @@ internal fun ReportsCard(
   onAction: OnAction<HomeAction>,
   modifier: Modifier = Modifier,
 ) {
-  if (state == Empty) return
-
   var isManaging by rememberSaveable { mutableStateOf(false) }
 
   HomeCard(modifier = modifier) {
     when (state) {
-      Empty -> Unit
+      Empty -> EmptyReports(onManage = { isManaging = true })
       Loading -> ShimmerReports()
       Failed -> CardError(message = Strings.homeReportsFailed, onAction = onAction)
       is Loaded ->
@@ -89,9 +86,16 @@ internal fun ReportsCard(
     }
   }
 
-  if (isManaging && state is Loaded) {
+  val managed =
+    when (state) {
+      is Loaded -> state
+      Empty -> NoPinnedReports
+      Loading,
+      Failed -> null
+    }
+  if (isManaging && managed != null) {
     ManageReportsSheet(
-      state = state,
+      state = managed,
       choices = choices,
       onAction = onAction,
       onDismiss = { isManaging = false },
@@ -120,6 +124,20 @@ private fun ReportsContent(
         data = report.data,
       )
     }
+  }
+}
+
+@Composable
+private fun EmptyReports(onManage: () -> Unit, modifier: Modifier = Modifier) {
+  Column(modifier = modifier.fillMaxWidth()) {
+    ReportsHeader(onManage = onManage)
+
+    Text(
+      modifier = Modifier.padding(horizontal = CardPadding).padding(top = Dimens.Medium),
+      text = Strings.homeReportsEmpty,
+      style = typography.bodyMedium,
+      color = colors.textTertiary,
+    )
   }
 }
 
@@ -318,6 +336,8 @@ private fun SheetTitle(title: String, message: String?, modifier: Modifier = Mod
   }
 }
 
+private val NoPinnedReports = Loaded(persistentListOf(), canPinMore = true)
+
 // The chart pads itself, so the card's padding is trimmed to line it up with the header
 private val ChartInset = Dimens.Large
 
@@ -391,7 +411,7 @@ private fun PreviewPickerContent(
   }
 
 private class ReportsCardStateProvider :
-  ColorParamsProvider<ReportsCardState>(PREVIEW_REPORTS, Loading, Failed)
+  ColorParamsProvider<ReportsCardState>(PREVIEW_REPORTS, Empty, Loading, Failed)
 
 private class PinnedContentProvider :
   ColorParamsProvider<Loaded>(

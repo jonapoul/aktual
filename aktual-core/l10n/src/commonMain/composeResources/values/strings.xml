@@ -766,9 +766,8 @@
   <string name="home_reorder_done">Done reordering</string>
   <string name="home_reorder_up">Move %1$s up</string>
   <string name="home_reorder_down">Move %1$s down</string>
-  <string name="home_attention_hidden">Hidden while nothing needs attention</string>
   <string name="home_upcoming_hidden">Hidden while no schedules are coming up</string>
-  <string name="home_reports_hidden">Hidden while no reports are pinned. Swipe a report on the reports page to pin it here</string>
+  <string name="home_reports_empty">Pin reports here to keep an eye on them at a glance</string>
   <string name="home_reports_manage">Manage</string>
   <string name="home_reports_failed">Couldn't load pinned reports</string>
   <string name="home_reports_sheet_title">Pinned reports</string>
@@ -789,6 +788,7 @@
   <string name="home_this_month_failed">Couldn't load this month's budget</string>
   <string name="home_attention_title">Needs attention</string>
   <string name="home_attention_fix">Fix</string>
+  <string name="home_attention_all_clear">All caught up!</string>
   <string name="home_attention_sync_failed">%1$s: bank sync failed</string>
   <string name="home_attention_sync_reauth">%1$s: needs re-authorizing</string>
   <string name="home_attention_sync_attention">%1$s: bank needs attention</string>

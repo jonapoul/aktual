@@ -10,6 +10,7 @@ import aktual.budget.model.CategoryId
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.AlertTriangle
 import aktual.core.icons.Calendar3
+import aktual.core.icons.CheckCircle1
 import aktual.core.icons.CheveronRight
 import aktual.core.icons.CloudWarning
 import aktual.core.icons.material.FormatListBulleted
@@ -62,20 +63,17 @@ private val RowMinHeight = 48.dp
 private val IconSize = 20.dp
 private const val SHIMMER_ROWS = 2
 
-// Only shown when there's something to act on, or while loading
 @Composable
 internal fun AttentionCard(
   state: AttentionCardState,
   onAction: OnAction<HomeAction>,
   modifier: Modifier = Modifier,
 ) {
-  if (state == Empty) return
-
   var showOverspent by rememberSaveable { mutableStateOf(false) }
 
   HomeCard(modifier = modifier) {
     when (state) {
-      Empty -> Unit
+      Empty -> AllClearContent()
       Loading -> ShimmerAttention()
       Failed -> CardError(message = Strings.homeAttentionFailed, onAction = onAction)
       is Loaded ->
@@ -109,6 +107,32 @@ private fun AttentionContent(
 
     state.items.fastForEach { item ->
       AttentionRow(item = item, onAction = onAction, onShowOverspent = onShowOverspent)
+    }
+  }
+}
+
+@Composable
+private fun AllClearContent(modifier: Modifier = Modifier) {
+  Column(modifier = modifier.fillMaxWidth().padding(horizontal = CardPadding)) {
+    CardTitle(text = Strings.homeAttentionTitle)
+
+    Row(
+      modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
+      horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
+      verticalAlignment = CenterVertically,
+    ) {
+      Icon(
+        modifier = Modifier.size(IconSize),
+        imageVector = AktualIcons.CheckCircle1,
+        contentDescription = null,
+        tint = colors.noticeText,
+      )
+
+      Text(
+        modifier = Modifier.weight(1f),
+        text = Strings.homeAttentionAllClear,
+        style = typography.bodyLarge,
+      )
     }
   }
 }
@@ -361,6 +385,7 @@ private class AttentionCardStateProvider :
         AttentionItem.OverdueSchedules(count = 3),
       ),
     ),
+    Empty,
     Loading,
     Failed,
   )
