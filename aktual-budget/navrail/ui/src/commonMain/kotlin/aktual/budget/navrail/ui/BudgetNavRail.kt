@@ -50,8 +50,12 @@ import aktual.core.ui.startNavBarBackground
 import aktual.theme.LightColors
 import aktual.updates.vm.NightlyUpdateState
 import aktual.updates.vm.NightlyUpdateViewModel
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -80,6 +84,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -198,36 +203,18 @@ internal fun BudgetNavRail(
   // NavDisplay only handles back when the stack has more than one entry
   BackHandler(enabled = selectedTab != startTab && activeStack.size == 1) { selectedTab = startTab }
 
-  if (isCompactWidth()) {
-    DrawerNavLayout(
-      contributors = contributors,
-      appStack = appStack,
-      activeStack = activeStack,
-      selectedTab = selectedTab,
-      openOnHover = false,
-      sidebar = { close -> sidebar(null, close) },
-      modifier = modifier,
-    )
-  } else if (pinSidebar ?: isExpandedWidth()) {
-    SidebarNavLayout(
-      contributors = contributors,
-      appStack = appStack,
-      activeStack = activeStack,
-      selectedTab = selectedTab,
-      sidebar = { sidebar(true) {} },
-      modifier = modifier,
-    )
-  } else {
-    DrawerNavLayout(
-      contributors = contributors,
-      appStack = appStack,
-      activeStack = activeStack,
-      selectedTab = selectedTab,
-      openOnHover = true,
-      sidebar = { close -> sidebar(false, close) },
-      modifier = modifier,
-    )
-  }
+  val canPin = !isCompactWidth()
+  BudgetNavLayout(
+    contributors = contributors,
+    appStack = appStack,
+    activeStack = activeStack,
+    selectedTab = selectedTab,
+    isPinned = canPin && pinSidebar ?: isExpandedWidth(),
+    canPin = canPin,
+    drawerSidebar = { close -> sidebar(if (canPin) false else null, close) },
+    pinnedSidebar = { sidebar(true) {} },
+    modifier = modifier,
+  )
 
   BudgetNavRailDialogs(
     budgetName = headerState.budgetName,
@@ -360,25 +347,51 @@ private fun stackWithDefault(default: BudgetNavKey): NavStack<BudgetNavKey> =
     NavStackImpl(appCloser = null, stack = mutableStateListOf(default))
   }
 
+// Wide windows can pin the sidebar beside the screen, otherwise it opens as a drawer. The screen
+// stays in the same place either way, so pinning only animates the sidebar in or out
 @Composable
-private fun DrawerNavLayout(
+private fun BudgetNavLayout(
   contributors: ImmutableSet<BudgetNavEntryContributor>,
   appStack: NavStack<NavKey>,
   activeStack: NavStack<BudgetNavKey>,
   selectedTab: BudgetTab,
-  openOnHover: Boolean,
-  sidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+  isPinned: Boolean,
+  canPin: Boolean,
+  drawerSidebar: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+  pinnedSidebar: @Composable ColumnScope.() -> Unit,
   modifier: Modifier = Modifier,
 ) =
-  NavDrawer(sidebar, openOnHover) { openDrawer, hoverModifier ->
-    CompositionLocalProvider(LocalNavDrawerOpener provides openDrawer) {
-      BudgetNavDisplay(
-        contributors = contributors,
-        appStack = appStack,
-        activeStack = activeStack,
-        selectedTab = selectedTab,
-        modifier = modifier.fillMaxSize().openOnSwipe(openDrawer).then(hoverModifier),
-      )
+  NavDrawer(sidebar = drawerSidebar, openOnHover = canPin && !isPinned) { openDrawer, hoverModifier
+    ->
+    // The sidebar header already shows the budget, sync and connection state
+    if (isPinned) HideBottomStatusBar()
+
+    Row(modifier = modifier.fillMaxSize()) {
+      AnimatedVisibility(
+        visible = isPinned,
+        enter = expandHorizontally(expandFrom = Alignment.Start) + fadeIn(),
+        exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut(),
+      ) {
+        PinnedSidebar(pinnedSidebar)
+      }
+      CompositionLocalProvider(LocalNavDrawerOpener provides openDrawer.takeUnless { isPinned }) {
+        BudgetNavDisplay(
+          contributors = contributors,
+          appStack = appStack,
+          activeStack = activeStack,
+          selectedTab = selectedTab,
+          modifier =
+            Modifier.weight(1f)
+              .then(
+                if (isPinned) {
+                  // The sidebar already keeps clear of the cutout on its side
+                  Modifier.consumeWindowInsets(DrawerDefaults.windowInsets.only(Start))
+                } else {
+                  Modifier.openOnSwipe(openDrawer).then(hoverModifier)
+                },
+              ),
+        )
+      }
     }
   }
 
@@ -520,44 +533,23 @@ private class PassTouchesThroughNode(var enabled: Boolean) :
   override fun sharePointerInputWithSiblings(): Boolean = enabled
 }
 
-// Wide windows have room to keep the drawer's content open beside the screen
 @Composable
-private fun SidebarNavLayout(
-  contributors: ImmutableSet<BudgetNavEntryContributor>,
-  appStack: NavStack<NavKey>,
-  activeStack: NavStack<BudgetNavKey>,
-  selectedTab: BudgetTab,
-  sidebar: @Composable ColumnScope.() -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  // The sidebar header already shows the budget, sync and connection state
-  HideBottomStatusBar()
-
-  Row(modifier = modifier.fillMaxSize()) {
-    // Upstream only borders the sidebar in the light theme, where it's white like the page
-    val showBorder = colors == LightColors
-    val borderColor = colors.sidebarRedesignRightBorder
-    ProvideSidebarColors {
-      PermanentDrawerSheet(
-        modifier = Modifier.width(SidebarWidth).startNavBarBackground(colors.sidebarBackground),
-        drawerContainerColor = colors.sidebarBackground,
-        drawerContentColor = colors.sidebarItemText,
-        content = {
-          sidebar()
-          BottomSpacing()
-        },
-      )
-    }
-    if (showBorder) VerticalDivider(thickness = 2.dp, color = borderColor)
-    BudgetNavDisplay(
-      contributors = contributors,
-      appStack = appStack,
-      activeStack = activeStack,
-      selectedTab = selectedTab,
-      // The sidebar already keeps clear of the cutout on its side
-      modifier = Modifier.weight(1f).consumeWindowInsets(DrawerDefaults.windowInsets.only(Start)),
+private fun PinnedSidebar(sidebar: @Composable ColumnScope.() -> Unit) = Row {
+  // Upstream only borders the sidebar in the light theme, where it's white like the page
+  val showBorder = colors == LightColors
+  val borderColor = colors.sidebarRedesignRightBorder
+  ProvideSidebarColors {
+    PermanentDrawerSheet(
+      modifier = Modifier.width(SidebarWidth).startNavBarBackground(colors.sidebarBackground),
+      drawerContainerColor = colors.sidebarBackground,
+      drawerContentColor = colors.sidebarItemText,
+      content = {
+        sidebar()
+        BottomSpacing()
+      },
     )
   }
+  if (showBorder) VerticalDivider(thickness = 2.dp, color = borderColor)
 }
 
 private val SidebarWidth = 300.dp

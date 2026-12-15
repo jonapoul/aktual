@@ -128,7 +128,6 @@ import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -171,7 +170,6 @@ private fun Modifier.leaveEndGap(): Modifier = layout { measurable, constraints 
 }
 
 private val DrawerEndGap = 56.dp
-private const val PinTilt = 45f
 private val SidebarPadding = Dimens.Large
 
 // The built-in light theme draws the sidebar with its own palette, see sidebarColors()
@@ -971,18 +969,6 @@ private fun DrawerHeader(
       }
     }
 
-    if (isPinned != null) {
-      BasicIconButton(
-        // Tilted while unpinned, like upstream's floating sidebar
-        modifier = Modifier.rotate(if (isPinned) 0f else PinTilt),
-        imageVector = AktualIcons.Pin,
-        contentDescription =
-          if (isPinned) Strings.budgetNavUnpinSidebar else Strings.budgetNavPinSidebar,
-        colors = HeaderButtonColors,
-        onClick = { onAction(SetSidebarPinned(!isPinned)) },
-      )
-    }
-
     Box {
       BasicIconButton(
         imageVector = AktualIcons.DotsHorizontalTriple,
@@ -994,6 +980,7 @@ private fun DrawerHeader(
       HeaderMenu(
         expanded = showMenu,
         state = state,
+        isPinned = isPinned,
         onAction = onAction,
         onDismissRequest = { showMenu = false },
       )
@@ -1005,6 +992,7 @@ private fun DrawerHeader(
 private fun HeaderMenu(
   expanded: Boolean,
   state: DrawerHeaderState,
+  isPinned: Boolean?,
   onAction: OnAction<BudgetMenuAction>,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
@@ -1077,6 +1065,16 @@ private fun HeaderMenu(
         onClick = {
           onDismissRequest()
           onAction(ChangePassword)
+        },
+      )
+    }
+    if (isPinned != null) {
+      AktualDropdownMenuItem(
+        text = if (isPinned) Strings.budgetNavUnpinSidebar else Strings.budgetNavPinSidebar,
+        leadingIcon = AktualIcons.Pin,
+        onClick = {
+          onDismissRequest()
+          onAction(SetSidebarPinned(!isPinned))
         },
       )
     }
