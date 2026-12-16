@@ -9,6 +9,7 @@ import aktual.budget.model.RuleId
 import aktual.budget.model.RuleStage
 import aktual.budget.model.ScheduleId
 import aktual.log
+import kotlin.math.abs
 
 /**
  * Runs a budget's rules against transactions, the way upstream's `runRules`
@@ -170,15 +171,31 @@ internal class CompiledRule(
 
     // Fixed percentages are of what's left after the fixed amounts
     val afterFixedAmounts = remainder()
-    splitAmounts
-      .filter { it.method == FixedPercent }
-      .forEach { action ->
+    val percents = splitAmounts.filter { it.method == FixedPercent }
+    val remainders = splitAmounts.filter { it.method == Remainder }
+    if (percentsCoverAll(percents, remainders)) {
+      // Round the running total rather than each split, so the splits add up to the parent
+      var allocatedPercent = 0.0
+      var allocatedAmount = 0L
+      percents.forEachIndexed { i, action ->
+        allocatedPercent += action.value ?: 0.0
+        val allocatedSoFar =
+          if (i == percents.lastIndex) {
+            afterFixedAmounts
+          } else {
+            jsRound(afterFixedAmounts * allocatedPercent / PERCENT)
+          }
+        children.setAmount(action.splitIndex, allocatedSoFar - allocatedAmount)
+        allocatedAmount = allocatedSoFar
+      }
+    } else {
+      percents.forEach { action ->
         val percent = (action.value ?: 0.0) / PERCENT
         children.setAmount(action.splitIndex, jsRound(afterFixedAmounts * percent))
       }
+    }
 
     // Remainders share out what's left after that, with any rounding going to the last one
-    val remainders = splitAmounts.filter { it.method == Remainder }
     if (remainders.isNotEmpty()) {
       val each = jsRound(remainder().toDouble() / remainders.size)
       remainders.forEach { children.setAmount(it.splitIndex, each) }
@@ -190,6 +207,16 @@ internal class CompiledRule(
     // like one set on the whole transaction instead
     val subtransactions = children.drop(1).map { it.resolvePayee(context).transaction }
     return subject.copy(transaction = parent.copy(subtransactions = subtransactions))
+  }
+
+  // True when the percents give 100% to distinct splits with no remainder split
+  private fun percentsCoverAll(
+    percents: List<CompiledAction.SetSplitAmount>,
+    remainders: List<CompiledAction.SetSplitAmount>,
+  ): Boolean {
+    val distinct = percents.distinctBy { it.splitIndex }.size == percents.size
+    val total = percents.sumOf { it.value ?: 0.0 }
+    return distinct && remainders.isEmpty() && abs(total - PERCENT) < PERCENT_TOLERANCE
   }
 
   private fun RuleSubject.amount(): Long = transaction.amount.toLong()
@@ -253,6 +280,7 @@ internal class CompiledRule(
 
   companion object {
     private const val PERCENT = 100.0
+    private const val PERCENT_TOLERANCE = 1e-9
     private const val WILDCARD = "*"
     private val INDEXED_OPS = setOf<Operator>(Is, IsNot, OneOf, NotOneOf)
 
