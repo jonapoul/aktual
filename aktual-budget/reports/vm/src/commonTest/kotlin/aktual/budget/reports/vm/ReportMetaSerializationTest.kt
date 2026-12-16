@@ -3,11 +3,13 @@ package aktual.budget.reports.vm
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.WidgetType
+import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import assertk.assertions.prop
 import kotlin.test.Test
 import kotlinx.datetime.Month.JULY
 import kotlinx.datetime.Month.OCTOBER
@@ -113,6 +115,20 @@ class ReportMetaSerializationTest {
     assertThat(meta.safeWithdrawalRate).isEqualTo(0.04)
     assertThat(meta.estimatedReturn).isNull()
     assertThat(meta.projectionType).isEqualTo(Hampel)
+  }
+
+  @Test
+  fun `Summary meta decodes font size settings`() {
+    val meta =
+      decode<SummaryReportMeta>(
+        Summary,
+        """{"name":"S","fontSizeMode":"matched","staticFontSize":32}""",
+      )
+
+    assertThat(meta).all {
+      prop(SummaryReportMeta::fontSizeMode).isEqualTo(Matched)
+      prop(SummaryReportMeta::staticFontSize).isEqualTo(32.0)
+    }
   }
 
   @Test

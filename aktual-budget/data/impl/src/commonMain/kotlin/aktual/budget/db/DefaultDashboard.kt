@@ -13,6 +13,7 @@ internal const val DEFAULT_DASHBOARD_WIDGETS =
       "y": 0,
       "meta": {
         "name": "Total Income (YTD)",
+        "fontSizeMode": "matched",
         "content": "{\"type\":\"sum\",\"fontSize\":20}",
         "timeFrame": {
           "start": "2024-01-01",
@@ -47,6 +48,7 @@ internal const val DEFAULT_DASHBOARD_WIDGETS =
       "y": 0,
       "meta": {
         "name": "Total Expenses (YTD)",
+        "fontSizeMode": "matched",
         "content": "{\"type\":\"sum\",\"fontSize\":20}",
         "timeFrame": {
           "start": "2024-01-01",
@@ -81,6 +83,7 @@ internal const val DEFAULT_DASHBOARD_WIDGETS =
       "y": 0,
       "meta": {
         "name": "Avg Per Month",
+        "fontSizeMode": "matched",
         "content": "{\"type\":\"avgPerMonth\",\"fontSize\":20}",
         "timeFrame": {
           "start": "2024-01-01",
@@ -115,6 +118,7 @@ internal const val DEFAULT_DASHBOARD_WIDGETS =
       "y": 0,
       "meta": {
         "name": "Avg Per Transaction",
+        "fontSizeMode": "matched",
         "content": "{\"type\":\"avgPerTransact\",\"fontSize\":20}",
         "timeFrame": {
           "start": "2024-01-01",
@@ -221,6 +225,7 @@ internal const val DEFAULT_DASHBOARD_WIDGETS =
       "y": 8,
       "meta": {
         "name": "Recent Net Worth Change",
+        "fontSizeMode": "matched",
         "content": "{\"type\":\"sum\",\"fontSize\":32}",
         "timeFrame": {
           "start": "2024-01-01",

@@ -121,6 +121,8 @@ data class SummaryReportMeta(
   @SerialName("conditionsOp") val conditionsOp: ConditionOp? = null,
   @SerialName("timeFrame") val timeFrame: TimeFrame? = null,
   @SerialName("content") @Language("JSON") val content: String? = null,
+  @SerialName("fontSizeMode") val fontSizeMode: SummaryFontSizeMode? = null,
+  @SerialName("staticFontSize") val staticFontSize: Double? = null,
 ) : ReportMeta
 
 @Serializable
@@ -369,6 +371,15 @@ enum class TextAlign {
 @Serializable
 enum class FontSizeMode {
   @SerialName("dynamic") Dynamic,
+  @SerialName("static") Static,
+  @Fallback Unknown,
+}
+
+// SummaryFontSizeMode in packages/loot-core/src/types/models/dashboard.ts
+@Serializable
+enum class SummaryFontSizeMode {
+  @SerialName("dynamic") Dynamic,
+  @SerialName("matched") Matched,
   @SerialName("static") Static,
   @Fallback Unknown,
 }
