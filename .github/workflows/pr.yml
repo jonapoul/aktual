@@ -42,6 +42,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
       # One comment per PR collects failures and the APK link. Fork PRs can't comment
       - id: comment
         if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
@@ -136,6 +138,23 @@ jobs:
               - '!.github/workflows/main.yml'
               - '!.github/workflows/nightly.yml'
               - '!config/betterleaks.toml'
+      # Same module selection as test.sh and lint.sh. detekt.sh can pick fewer
+      - id: modules
+        if: ${{ steps.comment.outputs.id && steps.gradle-filter.outputs.gradle == 'true' }}
+        continue-on-error: true
+        run: |
+          ./scripts/test.sh --dry-run origin/main > "$RUNNER_TEMP/modules.log"
+          {
+            echo "body<<EOF"
+            python3 .github/actions/pr-comment/pr_comment.py modules "$RUNNER_TEMP/modules.log"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.modules.outputs.body }}
+        uses: ./.github/actions/pr-comment
+        with:
+          comment-id: ${{ steps.comment.outputs.id }}
+          section: modules
+          body: ${{ steps.modules.outputs.body }}
 
   validate-renovate:
     needs: changed-files
