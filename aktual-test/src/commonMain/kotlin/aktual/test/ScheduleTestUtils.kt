@@ -1,6 +1,8 @@
 package aktual.test
 
 import aktual.budget.db.BudgetDatabase
+import aktual.budget.db.Transactions
+import aktual.budget.db.withoutResult
 import aktual.budget.model.AccountId
 import aktual.budget.model.Condition
 import aktual.budget.model.PayeeId
@@ -8,6 +10,7 @@ import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.ScheduleJsonPathIndex
 import aktual.budget.model.ScheduleNextDateId
+import aktual.budget.model.TransactionId
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.builtins.ListSerializer
@@ -25,6 +28,7 @@ suspend fun BudgetDatabase.insertSchedule(
   dateConditionIndex: Int = 2,
   completed: Boolean = false,
   date: String = "\"$nextDate\"",
+  dateOp: String = "is",
   postsTransaction: Boolean = false,
   withAccount: Boolean = true,
 ) {
@@ -58,7 +62,7 @@ suspend fun BudgetDatabase.insertSchedule(
     [
       {"op": "is", "field": "description", "value": "${payeeId.value}"},
       {"op": "is", "field": "acct", "value": "${accountId.value}"},
-      {"op": "is", "field": "date", "value": $date},
+      {"op": "$dateOp", "field": "date", "value": $date},
       {"op": "is", "field": "amount", "value": $amount}
     ]
     """
@@ -98,3 +102,36 @@ suspend fun BudgetDatabase.insertSchedule(
     name = name,
   )
 }
+
+/** Inserts a transaction posted from the schedule [schedule] made with [insertSchedule] */
+suspend fun BudgetDatabase.insertTransaction(schedule: String, date: LocalDate) =
+  transactionsQueries.withoutResult {
+    insert(
+      Transactions(
+        id = TransactionId("$schedule-tx"),
+        isParent = false,
+        isChild = false,
+        acct = AccountId("$schedule-account"),
+        category = null,
+        amount = null,
+        description = null,
+        notes = null,
+        date = date,
+        financial_id = null,
+        type = null,
+        location = null,
+        error = null,
+        imported_description = null,
+        starting_balance_flag = false,
+        transferred_id = null,
+        sort_order = null,
+        tombstone = false,
+        cleared = true,
+        pending = false,
+        parent_id = null,
+        schedule = ScheduleId(schedule),
+        reconciled = false,
+        raw_synced_data = null,
+      ),
+    )
+  }

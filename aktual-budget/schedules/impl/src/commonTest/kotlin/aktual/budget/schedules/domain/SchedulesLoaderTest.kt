@@ -14,6 +14,7 @@ import aktual.core.utils.Calendar
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.insertSchedule
+import aktual.test.insertTransaction
 import aktual.test.runDatabaseTest
 import app.cash.turbine.test
 import assertk.Assert
@@ -26,6 +27,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 
 class SchedulesLoaderTest {
   @Test
@@ -105,6 +107,48 @@ class SchedulesLoaderTest {
   }
 
   @Test
+  fun `Daily schedule isn't paid by the previous day's transaction`() = runDatabaseTest { scope ->
+    insertApprox(id = "a", name = "Coffee", date = DAILY_FROM_MARCH_1)
+    insertTransaction(schedule = "a", date = TODAY.minus(1, DAY))
+
+    assertThat(loader(scope).load())
+      .namesAndStatuses()
+      .containsExactly("Coffee" to ScheduleStatus.Due)
+  }
+
+  @Test
+  fun `Daily schedule is paid by a transaction on its date`() = runDatabaseTest { scope ->
+    insertApprox(id = "a", name = "Coffee", date = DAILY_FROM_MARCH_1)
+    insertTransaction(schedule = "a", date = TODAY)
+
+    assertThat(loader(scope).load())
+      .namesAndStatuses()
+      .containsExactly("Coffee" to ScheduleStatus.Paid)
+  }
+
+  @Test
+  fun `Monthly schedule is paid by a transaction up to two days early`() =
+    runDatabaseTest { scope ->
+      insertApprox(id = "a", name = "Rent", date = MONTHLY_FROM_MARCH_1)
+      insertTransaction(schedule = "a", date = TODAY.minus(2, DAY))
+
+      assertThat(loader(scope).load())
+        .namesAndStatuses()
+        .containsExactly("Rent" to ScheduleStatus.Paid)
+    }
+
+  @Test
+  fun `Schedule that posts transactions isn't paid by an early transaction`() =
+    runDatabaseTest { scope ->
+      insertApprox(id = "a", name = "Rent", date = MONTHLY_FROM_MARCH_1, postsTransaction = true)
+      insertTransaction(schedule = "a", date = TODAY.minus(1, DAY))
+
+      assertThat(loader(scope).load())
+        .namesAndStatuses()
+        .containsExactly("Rent" to ScheduleStatus.Due)
+    }
+
+  @Test
   fun `Observing emits again when the next date or global length changes`() =
     runDatabaseTest { scope ->
       insert(id = "a", name = "Rent", nextDate = LocalDate(2026, 4, 15))
@@ -146,6 +190,23 @@ class SchedulesLoaderTest {
       completed = completed,
     )
 
+  private suspend fun BudgetDatabase.insertApprox(
+    id: String,
+    name: String,
+    date: String,
+    postsTransaction: Boolean = false,
+  ) =
+    insertSchedule(
+      id = id,
+      name = name,
+      payee = "Payee",
+      account = "Account",
+      nextDate = TODAY,
+      date = date,
+      dateOp = "isapprox",
+      postsTransaction = postsTransaction,
+    )
+
   private suspend fun BudgetDatabase.setCustomUpcomingLength(id: String, length: UpcomingLength) =
     schedulesQueries.withoutResult {
       setCustomUpcomingLength(length, ScheduleId(id))
@@ -165,5 +226,9 @@ class SchedulesLoaderTest {
 
   private companion object {
     val TODAY = LocalDate(2026, 4, 1)
+    const val DAILY_FROM_MARCH_1 =
+      """{"start": "2026-03-01", "frequency": "daily", "interval": 1, "endMode": "never"}"""
+    const val MONTHLY_FROM_MARCH_1 =
+      """{"start": "2026-03-01", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
   }
 }

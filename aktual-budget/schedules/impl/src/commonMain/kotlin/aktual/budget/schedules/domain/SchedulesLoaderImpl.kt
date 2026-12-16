@@ -16,6 +16,8 @@ import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.SyncedPrefKey.Global.UpcomingScheduledTransactionLength
 import aktual.budget.model.UpcomingLength
+import aktual.budget.model.adjustForWeekend
+import aktual.budget.model.occurrences
 import aktual.budget.model.upcomingDays
 import aktual.core.utils.Calendar
 import aktual.di.BudgetScope
@@ -169,10 +171,7 @@ internal fun GetAllActive.status(
   latestTxDates: Map<ScheduleId, LocalDate>,
   globalLength: UpcomingLength?,
 ): ScheduleStatus {
-  // Fixed date (op = 'is'): check from next_date; recurring: look back 2 days
-  val dateCondOp = _conditions?.firstOrNull { it.field == Date }?.operator
-  val txFromDate = if (dateCondOp == Is) nextDate else nextDate.minus(value = 2, unit = DAY)
-  val hasTransaction = latestTxDates[id]?.let { it >= txFromDate } == true
+  val hasTransaction = latestTxDates[id]?.let { it >= matchStartDate(nextDate) } == true
   val upcomingLength = custom_upcoming_length ?: globalLength ?: DefaultUpcomingLength
   val upcomingDays = upcomingLength.upcomingDays(today)
   return when {
@@ -184,6 +183,38 @@ internal fun GetAllActive.status(
     else -> Scheduled
   }
 }
+
+// packages/loot-core/src/shared/schedules.ts getScheduleOccurrenceMatchStartDate(). Fixed dates and
+// schedules that post their own transactions match from the next date. Others look back 2 days for
+// early payments, but only to the day after the previous occurrence, so a transaction for that one
+// doesn't also pay this one
+internal fun GetAllActive.matchStartDate(nextDate: LocalDate): LocalDate {
+  val dateCondOp = _conditions?.firstOrNull { it.field == Date }?.operator
+  if (dateCondOp == Is || posts_transaction == true) return nextDate
+  val lookbackStart = nextDate.minus(value = 2, unit = DAY)
+  val previous = recurConfig()?.occurrencesBetween(lookbackStart, nextDate)?.maxOrNull()
+  return previous?.plus(value = 1, unit = DAY)?.let { maxOf(it, lookbackStart) } ?: lookbackStart
+}
+
+private fun GetAllActive.recurConfig(): RecurConfig? {
+  val raw = _date ?: return null
+  return runCatching {
+    (Json.parseToJsonElement(raw) as? JsonObject)?.let {
+      Json.decodeFromJsonElement(RecurConfig.serializer(), it)
+    }
+  }
+    .getOrNull()
+}
+
+// packages/loot-core/src/shared/schedules.ts getOccurrencesBetween(): occurrences from [start] up
+// to but not including [end], after moving them off a weekend
+private fun RecurConfig.occurrencesBetween(start: LocalDate, end: LocalDate): List<LocalDate> =
+  occurrences(until = end.plus(value = WEEKEND_SHIFT_PAD_DAYS, unit = DAY))
+    .dates
+    .map(::adjustForWeekend)
+    .filter { it >= start && it < end }
+
+private const val WEEKEND_SHIFT_PAD_DAYS = 3
 
 // DEFAULT_UPCOMING_SCHEDULE_DAYS in packages/loot-core/src/shared/schedules.ts
 val DefaultUpcomingLength: UpcomingLength = UpcomingLength.Days(count = 7)
