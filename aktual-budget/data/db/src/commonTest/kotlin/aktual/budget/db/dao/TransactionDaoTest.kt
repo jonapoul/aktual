@@ -339,21 +339,27 @@ internal class TransactionDaoTest {
     }
 
   @Test
-  fun `Cleared balances split the account by cleared state`() = runDaoTest { transactions ->
-    // given
-    transactions.insert("t1", ON_1, CATEGORY, PAYEE, DATE, amount = 10.0)
-    insertCopy(transactions, id = "c", copyOf = "t1") { it.copy(cleared = true) }
-    insertCopy(transactions, id = "u", copyOf = "t1") {
-      it.copy(cleared = false, amount = Amount(-300L))
-    }
-    transactions.insert("t2", ON_2, CATEGORY, PAYEE, DATE, amount = 20.0)
-    insertCopy(transactions, id = "o", copyOf = "t2") { it.copy(cleared = true) }
+  fun `Cleared balances split the account by cleared state and count what to lock`() =
+    runDaoTest { transactions ->
+      // given
+      transactions.insert("t1", ON_1, CATEGORY, PAYEE, DATE, amount = 10.0)
+      insertCopy(transactions, id = "c", copyOf = "t1") { it.copy(cleared = true) }
+      insertCopy(transactions, id = "u", copyOf = "t1") {
+        it.copy(cleared = false, amount = Amount(-300L))
+      }
+      insertCopy(transactions, id = "r", copyOf = "t1") {
+        it.copy(cleared = true, reconciled = true)
+      }
+      transactions.insert("t2", ON_2, CATEGORY, PAYEE, DATE, amount = 20.0)
+      insertCopy(transactions, id = "o", copyOf = "t2") { it.copy(cleared = true) }
 
-    // then
-    transactions.observeClearedBalances(AccountId(ON_1)).test {
-      assertThatNextEmissionIsEqualTo(ClearedBalances(cleared = 1000L, uncleared = -300L))
+      // then
+      transactions.observeClearedBalances(AccountId(ON_1)).test {
+        assertThatNextEmissionIsEqualTo(
+          ClearedBalances(cleared = 2000L, uncleared = -300L, toLock = 1L),
+        )
+      }
     }
-  }
 
   @Test
   fun `Children of a split are live and in entry order`() = runDaoTest { transactions ->

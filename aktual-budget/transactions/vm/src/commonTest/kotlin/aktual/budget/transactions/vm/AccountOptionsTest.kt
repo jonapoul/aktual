@@ -157,7 +157,7 @@ internal class AccountOptionsTest : TransactionsViewModelTestBase() {
       .dropWhile { it == null }
       .test {
         assertThatNextEmissionIsEqualTo(
-          ClearedBalances(cleared = 12_345L, uncleared = -2_345L),
+          ClearedBalances(cleared = 12_345L, uncleared = -2_345L, toLock = 1L),
         )
       }
   }

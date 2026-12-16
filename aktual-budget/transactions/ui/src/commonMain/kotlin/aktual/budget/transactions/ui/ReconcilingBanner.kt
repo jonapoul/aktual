@@ -67,7 +67,8 @@ internal fun ReconcilingBanner(
         AktualButton(
           kind = Primary,
           modifier = Modifier.fillMaxWidth(),
-          text = Strings.transactionsReconcileLock,
+          text =
+            if (reconciling.toLock == 0L) Strings.commonDone else Strings.transactionsReconcileLock,
           isEnabled = !reconciling.isBusy,
           onClick = { onAction(FinishReconciling) },
         )
@@ -132,9 +133,10 @@ private fun PreviewReconcilingBanner(
 
 private class ReconcilingBannerProvider :
   ColorParamsProvider<Reconciling>(
-    Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE),
-    Reconciling(target = PREVIEW_ABOVE, cleared = PREVIEW_BALANCE),
-    Reconciling(target = PREVIEW_BELOW, cleared = PREVIEW_BALANCE, isBusy = true),
+    Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE, toLock = 3L),
+    Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE, toLock = 0L),
+    Reconciling(target = PREVIEW_ABOVE, cleared = PREVIEW_BALANCE, toLock = 3L),
+    Reconciling(target = PREVIEW_BELOW, cleared = PREVIEW_BALANCE, toLock = 3L, isBusy = true),
   )
 
 private val PREVIEW_ABOVE = Amount(3500.00)

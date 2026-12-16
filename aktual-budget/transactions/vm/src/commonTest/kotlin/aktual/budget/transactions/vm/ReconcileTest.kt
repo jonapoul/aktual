@@ -51,7 +51,9 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     viewModel.reconciling
       .dropWhile { it?.cleared != Amount(123.45) }
       .test {
-        assertThatNextEmissionIsEqualTo(Reconciling(Amount(123.45), cleared = Amount(123.45)))
+        assertThatNextEmissionIsEqualTo(
+          Reconciling(Amount(123.45), cleared = Amount(123.45), toLock = 1L),
+        )
       }
 
     // when
@@ -64,6 +66,31 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     assertThat(transactions.row(TransactionId("b"))?.reconciled).isNotEqualTo(true)
     assertThat(transactions.row(TransactionId("c"))?.reconciled).isNotEqualTo(true)
     assertThat(accounts[AccountId("a")]?.last_reconciled).isNotNull()
+  }
+
+  @Test
+  fun `Reconciling again has nothing left to lock`() = runTest {
+    // given
+    buildViewModel(SpecificAccount(AccountId("a")))
+    transactions.insertTransaction(id = "a", account = "a", category = "a", payee = "a")
+    sync.sendMessages(listOf(localChange("transactions", row = "a", "cleared", true)))
+    advanceUntilIdle()
+    viewModel.startReconciling(Amount(123.45))
+    viewModel.reconciling.first { it?.cleared == Amount(123.45) }
+    viewModel.finishReconciling()
+    awaitUntil { transactions.row(TransactionId("a"))?.reconciled == true }
+
+    // when
+    viewModel.startReconciling(Amount(123.45))
+
+    // then
+    viewModel.reconciling
+      .dropWhile { it?.toLock != 0L }
+      .test {
+        assertThatNextEmissionIsEqualTo(
+          Reconciling(Amount(123.45), cleared = Amount(123.45), toLock = 0L),
+        )
+      }
   }
 
   @Test
@@ -103,7 +130,9 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     viewModel.reconciling
       .dropWhile { it == null || it.isBusy || it.difference != Zero }
       .test {
-        assertThatNextEmissionIsEqualTo(Reconciling(Amount(100.00), cleared = Amount(100.00)))
+        assertThatNextEmissionIsEqualTo(
+          Reconciling(Amount(100.00), cleared = Amount(100.00), toLock = 2L),
+        )
       }
     assertThat(viewModel.pagingData.asSnapshot().map { it.notes to it.amount })
       .containsExactlyInAnyOrder(null to Amount(123.45), "Adjustment" to Amount(-23.45))

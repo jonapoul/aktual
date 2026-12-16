@@ -97,7 +97,8 @@ sealed interface KnownBalance {
 }
 
 // An account's totals of its cleared and uncleared transactions
-@Immutable data class ClearedBalances(val cleared: Long, val uncleared: Long)
+// toLock counts the cleared transactions that aren't locked yet
+@Immutable data class ClearedBalances(val cleared: Long, val uncleared: Long, val toLock: Long)
 
 @Suppress("TooManyFunctions") // One per query the transaction screens and writer need
 @Inject
@@ -221,8 +222,8 @@ class TransactionDao(database: BudgetDatabase) {
 
   fun observeClearedBalances(account: AccountId): Flow<ClearedBalances> =
     queries
-      .clearedBalancesByAccount(account) { cleared, uncleared ->
-        ClearedBalances(cleared, uncleared)
+      .clearedBalancesByAccount(account) { cleared, uncleared, toLock ->
+        ClearedBalances(cleared, uncleared, toLock)
       }
       .asFlow()
       .map { it.awaitAsOne() }
