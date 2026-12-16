@@ -2,7 +2,6 @@ package aktual.budget.schedules.domain
 
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.Rules
-import aktual.budget.db.Transactions
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.DatabaseTables.PAYEES
@@ -23,8 +22,6 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
-import aktual.budget.model.ScheduleId
-import aktual.budget.model.TransactionId
 import aktual.budget.rules.domain.TransactionRulesLoaderImpl
 import aktual.budget.transactions.domain.TransactionWriterImpl
 import aktual.budget.utils.BudgetSync
@@ -38,6 +35,7 @@ import aktual.test.TestClock
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.insertSchedule
+import aktual.test.insertTransaction
 import aktual.test.runDatabaseTest
 import app.cash.turbine.test
 import assertk.assertThat
@@ -513,38 +511,6 @@ class ScheduleAdvancerTest {
     budgetSync.changes
       .filter { it.dataset == SCHEDULES_NEXT_DATE && it.column == "local_next_date" }
       .map { it.value }
-
-  private suspend fun BudgetDatabase.insertTransaction(schedule: String, date: LocalDate) =
-    transactionsQueries.withoutResult {
-      insert(
-        Transactions(
-          id = TransactionId("$schedule-tx"),
-          isParent = false,
-          isChild = false,
-          acct = AccountId("$schedule-account"),
-          category = null,
-          amount = null,
-          description = null,
-          notes = null,
-          date = date,
-          financial_id = null,
-          type = null,
-          location = null,
-          error = null,
-          imported_description = null,
-          starting_balance_flag = false,
-          transferred_id = null,
-          sort_order = null,
-          tombstone = false,
-          cleared = true,
-          pending = false,
-          parent_id = null,
-          schedule = ScheduleId(schedule),
-          reconciled = false,
-          raw_synced_data = null,
-        ),
-      )
-    }
 
   private fun BudgetDatabase.advancer(
     scope: TestScope,
