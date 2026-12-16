@@ -43,10 +43,13 @@ X-ACTUAL-TOKEN: {{ACTUAL_TOKEN}}
 Content-Type: application/json
 
 {
-    "state": "{{ACTUAL_ENABLEBANKING_STATE}}"
+    "state": "{{ACTUAL_ENABLEBANKING_STATE}}",
+    "shortPoll": true
 }
 
 <> poll-auth-success.200.json
+<> poll-auth-pending.200.json
+<> poll-auth-timeout.200.json
 
 ###
 # @name enablebanking/configure
