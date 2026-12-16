@@ -2463,7 +2463,6 @@
   <string name="settings_experimental_currency">Currency support</string>
   <string name="settings_experimental_mobile_calculator">Mobile calculator</string>
   <string name="settings_experimental_new_sidebar">Redesigned sidebar</string>
-  <string name="settings_experimental_sankey_report">Sankey report</string>
   <string name="settings_experimental_balance_forecast_report">Balance Forecast Report</string>
   <string name="settings_experimental_budget_analysis_report">Budget Analysis Report</string>
   <string name="settings_updates">Updates</string>

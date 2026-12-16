@@ -65,16 +65,21 @@ class ChooseReportTypeViewModelTest {
     runChooseTest(flags) { viewModel, _ ->
       viewModel.types.test {
         assertThat(awaitItem()).all {
-          doesNotContain(WidgetType.Sankey)
+          doesNotContain(WidgetType.BalanceForecast)
           doesNotContain(WidgetType.Formula)
-          containsAtLeast(WidgetType.NetWorth, WidgetType.Markdown, WidgetType.Custom)
+          containsAtLeast(
+            WidgetType.NetWorth,
+            WidgetType.Markdown,
+            WidgetType.Custom,
+            WidgetType.Sankey,
+          )
           // Upstream's e2e/monte-carlo.test.ts adds it without a flag (actualbudget/actual#9873)
           contains(WidgetType.MonteCarlo)
         }
 
-        flags[SankeyReport].set(true)
+        flags[BalanceForecastReport].set(true)
         assertThat(awaitItem()).all {
-          contains(WidgetType.Sankey)
+          contains(WidgetType.BalanceForecast)
           doesNotContain(WidgetType.Formula)
         }
       }

@@ -28,7 +28,6 @@ import aktual.core.l10n.settings_experimental_goal_templates
 import aktual.core.l10n.settings_experimental_goal_templates_ui
 import aktual.core.l10n.settings_experimental_mobile_calculator
 import aktual.core.l10n.settings_experimental_new_sidebar
-import aktual.core.l10n.settings_experimental_sankey_report
 import aktual.core.l10n.settings_experimental_synced
 import aktual.core.l10n.settings_format_dates
 import aktual.core.l10n.settings_format_decimal
@@ -220,7 +219,6 @@ private val FeatureFlag.title: StringResource
       CurrencySupport -> Res.string.settings_experimental_currency
       MobileCalculator -> Res.string.settings_experimental_mobile_calculator
       NewSidebarUi -> Res.string.settings_experimental_new_sidebar
-      SankeyReport -> Res.string.settings_experimental_sankey_report
       BalanceForecastReport -> Res.string.settings_experimental_balance_forecast_report
       BudgetAnalysisReport -> Res.string.settings_experimental_budget_analysis_report
     }
