@@ -47,7 +47,8 @@ internal class DensityProvider :
 internal val PREVIEW_DATE = LocalDate(2025, JUNE, 9)
 internal val PREVIEW_BALANCE = Amount(3412.60)
 
-internal val PREVIEW_CLEARED_BALANCES = ClearedBalances(cleared = 352_510L, uncleared = -11_250L)
+internal val PREVIEW_CLEARED_BALANCES =
+  ClearedBalances(cleared = 352_510L, uncleared = -11_250L, toLock = 3L)
 
 private const val NATWEST = "NatWest"
 private const val AMAZON = "Amazon"

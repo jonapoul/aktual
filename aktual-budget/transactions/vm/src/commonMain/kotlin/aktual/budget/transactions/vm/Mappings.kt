@@ -13,7 +13,7 @@ internal fun reconciling(target: Amount?, balances: ClearedBalances?, busy: Bool
   if (target == null || balances == null) {
     null
   } else {
-    Reconciling(target, Amount(balances.cleared), busy)
+    Reconciling(target, Amount(balances.cleared), balances.toLock, busy)
   }
 
 internal fun reconcileStart(loaded: LoadedAccount, balances: ClearedBalances?): ReconcileStart? =

@@ -632,11 +632,13 @@ SELECT id, balance FROM (
 WHERE id IN :ids;
 
 -- The account's cleared and uncleared totals, as upstream's accountBalanceCleared and
--- accountBalanceUncleared bindings in desktop-client/src/spreadsheet/bindings.ts
+-- accountBalanceUncleared bindings in desktop-client/src/spreadsheet/bindings.ts, and how many
+-- cleared transactions aren't locked yet, as its accountTransactionsToLock
 clearedBalancesByAccount:
 SELECT
   IFNULL(SUM(CASE WHEN vt.cleared = 1 THEN vt.amount ELSE 0 END), 0) AS cleared,
-  IFNULL(SUM(CASE WHEN vt.cleared = 0 THEN vt.amount ELSE 0 END), 0) AS uncleared
+  IFNULL(SUM(CASE WHEN vt.cleared = 0 THEN vt.amount ELSE 0 END), 0) AS uncleared,
+  IFNULL(SUM(CASE WHEN vt.cleared = 1 AND IFNULL(vt.reconciled, 0) = 0 THEN 1 ELSE 0 END), 0) AS to_lock
   FROM v_transactions_internal_alive AS vt
   WHERE vt.account = :account AND IFNULL(vt.is_child, 0) = 0;
 
