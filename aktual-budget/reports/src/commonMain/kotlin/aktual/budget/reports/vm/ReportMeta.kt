@@ -165,7 +165,9 @@ data class SankeyReportMeta(
   @SerialName("conditionsOp") val conditionsOp: ConditionOp? = null,
   @SerialName("timeFrame") val timeFrame: TimeFrame? = null,
   @SerialName("mode") val mode: SankeyMode? = null,
+  // Upstream's old category limit, only read to pick the default categoryPercentage
   @SerialName("topNcategories") val topNCategories: Int? = null,
+  @SerialName("categoryPercentage") val categoryPercentage: Double? = null,
   @SerialName("categorySort") val categorySort: CategorySort? = null,
   @SerialName("showPercentages") val showPercentages: Boolean? = null,
   @SerialName("groupAccounts") val groupAccounts: Boolean? = null,
@@ -173,6 +175,22 @@ data class SankeyReportMeta(
   @SerialName("layerFrom") val layerFrom: String? = null,
   @SerialName("layerTo") val layerTo: String? = null,
 ) : ReportMeta
+
+// getCategoryPercentage() in Sankey.tsx. The old "Show up to" setting saved "All" as 1e5
+val SankeyReportMeta.groupingPercentage: Double
+  get() =
+    when {
+      categoryPercentage != null -> categoryPercentage
+      topNCategories == LEGACY_ALL_SANKEY_CATEGORIES -> NO_SANKEY_GROUPING
+      else -> DEFAULT_SANKEY_GROUPING
+    }
+
+const val DEFAULT_SANKEY_GROUPING = 1.0
+
+// Groups nothing by percentage, though nodes still group to fit the chart's height
+const val NO_SANKEY_GROUPING = 100.0
+
+private const val LEGACY_ALL_SANKEY_CATEGORIES = 100_000
 
 @Serializable
 data class BalanceForecastReportMeta(

@@ -165,19 +165,61 @@ class SankeyTest {
   }
 
   @Test
-  fun `Smallest categories are grouped into Other per category group`() {
+  fun `Categories under the threshold are grouped into one Other node`() {
     val data =
       calculate(
         expense(total = -500, categoryId = "big"),
-        expense(total = -100, categoryId = "small1"),
-        expense(total = -50, categoryId = "small2"),
-        params = SankeyParams(topN = 2),
+        expense(total = -100, categoryId = "small1", groupId = "g1"),
+        expense(total = -50, categoryId = "small2", groupId = "g2"),
+        params = SankeyParams(categoryPercentage = 20.0),
       )
 
-    assertThat(data.nodes.filter { it.column == 2 }.map { it.key })
-      .containsExactly("big", "bills__OTHER_BUCKET")
-    assertThat(data.node("bills__OTHER_BUCKET").label).isEqualTo(Other)
-    assertThat(data.node("bills__OTHER_BUCKET").value).isEqualTo(Amount(150))
+    assertThat(data.categories()).containsExactly("big", "category__OTHER_BUCKET")
+    assertThat(data.node("category__OTHER_BUCKET").label).isEqualTo(Other)
+    assertThat(data.node("category__OTHER_BUCKET").value).isEqualTo(Amount(150))
+  }
+
+  @Test
+  fun `A lone category under the threshold keeps its name`() {
+    val data =
+      calculate(
+        expense(total = -500, categoryId = "big"),
+        expense(total = -50, categoryId = "small"),
+        params = SankeyParams(categoryPercentage = 20.0),
+      )
+
+    assertThat(data.categories()).containsExactly("big", "small")
+  }
+
+  @Test
+  fun `No percentage grouping keeps every category`() {
+    val entries =
+      arrayOf(
+        expense(total = -1000, categoryId = "big"),
+        expense(total = -1, categoryId = "tiny1"),
+        expense(total = -1, categoryId = "tiny2"),
+      )
+
+    assertThat(calculate(*entries).categories()).containsExactly("big", "category__OTHER_BUCKET")
+    assertThat(
+        calculate(*entries, params = SankeyParams(categoryPercentage = NO_SANKEY_GROUPING))
+          .categories(),
+      )
+      .containsExactly("big", "tiny1", "tiny2")
+  }
+
+  @Test
+  fun `Accounts are never grouped by percentage`() {
+    val data =
+      calculate(
+        expense(total = -1000, categoryId = "a", accountId = "big"),
+        expense(total = -1, categoryId = "b", accountId = "tiny1"),
+        expense(total = -1, categoryId = "c", accountId = "tiny2"),
+        params = SankeyParams(categoryPercentage = 20.0),
+      )
+
+    assertThat(data.nodes.filter { it.column == 0 }.map { it.key })
+      .containsExactly("big", "tiny1", "tiny2")
   }
 
   @Test
@@ -190,30 +232,27 @@ class SankeyTest {
         expense(total = -50, categoryId = "small2"),
       )
 
-    fun categories(maxNodes: Int) =
-      data.limitTo(maxNodes).nodes.filter { it.column == 2 }.map { it.key }
+    fun categories(maxNodes: Int) = data.limitTo(maxNodes).categories()
 
     assertThat(data.reduced).hasSize(2)
-    assertThat(categories(maxNodes = 1)).containsExactly("big", "bills__OTHER_BUCKET")
-    assertThat(categories(maxNodes = 2)).containsExactly("big", "bills__OTHER_BUCKET")
-    assertThat(categories(maxNodes = 3)).containsExactly("big", "medium", "bills__OTHER_BUCKET")
+    assertThat(categories(maxNodes = 1)).containsExactly("big", "category__OTHER_BUCKET")
+    assertThat(categories(maxNodes = 2)).containsExactly("big", "category__OTHER_BUCKET")
+    assertThat(categories(maxNodes = 3)).containsExactly("big", "medium", "category__OTHER_BUCKET")
     assertThat(categories(maxNodes = 4)).containsExactly("big", "medium", "small1", "small2")
     assertThat(data.limitTo(maxNodes = 100)).isEqualTo(data)
   }
 
   @Test
-  fun `Limiting nodes never exceeds the configured top N`() {
+  fun `Limiting nodes groups accounts into an Other node for their column`() {
     val data =
       calculate(
-        expense(total = -500, categoryId = "big"),
-        expense(total = -200, categoryId = "medium"),
-        expense(total = -100, categoryId = "small"),
-        params = SankeyParams(topN = 2),
+        expense(total = -500, categoryId = "a", accountId = "big"),
+        expense(total = -200, categoryId = "a", accountId = "medium"),
+        expense(total = -100, categoryId = "a", accountId = "small"),
       )
 
-    assertThat(data.reduced).isEmpty()
-    assertThat(data.limitTo(maxNodes = 100).nodes.filter { it.column == 2 }.map { it.key })
-      .containsExactly("big", "bills__OTHER_BUCKET")
+    assertThat(data.limitTo(maxNodes = 2).nodes.filter { it.column == 0 }.map { it.key })
+      .containsExactly("big", "account-0__OTHER_BUCKET")
   }
 
   @Test
@@ -223,17 +262,16 @@ class SankeyTest {
         expense(total = -500, categoryId = "big", category = "Big"),
         expense(total = -50, categoryId = "small1", category = "Small 1"),
         expense(total = -100, categoryId = "small2", category = "Small 2"),
-        params = SankeyParams(topN = 1),
+        params = SankeyParams(categoryPercentage = 20.0),
       )
 
-    val link = data.links.single { data.nodes[it.target].key == "bills__OTHER_BUCKET" }
+    val link = data.links.single { data.nodes[it.target].key == "category__OTHER_BUCKET" }
     assertThat(link.grouped)
       .containsExactly(
-        SankeyGroupedItem(SankeyLabel.Text("Big"), Amount(500)),
         SankeyGroupedItem(SankeyLabel.Text("Small 2"), Amount(100)),
         SankeyGroupedItem(SankeyLabel.Text("Small 1"), Amount(50)),
       )
-    assertThat(data.links.filter { data.nodes[it.target].key != "bills__OTHER_BUCKET" }).each {
+    assertThat(data.links.filter { data.nodes[it.target].key != "category__OTHER_BUCKET" }).each {
       it.transform { link -> link.grouped }.isEmpty()
     }
   }
@@ -245,30 +283,27 @@ class SankeyTest {
         expense(total = -500, categoryId = "big"),
         expense(total = -100, categoryId = "misc1", category = "Misc"),
         expense(total = -50, categoryId = "misc2", category = "Misc"),
-        params = SankeyParams(topN = 1),
+        params = SankeyParams(categoryPercentage = 20.0),
       )
 
-    val link = data.links.single { data.nodes[it.target].key == "bills__OTHER_BUCKET" }
+    val link = data.links.single { data.nodes[it.target].key == "category__OTHER_BUCKET" }
     assertThat(link.grouped)
-      .containsExactly(
-        SankeyGroupedItem(SankeyLabel.Text("big"), Amount(500)),
-        SankeyGroupedItem(SankeyLabel.Text("Misc"), Amount(150)),
-      )
+      .containsExactly(SankeyGroupedItem(SankeyLabel.Text("Misc"), Amount(150)))
   }
 
   @Test
-  fun `Global sorting groups small categories into one Other node`() {
+  fun `Other nodes go at the bottom of their column`() {
     val data =
       calculate(
-        expense(total = -500, categoryId = "a", groupId = "g1"),
-        expense(total = -100, categoryId = "b", groupId = "g1"),
-        expense(total = -50, categoryId = "c", groupId = "g2"),
-        params = SankeyParams(topN = 2, sort = Global),
+        expense(total = -500, categoryId = "a"),
+        expense(total = -120, categoryId = "d"),
+        expense(total = -70, categoryId = "b"),
+        expense(total = -60, categoryId = "c"),
+        params = SankeyParams(categoryPercentage = 10.0, sort = Global),
       )
 
-    assertThat(data.nodes.filter { it.column == 2 }.map { it.key })
-      .containsExactly("a", "category__OTHER_BUCKET")
-    assertThat(data.node("category__OTHER_BUCKET").value).isEqualTo(Amount(150))
+    assertThat(data.node("category__OTHER_BUCKET").value).isEqualTo(Amount(130))
+    assertThat(data.categories()).containsExactly("a", "d", "category__OTHER_BUCKET")
   }
 
   @Test
@@ -441,6 +476,8 @@ class SankeyTest {
   }
 
   private fun SankeyData.node(key: String) = nodes.first { it.key == key }
+
+  private fun SankeyData.categories() = nodes.filter { it.column == 2 }.map { it.key }
 
   private fun calculate(
     vararg entries: SankeyEntry,

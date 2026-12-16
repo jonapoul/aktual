@@ -130,6 +130,22 @@ class ReportMetaSerializationTest {
   }
 
   @Test
+  fun `Sankey grouping threshold comes from categoryPercentage`() {
+    val meta = decode<SankeyReportMeta>(Sankey, """{"categoryPercentage":2.5}""")
+
+    assertThat(meta.groupingPercentage).isEqualTo(2.5)
+  }
+
+  @Test
+  fun `Sankey grouping threshold falls back to the old category limit`() {
+    fun percentage(json: String) = decode<SankeyReportMeta>(Sankey, json).groupingPercentage
+
+    assertThat(percentage("""{"topNcategories":100000}""")).isEqualTo(NO_SANKEY_GROUPING)
+    assertThat(percentage("""{"topNcategories":15}""")).isEqualTo(DEFAULT_SANKEY_GROUPING)
+    assertThat(percentage("""{}""")).isEqualTo(DEFAULT_SANKEY_GROUPING)
+  }
+
+  @Test
   fun `Balance forecast meta decodes`() {
     val meta =
       decode<BalanceForecastReportMeta>(

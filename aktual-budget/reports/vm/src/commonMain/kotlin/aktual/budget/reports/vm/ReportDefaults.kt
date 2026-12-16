@@ -79,7 +79,7 @@ private fun SankeyReportMeta.withDefaults(current: YearMonth): SankeyReportMeta 
     conditionsOp = conditionsOp ?: And,
     timeFrame = timeFrame ?: TimeFrame(current, current, SlidingWindow),
     mode = if (mode == Budgeted) Budgeted else Spent,
-    topNCategories = topNCategories ?: DEFAULT_TOP_N_CATEGORIES,
+    categoryPercentage = groupingPercentage,
     categorySort = categorySort?.takeIf { it != Unknown } ?: PerGroup,
     showPercentages = showPercentages == true,
     groupAccounts = groupAccounts == true,

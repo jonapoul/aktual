@@ -11,7 +11,6 @@ import aktual.budget.reports.components.PREVIEW_NET_WORTH_DATA
 import aktual.budget.reports.components.PREVIEW_SANKEY_DATA
 import aktual.budget.reports.ui.Action
 import aktual.budget.reports.ui.Tags
-import aktual.budget.reports.vm.ALL_SANKEY_CATEGORIES
 import aktual.budget.reports.vm.AgeOfMoneyReportMeta
 import aktual.budget.reports.vm.BalanceForecastReportMeta
 import aktual.budget.reports.vm.BudgetAnalysisReportMeta
@@ -390,7 +389,7 @@ class ReportScaffoldTest {
     }
 
   @Test
-  fun `Settings sheet picks a sankey category limit`() = runComposeUiTest {
+  fun `Settings sheet picks a sankey grouping threshold`() = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
     setPreviewContent {
@@ -399,14 +398,14 @@ class ReportScaffoldTest {
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
-    onNodeWithText("Show up to").performScrollTo().performClick()
-    onNodeWithText("All").performClick()
+    onNodeWithText("Grouping threshold").performScrollTo().performClick()
+    onNodeWithText("Group below 2.5%").performClick()
 
     // then
     assertThat(actions.edited(SANKEY))
       .isInstanceOf<SankeyReportMeta>()
-      .prop(SankeyReportMeta::topNCategories)
-      .isEqualTo(ALL_SANKEY_CATEGORIES)
+      .prop(SankeyReportMeta::categoryPercentage)
+      .isEqualTo(2.5)
   }
 
   @Test

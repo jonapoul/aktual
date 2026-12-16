@@ -1,14 +1,15 @@
 package aktual.budget.reports.ui.report
 
-import aktual.budget.reports.vm.ALL_SANKEY_CATEGORIES
+import aktual.budget.reports.ui.montecarlo.formatTrimmedPercent
 import aktual.budget.reports.vm.CategorySort
-import aktual.budget.reports.vm.DEFAULT_TOP_N_CATEGORIES
+import aktual.budget.reports.vm.NO_SANKEY_GROUPING
 import aktual.budget.reports.vm.QueryEditorData
 import aktual.budget.reports.vm.SankeyLayer
 import aktual.budget.reports.vm.SankeyLayerEnd
 import aktual.budget.reports.vm.SankeyLayerRange
 import aktual.budget.reports.vm.SankeyMode
 import aktual.budget.reports.vm.SankeyReportMeta
+import aktual.budget.reports.vm.groupingPercentage
 import aktual.budget.reports.vm.normalizeSankeyLayers
 import aktual.budget.reports.vm.sankeyLayerChoices
 import aktual.budget.rules.components.label
@@ -38,14 +39,14 @@ internal fun SankeySettings(
   val layers = meta.layers()
 
   when (picker) {
-    TopCategories -> {
+    GroupingThreshold -> {
       OptionSheet(
-        title = Strings.reportsSankeyTopCategories,
-        options = TOP_N_OPTIONS,
-        selected = meta.topNCategories ?: DEFAULT_TOP_N_CATEGORIES,
+        title = Strings.reportsSankeyGrouping,
+        options = GROUPING_OPTIONS,
+        selected = meta.groupingPercentage,
         isEnabled = { true },
-        label = { topNLabel(it) },
-        onSelect = { n -> onEdit { it.copy(topNCategories = n) } },
+        label = { groupingLabel(it) },
+        onSelect = { percentage -> onEdit { it.copy(categoryPercentage = percentage) } },
         onDismiss = { picker = null },
       )
       return
@@ -117,11 +118,8 @@ private fun SankeyDisplay(
 ) =
   Section(label = Strings.reportsCustomEditorDisplay) {
     val isSpent = meta.mode != Budgeted
-    SettingValueRow(
-      Strings.reportsSankeyTopCategories,
-      topNLabel(meta.topNCategories ?: DEFAULT_TOP_N_CATEGORIES),
-    ) {
-      onPick(TopCategories)
+    SettingValueRow(Strings.reportsSankeyGrouping, groupingLabel(meta.groupingPercentage)) {
+      onPick(GroupingThreshold)
     }
     SettingDivider()
     SettingValueRow(Strings.reportsSankeySort, (meta.categorySort ?: PerGroup).label()) {
@@ -173,9 +171,14 @@ private fun SankeyReportMeta.withLayer(end: SankeyLayerEnd, layer: SankeyLayer):
   return copy(layerFrom = layers.from.key, layerTo = layers.to.key)
 }
 
+// percentageOptionLabel() in Sankey.tsx
 @Composable
-private fun topNLabel(n: Int): String =
-  if (n >= ALL_SANKEY_CATEGORIES) Strings.commonAll else n.toString()
+private fun groupingLabel(percentage: Double): String =
+  if (percentage >= NO_SANKEY_GROUPING) {
+    Strings.reportsSankeyGroupingNone
+  } else {
+    Strings.reportsSankeyGroupingBelow(formatTrimmedPercent(percentage / PERCENT, places = 1))
+  }
 
 @Composable
 private fun CategorySort.label(): String =
@@ -205,7 +208,7 @@ private fun SankeyLayer.label(): String =
   }
 
 private enum class SankeyPicker {
-  TopCategories,
+  GroupingThreshold,
   Sort,
   LayerFrom,
   LayerTo,
@@ -215,4 +218,6 @@ private val MODES = persistentListOf<SankeyMode>(Spent, Budgeted)
 
 private val SORTS = persistentListOf<CategorySort>(PerGroup, Global, BudgetOrder)
 
-private val TOP_N_OPTIONS = persistentListOf(ALL_SANKEY_CATEGORIES, 10, 15, 20, 25, 30)
+private val GROUPING_OPTIONS = persistentListOf(0.5, 1.0, 2.5, 5.0, 7.5, 10.0, NO_SANKEY_GROUPING)
+
+private const val PERCENT = 100.0

@@ -37,10 +37,6 @@ private val STRUCTURAL_KEYS =
 private const val PALETTE_SIZE = 9
 private const val HEX_RADIX = 16
 private const val COLOR_KEY_CHARS = 3
-const val DEFAULT_TOP_N_CATEGORIES = 15
-
-// Upstream saves "All" as 1e5
-const val ALL_SANKEY_CATEGORIES = 100_000
 
 // Declared in the order they're drawn from left to right
 enum class SankeyLayer(val key: String) {
@@ -110,7 +106,8 @@ internal data class SankeyBudget(
 )
 
 internal data class SankeyParams(
-  val topN: Int = DEFAULT_TOP_N_CATEGORIES,
+  // Nodes under this share of their column group into "Other"
+  val categoryPercentage: Double = DEFAULT_SANKEY_GROUPING,
   val sort: CategorySort = PerGroup,
   val layerFrom: SankeyLayer = IncomePayee,
   val layerTo: SankeyLayer = Category,
@@ -166,13 +163,14 @@ private fun sankeyData(
   params: SankeyParams,
   baseGraph: () -> Graph,
 ): SankeyData {
-  fun graph(topN: Int) = sankeyGraph(baseGraph(), categoryOrder, params, topN)
-  val full = graph(params.topN)
+  fun graph(maxNodes: Int?) = sankeyGraph(baseGraph(), categoryOrder, params, maxNodes)
+  val full = graph(maxNodes = null)
+  val tallest = full.nodes.groupingBy { it.column }.eachCount().values.maxOrNull() ?: 0
 
   // Stops at the first limit that groups nothing, since every larger one gives the same graph
   val reduced = mutableListOf<SankeyGraph>()
-  for (topN in MIN_SANKEY_NODES until params.topN) {
-    val smaller = graph(topN)
+  for (maxNodes in MIN_SANKEY_NODES until tallest) {
+    val smaller = graph(maxNodes)
     if (smaller == full) break
     reduced += smaller
   }
@@ -192,9 +190,11 @@ private fun sankeyGraph(
   graph: Graph,
   categoryOrder: List<String>,
   params: SankeyParams,
-  topN: Int,
+  maxNodes: Int?,
 ): SankeyGraph {
-  val grouped = groupOtherNodes(graph, topN, global = params.sort == Global)
+  val grouped = GroupedItems()
+  groupByPercentage(graph, params.categoryPercentage, grouped)
+  if (maxNodes != null) groupToFit(graph, maxNodes, params.layerFrom, params.layerTo, grouped)
   val sorted = sortGraph(graph, params.sort, categoryOrder)
   filterLayers(sorted, params.layerFrom, params.layerTo)
   cleanUpNodes(sorted)
@@ -435,42 +435,107 @@ private fun Graph.nodeValue(key: String): Long {
 
 private fun String.isOther() = endsWith(OTHER_SUFFIX)
 
-// Keeps at most topN nodes in each layer, moving the smallest into an "Other" node
-private fun groupOtherNodes(graph: Graph, topN: Int, global: Boolean): GroupedItems {
-  val grouped = GroupedItems()
-  for (layer in SankeyLayer.entries) {
-    val smallestFirst =
+private fun String.isGroupable(node: GraphNode) =
+  !isOther() && this !in STRUCTURAL_KEYS && !node.isNegative
+
+// groupOtherCategories() in sankey-spreadsheet.ts. Moves nodes under the percentage of their
+// column into one "Other" node per layer, but only when at least two would go, so a lone node keeps
+// its name. Accounts are left alone
+private fun groupByPercentage(graph: Graph, percentage: Double, grouped: GroupedItems) {
+  if (percentage >= NO_SANKEY_GROUPING) return
+  val columns = columns(graph)
+  val values = graph.keys.associateWith { graph.nodeValue(it) }
+  val totals =
+    graph.keys
+      .groupingBy { percentGroup(graph, columns, it) }
+      .fold(0L) { total, key ->
+        total + values.getValue(key)
+      }
+
+  for (layer in SankeyLayer.entries.filter { it != Account }) {
+    val small =
       graph
         .filter { (key, node) ->
-          node.layer == layer && !key.isOther() && key !in STRUCTURAL_KEYS && !node.isNegative
+          // Skips the "Other" nodes made for earlier layers, which have no value here
+          val value = values[key] ?: return@filter false
+          val total = totals.getValue(percentGroup(graph, columns, key))
+          node.layer == layer &&
+            key.isGroupable(node) &&
+            value > 0 &&
+            Percent(value, total).doubleValue < percentage
         }
         .keys
-        .sortedBy { graph.nodeValue(it) }
-        .toMutableList()
-    fun others() = graph.count { (key, node) -> node.layer == layer && key.isOther() }
-    while (smallestFirst.isNotEmpty() && smallestFirst.size + others() > topN) {
-      moveToOther(graph, smallestFirst.removeAt(0), global, grouped)
-    }
+    if (small.size < 2) continue
+    small.forEach { key -> moveToOther(graph, key, column = null, grouped) }
   }
-  return grouped
 }
 
-private fun moveToOther(graph: Graph, key: String, global: Boolean, grouped: GroupedItems) {
+// Moves the smallest nodes of any column taller than maxNodes into "Other", counting only the
+// layers on show
+private fun groupToFit(
+  graph: Graph,
+  maxNodes: Int,
+  from: SankeyLayer,
+  to: SankeyLayer,
+  grouped: GroupedItems,
+) {
+  while (true) {
+    val layout = graph.deepCopy()
+    filterLayers(layout, from, to)
+    cleanUpNodes(layout)
+    val columns = columns(layout)
+    val smallest =
+      columns.keys
+        .groupBy { columns.getValue(it) }
+        .entries
+        .sortedBy { it.key }
+        .firstNotNullOfOrNull { (_, keys) -> smallestToGroup(graph, keys, columns, maxNodes) }
+        ?: return
+    val column = columns.getValue(smallest).takeIf { graph.getValue(smallest).layer == Account }
+    moveToOther(graph, smallest, column, grouped)
+  }
+}
+
+private fun smallestToGroup(
+  graph: Graph,
+  column: List<String>,
+  columns: Map<String, Int>,
+  maxNodes: Int,
+): String? {
+  if (column.size <= maxNodes) return null
+  val groupable = column.filter { key ->
+    val node = graph.getValue(key)
+    key.isGroupable(node) && graph.nodeValue(key) > 0
+  }
+  val first = groupable.firstOrNull() ?: return null
+  // Moving a lone node into a new "Other" node wouldn't make the column any shorter
+  val other = otherKey(graph.getValue(first), columns.getValue(first))
+  if (groupable.size == 1 && other !in column) return null
+  return groupable.minBy { graph.nodeValue(it) }
+}
+
+// Accounts can spread over several columns, but their percentages still describe the split between
+// all accounts
+private fun percentGroup(graph: Graph, columns: Map<String, Int>, key: String): Any =
+  if (graph.getValue(key).layer == Account) SankeyLayer.Account else columns.getValue(key)
+
+// Transfers spread accounts over several columns, and sharing one "Other" between them would make
+// a cycle
+private fun otherKey(node: GraphNode, column: Int?): String =
+  if (node.layer == Account && column != null) {
+    "${node.layer.key}-$column$OTHER_SUFFIX"
+  } else {
+    node.layer.key + OTHER_SUFFIX
+  }
+
+private fun moveToOther(graph: Graph, key: String, column: Int?, grouped: GroupedItems) {
   val node = graph[key] ?: return
   fun addGrouped(from: String, to: String, value: Long) {
     val items = grouped.getOrPut(from to to) { LinkedHashMap() }
     items[node.label] = (items[node.label] ?: 0L) + value
   }
 
-  val parentKey =
-    when {
-      global -> null
-      node.layer == Category ->
-        graph.entries.firstOrNull { (_, n) -> n.layer == CategoryGroup && key in n.to }?.key
-      node.layer == IncomePayee -> node.to.keys.firstOrNull { graph[it]?.layer == IncomeCategory }
-      else -> null
-    }
-  val otherKey = (parentKey ?: node.layer.key) + OTHER_SUFFIX
+  val otherKey = otherKey(node, column)
   graph.addNode(otherKey, GraphNode(node.layer, Other))
 
   for ((fromKey, from) in graph.entries.toList()) {
@@ -489,22 +554,19 @@ private fun moveToOther(graph: Graph, key: String, global: Boolean, grouped: Gro
   graph.remove(key)
 }
 
+private fun Graph.deepCopy(): Graph =
+  mapValuesTo(Graph()) { (_, node) -> node.copy(to = LinkedHashMap(node.to)) }
+
 private fun sortGraph(graph: Graph, sort: CategorySort, categoryOrder: List<String>): Graph {
   val values = graph.keys.associateWith { graph.nodeValue(it) }
   val byValue = graph.keys.sortedByDescending { values.getValue(it) }
 
   val order: MutableList<String> =
     when (sort) {
-      Global ->
-        (byValue.filterNot { it.isOther() } + byValue.filter { it.isOther() }).toMutableList()
+      Global -> byValue.toMutableList()
 
       BudgetOrder -> {
-        val used = LinkedHashSet<String>()
-        for (id in categoryOrder) {
-          if (id in graph) used.add(id)
-          val other = id + OTHER_SUFFIX
-          if (other in graph) used.add(other)
-        }
+        val used = categoryOrder.filterTo(LinkedHashSet()) { it in graph }
         (used + graph.keys.filterNot { it in used }).toMutableList()
       }
 
@@ -517,12 +579,13 @@ private fun sortGraph(graph: Graph, sort: CategorySort, categoryOrder: List<Stri
       }
     }
 
-  // Negative nodes always go at the start of their layer
+  // Negative nodes always go at the start of their layer, and "Other" nodes at the end
   graph.filterValues { it.isNegative }.keys.forEach { key -> order.moveToStart(key) }
+  order.filter { it.isOther() }.forEach { key -> order.moveToEnd(key) }
   return order.associateWithTo(Graph()) { graph.getValue(it) }
 }
 
-// Moves each anchor's related nodes next to it, biggest first, with any "Other" node last
+// Moves each anchor's related nodes next to it, biggest first
 private fun MutableList<String>.placeAround(
   graph: Graph,
   values: Map<String, Long>,
@@ -532,16 +595,13 @@ private fun MutableList<String>.placeAround(
 ) {
   val anchors = filter { graph[it]?.layer == anchorLayer }
   for (anchor in anchors) {
-    val otherKey = anchor + OTHER_SUFFIX
     val related =
       if (after) {
         graph.getValue(anchor).to.keys.filter { graph[it]?.layer == relatedLayer }
       } else {
         graph.filter { (_, n) -> n.layer == relatedLayer && anchor in n.to }.keys
       }
-    val ordered =
-      related.filterNot { it == otherKey }.sortedByDescending { values.getValue(it) } +
-        listOfNotNull(otherKey.takeIf { graph[it]?.layer == relatedLayer })
+    val ordered = related.sortedByDescending { values.getValue(it) }
     removeAll(ordered.toSet())
     val index = indexOf(anchor)
     addAll(if (after) index + 1 else index, ordered)
@@ -550,6 +610,10 @@ private fun MutableList<String>.placeAround(
 
 private fun MutableList<String>.moveToStart(key: String) {
   if (remove(key)) add(0, key)
+}
+
+private fun MutableList<String>.moveToEnd(key: String) {
+  if (remove(key)) add(key)
 }
 
 private fun filterLayers(graph: Graph, from: SankeyLayer, to: SankeyLayer) {
@@ -602,14 +666,12 @@ private fun accountDepths(graph: Graph): Map<String, Int> {
 private fun toSankeyGraph(graph: Graph, grouped: GroupedItems): SankeyGraph {
   val columns = columns(graph)
   val values = graph.keys.associateWith { graph.nodeValue(it) }
-  // Accounts can spread over several columns, but their percentages still describe the split
-  // between all accounts
-  fun percentGroup(key: String): Any =
-    if (graph.getValue(key).layer == Account) SankeyLayer.Account else columns.getValue(key)
   val groupTotals =
-    graph.keys.groupingBy(::percentGroup).fold(0L) { total, key ->
-      total + values.getValue(key)
-    }
+    graph.keys
+      .groupingBy { percentGroup(graph, columns, it) }
+      .fold(0L) { total, key ->
+        total + values.getValue(key)
+      }
   val indices = graph.keys.withIndex().associate { (i, key) -> key to i }
   val colors = graph.mapValues { (key, node) -> nodeColor(key, node) }
 
@@ -619,7 +681,8 @@ private fun toSankeyGraph(graph: Graph, grouped: GroupedItems): SankeyGraph {
       label = node.label,
       column = columns.getValue(key),
       value = Amount(values.getValue(key)),
-      percent = Percent(values.getValue(key), groupTotals.getValue(percentGroup(key))),
+      percent =
+        Percent(values.getValue(key), groupTotals.getValue(percentGroup(graph, columns, key))),
       color = colors.getValue(key),
     )
   }
