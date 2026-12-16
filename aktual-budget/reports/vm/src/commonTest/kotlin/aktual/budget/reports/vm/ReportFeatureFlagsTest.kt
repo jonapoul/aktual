@@ -15,13 +15,13 @@ class ReportFeatureFlagsTest {
   fun `Flagged reports load as disabled while their flag is off`() {
     val flags = FakeBudgetFeatureFlags()
     runLoaderTest(flags) { loader ->
-      loader.load(SankeyReportMeta(name = "Flow")).test {
+      loader.load(BalanceForecastReportMeta(name = "Forecast")).test {
         assertThatNextEmissionIsEqualTo(
-          UnsupportedData(FeatureDisabled, Sankey, name = "Flow"),
+          UnsupportedData(FeatureDisabled, BalanceForecast, name = "Forecast"),
         )
 
-        flags[SankeyReport].set(true)
-        assertThat(awaitItem()).isInstanceOf<SankeyData>()
+        flags[BalanceForecastReport].set(true)
+        assertThat(awaitItem()).isInstanceOf<BalanceForecastData>()
       }
     }
   }

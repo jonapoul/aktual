@@ -167,7 +167,8 @@ Desktop builds are still rough around the edges.
 - Net worth, cash flow, spending, age of money, summary, calendar and custom reports
 - Crossover report
 - Formula reports (experimental)
-- Sankey, balance forecast, budget analysis and Monte Carlo reports (experimental)
+- Sankey report
+- Balance forecast, budget analysis and Monte Carlo reports (experimental)
 
 <table>
   <tr>

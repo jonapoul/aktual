@@ -1484,7 +1484,9 @@
   <string name="reports_sankey_for">For %1$s</string>
   <string name="reports_sankey_mode">Mode</string>
   <string name="reports_sankey_mode_help">Spent shows where your money went, from the transactions in the range.\n\nBudgeted shows how you planned it, from the amounts budgeted to each category.</string>
-  <string name="reports_sankey_top_categories">Show up to</string>
+  <string name="reports_sankey_grouping">Grouping threshold</string>
+  <string name="reports_sankey_grouping_below">Group below %1$s</string>
+  <string name="reports_sankey_grouping_none">No percentage grouping</string>
   <string name="reports_sankey_sort">Category sort</string>
   <string name="reports_sankey_sort_per_group">Per group</string>
   <string name="reports_sankey_sort_global">All together</string>
@@ -2463,7 +2465,6 @@
   <string name="settings_experimental_currency">Currency support</string>
   <string name="settings_experimental_mobile_calculator">Mobile calculator</string>
   <string name="settings_experimental_new_sidebar">Redesigned sidebar</string>
-  <string name="settings_experimental_sankey_report">Sankey report</string>
   <string name="settings_experimental_balance_forecast_report">Balance Forecast Report</string>
   <string name="settings_experimental_budget_analysis_report">Budget Analysis Report</string>
   <string name="settings_updates">Updates</string>

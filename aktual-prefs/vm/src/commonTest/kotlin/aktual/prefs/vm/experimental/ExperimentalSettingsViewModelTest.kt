@@ -34,11 +34,11 @@ class ExperimentalSettingsViewModelTest {
     val viewModel = viewModel(flags)
 
     viewModel.state.test {
-      val feature = awaitItem()[SankeyReport]
+      val feature = awaitItem()[BalanceForecastReport]
       assertThat(feature.preference.enabled).isTrue()
       feature.preference.onChange(true)
-      assertThat(awaitItem()[SankeyReport].preference.value).isTrue()
-      assertThat(SankeyReport in flags).isTrue()
+      assertThat(awaitItem()[BalanceForecastReport].preference.value).isTrue()
+      assertThat(BalanceForecastReport in flags).isTrue()
       cancelAndIgnoreRemainingEvents()
     }
   }

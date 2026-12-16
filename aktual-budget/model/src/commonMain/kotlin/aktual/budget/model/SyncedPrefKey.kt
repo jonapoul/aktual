@@ -110,7 +110,6 @@ sealed interface SyncedPrefKey {
     CurrencySupport("flags.currency"),
     MobileCalculator("flags.mobileCalculator"),
     NewSidebarUi("flags.newSidebarUI"),
-    SankeyReport("flags.sankeyReport"),
     BalanceForecastReport("flags.balanceForecastReport"),
     BudgetAnalysisReport("flags.budgetAnalysisReport"),
   }

@@ -153,9 +153,9 @@ data class SankeyData(
   // Within a column, nodes are drawn top to bottom in list order
   val nodes: ImmutableList<SankeyNode>,
   val links: ImmutableList<SankeyLink>,
-  // Graphs with fewer nodes per layer, for charts too short to fit nodes. The one at index i keeps
-  // at most MIN_SANKEY_NODES + i nodes per layer, and the list ends before the first that would
-  // match nodes and links
+  // Graphs with fewer nodes per column, for charts too short to fit nodes. The one at index i keeps
+  // at most MIN_SANKEY_NODES + i nodes per column where it can, and the list ends before the first
+  // that would match nodes and links
   val reduced: ImmutableList<SankeyGraph> = persistentListOf(),
 ) : ChartData
 

@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.combine
 internal val WidgetType.featureFlag: FeatureFlag?
   get() =
     when (this) {
-      Sankey -> SankeyReport
       BalanceForecast -> BalanceForecastReport
       BudgetAnalysis -> BudgetAnalysisReport
       Formula -> FormulaMode
+      Sankey,
       NetWorth,
       CashFlow,
       Spending,

@@ -214,13 +214,13 @@ class SearchSettingsViewModelTest {
   fun `Finds experimental features in the open budget`() = runTest {
     val viewModel = buildViewModel(budgetName = "My Budget")
 
-    viewModel.setQuery("sankey")
+    viewModel.setQuery("forecast")
 
     viewModel.state.test {
       assertThat(awaitResults())
         .containsExactly(
           SettingsSearchResult(
-            title = "experimental sankey report",
+            title = "experimental balance forecast report",
             kind = Preference,
             page = Experimental,
             path = persistentListOf("experimental", "experimental synced"),

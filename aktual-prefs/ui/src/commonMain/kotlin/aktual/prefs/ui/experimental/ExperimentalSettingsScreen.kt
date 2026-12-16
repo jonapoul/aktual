@@ -87,7 +87,6 @@ private fun FeatureFlag.title(): String =
     CurrencySupport -> Strings.settingsExperimentalCurrency
     MobileCalculator -> Strings.settingsExperimentalMobileCalculator
     NewSidebarUi -> Strings.settingsExperimentalNewSidebar
-    SankeyReport -> Strings.settingsExperimentalSankeyReport
     BalanceForecastReport -> Strings.settingsExperimentalBalanceForecastReport
     BudgetAnalysisReport -> Strings.settingsExperimentalBudgetAnalysisReport
   }

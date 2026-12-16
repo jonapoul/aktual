@@ -57,7 +57,6 @@ internal constructor(
       CurrencySupport,
       MobileCalculator,
       NewSidebarUi,
-      SankeyReport,
       BalanceForecastReport,
       BudgetAnalysisReport -> true
     }
@@ -68,7 +67,6 @@ internal constructor(
       setOf<FeatureFlag>(
         FormulaMode,
         CurrencySupport,
-        SankeyReport,
         BalanceForecastReport,
         BudgetAnalysisReport,
       )

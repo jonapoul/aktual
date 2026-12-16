@@ -797,7 +797,7 @@ internal class ChartDataLoader(
       )
     val params =
       SankeyParams(
-        topN = meta.topNCategories ?: DEFAULT_TOP_N_CATEGORIES,
+        categoryPercentage = meta.groupingPercentage,
         sort = meta.categorySort ?: PerGroup,
         layerFrom = layers.from,
         layerTo = layers.to,

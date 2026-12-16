@@ -3,8 +3,8 @@ package aktual.prefs.budget
 import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.model.MessageValue
 import aktual.budget.model.SyncedPrefKey.FeatureFlag
+import aktual.budget.model.SyncedPrefKey.FeatureFlag.BalanceForecastReport
 import aktual.budget.model.SyncedPrefKey.FeatureFlag.FormulaMode
-import aktual.budget.model.SyncedPrefKey.FeatureFlag.SankeyReport
 import aktual.test.TestBudgetSync
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
@@ -25,8 +25,8 @@ class BudgetFeatureFlagsImplTest {
 
   @Test
   fun `Reads upstream's stored values`() = runFlagsTest { flags, dao, _ ->
-    dao[SankeyReport] = "true"
-    assertThat(SankeyReport in flags).isTrue()
+    dao[BalanceForecastReport] = "true"
+    assertThat(BalanceForecastReport in flags).isTrue()
   }
 
   @Test
