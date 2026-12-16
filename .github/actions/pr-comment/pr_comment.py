@@ -8,6 +8,7 @@ Commands:
   create              find or create the comment, print its ID
   section <file>      write this job's section to <file>
   render <dir>        rebuild the comment from the section files in <dir>
+  modules <file>      print a section listing the modules in a scripts/*.sh --dry-run log
 """
 
 import glob
@@ -30,6 +31,7 @@ ORDER = [
     "tests",
     "other-checks",
     "readme-screenshots",
+    "modules",
 ]
 MAX_ITEMS = 15
 MAX_BODY = 60000
@@ -196,20 +198,29 @@ def indented_after(lines, header):
 
 def modules_block(lines):
     """Lists the modules scripts/lib/modules.sh ran the task on, marking the failed ones"""
+    failed = {task.rsplit(":", 1)[0] for task in indented_after(lines, FAILED_TASKS)[1]}
+    return modules_details(lines, lambda count: f"Ran on {count} module{'' if count == 1 else 's'}, {len(failed)} failed", failed)
+
+
+def modules_details(lines, summary, failed=frozenset()):
     header, tasks = indented_after(lines, RUNNING_MODULES)
     if not header:
         return ""
-    failed = {task.rsplit(":", 1)[0] for task in indented_after(lines, FAILED_TASKS)[1]}
     reason = next((line for line in lines if MODULES_REASON.match(line)), None)
     modules = [task.rsplit(":", 1)[0] for task in tasks]
-    count = len(modules)
     items = [f":x: `{module}`" if module in failed else f"`{module}`" for module in modules]
-    parts = [f"<details><summary>Ran on {count} module{'' if count == 1 else 's'}, {len(failed)} failed</summary>", ""]
+    parts = [f"<details><summary>{summary(len(modules))}</summary>", ""]
     if reason:
         parts += [escape(reason), ""]
     parts += [f"- {item}" for item in items]
     parts += ["", "</details>"]
     return "\n".join(parts)
+
+
+def modules(log_path):
+    with open(log_path, errors="replace") as f:
+        lines = [ANSI.sub("", line.rstrip()) for line in f]
+    print(modules_details(lines, lambda count: f":mag: {count} affected module{'' if count == 1 else 's'}"))
 
 
 def code_block(lines):
@@ -269,5 +280,7 @@ if __name__ == "__main__":
         section(sys.argv[2])
     elif command == "render":
         render(sys.argv[2])
+    elif command == "modules":
+        modules(sys.argv[2])
     else:
         sys.exit(f"Unknown command {command}")
