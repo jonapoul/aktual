@@ -17,6 +17,7 @@ import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -37,6 +38,7 @@ class EnableBankingApiImpl
 internal constructor(
   @param:AktualClient private val client: HttpClient,
   private val server: BudgetServer,
+  private val clock: Clock,
 ) : EnableBankingApi {
   override suspend fun configure(applicationId: String, secretKey: String): SecretResponse {
     val body = buildJsonObject {
@@ -97,20 +99,42 @@ internal constructor(
   }
 
   override suspend fun accounts(state: String): EnableBankingAccountsResponse {
-    val body = buildJsonObject { put("state", state) }
-    val envelope = post("poll-auth", body, POLL_TIMEOUT)
+    val envelope = pollAuth(state)
     val data = envelope.data as? JsonObject
     val accounts = data?.get("accounts") as? JsonArray
     val error = (data?.get(ERROR) as? JsonPrimitive)?.contentOrNull
     return when (val failure = envelope.failure()) {
       null if accounts != null ->
         EnableBankingAccountsResponse.Success(enableBankingAccounts(accounts))
-      // The server stops waiting after five minutes
+      // An older server stops waiting after five minutes
       null if error == POLL_TIMED_OUT -> EnableBankingAccountsResponse.Failed(timedOut())
       is ProviderError,
       is Rejected,
       null -> EnableBankingAccountsResponse.Failed(failure ?: envelope.rejected())
     }
+  }
+
+  // Each request only waits a short while, so a reverse proxy doesn't close it while the user is
+  // still at the bank. An older server ignores shortPoll and holds the first request for up to five
+  // minutes, so that one gets the full wait and later ones only what's left of the deadline
+  private suspend fun pollAuth(state: String): BankSyncEnvelope<JsonElement> {
+    val body = buildJsonObject {
+      put("state", state)
+      put("shortPoll", true)
+    }
+    val deadline = clock.now() + POLL_DEADLINE
+    var timeout = POLL_TIMEOUT
+    while (true) {
+      val envelope = post("poll-auth", body, timeout)
+      if (!envelope.isPending()) return envelope
+      timeout = deadline - clock.now()
+      if (!timeout.isPositive()) return timedOutEnvelope()
+    }
+  }
+
+  private fun BankSyncEnvelope<JsonElement>.isPending(): Boolean {
+    val pending = (data as? JsonObject)?.get("pending") as? JsonPrimitive
+    return pending?.booleanOrNull == true
   }
 
   private suspend fun post(
@@ -124,7 +148,10 @@ internal constructor(
           bankSyncRequest(server.remote(), EnableBanking, endpoint, body, timeout)
         }
         .body<BankSyncEnvelope<JsonElement>>()
-    } ?: BankSyncEnvelope(status = "ok", data = AktualJson.encodeToJsonElement(timedOut()))
+    } ?: timedOutEnvelope()
+
+  private fun timedOutEnvelope() =
+    BankSyncEnvelope<JsonElement>(status = "ok", data = AktualJson.encodeToJsonElement(timedOut()))
 
   // Fails with either a provider error or a bare message, besides a rejection
   private fun BankSyncEnvelope<JsonElement>.failure(): BankSyncTransactionsResponse.Failure? {
@@ -149,6 +176,7 @@ internal constructor(
 
     // A little longer than the server waits for a login, as upstream
     val POLL_TIMEOUT = 310.seconds
+    val POLL_DEADLINE = 5.minutes
 
     const val COUNTRY = "country"
     const val ERROR = "error"

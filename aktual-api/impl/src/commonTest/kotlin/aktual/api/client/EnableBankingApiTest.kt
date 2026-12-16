@@ -14,27 +14,35 @@ import aktual.core.model.AktualJson
 import aktual.core.model.BudgetServer
 import aktual.test.CoMockEngineInterceptor
 import aktual.test.EnablebankingResponses
+import aktual.test.TestClock
 import aktual.test.latestRequest
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
 import aktual.test.testHttpClient
 import app.cash.burst.InterceptTest
 import assertk.assertThat
+import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
 import io.ktor.http.content.TextContent
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 
 class EnableBankingApiTest {
   @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
   private val mockEngine = mockEngineInterceptor.engine
 
+  private var now = Instant.fromEpochSeconds(0)
+
   private val api =
     EnableBankingApiImpl(
       client = testHttpClient(mockEngine, AktualJson),
       server = BudgetServer.Remote(SERVER_URL, TOKEN),
+      clock = TestClock { now },
     )
 
   @Test
@@ -168,7 +176,7 @@ class EnableBankingApiTest {
     assertThat(mockEngine.latestRequest().body)
       .isInstanceOf<TextContent>()
       .prop(TextContent::text)
-      .isEqualTo("""{"state":"$STATE"}""")
+      .isEqualTo("""{"state":"$STATE","shortPoll":true}""")
     assertThat(response)
       .isEqualTo(
         EnableBankingAccountsResponse.Success(
@@ -206,6 +214,51 @@ class EnableBankingApiTest {
           ProviderError(ProviderError.TIMED_OUT, ProviderError.TIMED_OUT),
         ),
       )
+  }
+
+  @Test
+  fun `Accounts polls again while the login is pending`() = runTest {
+    mockEngine += { respondJson(EnablebankingResponses.POLL_AUTH_PENDING_200) }
+    mockEngine += { respondJson(EnablebankingResponses.POLL_AUTH_PENDING_200) }
+    mockEngine += { respondJson(EnablebankingResponses.POLL_AUTH_SUCCESS_200) }
+
+    val response = api.accounts(STATE)
+
+    assertThat(mockEngine.requestHistory).hasSize(3)
+    assertThat(response).isInstanceOf<EnableBankingAccountsResponse.Success>()
+  }
+
+  @Test
+  fun `Accounts time out while the login stays pending`() = runTest {
+    repeat(times = 20) {
+      mockEngine += {
+        now += 25.seconds
+        respondJson(EnablebankingResponses.POLL_AUTH_PENDING_200)
+      }
+    }
+
+    val response = api.accounts(STATE)
+
+    assertThat(mockEngine.requestHistory).hasSize(12)
+    assertThat(response)
+      .isEqualTo(
+        EnableBankingAccountsResponse.Failed(
+          ProviderError(ProviderError.TIMED_OUT, ProviderError.TIMED_OUT),
+        ),
+      )
+  }
+
+  @Test
+  fun `Accounts wait for a server that ignores short polling`() = runTest {
+    mockEngine += {
+      now += 4.minutes
+      respondJson(EnablebankingResponses.POLL_AUTH_SUCCESS_200)
+    }
+
+    val response = api.accounts(STATE)
+
+    assertThat(mockEngine.requestHistory).hasSize(1)
+    assertThat(response).isInstanceOf<EnableBankingAccountsResponse.Success>()
   }
 
   private companion object {
