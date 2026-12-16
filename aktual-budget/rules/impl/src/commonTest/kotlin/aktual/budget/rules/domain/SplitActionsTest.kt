@@ -8,6 +8,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import kotlin.math.abs
 import kotlin.test.Test
 
 // Ported from packages/loot-core/src/server/rules/index.test.ts (describe 'split actions')
@@ -168,6 +169,67 @@ class SplitActionsTest {
     assertThat(result.subtransactions.map { it.payee })
       .isEqualTo(listOf(PayeeId("456"), PayeeId("456")))
   }
+
+  @Test
+  fun `Percents adding up to 100 leave nothing over`() {
+    assertThat(percentRule(50, 50).amounts(-1001)).isEqualTo(listOf(-500L, -501L))
+    assertThat(percentRule(50, 50).amounts(1001)).isEqualTo(listOf(501L, 500L))
+    assertThat(percentRule(33.33, 33.33, 33.34).amounts(1000)).isEqualTo(listOf(333L, 334L, 333L))
+    assertThat(percentRule(25, 25, 25, 25).amounts(2)).isEqualTo(listOf(1L, 0L, 1L, 0L))
+    // These add up to 99.99999999999999 in floating point
+    assertThat(percentRule(0.1, 64.1, 35.8).amounts(2397)).isEqualTo(listOf(2L, 1537L, 858L))
+  }
+
+  @Test
+  fun `Percents of what is left after a fixed amount add up to it`() {
+    val rule =
+      splitRule(
+        splitAmount(1, FixedAmount, 100),
+        splitAmount(2, FixedPercent, 50),
+        splitAmount(3, FixedPercent, 50),
+      )
+    assertThat(rule.amounts(1101)).isEqualTo(listOf(100L, 501L, 500L))
+  }
+
+  @Test
+  fun `Every percent split is within a cent of its exact share`() {
+    val percents = listOf(33.33, 33.33, 33.34)
+    val rule = percentRule(*percents.toTypedArray())
+    for (amount in listOf(-100001L, -2397L, -1L, 1L, 7L, 2397L, 100001L)) {
+      val result = rule.exec(tx(importedPayee = "James", amount = amount))
+      val amounts = result.subtransactions.map { it.amount.toLong() }
+      assertThat(result.splitDifference).isNull()
+      assertThat(amounts.sum()).isEqualTo(amount)
+      amounts.forEachIndexed { i, a ->
+        assertThat(abs(a - amount * percents[i] / 100) < 1).isTrue()
+      }
+    }
+  }
+
+  @Test
+  fun `Two percents for the same split are rounded as before`() {
+    val rule =
+      splitRule(
+        splitAmount(1, FixedPercent, 25),
+        splitAmount(1, FixedPercent, 25),
+        splitAmount(2, FixedPercent, 50),
+      )
+    assertThat(rule.amounts(2)).isEqualTo(listOf(1L, 1L))
+  }
+
+  @Test
+  fun `Percents not adding up to 100 still leave a difference`() {
+    val result = percentRule(50, 40).exec(tx(importedPayee = "James", amount = 1001))
+    assertThat(result.splitDifference).isEqualTo(Amount(100))
+    assertThat(result.subtransactions.map { it.amount.toLong() }).isEqualTo(listOf(501L, 400L))
+  }
+
+  private fun percentRule(vararg percents: Number) =
+    splitRule(
+      *percents
+        .mapIndexed { i, percent -> splitAmount(i + 1, FixedPercent, percent) }
+        .toTypedArray(),
+    )
 
   private fun splitRule(vararg actions: RuleAction) =
     rule("r", listOf(cond(ImportedPayee, Is, "James")), actions.toList())
