@@ -3,8 +3,8 @@ package aktual.about.ui.storage
 import aktual.about.vm.BudgetStorageItem
 import aktual.about.vm.ManageStorageState
 import aktual.about.vm.ManageStorageViewModel
-import aktual.about.vm.StorageDialog
 import aktual.about.vm.StorageNavEvent
+import aktual.about.vm.StorageSheet
 import aktual.budget.model.BudgetId
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.DotsHorizontalTriple
@@ -14,7 +14,6 @@ import aktual.core.model.bytes
 import aktual.core.model.percent
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.LogsNavigator
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
@@ -22,7 +21,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
+import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -95,18 +94,18 @@ fun ManageStorageScreen(
         NavBack -> navBack()
         Reload -> viewModel.reload()
         OpenLogs -> toLogs?.invoke()
-        RequestClearAllFiles -> viewModel.showDialog(StorageDialog.ConfirmClearAllFiles)
+        RequestClearAllFiles -> viewModel.showSheet(StorageSheet.ConfirmClearAllFiles)
         is RequestClearBudget ->
-          viewModel.showDialog(StorageDialog.ConfirmClearBudget(action.id, action.name))
-        RequestClearCache -> viewModel.showDialog(StorageDialog.ConfirmClearCache)
-        RequestClearLogs -> viewModel.showDialog(StorageDialog.ConfirmClearLogs)
-        RequestClearPreferences -> viewModel.showDialog(StorageDialog.ConfirmClearPreferences)
+          viewModel.showSheet(StorageSheet.ConfirmClearBudget(action.id, action.name))
+        RequestClearCache -> viewModel.showSheet(StorageSheet.ConfirmClearCache)
+        RequestClearLogs -> viewModel.showSheet(StorageSheet.ConfirmClearLogs)
+        RequestClearPreferences -> viewModel.showSheet(StorageSheet.ConfirmClearPreferences)
         ConfirmClearAllFiles -> viewModel.clearAllFiles()
         is ConfirmClearBudget -> viewModel.clearBudget(action.id)
         ConfirmClearCache -> viewModel.clearCache()
         ConfirmClearLogs -> viewModel.clearLogs()
         ConfirmClearPreferences -> viewModel.clearPreferences()
-        DismissDialog -> viewModel.dismissDialog()
+        DismissSheet -> viewModel.dismissSheet()
       }
     },
   )
@@ -178,7 +177,7 @@ private fun ManageStorageScaffold(
               canOpenLogs = canOpenLogs,
               onAction = onAction,
             )
-            StorageDialogs(state.dialog, onAction)
+            StorageSheets(state.sheet, onAction)
           }
         }
       }
@@ -302,75 +301,56 @@ private fun PaddingValues.sidePadding(): Modifier {
 private val WideGap = Dimens.Huge
 
 @Composable
-private fun StorageDialogs(dialog: StorageDialog, onAction: OnAction<ManageStorageAction>) {
-  when (dialog) {
+private fun StorageSheets(sheet: StorageSheet, onAction: OnAction<ManageStorageAction>) {
+  when (sheet) {
     None -> {}
 
-    StorageDialog.ConfirmClearAllFiles ->
-      ConfirmDialog(
+    StorageSheet.ConfirmClearAllFiles ->
+      ConfirmSheet(
         title = Strings.storageClearAllFilesTitle,
         message = Strings.storageClearAllFilesMessage,
         confirmText = Strings.commonDelete,
         onConfirm = { onAction(ConfirmClearAllFiles) },
-        onAction = onAction,
+        onDismiss = { onAction(DismissSheet) },
       )
 
-    is StorageDialog.ConfirmClearBudget ->
-      ConfirmDialog(
-        title = Strings.commonDeleteTitle(dialog.name),
+    is StorageSheet.ConfirmClearBudget ->
+      ConfirmSheet(
+        title = Strings.commonDeleteTitle(sheet.name),
         message = Strings.storageClearBudgetMessage,
         confirmText = Strings.commonDelete,
-        onConfirm = { onAction(ConfirmClearBudget(dialog.id)) },
-        onAction = onAction,
+        onConfirm = { onAction(ConfirmClearBudget(sheet.id)) },
+        onDismiss = { onAction(DismissSheet) },
       )
 
-    StorageDialog.ConfirmClearCache ->
-      ConfirmDialog(
+    StorageSheet.ConfirmClearCache ->
+      ConfirmSheet(
         title = Strings.storageClearCacheTitle,
         message = Strings.storageClearCacheMessage,
         confirmText = Strings.commonClear,
         onConfirm = { onAction(ConfirmClearCache) },
-        onAction = onAction,
+        onDismiss = { onAction(DismissSheet) },
       )
 
-    StorageDialog.ConfirmClearLogs ->
-      ConfirmDialog(
+    StorageSheet.ConfirmClearLogs ->
+      ConfirmSheet(
         title = Strings.storageClearLogsTitle,
         message = Strings.storageClearLogsMessage,
         confirmText = Strings.commonClear,
         onConfirm = { onAction(ConfirmClearLogs) },
-        onAction = onAction,
+        onDismiss = { onAction(DismissSheet) },
       )
 
-    StorageDialog.ConfirmClearPreferences ->
-      ConfirmDialog(
+    StorageSheet.ConfirmClearPreferences ->
+      ConfirmSheet(
         title = Strings.storageClearPrefsTitle,
         message = Strings.storageClearPrefsMessage,
         confirmText = Strings.commonClear,
         onConfirm = { onAction(ConfirmClearPreferences) },
-        onAction = onAction,
+        onDismiss = { onAction(DismissSheet) },
       )
   }
 }
-
-@Composable
-private fun ConfirmDialog(
-  title: String,
-  message: String,
-  confirmText: String,
-  onConfirm: () -> Unit,
-  onAction: OnAction<ManageStorageAction>,
-) =
-  AktualAlertDialog(
-    title = title,
-    onDismissRequest = { onAction(DismissDialog) },
-    buttons = {
-      DialogTextButton(text = Strings.commonCancel, onClick = { onAction(DismissDialog) })
-      DialogTextButton(kind = Destructive, text = confirmText, onClick = onConfirm)
-    },
-  ) {
-    Text(message)
-  }
 
 private val PreviewLoadedState =
   ManageStorageState.Loaded(
@@ -393,7 +373,6 @@ private class StoragePreviewParams :
     PreviewLoadedState,
     Loading,
     PreviewLoadedState.copy(budgets = persistentListOf(), cacheSize = 0L.bytes),
-    PreviewLoadedState.copy(dialog = StorageDialog.ConfirmClearAllFiles),
   )
 
 @PortraitPreview
