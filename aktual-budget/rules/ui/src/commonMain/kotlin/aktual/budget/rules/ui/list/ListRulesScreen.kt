@@ -3,7 +3,6 @@ package aktual.budget.rules.ui.list
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleId
 import aktual.budget.rules.domain.Rule
-import aktual.budget.rules.ui.DeleteRuleDialog
 import aktual.budget.rules.ui.LocalNameFetcher
 import aktual.budget.rules.ui.PreviewRule1
 import aktual.budget.rules.ui.PreviewRule2
@@ -33,6 +32,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerIconButton
 import aktual.core.ui.NoticeBanner
 import aktual.core.ui.OnAction
@@ -64,6 +64,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,8 +91,14 @@ fun ListRulesScreen(
   val query by viewModel.query.collectAsStateWithLifecycle()
   val payeeName by viewModel.payeeName.collectAsStateWithLifecycle()
   var isSearching by rememberSaveable { mutableStateOf(false) }
-  var pendingDelete by remember { mutableStateOf<RuleId?>(null) }
   val uriHandler = LocalUriHandler.current
+  val snackbars = LocalSnackbars.current
+
+  LaunchedEffect(viewModel) {
+    viewModel.events.collect { event ->
+      snackbars.show { showEvent(event, onUndo = viewModel::undoDelete) }
+    }
+  }
 
   CompositionLocalProvider(LocalNameFetcher provides viewModel.nameFetcher) {
     ListRulesScaffold(
@@ -111,21 +118,11 @@ fun ListRulesScreen(
           }
           ClearPayee -> viewModel.clearPayee()
           is SetQuery -> viewModel.setQuery(action.query)
-          is Delete -> pendingDelete = action.id
+          is Delete -> viewModel.delete(action.id)
           is Edit -> editRule(action.id)
           is OpenUrl -> uriHandler.openUri(action.url)
         }
       },
-    )
-  }
-
-  pendingDelete?.let { id ->
-    DeleteRuleDialog(
-      onConfirm = {
-        viewModel.delete(id)
-        pendingDelete = null
-      },
-      onDismiss = { pendingDelete = null },
     )
   }
 }

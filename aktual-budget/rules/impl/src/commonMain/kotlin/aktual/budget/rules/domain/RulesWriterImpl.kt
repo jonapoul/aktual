@@ -9,6 +9,7 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.RuleId
 import aktual.budget.model.localChange
 import aktual.budget.model.tombstone
+import aktual.budget.model.untombstone
 import aktual.budget.utils.BudgetSync
 import aktual.di.BudgetScope
 import aktual.log
@@ -37,9 +38,14 @@ class RulesWriterImpl(
   }
 
   override suspend fun delete(id: RuleId) {
-    rulesDao.tombstone(setOf(id))
     budgetSync(tombstone(dataset = RULES, row = id.toString()))
+    rulesDao.tombstone(setOf(id))
     log.d { "Tombstoned rule $id" }
+  }
+
+  override suspend fun restore(id: RuleId) {
+    budgetSync(untombstone(dataset = RULES, row = id.toString()))
+    log.d { "Restored rule $id" }
   }
 
   private fun insertChanges(rule: Rules): List<LocalChange> {

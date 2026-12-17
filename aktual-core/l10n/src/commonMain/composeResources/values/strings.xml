@@ -1786,6 +1786,9 @@
   <string name="rules_item_conditions_or">or</string>
 
   <string name="rules_delete_dialog_title">Delete rule?</string>
+  <string name="rules_deleted">Rule deleted</string>
+  <string name="rules_delete_failed">Couldn't delete rule</string>
+  <string name="rules_restore_failed">Couldn't restore rule</string>
 
   <string name="rules_header_mobile">Rules are always run in the order that you see them. Tap to learn more.</string>
   <string name="rules_header_desktop">Rules are always run in the order that you see them. Click to learn more.</string>
