@@ -3,6 +3,7 @@ package aktual.prefs
 import aktual.budget.model.BarEffect
 import aktual.budget.model.BarGlassStyle
 import aktual.budget.model.BudgetTab
+import aktual.core.model.RowActions
 import aktual.di.AppScope
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -58,6 +59,15 @@ class SystemUiPreferencesImpl(dataStore: DataStore<Preferences>) : SystemUiPrefe
       .translated(
         key = stringPreferencesKey("startTab"),
         default = BudgetTab.Home,
+        translator = enumNameTranslator(),
+      )
+      .required()
+
+  override val rowActions: Preference<RowActions> =
+    dataStore
+      .translated(
+        key = stringPreferencesKey("rowActions"),
+        default = RowActions.Default,
         translator = enumNameTranslator(),
       )
       .required()

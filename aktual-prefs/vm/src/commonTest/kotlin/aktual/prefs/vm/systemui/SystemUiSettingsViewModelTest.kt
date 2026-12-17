@@ -1,5 +1,6 @@
 package aktual.prefs.vm.systemui
 
+import aktual.core.model.RowActions
 import aktual.prefs.SystemUiPreferencesImpl
 import aktual.test.buildPreferences
 import aktual.test.unconfinedDispatcher
@@ -41,6 +42,23 @@ class SystemUiSettingsViewModelTest {
       initial.onChange(Reports)
       assertThat(awaitItem().startTab.value).isEqualTo(Reports)
       assertThat(preferences.startTab.get()).isEqualTo(Reports)
+
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Row actions preference changes`() = runTest {
+    val preferences = SystemUiPreferencesImpl(buildPreferences(unconfinedDispatcher))
+    val viewModel = SystemUiSettingsViewModel(preferences, viewModelContext = viewModelContext)
+
+    viewModel.state.test {
+      val initial = awaitItem().rowActions
+      val other = if (initial.value == Swipe) RowActions.Menu else RowActions.Swipe
+
+      initial.onChange(other)
+      assertThat(awaitItem().rowActions.value).isEqualTo(other)
+      assertThat(preferences.rowActions.get()).isEqualTo(other)
 
       cancelAndIgnoreRemainingEvents()
     }

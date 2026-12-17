@@ -1,8 +1,10 @@
 package aktual.core.ui
 
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Trash
+import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.theme.Colors
 import androidx.compose.animation.core.EaseOutBack
@@ -19,16 +21,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +51,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -64,17 +70,99 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * Lets [content] be swiped left to reveal [actions] behind it, or right-clicked to open a menu of
- * them. Only one item in a list should be open at a time, so the caller holds [isOpen] and updates
+ * A row with [actions]. Depending on [LocalRowActions], they're revealed by swiping [content] left,
+ * or listed in a menu opened by the button passed to [content], which is empty when swiping. Put
+ * that button at the row's end. Right-clicking opens the menu either way.
+ *
+ * Only one item in a list should be swiped open at a time, so the caller holds [isOpen] and updates
  * it from [onOpenChange]. [content] needs an opaque background.
+ *
+ * @param name describes the row on its menu button, if it has a name
+ * @param openOnLongPress for rows with no room for the menu button. Only applies in menu mode
  */
 @Composable
-fun SwipeToReveal(
-  actions: ImmutableList<SwipeAction>,
+@Suppress("ContentSlotReused") // The setting can't change while a row is showing
+fun RowActionsBox(
+  name: String?,
+  actions: ImmutableList<RowAction>,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
   shape: Shape = CardShape,
+  openOnLongPress: Boolean = false,
+  content: @Composable BoxScope.(menuButton: @Composable () -> Unit) -> Unit,
+) {
+  val mode = LocalRowActions.current
+  val haptics = LocalHapticFeedback.current
+  var isMenuOpen by remember { mutableStateOf(false) }
+  var pressPosition by remember { mutableStateOf(IntOffset.Zero) }
+  val openFromLongPress = {
+    haptics.performHapticFeedback(LongPress)
+    isMenuOpen = true
+  }
+
+  Box(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .menuPress(
+          onPress = { pressPosition = it.round() },
+          onSecondaryPress = { isMenuOpen = true },
+          onLongPress = openFromLongPress.takeIf { openOnLongPress && mode == Menu },
+        )
+        .semantics { customActions = actions.map(RowAction::toAccessibilityAction) },
+  ) {
+    when (mode) {
+      Swipe ->
+        SwipeableContent(actions = actions, isOpen = isOpen, onOpenChange = onOpenChange) {
+          content {}
+        }
+      Menu -> content { MenuButton(name = name, actions = actions) }
+    }
+
+    // Anchors the menu at the press
+    Box(modifier = Modifier.offset { pressPosition }) {
+      ActionsMenu(actions = actions, isOpen = isMenuOpen, onDismiss = { isMenuOpen = false })
+    }
+  }
+}
+
+/** The room a row's menu button takes up, which is none when swiping. */
+val RowMenuButtonSpace: Dp
+  @Composable
+  @ReadOnlyComposable
+  get() =
+    when (LocalRowActions.current) {
+      Swipe -> 0.dp
+      Menu -> MenuButtonSize
+    }
+
+/** Stands in for the menu button on rows without actions, to line them up with the others. */
+@Composable
+fun RowMenuButtonSpacer(modifier: Modifier = Modifier) {
+  if (LocalRowActions.current == Menu) Spacer(modifier.size(MenuButtonSize))
+}
+
+@Composable
+private fun MenuButton(name: String?, actions: ImmutableList<RowAction>) {
+  var isOpen by remember { mutableStateOf(false) }
+  Box {
+    AktualIconButton(
+      modifier = Modifier.size(MenuButtonSize),
+      imageVector = AktualIcons.DotsHorizontalTriple,
+      contentDescription = name?.let { Strings.commonOptionsFor(it) } ?: Strings.commonOptions,
+      onClick = { isOpen = true },
+    )
+    ActionsMenu(actions = actions, isOpen = isOpen, onDismiss = { isOpen = false })
+  }
+}
+
+@Composable
+private fun BoxScope.SwipeableContent(
+  actions: ImmutableList<RowAction>,
+  isOpen: Boolean,
+  onOpenChange: (Boolean) -> Unit,
   content: @Composable BoxScope.() -> Unit,
 ) {
   val openOffsetPx = with(LocalDensity.current) { (SwipeButtonWidth * actions.size).toPx() }
@@ -119,56 +207,36 @@ fun SwipeToReveal(
 
   val revealedPx = { swipeState.offset.let { x -> if (x.isNaN()) 0f else -x } }
 
-  var isMenuOpen by remember { mutableStateOf(false) }
-  var pressPosition by remember { mutableStateOf(IntOffset.Zero) }
+  Row(modifier = Modifier.matchParentSize(), horizontalArrangement = Arrangement.End) {
+    actions.fastForEachIndexed { index, action ->
+      SwipeButton(
+        action = action,
+        revealedPx = revealedPx,
+        indexFromEnd = actions.lastIndex - index,
+        // The content's trailing corners are rounded, so bleed the first button under them
+        bleed = if (index == 0) SwipeButtonBleed else 0.dp,
+      )
+    }
+  }
 
   Box(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .clip(shape)
-        .menuPress(
-          onPress = { pressPosition = it.round() },
-          onSecondaryPress = { isMenuOpen = true },
-        )
-        .semantics { customActions = actions.map(SwipeAction::toAccessibilityAction) },
-  ) {
-    Row(modifier = Modifier.matchParentSize(), horizontalArrangement = Arrangement.End) {
-      actions.fastForEachIndexed { index, action ->
-        SwipeButton(
-          action = action,
-          revealedPx = revealedPx,
-          indexFromEnd = actions.lastIndex - index,
-          // The content's trailing corners are rounded, so bleed the first button under them
-          bleed = if (index == 0) SwipeButtonBleed else 0.dp,
-        )
-      }
-    }
-
-    Box(
-      modifier =
-        Modifier.offset {
-            val x = swipeState.offset
-            IntOffset(x = if (x.isNaN()) 0 else x.roundToInt(), y = 0)
-          }
-          .anchoredDraggable(
-            state = swipeState,
-            orientation = Horizontal,
-            interactionSource = interactionSource,
-          ),
-      content = content,
-    )
-
-    // Anchors the menu at the press
-    Box(modifier = Modifier.offset { pressPosition }) {
-      ActionsMenu(actions = actions, isOpen = isMenuOpen, onDismiss = { isMenuOpen = false })
-    }
-  }
+      Modifier.offset {
+          val x = swipeState.offset
+          IntOffset(x = if (x.isNaN()) 0 else x.roundToInt(), y = 0)
+        }
+        .anchoredDraggable(
+          state = swipeState,
+          orientation = Horizontal,
+          interactionSource = interactionSource,
+        ),
+    content = content,
+  )
 }
 
 @Composable
 private fun ActionsMenu(
-  actions: ImmutableList<SwipeAction>,
+  actions: ImmutableList<RowAction>,
   isOpen: Boolean,
   onDismiss: () -> Unit,
 ) =
@@ -186,14 +254,14 @@ private fun ActionsMenu(
     }
   }
 
-private fun SwipeAction.toAccessibilityAction() =
+private fun RowAction.toAccessibilityAction() =
   CustomAccessibilityAction(text) {
     onClick()
     true
   }
 
 @Immutable
-data class SwipeAction(
+data class RowAction(
   val text: String,
   val icon: ImageVector,
   val background: Color,
@@ -211,7 +279,7 @@ private enum class SwipeState {
 
 @Composable
 private fun SwipeButton(
-  action: SwipeAction,
+  action: RowAction,
   revealedPx: () -> Float,
   indexFromEnd: Int,
   bleed: Dp,
@@ -271,18 +339,20 @@ private fun SwipeButton(
 
 private const val ICON_TWIST_DEGREES = 90f
 private val LabelRise = 8.dp
+private val MenuButtonSize = 40.dp
 private val SwipeButtonWidth = 80.dp
 private val SwipeButtonBleed = 24.dp
 
 @Preview
 @Composable
-private fun PreviewSwipeToReveal(@PreviewParameter(ColorParameters::class) colors: Colors) =
+private fun PreviewRowActionsBox(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) {
-    SwipeToReveal(
+    RowActionsBox(
+      name = "Row",
       actions =
         persistentListOf(
-          SwipeAction("Rename", AktualIcons.Pencil1, colors.background, colors.tableText) {},
-          SwipeAction(
+          RowAction("Rename", AktualIcons.Pencil1, colors.background, colors.tableText) {},
+          RowAction(
             "Delete",
             AktualIcons.Trash,
             colors.errorText,

@@ -10,6 +10,7 @@ import aktual.budget.model.NumberFormatConfig
 import aktual.core.l10n.Res
 import aktual.core.l10n.redacted_script
 import aktual.core.model.DistanceUnit
+import aktual.core.model.RowActions
 import aktual.theme.BottomBarThemeAttrs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -140,6 +141,9 @@ val LocalNumberFormatConfig =
 
 val LocalDistanceUnit = compositionLocalOf { DistanceUnit.Default }
 
+// Not RowActions.Default, so previews and README screenshots show the same thing on any platform
+val LocalRowActions = compositionLocalOf { RowActions.Swipe }
+
 val LocalCurrencyConfig =
   compositionLocalOf<CurrencyConfig> { error("No CurrencyConfig value provided") }
 
@@ -227,6 +231,7 @@ fun WithCompositionLocals(
   addCurrencySpace: Boolean = true,
   dateFormat: DateFormat = Default,
   distanceUnit: DistanceUnit = Default,
+  rowActions: RowActions = Swipe,
   hazeState: HazeState = rememberHazeState(),
   hazeConfig: HazeConfig = remember { HazeConfig() },
   dialogBlurState: DialogBlurState = remember { DialogBlurState() },
@@ -240,6 +245,7 @@ fun WithCompositionLocals(
     LocalCurrencyConfig provides CurrencyConfig(currency, currencyPosition, addCurrencySpace),
     LocalPrivacyEnabled provides isPrivacyEnabled,
     LocalDistanceUnit provides distanceUnit,
+    LocalRowActions provides rowActions,
     LocalHazeState provides hazeState,
     LocalHazeConfig provides hazeConfig,
     LocalDialogBlurState provides dialogBlurState,

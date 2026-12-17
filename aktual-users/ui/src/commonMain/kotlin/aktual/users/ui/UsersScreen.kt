@@ -33,11 +33,12 @@ import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
@@ -289,11 +290,12 @@ private fun SwipeableUserRow(
   }
 
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = user.displayName ?: user.userName,
     modifier = modifier,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -304,14 +306,19 @@ private fun SwipeableUserRow(
       ),
     isOpen = isOpen,
     onOpenChange = onOpenChange,
-  ) {
-    UserRow(user = user, onClick = { onAction(Edit(user)) })
+  ) { menuButton ->
+    UserRow(user = user, onClick = { onAction(Edit(user)) }, menuButton = menuButton)
   }
 }
 
 /** Keep in sync with [ShimmerUserRow] */
 @Composable
-private fun UserRow(user: UserItem, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+private fun UserRow(
+  user: UserItem,
+  modifier: Modifier = Modifier,
+  onClick: (() -> Unit)? = null,
+  menuButton: @Composable () -> Unit = { RowMenuButtonSpacer() },
+) {
   CardRow(
     modifier = modifier.fillMaxWidth(),
     onClick = onClick,
@@ -359,6 +366,8 @@ private fun UserRow(user: UserItem, modifier: Modifier = Modifier, onClick: (() 
     }
 
     UserChip(text = user.role.label(), chipColors = user.role.chipColors())
+
+    menuButton()
   }
 }
 
@@ -403,6 +412,8 @@ private fun ShimmerUserRow(shimmer: Shimmer, modifier: Modifier = Modifier) {
       size = Small,
       modifier = Modifier.width(48.dp).shimmer(shimmer),
     )
+
+    RowMenuButtonSpacer()
   }
 }
 

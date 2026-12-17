@@ -6,6 +6,7 @@ import aktual.app.nav.FormatConfigUseCase
 import aktual.app.nav.HazeConfigUseCase
 import aktual.app.nav.InitialRouteUseCase
 import aktual.app.nav.RootViewModel
+import aktual.app.nav.RowActionsUseCase
 import aktual.app.nav.SyncStatusUseCase
 import aktual.core.nav.NavEntryContributor
 import aktual.di.AppScope
@@ -21,12 +22,14 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 @Stable
 @ViewModelKey
 @ContributesIntoMap(AppScope::class, binding<ViewModel>())
+@Suppress("LongParameterList")
 class AktualDesktopViewModel(
   themeResolver: ThemeResolver,
   appLifecycleManager: AppLifecycleManager,
   navEntryContributors: Set<NavEntryContributor>,
   formatConfigUseCase: FormatConfigUseCase,
   hazeConfigUseCase: HazeConfigUseCase,
+  rowActionsUseCase: RowActionsUseCase,
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
   syncStatusUseCase: SyncStatusUseCase,
@@ -39,6 +42,7 @@ class AktualDesktopViewModel(
     navEntryContributors = navEntryContributors,
     formatConfigUseCase = formatConfigUseCase,
     hazeConfigUseCase = hazeConfigUseCase,
+    rowActionsUseCase = rowActionsUseCase,
     initialRouteUseCase = initialRouteUseCase,
     bottomBarStateUseCase = bottomBarStateUseCase,
     syncStatusUseCase = syncStatusUseCase,

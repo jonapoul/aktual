@@ -35,8 +35,8 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.menuPress
 import aktual.theme.Colors
@@ -233,7 +233,7 @@ private fun SwipeableReportCard(
       actions
         .mapIndexed { i, action ->
           val [background, foreground] = action.swipeColors(colors)
-          SwipeAction(
+          RowAction(
             text = texts[i],
             icon = action.icon,
             background = background,
@@ -245,11 +245,14 @@ private fun SwipeableReportCard(
         .toImmutableList()
     }
 
-  SwipeToReveal(
+  RowActionsBox(
+    name = null,
     actions = swipeActions,
     isOpen = isOpen,
     onOpenChange = onOpenChange,
     modifier = modifier,
+    // A button would cover the chart, so this opens like the grid's menu
+    openOnLongPress = true,
   ) {
     ReportCard(
       chartData = chartData,

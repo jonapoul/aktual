@@ -307,6 +307,7 @@
   <string name="storage_share">%1$s of total</string>
   <string name="storage_empty">Empty</string>
   <string name="storage_swipe_hint">Swipe a row left to delete or clear it</string>
+  <string name="storage_menu_hint">Open a row’s menu to delete or clear it</string>
   <string name="storage_clear_all_files">Delete all files</string>
   <string name="storage_clear_logs_title">Clear logs?</string>
   <string name="storage_clear_logs_message">This will delete all log files.</string>
@@ -2418,6 +2419,10 @@
   <string name="settings_ui_show_status">Show bottom status bar</string>
   <string name="settings_ui_start_tab">Start page</string>
   <string name="settings_ui_start_tab_desc">The page shown when a budget opens.</string>
+  <string name="settings_ui_row_actions">Row actions</string>
+  <string name="settings_ui_row_actions_desc">How to reach actions like delete on the rows of a list. Right-clicking a row always opens a menu of them.</string>
+  <string name="settings_ui_row_actions_swipe">Swipe</string>
+  <string name="settings_ui_row_actions_menu">Menu</string>
   <string name="settings_ui_bars_title">App bars</string>
   <string name="settings_bars_desc">Choose how the bars at the top and bottom of the screen look. Content scrolls behind them.</string>
   <string name="settings_sample_payee_groceries">Groceries</string>
@@ -2539,6 +2544,7 @@
   <string name="settings_security_timeout_minutes_15">15 minutes</string>
   <string name="settings_trusted_certs">Trusted certificates</string>
   <string name="settings_trusted_certs_desc">Certificates you chose to trust when connecting to a server. Each one only applies to its host and port. Swipe one away to stop trusting it.</string>
+  <string name="settings_trusted_certs_desc_menu">Certificates you chose to trust when connecting to a server. Each one only applies to its host and port. Open one’s menu to stop trusting it.</string>
   <string name="settings_trusted_certs_empty">You haven’t trusted any certificates yet. You’ll be asked when a server’s certificate isn’t trusted.</string>
   <string name="settings_trusted_certs_trusted">Trusted %1$s</string>
   <string name="settings_trusted_certs_expires">Expires %1$s</string>

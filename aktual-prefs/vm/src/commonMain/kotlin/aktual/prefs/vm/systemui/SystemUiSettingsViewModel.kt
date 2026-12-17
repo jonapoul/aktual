@@ -29,6 +29,7 @@ internal constructor(
     viewModelScope.launchMolecule(Immediate) {
       val showBottomBar by collectAsState(preferences.showBottomBar)
       val startTab by collectAsState(preferences.startTab)
+      val rowActions by collectAsState(preferences.rowActions)
       SystemUiSettingsState(
         showStatusBar =
           BooleanPreference(
@@ -39,6 +40,11 @@ internal constructor(
           ListPreference(
             value = startTab,
             onChange = { launchAndSet(preferences.startTab, it) },
+          ),
+        rowActions =
+          ListPreference(
+            value = rowActions,
+            onChange = { launchAndSet(preferences.rowActions, it) },
           ),
       )
     }

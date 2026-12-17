@@ -34,10 +34,11 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
@@ -313,16 +314,17 @@ private fun SwipeableAccessRow(
 ) {
   // The owner's access comes from owning it, so there's nothing to revoke
   if (user.isOwner) {
-    AccessRow(modifier = modifier, user = user)
+    AccessRow(modifier = modifier, user = user, trailing = { RowMenuButtonSpacer() })
     return
   }
 
   val revokeBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = user.displayName ?: user.userName,
     modifier = modifier,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = Strings.commonRevoke,
           icon = AktualIcons.Trash,
           background = revokeBackground,
@@ -333,8 +335,8 @@ private fun SwipeableAccessRow(
       ),
     isOpen = isOpen,
     onOpenChange = onOpenChange,
-  ) {
-    AccessRow(user = user)
+  ) { menuButton ->
+    AccessRow(user = user, trailing = menuButton)
   }
 }
 
@@ -405,6 +407,8 @@ private fun ShimmerAccessRow(shimmer: Shimmer, modifier: Modifier = Modifier) {
       ShimmerLine(style = NameStyle, modifier = Modifier.fillMaxWidth(fraction = 0.45f))
       ShimmerLine(style = UserNameStyle, modifier = Modifier.fillMaxWidth(fraction = 0.25f))
     }
+
+    RowMenuButtonSpacer()
   }
 }
 

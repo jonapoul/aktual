@@ -2,6 +2,7 @@ package aktual.prefs.ui.systemui
 
 import aktual.budget.model.BudgetTab
 import aktual.core.icons.AktualIcons
+import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.ViewHide
 import aktual.core.icons.ViewShow
 import aktual.core.icons.material.BlurOn
@@ -9,6 +10,7 @@ import aktual.core.icons.material.Dialogs
 import aktual.core.icons.material.Home
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.l10n.Strings
+import aktual.core.model.RowActions
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.BarSettingsNavigator
 import aktual.core.nav.DialogSettingsNavigator
@@ -76,6 +78,16 @@ private fun SystemUiSettingsScaffold(
       )
     }
     item {
+      ListPreferenceItem(
+        preference = state.rowActions,
+        optionString = { it.label() },
+        optionSuffix = null,
+        title = Strings.settingsUiRowActions,
+        subtitle = Strings.settingsUiRowActionsDesc,
+        icon = AktualIcons.DotsHorizontalTriple,
+      )
+    }
+    item {
       BooleanPreferenceItem(
         preference = state.showStatusBar,
         title = Strings.settingsUiShowStatus,
@@ -121,6 +133,13 @@ private fun BudgetTab.label(): String =
     BankSync -> Strings.bankSyncTitle
   }
 
+@Composable
+private fun RowActions.label(): String =
+  when (this) {
+    Swipe -> Strings.settingsUiRowActionsSwipe
+    Menu -> Strings.settingsUiRowActionsMenu
+  }
+
 @PortraitPreview
 @Composable
 private fun PreviewSystemUiSettingsScaffold(
@@ -135,6 +154,7 @@ private fun PreviewSystemUiSettingsScaffold(
         SystemUiSettingsState(
           showStatusBar = BooleanPreference(true),
           startTab = ListPreference(BudgetTab.Home),
+          rowActions = ListPreference(Swipe),
         ),
     )
   }

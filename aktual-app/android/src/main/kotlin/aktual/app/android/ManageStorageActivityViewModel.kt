@@ -1,5 +1,7 @@
 package aktual.app.android
 
+import aktual.app.nav.RowActionsUseCase
+import aktual.core.model.RowActions
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.update
 @ContributesIntoMap(AppScope::class, binding<ViewModel>())
 class ManageStorageActivityViewModel(
   themeResolver: ThemeResolver,
+  rowActionsUseCase: RowActionsUseCase,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val isSystemInDarkTheme = MutableStateFlow<Boolean?>(null)
@@ -32,6 +35,8 @@ class ManageStorageActivityViewModel(
       .filterNotNull()
       .flatMapLatest { isDark -> themeResolver.activeColors(isDark) }
       .stateIn(viewModelScope, Eagerly, null)
+
+  val rowActions: StateFlow<RowActions> = rowActionsUseCase(viewModelScope)
 
   fun updateSystemDarkTheme(isSystemInDarkTheme: Boolean) {
     this.isSystemInDarkTheme.update { isSystemInDarkTheme }

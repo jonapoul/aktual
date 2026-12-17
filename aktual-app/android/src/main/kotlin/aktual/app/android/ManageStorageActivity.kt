@@ -63,8 +63,10 @@ class ManageStorageActivity(override val defaultViewModelProviderFactory: MetroV
       val isSystemDark = isSystemInDarkTheme()
       SideEffect(isSystemDark) { viewModel.updateSystemDarkTheme(isSystemDark) }
       val theme by viewModel.theme.collectAsStateWithLifecycle()
+      val rowActions by viewModel.rowActions.collectAsStateWithLifecycle()
 
       WithCompositionLocals(
+        rowActions = rowActions,
         hazeState = hazeState,
         dialogBlurState = remember { DialogBlurState() },
       ) {

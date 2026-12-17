@@ -19,12 +19,14 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.Dimens
+import aktual.core.ui.LocalRowActions
 import aktual.core.ui.OnAction
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.normalButton
 import aktual.core.ui.scrollbar
@@ -93,7 +95,11 @@ internal fun StorageList(
     item {
       Text(
         modifier = Modifier.fillMaxWidth().padding(top = Dimens.Large),
-        text = Strings.storageSwipeHint,
+        text =
+          when (LocalRowActions.current) {
+            Swipe -> Strings.storageSwipeHint
+            Menu -> Strings.storageMenuHint
+          },
         style = typography.labelMedium,
         color = colors.textSecondary,
         textAlign = Center,
@@ -145,18 +151,20 @@ private fun LazyListScope.budgetItems(
 
   itemsIndexed(state.budgets, key = { _, budget -> budget.id.value }) { index, budget ->
     SwipeableStorageRow(
+      name = budget.name,
       modifier = Modifier.animateItem(),
       actionText = Strings.commonDelete,
       isOpen = swipe.isOpen(budget.id.value),
       onOpenChange = swipe.onOpenChange(budget.id.value),
       onSwipeAction = { onAction(RequestClearBudget(budget.id, budget.name)) },
-    ) {
+    ) { menuButton ->
       StorageRow(
         icon = AktualIcons.Wallet,
         color = storageColors.budgets[index],
         name = budget.name,
         size = budget.size,
         total = state.totalSize,
+        menuButton = menuButton,
       )
     }
   }
@@ -181,11 +189,12 @@ private fun LazyListScope.appDataItems(
   item(key = KEY_LOGS) {
     val openLogs = { onAction(OpenLogs) }
     SwipeableStorageRow(
+      name = Strings.commonLogs,
       actionText = Strings.commonClear,
       isOpen = swipe.isOpen(KEY_LOGS),
       onOpenChange = swipe.onOpenChange(KEY_LOGS),
       onSwipeAction = { onAction(RequestClearLogs) },
-    ) {
+    ) { menuButton ->
       StorageRow(
         icon = MaterialIcons.Description,
         color = storageColors.logs,
@@ -193,40 +202,45 @@ private fun LazyListScope.appDataItems(
         size = state.logsSize,
         total = state.totalSize,
         onClick = openLogs.takeIf { canOpenLogs },
+        menuButton = menuButton,
       )
     }
   }
 
   item(key = KEY_CACHE) {
     SwipeableStorageRow(
+      name = Strings.storageCache,
       actionText = Strings.commonClear,
       isOpen = swipe.isOpen(KEY_CACHE),
       onOpenChange = swipe.onOpenChange(KEY_CACHE),
       onSwipeAction = { onAction(RequestClearCache) },
-    ) {
+    ) { menuButton ->
       StorageRow(
         icon = AktualIcons.Bolt,
         color = storageColors.cache,
         name = Strings.storageCache,
         size = state.cacheSize,
         total = state.totalSize,
+        menuButton = menuButton,
       )
     }
   }
 
   item(key = KEY_PREFERENCES) {
     SwipeableStorageRow(
+      name = Strings.storagePreferences,
       actionText = Strings.commonClear,
       isOpen = swipe.isOpen(KEY_PREFERENCES),
       onOpenChange = swipe.onOpenChange(KEY_PREFERENCES),
       onSwipeAction = { onAction(RequestClearPreferences) },
-    ) {
+    ) { menuButton ->
       StorageRow(
         icon = AktualIcons.Cog,
         color = storageColors.preferences,
         name = Strings.storagePreferences,
         size = state.preferencesSize,
         total = state.totalSize,
+        menuButton = menuButton,
       )
     }
   }
@@ -270,18 +284,20 @@ private val SectionTotalStyle
 
 @Composable
 private fun SwipeableStorageRow(
+  name: String,
   actionText: String,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
   onSwipeAction: () -> Unit,
   modifier: Modifier = Modifier,
-  content: @Composable () -> Unit,
+  content: @Composable (menuButton: @Composable () -> Unit) -> Unit,
 ) {
   val background = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = name,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = actionText,
           icon = AktualIcons.Trash,
           background = background,
@@ -297,8 +313,8 @@ private fun SwipeableStorageRow(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
-    content()
+  ) { menuButton ->
+    content(menuButton)
   }
 }
 
@@ -312,6 +328,7 @@ private fun StorageRow(
   total: Bytes,
   modifier: Modifier = Modifier,
   onClick: (() -> Unit)? = null,
+  menuButton: @Composable () -> Unit = { RowMenuButtonSpacer() },
 ) =
   Row(
     modifier = modifier.storageRow(colors, onClick),
@@ -360,6 +377,8 @@ private fun StorageRow(
         tint = colors.textTertiary,
       )
     }
+
+    menuButton()
   }
 
 @Composable
@@ -413,6 +432,7 @@ private fun ShimmerStorageRow(shimmer: Shimmer) =
     }
     ShimmerLine(typography.labelMedium.tabular(), Modifier.width(ShimmerSizeWidth))
     Spacer(Modifier.size(TrailingIconSize))
+    RowMenuButtonSpacer()
   }
 
 private const val TILE_ALPHA = 0.15f

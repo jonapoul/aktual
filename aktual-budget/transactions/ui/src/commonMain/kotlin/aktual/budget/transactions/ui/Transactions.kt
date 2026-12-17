@@ -19,9 +19,9 @@ import aktual.core.ui.FailureScreen
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
 import aktual.core.ui.SearchMessage
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.scrollbar
@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -183,12 +184,7 @@ private fun TransactionsFilled(
         val showDate = previous?.date != transaction.date
         val showYear = previous != null && previous.date.year != transaction.date.year
 
-        val background =
-          if (dimens.shadeRows && index % 2 == 1) {
-            colors.tableRowBackgroundAlternate
-          } else {
-            colors.background
-          }
+        val background = dimens.rowBackground(index)
 
         Column(modifier = Modifier.fillMaxWidth().animateItem().background(background)) {
           // A hairline between days, or between every row when dense
@@ -211,7 +207,10 @@ private fun TransactionsFilled(
           // Derived, so opening one row doesn't recompose all the others
           val isOpen by remember(transaction.id) { derivedStateOf { openId == transaction.id } }
 
-          SwipeToDelete(
+          DeletableRow(
+            name = transaction.payeeLabel(),
+            // Too short for a button
+            openOnLongPress = density == Dense,
             isOpen = isOpen,
             onOpenChange = { open ->
               openId =
@@ -226,7 +225,7 @@ private fun TransactionsFilled(
               openId = null
               onAction(Action.DeleteTransaction(transaction.id, transaction.reconciled))
             },
-          ) {
+          ) { menuButton ->
             when (density) {
               Comfortable,
               Compact ->
@@ -240,6 +239,7 @@ private fun TransactionsFilled(
                   onOpen = onOpen,
                   onTagClick = { id -> onAction(Action.OpenTag(id)) },
                   onToggleClearedState = onToggleCleared,
+                  menuButton = menuButton,
                 )
               Dense ->
                 LedgerTableRow(
@@ -275,12 +275,19 @@ private fun TransactionsFilled(
 }
 
 @Composable
-private fun SwipeToDelete(
+@ReadOnlyComposable
+private fun LedgerDimens.rowBackground(index: Int): Color =
+  if (shadeRows && index % 2 == 1) colors.tableRowBackgroundAlternate else colors.background
+
+@Composable
+private fun DeletableRow(
+  name: String?,
+  openOnLongPress: Boolean,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
   background: Color,
   onDelete: () -> Unit,
-  content: @Composable () -> Unit,
+  content: @Composable (menuButton: @Composable () -> Unit) -> Unit,
 ) {
   val deleteBackground = colors.errorText
   val text = Strings.commonDelete
@@ -288,7 +295,7 @@ private fun SwipeToDelete(
   val actions =
     remember(text, deleteBackground, onDelete) {
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = text,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -298,13 +305,15 @@ private fun SwipeToDelete(
         ),
       )
     }
-  SwipeToReveal(
+  RowActionsBox(
+    name = name,
     actions = actions,
     isOpen = isOpen,
     onOpenChange = onOpenChange,
     shape = RectangleShape,
-  ) {
-    Box(modifier = Modifier.background(background)) { content() }
+    openOnLongPress = openOnLongPress,
+  ) { menuButton ->
+    Box(modifier = Modifier.background(background)) { content(menuButton) }
   }
 }
 
