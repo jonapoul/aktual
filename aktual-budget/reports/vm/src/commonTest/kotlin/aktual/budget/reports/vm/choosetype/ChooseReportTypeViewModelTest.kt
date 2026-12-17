@@ -9,6 +9,7 @@ import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.vm.DashboardSync
 import aktual.budget.reports.vm.MarkdownReportMeta
+import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.test.FakeBudgetFeatureFlags
 import aktual.test.TestCoroutineContexts
@@ -51,6 +52,19 @@ class ChooseReportTypeViewModelTest {
     assertThat(DbJson.decodeFromJsonElement(MarkdownReportMeta.serializer(), meta))
       .isEqualTo(MarkdownReportMeta(content = "reports_text_default"))
   }
+
+  @Test
+  fun `Summary reports start matching the number size of others`() =
+    runChooseTest { viewModel, dao ->
+      viewModel.shouldNavigateEvent.test {
+        viewModel.createReport(Summary)
+        assertThatNextEmissionIsEqualTo(ChooseReportTypeViewModel.ShouldNavigateEvent(WIDGET))
+      }
+
+      val meta = checkNotNull(dao.meta(WIDGET))
+      assertThat(DbJson.decodeFromJsonElement(SummaryReportMeta.serializer(), meta))
+        .isEqualTo(SummaryReportMeta(fontSizeMode = Matched))
+    }
 
   @Test
   fun `Custom reports aren't created here`() = runChooseTest { viewModel, dao ->

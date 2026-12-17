@@ -6,16 +6,21 @@ import aktual.budget.reports.components.ChartPadding
 import aktual.budget.reports.components.PER_TRANSACTION_DATA
 import aktual.budget.reports.components.PREVIEW_CASH_FLOW_DATA
 import aktual.budget.reports.components.PREVIEW_NET_WORTH_DATA
+import aktual.budget.reports.components.ProvideMatchedNumber
 import aktual.budget.reports.components.ReportChart
 import aktual.budget.reports.components.ShimmerDashboardItem
 import aktual.budget.reports.components.dashboardItem
+import aktual.budget.reports.components.label
 import aktual.budget.reports.ui.Action
+import aktual.budget.reports.ui.NUMBER_SIZE_MODES
 import aktual.budget.reports.vm.ChartData
 import aktual.budget.reports.vm.CustomReportMeta
+import aktual.budget.reports.vm.SummaryFontSizeMode
 import aktual.budget.reports.vm.UnsupportedData
 import aktual.budget.reports.vm.dashboard.DashboardItem
 import aktual.budget.reports.vm.dashboard.isRenamable
 import aktual.budget.reports.vm.dashboard.name
+import aktual.budget.reports.vm.dashboard.numberSizeMode
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Pin
@@ -25,7 +30,9 @@ import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualAlertDialogContent
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
+import aktual.core.ui.AktualSelectableDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -48,6 +55,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -90,19 +99,21 @@ internal fun DashboardItem(
   val flow = remember(item) { observer(item) }
   val chartData by flow.collectAsStateWithLifecycle(initialValue = null)
 
-  DashboardItem(
-    item = item,
-    chartData = chartData,
-    isPinned = isPinned,
-    isOpen = isOpen,
-    onOpenChange = onOpenChange,
-    onAction = onAction,
-    modifier = modifier,
-    isEditing = isEditing,
-    isGrid = isGrid,
-    canPin = canPin,
-    customReportNames = customReportNames,
-  )
+  ProvideMatchedNumber(item.id, LocalMatchedNumberSizes.current) {
+    DashboardItem(
+      item = item,
+      chartData = chartData,
+      isPinned = isPinned,
+      isOpen = isOpen,
+      onOpenChange = onOpenChange,
+      onAction = onAction,
+      modifier = modifier,
+      isEditing = isEditing,
+      isGrid = isGrid,
+      canPin = canPin,
+      customReportNames = customReportNames,
+    )
+  }
 }
 
 @Composable
@@ -294,6 +305,16 @@ private fun MenuReportCard(
     // Anchors the menu at the press
     Box(modifier = Modifier.offset { pressPosition }) {
       AktualDropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+        item.numberSizeMode?.let { mode ->
+          NumberSizeMenuItems(
+            selected = mode,
+            onSelect = { selected ->
+              isMenuOpen = false
+              onAction(Action.SetNumberSize(item.id, selected))
+            },
+          )
+          HorizontalDivider(color = colors.menuBorder)
+        }
         actions.fastForEach { action ->
           AktualDropdownMenuItem(
             text = action.text(),
@@ -307,6 +328,26 @@ private fun MenuReportCard(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun NumberSizeMenuItems(
+  selected: SummaryFontSizeMode,
+  onSelect: (SummaryFontSizeMode) -> Unit,
+) {
+  Text(
+    modifier = Modifier.padding(MenuDefaults.DropdownMenuItemContentPadding),
+    text = Strings.reportsSummaryNumberSize,
+    style = typography.labelMedium,
+    color = colors.menuItemTextHeader,
+  )
+  NUMBER_SIZE_MODES.fastForEach { mode ->
+    AktualSelectableDropdownMenuItem(
+      isSelected = mode == selected,
+      text = mode.label(),
+      onClick = { onSelect(mode) },
+    )
   }
 }
 
@@ -398,19 +439,23 @@ private fun ReportCard(
         .combinedClickable(onLongClick = onLongClick, onClick = onClick),
   ) {
     if (chartData != null) {
-      ReportChart(
-        modifier =
-          Modifier.dashboardItem(colors)
-            .padding(ChartPadding)
-            .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier.height(ChartHeight)),
-        data = chartData,
-        compact = true,
-        onAction = { onAction(Action.Chart(it)) },
-      )
+      DashboardChart(data = chartData, fillHeight = fillHeight, onAction = onAction)
     } else {
       ShimmerDashboardItem(fillHeight = fillHeight)
     }
   }
+
+@Composable
+internal fun DashboardChart(data: ChartData, fillHeight: Boolean, onAction: OnAction<Action>) =
+  ReportChart(
+    modifier =
+      Modifier.dashboardItem(colors)
+        .padding(ChartPadding)
+        .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier.height(ChartHeight)),
+    data = data,
+    compact = true,
+    onAction = { onAction(Action.Chart(it)) },
+  )
 
 // A custom report widget shows a saved report, which can be deleted as well as taken off the
 // dashboard. Not once it's already gone

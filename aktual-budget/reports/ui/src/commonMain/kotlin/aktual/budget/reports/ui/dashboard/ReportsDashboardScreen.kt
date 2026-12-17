@@ -158,6 +158,7 @@ fun ReportsDashboardScreen(
         NavBack -> back()
         is OpenItem -> toReport(action.id)
         is Rename -> viewModel.renameReport(action.item, action.name)
+        is SetNumberSize -> viewModel.setNumberSize(action.id, action.mode)
         is Delete -> viewModel.deleteReport(action.id)
         is DeleteSavedReport -> viewModel.deleteSavedReport(action.item)
         is Pin -> pin(action.id)
@@ -250,6 +251,7 @@ internal fun ReportsDashboardScaffold(
       CompositionLocalProvider(
         LocalCanPinReports provides canPin,
         LocalCustomReportNames provides customReportNames,
+        LocalMatchedNumberSizes provides rememberMatchedSizes(selectedPage?.id, items, isGrid),
       ) {
         if (showResults) {
           DashboardSearchResults(
@@ -537,16 +539,22 @@ private fun ReportsDashboardContent(
         modifier = modifier,
       )
     else ->
-      ContentList(
-        items = items,
-        pinnedIds = pinnedIds,
-        observer = observer,
-        listState = listState,
-        reorder = reorder,
-        onAction = onAction,
-        contentPadding = contentPadding,
-        modifier = modifier,
-      )
+      Box(modifier = modifier) {
+        MatchedNumbersMeasurer(
+          modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
+          items = items,
+          observer = observer,
+        )
+        ContentList(
+          items = items,
+          pinnedIds = pinnedIds,
+          observer = observer,
+          listState = listState,
+          reorder = reorder,
+          onAction = onAction,
+          contentPadding = contentPadding,
+        )
+      }
   }
 }
 

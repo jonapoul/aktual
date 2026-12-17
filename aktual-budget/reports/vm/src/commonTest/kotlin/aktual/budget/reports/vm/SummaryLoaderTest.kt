@@ -51,6 +51,17 @@ class SummaryLoaderTest {
   }
 
   @Test
+  fun `Number size comes from the meta`() = runLoaderTest { loader, sync ->
+    sync.insertSpending()
+
+    loader.summary(meta(content = null).copy(fontSizeMode = Matched)).test {
+      assertThatNextEmissionIsEqualTo(
+        SummaryData.Sum(TITLE, MAY_1, MAY_31, Amount(-4600), numberSize = Matched),
+      )
+    }
+  }
+
+  @Test
   fun `Average per month`() = runLoaderTest { loader, sync ->
     sync.insertSpending()
 

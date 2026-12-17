@@ -62,6 +62,22 @@ fun SummaryReportMeta.withSummaryType(type: SummaryChartType): SummaryReportMeta
 fun SummaryReportMeta.withAllTimeDivisor(allTime: Boolean): SummaryReportMeta =
   withContent("divisorAllTimeDateRange" to JsonPrimitive(allTime))
 
+// packages/desktop-client/src/components/reports/reports/SummaryCard.tsx
+val SummaryReportMeta.numberSizeMode: SummaryFontSizeMode
+  get() = fontSizeMode?.takeIf { it != Unknown } ?: Dynamic
+
+val SummaryReportMeta.staticNumberSize: Double
+  get() = staticFontSize?.takeIf { it > 0 } ?: DEFAULT_STATIC_FONT_SIZE
+
+internal val SummaryReportMeta.numberSize: SummaryNumberSize
+  get() =
+    when (numberSizeMode) {
+      Matched -> Matched
+      Static -> SummaryNumberSize.Static(staticNumberSize)
+      Dynamic,
+      Unknown -> Dynamic
+    }
+
 // The content is a JSON string inside the meta, so keep its other values. Unreadable content is
 // replaced, like upstream falling back to a default when parsing fails
 private fun SummaryReportMeta.withContent(
@@ -89,6 +105,7 @@ internal data class SummaryParams(
   val content: SummaryContent,
   val filter: SummaryFilter = All,
   val divisorFilter: SummaryFilter = All,
+  val numberSize: SummaryNumberSize = Dynamic,
 )
 
 private const val MONTHS_PER_YEAR = 12f
@@ -108,7 +125,15 @@ internal fun calculateSummary(
   val end = params.end.lastDay
   val total = amounts.sum()
   return when (params.content.type) {
-    Sum -> SummaryData.Sum(params.title, start, end, Amount(total), params.filter)
+    Sum ->
+      SummaryData.Sum(
+        title = params.title,
+        start = start,
+        end = end,
+        value = Amount(total),
+        filter = params.filter,
+        numberSize = params.numberSize,
+      )
 
     AveragePerMonth -> {
       val months = months(params.start, params.end)
@@ -120,6 +145,7 @@ internal fun calculateSummary(
         total = Amount(total),
         average = average(total, months.toDouble()),
         filter = params.filter,
+        numberSize = params.numberSize,
       )
     }
 
@@ -133,6 +159,7 @@ internal fun calculateSummary(
         total = Amount(total),
         average = average(total, years.toDouble()),
         filter = params.filter,
+        numberSize = params.numberSize,
       )
     }
 
@@ -145,6 +172,7 @@ internal fun calculateSummary(
         total = Amount(total),
         average = average(total, amounts.size.toDouble()),
         filter = params.filter,
+        numberSize = params.numberSize,
       )
     }
 
@@ -172,6 +200,7 @@ internal fun calculateSummary(
           },
         filter = params.filter,
         divisorFilter = params.divisorFilter,
+        numberSize = params.numberSize,
       )
     }
   }

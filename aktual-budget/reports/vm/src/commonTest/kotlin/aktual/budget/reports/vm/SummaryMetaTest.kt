@@ -47,6 +47,22 @@ class SummaryMetaTest {
   }
 
   @Test
+  fun `Numbers fit their card unless set otherwise`() {
+    assertThat(SummaryReportMeta().numberSize).isEqualTo(Dynamic)
+    assertThat(SummaryReportMeta(fontSizeMode = Unknown).numberSize).isEqualTo(Dynamic)
+    assertThat(SummaryReportMeta(fontSizeMode = Matched).numberSize).isEqualTo(Matched)
+  }
+
+  @Test
+  fun `Static numbers default to 32 when unset or not positive`() {
+    val meta = SummaryReportMeta(fontSizeMode = Static)
+    assertThat(meta.numberSize).isEqualTo(SummaryNumberSize.Static(32.0))
+    assertThat(meta.copy(staticFontSize = 0.0).numberSize).isEqualTo(SummaryNumberSize.Static(32.0))
+    assertThat(meta.copy(staticFontSize = 24.0).numberSize)
+      .isEqualTo(SummaryNumberSize.Static(24.0))
+  }
+
+  @Test
   fun `Content written differently is the same report`() {
     val spaced = SummaryReportMeta(content = """{ "type": "sum" }""")
     val missing = SummaryReportMeta()

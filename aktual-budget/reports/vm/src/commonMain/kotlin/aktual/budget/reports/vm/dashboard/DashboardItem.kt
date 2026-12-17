@@ -16,8 +16,10 @@ import aktual.budget.reports.vm.NetWorthReportMeta
 import aktual.budget.reports.vm.ReportMeta
 import aktual.budget.reports.vm.SankeyReportMeta
 import aktual.budget.reports.vm.SpendingReportMeta
+import aktual.budget.reports.vm.SummaryFontSizeMode
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.UnsupportedReportMeta
+import aktual.budget.reports.vm.numberSizeMode
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -34,6 +36,10 @@ data class DashboardItem(
 
 val DashboardItem.isRenamable: Boolean
   get() = meta !is MarkdownReportMeta && meta !is UnsupportedReportMeta
+
+// Null for reports that aren't a summary
+val DashboardItem.numberSizeMode: SummaryFontSizeMode?
+  get() = (meta as? SummaryReportMeta)?.numberSizeMode
 
 // Custom reports keep their name in a separate table, so it's not available here
 val DashboardItem.name: String?

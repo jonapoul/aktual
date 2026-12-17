@@ -1421,6 +1421,11 @@
   <string name="reports_summary_all_time_divisor">All time divisor</string>
   <string name="reports_summary_divisor_match">Divisor match</string>
   <string name="reports_summary_divisor_conditions">Divisor conditions</string>
+  <string name="reports_summary_number_size">Number size</string>
+  <string name="reports_summary_card_number_size">Card number size</string>
+  <string name="reports_summary_number_size_matched">Match other cards</string>
+  <string name="reports_summary_number_size_dynamic">Fit to card</string>
+  <string name="reports_summary_number_size_static">Fixed size</string>
 
   <string name="reports_calendar_income">Income:</string>
   <string name="reports_calendar_expenses">Expenses:</string>

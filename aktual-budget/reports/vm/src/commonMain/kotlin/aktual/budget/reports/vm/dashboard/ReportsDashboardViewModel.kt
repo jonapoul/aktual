@@ -23,6 +23,7 @@ import aktual.budget.reports.vm.MonteCarloReportMeta
 import aktual.budget.reports.vm.NetWorthReportMeta
 import aktual.budget.reports.vm.SankeyReportMeta
 import aktual.budget.reports.vm.SpendingReportMeta
+import aktual.budget.reports.vm.SummaryFontSizeMode
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.UnsupportedReportMeta
 import aktual.budget.reports.vm.pinned.PinnedReports
@@ -190,6 +191,11 @@ internal constructor(
     } else {
       log.w { "Can't rename $id to '$name': $error" }
     }
+  }
+
+  fun setNumberSize(id: WidgetId, mode: SummaryFontSizeMode) {
+    log.d { "Setting number size of $id to $mode" }
+    viewModelScope.launch { sync.setNumberSize(id, mode) }
   }
 
   fun pinReport(id: WidgetId) {
