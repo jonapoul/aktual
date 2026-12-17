@@ -2,6 +2,7 @@ package aktual.budget.budgeting.vm
 
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
+import aktual.budget.model.Goal
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.YearMonth
@@ -39,4 +40,5 @@ data class CategoryHistoryMonth(
   val spent: Amount,
   val balance: Amount,
   val carryover: Boolean,
+  val goal: Goal? = null,
 )

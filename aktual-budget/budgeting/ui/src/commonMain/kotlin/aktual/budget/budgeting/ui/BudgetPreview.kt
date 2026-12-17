@@ -10,6 +10,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
+import aktual.budget.model.Goal
 import aktual.budget.model.sumOf
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -23,6 +24,7 @@ internal fun category(
   balance: Double,
   carryover: Boolean = false,
   isHidden: Boolean = false,
+  goal: Goal? = null,
 ) =
   CategoryRow(
     id = CategoryId(name),
@@ -32,6 +34,7 @@ internal fun category(
     spent = Amount(spent),
     balance = Amount(balance),
     carryover = carryover,
+    goal = goal,
   )
 
 internal fun group(

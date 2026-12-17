@@ -40,14 +40,18 @@ class BudgetMonthCalculatorImpl(
     observeRange(month..month).map { it.single() }.distinctUntilChanged()
 
   override fun observeRange(months: ClosedRange<YearMonth>): Flow<ImmutableList<BudgetMonth>> =
-    combine(observeType(), budgetDao.observeEarliestTransactionDate()) { type, earliest ->
-        type to budgetStart(earliest, calendar.today())
+    combine(
+        observeType(),
+        budgetDao.observeEarliestTransactionDate(),
+        observeShowGoals(),
+      ) { type, earliest, showGoals ->
+        Triple(type, budgetStart(earliest, calendar.today()), showGoals)
       }
       .distinctUntilChanged()
-      .flatMapLatest { [type, start] ->
+      .flatMapLatest { [type, start, showGoals] ->
         when (type) {
-          Envelope -> observeEnvelope(start, months)
-          Tracking -> observeTracking(start, months)
+          Envelope -> observeEnvelope(start, months, showGoals)
+          Tracking -> observeTracking(start, months, showGoals)
         }
       }
       .distinctUntilChanged()
@@ -77,9 +81,16 @@ class BudgetMonthCalculatorImpl(
       .map { BudgetType.from(it) ?: Envelope }
       .distinctUntilChanged()
 
+  private fun observeShowGoals(): Flow<Boolean> =
+    preferencesDao
+      .observe(SyncedPrefKey.FeatureFlag.GoalTemplates)
+      .map { it.toBoolean() }
+      .distinctUntilChanged()
+
   private fun observeEnvelope(
     start: YearMonth,
     months: ClosedRange<YearMonth>,
+    showGoals: Boolean,
   ): Flow<ImmutableList<BudgetMonth>> {
     val end = months.endInclusive
     return combine(
@@ -92,7 +103,7 @@ class BudgetMonthCalculatorImpl(
       val buffered = budgetMonths.mapNotNull { row ->
         row.id.value.toYearMonthOrNull()?.let { it to (row.buffered ?: Zero) }
       }
-      budgetData(groups, categories, spent, budgets, buffered.toMap())
+      budgetData(groups, categories, spent, budgets, showGoals, buffered.toMap())
         .envelopeMonths(start, months)
         .toImmutableList()
     }
@@ -101,6 +112,7 @@ class BudgetMonthCalculatorImpl(
   private fun observeTracking(
     start: YearMonth,
     months: ClosedRange<YearMonth>,
+    showGoals: Boolean,
   ): Flow<ImmutableList<BudgetMonth>> {
     val end = months.endInclusive
     return combine(
@@ -109,7 +121,9 @@ class BudgetMonthCalculatorImpl(
       budgetDao.observeSpentByMonth(start.firstDay, end.lastDay),
       budgetDao.observeTrackingBudgets(start, end),
     ) { groups, categories, spent, budgets ->
-      budgetData(groups, categories, spent, budgets).trackingMonths(start, months).toImmutableList()
+      budgetData(groups, categories, spent, budgets, showGoals)
+        .trackingMonths(start, months)
+        .toImmutableList()
     }
   }
 }
@@ -121,6 +135,7 @@ private fun budgetData(
   categories: List<BudgetCategories>,
   spent: List<BudgetSpentByMonth>,
   budgets: List<CategoryBudget>,
+  showGoals: Boolean,
   buffered: Map<YearMonth, Amount> = emptyMap(),
 ) =
   BudgetData(
@@ -140,7 +155,10 @@ private fun budgetData(
       spent.associate { row ->
         MonthCategory(row.month.toYearMonth(), row.category) to Amount(row.total)
       },
-    budgets = budgets.associateBy { MonthCategory(it.month, it.category) },
+    budgets =
+      budgets
+        .map { if (showGoals) it else it.copy(goal = null) }
+        .associateBy { MonthCategory(it.month, it.category) },
     buffered = buffered,
     groups =
       groups.map { row ->

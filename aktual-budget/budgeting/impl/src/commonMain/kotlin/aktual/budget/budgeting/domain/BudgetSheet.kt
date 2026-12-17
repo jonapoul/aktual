@@ -4,6 +4,7 @@ import aktual.budget.db.dao.CategoryBudget
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
+import aktual.budget.model.Goal
 import aktual.budget.model.sumOf
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -139,6 +140,8 @@ private fun BudgetData.envelopeMonth(
       // Income categories have no balance, what they receive goes to the month's funds
       balance = if (category.isIncome) Zero else budgeted + spent + (carried ?: Zero),
       carryover = budgets[key]?.carryover == true,
+      // Upstream ignores goals left on income categories here
+      goal = budgets[key]?.goal?.takeUnless { category.isIncome },
     )
   }
 
@@ -224,6 +227,7 @@ private fun BudgetData.trackingMonth(
       // For income this is what's still to be received
       balance = budgeted + (if (category.isIncome) -spent else spent) + carried,
       carryover = budgets[key]?.carryover == true,
+      goal = budgets[key]?.goal,
     )
   }
 
@@ -249,6 +253,7 @@ private fun BudgetCategory.toMonth(
   spent: Amount,
   balance: Amount,
   carryover: Boolean,
+  goal: Goal?,
 ) =
   CategoryMonth(
     id = id,
@@ -260,6 +265,7 @@ private fun BudgetCategory.toMonth(
     spent = spent,
     balance = balance,
     carryover = carryover,
+    goal = goal,
   )
 
 // packages/loot-core/src/server/budget/{envelope,tracking}.ts createCategoryGroup()

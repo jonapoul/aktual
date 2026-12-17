@@ -454,6 +454,7 @@ internal constructor(
       spent = spent,
       balance = balance,
       carryover = carryover,
+      goal = goal,
     )
 
   private fun DbMetadata.toggle(key: DbMetadataKey<Boolean>): DbMetadata =

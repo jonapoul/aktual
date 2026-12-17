@@ -733,6 +733,15 @@
   <string name="budgeting_balance_cover">Cover overspending</string>
   <string name="budgeting_balance_rollover_on">Rollover overspending</string>
   <string name="budgeting_balance_rollover_off">Remove overspending rollover</string>
+  <string name="budgeting_goal">Goal</string>
+  <string name="budgeting_goal_long_term">Long-term goal</string>
+  <string name="budgeting_goal_progress">Goal progress</string>
+  <string name="budgeting_goal_funded">Fully funded</string>
+  <string name="budgeting_goal_overfunded">Overfunded by %1$s</string>
+  <string name="budgeting_goal_underfunded">Underfunded by %1$s</string>
+  <string name="budgeting_goal_state_funded">Funded</string>
+  <string name="budgeting_goal_state_underfunded">Underfunded</string>
+  <string name="budgeting_goal_fund">Fund goal from To Budget</string>
   <string name="budgeting_transfer_confirm">Transfer</string>
   <string name="budgeting_transfer_to">To</string>
   <string name="budgeting_cover_title">Cover %1$s</string>

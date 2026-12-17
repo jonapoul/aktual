@@ -3,6 +3,7 @@ package aktual.budget.budgeting.domain
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
+import aktual.budget.model.Goal
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.YearMonth
@@ -57,6 +58,8 @@ data class CategoryMonth(
   val spent: Amount,
   val balance: Amount,
   val carryover: Boolean,
+  // Null when the goal templates feature is off
+  val goal: Goal? = null,
 )
 
 // Totals follow upstream's group-budget-*, group-sum-amount-* and group-leftover-* cells
