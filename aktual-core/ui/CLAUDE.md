@@ -48,6 +48,10 @@ When deleting something from a list, do it straight away with an undo snackbar i
 
 When something in a sheet leads to another sheet, show it as a page of the same one with `SheetHost` (`SheetHost.kt`) instead of closing the first and opening a second.
 
+## Row actions
+
+Put a list row's actions, like delete, in `RowActionsBox` (`RowActionsBox.kt`). The "Row actions" setting (`LocalRowActions`) decides whether they're swiped open or listed in a three-dot menu, defaulting to swipe on Android and the menu on desktop. Show the `menuButton` it passes to the content at the end of the row, and `RowMenuButtonSpacer` on the shimmer and on rows without actions, so they line up. Set `openOnLongPress` on rows with no room for the button. Right-click and screen reader actions come for free.
+
 ## Loading shimmers
 
 - Build placeholders from `ShimmerLine` (a bar the height of one line of a `TextStyle`), `ShimmerBlock` (icons, switches, charts) and `ShimmerChip` (`Shimmer.kt`). Don't hardcode bar heights in dp. Pass `ShimmerLine` the same font size and weight as the text it replaces.

@@ -1,5 +1,6 @@
 package aktual.app.nav
 
+import aktual.core.model.RowActions
 import aktual.core.nav.NavEntryContributor
 import aktual.core.ui.BottomBarState
 import aktual.core.ui.HazeConfig
@@ -26,13 +27,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 @Stable
-@Suppress("AbstractClassCanBeConcreteClass")
+@Suppress("AbstractClassCanBeConcreteClass", "LongParameterList")
 abstract class RootViewModel(
   themeResolver: ThemeResolver,
   private val appLifecycleManager: AppLifecycleManager,
   navEntryContributors: Set<NavEntryContributor>,
   formatConfigUseCase: FormatConfigUseCase,
   hazeConfigUseCase: HazeConfigUseCase,
+  rowActionsUseCase: RowActionsUseCase,
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
   private val syncStatusUseCase: SyncStatusUseCase,
@@ -43,6 +45,7 @@ abstract class RootViewModel(
     navEntryContributors.toImmutableSet()
   val formatConfig: StateFlow<FormatConfig> = formatConfigUseCase(viewModelScope)
   val hazeConfig: StateFlow<HazeConfig> = hazeConfigUseCase(viewModelScope)
+  val rowActions: StateFlow<RowActions> = rowActionsUseCase(viewModelScope)
   val initialRoutes: StateFlow<List<NavKey>?> = initialRouteUseCase(viewModelScope)
   val bottomBarState: StateFlow<BottomBarState> = bottomBarStateUseCase(viewModelScope)
   val canSync: StateFlow<Boolean> = syncStatusUseCase.canSync(viewModelScope)

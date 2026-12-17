@@ -25,6 +25,8 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.LocalDateFormat
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowMenuButtonSpace
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.formattedString
@@ -91,6 +93,7 @@ internal fun LedgerRow(
   onOpen: () -> Unit = {},
   onTagClick: ((TagId) -> Unit)? = null,
   onToggleClearedState: () -> Unit = {},
+  menuButton: @Composable () -> Unit = { RowMenuButtonSpacer() },
 ) {
   Row(
     modifier =
@@ -142,6 +145,8 @@ internal fun LedgerRow(
         onToggle = onToggleClearedState,
       )
     }
+
+    menuButton()
   }
 }
 
@@ -500,7 +505,7 @@ private fun SplitChildRow(
       Modifier.fillMaxWidth()
         .height(dimens.childRowHeight)
         .clickable(onClick = onOpen)
-        .padding(start = SplitInsetStart, end = dimens.rowEnd),
+        .padding(start = SplitInsetStart, end = dimens.rowEnd + RowMenuButtonSpace),
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(dimens.contentGap),
   ) {
@@ -704,6 +709,8 @@ internal fun LedgerShimmerRow(
         if (dimens.isReconciling) {
           ShimmerClearedToggle(Modifier.width(DenseColumns.cleared + dimens.rowEnd))
         }
+
+        RowMenuButtonSpacer()
       }
     }
 

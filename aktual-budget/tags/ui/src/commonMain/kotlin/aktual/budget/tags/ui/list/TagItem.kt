@@ -18,11 +18,11 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
 import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.TagChip
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.rememberHighlighted
@@ -56,10 +56,11 @@ internal fun TagItem(
   query: String = "",
 ) {
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = "#${tag.tag}",
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = if (tag.hidden) Strings.tagsUnhide else Strings.tagsHide,
           icon = if (tag.hidden) AktualIcons.ViewShow else AktualIcons.ViewHide,
           background = colors.tableRowHeaderBackground,
@@ -69,7 +70,7 @@ internal fun TagItem(
             onAction(SetHidden(tag, hidden = !tag.hidden))
           },
         ),
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -82,8 +83,8 @@ internal fun TagItem(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
-    TagItemRow(tag = tag, query = query, onAction = onAction)
+  ) { menuButton ->
+    TagItemRow(tag = tag, query = query, onAction = onAction, menuButton = menuButton)
   }
 }
 
@@ -109,6 +110,7 @@ internal fun ShimmerTagItem(modifier: Modifier = Modifier) {
 private fun TagItemRow(
   tag: TagItem,
   onAction: OnAction<ListTagsAction>,
+  menuButton: @Composable () -> Unit,
   modifier: Modifier = Modifier,
   query: String = "",
 ) {
@@ -152,6 +154,8 @@ private fun TagItemRow(
         )
       }
     }
+
+    menuButton()
   }
 }
 

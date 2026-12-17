@@ -77,6 +77,7 @@ fun AktualAppContent(
   val canSync by viewModel.canSync.collectAsStateWithLifecycle()
   val formatConfig by viewModel.formatConfig.collectAsStateWithLifecycle()
   val hazeConfig by viewModel.hazeConfig.collectAsStateWithLifecycle()
+  val rowActions by viewModel.rowActions.collectAsStateWithLifecycle()
 
   val hazeState = rememberHazeState()
   val rootOverlay = remember { RootOverlay() }
@@ -90,6 +91,7 @@ fun AktualAppContent(
     addCurrencySpace = formatConfig.spaceBetweenAmountAndSymbol,
     dateFormat = formatConfig.dateFormat,
     distanceUnit = formatConfig.distanceUnit,
+    rowActions = rowActions,
     hazeState = hazeState,
     hazeConfig = hazeConfig,
   ) {

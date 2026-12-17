@@ -13,6 +13,7 @@ import aktual.budget.utils.SyncHistoryHolder
 import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.DistanceUnit
 import aktual.core.model.PingStateHolder
+import aktual.core.model.RowActions
 import aktual.core.nav.BudgetNavRailNavRoute
 import aktual.core.nav.ListBudgetsNavRoute
 import aktual.core.nav.LoginNavRoute
@@ -80,6 +81,12 @@ class HazeConfigUseCase(private val preferences: SystemUiPreferences) {
         glassCornerRadius = glassCornerRadius.dp,
       )
     }
+}
+
+@Inject
+class RowActionsUseCase(private val preferences: SystemUiPreferences) {
+  operator fun invoke(scope: CoroutineScope): StateFlow<RowActions> =
+    preferences.rowActions.asStateFlow(scope)
 }
 
 data class FormatConfig(

@@ -17,10 +17,11 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.LocalDateFormatter
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.rememberHighlighted
 import aktual.core.ui.tableRow
@@ -58,10 +59,11 @@ internal fun SwipeablePayeeLocationRow(
   query: String = "",
 ) {
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = location.payeeName,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -77,9 +79,10 @@ internal fun SwipeablePayeeLocationRow(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
+  ) { menuButton ->
     PayeeLocationRow(
       location = location,
+      menuButton = menuButton,
       onClick = onClick,
       onRequestAddress = onRequestAddress,
       query = query,
@@ -95,6 +98,7 @@ private fun PayeeLocationRow(
   onRequestAddress: (Coordinates) -> Unit,
   modifier: Modifier = Modifier,
   query: String = "",
+  menuButton: @Composable () -> Unit = { RowMenuButtonSpacer() },
 ) {
   Row(
     modifier =
@@ -160,6 +164,8 @@ private fun PayeeLocationRow(
       contentDescription = null,
       tint = colors.textTertiary,
     )
+
+    menuButton()
   }
 }
 
@@ -190,6 +196,8 @@ internal fun ShimmerPayeeLocationRow(modifier: Modifier = Modifier) {
     }
 
     Box(Modifier.size(PayeeLocationsDS.chevronSize))
+
+    RowMenuButtonSpacer()
   }
 }
 

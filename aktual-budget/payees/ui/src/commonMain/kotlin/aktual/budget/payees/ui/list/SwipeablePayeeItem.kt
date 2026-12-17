@@ -11,9 +11,9 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
 import aktual.core.ui.RowShape
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -45,10 +45,11 @@ internal fun SwipeablePayeeItem(
   }
 
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = payee.name,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = if (payee.isFavorite) Strings.payeesUnfavorite else Strings.payeesFavorite,
           icon = AktualIcons.Bookmark,
           background = colors.tableRowHeaderBackground,
@@ -58,7 +59,7 @@ internal fun SwipeablePayeeItem(
             onAction(ToggleFavorite(payee))
           },
         ),
-        SwipeAction(
+        RowAction(
           text = Strings.commonMerge,
           icon = AktualIcons.Merge,
           background = colors.border,
@@ -68,7 +69,7 @@ internal fun SwipeablePayeeItem(
             onAction(StartMerge(payee))
           },
         ),
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -84,9 +85,10 @@ internal fun SwipeablePayeeItem(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
+  ) { menuButton ->
     PayeeItem(
       payee = payee,
+      menuButton = menuButton,
       query = query,
       onClick = { onAction(OpenPayee(payee.id)) },
       onClickRules = { onAction(OpenRules(payee)) },

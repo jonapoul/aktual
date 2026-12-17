@@ -16,11 +16,12 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.RowShape
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.rememberHighlighted
 import aktual.theme.Colors
@@ -61,10 +62,11 @@ internal fun BudgetListItem(
   modifier: Modifier = Modifier,
 ) {
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = budget.name,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -80,13 +82,14 @@ internal fun BudgetListItem(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
+  ) { menuButton ->
     BudgetListItemRow(
       budget = budget,
       owner = owner,
       query = query,
       onClick = { if (isOpen) onOpenChange(false) else onAction(Open(budget)) },
       onAction = onAction,
+      menuButton = menuButton,
     )
   }
 }
@@ -98,6 +101,7 @@ private fun BudgetListItemRow(
   query: String,
   onClick: () -> Unit,
   onAction: OnAction<ListBudgetsAction>,
+  menuButton: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   CardRow(
@@ -130,6 +134,8 @@ private fun BudgetListItemRow(
       contentDescription = null,
       tint = colors.pageTextLight,
     )
+
+    menuButton()
   }
 }
 
@@ -160,6 +166,8 @@ private fun ShimmerBudgetListItem(shimmer: Shimmer, modifier: Modifier = Modifie
         )
       }
     }
+
+    RowMenuButtonSpacer()
   }
 }
 

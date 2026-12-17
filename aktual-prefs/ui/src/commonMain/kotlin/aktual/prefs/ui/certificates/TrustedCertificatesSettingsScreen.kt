@@ -15,10 +15,11 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.FailureCard
+import aktual.core.ui.LocalRowActions
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.disambiguated
 import aktual.core.ui.localDate
@@ -75,7 +76,11 @@ private fun TrustedCertificatesSettingsScaffold(
 
   SettingsListScaffold(
     title = Strings.settingsTrustedCerts,
-    description = Strings.settingsTrustedCertsDesc,
+    description =
+      when (LocalRowActions.current) {
+        Swipe -> Strings.settingsTrustedCertsDesc
+        Menu -> Strings.settingsTrustedCertsDescMenu
+      },
     highlight = highlight,
     onBack = onBack,
   ) {
@@ -121,11 +126,12 @@ private fun CertificateRow(
 ) {
   val removeText = Strings.settingsTrustedCertsRemove
   val background = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = item.certificate.hostAndPort.toString(),
     modifier = modifier,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = removeText,
           icon = AktualIcons.Trash,
           background = background,
@@ -136,13 +142,14 @@ private fun CertificateRow(
       ),
     isOpen = isOpen,
     onOpenChange = onOpenChange,
-  ) {
+  ) { menuButton ->
     val certificate = item.certificate
     BasicPreferenceItem(
       title = certificate.hostAndPort.toString(),
       subtitle = null,
       icon = AktualIcons.Badge,
       onClick = null,
+      rightContent = { menuButton() },
       bottomContent = {
         Column(
           modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp),

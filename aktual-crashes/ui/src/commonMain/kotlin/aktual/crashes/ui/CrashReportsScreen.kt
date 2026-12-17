@@ -24,12 +24,13 @@ import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.RowShape
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.card
 import aktual.core.ui.contrastingTextColor
@@ -210,11 +211,12 @@ private fun CrashReportsList(
 
     items(state.reports, key = { it.file.name }) { report ->
       val deleteBackground = colors.errorText
-      SwipeToReveal(
+      RowActionsBox(
+        name = report.exceptionName,
         modifier = Modifier.animateItem(),
         actions =
           persistentListOf(
-            SwipeAction(
+            RowAction(
               text = Strings.commonDelete,
               icon = AktualIcons.Trash,
               background = deleteBackground,
@@ -236,8 +238,12 @@ private fun CrashReportsList(
             }
         },
         shape = RowShape,
-      ) {
-        CrashReportItem(report, onClick = { onAction(Open(report.file)) })
+      ) { menuButton ->
+        CrashReportItem(
+          report = report,
+          onClick = { onAction(Open(report.file)) },
+          menuButton = menuButton,
+        )
       }
     }
   }
@@ -270,6 +276,7 @@ private fun CrashReportsSummary(count: Int, modifier: Modifier = Modifier) =
 private fun CrashReportItem(
   report: CrashReport,
   onClick: () -> Unit,
+  menuButton: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) =
   Row(
@@ -317,6 +324,8 @@ private fun CrashReportItem(
       contentDescription = null,
       tint = colors.textTertiary,
     )
+
+    menuButton()
   }
 
 private fun Modifier.crashRow(colors: Colors, onClick: (() -> Unit)? = null) =
@@ -370,6 +379,7 @@ private fun ShimmerCrashReportItem(shimmer: Shimmer) =
       ShimmerLine(typography.labelSmall, Modifier.fillMaxWidth(fraction = 0.4f))
     }
     ShimmerBlock(Modifier.size(IconSize))
+    RowMenuButtonSpacer()
   }
 
 private val IconSize = 24.dp

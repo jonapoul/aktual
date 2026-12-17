@@ -60,6 +60,7 @@ import aktual.core.l10n.settings_ui_dialogs_title
 import aktual.core.l10n.settings_ui_glass_corner_radius
 import aktual.core.l10n.settings_ui_glass_style
 import aktual.core.l10n.settings_ui_group
+import aktual.core.l10n.settings_ui_row_actions
 import aktual.core.l10n.settings_ui_show_status
 import aktual.core.l10n.settings_ui_start_tab
 import aktual.core.l10n.settings_updates
@@ -99,6 +100,7 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
       entry(
         Res.string.settings_ui_group,
         entry(Res.string.settings_ui_start_tab),
+        entry(Res.string.settings_ui_row_actions),
         entry(Res.string.settings_ui_show_status),
         entry(Res.string.settings_ui_bars_title),
         entry(Res.string.settings_ui_dialogs_title),

@@ -16,6 +16,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.ShimmerChip
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.rememberHighlighted
@@ -49,6 +50,7 @@ internal fun PayeeItem(
   query: String = "",
   // Only while the global learn-categories pref is on, as upstream
   showLearningOff: Boolean = false,
+  menuButton: @Composable () -> Unit = { RowMenuButtonSpacer() },
 ) {
   Row(
     modifier =
@@ -101,6 +103,8 @@ internal fun PayeeItem(
     }
 
     RuleCountChip(numRules = payee.numRules, onClick = onClickRules)
+
+    menuButton()
   }
 }
 
@@ -148,6 +152,8 @@ internal fun ShimmerPayeeItem(modifier: Modifier = Modifier) {
     }
 
     ShimmerChip(typography.bodySmall, Modifier.width(ListPayeesDS.shimmerChipWidth))
+
+    RowMenuButtonSpacer()
   }
 }
 

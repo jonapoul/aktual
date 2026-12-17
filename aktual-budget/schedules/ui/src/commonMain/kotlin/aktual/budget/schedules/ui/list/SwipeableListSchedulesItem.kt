@@ -13,9 +13,9 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
 import aktual.core.ui.RowShape
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,15 +33,17 @@ internal fun SwipeableListSchedulesItem(
   modifier: Modifier = Modifier,
   query: String = "",
 ) {
-  SwipeToReveal(
+  RowActionsBox(
+    name = schedule.name,
     actions = swipeActions(schedule, onOpenChange, onAction),
     isOpen = isOpen,
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
+  ) { menuButton ->
     ListSchedulesItem(
       schedule = schedule,
+      menuButton = menuButton,
       query = query,
       onClick = { onAction(Open(schedule.id)) },
     )
@@ -53,7 +55,7 @@ private fun swipeActions(
   schedule: Schedule,
   onOpenChange: (Boolean) -> Unit,
   onAction: OnAction<ListSchedulesAction>,
-): ImmutableList<SwipeAction> {
+): ImmutableList<RowAction> {
   fun action(action: ListSchedulesAction): () -> Unit = {
     onOpenChange(false)
     onAction(action)
@@ -61,7 +63,7 @@ private fun swipeActions(
 
   val deleteBackground = colors.errorText
   val delete =
-    SwipeAction(
+    RowAction(
       text = Strings.commonDelete,
       icon = AktualIcons.Trash,
       background = deleteBackground,
@@ -73,7 +75,7 @@ private fun swipeActions(
   if (schedule.isCompleted) {
     val restartBackground = colors.accent
     return persistentListOf(
-      SwipeAction(
+      RowAction(
         text = Strings.listSchedulesRestart,
         icon = AktualIcons.Refresh,
         background = restartBackground,
@@ -86,14 +88,14 @@ private fun swipeActions(
 
   val completeBackground = colors.noticeBackground
   return persistentListOf(
-    SwipeAction(
+    RowAction(
       text = Strings.listSchedulesPost,
       icon = MaterialIcons.PostAdd,
       background = colors.tableRowHeaderBackground,
       foreground = colors.tableRowHeaderText,
       onClick = action(Post(schedule)),
     ),
-    SwipeAction(
+    RowAction(
       text = Strings.listSchedulesComplete,
       icon = AktualIcons.Check,
       background = completeBackground,

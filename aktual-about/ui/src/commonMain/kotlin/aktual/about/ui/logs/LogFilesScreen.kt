@@ -29,13 +29,14 @@ import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.RowShape
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.card
 import aktual.core.ui.contrastingTextColor
@@ -253,10 +254,11 @@ private fun SwipeableLogFileItem(
   modifier: Modifier = Modifier,
 ) {
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = file.date.dayLabel(today),
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -272,8 +274,8 @@ private fun SwipeableLogFileItem(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
-    LogFileItem(file, today, onClick)
+  ) { menuButton ->
+    LogFileItem(file, today, onClick, menuButton = menuButton)
   }
 }
 
@@ -283,6 +285,7 @@ private fun LogFileItem(
   file: LogFile,
   today: LocalDate,
   onClick: () -> Unit,
+  menuButton: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) =
   Row(
@@ -330,6 +333,8 @@ private fun LogFileItem(
       contentDescription = null,
       tint = colors.textTertiary,
     )
+
+    menuButton()
   }
 
 @Composable private fun LogFilesDailyHeader() = SectionLabel(Strings.logsDailyHeader)
@@ -379,6 +384,7 @@ private fun ShimmerLogFileItem(shimmer: Shimmer) =
       )
     }
     ShimmerBlock(Modifier.size(ShimmerIconSize))
+    RowMenuButtonSpacer()
   }
 
 private fun Modifier.logFileRow(colors: Colors, onClick: (() -> Unit)? = null) =

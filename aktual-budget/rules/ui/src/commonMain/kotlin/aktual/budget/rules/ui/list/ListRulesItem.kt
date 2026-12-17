@@ -23,9 +23,10 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.PreviewWithColors
+import aktual.core.ui.RowAction
+import aktual.core.ui.RowActionsBox
+import aktual.core.ui.RowMenuButtonSpacer
 import aktual.core.ui.RowShape
-import aktual.core.ui.SwipeAction
-import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.isCompactWidth
 import aktual.core.ui.tableRow
@@ -66,10 +67,11 @@ internal fun ListRulesItem(
   query: String = "",
 ) {
   val deleteBackground = colors.errorText
-  SwipeToReveal(
+  RowActionsBox(
+    name = null,
     actions =
       persistentListOf(
-        SwipeAction(
+        RowAction(
           text = Strings.commonDelete,
           icon = AktualIcons.Trash,
           background = deleteBackground,
@@ -85,8 +87,13 @@ internal fun ListRulesItem(
     onOpenChange = onOpenChange,
     modifier = modifier,
     shape = RowShape,
-  ) {
-    ListRulesItemRow(rule = rule, query = query, onClick = { onAction(Edit(rule.id)) })
+  ) { menuButton ->
+    ListRulesItemRow(
+      rule = rule,
+      query = query,
+      onClick = { onAction(Edit(rule.id)) },
+      menuButton = menuButton,
+    )
   }
 }
 
@@ -97,31 +104,40 @@ internal fun ListRulesItemRow(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   query: String = "",
+  menuButton: @Composable () -> Unit = { RowMenuButtonSpacer() },
 ) {
   val styles = rememberRuleSpanStyles()
-  if (isCompactWidth()) {
-    Column(
-      modifier = modifier.ruleRow(colors, onClick = onClick),
-      verticalArrangement = Arrangement.spacedBy(ItemSpacing),
-    ) {
-      ListRulesItemConditions(rule.conditions, rule.conditionsOp, styles, query)
-      ListRulesItemActions(rule.actions, styles, query)
+  Row(
+    modifier = modifier.ruleRow(colors, onClick = onClick),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (isCompactWidth()) {
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+      ) {
+        ListRulesItemConditions(rule.conditions, rule.conditionsOp, styles, query)
+        ListRulesItemActions(rule.actions, styles, query)
+      }
+    } else {
+      Row(
+        modifier = Modifier.weight(1f),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Huge),
+        verticalAlignment = Alignment.Top,
+      ) {
+        ListRulesItemConditions(
+          rule.conditions,
+          rule.conditionsOp,
+          styles,
+          query,
+          Modifier.weight(1f),
+        )
+        ListRulesItemActions(rule.actions, styles, query, Modifier.weight(1f))
+      }
     }
-  } else {
-    Row(
-      modifier = modifier.ruleRow(colors, onClick = onClick),
-      horizontalArrangement = Arrangement.spacedBy(Dimens.Huge),
-      verticalAlignment = Alignment.Top,
-    ) {
-      ListRulesItemConditions(
-        rule.conditions,
-        rule.conditionsOp,
-        styles,
-        query,
-        Modifier.weight(1f),
-      )
-      ListRulesItemActions(rule.actions, styles, query, Modifier.weight(1f))
-    }
+
+    menuButton()
   }
 }
 
@@ -201,16 +217,23 @@ private fun ListRulesItemActions(
 internal fun ShimmerListRulesItem(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
 
-  Column(
+  Row(
     modifier = modifier.fillMaxWidth().ruleRow(colors, onClick = null).shimmer(shimmer),
-    verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
-    ShimmerPill(fraction = 0.6f)
-    ShimmerPill(fraction = 0.35f)
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
-      Box(modifier = Modifier.size(16.dp))
-      ShimmerPill(fraction = 0.45f)
+    Column(
+      modifier = Modifier.weight(1f),
+      verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+    ) {
+      ShimmerPill(fraction = 0.6f)
+      ShimmerPill(fraction = 0.35f)
+      Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Medium)) {
+        Box(modifier = Modifier.size(16.dp))
+        ShimmerPill(fraction = 0.45f)
+      }
     }
+
+    RowMenuButtonSpacer()
   }
 }
 
