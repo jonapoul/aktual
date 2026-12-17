@@ -164,7 +164,7 @@ private fun ConfirmDeleteDialog(onConfirm: () -> Unit, onCancel: () -> Unit) =
   )
 
 @Composable
-internal fun ReconciledDialog(message: String, onConfirm: () -> Unit, onCancel: () -> Unit) =
+private fun ReconciledDialog(message: String, onConfirm: () -> Unit, onCancel: () -> Unit) =
   ConfirmDialog(
     title = Strings.transactionReconciledTitle,
     message = message,
