@@ -12,11 +12,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Gray
@@ -29,8 +25,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-import kotlinx.coroutines.runBlocking
 
+/**
+ * Draws [text] as large as fits, up to [maxTextSize]. [resolveSize] can pick another size given the
+ * largest that fits, or null to leave the text out.
+ */
 @Composable
 fun ScaleToFitText(
   text: String,
@@ -39,53 +38,42 @@ fun ScaleToFitText(
   maxLines: Int = 1,
   color: Color = Unspecified,
   minTextSize: TextUnit = 0.sp,
-  maxTextSize: TextUnit = 100.sp,
+  maxTextSize: TextUnit = ScaleToFitMaxSize,
+  resolveSize: @Composable (fit: TextUnit) -> TextUnit? = { it },
 ) {
   val redacted = text.redacted()
   BoxWithConstraints(modifier = modifier, contentAlignment = Center) {
     val density = LocalDensity.current
     val maxWidthPx = with(density) { maxWidth.toPx().roundToInt() }
     val maxHeightPx = with(density) { maxHeight.toPx().roundToInt() }
+    val measurer = rememberTextMeasurer()
 
-    var fontSize by remember { mutableStateOf(maxTextSize) }
-    val textMeasurer = rememberTextMeasurer()
-
-    val resizingText: () -> Unit = remember {
-      {
-        var minSize = minTextSize.value
-        var maxSize = maxTextSize.value
-
-        while (minSize <= maxSize) {
-          val midSize = (minSize + maxSize) / 2f
-
+    val fit =
+      remember(
+        measurer,
+        redacted,
+        style,
+        maxLines,
+        minTextSize,
+        maxTextSize,
+        maxWidthPx,
+        maxHeightPx,
+      ) {
+        largestFit(minTextSize, maxTextSize) { size ->
           val result =
-            textMeasurer.measure(
+            measurer.measure(
               text = redacted,
-              style = style.copy(fontSize = midSize.sp),
+              style = style.copy(fontSize = size),
               constraints = Constraints(maxWidth = maxWidthPx, maxHeight = maxHeightPx),
               maxLines = maxLines,
             )
-
-          val shouldReduceFont =
-            with(result) {
-              hasVisualOverflow || size.width >= maxWidthPx || size.height >= maxHeightPx
-            }
-          if (shouldReduceFont) {
-            maxSize = midSize - SIZE_ITERATOR
-          } else {
-            minSize = midSize + SIZE_ITERATOR
-            fontSize = midSize.sp
-          }
+          !result.hasVisualOverflow &&
+            result.size.width < maxWidthPx &&
+            result.size.height < maxHeightPx
         }
       }
-    }
 
-    if (isInPreview()) {
-      runBlocking { resizingText() }
-    } else {
-      SideEffect(redacted, maxWidthPx, maxHeightPx) { resizingText() }
-    }
-
+    val fontSize = resolveSize(fit) ?: return@BoxWithConstraints
     Text(
       modifier = Modifier.wrapContentSize(),
       text = redacted,
@@ -97,6 +85,24 @@ fun ScaleToFitText(
   }
 }
 
+private fun largestFit(min: TextUnit, max: TextUnit, fits: (TextUnit) -> Boolean): TextUnit {
+  if (fits(max)) return max
+  var minSize = min.value
+  var maxSize = max.value
+  var fit = min
+  while (minSize <= maxSize) {
+    val midSize = (minSize + maxSize) / 2f
+    if (fits(midSize.sp)) {
+      minSize = midSize + SIZE_ITERATOR
+      fit = midSize.sp
+    } else {
+      maxSize = midSize - SIZE_ITERATOR
+    }
+  }
+  return fit
+}
+
+val ScaleToFitMaxSize = 100.sp
 private const val SIZE_ITERATOR = 0.5f
 
 @Preview
