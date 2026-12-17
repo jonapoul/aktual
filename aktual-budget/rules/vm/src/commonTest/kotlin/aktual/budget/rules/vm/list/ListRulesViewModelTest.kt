@@ -3,28 +3,37 @@ package aktual.budget.rules.vm.list
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.Rules
 import aktual.budget.db.buildDatabase
+import aktual.budget.db.dao.DatabaseTables.RULES
 import aktual.budget.db.dao.RulesDao
+import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.BudgetId
 import aktual.budget.model.Condition
 import aktual.budget.model.Field
+import aktual.budget.model.LocalChange
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
+import aktual.budget.model.untombstone
 import aktual.budget.rules.domain.NameFetcher
 import aktual.budget.rules.domain.Rule
 import aktual.budget.rules.domain.RulesLoaderImpl
 import aktual.budget.rules.domain.RulesWriterImpl
 import aktual.budget.rules.vm.RuleSearchText
+import aktual.budget.rules.vm.list.ListRulesEvent.DeleteFailed
+import aktual.budget.rules.vm.list.ListRulesEvent.RestoreFailed
 import aktual.budget.rules.vm.list.ListRulesState.Failure
 import aktual.budget.rules.vm.list.ListRulesState.Loading
 import aktual.budget.rules.vm.list.ListRulesState.Success
+import aktual.budget.utils.BudgetSync
 import aktual.core.l10n.StringLookup
+import aktual.di.BudgetCoroutineScope
 import aktual.test.TestBudgetSync
 import aktual.test.inMemoryDriverFactory
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
@@ -36,9 +45,12 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
 import kotlin.test.Test
+import kotlin.time.Clock
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -257,6 +269,74 @@ class ListRulesViewModelTest {
     }
   }
 
+  @Test
+  fun `Undo brings a deleted rule back`() = runTest {
+    inMemoryDriverFactory().create(BudgetId("abc-123"), server = null).use { driver ->
+      val database = buildDatabase(driver)
+      val syncDao = SyncDao(database, driver, Clock.System)
+      database.insertRule(id = "a", conditions = listOf(notesDoNotContain("a")))
+      database.insertRule(id = "b", conditions = listOf(notesDoNotContain("b")))
+      val viewModel = database.createViewModel(this, sync = FakeSync { syncDao.sendMessages(it) })
+
+      viewModel.state.test {
+        awaitRules("a", "b")
+
+        viewModel.events.test {
+          viewModel.delete(RuleId("a"))
+          assertThat(awaitItem()).isEqualTo(ListRulesEvent.Deleted(RuleId("a")))
+        }
+        awaitRules("b")
+
+        viewModel.undoDelete(RuleId("a"))
+        awaitRules("a", "b")
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
+  }
+
+  @Test
+  fun `Undo still restores the rule after the screen has gone`() = runDatabaseTest { scope ->
+    val sync = TestBudgetSync()
+    val viewModel = createViewModel(scope, sync = sync)
+
+    viewModel.viewModelScope.cancel()
+    viewModel.undoDelete(RuleId("a"))
+    scope.advanceUntilIdle()
+
+    assertThat(sync.changes).containsExactly(untombstone(RULES, "a"))
+  }
+
+  @Test
+  fun `A failed delete keeps the rule and says so`() = runDatabaseTest { scope ->
+    insertRule(id = "a", conditions = listOf(notesDoNotContain("a")))
+    val viewModel = createViewModel(scope, sync = FakeSync { error("sync failed") })
+
+    viewModel.events.test {
+      viewModel.delete(RuleId("a"))
+      assertThat(awaitItem()).isEqualTo(DeleteFailed)
+    }
+
+    viewModel.state.test {
+      awaitRules("a")
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `A failed undo says so`() = runDatabaseTest { scope ->
+    val viewModel = createViewModel(scope, sync = FakeSync { error("sync failed") })
+
+    viewModel.events.test {
+      viewModel.undoDelete(RuleId("a"))
+      assertThat(awaitItem()).isEqualTo(RestoreFailed)
+    }
+  }
+
+  private suspend fun ReceiveTurbine<ListRulesState>.awaitRules(vararg ids: String) {
+    var state = awaitItem()
+    while (state !is Success || state.rules.map { it.id.value } != ids.toList()) state = awaitItem()
+  }
+
   private suspend fun ReceiveTurbine<String?>.awaitNonNull(): String {
     var name = awaitItem()
     while (name == null) name = awaitItem()
@@ -299,16 +379,24 @@ class ListRulesViewModelTest {
     scope: TestScope,
     payee: PayeeId? = null,
     savedState: SavedStateHandle = SavedStateHandle(),
+    sync: BudgetSync = TestBudgetSync(),
   ): ListRulesViewModel {
     return ListRulesViewModel(
       initialPayee = payee,
       savedState = savedState,
       loader = RulesLoaderImpl(RulesDao(this)),
-      writer = RulesWriterImpl(RulesDao(this), TestBudgetSync()),
+      writer = RulesWriterImpl(RulesDao(this), sync),
       searchText = RuleSearchText(FakeNameFetcher, FakeStringLookup),
       nameFetcher = FakeNameFetcher,
+      budgetScope = BudgetCoroutineScope(scope),
       viewModelContext = scope.viewModelContext,
     )
+  }
+
+  private class FakeSync(private val onSync: suspend (List<LocalChange>) -> Unit) : BudgetSync {
+    override suspend fun invoke(changes: List<LocalChange>) = onSync(changes)
+
+    override fun schedule() = Unit
   }
 
   private object FakeNameFetcher : NameFetcher {

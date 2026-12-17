@@ -9,6 +9,8 @@ import aktual.budget.rules.domain.RulesWriter
 import aktual.budget.rules.domain.TransactionRule
 import aktual.budget.rules.domain.payeeIds
 import aktual.budget.rules.vm.RuleSearchText
+import aktual.budget.rules.vm.list.ListRulesEvent.DeleteFailed
+import aktual.budget.rules.vm.list.ListRulesEvent.RestoreFailed
 import aktual.budget.rules.vm.list.ListRulesState.Empty
 import aktual.budget.rules.vm.list.ListRulesState.Failure
 import aktual.budget.rules.vm.list.ListRulesState.Loading
@@ -16,6 +18,8 @@ import aktual.budget.rules.vm.list.ListRulesState.Success
 import aktual.core.utils.flatMapLatestNotNull
 import aktual.core.utils.mapState
 import aktual.core.utils.requireMessage
+import aktual.core.utils.runSuspendCatching
+import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -33,7 +37,9 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -55,6 +61,7 @@ internal constructor(
   private val writer: RulesWriter,
   private val searchText: RuleSearchText,
   val nameFetcher: NameFetcher,
+  private val budgetScope: BudgetCoroutineScope,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   @AssistedFactory
@@ -82,6 +89,14 @@ internal constructor(
     payee
       .flatMapLatestNotNull { id -> nameFetcher(Payee, id.value).map { it.orEmpty() } }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
+
+  private val mutableEvents =
+    MutableSharedFlow<ListRulesEvent>(
+      replay = 0,
+      extraBufferCapacity = 1,
+      onBufferOverflow = DROP_OLDEST,
+    )
+  val events: SharedFlow<ListRulesEvent> = mutableEvents.asSharedFlow()
 
   private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -112,7 +127,27 @@ internal constructor(
   }
 
   fun delete(id: RuleId) {
-    viewModelScope.launch { writer.delete(id) }
+    viewModelScope.launch {
+      runSuspendCatching {
+        writer.delete(id)
+        mutableEvents.tryEmit(ListRulesEvent.Deleted(id))
+      }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed deleting rule $id" }
+          mutableEvents.tryEmit(DeleteFailed)
+        }
+    }
+  }
+
+  // The undo snackbar can outlive this screen, so the restore can't be tied to viewModelScope
+  fun undoDelete(id: RuleId) {
+    budgetScope.launch {
+      runSuspendCatching { writer.restore(id) }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed restoring rule $id" }
+          mutableEvents.tryEmit(RestoreFailed)
+        }
+    }
   }
 
   // Resolving the text looks up names for every rule, so it only happens while there's a query,
