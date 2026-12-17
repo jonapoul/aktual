@@ -1340,7 +1340,6 @@
   <string name="payees_edit_not_found">This payee no longer exists</string>
   <string name="payees_save_failure_title">Couldn't save payee</string>
   <string name="payees_unfavorite">Unfavorite</string>
-  <string name="payees_delete_confirm_message">This payee is still used by transactions, which will be left without a payee.</string>
   <string name="payees_delete_failed">Couldn't delete payee</string>
   <string name="payees_restore_failed">Couldn't restore payee</string>
   <string name="payees_update_failed">Couldn't update payee</string>

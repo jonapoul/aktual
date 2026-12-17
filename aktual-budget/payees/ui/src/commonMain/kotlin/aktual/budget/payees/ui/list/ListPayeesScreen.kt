@@ -22,16 +22,13 @@ import aktual.core.nav.EditPayeeNavigator
 import aktual.core.nav.EditRuleNavigator
 import aktual.core.nav.ListPayeeLocationsNavigator
 import aktual.core.nav.ListRulesNavigator
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
@@ -151,16 +148,13 @@ internal fun ListPayeesScaffold(
 
   if (isSearching) HideKeyboardOnScroll(listState)
   ScrollToTopOnNewQuery(listState, (state as? Success)?.query)
-  var confirmDelete by remember { mutableStateOf<PayeeItem?>(null) }
   var mergeSource by remember { mutableStateOf<PayeeItem?>(null) }
   var showCategoryLearning by remember { mutableStateOf(false) }
 
-  // Only worth confirming when transactions will lose their payee
   val handleAction =
     OnAction<ListPayeesAction> { action ->
       @Suppress("ElseCaseInsteadOfExhaustiveWhen")
       when (action) {
-        is Delete if action.payee.numTransactions > 0 -> confirmDelete = action.payee
         is StartMerge -> mergeSource = action.payee
         OpenCategoryLearning -> showCategoryLearning = true
         else -> onAction(action)
@@ -210,17 +204,6 @@ internal fun ListPayeesScaffold(
         isSearchVisible = state is Success,
         isFaded = !listState.isScrollingUp(),
       )
-
-      confirmDelete?.let { payee ->
-        DeletePayeeDialog(
-          name = payee.name,
-          onConfirm = {
-            confirmDelete = null
-            onAction(Delete(payee))
-          },
-          onCancel = { confirmDelete = null },
-        )
-      }
 
       if (showCategoryLearning && state is Success) {
         CategoryLearningDialog(
@@ -273,20 +256,6 @@ private fun ListPayeesMenu(onAction: OnAction<ListPayeesAction>, modifier: Modif
       )
     }
   }
-}
-
-@Composable
-private fun DeletePayeeDialog(name: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
-  AktualAlertDialog(
-    title = Strings.commonDeleteTitle(name),
-    highlight = colors.errorText,
-    onDismissRequest = onCancel,
-    buttons = {
-      DialogTextButton(text = Strings.commonCancel, onClick = onCancel)
-      DialogTextButton(kind = Destructive, text = Strings.commonDelete, onClick = onConfirm)
-    },
-    content = { Text(Strings.payeesDeleteConfirmMessage) },
-  )
 }
 
 // Transfer payees can't be merged into, as upstream
