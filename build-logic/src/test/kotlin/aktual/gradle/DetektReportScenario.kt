@@ -40,7 +40,7 @@ class DetektReportScenario : ScenarioTest() {
           DetektSummaryService.NAME,
           DetektSummaryService::class,
         ) {
-          parameters.reportFile.set(layout.buildDirectory.file("all-issues.txt"))
+          parameters.reportFile.set(layout.buildDirectory.file("detekt/all-issues.txt"))
         }
 
       tasks.register<DetektReportTask>("detektCheck") {
@@ -50,7 +50,7 @@ class DetektReportScenario : ScenarioTest() {
           providers.gradleProperty("reports").map { names -> names.split(",").map { it + ".xml" } }
         )
         basePath.set(layout.projectDirectory)
-        reportFile.set(layout.buildDirectory.file("issues.txt"))
+        reportFile.set(layout.buildDirectory.file("detekt/issues.txt"))
       }
       """
         .trimIndent(),
