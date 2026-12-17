@@ -4,6 +4,7 @@ import aktual.budget.model.DashboardPageId
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.components.ChartAction
 import aktual.budget.reports.vm.ReportMeta
+import aktual.budget.reports.vm.SummaryFontSizeMode
 import aktual.budget.reports.vm.dashboard.DashboardItem
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
@@ -15,6 +16,8 @@ internal sealed interface Action {
   @JvmInline value class OpenItem(val id: WidgetId) : Action
 
   data class Rename(val item: DashboardItem, val name: String) : Action
+
+  data class SetNumberSize(val id: WidgetId, val mode: SummaryFontSizeMode) : Action
 
   @JvmInline value class Delete(val id: WidgetId) : Action
 

@@ -158,6 +158,7 @@ fun ReportsDashboardScreen(
         NavBack -> back()
         is OpenItem -> toReport(action.id)
         is Rename -> viewModel.renameReport(action.item, action.name)
+        is SetNumberSize -> viewModel.setNumberSize(action.id, action.mode)
         is Delete -> viewModel.deleteReport(action.id)
         is DeleteSavedReport -> viewModel.deleteSavedReport(action.item)
         is Pin -> pin(action.id)
@@ -208,6 +209,7 @@ internal fun ReportsDashboardScaffold(
   val searchListState = rememberLazyListState()
   val showResults = isSearching && searchState !is NoQuery
   val reorder = rememberReorderState(listState, items)
+  val matchedSizes = rememberMatchedNumberSizes(selectedPage?.id, items, isGrid)
 
   HideKeyboardWhileSearching(isSearching, isGrid, gridState, listState, searchListState)
   ScrollToTopOnNewQuery(searchListState, (searchState as? Results)?.query)
@@ -250,6 +252,7 @@ internal fun ReportsDashboardScaffold(
       CompositionLocalProvider(
         LocalCanPinReports provides canPin,
         LocalCustomReportNames provides customReportNames,
+        LocalMatchedNumberSizes provides matchedSizes,
       ) {
         if (showResults) {
           DashboardSearchResults(
@@ -620,6 +623,12 @@ private fun ContentList(
     val held = drag.held ?: return@LaunchedEffect
     with(density) { drag.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
   }
+
+  MatchedNumbersMeasurer(
+    modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
+    items = items,
+    observer = observer,
+  )
 
   LazyColumn(
     modifier =
