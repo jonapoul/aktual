@@ -3,6 +3,9 @@ package aktual.budget.reports.ui.report
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.reports.components.label
+import aktual.budget.reports.ui.NUMBER_SIZE_MODES
+import aktual.budget.reports.ui.Tags
+import aktual.budget.reports.ui.montecarlo.NumberField
 import aktual.budget.reports.vm.AgeOfMoneyReportMeta
 import aktual.budget.reports.vm.BalanceForecastReportMeta
 import aktual.budget.reports.vm.BudgetAnalysisReportMeta
@@ -17,6 +20,8 @@ import aktual.budget.reports.vm.SummaryChartType
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.allTimeDivisor
 import aktual.budget.reports.vm.divisorConditions
+import aktual.budget.reports.vm.numberSizeMode
+import aktual.budget.reports.vm.staticNumberSize
 import aktual.budget.reports.vm.summaryType
 import aktual.budget.reports.vm.withAllTimeDivisor
 import aktual.budget.reports.vm.withDivisorConditions
@@ -30,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import kotlinx.collections.immutable.toImmutableList
 
 internal typealias SettingsSheet =
@@ -89,6 +96,7 @@ private fun SummarySettings(
   onDismiss: () -> Unit,
 ) {
   var showTypes by rememberSaveable { mutableStateOf(false) }
+  var showNumberSizes by rememberSaveable { mutableStateOf(false) }
   var divisorIndex by rememberSaveable { mutableStateOf<Int?>(null) }
   val isPercentage = meta.summaryType == Percentage
   val divisor = meta.divisorConditions
@@ -106,6 +114,19 @@ private fun SummarySettings(
       label = { it.label() },
       onSelect = { type -> onEdit { it.withSummaryType(type) } },
       onDismiss = { showTypes = false },
+    )
+    return
+  }
+
+  if (showNumberSizes) {
+    OptionSheet(
+      title = Strings.reportsSummaryCardNumberSize,
+      options = NUMBER_SIZE_MODES,
+      selected = meta.numberSizeMode,
+      isEnabled = { true },
+      label = { it.label() },
+      onSelect = { mode -> onEdit { it.copy(fontSizeMode = mode) } },
+      onDismiss = { showNumberSizes = false },
     )
     return
   }
@@ -156,8 +177,26 @@ private fun SummarySettings(
           onEdit { it.withAllTimeDivisor(allTime) }
         }
       }
+      SettingDivider()
+      SettingValueRow(Strings.reportsSummaryCardNumberSize, meta.numberSizeMode.label()) {
+        showNumberSizes = true
+      }
+      if (meta.numberSizeMode == Static) {
+        SettingDivider()
+        ValueRow(label = Strings.reportsFormulaEditorFontSize, onClick = null) {
+          NumberField(
+            modifier = Modifier.testTag(Tags.FontSizeField),
+            value = meta.staticNumberSize,
+            min = MIN_FONT_SIZE,
+            max = MAX_FONT_SIZE,
+            onCommit = { size -> onEdit { it.copy(staticFontSize = size) } },
+          )
+        }
+      }
     }
   }
 }
 
+private const val MIN_FONT_SIZE = 1.0
+private const val MAX_FONT_SIZE = 200.0
 private val SUMMARY_TYPES = SummaryChartType.entries.toImmutableList()
