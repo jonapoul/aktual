@@ -38,7 +38,7 @@ class MatchedNumberSizes {
     if (isSettled) members.mapNotNull { fits[it] }.minByOrNull { it.value } else null
   }
 
-  fun setMembers(ids: ImmutableSet<WidgetId>) {
+  fun updateMembers(ids: ImmutableSet<WidgetId>) {
     members = ids
     fits.keys.retainAll(ids)
   }

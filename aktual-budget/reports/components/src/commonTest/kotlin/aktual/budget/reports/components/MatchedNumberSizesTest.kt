@@ -18,7 +18,7 @@ class MatchedNumberSizesTest {
 
   @Test
   fun `Waits for every card before sharing the smallest size`() = runTest {
-    sizes.setMembers(persistentSetOf(A, B))
+    sizes.updateMembers(persistentSetOf(A, B))
     launch { sizes.settle() }
     runCurrent()
 
@@ -35,7 +35,7 @@ class MatchedNumberSizesTest {
 
   @Test
   fun `Stops waiting for a card that never reports`() = runTest {
-    sizes.setMembers(persistentSetOf(A, B))
+    sizes.updateMembers(persistentSetOf(A, B))
     sizes.report(A, 90.sp)
     launch { sizes.settle() }
 
@@ -48,17 +48,17 @@ class MatchedNumberSizesTest {
 
   @Test
   fun `Keeps showing while a new card loads, and grows when one leaves`() = runTest {
-    sizes.setMembers(persistentSetOf(A))
+    sizes.updateMembers(persistentSetOf(A))
     sizes.report(A, 90.sp)
     sizes.settle()
 
-    sizes.setMembers(persistentSetOf(A, B))
+    sizes.updateMembers(persistentSetOf(A, B))
     assertThat(sizes.size).isEqualTo(90.sp)
 
     sizes.report(B, 48.sp)
     assertThat(sizes.size).isEqualTo(48.sp)
 
-    sizes.setMembers(persistentSetOf(A))
+    sizes.updateMembers(persistentSetOf(A))
     assertThat(sizes.size).isEqualTo(90.sp)
   }
 

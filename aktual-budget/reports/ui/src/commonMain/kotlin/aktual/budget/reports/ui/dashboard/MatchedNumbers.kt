@@ -24,14 +24,14 @@ import kotlinx.collections.immutable.toImmutableSet
 
 // Each page has its own sizes, as do the grid and the list since their cards are different sizes
 @Composable
-internal fun rememberMatchedNumberSizes(
+internal fun rememberMatchedSizes(
   page: DashboardPageId?,
   items: ImmutableList<DashboardItem>?,
   isGrid: Boolean,
 ): MatchedNumberSizes {
   val sizes = remember(page, isGrid) { MatchedNumberSizes() }
   val members = remember(items) { items.orEmpty().matched().map { it.id }.toImmutableSet() }
-  SideEffect(sizes, members) { sizes.setMembers(members) }
+  SideEffect(sizes, members) { sizes.updateMembers(members) }
   LaunchedEffect(sizes, members.isEmpty()) { if (members.isNotEmpty()) sizes.settle() }
   return sizes
 }

@@ -209,7 +209,6 @@ internal fun ReportsDashboardScaffold(
   val searchListState = rememberLazyListState()
   val showResults = isSearching && searchState !is NoQuery
   val reorder = rememberReorderState(listState, items)
-  val matchedSizes = rememberMatchedNumberSizes(selectedPage?.id, items, isGrid)
 
   HideKeyboardWhileSearching(isSearching, isGrid, gridState, listState, searchListState)
   ScrollToTopOnNewQuery(searchListState, (searchState as? Results)?.query)
@@ -252,7 +251,7 @@ internal fun ReportsDashboardScaffold(
       CompositionLocalProvider(
         LocalCanPinReports provides canPin,
         LocalCustomReportNames provides customReportNames,
-        LocalMatchedNumberSizes provides matchedSizes,
+        LocalMatchedNumberSizes provides rememberMatchedSizes(selectedPage?.id, items, isGrid),
       ) {
         if (showResults) {
           DashboardSearchResults(
@@ -540,16 +539,22 @@ private fun ReportsDashboardContent(
         modifier = modifier,
       )
     else ->
-      ContentList(
-        items = items,
-        pinnedIds = pinnedIds,
-        observer = observer,
-        listState = listState,
-        reorder = reorder,
-        onAction = onAction,
-        contentPadding = contentPadding,
-        modifier = modifier,
-      )
+      Box(modifier = modifier) {
+        MatchedNumbersMeasurer(
+          modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
+          items = items,
+          observer = observer,
+        )
+        ContentList(
+          items = items,
+          pinnedIds = pinnedIds,
+          observer = observer,
+          listState = listState,
+          reorder = reorder,
+          onAction = onAction,
+          contentPadding = contentPadding,
+        )
+      }
   }
 }
 
@@ -623,12 +628,6 @@ private fun ContentList(
     val held = drag.held ?: return@LaunchedEffect
     with(density) { drag.autoScroll(held, AutoScrollEdge.toPx(), AutoScrollSpeed.toPx()) }
   }
-
-  MatchedNumbersMeasurer(
-    modifier = Modifier.padding(horizontal = Dimens.ScreenPadding),
-    items = items,
-    observer = observer,
-  )
 
   LazyColumn(
     modifier =
