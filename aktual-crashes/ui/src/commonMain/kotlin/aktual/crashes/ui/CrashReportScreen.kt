@@ -21,6 +21,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.NavBackIconButton
@@ -171,13 +172,11 @@ internal fun CrashReportScaffold(
   }
 
   if (showDelete && state is Loaded) {
-    CrashDeleteDialog(
+    ConfirmSheet(
       title = Strings.crashesDeleteTitle,
       message = Strings.crashesDeleteMessage,
-      onConfirm = {
-        showDelete = false
-        onAction(Delete(state.report.file))
-      },
+      confirmText = Strings.commonDelete,
+      onConfirm = { onAction(Delete(state.report.file)) },
       onDismiss = { showDelete = false },
     )
   }
