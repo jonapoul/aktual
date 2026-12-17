@@ -1,5 +1,6 @@
 package aktual.budget.transactions.vm
 
+import aktual.budget.transactions.domain.TransactionUndo
 import androidx.compose.runtime.Immutable
 
 @Immutable
@@ -11,9 +12,11 @@ sealed interface TransactionsEvent {
 
   data object DeleteAccountFailed : TransactionsEvent
 
-  data object TransactionDeleted : TransactionsEvent
+  @JvmInline value class TransactionDeleted(val undo: TransactionUndo) : TransactionsEvent
 
   data object DeleteTransactionFailed : TransactionsEvent
+
+  data object RestoreTransactionFailed : TransactionsEvent
 
   data object ReconcileFailed : TransactionsEvent
 

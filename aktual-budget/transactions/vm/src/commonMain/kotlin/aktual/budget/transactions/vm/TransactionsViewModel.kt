@@ -18,6 +18,7 @@ import aktual.budget.transactions.domain.SaveFilterResult
 import aktual.budget.transactions.domain.SavedFilter
 import aktual.budget.transactions.domain.SavedFilters
 import aktual.budget.transactions.domain.TransactionFilters
+import aktual.budget.transactions.domain.TransactionUndo
 import aktual.budget.transactions.vm.LoadedAccount.Loading
 import aktual.budget.transactions.vm.LoadedAccount.SpecificAccount
 import aktual.core.utils.combineStates
@@ -25,6 +26,7 @@ import aktual.core.utils.finally
 import aktual.core.utils.mapState
 import aktual.core.utils.runSuspendCatching
 import aktual.core.utils.stateInCatching
+import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -69,7 +71,8 @@ import kotlinx.coroutines.launch
 
 @Stable
 @AssistedInject
-@Suppress("TooManyFunctions") // One per list action, search and saved filters
+// Injected, and one function per list action, search and saved filters
+@Suppress("LongParameterList", "TooManyFunctions")
 class TransactionsViewModel
 internal constructor(
   @Assisted private val spec: TransactionsSpec,
@@ -81,6 +84,7 @@ internal constructor(
   private val savedFilters: SavedFilters,
   loadedAccountLoader: LoadedAccountLoader,
   conditionEntitiesLoader: ConditionEntitiesLoader,
+  private val budgetScope: BudgetCoroutineScope,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   @AssistedFactory
@@ -98,7 +102,7 @@ internal constructor(
   // Buffered, so an event sent while the screen is being recreated waits for it
   private val mutableEvents = Channel<TransactionsEvent>(Channel.BUFFERED)
   private var deleteJob: Job? = null
-  private var deleteTransactionJob: Job? = null
+  private val deletingTransactions = mutableSetOf<TransactionId>()
   // The bank balance being reconciled against, while reconciling
   private val mutableReconcileTarget = MutableStateFlow<Amount?>(null)
   private val mutableReconcileBusy = MutableStateFlow(false)
@@ -389,16 +393,27 @@ internal constructor(
   }
 
   fun deleteTransaction(id: TransactionId) {
-    if (deleteTransactionJob?.isActive == true) return
-    deleteTransactionJob = viewModelScope.launch {
+    if (!deletingTransactions.add(id)) return
+    viewModelScope.launch {
       runSuspendCatching {
-        actions.deleteTransaction(id)
-        log.i(TAG) { "Deleted transaction $id" }
-        mutableEvents.trySend(TransactionDeleted)
+        val undo = actions.deleteTransaction(id)
+        mutableEvents.trySend(TransactionsEvent.TransactionDeleted(undo))
       }
         .onFailure { e ->
           log.e(TAG, e) { "Failed deleting transaction $id" }
           mutableEvents.trySend(DeleteTransactionFailed)
+        }
+        .finally { deletingTransactions -= id }
+    }
+  }
+
+  // The undo snackbar can outlive this screen, so the restore can't be tied to viewModelScope
+  fun undoDelete(undo: TransactionUndo) {
+    budgetScope.launch {
+      runSuspendCatching { actions.undo(undo) }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed restoring transaction" }
+          mutableEvents.trySend(RestoreTransactionFailed)
         }
     }
   }

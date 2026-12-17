@@ -151,7 +151,7 @@ internal fun EditTransactionDialogs(
 }
 
 @Composable
-internal fun ConfirmDeleteDialog(onConfirm: () -> Unit, onCancel: () -> Unit) =
+private fun ConfirmDeleteDialog(onConfirm: () -> Unit, onCancel: () -> Unit) =
   ConfirmDialog(
     title = Strings.transactionDeleteTitle,
     message = Strings.transactionDeleteMessage,

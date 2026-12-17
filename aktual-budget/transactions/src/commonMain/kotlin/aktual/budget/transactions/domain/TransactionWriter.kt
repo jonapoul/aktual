@@ -1,5 +1,8 @@
 package aktual.budget.transactions.domain
 
+import aktual.budget.model.LocalChange
+import aktual.budget.model.TransactionId
+
 /**
  * Writes transactions, payees and accounts, like the db.insertTransaction() / updateTransaction() /
  * deleteTransaction() / insertPayee() / update('accounts') calls that
@@ -32,4 +35,16 @@ interface TransactionWriter {
     learnCategories: Boolean = false,
     block: suspend TransactionBatch.() -> R,
   ): R
+
+  /**
+   * Deletes a transaction as [write] would with runTransfers on. A split parent takes its parts
+   * with it, and a transfer its other side.
+   */
+  suspend fun delete(id: TransactionId): TransactionUndo
+
+  // Writes back the values the undone change replaced, in one batch
+  suspend fun undo(undo: TransactionUndo)
 }
+
+// The values a change replaced, for [TransactionWriter.undo]
+@JvmInline value class TransactionUndo(val changes: List<LocalChange>)

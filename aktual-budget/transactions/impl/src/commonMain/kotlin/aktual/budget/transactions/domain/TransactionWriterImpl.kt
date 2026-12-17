@@ -2,8 +2,12 @@ package aktual.budget.transactions.domain
 
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
+import aktual.budget.db.dao.DatabaseTables.TRANSACTIONS
 import aktual.budget.db.dao.PayeeDao
 import aktual.budget.db.dao.TransactionDao
+import aktual.budget.model.LocalChange
+import aktual.budget.model.TransactionId
+import aktual.budget.model.localChange
 import aktual.budget.rules.domain.CategoryLearner
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.UuidGenerator
@@ -40,14 +44,49 @@ class TransactionWriterImpl(
     val batch = newBatch()
     val result = batch.block()
     send(batch)
-    if (runTransfers) {
-      val transfers = newBatch()
-      Transfers(transfers, accountDao, payeeDao, transactionDao, syncTransferDates)
-        .run(batch.touched())
-      send(transfers)
-    }
+    if (runTransfers) send(transfersOf(batch, syncTransferDates))
     if (learnCategories) categoryLearner.learn(batch.categorised())
     result
+  }
+
+  override suspend fun delete(id: TransactionId): TransactionUndo = mutex.withLock {
+    val batch = newBatch()
+    batch.delete(id)
+    val undo = previousValues(batch.changes())
+    send(batch)
+
+    val transfers = transfersOf(batch)
+    val undoTransfers = previousValues(transfers.changes())
+    send(transfers)
+
+    log.i { "Deleted transaction $id" }
+    // If both batches changed a value, the first one has the original
+    TransactionUndo((undo + undoTransfers).distinctBy { it.row to it.column })
+  }
+
+  override suspend fun undo(undo: TransactionUndo) = write { add(undo.changes) }
+
+  // What the database has now for each value a delete is about to change
+  private suspend fun previousValues(changes: List<LocalChange>): List<LocalChange> =
+    changes.map { [dataset, row, column] ->
+      check(dataset == TRANSACTIONS) { "Can't undo a change to $dataset" }
+      val stored = checkNotNull(transactionDao.row(TransactionId(row))) { "No transaction $row" }
+      when (column) {
+        "tombstone" -> localChange(TRANSACTIONS, row, column, stored.tombstone == true)
+        "transferred_id" -> localChange(TRANSACTIONS, row, column, stored.transferred_id?.value)
+        "description" -> localChange(TRANSACTIONS, row, column, stored.description?.value)
+        else -> error("Can't undo a change to $column")
+      }
+    }
+
+  // The changes needed for the other side of each transfer in a batch that's been sent
+  private suspend fun transfersOf(
+    batch: TransactionBatchImpl,
+    syncDates: Boolean = false,
+  ): TransactionBatchImpl {
+    val transfers = newBatch()
+    Transfers(transfers, accountDao, payeeDao, transactionDao, syncDates).run(batch.touched())
+    return transfers
   }
 
   private fun newBatch() =
