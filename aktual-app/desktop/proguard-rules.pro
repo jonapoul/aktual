@@ -92,3 +92,7 @@
 -keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
     <fields>;
 }
+
+# ProGuard 7.10 crashes on Kotlin 2.5 metadata. Remove once it includes
+# https://github.com/Guardsquare/proguard-core/pull/191
+-dontprocesskotlinmetadata
