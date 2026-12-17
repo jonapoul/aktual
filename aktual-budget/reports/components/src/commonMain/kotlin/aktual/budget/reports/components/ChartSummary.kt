@@ -8,6 +8,8 @@ import aktual.budget.reports.vm.PercentageDivisor
 import aktual.budget.reports.vm.SummaryChartType
 import aktual.budget.reports.vm.SummaryData
 import aktual.budget.reports.vm.SummaryFilter
+import aktual.budget.reports.vm.SummaryFontSizeMode
+import aktual.budget.reports.vm.SummaryNumberSize
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.TimeFrame
 import aktual.budget.rules.components.description
@@ -32,6 +34,7 @@ import aktual.core.ui.HorizontalSpacer
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ProvideSurfaceColor
+import aktual.core.ui.ScaleToFitMaxSize
 import aktual.core.ui.ScaleToFitText
 import aktual.core.ui.checkbox
 import aktual.core.ui.formattedString
@@ -63,10 +66,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
@@ -96,11 +101,11 @@ internal fun SummaryChart(
     if (compact) {
       Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Center) {
         when (data) {
-          is AveragePerMonth -> CompactAmount(data.average)
-          is AveragePerYear -> CompactAmount(data.average)
-          is AveragePerTransaction -> CompactAmount(data.average)
-          is Percentage -> CompactPercent(data.percent)
-          is Sum -> CompactAmount(data.value)
+          is AveragePerMonth -> CompactAmount(data.average, data.numberSize)
+          is AveragePerYear -> CompactAmount(data.average, data.numberSize)
+          is AveragePerTransaction -> CompactAmount(data.average, data.numberSize)
+          is Percentage -> CompactPercent(data.percent, data.numberSize)
+          is Sum -> CompactAmount(data.value, data.numberSize)
         }
       }
     } else {
@@ -132,31 +137,45 @@ private fun Header(
 @Composable
 private fun CompactAmount(
   amount: Amount,
-  modifier: Modifier = Modifier,
-) {
-  ScaleToFitText(
-    modifier = modifier.padding(Dimens.Huge),
-    style = summaryTextStyle(),
+  numberSize: SummaryNumberSize = Dynamic,
+) =
+  SummaryNumber(
+    text = amount.formattedString(includeSign = false),
     color =
       when {
         amount == Zero -> colors.reportsNumberNeutral
         amount.isPositive() -> colors.reportsNumberPositive
         else -> colors.reportsNumberNegative
       },
-    text = amount.formattedString(includeSign = false),
+    numberSize = numberSize,
   )
-}
 
 @Composable
 private fun CompactPercent(
   percent: Percent,
+  numberSize: SummaryNumberSize = Dynamic,
+) =
+  SummaryNumber(
+    text = percent.toString(decimalPlaces = 2),
+    color = if (percent == Zero) colors.reportsNumberNeutral else colors.reportsNumberPositive,
+    numberSize = numberSize,
+  )
+
+@Composable
+private fun SummaryNumber(
+  text: String,
+  color: Color,
+  numberSize: SummaryNumberSize,
   modifier: Modifier = Modifier,
 ) {
+  val matched = if (numberSize == Matched) LocalMatchedNumber.current else null
   ScaleToFitText(
     modifier = modifier.padding(Dimens.Huge),
     style = summaryTextStyle(),
-    color = if (percent == Zero) colors.reportsNumberNeutral else colors.reportsNumberPositive,
-    text = percent.toString(decimalPlaces = 2),
+    color = color,
+    text = text,
+    maxTextSize = if (numberSize is Static) numberSize.fontSize.sp else ScaleToFitMaxSize,
+    resolveSize = { fit -> if (matched == null) fit else matched.share(fit) },
   )
 }
 
@@ -629,6 +648,15 @@ fun SummaryChartType.label(): String =
     Percentage -> Strings.reportsSummaryPercentage
   }
 
+@Composable
+fun SummaryFontSizeMode.label(): String =
+  when (this) {
+    Matched -> Strings.reportsSummaryNumberSizeMatched
+    Static -> Strings.reportsSummaryNumberSizeStatic
+    Dynamic,
+    Unknown -> Strings.reportsSummaryNumberSizeDynamic
+  }
+
 @Preview
 @Composable
 private fun PreviewSummaryChart(
@@ -657,6 +685,10 @@ private data class SummaryChartParams(
 private class SummaryChartProvider :
   ColorParamsProvider<SummaryChartParams>(
     SummaryChartParams(SUM_DATA, compact = true),
+    SummaryChartParams(
+      SUM_DATA.copy(numberSize = SummaryNumberSize.Static(fontSize = 32.0)),
+      compact = true,
+    ),
     SummaryChartParams(SUM_DATA, compact = false),
     SummaryChartParams(SUM_DATA, compact = false, private = true),
     SummaryChartParams(SUM_DATA.copy(filter = PREVIEW_FILTER), compact = false),
