@@ -32,6 +32,8 @@ import aktual.budget.model.SelectedCategory
 import aktual.budget.model.SortBy
 import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.TagId
+import aktual.budget.model.Template
+import aktual.budget.model.TemplateJson
 import aktual.budget.model.Timestamp
 import aktual.budget.model.TransactionFilterId
 import aktual.budget.model.TransactionId
@@ -96,7 +98,6 @@ private inline fun <reified T : JsonElement> jsonElement(crossinline getter: Jso
       DbJson.parseToJsonElement(databaseValue).getter()
   }
 
-private val jsonElement = jsonElement<JsonElement> { this }
 private val jsonObject = jsonElement<JsonObject> { jsonObject }
 
 private inline fun <reified T : Any> jsonSerializable(serializer: KSerializer<T>) =
@@ -110,6 +111,8 @@ private inline fun <reified T : Any> jsonSerializable(serializer: KSerializer<T>
 private val conditions = jsonSerializable(ListSerializer(Condition.serializer()))
 private val selectedCategories = jsonSerializable(ListSerializer(SelectedCategory.serializer()))
 private val cleanupDef = jsonSerializable(ListSerializer(CleanupTemplate.serializer()))
+private val goalDef: ColumnAdapter<List<Template>, String> =
+  stringAdapter(TemplateJson::decode, TemplateJson::encode)
 
 private val localDate =
   longAdapter(
@@ -234,7 +237,7 @@ internal val CategoriesAdapter =
   Categories.Adapter(
     idAdapter = categoryId,
     cat_groupAdapter = categoryGroupId,
-    goal_defAdapter = jsonElement,
+    goal_defAdapter = goalDef,
     template_settingsAdapter = jsonObject,
     cleanup_defAdapter = cleanupDef,
   )
