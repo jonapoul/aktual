@@ -43,13 +43,6 @@ internal fun Goal.status(budgeted: Amount, balance: Amount): GoalStatus =
 @ReadOnlyComposable
 internal fun CategoryRow.goalStatus(): GoalStatus? = goal?.status(budgeted, balance)
 
-// Income counts what was received towards a long-term goal, as it has no balance of its own
-@Composable
-@ReadOnlyComposable
-internal fun CategoryRow.receivedColor(): Color =
-  goal?.status(budgeted, balance = spent)?.color()
-    ?: if (spent > Zero) colors.numberPositive else colors.tableText
-
 @Composable
 @ReadOnlyComposable
 internal fun GoalStatus.color(): Color =
