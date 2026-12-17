@@ -48,11 +48,9 @@ class SummaryMetaTest {
 
   @Test
   fun `Numbers fit their card unless set otherwise`() {
-    assertThat(SummaryReportMeta().numberSize).isEqualTo(SummaryNumberSize.Dynamic)
-    assertThat(SummaryReportMeta(fontSizeMode = Unknown).numberSize)
-      .isEqualTo(SummaryNumberSize.Dynamic)
-    assertThat(SummaryReportMeta(fontSizeMode = Matched).numberSize)
-      .isEqualTo(SummaryNumberSize.Matched)
+    assertThat(SummaryReportMeta().numberSize).isEqualTo(Dynamic)
+    assertThat(SummaryReportMeta(fontSizeMode = Unknown).numberSize).isEqualTo(Dynamic)
+    assertThat(SummaryReportMeta(fontSizeMode = Matched).numberSize).isEqualTo(Matched)
   }
 
   @Test

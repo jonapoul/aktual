@@ -20,6 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -118,8 +121,9 @@ class SummaryNumberSizeTest {
   }
 
   private fun ComposeUiTest.setDashboard(isGrid: Boolean) {
+    val width = if (isGrid) 900.dp else 400.dp
     setPreviewContent {
-      Box(modifier = Modifier.requiredSize(width = 900.dp, height = 700.dp)) {
+      Box(modifier = Modifier.requiredSize(width = width, height = 700.dp)) {
         ReportsDashboardScaffold(
           pages = persistentListOf(PAGE),
           selectedPage = PAGE,
@@ -137,7 +141,9 @@ class SummaryNumberSizeTest {
 
   private fun ComposeUiTest.fontSize(text: String): Float {
     val results = mutableListOf<TextLayoutResult>()
-    onNodeWithText(text, useUnmergedTree = true).performSemanticsAction(
+    // Leaves out the copies that are only measured, which can't be clicked
+    val number = hasText(text) and hasAnyAncestor(hasClickAction())
+    onNode(number, useUnmergedTree = true).performSemanticsAction(
       SemanticsActions.GetTextLayoutResult,
     ) {
       it(results)
@@ -166,14 +172,16 @@ class SummaryNumberSizeTest {
         start = LocalDate(2026, 1, 1),
         end = LocalDate(2026, 1, 31),
         value = amount,
-        numberSize =
-          when (mode) {
-            Matched -> Matched
-            Static -> SummaryNumberSize.Static(size)
-            Dynamic,
-            Unknown -> Dynamic
-          },
+        numberSize = numberSize(),
       )
+
+    private fun numberSize(): SummaryNumberSize =
+      when (mode) {
+        Matched -> Matched
+        Static -> SummaryNumberSize.Static(size)
+        Dynamic,
+        Unknown -> Dynamic
+      }
   }
 
   private companion object {
