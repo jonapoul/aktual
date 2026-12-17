@@ -21,6 +21,7 @@ import aktual.budget.reports.vm.pinned.PinnedReportsImpl
 import aktual.budget.reports.vm.runSyncedDatabaseTest
 import aktual.budget.reports.vm.search.ReportsSearch
 import aktual.core.utils.Calendar
+import aktual.di.BudgetCoroutineScope
 import aktual.prefs.ReportPreferences
 import aktual.test.InMemoryPreference
 import aktual.test.TestBudgetLocalPreferences
@@ -39,6 +40,7 @@ import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -98,6 +100,58 @@ class ReportsDashboardViewModelTest {
       }
       val report = customReportsQueries.withResult { getById(REPORT).awaitAsOneOrNull() }
       assertThat(report?.tombstone).isNotNull().isTrue()
+    }
+
+  @Test
+  fun `Undo puts a removed report back where it was`() =
+    runDashboardTest(PAGE) { viewModel, sync, _ ->
+      sync.insertWidget(NET_WORTH, PAGE.id, NetWorth, x = 4, y = 2, meta = JsonObject(emptyMap()))
+
+      viewModel.content.test {
+        assertThatNextEmissionIsEqualTo(DashboardContent(page = null, items = null))
+        val before = awaitItem()
+
+        viewModel.events.test {
+          viewModel.deleteReport(NET_WORTH)
+          assertThatNextEmissionIsEqualTo(ReportsDashboardEvent.Removed(NET_WORTH))
+        }
+        assertThatNextEmissionIsEqualTo(DashboardContent(PAGE, persistentListOf()))
+
+        viewModel.undoDelete(NET_WORTH)
+        assertThatNextEmissionIsEqualTo(before)
+      }
+    }
+
+  @Test
+  fun `A removed report is still pinned after undo`() =
+    runDashboardTest(PAGE) { viewModel, sync, _ ->
+      sync.insertWidget(NET_WORTH, PAGE.id, NetWorth, x = 0, y = 0, meta = JsonObject(emptyMap()))
+
+      viewModel.pinnedIds.test {
+        assertThatNextEmissionIsEqualTo(persistentSetOf())
+        viewModel.pinReport(NET_WORTH)
+        assertThatNextEmissionIsEqualTo(persistentSetOf(NET_WORTH))
+
+        viewModel.deleteReport(NET_WORTH)
+        assertThatNextEmissionIsEqualTo(persistentSetOf())
+
+        viewModel.undoDelete(NET_WORTH)
+        assertThatNextEmissionIsEqualTo(persistentSetOf(NET_WORTH))
+      }
+    }
+
+  @Test
+  fun `Removing a custom report's card keeps the saved report`() =
+    runDashboardTest(PAGE) { viewModel, sync, scope ->
+      customReportsQueries.withoutResult { insert(emptyCustomReport(REPORT)) }
+      val meta = DbJson.encodeToJsonElement(CustomReportMeta.serializer(), CustomReportMeta(REPORT))
+      sync.insertWidget(CUSTOM, PAGE.id, Custom, x = 0, y = 0, meta = meta.jsonObject)
+
+      viewModel.deleteReport(CUSTOM)
+      scope.advanceUntilIdle()
+
+      val report = customReportsQueries.withResult { getById(REPORT).awaitAsOneOrNull() }
+      assertThat(report).isEqualTo(emptyCustomReport(REPORT))
     }
 
   @Test
@@ -187,6 +241,7 @@ class ReportsDashboardViewModelTest {
           object : ReportPreferences {
             override val dashboardView = InMemoryPreference(DashboardView.Grid)
           },
+        budgetScope = BudgetCoroutineScope(scope),
         viewModelContext = scope.viewModelContext,
       )
     action(viewModel, sync, scope)

@@ -26,20 +26,15 @@ import aktual.core.icons.Pencil1
 import aktual.core.icons.Pin
 import aktual.core.icons.Trash
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualAlertDialog
-import aktual.core.ui.AktualAlertDialogContent
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualSelectableDropdownMenuItem
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
-import aktual.core.ui.ColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
-import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
@@ -131,7 +126,7 @@ private fun DashboardItem(
   customReportNames: ImmutableMap<CustomReportId, String> = LocalCustomReportNames.current,
 ) {
   var showRenameDialog by remember { mutableStateOf(false) }
-  var showDeleteDialog by remember { mutableStateOf(false) }
+  var showDeleteSheet by remember { mutableStateOf(false) }
   val actions = remember(item, isPinned, canPin) { item.cardActions(isPinned, canPin) }
 
   fun onCardAction(action: ReportCardAction) {
@@ -145,7 +140,13 @@ private fun DashboardItem(
         onAction(Action.Unpin(item.id))
       }
       Rename -> showRenameDialog = true
-      Delete -> showDeleteDialog = true
+      Delete ->
+        if (item.hasSavedReport(chartData)) {
+          showDeleteSheet = true
+        } else {
+          onOpenChange(false)
+          onAction(Action.Delete(item.id))
+        }
     }
   }
 
@@ -197,28 +198,19 @@ private fun DashboardItem(
     )
   }
 
-  if (showDeleteDialog) {
-    AktualAlertDialog(onDismissRequest = { showDeleteDialog = false }) {
-      DeleteReportDialogContent(
-        name = item.name,
-        onConfirm = {
-          showDeleteDialog = false
-          onOpenChange(false)
-          onAction(Action.Delete(item.id))
-        },
-        onDismiss = { showDeleteDialog = false },
-        onDeleteReport =
-          if (item.hasSavedReport(chartData)) {
-            {
-              showDeleteDialog = false
-              onOpenChange(false)
-              onAction(Action.DeleteSavedReport(item))
-            }
-          } else {
-            null
-          },
-      )
-    }
+  if (showDeleteSheet) {
+    DeleteReportSheet(
+      name = item.name,
+      onRemove = {
+        onOpenChange(false)
+        onAction(Action.Delete(item.id))
+      },
+      onDeleteReport = {
+        onOpenChange(false)
+        onAction(Action.DeleteSavedReport(item))
+      },
+      onDismiss = { showDeleteSheet = false },
+    )
   }
 }
 
@@ -462,45 +454,6 @@ internal fun DashboardChart(data: ChartData, fillHeight: Boolean, onAction: OnAc
 private fun DashboardItem.hasSavedReport(chartData: ChartData?): Boolean =
   meta is CustomReportMeta && (chartData as? UnsupportedData)?.reason != MissingReport
 
-// With [onDeleteReport], the confirm button only removes the widget, and another deletes the saved
-// report
-@Composable
-private fun DeleteReportDialogContent(
-  name: String?,
-  onConfirm: () -> Unit,
-  onDismiss: () -> Unit,
-  onDeleteReport: (() -> Unit)? = null,
-) =
-  AktualAlertDialogContent(
-    title =
-      if (name.isNullOrBlank()) {
-        Strings.reportsDashboardDeleteReportUntitled
-      } else {
-        Strings.commonDeleteTitle(name)
-      },
-    highlight = colors.errorText,
-    buttons = {
-      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
-      if (onDeleteReport == null) {
-        DialogTextButton(
-          kind = Destructive,
-          text = Strings.commonDelete,
-          onClick = onConfirm,
-        )
-      } else {
-        DialogTextButton(text = Strings.reportsDashboardDeleteReportRemove, onClick = onConfirm)
-        DialogTextButton(
-          kind = Destructive,
-          text = Strings.reportsDashboardDeleteReportSaved,
-          onClick = onDeleteReport,
-        )
-      }
-    },
-    content = {
-      if (onDeleteReport != null) Text(Strings.reportsDashboardDeleteReportSavedMessage)
-    },
-  )
-
 @Preview
 @Composable
 private fun PreviewReportDashboardItem(
@@ -525,26 +478,6 @@ private fun PreviewReportDashboardItem(
       }
     }
   }
-
-@Preview
-@Composable
-private fun PreviewDeleteReportDialog(
-  @PreviewParameter(DeleteReportDialogProvider::class) params: ColorParams<String?>,
-) =
-  PreviewWithColorParams(params) {
-    DeleteReportDialogContent(name = params.data, onConfirm = {}, onDismiss = {})
-  }
-
-@Preview
-@Composable
-private fun PreviewDeleteSavedReportDialog(
-  @PreviewParameter(ColorParameters::class) colors: Colors,
-) =
-  PreviewWithColors(colors) {
-    DeleteReportDialogContent(name = null, onConfirm = {}, onDismiss = {}, onDeleteReport = {})
-  }
-
-private class DeleteReportDialogProvider : ColorParamsProvider<String?>("Net worth", null)
 
 private data class DashboardItemParams(val item: DashboardItem, val chartData: ChartData?)
 

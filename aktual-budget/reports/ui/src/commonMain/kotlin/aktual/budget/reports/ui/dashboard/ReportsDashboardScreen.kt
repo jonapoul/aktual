@@ -135,6 +135,12 @@ fun ReportsDashboardScreen(
 
   LaunchedEffect(viewModel) { viewModel.createReportEvents.collect(toCreateReport::invoke) }
 
+  LaunchedEffect(viewModel) {
+    viewModel.events.collect { event ->
+      snackbars.show { showEvent(event, onUndo = viewModel::undoDelete) }
+    }
+  }
+
   fun pin(id: WidgetId) {
     viewModel.pinReport(id)
     snackbars.show(key = PINNED_SNACKBAR) { showSuccessSnackbar(pinnedMessage) }

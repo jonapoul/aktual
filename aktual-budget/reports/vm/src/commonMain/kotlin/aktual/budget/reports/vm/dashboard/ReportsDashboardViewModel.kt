@@ -26,10 +26,14 @@ import aktual.budget.reports.vm.SpendingReportMeta
 import aktual.budget.reports.vm.SummaryFontSizeMode
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.UnsupportedReportMeta
+import aktual.budget.reports.vm.dashboard.ReportsDashboardEvent.RemoveFailed
+import aktual.budget.reports.vm.dashboard.ReportsDashboardEvent.RestoreFailed
 import aktual.budget.reports.vm.pinned.PinnedReports
 import aktual.budget.reports.vm.pinned.PinnedReports.Companion.MAX_PINNED_REPORTS
 import aktual.budget.reports.vm.search.ReportsSearch
 import aktual.budget.reports.vm.search.SearchReportsState
+import aktual.core.utils.runSuspendCatching
+import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -52,8 +56,11 @@ import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -78,10 +85,19 @@ internal constructor(
   customReportsDao: CustomReportsDao,
   search: ReportsSearch,
   private val preferences: ReportPreferences,
+  private val budgetScope: BudgetCoroutineScope,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val createReportChannel = Channel<DashboardPageId>()
   val createReportEvents: Flow<DashboardPageId> = createReportChannel.receiveAsFlow()
+
+  private val mutableEvents =
+    MutableSharedFlow<ReportsDashboardEvent>(
+      replay = 0,
+      extraBufferCapacity = 1,
+      onBufferOverflow = DROP_OLDEST,
+    )
+  val events: SharedFlow<ReportsDashboardEvent> = mutableEvents.asSharedFlow()
 
   private val mutableQuery = MutableStateFlow("")
   val query: StateFlow<String> = mutableQuery
@@ -216,7 +232,28 @@ internal constructor(
 
   fun deleteReport(id: WidgetId) {
     log.d { "Deleting report $id" }
-    viewModelScope.launch { sync.deleteWidget(id) }
+    viewModelScope.launch {
+      runSuspendCatching {
+        sync.deleteWidget(id)
+        mutableEvents.tryEmit(ReportsDashboardEvent.Removed(id))
+      }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed deleting report $id" }
+          mutableEvents.tryEmit(RemoveFailed)
+        }
+    }
+  }
+
+  // The undo snackbar can outlive this screen, so the restore can't be tied to viewModelScope
+  fun undoDelete(id: WidgetId) {
+    log.d { "Restoring report $id" }
+    budgetScope.launch {
+      runSuspendCatching { sync.restoreWidget(id) }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed restoring report $id" }
+          mutableEvents.tryEmit(RestoreFailed)
+        }
+    }
   }
 
   // Deletes the saved custom report, and takes this widget off the dashboard with it
