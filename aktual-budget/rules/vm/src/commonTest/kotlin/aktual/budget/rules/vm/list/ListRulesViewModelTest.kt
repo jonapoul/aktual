@@ -3,9 +3,14 @@ package aktual.budget.rules.vm.list
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.Rules
 import aktual.budget.db.buildDatabase
+import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.DatabaseTables.RULES
+import aktual.budget.db.dao.PayeeDao
+import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.db.dao.RulesDao
+import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.db.dao.SyncDao
+import aktual.budget.db.withoutResult
 import aktual.budget.model.BudgetId
 import aktual.budget.model.Condition
 import aktual.budget.model.Field
@@ -21,14 +26,17 @@ import aktual.budget.rules.domain.RulesLoaderImpl
 import aktual.budget.rules.domain.RulesWriterImpl
 import aktual.budget.rules.vm.RuleSearchText
 import aktual.budget.rules.vm.list.ListRulesEvent.DeleteFailed
+import aktual.budget.rules.vm.list.ListRulesEvent.LinkedToSchedule
 import aktual.budget.rules.vm.list.ListRulesEvent.RestoreFailed
 import aktual.budget.rules.vm.list.ListRulesState.Failure
 import aktual.budget.rules.vm.list.ListRulesState.Loading
 import aktual.budget.rules.vm.list.ListRulesState.Success
+import aktual.budget.schedules.domain.SchedulesLoaderImpl
 import aktual.budget.utils.BudgetSync
 import aktual.core.l10n.StringLookup
 import aktual.di.BudgetCoroutineScope
 import aktual.test.TestBudgetSync
+import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import aktual.test.runDatabaseTest
 import aktual.test.viewModelContext
@@ -49,9 +57,11 @@ import kotlin.time.Clock
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -323,6 +333,37 @@ class ListRulesViewModelTest {
   }
 
   @Test
+  fun `A schedule's rule isn't deleted and says why`() = runDatabaseTest { scope ->
+    insertRule(id = "a", conditions = listOf(notesDoNotContain("a")))
+    insertSchedule(id = "s", rule = "a")
+    val sync = TestBudgetSync()
+    val viewModel = createViewModel(scope, sync = sync)
+
+    viewModel.events.test {
+      viewModel.delete(RuleId("a"))
+      assertThat(awaitItem()).isEqualTo(LinkedToSchedule)
+    }
+
+    assertThat(sync.changes).isEmpty()
+    viewModel.state.test {
+      awaitRules("a")
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `A deleted schedule's rule can be deleted`() = runDatabaseTest { scope ->
+    insertRule(id = "a", conditions = listOf(notesDoNotContain("a")))
+    insertSchedule(id = "s", rule = "a", tombstone = true)
+    val viewModel = createViewModel(scope)
+
+    viewModel.events.test {
+      viewModel.delete(RuleId("a"))
+      assertThat(awaitItem()).isEqualTo(ListRulesEvent.Deleted(RuleId("a")))
+    }
+  }
+
+  @Test
   fun `A failed undo says so`() = runDatabaseTest { scope ->
     val viewModel = createViewModel(scope, sync = FakeSync { error("sync failed") })
 
@@ -375,6 +416,22 @@ class ListRulesViewModelTest {
         ),
       )
 
+  private suspend fun BudgetDatabase.insertSchedule(
+    id: String,
+    rule: String,
+    tombstone: Boolean = false,
+  ) = schedulesQueries.withoutResult {
+    insert(
+      id = ScheduleId(id),
+      rule = RuleId(rule),
+      active = true,
+      completed = false,
+      posts_transaction = false,
+      tombstone = tombstone,
+      name = id,
+    )
+  }
+
   private fun BudgetDatabase.createViewModel(
     scope: TestScope,
     payee: PayeeId? = null,
@@ -386,6 +443,18 @@ class ListRulesViewModelTest {
       savedState = savedState,
       loader = RulesLoaderImpl(RulesDao(this)),
       writer = RulesWriterImpl(RulesDao(this), sync),
+      schedulesLoader =
+        SchedulesLoaderImpl(
+          scheduleDao = ScheduleDao(this),
+          accountDao = AccountDao(this),
+          payeeDao = PayeeDao(this),
+          preferencesDao =
+            PreferencesDao(
+              this,
+              TestCoroutineContexts(StandardTestDispatcher(scope.testScheduler)),
+            ),
+          calendar = { LocalDate(2026, 4, 1) },
+        ),
       searchText = RuleSearchText(FakeNameFetcher, FakeStringLookup),
       nameFetcher = FakeNameFetcher,
       budgetScope = BudgetCoroutineScope(scope),

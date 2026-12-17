@@ -9,5 +9,7 @@ sealed interface ListRulesEvent {
 
   data object DeleteFailed : ListRulesEvent
 
+  data object LinkedToSchedule : ListRulesEvent
+
   data object RestoreFailed : ListRulesEvent
 }

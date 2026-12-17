@@ -5,6 +5,7 @@ import aktual.budget.rules.vm.list.ListRulesEvent
 import aktual.core.l10n.Res
 import aktual.core.l10n.common_undo
 import aktual.core.l10n.rules_delete_failed
+import aktual.core.l10n.rules_delete_linked_to_schedule
 import aktual.core.l10n.rules_deleted
 import aktual.core.l10n.rules_restore_failed
 import aktual.core.ui.showErrorSnackbar
@@ -16,6 +17,7 @@ internal suspend fun SnackbarHostState.showEvent(event: ListRulesEvent, onUndo: 
   when (event) {
     is Deleted -> showDeleted(event, onUndo)
     DeleteFailed -> showErrorSnackbar(getString(Res.string.rules_delete_failed))
+    LinkedToSchedule -> showErrorSnackbar(getString(Res.string.rules_delete_linked_to_schedule))
     RestoreFailed -> showErrorSnackbar(getString(Res.string.rules_restore_failed))
   }
 }
