@@ -7,6 +7,7 @@ import aktual.budget.budgeting.vm.GroupRow
 import aktual.budget.budgeting.vm.MonthBudget
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
+import aktual.budget.model.GoalStatus
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.AlertTriangle
 import aktual.core.icons.CheveronDown
@@ -677,7 +678,11 @@ private fun CategoryItem(
           .clickable(onClickLabel = balanceLabel, role = Button, onClick = onBalance),
       contentAlignment = CenterEnd,
     ) {
-      BalancePill(balance = category.balance, carryover = category.carryover)
+      BalancePill(
+        balance = category.balance,
+        carryover = category.carryover,
+        goal = category.goalStatus(),
+      )
     }
   }
 }
@@ -698,7 +703,7 @@ private fun IncomeItem(
     AmountText(
       amount = category.spent,
       modifier = Modifier.width(BudgetDS.balanceWidth),
-      color = if (category.spent > Zero) colors.numberPositive else colors.tableText,
+      color = category.receivedColor(),
       includeSign = true,
     )
   }
@@ -790,11 +795,25 @@ internal fun AmountText(
 
 // packages/desktop-client/src/components/budget/BalanceWithCarryover.tsx
 @Composable
-internal fun BalancePill(balance: Amount, carryover: Boolean, modifier: Modifier = Modifier) {
-  val pill = balanceColors(balance)
-  val rollsOver = Strings.budgetingRollsOver
+internal fun BalancePill(
+  balance: Amount,
+  carryover: Boolean,
+  modifier: Modifier = Modifier,
+  goal: GoalStatus? = null,
+) {
+  val pill = balanceColors(balance, goal)
+  val states =
+    listOfNotNull(
+      goal?.let {
+        if (it.isFunded) Strings.budgetingGoalStateFunded else Strings.budgetingGoalStateUnderfunded
+      },
+      if (carryover) Strings.budgetingRollsOver else null,
+    )
   Chip(
-    modifier = modifier.semantics { if (carryover) stateDescription = rollsOver },
+    modifier =
+      modifier.semantics {
+        if (states.isNotEmpty()) stateDescription = states.joinToString()
+      },
     colors = pill,
     size = Small,
     textStyle = TabularFigures.copy(fontSize = textSizes.smallPlus, fontWeight = Medium),
@@ -813,10 +832,12 @@ internal fun BalancePill(balance: Amount, carryover: Boolean, modifier: Modifier
 
 @Composable
 @ReadOnlyComposable
-internal fun balanceColors(balance: Amount): ChipColors =
+internal fun balanceColors(balance: Amount, goal: GoalStatus? = null): ChipColors =
   when {
-    balance > Zero -> ChipColors(colors.noticeBackground, colors.noticeText)
     balance < Zero -> ChipColors(colors.errorBackground, colors.errorText)
+    goal?.isFunded == true -> ChipColors(colors.noticeBackground, goal.color())
+    goal != null -> ChipColors(colors.warningBackground, goal.color())
+    balance > Zero -> ChipColors(colors.noticeBackground, colors.noticeText)
     else -> ChipColors(colors.pillBackground, colors.pillText)
   }
 

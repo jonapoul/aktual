@@ -658,6 +658,7 @@ internal suspend fun SnackbarHostState.showUpdated(onUndo: () -> Unit) {
 private class BudgetStateProvider :
   ColorParamsProvider<BudgetState>(
     PREVIEW_ENVELOPE,
+    PREVIEW_ENVELOPE.withPreviewGoals(),
     PREVIEW_TRACKING,
     PREVIEW_EMPTY,
     Loading,
@@ -677,6 +678,7 @@ private class BudgetColumnsProvider :
   ColorParamsProvider<BudgetState>(
     previewColumns(count = 1),
     previewColumns(count = 2),
+    previewColumns(count = 2).withPreviewGoals(),
     previewColumns(count = 4),
     previewColumns(count = 3, type = Tracking),
   )

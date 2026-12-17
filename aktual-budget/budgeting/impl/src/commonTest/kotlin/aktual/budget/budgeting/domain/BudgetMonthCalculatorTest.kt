@@ -7,7 +7,9 @@ import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.db.dao.TransactionDao
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
+import aktual.budget.model.Goal
 import aktual.budget.model.SyncedPrefKey
+import aktual.budget.model.SyncedPrefKey.FeatureFlag
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
 import aktual.test.assertThatNextEmissionIsEqualTo
@@ -90,6 +92,37 @@ internal class BudgetMonthCalculatorTest {
         cancelAndIgnoreRemainingEvents()
       }
     }
+
+  @Test
+  fun `Goals only show with goal templates on`() = runCalculatorTest { calculator, database ->
+    calculator.observe(YearMonth(2026, 4)).test {
+      assertThatNextEmission()
+        .transform { month -> month.categories.associate { it.name to it.goal } }
+        .isEqualTo(mapOf("Food" to null, "Salary" to null))
+
+      database.preferences(this@runCalculatorTest)[FeatureFlag.GoalTemplates] = "true"
+
+      // Envelope budgets ignore goals on income
+      assertThatNextEmission()
+        .transform { month -> month.categories.associate { it.name to it.goal } }
+        .isEqualTo(mapOf("Food" to Goal(Amount(36_000L), isLongTerm = false), "Salary" to null))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Tracking budgets have goals on income`() = runCalculatorTest { calculator, database ->
+    val preferences = database.preferences(this)
+    preferences[SyncedPrefKey.Global.BudgetType] = "tracking"
+    preferences[FeatureFlag.GoalTemplates] = "true"
+
+    calculator.observe(YearMonth(2026, 3)).test {
+      assertThatNextEmission()
+        .transform { month -> month.categories.associate { it.name to it.goal } }
+        .isEqualTo(mapOf("Food" to null, "Salary" to Goal(Amount(310_000L), isLongTerm = true)))
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
 
   @Test
   fun `Envelope range matches each month on its own`() = runCalculatorTest { calculator, _ ->
@@ -268,15 +301,16 @@ internal class BudgetMonthCalculatorTest {
           ('t7', 'on', NULL, -1200, 20260404, 0)
         """,
         """
-        INSERT INTO zero_budgets(id, month, category, amount) VALUES
-          ('202603-food', 202603, 'food', 40000),
-          ('202604-food', 202604, 'food', 30000),
-          ('202604-old', 202604, 'old', 99900)
+        INSERT INTO zero_budgets(id, month, category, amount, goal) VALUES
+          ('202603-food', 202603, 'food', 40000, NULL),
+          ('202604-food', 202604, 'food', 30000, 36000),
+          ('202604-old', 202604, 'old', 99900, NULL),
+          ('202604-salary', 202604, 'salary', 0, 50000)
         """,
         """
-        INSERT INTO reflect_budgets(id, month, category, amount) VALUES
-          ('202603-food', 202603, 'food', 45000),
-          ('202603-salary', 202603, 'salary', 280000)
+        INSERT INTO reflect_budgets(id, month, category, amount, goal, long_goal) VALUES
+          ('202603-food', 202603, 'food', 45000, NULL, NULL),
+          ('202603-salary', 202603, 'salary', 280000, 310000, 1)
         """,
         "INSERT INTO zero_budget_months(id, buffered) VALUES ('2026-03', 100000)",
       )

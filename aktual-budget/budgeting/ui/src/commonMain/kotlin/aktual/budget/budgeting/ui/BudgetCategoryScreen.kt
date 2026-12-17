@@ -334,7 +334,15 @@ private fun MonthCard(
           fontSize = textSizes.smallPlus,
           color = colors.textTertiary,
         )
-        BalancePill(balance = month.balance, carryover = month.carryover)
+        BalancePill(
+          balance = month.balance,
+          carryover = month.carryover,
+          goal =
+            month.goal?.status(
+              budgeted = month.budgeted,
+              balance = if (isIncome) month.spent else month.balance,
+            ),
+        )
       }
     }
   }

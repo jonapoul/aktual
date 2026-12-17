@@ -47,13 +47,25 @@ GROUP BY c.id, month;
 
 -- packages/loot-core/src/server/sheet.ts loadUserBudgets()
 zeroBudgets:
-SELECT b.month, c.id AS category, b.amount, IFNULL(b.carryover, 0) = 1 AS carryover
+SELECT
+  b.month,
+  c.id AS category,
+  b.amount,
+  IFNULL(b.carryover, 0) = 1 AS carryover,
+  b.goal,
+  IFNULL(b.long_goal, 0) = 1 AS long_goal
 FROM zero_budgets b
 JOIN categories c ON c.id = b.category AND c.tombstone = 0
 WHERE b.month >= :start AND b.month <= :end;
 
 reflectBudgets:
-SELECT b.month, c.id AS category, b.amount, IFNULL(b.carryover, 0) = 1 AS carryover
+SELECT
+  b.month,
+  c.id AS category,
+  b.amount,
+  IFNULL(b.carryover, 0) = 1 AS carryover,
+  b.goal,
+  IFNULL(b.long_goal, 0) = 1 AS long_goal
 FROM reflect_budgets b
 JOIN categories c ON c.id = b.category AND c.tombstone = 0
 WHERE b.month >= :start AND b.month <= :end;

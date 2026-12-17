@@ -10,6 +10,7 @@ import aktual.budget.db.withResult
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryId
+import aktual.budget.model.Goal
 import aktual.core.utils.CoroutineContexts
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
@@ -38,6 +39,7 @@ data class CategoryBudget(
   val category: CategoryId,
   val amount: Amount,
   val carryover: Boolean,
+  val goal: Goal? = null,
 )
 
 // The stored values of one budget row
@@ -204,12 +206,15 @@ class BudgetDao(database: BudgetDatabase, private val contexts: CoroutineContext
     category: CategoryId,
     amount: Amount?,
     carryover: Boolean,
+    goal: Long?,
+    isLongGoal: Boolean,
   ) =
     CategoryBudget(
       month = requireNotNull(month),
       category = category,
       amount = amount ?: Zero,
       carryover = carryover,
+      goal = goal?.let { Goal(Amount(it), isLongGoal) },
     )
 }
 

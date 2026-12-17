@@ -118,6 +118,7 @@ internal constructor(
                 spent = details.spent,
                 balance = details.balance,
                 carryover = details.carryover,
+                goal = details.goal,
               )
             }
         }

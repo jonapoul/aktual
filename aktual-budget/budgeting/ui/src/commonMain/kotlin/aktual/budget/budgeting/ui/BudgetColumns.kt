@@ -240,6 +240,7 @@ private fun LazyListScope.budgetColumns(
               month = column.month,
               category = month,
               type = state.type,
+              toBudget = column.budget?.toBudget,
               onAction = onAction,
             )
           }
@@ -317,7 +318,7 @@ private fun LazyListScope.incomeColumns(
           } else {
             Spacer(modifier = Modifier.weight(1f))
           }
-          IncomeReceived(received = month.spent, bold = false)
+          IncomeReceived(received = month.spent, bold = false, color = month.receivedColor())
         }
       }
     }
@@ -606,8 +607,10 @@ private fun RowScope.BalanceCell(
   month: YearMonth,
   category: CategoryRow,
   type: BudgetType,
+  toBudget: Amount?,
   onAction: OnAction<BudgetAction>,
 ) {
+  val goal = category.goalStatus()
   var expanded by remember { mutableStateOf(false) }
   Box(
     modifier =
@@ -619,11 +622,18 @@ private fun RowScope.BalanceCell(
         ),
     contentAlignment = CenterEnd,
   ) {
-    BalancePill(balance = category.balance, carryover = category.carryover)
+    BalancePill(balance = category.balance, carryover = category.carryover, goal = goal)
     // Only composed while open, as every cell has one
     if (expanded) {
       AktualDropdownMenu(expanded = true, onDismissRequest = { expanded = false }) {
-        balanceActions(month, category, type, onAction).fastForEach { action ->
+        if (goal != null) {
+          GoalSection(
+            modifier = Modifier.padding(horizontal = Dimens.Large, vertical = Dimens.Medium),
+            status = goal,
+          )
+          HorizontalDivider()
+        }
+        balanceActions(month, category, type, toBudget, onAction).fastForEach { action ->
           AktualDropdownMenuItem(
             text = action.label,
             onClick = {
@@ -638,11 +648,15 @@ private fun RowScope.BalanceCell(
 }
 
 @Composable
-private fun RowScope.IncomeReceived(received: Amount, bold: Boolean) {
+private fun RowScope.IncomeReceived(
+  received: Amount,
+  bold: Boolean,
+  color: Color = if (received > Zero) colors.numberPositive else colors.tableText,
+) {
   Spacer(modifier = Modifier.weight(1f))
   AmountCell(
     amount = received,
-    color = if (received > Zero) colors.numberPositive else colors.tableText,
+    color = color,
     bold = bold,
     includeSign = true,
   )

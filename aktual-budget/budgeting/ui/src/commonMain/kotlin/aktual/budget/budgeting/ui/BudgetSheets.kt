@@ -122,11 +122,7 @@ internal fun BudgetSheets(
 
     is BalanceSheet ->
       budget.category(request.category)?.let { category ->
-        MenuSheet(
-          title = Strings.budgetingEditTitle(category.name, month.stringLong()),
-          items = balanceActions(month, category, state.type, onAction),
-          onDismiss = onDismiss,
-        )
+        BalanceMenuSheet(month, budget, category, state.type, onAction, onDismiss)
       }
 
     is TransferSheet ->
@@ -205,6 +201,31 @@ private fun ConfirmMonthDialog(
     },
     content = { Text(Strings.budgetingMonthConfirm(month.stringLong())) },
   )
+
+@Composable
+private fun BalanceMenuSheet(
+  month: YearMonth,
+  budget: MonthBudget,
+  category: CategoryRow,
+  type: BudgetType,
+  onAction: OnAction<BudgetAction>,
+  onDismiss: () -> Unit,
+) {
+  val goal = category.goalStatus()
+  MenuSheet(
+    title = Strings.budgetingEditTitle(category.name, month.stringLong()),
+    items = balanceActions(month, category, type, budget.toBudget, onAction),
+    onDismiss = onDismiss,
+    header = {
+      if (goal != null) {
+        GoalSection(
+          modifier = Modifier.padding(horizontal = Dimens.Huge).padding(bottom = Dimens.Large),
+          status = goal,
+        )
+      }
+    },
+  )
+}
 
 @Composable
 private fun TransferBalanceSheet(
@@ -343,6 +364,7 @@ internal fun balanceActions(
   month: YearMonth,
   category: CategoryRow,
   type: BudgetType,
+  toBudget: Amount?,
   onAction: OnAction<BudgetAction>,
 ): ImmutableList<MenuItem> = buildList {
   if (type == Envelope && category.balance > Zero) {
@@ -357,6 +379,14 @@ internal fun balanceActions(
       label = Strings.budgetingBalanceCover,
       onClick = { onAction(OpenSheet(SheetRequest.CoverSheet(month, category.id))) },
       opensSheet = true,
+    )
+  }
+  val fundable = category.goalStatus()?.fundableFrom(toBudget) ?: Zero
+  if (fundable > Zero) {
+    +MenuItem(
+      label = Strings.budgetingGoalFund,
+      trailing = fundable.formattedString(),
+      onClick = { onAction(TransferAvailable(month, fundable.toInputText(), category.id)) },
     )
   }
   +MenuItem(
@@ -448,6 +478,7 @@ private fun MenuSheet(
   items: ImmutableList<MenuItem>,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
+  header: @Composable () -> Unit = {},
 ) {
   HostedSheet(onDismiss = onDismiss) {
     Text(
@@ -456,6 +487,7 @@ private fun MenuSheet(
       style = typography.headlineSmall,
     )
     Column(modifier = Modifier.verticalScrollWithBar()) {
+      header()
       for (item in items) {
         val color = if (item.isDestructive) colors.errorText else Unspecified
         BottomSheetListItem(
@@ -489,13 +521,17 @@ private fun MonthBudget.pickOptions(
   toBudgetIf: ((Amount) -> Boolean)? = null,
   filter: (CategoryRow) -> Boolean,
 ): ImmutableList<PickOption> = buildList {
-  val toBudget = (summary as? Envelope)?.toBudget
-  if (toBudget != null && toBudgetIf?.invoke(toBudget) == true) {
-    +PickOption(id = null, name = Strings.commonToBudget, balance = toBudget)
+  val available = toBudget
+  if (available != null && toBudgetIf?.invoke(available) == true) {
+    +PickOption(id = null, name = Strings.commonToBudget, balance = available)
   }
   expenseCategories().filter(filter).forEach { +PickOption(it.id, it.name, it.balance) }
 }
   .toImmutableList()
+
+// Tracking budgets have nothing left to budget
+internal val MonthBudget.toBudget: Amount?
+  get() = (summary as? Envelope)?.toBudget
 
 private fun MonthBudget.expenseCategories(): List<CategoryRow> = groups.flatMap { it.categories }
 
@@ -622,7 +658,7 @@ private fun BudgetSummary.rows(): List<Pair<String, Amount>> =
   }
 
 @Composable
-private fun SummaryRow(label: String, amount: Amount, bold: Boolean = false) {
+internal fun SummaryRow(label: String, amount: Amount, bold: Boolean = false) {
   Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
     Text(text = label, fontSize = textSizes.medium, color = colors.textTertiary)
     Text(
