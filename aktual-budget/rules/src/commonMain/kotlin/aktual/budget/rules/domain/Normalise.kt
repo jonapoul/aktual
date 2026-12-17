@@ -26,7 +26,7 @@ fun likePatternToRegex(pattern: String): Regex {
 // getNormalisedString in packages/loot-core/src/shared/normalisation.ts
 fun normalise(value: String): String {
   var lower = value.lowercase()
-  for ((from, to) in LETTER_REPLACEMENTS) lower = lower.replace(from, to)
+  for ([from, to] in LETTER_REPLACEMENTS) lower = lower.replace(from, to)
   return stripDiacritics(lower)
 }
 

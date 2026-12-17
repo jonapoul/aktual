@@ -120,7 +120,7 @@ fun SnackbarsHost(snackbars: Snackbars, modifier: Modifier = Modifier) =
 @Composable
 fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
   val visuals = data.visuals
-  val (border, background, content) =
+  val [border, background, content] =
     with(colors) {
       when ((visuals as? SeveritySnackbarVisuals)?.severity) {
         Success -> Triple(success, noticeBackground, legibleOn(noticeBackground, noticeTextDark))

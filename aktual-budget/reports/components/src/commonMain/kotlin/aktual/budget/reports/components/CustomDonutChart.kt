@@ -432,11 +432,11 @@ private class DonutSlices(
     // The model can briefly hold more entries than the slices while new data loads
     val i = index % colors.size
     val amount = emphasis.getOrNull(i)?.value ?: 0f
-    cache[i]?.let { (cached, slice) -> if (cached == amount) return slice }
+    cache[i]?.let { [cached, slice] -> if (cached == amount) return slice }
     val slice =
       PieChart.Slice(
         fill = Fill(colors[i].copy(alpha = sliceAlpha(amount, fadeOthers))),
-        label = labels[i]?.let { (usual, bold) -> if (amount > HALF) bold else usual },
+        label = labels[i]?.let { [usual, bold] -> if (amount > HALF) bold else usual },
       )
     cache[i] = amount to slice
     return slice

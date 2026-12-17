@@ -92,7 +92,7 @@ internal class CategoryOrderTest {
 
   @Test
   fun `Moving a category to another group writes its group and sort order`() = runOrderTest {
-    val (group1, group2, income) = order.load()
+    val [group1, group2, income] = order.load()
     val moved = group1.categories.first()
     order.save(
       listOf(
@@ -111,7 +111,7 @@ internal class CategoryOrderTest {
 
   @Test
   fun `Reordering groups writes the moved group`() = runOrderTest {
-    val (group1, group2, income) = order.load()
+    val [group1, group2, income] = order.load()
     order.save(listOf(group2, group1, income))
 
     assertThat(syncCalls.single())
@@ -130,7 +130,7 @@ internal class CategoryOrderTest {
       isIncome = isIncome,
       isHidden = false,
       categories =
-        categories.map { (category, label) -> OrderedCategory(category, label, isHidden = false) },
+        categories.map { [category, label] -> OrderedCategory(category, label, isHidden = false) },
     )
 
   private class OrderTestScope(database: BudgetDatabase, private val syncDao: SyncDao) :

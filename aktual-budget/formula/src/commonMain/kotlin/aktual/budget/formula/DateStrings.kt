@@ -27,7 +27,7 @@ private data class TimeParts(val hours: Double, val minutes: Double, val seconds
 internal fun dateStringToNumber(text: String): Double? {
   for (dateFormat in DATE_FORMATS) {
     for (timeFormat in TIME_FORMATS) {
-      val (date, time) = parseSingleFormat(text, dateFormat, timeFormat) ?: continue
+      val [date, time] = parseSingleFormat(text, dateFormat, timeFormat) ?: continue
       val days = date?.let {
         LocalDate(it.year, it.month, it.day).toEpochDays() - EPOCH.toEpochDays()
       }
@@ -43,7 +43,7 @@ private fun parseSingleFormat(
   dateFormat: String,
   timeFormat: String,
 ): Pair<DateParts?, TimeParts?>? {
-  val (rawDate, time) = parseDateTime(text, dateFormat, timeFormat) ?: return null
+  val [rawDate, time] = parseDateTime(text, dateFormat, timeFormat) ?: return null
   val date = rawDate?.withFullYear() ?: return null to time
   return if (date.isValid()) date to time else null
 }

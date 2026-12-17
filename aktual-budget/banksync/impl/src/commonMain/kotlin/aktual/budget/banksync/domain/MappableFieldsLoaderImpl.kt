@@ -37,7 +37,7 @@ class MappableFieldsLoaderImpl(private val dao: BankSyncDao) : MappableFieldsLoa
  * fields are looked up through nested objects, though the import only reads top-level ones.
  */
 fun mappableFields(transaction: JsonObject): Map<MappedField, List<FieldExample>> =
-  MAPPABLE_FIELDS.mapValues { (_, fields) ->
+  MAPPABLE_FIELDS.mapValues { [_, fields] ->
     fields.mapNotNull { field ->
       transaction.byPath(field)?.let { value -> FieldExample(field, value.example()) }
     }

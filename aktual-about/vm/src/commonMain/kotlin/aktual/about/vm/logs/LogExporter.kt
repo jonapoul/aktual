@@ -23,7 +23,7 @@ internal class LogExporter(private val repository: LogsRepository) {
       when (scope) {
         Shown -> shown.joinToString(separator = "") { LogFileFormat.format(it) + "\n" }
         is Day -> repository.read(listOf(scope.date))
-        LastWeek -> repository.read(datesSince(today.minus(DatePeriod(days = LAST_WEEK_DAYS - 1))))
+        LastWeek -> repository.read(datesSince(today - DatePeriod(days = LAST_WEEK_DAYS - 1)))
         All -> repository.read(datesSince(cutoff = null))
       }
 

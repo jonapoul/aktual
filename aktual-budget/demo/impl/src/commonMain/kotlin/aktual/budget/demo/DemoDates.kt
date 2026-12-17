@@ -113,7 +113,7 @@ private suspend fun SqlDriver.shiftRuleDates(period: DatePeriod) {
       )
       .await()
 
-  for ((id, conditions) in rules) {
+  for ([id, conditions] in rules) {
     val shifted = shiftConditions(conditions, period)
     if (shifted == conditions) continue
     execute(
@@ -145,7 +145,7 @@ private fun JsonElement.shiftDateCondition(period: DatePeriod): JsonElement {
       // A recurring config
       is JsonObject ->
         JsonObject(
-          value.mapValues { (key, v) ->
+          value.mapValues { [key, v] ->
             if (key in RECUR_DATE_KEYS && v is JsonPrimitive) v.shiftDate(period) else v
           },
         )

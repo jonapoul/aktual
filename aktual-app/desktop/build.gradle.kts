@@ -175,6 +175,8 @@ dependencies {
   implementation(project(":aktual-logging"))
   implementation(project(":aktual-prefs:components"))
   implementation(libs.androidx.lifecycle.viewmodel)
+  implementation(libs.compose.foundation)
+  implementation(libs.compose.ui)
   implementation(libs.kotlinx.coroutines.swing)
   implementation(libs.metrox.viewmodel)
   implementation(libs.metrox.viewmodel.compose)

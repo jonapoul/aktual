@@ -81,12 +81,12 @@ class SyncDao(
     updatedClockTimestamp: Timestamp? = null,
   ): ApplyResult {
     val compared = compareMessages(envelopes)
-    val sorted = compared.sortedBy { (envelope, _) -> envelope.timestamp.toString() }
+    val sorted = compared.sortedBy { [envelope, _] -> envelope.timestamp.toString() }
     val affectedTables = mutableSetOf<String>()
     var merkle = currentMerkle
 
     database.transaction {
-      for ((envelope, isOld) in sorted) {
+      for ([envelope, isOld] in sorted) {
         val msg = envelope.content
 
         if (!isOld) {

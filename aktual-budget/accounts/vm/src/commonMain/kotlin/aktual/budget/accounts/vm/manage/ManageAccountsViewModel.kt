@@ -184,7 +184,7 @@ internal constructor(
   ): Success {
     val groups = groupRows.map { AccountGroupItem(it.id, it.name.orEmpty()) }
     val accounts = rows.map { it.toAccount() }
-    val (closed, open) = rows.zip(accounts).partition { (row, _) -> row.closed == true }
+    val [closed, open] = rows.zip(accounts).partition { [row, _] -> row.closed == true }
     val openAccounts = open.map { it.second }
     return Success(
       onBudget = section(openAccounts.filter { !it.offBudget }, groups),

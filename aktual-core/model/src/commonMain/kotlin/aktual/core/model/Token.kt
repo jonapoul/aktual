@@ -11,7 +11,7 @@ value class Token(val value: String) {
   val isApiKey: Boolean
     get() = value.startsWith(API_KEY_PREFIX)
 
-  private companion object {
-    const val API_KEY_PREFIX = "actual_"
+  companion object {
+    private const val API_KEY_PREFIX = "actual_"
   }
 }

@@ -488,13 +488,13 @@ private val AutoScrollSpeed = 1000.dp
 private val PageListStatesSaver: Saver<MutableMap<String, LazyListState>, Any> =
   mapSaver(
     save = { states ->
-      states.mapValues { (_, state) ->
+      states.mapValues { [_, state] ->
         intArrayOf(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
       }
     },
     restore = { saved ->
-      saved.mapValuesTo(mutableMapOf()) { (_, value) ->
-        val (index, offset) = value as? IntArray ?: return@mapValuesTo LazyListState()
+      saved.mapValuesTo(mutableMapOf()) { [_, value] ->
+        val [index, offset] = value as? IntArray ?: return@mapValuesTo LazyListState()
         LazyListState(index, offset)
       }
     },
@@ -502,9 +502,9 @@ private val PageListStatesSaver: Saver<MutableMap<String, LazyListState>, Any> =
 
 private val PageScrollStatesSaver: Saver<MutableMap<String, ScrollState>, Any> =
   mapSaver(
-    save = { states -> states.mapValues { (_, state) -> state.value } },
+    save = { states -> states.mapValues { [_, state] -> state.value } },
     restore = { saved ->
-      saved.mapValuesTo(mutableMapOf()) { (_, value) -> ScrollState(value as? Int ?: 0) }
+      saved.mapValuesTo(mutableMapOf()) { [_, value] -> ScrollState(value as? Int ?: 0) }
     },
   )
 

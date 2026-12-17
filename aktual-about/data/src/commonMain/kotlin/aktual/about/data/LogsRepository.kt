@@ -75,7 +75,7 @@ internal constructor(
         offset = 0L
       }
       if (size > offset || first) {
-        val (text, read) = readFrom(path, offset)
+        val [text, read] = readFrom(path, offset)
         // Nothing new until the logger finishes its current line
         if (read > 0 || first) {
           offset += read

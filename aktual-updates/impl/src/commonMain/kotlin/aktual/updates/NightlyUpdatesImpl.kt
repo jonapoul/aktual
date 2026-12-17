@@ -54,7 +54,7 @@ internal constructor(
     .getOrNull()
 
   private suspend fun findNewer(): NightlyBuild? {
-    val (user, repo) = buildConfig.repoName.split("/")
+    val [user, repo] = buildConfig.repoName.split("/")
     val run =
       githubApi
         .getWorkflowRuns(user, repo, WORKFLOW, branch = BRANCH, status = SUCCESS, perPage = 1)

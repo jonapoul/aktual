@@ -61,7 +61,7 @@ internal class TransactionLoaderTest {
 
   @Test
   fun `Load a split parent with its parts`() = runWriterTest {
-    val (parent, children) = insertSplit()
+    val [parent, children] = insertSplit()
 
     val loaded = loader().load(parent)
 
@@ -87,7 +87,7 @@ internal class TransactionLoaderTest {
 
   @Test
   fun `Saving a split's changes writes its parts`() = runWriterTest {
-    val (parent, children) = insertSplit()
+    val [parent, children] = insertSplit()
     val saved = checkNotNull(loader().load(parent)).draft
     val draft =
       saved
@@ -108,7 +108,7 @@ internal class TransactionLoaderTest {
 
   @Test
   fun `A split part loads as its whole split`() = runWriterTest {
-    val (parent, children) = insertSplit()
+    val [parent, children] = insertSplit()
 
     val loaded = loader().load(children.first())
 
@@ -145,7 +145,7 @@ internal class TransactionLoaderTest {
   fun `Balance before leaves the transaction out, wherever it's moved`() = runWriterTest {
     insertAccount(ACCOUNT)
     insertAccount(OTHER)
-    val (older, middle, newer) =
+    val [older, middle, newer] =
       writer.write {
         listOf(
           insert(

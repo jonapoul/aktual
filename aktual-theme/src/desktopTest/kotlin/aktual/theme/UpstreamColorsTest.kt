@@ -13,7 +13,7 @@ class UpstreamColorsTest {
   @Test
   fun `Built-in themes match upstream's resolved colours`() {
     val mismatches =
-      upstream().mapNotNull { (theme, token, expected) ->
+      upstream().mapNotNull { [theme, token, expected] ->
         val actual = Themes.getValue(theme).attributes()[token]?.toHex() ?: return@mapNotNull null
         if (actual == expected || theme to token in Allowed) {
           null
@@ -32,7 +32,7 @@ class UpstreamColorsTest {
       .lines()
       .filter { it.isNotBlank() }
       .map { line ->
-        val (theme, token, value) = line.split(" ")
+        val [theme, token, value] = line.split(" ")
         Triple(theme, token, value)
       }
 

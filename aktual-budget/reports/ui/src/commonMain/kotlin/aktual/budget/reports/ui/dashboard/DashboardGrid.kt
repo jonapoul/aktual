@@ -53,12 +53,12 @@ internal fun DashboardGridLayout(
 
     val height = if (grid.rows == 0) 0 else top(grid.rows) - gap
     layout(width, height) {
-      val slots = placed.associate { (placement, placeable) ->
+      val slots = placed.associate { [placement, placeable] ->
         val topLeft = IntOffset(left(placement.col), top(placement.row))
         placement.id to IntRect(topLeft, IntSize(placeable.width, placeable.height))
       }
       onPlaced(slots, coordinates)
-      placed.forEach { (placement, placeable) ->
+      placed.forEach { [placement, placeable] ->
         if (placement.id == dragged) {
           placeable.place(dragPosition(), zIndex = 1f)
         } else {

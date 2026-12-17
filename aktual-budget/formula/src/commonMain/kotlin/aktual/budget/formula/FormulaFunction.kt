@@ -89,7 +89,7 @@ private suspend fun EvaluationScope.runFunction(
   if (!missingAreOptional) return ErrorValue(NotAvailable, WrongArgCount)
 
   val coerced = ArrayList<FormulaValue?>(metadata.size)
-  for ((index, param) in metadata.withIndex()) {
+  for ([index, param] in metadata.withIndex()) {
     val argument = values.getOrNull(index)
     val value = argument?.first ?: param.default
     if (value == null) {

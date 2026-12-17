@@ -120,7 +120,7 @@ internal class TransactionWriterTest {
     insertCategory(GROCERIES, name = "Groceries")
     insertCategory(HOUSEHOLD, name = "Household")
 
-    val (parent, children) =
+    val [parent, children] =
       writer.write {
         val parent =
           insert(
@@ -260,7 +260,7 @@ internal class TransactionWriterTest {
       insertAccount(ACCOUNT)
       insertAccount(OFF_BUDGET, offBudget = true)
       insertCategory(GROCERIES, name = "Groceries")
-      val (offBudget, parent) =
+      val [offBudget, parent] =
         writer.write {
           val offBudget = insert(NewTransaction(account = OFF_BUDGET, date = DATE))
           val parent = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
@@ -299,7 +299,7 @@ internal class TransactionWriterTest {
   @Test
   fun `Deleting a split parent deletes its children`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, child, other) =
+    val [parent, child, other] =
       writer.write {
         val parent = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
         val child = insert(NewTransaction(account = ACCOUNT, date = DATE, parentId = parent))
@@ -339,7 +339,7 @@ internal class TransactionWriterTest {
   @Test
   fun `Deleting a split parent deletes children attached in the same batch`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, child) =
+    val [parent, child] =
       writer.write {
         val parent = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
         val child = insert(NewTransaction(account = ACCOUNT, date = DATE))
@@ -358,14 +358,14 @@ internal class TransactionWriterTest {
   @Test
   fun `Deleting a split parent keeps children detached in the same batch`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, stored) =
+    val [parent, stored] =
       writer.write {
         val parent = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
         val stored = insert(NewTransaction(account = ACCOUNT, date = DATE, parentId = parent))
         parent to stored
       }
 
-    val (detached, moved) =
+    val [detached, moved] =
       writer.write {
         val other = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
         val detached = insert(NewTransaction(account = ACCOUNT, date = DATE, parentId = parent))
@@ -386,7 +386,7 @@ internal class TransactionWriterTest {
   @Test
   fun `Changing the parent of a transaction updates isChild`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, child) =
+    val [parent, child] =
       writer.write {
         val parent = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
         val child = insert(NewTransaction(account = ACCOUNT, date = DATE))
@@ -410,7 +410,7 @@ internal class TransactionWriterTest {
   @Test
   fun `Deleting more transactions than fit in one query`() = runWriterTest {
     insertAccount(ACCOUNT)
-    val (parent, child) =
+    val [parent, child] =
       writer.write {
         val parent = insert(NewTransaction(account = ACCOUNT, date = DATE, isParent = true))
         val child = insert(NewTransaction(account = ACCOUNT, date = DATE, parentId = parent))
@@ -478,7 +478,7 @@ internal class TransactionWriterTest {
       learn_categories = null,
     )
 
-    val (tesco, aldi, aldiAgain) =
+    val [tesco, aldi, aldiAgain] =
       writer.write { Triple(createPayee("TESCO"), createPayee("Aldi"), createPayee("aldi")) }
 
     assertThat(tesco).isEqualTo(existing)
@@ -493,7 +493,7 @@ internal class TransactionWriterTest {
     insertCategory(CategoryId("income"), name = "Income", isIncome = true)
     insertCategory(STARTING_BALANCES, name = "Starting Balances", isIncome = true)
 
-    val (id, payee) =
+    val [id, payee] =
       writer.write {
         insertStartingBalance(ACCOUNT, Amount(10_000), DATE) to startingBalancePayee()
       }
@@ -516,7 +516,7 @@ internal class TransactionWriterTest {
     insertCategory(GROCERIES, name = "Groceries")
     insertCategory(CategoryId("income"), name = "Income", isIncome = true)
 
-    val (payee, id) =
+    val [payee, id] =
       writer.write {
         startingBalancePayee() to insertStartingBalance(OFF_BUDGET, Amount(500), DATE)
       }
@@ -721,7 +721,7 @@ internal class TransactionWriterTest {
     insertAccount(ACCOUNT)
     insertAccount(OFF_BUDGET, offBudget = true)
     insertCategory(GROCERIES, name = "Groceries")
-    val (uncategorised, renamed) =
+    val [uncategorised, renamed] =
       writer.write {
         val uncategorised = insert(NewTransaction(account = ACCOUNT, date = DATE))
         val renamed = insert(NewTransaction(account = ACCOUNT, date = DATE, category = GROCERIES))

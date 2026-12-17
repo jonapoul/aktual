@@ -1,3 +1,5 @@
+@file:OptIn(KaExperimentalApi::class)
+
 package aktual.detekt.rules
 
 import com.intellij.psi.PsiElement
@@ -8,14 +10,22 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
+import org.jetbrains.kotlin.analysis.api.components.resolveToCallCandidates
+import org.jetbrains.kotlin.analysis.api.components.scopeContext
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
+import org.jetbrains.kotlin.analysis.api.expressions.expectedType
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
+import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.resolution.KaCallCandidateInfo
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaInapplicableCallCandidateInfo
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
 import org.jetbrains.kotlin.analysis.api.resolution.successfulFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
@@ -24,13 +34,16 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
+import org.jetbrains.kotlin.analysis.api.symbols.isSubClassOf
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaFlexibleType
 import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.KaTypeParameterType
-import org.jetbrains.kotlin.idea.references.mainReference
+import org.jetbrains.kotlin.analysis.api.types.allSupertypes
+import org.jetbrains.kotlin.analysis.api.types.semanticallyEquals
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtArrayAccessExpression
 import org.jetbrains.kotlin.psi.KtBinaryExpression
@@ -92,18 +105,24 @@ import org.jetbrains.kotlin.psi.psiUtil.parents
  *   `takesRoles(setOf(Role.Admin))` against `takesRoles(roles: Set<Role>)`
  *
  * Not reported, because the plain name wouldn't compile or would mean something else:
- * - overloads that disagree on the parameter type: `YearMonth(2025, Month.JANUARY)`
- * - names shadowed by another class, property or function in scope, like a `Password` class next to
- *   `LoginMethod.Password`, or a `Button` composable next to `Role.Button`
+ * - names shadowed by another object, class with a companion, property or function in scope, like a
+ *   `Button` composable next to `Role.Button`
  * - other arguments that decide a generic type themselves: `listOf(Role.Admin)`, `x to Role.Admin`,
- *   `associateWith { Role.Admin }`, `prefs[Key.Name]` against `get(key: Key<T>)`
- * - sealed subtypes and companion properties in an `if`/`when` passed as an argument, where another
- *   branch can narrow the expected type: `update(if (x) Patch.To(1) else Patch.Keep)`
+ *   `associateWith { Role.Admin }`
  * - anything with no expected type, or a supertype as the expected type: `val role = Role.Admin`,
  *   `val any: Any = Role.Admin`, `override val role = Role.Admin`, `val role = if (x) Role.Admin
  *   else Role.Basic`
- * - compound assignments: `roles += Role.Admin`
  * - SAM constructor lambdas and `by lazy {}` initialisers: `RoleSource { Role.Admin }`
+ *
+ * Not reported, although the plain name compiles since Kotlin 2.5:
+ * - overloads that disagree on the parameter type: `YearMonth(2025, Month.JANUARY)`
+ * - names shadowed by a class without a companion, like a `Password` class next to
+ *   `LoginMethod.Password`
+ * - generic parameters that mention the call's own type parameter: `prefs[Key.Name]` against
+ *   `get(key: Key<T>)`
+ * - sealed subtypes and companion properties in an `if`/`when` passed as an argument: `update(if
+ *   (x) Patch.To(1) else Patch.Keep)`
+ * - compound assignments: `roles += Role.Admin`
  *
  * These checks are conservative, so some qualifiers that could be dropped are missed. Imports of
  * entries and companion properties aren't looked at.
@@ -131,7 +150,7 @@ internal class RedundantQualifier(config: Config) :
     if (expression.getStrictParentOfType<KtPackageDirective>() != null) return
 
     analyze(expression) {
-      val symbol = selector.mainReference.resolveToSymbol() ?: return@analyze
+      val symbol = selector.resolveSuccessfulSymbol() ?: return@analyze
       val owner = owner(symbol) ?: return@analyze
       val expected = expectedType(expression) ?: return@analyze
       if (!expected.isClass(owner)) return@analyze
@@ -157,7 +176,7 @@ internal class RedundantQualifier(config: Config) :
       val owner =
         names
           .map { name ->
-            val symbol = name.mainReference.resolveToSymbol() ?: return@analyze
+            val symbol = name.resolveSuccessfulSymbol() ?: return@analyze
             if (isShadowed(name, symbol)) return@analyze
             owner(symbol) ?: return@analyze
           }
@@ -198,7 +217,7 @@ internal class RedundantQualifier(config: Config) :
       } ?: return
 
     analyze(typeReference) {
-      val symbol = name.mainReference.resolveToSymbol() ?: return@analyze
+      val symbol = name.resolveSuccessfulSymbol() ?: return@analyze
       val owner = owner(symbol) ?: return@analyze
       val expected =
         if (subject is KtWhenExpression) subjectType(subject) else subject.expressionType
@@ -226,7 +245,8 @@ internal class RedundantQualifier(config: Config) :
 
   // Whether the qualifier names the class itself, like `Role` in `Role.Admin` or `model.Role` in
   // `model.Role.Admin`. In `Kind.Button` the `Kind` resolves to the companion, not the class
-  private fun KaSession.qualifiesWith(
+  context(_: KaSession)
+  private fun qualifiesWith(
     expression: KtDotQualifiedExpression,
     owner: KaNamedClassSymbol,
   ): Boolean {
@@ -235,7 +255,7 @@ internal class RedundantQualifier(config: Config) :
       ((receiver as? KtDotQualifiedExpression)?.selectorExpression ?: receiver)
         as? KtNameReferenceExpression ?: return false
     if (name.getReferencedName() != owner.name.asString()) return false
-    val symbol = name.mainReference.resolveToSymbol()
+    val symbol = name.resolveSuccessfulSymbol()
     return symbol == owner ||
       symbol is KaNamedClassSymbol &&
         symbol.classKind == COMPANION_OBJECT &&
@@ -243,7 +263,8 @@ internal class RedundantQualifier(config: Config) :
   }
 
   // The type whose scope the symbol is found in, if it's one CSR looks in
-  private fun KaSession.owner(symbol: KaSymbol): KaNamedClassSymbol? {
+  context(_: KaSession)
+  private fun owner(symbol: KaSymbol): KaNamedClassSymbol? {
     val owner = symbol.containingDeclaration as? KaNamedClassSymbol ?: return null
     return when (symbol) {
       is KaEnumEntrySymbol -> owner
@@ -259,7 +280,8 @@ internal class RedundantQualifier(config: Config) :
     }
   }
 
-  private fun KaSession.expectedType(expression: KtExpression): KaType? =
+  context(_: KaSession)
+  private fun expectedType(expression: KtExpression): KaType? =
     when (val parent = expression.parent) {
       is KtBinaryExpression -> operandType(parent, expression)
       is KtWhenConditionWithExpression ->
@@ -288,7 +310,8 @@ internal class RedundantQualifier(config: Config) :
       declaration.typeReference == null
   }
 
-  private fun KaSession.argumentType(argument: KtValueArgument, expression: KtExpression): KaType? {
+  context(_: KaSession)
+  private fun argumentType(argument: KtValueArgument, expression: KtExpression): KaType? {
     val call = callOf(argument) ?: return expression.expectedType
     val inferred = isInferred(call, expression) { type -> type }
     return when (call) {
@@ -307,7 +330,8 @@ internal class RedundantQualifier(config: Config) :
 
   // `takesRoles(setOf(Role.Admin))` against `takesRoles(roles: Set<Role>)` gets T from the type
   // the call itself is expected to have
-  private fun KaSession.typeFromCallContext(
+  context(_: KaSession)
+  private fun typeFromCallContext(
     call: KtCallExpression,
     argument: KtExpression,
   ): KaType? {
@@ -324,7 +348,8 @@ internal class RedundantQualifier(config: Config) :
 
   // The type `outer` gives the parameter, like `Role` for T when `Set<T>` is expected as
   // `Set<Role>`
-  private fun KaSession.typeArgumentFor(
+  context(_: KaSession)
+  private fun typeArgumentFor(
     declared: KaType,
     parameter: KaTypeParameterSymbol,
     outer: KaType,
@@ -342,25 +367,28 @@ internal class RedundantQualifier(config: Config) :
   }
 
   // `prefs[Key.Name]` against `operator fun <T> get(key: Key<T>)` decides T from the index
-  private fun KaSession.indexType(node: KtContainerNode, expression: KtExpression): KaType? {
+  context(_: KaSession)
+  private fun indexType(node: KtContainerNode, expression: KtExpression): KaType? {
     val access = node.parent as? KtArrayAccessExpression ?: return null
     if (expression !in access.indexExpressions) return null
     return if (isInferred(access, expression) { type -> type }) null else expression.expectedType
   }
 
-  private fun KaSession.operandType(binary: KtBinaryExpression, operand: KtExpression): KaType? =
+  context(_: KaSession)
+  private fun operandType(binary: KtBinaryExpression, operand: KtExpression): KaType? =
     when (binary.operationToken) {
       in EQUALITY -> (if (binary.left == operand) binary.right else binary.left)?.expressionType
       KtTokens.EQ -> operand.expectedType
       // The right side of `role ?: Role.Admin` takes its expected type from the left
       KtTokens.ELVIS -> if (binary.right == operand) binary.left?.expressionType else null
-      // `roles += Role.Admin` doesn't pass an expected type down
+      // `roles += Admin` only compiles since Kotlin 2.5, so it's left alone
       in KtTokens.AUGMENTED_ASSIGNMENTS -> null
       else -> callOperandType(binary, operand)
     }
 
   // Operators and infix calls, like `amount > Amount.Zero` or `Role.Admin in roles`
-  private fun KaSession.callOperandType(
+  context(_: KaSession)
+  private fun callOperandType(
     binary: KtBinaryExpression,
     operand: KtExpression,
   ): KaType? {
@@ -370,7 +398,8 @@ internal class RedundantQualifier(config: Config) :
   }
 
   // The result of a `try` or `catch` block takes the expected type of the whole `try`
-  private fun KaSession.tryResultType(expression: KtExpression): KaType? {
+  context(_: KaSession)
+  private fun tryResultType(expression: KtExpression): KaType? {
     val block = expression.parent as? KtBlockExpression ?: return null
     if (block.statements.lastOrNull() != expression) return null
     val tryExpression =
@@ -382,8 +411,9 @@ internal class RedundantQualifier(config: Config) :
     return tryExpression?.let { expectedType(it) }
   }
 
-  // In `update(if (x) Patch.To(1) else Keep)` the other branch narrows the expected type to
-  // `Patch.To<Int>` and `Keep` no longer fits. Enum entries all share one type, so they are fine
+  // In `update(if (x) Patch.To(1) else Keep)` the other branch narrowed the expected type to
+  // `Patch.To<Int>` before Kotlin 2.5, so `Keep` didn't fit. Enum entries all share one type, so
+  // they are fine
   private fun isArgumentBranch(expression: KtExpression): Boolean {
     val path =
       expression.parents
@@ -402,7 +432,8 @@ internal class RedundantQualifier(config: Config) :
       this is KtTryExpression ||
       this is KtCatchClause
 
-  private fun KaSession.subjectType(whenExpression: KtWhenExpression): KaType? =
+  context(_: KaSession)
+  private fun subjectType(whenExpression: KtWhenExpression): KaType? =
     whenExpression.subjectVariable?.returnType ?: whenExpression.subjectExpression?.expressionType
 
   private fun callOf(argument: KtValueArgument): KtCallElement? =
@@ -411,7 +442,8 @@ internal class RedundantQualifier(config: Config) :
       else -> parent as? KtCallElement
     }
 
-  private fun KaSession.isInferredLambdaResult(expression: KtExpression): Boolean {
+  context(_: KaSession)
+  private fun isInferredLambdaResult(expression: KtExpression): Boolean {
     val lambda = lambdaReturning(expression) ?: return false
     // `val f: () -> Role = { Role.Admin }` takes the result type from the declaration
     val argument = lambda.parent as? KtValueArgument ?: return isUntypedDeclaration(lambda)
@@ -438,9 +470,10 @@ internal class RedundantQualifier(config: Config) :
   }
 
   // Whether the type comes from the argument itself, as it does for T in `listOf(Role.Admin)` or in
-  // `get(key: Key<T>)`, or can't be pinned down because overloads disagree about it. CSR has no
-  // expected type in both
-  private fun KaSession.isInferred(
+  // `get(key: Key<T>)`, or can't be pinned down because overloads disagree about it. Kotlin 2.5
+  // resolves the plain name in the last two, but they're left alone
+  context(_: KaSession)
+  private fun isInferred(
     call: KtElement,
     argument: KtExpression,
     select: (KaType) -> KaType?,
@@ -474,7 +507,8 @@ internal class RedundantQualifier(config: Config) :
   }
 
   // `Assert<T>.isEqualTo(expected: T)` gets T from its receiver, not the argument
-  private fun KaSession.isDecidedByArgument(
+  context(_: KaSession)
+  private fun isDecidedByArgument(
     parameter: KaTypeParameterSymbol,
     function: KaFunctionSymbol,
   ): Boolean =
@@ -502,8 +536,10 @@ internal class RedundantQualifier(config: Config) :
     return (type as? KaClassType)?.symbol == symbol
   }
 
-  // A plain name that already means something else here wins over CSR
-  private fun KaSession.isShadowed(position: KtElement, target: KaSymbol): Boolean {
+  // A plain name that already means something else here wins over CSR. Since Kotlin 2.5 a class
+  // without a companion doesn't, but it's still treated as shadowing
+  context(_: KaSession)
+  private fun isShadowed(position: KtElement, target: KaSymbol): Boolean {
     val name = (target as? KaNamedSymbol)?.name ?: return false
     return position.containingKtFile.scopeContext(position).scopes.any { scoped ->
       scoped.scope.classifiers(name).any { it != target } ||

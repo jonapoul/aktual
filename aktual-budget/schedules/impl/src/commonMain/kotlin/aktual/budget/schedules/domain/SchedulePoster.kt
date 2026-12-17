@@ -47,7 +47,7 @@ internal class SchedulePoster(
       }
       val usedPayees = rows.mapNotNull { it.payee }.toSet()
       transactionWriter.write(runTransfers = true) {
-        for ((id, name) in rules?.createdPayees.orEmpty()) {
+        for ([id, name] in rules?.createdPayees.orEmpty()) {
           if (id in usedPayees) insertPayee(name, id = id)
         }
         rows.forEach { insert(it) }

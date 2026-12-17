@@ -9,4 +9,8 @@ kotlin {
     compileOnly(libs.androidx.compose.annotation)
     implementation(project(":aktual-di:core"))
   }
+
+  commonTestDependencies {
+    implementation(project(":aktual-test"))
+  }
 }

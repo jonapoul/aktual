@@ -30,7 +30,7 @@ class CashFlowLoaderTest {
       val start = MAY.firstDay
       val end = MAY.lastDay
       val rows = dao.observeReportTransactions(ALL_TIME_START, end).first()
-      val (balance, byMonth) = cashFlowTotals(rows, start)
+      val [balance, byMonth] = cashFlowTotals(rows, start)
 
       assertThat(balance).isEqualTo(dao.observeCashFlowStartingBalance(start).first())
       assertThat(byMonth)

@@ -15,8 +15,9 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
 - Prefer `stateFlow.update { x }` over `stateFlow.value = x`.
 - In coroutine code, catch failures with `runSuspendCatching { }` (`aktual-core:utils`), not `runCatching` or a hand-written `catch (e: CancellationException) { throw e }`. It rethrows cancellation and returns a `Result`: chain `.onFailure { }`, `.getOrElse { }`, `.getOrDefault(x)` and `.finally { }`. Pass a function reference when the block is a single call with no arguments (`runSuspendCatching(::load)`). If the block is longer than about 3 lines, move it into its own function. `.finally` doesn't run on cancellation, so use a real `try`/`finally` for cleanup that must always happen, like deleting temp files.
 - The project compiles with `-Xcontext-sensitive-resolution` (CSR). Write enum entries, sealed subtypes and companion properties unqualified wherever the expected type is known (`takesRole(Admin)`, `state is Failure`, `when (role) { Admin -> 1 }`), and don't import the entry. Qualify only with no expected type (`val role = Role.Admin`, `listOf(Role.Admin)`), in constructor calls (`State.Failure("x")`), or when a type, function or imported property of the same name is in scope. The `RedundantQualifier` detekt rule flags the rest.
-  - CSR doesn't apply where the parameter type mentions the call's own type parameter (`get(key: DbMetadataKey<T>)`). Statically import the companion key instead (`DbMetadataKey.Companion.BudgetName`).
+  - Since Kotlin 2.5, CSR also applies where the parameter type mentions the call's own type parameter (`get(key: DbMetadataKey<T>)`), but `RedundantQualifier` doesn't flag those. Existing code statically imports the companion key instead (`DbMetadataKey.Companion.BudgetName`).
   - Don't name new enum entries or sealed subtypes after Kotlin types (`Number`, `Any`, `Boolean`, `Error`).
+  - Kotlin 2.5 no longer infers the element type of a list whose elements are all unqualified, e.g. `isEqualTo(listOf(Admin, Basic))`. Use the utilities from `aktual.test` instead: `isEqualToList(Admin, Basic)` for lists, or `isEqualToMap(Admin to 1, Basic to 2)` for maps.
 - `Strings.xyz` (user-facing text) is generated from XML in `aktual-core:l10n` - add the string there and regenerate, don't hardcode. See [aktual-core/l10n](aktual-core/l10n/CLAUDE.md).
 - Don't use `FontFamily.Monospace` (except log messages and stack traces) or ` · ` dot separators in UI text. See [aktual-core/ui](aktual-core/ui/CLAUDE.md) for the alternatives.
 - Each image in `docs/img` comes from a `ReadmeScreenshots` desktop test in the screen's `ui` module, using `readmeScreenshot()` and the `Demo` names from `aktual-test:readme`. Only the `readmeScreenshots` task runs them, never `desktopTest`. When a change alters one of those screens, run `./scripts/readmeScreenshots.sh`, look at the images and commit them.
@@ -72,7 +73,7 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
 ./gradlew atlasGenerate
 ```
 
-Run `./scripts/detekt.sh` before opening a PR and fix what it reports. `lint.sh`, `test.sh` and `compile.sh` share the same change-detection logic (extracted into `scripts/lib/`). If it fails, it will output to `build/reports/detekt/all-issues.txt`, so read that file for a list of all issues across the project.
+Run `./scripts/detekt.sh` before opening a PR and fix what it reports. `lint.sh`, `test.sh` and `compile.sh` share the same change-detection logic (extracted into `scripts/lib/`). If it fails, it will output to `build/detekt/all-issues.txt`, so read that file for a list of all issues across the project.
 
 ## Architecture
 

@@ -165,7 +165,7 @@ internal constructor(
 
   // simpleFinBatchSync() in packages/loot-core/src/server/accounts/sync.ts
   private suspend fun syncSimpleFin(accounts: List<BankSyncAccount>) {
-    val (oldest, response) =
+    val [oldest, response] =
       runSuspendCatching { simpleFinBatch(accounts) }
         .getOrElse { e ->
           log.w(e) { "Failed downloading SimpleFIN accounts" }

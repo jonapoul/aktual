@@ -63,7 +63,7 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      val resolved = SettingsIndex.flatMap { (page, entry) -> resolve(page, entry) }
+      val resolved = SettingsIndex.flatMap { [page, entry] -> resolve(page, entry) }
       settings.update { resolved }
     }
   }

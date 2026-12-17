@@ -47,7 +47,7 @@ internal fun crossoverRange(
   val range = resolveTimeRange(timeFrame, default, today, latestMonth.firstDay)
   fun YearMonth.clamp() = coerceIn(earliestMonth, latestMonth)
 
-  val (start, end) =
+  val [start, end] =
     when (timeFrame?.mode ?: Full) {
       Full -> earliestMonth to latestMonth
       SlidingWindow,

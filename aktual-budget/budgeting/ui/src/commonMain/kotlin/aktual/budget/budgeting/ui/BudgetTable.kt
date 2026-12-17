@@ -286,7 +286,7 @@ private fun Breakdown(lines: ImmutableList<Pair<String, Amount>>, modifier: Modi
     horizontalAlignment = Alignment.End,
     verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
-    lines.fastForEach { (label, amount) ->
+    lines.fastForEach { [label, amount] ->
       Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.Medium),
         verticalAlignment = CenterVertically,

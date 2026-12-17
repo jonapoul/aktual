@@ -85,7 +85,7 @@ internal class RulesTest {
         listOf(RuleAction(value = JsonPrimitive("p"), op = RuleAction.Op.Set, field = Payee)),
     )
 
-    val (conditions, actions) = driver.rawJsonColumns()
+    val [conditions, actions] = driver.rawJsonColumns()
     assertThat(conditions.fields())
       .containsExactly("description", "acct", "imported_description", "category")
     assertThat(actions.fields()).containsExactly("description")

@@ -75,7 +75,7 @@ internal class IncrementalSyncer(
     val serverMessages = linkedMapOf<Timestamp, MessageEnvelope>()
     var serverMerkle: Merkle? = null
 
-    for ((i, batch) in batches.withIndex()) {
+    for ([i, batch] in batches.withIndex()) {
       if (batches.size > 1) log.i { "Sending sync batch ${i + 1}/${batches.size}" }
 
       // Later batches only fetch messages newer than the snapshot. Older ones came back with the

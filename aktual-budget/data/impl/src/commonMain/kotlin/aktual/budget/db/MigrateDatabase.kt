@@ -12,7 +12,7 @@ import app.cash.sqldelight.db.SqlDriver
 suspend fun migrateDatabase(driver: SqlDriver, db: BudgetDatabase) {
   val previousMigrations = db.migrationsQueries.getAll().awaitAsList()
 
-  for ((version, statements) in DatabaseMigrations) {
+  for ([version, statements] in DatabaseMigrations) {
     if (version !in previousMigrations) {
       log.i(TAG) { "Migrating DB to version $version" }
       db.transaction {
@@ -190,7 +190,7 @@ internal const val DEFAULT_DASHBOARD_PAGE_SORT_ORDER = 1_000_000_000L
 // and catching the duplicate-column failure is unreliable, so check for it via PRAGMA first
 private suspend fun execute(driver: SqlDriver, statement: String) {
   ADD_COLUMN_REGEX.find(statement)?.let { match ->
-    val (table, column) = match.destructured
+    val [table, column] = match.destructured
     if (columnExists(driver, table, column)) {
       log.w(TAG) { "$table.$column already present, skipping ADD COLUMN" }
       return

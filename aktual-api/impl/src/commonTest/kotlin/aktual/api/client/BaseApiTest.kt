@@ -5,6 +5,7 @@ import aktual.api.model.base.InfoResponse
 import aktual.test.BaseResponses
 import aktual.test.CoMockEngineInterceptor
 import aktual.test.assertFailsWith
+import aktual.test.isEqualToMap
 import aktual.test.latestRequestHeaders
 import aktual.test.latestRequestUrl
 import aktual.test.respondJson
@@ -31,7 +32,7 @@ class BaseApiTest {
     assertThat(mockEngine.latestRequestUrl()).isEqualTo("https://test.server.com/info")
 
     assertThat(mockEngine.latestRequestHeaders())
-      .isEqualTo(mapOf("Accept" to listOf("application/json")))
+      .isEqualToMap("Accept" to listOf("application/json"))
   }
 
   @Test

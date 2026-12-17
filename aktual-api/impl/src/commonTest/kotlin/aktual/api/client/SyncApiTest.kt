@@ -16,12 +16,12 @@ import aktual.test.CoMockEngineInterceptor
 import aktual.test.CoTemporaryFolder
 import aktual.test.SyncResponses
 import aktual.test.enqueueResponse
+import aktual.test.isEqualToMap
 import aktual.test.latestRequestHeaders
 import aktual.test.respondJson
 import aktual.test.testHttpClient
 import app.cash.burst.InterceptTest
 import app.cash.turbine.test
-import assertk.Assert
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.isDataClassEqualTo
@@ -365,7 +365,4 @@ class SyncApiTest {
       awaitComplete()
     }
   }
-
-  private fun <K, V> Assert<Map<K, V>>.isEqualToMap(vararg expected: Pair<K, V>) =
-    isEqualTo(expected.toMap())
 }

@@ -3,6 +3,7 @@ package aktual.budget.reports.vm
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.WidgetType
+import aktual.test.isEqualToList
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -110,8 +111,8 @@ class ReportMetaSerializationTest {
           .trimIndent(),
       )
 
-    assertThat(meta.expenseCategoryIds).isEqualTo(listOf(CategoryId("cat-1")))
-    assertThat(meta.incomeAccountIds).isEqualTo(listOf(AccountId("acct-1")))
+    assertThat(meta.expenseCategoryIds).isNotNull().isEqualToList(CategoryId("cat-1"))
+    assertThat(meta.incomeAccountIds).isNotNull().isEqualToList(AccountId("acct-1"))
     assertThat(meta.safeWithdrawalRate).isEqualTo(0.04)
     assertThat(meta.estimatedReturn).isNull()
     assertThat(meta.projectionType).isEqualTo(Hampel)
@@ -169,7 +170,7 @@ class ReportMetaSerializationTest {
         """{"accounts":["acct-1"],"granularity":"Monthly","source":"tracking-budget"}""",
       )
 
-    assertThat(meta.accounts).isEqualTo(listOf(AccountId("acct-1")))
+    assertThat(meta.accounts).isNotNull().isEqualToList(AccountId("acct-1"))
     assertThat(meta.granularity).isEqualTo(Monthly)
     assertThat(meta.source).isEqualTo(TrackingBudget)
   }

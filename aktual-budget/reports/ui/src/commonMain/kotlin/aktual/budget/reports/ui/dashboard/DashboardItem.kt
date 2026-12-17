@@ -174,7 +174,7 @@ private fun DashboardItem(
       initialName = item.name.orEmpty(),
       error = { name ->
         val meta = item.meta as? CustomReportMeta
-        val taken = meta != null && customReportNames.any { (id, n) -> n == name && id != meta.id }
+        val taken = meta != null && customReportNames.any { [id, n] -> n == name && id != meta.id }
         if (taken) Strings.reportsCustomEditorNameTaken else null
       },
       onConfirm = { name ->
@@ -230,7 +230,7 @@ private fun SwipeableReportCard(
     remember(actions, colors, texts) {
       actions
         .mapIndexed { i, action ->
-          val (background, foreground) = action.swipeColors(colors)
+          val [background, foreground] = action.swipeColors(colors)
           SwipeAction(
             text = texts[i],
             icon = action.icon,

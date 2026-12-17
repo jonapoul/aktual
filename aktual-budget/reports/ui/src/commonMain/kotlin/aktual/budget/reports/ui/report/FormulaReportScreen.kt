@@ -140,7 +140,7 @@ internal fun FormulaReportScreen(
       onClose = { page = null },
     )
   } else if (openQuery != null && isEditing) {
-    val (name, query) = openQuery
+    val [name, query] = openQuery
     QueryScreen(
       name = name,
       query = query,
@@ -570,7 +570,7 @@ private fun Settings(
           )
         }
       }
-      draft.queries.entries.forEachIndexed { index, (name, query) ->
+      draft.queries.entries.forEachIndexed { index, [name, query] ->
         if (index > 0) SettingDivider()
         QueryRow(
           name = name,

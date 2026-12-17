@@ -224,8 +224,8 @@ private constructor(
 
       IsApprox ->
         when (match) {
-          is Day -> date in match.date.minus(APPROX_DAYS)..match.date.plus(APPROX_DAYS)
-          is Recur -> match.config.occursBetween(date.minus(APPROX_DAYS), date.plus(APPROX_DAYS))
+          is Day -> date in match.date - APPROX_DAYS..match.date + APPROX_DAYS
+          is Recur -> match.config.occursBetween(date - APPROX_DAYS, date + APPROX_DAYS)
           is Month,
           is Year -> false
         }
