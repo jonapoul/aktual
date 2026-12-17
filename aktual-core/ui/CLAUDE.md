@@ -44,6 +44,8 @@ Lay out a bottom sheet's page with `SheetPage` (`SheetPage.kt`): a title, the co
 
 For a list of single choices with a leading radio button, use `RadioOptionRow` (`RadioOptionRow.kt`) in a `selectableGroup()` column. Indent content under a row by `RadioOptionTextInset` to line it up with the row's text.
 
+When deleting something from a list, do it straight away with an undo snackbar if it can be restored, like anything tombstoned in the budget. Otherwise ask first with `ConfirmSheet` (`ConfirmSheet.kt`).
+
 When something in a sheet leads to another sheet, show it as a page of the same one with `SheetHost` (`SheetHost.kt`) instead of closing the first and opening a second.
 
 ## Loading shimmers

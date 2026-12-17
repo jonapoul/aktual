@@ -69,16 +69,16 @@ internal constructor(
     loadStorageInfo()
   }
 
-  fun showDialog(dialog: StorageDialog) {
+  fun showSheet(sheet: StorageSheet) {
     mutableState.update { current ->
-      if (current is Loaded) current.copy(dialog = dialog) else current
+      if (current is Loaded) current.copy(sheet = sheet) else current
     }
   }
 
-  fun dismissDialog() {
+  fun dismissSheet() {
     mutableState.update { current ->
       if (current is Loaded) {
-        current.copy(dialog = None)
+        current.copy(sheet = None)
       } else {
         current
       }
@@ -87,7 +87,7 @@ internal constructor(
 
   fun clearAllFiles() {
     viewModelScope.launch {
-      dismissDialog()
+      dismissSheet()
       runLevelController.onServerCleared()
       withContext(contexts.io) {
         val root = appDirectory.get()
@@ -101,7 +101,7 @@ internal constructor(
 
   fun clearBudget(id: BudgetId) {
     viewModelScope.launch {
-      dismissDialog()
+      dismissSheet()
       val wasActiveBudget = runLevelState[BudgetGraph::class]?.id == id
       if (wasActiveBudget) {
         runLevelController.onBudgetClosed()
@@ -125,7 +125,7 @@ internal constructor(
 
   fun clearCache() {
     viewModelScope.launch {
-      dismissDialog()
+      dismissSheet()
       withContext(contexts.io) {
         val tmp = files.tmp()
         if (files.fileSystem.exists(tmp)) {
@@ -141,7 +141,7 @@ internal constructor(
 
   fun clearLogs() {
     viewModelScope.launch {
-      dismissDialog()
+      dismissSheet()
       withContext(contexts.io) {
         val dir = logStorage.directory()
         with(files.fileSystem) {
@@ -155,7 +155,7 @@ internal constructor(
 
   fun clearPreferences() {
     viewModelScope.launch {
-      dismissDialog()
+      dismissSheet()
       dataStore.edit { it.clear() }
       log.d(TAG) { "Cleared preferences" }
       navEventChannel.send(PreferencesCleared)
@@ -167,8 +167,8 @@ internal constructor(
     viewModelScope.launch {
       val loaded = withContext(contexts.io) { computeStorageInfo() }
       mutableState.update { current ->
-        val dialog = (current as? Loaded)?.dialog ?: None
-        loaded.copy(dialog = dialog)
+        val sheet = (current as? Loaded)?.sheet ?: None
+        loaded.copy(sheet = sheet)
       }
     }
   }

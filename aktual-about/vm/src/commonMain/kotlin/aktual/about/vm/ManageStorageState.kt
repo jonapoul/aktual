@@ -18,23 +18,23 @@ sealed interface ManageStorageState {
     val logsSize: Bytes,
     val preferencesSize: Bytes,
     val otherSize: Bytes,
-    val dialog: StorageDialog = None,
+    val sheet: StorageSheet = None,
   ) : ManageStorageState
 }
 
 @Immutable data class BudgetStorageItem(val id: BudgetId, val name: String, val size: Bytes)
 
 @Immutable
-sealed interface StorageDialog {
-  data object None : StorageDialog
+sealed interface StorageSheet {
+  data object None : StorageSheet
 
-  data object ConfirmClearAllFiles : StorageDialog
+  data object ConfirmClearAllFiles : StorageSheet
 
-  data class ConfirmClearBudget(val id: BudgetId, val name: String) : StorageDialog
+  data class ConfirmClearBudget(val id: BudgetId, val name: String) : StorageSheet
 
-  data object ConfirmClearCache : StorageDialog
+  data object ConfirmClearCache : StorageSheet
 
-  data object ConfirmClearLogs : StorageDialog
+  data object ConfirmClearLogs : StorageSheet
 
-  data object ConfirmClearPreferences : StorageDialog
+  data object ConfirmClearPreferences : StorageSheet
 }

@@ -31,4 +31,4 @@ internal data object ConfirmClearLogs : ManageStorageAction
 
 internal data object ConfirmClearPreferences : ManageStorageAction
 
-internal data object DismissDialog : ManageStorageAction
+internal data object DismissSheet : ManageStorageAction
