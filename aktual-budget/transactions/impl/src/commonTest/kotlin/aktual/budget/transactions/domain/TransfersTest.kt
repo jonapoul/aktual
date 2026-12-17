@@ -345,6 +345,69 @@ internal class TransfersTest {
     assertThat(payeeDao[payees.two]?.tombstone).isNotNull().isFalse()
   }
 
+  @Test
+  fun `Undoing a delete restores an ordinary transaction`() = runWriterTest {
+    prepareDatabase()
+    val id = insert(NewTransaction(account = ONE, date = DATE, amount = Amount(5000)))
+
+    assertUndoRestores(deleted = id, listOf(id))
+  }
+
+  @Test
+  fun `Undoing a delete restores both sides of a transfer`() = runWriterTest {
+    val payees = prepareDatabase()
+    val id =
+      insert(NewTransaction(account = ONE, date = DATE, amount = Amount(5000), payee = payees.two))
+
+    assertUndoRestores(deleted = id, listOf(id, otherSide(id)))
+  }
+
+  @Test
+  fun `Undoing a delete restores a split and its parts' transfers`() = runWriterTest {
+    val payees = prepareDatabase()
+    val parent = insert(NewTransaction(account = ONE, date = DATE, isParent = true))
+    val transfer =
+      insert(NewTransaction(account = ONE, date = DATE, payee = payees.two, parentId = parent))
+    val part = insert(NewTransaction(account = ONE, date = DATE, parentId = parent))
+
+    assertUndoRestores(deleted = parent, listOf(parent, transfer, part, otherSide(transfer)))
+  }
+
+  @Test
+  fun `Undoing a delete links the other side of a split part again`() = runWriterTest {
+    val payees = prepareDatabase()
+    val parent = insert(NewTransaction(account = ONE, date = DATE, isParent = true))
+    val part =
+      insert(NewTransaction(account = ONE, date = DATE, payee = payees.two, parentId = parent))
+    val other = otherSide(part)
+
+    assertUndoRestores(deleted = other, listOf(parent, part, other))
+  }
+
+  @Test
+  fun `Undoing a delete leaves parts that were already deleted`() = runWriterTest {
+    prepareDatabase()
+    val parent = insert(NewTransaction(account = ONE, date = DATE, isParent = true))
+    val kept = insert(NewTransaction(account = ONE, date = DATE, parentId = parent))
+    val gone = insert(NewTransaction(account = ONE, date = DATE, parentId = parent))
+    writer.write { delete(gone) }
+
+    assertUndoRestores(deleted = parent, listOf(parent, kept, gone))
+  }
+
+  private suspend fun WriterTestScope.assertUndoRestores(
+    deleted: TransactionId,
+    ids: List<TransactionId>,
+  ) {
+    val before = ids.map { row(it) }
+
+    val undo = writer.delete(deleted)
+    assertThat(row(deleted).tombstone).isNotNull().isTrue()
+
+    writer.undo(undo)
+    assertThat(ids.map { row(it) }).isEqualTo(before)
+  }
+
   private data class TransferPayees(val one: PayeeId, val two: PayeeId, val three: PayeeId)
 
   // Two on budget accounts and an off budget one, each with its transfer payee

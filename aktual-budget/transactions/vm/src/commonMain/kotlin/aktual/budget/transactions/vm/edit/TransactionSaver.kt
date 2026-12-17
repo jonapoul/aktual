@@ -72,7 +72,7 @@ internal class TransactionSaver(
 
   // A split parent takes its parts with it, and a transfer its other side
   suspend fun delete(id: TransactionId) {
-    writer.write(runTransfers = true) { delete(id) }
+    writer.delete(id)
   }
 
   // As upstream, the tag's created straight away rather than when the transaction's saved

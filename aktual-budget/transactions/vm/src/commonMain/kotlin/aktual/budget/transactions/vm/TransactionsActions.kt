@@ -5,6 +5,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.TransactionId
 import aktual.budget.transactions.domain.Reconciler
+import aktual.budget.transactions.domain.TransactionUndo
 import aktual.budget.transactions.domain.TransactionWriter
 import dev.zacsweers.metro.Inject
 import kotlin.time.Clock
@@ -20,10 +21,9 @@ internal class TransactionsActions(
   // Returns whether the bank login went with it
   suspend fun deleteAccount(account: AccountId): Boolean = deleter.delete(account)
 
-  // A split parent takes its parts with it, and a transfer its other side, as in the editor
-  suspend fun deleteTransaction(id: TransactionId) {
-    writer.write(runTransfers = true) { delete(id) }
-  }
+  suspend fun deleteTransaction(id: TransactionId): TransactionUndo = writer.delete(id)
+
+  suspend fun undo(undo: TransactionUndo) = writer.undo(undo)
 
   suspend fun setCleared(id: TransactionId, cleared: Boolean) = reconciler.setCleared(id, cleared)
 

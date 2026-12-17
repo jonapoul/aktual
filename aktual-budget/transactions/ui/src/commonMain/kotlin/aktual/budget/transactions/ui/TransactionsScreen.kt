@@ -14,7 +14,7 @@ import aktual.budget.model.TransactionsDensity
 import aktual.budget.model.TransactionsSpec
 import aktual.budget.rules.domain.ConditionEntities
 import aktual.budget.tags.domain.TagLabel
-import aktual.budget.transactions.ui.edit.ConfirmDeleteDialog
+import aktual.budget.transactions.domain.TransactionUndo
 import aktual.budget.transactions.ui.edit.ReconciledDialog
 import aktual.budget.transactions.vm.AccountChoice
 import aktual.budget.transactions.vm.AccountViewOptions
@@ -30,6 +30,8 @@ import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
+import aktual.core.l10n.common_undo
+import aktual.core.l10n.transactions_delete_transaction_done
 import aktual.core.l10n.transactions_filter_conditions_taken
 import aktual.core.l10n.transactions_filter_name_taken
 import aktual.core.nav.BackNavigator
@@ -69,10 +71,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -136,12 +139,13 @@ fun TransactionsScreen(
   val adjustmentNotes = Strings.transactionsReconcileAdjustmentNotes
   var showLoginKept by rememberSaveable { mutableStateOf(false) }
   var confirmUnlock by remember { mutableStateOf<TransactionId?>(null) }
-  var confirmDelete by remember { mutableStateOf<PendingDelete?>(null) }
+  var confirmDelete by remember { mutableStateOf<TransactionId?>(null) }
   var editAccount by remember { mutableStateOf<AccountId?>(null) }
   TransactionsEvents(
     events = viewModel.events,
     snackbars = snackbars,
     onAccountDelete = accountDeleted::invoke,
+    onUndoDelete = viewModel::undoDelete,
     onBankLoginKeep = { showLoginKept = true },
   )
 
@@ -181,13 +185,10 @@ fun TransactionsScreen(
             account = (spec.accountSpec as? AccountSpec.SpecificAccount)?.id,
             category = (spec.categorySpec as? SpecificCategory)?.id,
           )
-        is ToggleCleared ->
-          if (action.reconciled) {
-            confirmUnlock = action.id
-          } else {
-            viewModel.setCleared(action.id, !action.cleared)
-          }
-        is DeleteTransaction -> confirmDelete = PendingDelete(action.id, action.reconciled)
+        is ToggleCleared if action.reconciled -> confirmUnlock = action.id
+        is ToggleCleared -> viewModel.setCleared(action.id, !action.cleared)
+        is DeleteTransaction if action.reconciled -> confirmDelete = action.id
+        is DeleteTransaction -> viewModel.deleteTransaction(action.id)
         CreateReconcileAdjustment -> viewModel.createReconcileAdjustment(adjustmentNotes)
         is ViewModelAction -> viewModel.handle(action)
       }
@@ -246,14 +247,16 @@ private fun TransactionsEvents(
   events: Flow<TransactionsEvent>,
   snackbars: Snackbars,
   onAccountDelete: () -> Unit,
+  onUndoDelete: (TransactionUndo) -> Unit,
   onBankLoginKeep: () -> Unit,
 ) {
   val deleted = Strings.transactionsDeleteAccountDone
   val deleteFailed = Strings.transactionsDeleteAccountFailed
   val reconcileFailed = Strings.transactionsReconcileFailed
   val saveFilterFailed = Strings.transactionsFilterSaveFailed
-  val transactionDeleted = Strings.transactionsDeleteTransactionDone
   val deleteTransactionFailed = Strings.commonDeleteTransactionFailed
+  val restoreTransactionFailed = Strings.transactionsRestoreTransactionFailed
+  val currentOnUndoDelete by rememberUpdatedState(onUndoDelete)
   val currentOnAccountDelete by rememberUpdatedState(onAccountDelete)
   val currentOnBankLoginKeep by rememberUpdatedState(onBankLoginKeep)
   LaunchedEffect(events) {
@@ -263,8 +266,10 @@ private fun TransactionsEvents(
         AccountDeletedBankLoginKept -> currentOnBankLoginKeep()
         DeleteAccountFailed -> snackbars.show { showErrorSnackbar(deleteFailed) }
         ReconcileFailed -> snackbars.show { showErrorSnackbar(reconcileFailed) }
-        TransactionDeleted -> snackbars.show(message = transactionDeleted)
+        is TransactionDeleted ->
+          snackbars.show { showTransactionDeleted(event, onUndo = { currentOnUndoDelete(it) }) }
         DeleteTransactionFailed -> snackbars.show { showErrorSnackbar(deleteTransactionFailed) }
+        RestoreTransactionFailed -> snackbars.show { showErrorSnackbar(restoreTransactionFailed) }
         SaveFilterFailed -> snackbars.show { showErrorSnackbar(saveFilterFailed) }
         is FilterNameTaken ->
           snackbars.show {
@@ -278,6 +283,21 @@ private fun TransactionsEvents(
           }
       }
     }
+  }
+}
+
+private suspend fun SnackbarHostState.showTransactionDeleted(
+  event: TransactionsEvent.TransactionDeleted,
+  onUndo: (TransactionUndo) -> Unit,
+) {
+  val result =
+    showSnackbar(
+      message = getString(Res.string.transactions_delete_transaction_done),
+      actionLabel = getString(Res.string.common_undo),
+      duration = SnackbarDuration.Long,
+    )
+  if (result == ActionPerformed) {
+    onUndo(event.undo)
   }
 }
 
@@ -296,14 +316,14 @@ private fun BankSyncSnackbars(
   }
 }
 
-// Asked of a single row: unlocking it while reconciling, or deleting it after a swipe
+// Asked of a single reconciled row: unlocking it, or deleting it after a swipe
 @Composable
 @Suppress("LongParameterList")
 private fun RowDialogs(
   confirmUnlock: TransactionId?,
-  confirmDelete: PendingDelete?,
+  confirmDelete: TransactionId?,
   onConfirmUnlockChange: (TransactionId?) -> Unit,
-  onConfirmDeleteChange: (PendingDelete?) -> Unit,
+  onConfirmDeleteChange: (TransactionId?) -> Unit,
   onUnlock: (TransactionId) -> Unit,
   onDelete: (TransactionId) -> Unit,
 ) {
@@ -318,28 +338,17 @@ private fun RowDialogs(
     )
   }
 
-  val pending = confirmDelete ?: return
-  val dismiss = { onConfirmDeleteChange(null) }
-  if (pending.reconciled) {
-    // As upstream, a reconciled transaction warns first, then asks as for any other
+  confirmDelete?.let { id ->
     ReconciledDialog(
       message = Strings.transactionReconciledDelete,
-      onConfirm = { onConfirmDeleteChange(pending.copy(reconciled = false)) },
-      onCancel = dismiss,
-    )
-  } else {
-    ConfirmDeleteDialog(
       onConfirm = {
-        dismiss()
-        onDelete(pending.id)
+        onConfirmDeleteChange(null)
+        onDelete(id)
       },
-      onCancel = dismiss,
+      onCancel = { onConfirmDeleteChange(null) },
     )
   }
 }
-
-// A delete waiting on its confirm dialog. reconciled shows the reconciled warning first
-@Immutable private data class PendingDelete(val id: TransactionId, val reconciled: Boolean)
 
 @Composable
 private fun BankLoginKeptDialog(onDismiss: () -> Unit) =
