@@ -10,11 +10,13 @@ import aktual.budget.rules.domain.TransactionRule
 import aktual.budget.rules.domain.payeeIds
 import aktual.budget.rules.vm.RuleSearchText
 import aktual.budget.rules.vm.list.ListRulesEvent.DeleteFailed
+import aktual.budget.rules.vm.list.ListRulesEvent.LinkedToSchedule
 import aktual.budget.rules.vm.list.ListRulesEvent.RestoreFailed
 import aktual.budget.rules.vm.list.ListRulesState.Empty
 import aktual.budget.rules.vm.list.ListRulesState.Failure
 import aktual.budget.rules.vm.list.ListRulesState.Loading
 import aktual.budget.rules.vm.list.ListRulesState.Success
+import aktual.budget.schedules.domain.SchedulesLoader
 import aktual.core.utils.flatMapLatestNotNull
 import aktual.core.utils.mapState
 import aktual.core.utils.requireMessage
@@ -59,6 +61,7 @@ internal constructor(
   @Assisted private val savedState: SavedStateHandle,
   loader: RulesLoader,
   private val writer: RulesWriter,
+  private val schedulesLoader: SchedulesLoader,
   private val searchText: RuleSearchText,
   val nameFetcher: NameFetcher,
   private val budgetScope: BudgetCoroutineScope,
@@ -128,15 +131,22 @@ internal constructor(
 
   fun delete(id: RuleId) {
     viewModelScope.launch {
-      runSuspendCatching {
-        writer.delete(id)
-        mutableEvents.tryEmit(ListRulesEvent.Deleted(id))
-      }
+      runSuspendCatching { deleteUnlessScheduled(id) }
         .onFailure { e ->
           log.e(TAG, e) { "Failed deleting rule $id" }
           mutableEvents.tryEmit(DeleteFailed)
         }
     }
+  }
+
+  private suspend fun deleteUnlessScheduled(id: RuleId) {
+    if (schedulesLoader.ownerOf(id) != null) {
+      log.w { "Not deleting $id, it belongs to a schedule" }
+      mutableEvents.tryEmit(LinkedToSchedule)
+      return
+    }
+    writer.delete(id)
+    mutableEvents.tryEmit(ListRulesEvent.Deleted(id))
   }
 
   // The undo snackbar can outlive this screen, so the restore can't be tied to viewModelScope
