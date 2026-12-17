@@ -700,12 +700,30 @@ private fun IncomeItem(
     if (isTracking) {
       EditableAmount(amount = category.budgeted, name = category.name, onEdit = onEdit)
     }
-    AmountText(
-      amount = category.spent,
-      modifier = Modifier.width(BudgetDS.balanceWidth),
-      color = category.receivedColor(),
-      includeSign = true,
-    )
+    ReceivedAmount(category = category, modifier = Modifier.width(BudgetDS.balanceWidth))
+  }
+}
+
+// Income counts what was received towards a long-term goal, as it has no balance of its own
+@Composable
+internal fun ReceivedAmount(category: CategoryRow, modifier: Modifier = Modifier) {
+  val received = category.spent
+  val goal = category.goal?.status(category.budgeted, balance = received)
+  val ringPercent = goal?.ringPercent(received)
+  val state = goal?.stateLabel(ringPercent)
+  val defaultColor = if (received > Zero) colors.numberPositive else colors.tableText
+  Row(
+    modifier =
+      modifier.semantics(mergeDescendants = true) {
+        if (state != null) stateDescription = state
+      },
+    horizontalArrangement = Arrangement.spacedBy(Dimens.Small, Alignment.End),
+    verticalAlignment = CenterVertically,
+  ) {
+    if (goal != null && ringPercent != null) {
+      GoalProgressRing(percent = ringPercent, color = goal.color())
+    }
+    AmountText(amount = received, color = goal?.color() ?: defaultColor, includeSign = true)
   }
 }
 
@@ -802,11 +820,10 @@ internal fun BalancePill(
   goal: GoalStatus? = null,
 ) {
   val pill = balanceColors(balance, goal)
+  val ringPercent = goal?.ringPercent(balance)
   val states =
     listOfNotNull(
-      goal?.let {
-        if (it.isFunded) Strings.budgetingGoalStateFunded else Strings.budgetingGoalStateUnderfunded
-      },
+      goal?.stateLabel(ringPercent),
       if (carryover) Strings.budgetingRollsOver else null,
     )
   Chip(
@@ -819,6 +836,7 @@ internal fun BalancePill(
     textStyle = TabularFigures.copy(fontSize = textSizes.smallPlus, fontWeight = Medium),
     spacing = Dimens.Small,
   ) {
+    if (ringPercent != null) GoalProgressRing(percent = ringPercent, color = pill.content)
     Text(text = balance.formattedText(includeSign = true), maxLines = 1)
     if (carryover) {
       Icon(

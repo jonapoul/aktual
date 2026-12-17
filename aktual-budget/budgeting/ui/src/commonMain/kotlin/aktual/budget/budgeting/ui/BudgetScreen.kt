@@ -660,6 +660,7 @@ private class BudgetStateProvider :
     PREVIEW_ENVELOPE,
     PREVIEW_ENVELOPE.withPreviewGoals(),
     PREVIEW_TRACKING,
+    PREVIEW_TRACKING.withPreviewGoals(),
     PREVIEW_EMPTY,
     Loading,
     Failed,

@@ -173,13 +173,18 @@ private val PREVIEW_GOALS =
     "Groceries" to Goal(Amount(300.0), isLongTerm = false),
     "Eating out" to Goal(Amount(100.0), isLongTerm = false),
     "Parking" to Goal(Amount(200.0), isLongTerm = true),
+    "Side work" to Goal(Amount(300.0), isLongTerm = true),
   )
 
 internal fun BudgetState.Loaded.withPreviewGoals(): BudgetState.Loaded =
-  copy(months = months.map { it.withPreviewGoals() }.toImmutableList())
+  copy(months = months.map { it.withPreviewGoals(type) }.toImmutableList())
 
-private fun MonthBudget.withPreviewGoals() =
-  copy(groups = groups.map { it.withPreviewGoals() }.toImmutableList())
+// Envelope budgets ignore goals on income
+private fun MonthBudget.withPreviewGoals(type: BudgetType) =
+  copy(
+    groups = groups.map { it.withPreviewGoals() }.toImmutableList(),
+    income = if (type == Tracking) income?.withPreviewGoals() else income,
+  )
 
 private fun GroupRow.withPreviewGoals() =
   copy(categories = categories.map { it.copy(goal = PREVIEW_GOALS[it.name]) }.toImmutableList())

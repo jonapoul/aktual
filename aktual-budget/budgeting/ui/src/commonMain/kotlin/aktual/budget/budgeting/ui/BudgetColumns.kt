@@ -285,7 +285,13 @@ private fun LazyListScope.incomeColumns(
         } else {
           Spacer(modifier = Modifier.weight(1f))
         }
-        IncomeReceived(received = month.spent, bold = true)
+        Spacer(modifier = Modifier.weight(1f))
+        AmountCell(
+          amount = month.spent,
+          color = if (month.spent > Zero) colors.numberPositive else colors.tableText,
+          bold = true,
+          includeSign = true,
+        )
       }
     }
   }
@@ -318,7 +324,8 @@ private fun LazyListScope.incomeColumns(
           } else {
             Spacer(modifier = Modifier.weight(1f))
           }
-          IncomeReceived(received = month.spent, bold = false, color = month.receivedColor())
+          Spacer(modifier = Modifier.weight(1f))
+          ReceivedAmount(category = month, modifier = Modifier.weight(1f))
         }
       }
     }
@@ -645,21 +652,6 @@ private fun RowScope.BalanceCell(
       }
     }
   }
-}
-
-@Composable
-private fun RowScope.IncomeReceived(
-  received: Amount,
-  bold: Boolean,
-  color: Color = if (received > Zero) colors.numberPositive else colors.tableText,
-) {
-  Spacer(modifier = Modifier.weight(1f))
-  AmountCell(
-    amount = received,
-    color = color,
-    bold = bold,
-    includeSign = true,
-  )
 }
 
 @Immutable
