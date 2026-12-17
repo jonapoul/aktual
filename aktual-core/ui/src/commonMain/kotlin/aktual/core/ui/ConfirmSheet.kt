@@ -10,8 +10,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 
 /**
- * Asks before deleting something that can't be restored. [onConfirm] runs once the sheet has
- * hidden, followed by [onDismiss].
+ * Asks before something that can't be undone, or that needs a warning first. [onConfirm] runs once
+ * the sheet has hidden, followed by [onDismiss].
  */
 @Composable
 fun ConfirmSheet(
@@ -20,12 +20,14 @@ fun ConfirmSheet(
   confirmText: String,
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
+  confirmKind: ButtonKind = Destructive,
 ) =
   HostedSheet(onDismiss = onDismiss) {
     ConfirmSheetContent(
       title = title,
       message = message,
       confirmText = confirmText,
+      confirmKind = confirmKind,
       onConfirm = { close(onConfirm) },
       onCancel = { close() },
     )
@@ -36,6 +38,7 @@ private fun ConfirmSheetContent(
   title: String,
   message: String,
   confirmText: String,
+  confirmKind: ButtonKind,
   onConfirm: () -> Unit,
   onCancel: () -> Unit,
 ) =
@@ -50,7 +53,7 @@ private fun ConfirmSheetContent(
       )
       AktualButton(
         modifier = Modifier.weight(1f),
-        kind = Destructive,
+        kind = confirmKind,
         text = confirmText,
         onClick = onConfirm,
       )
@@ -67,6 +70,7 @@ private fun PreviewConfirmSheet(@PreviewParameter(ColorParameters::class) colors
       title = "Delete Personal Budget?",
       message = "This deletes the copy on this device",
       confirmText = "Delete",
+      confirmKind = Destructive,
       onConfirm = {},
       onCancel = {},
     )

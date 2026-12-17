@@ -15,7 +15,6 @@ import aktual.budget.model.TransactionsSpec
 import aktual.budget.rules.domain.ConditionEntities
 import aktual.budget.tags.domain.TagLabel
 import aktual.budget.transactions.domain.TransactionUndo
-import aktual.budget.transactions.ui.edit.ReconciledDialog
 import aktual.budget.transactions.vm.AccountChoice
 import aktual.budget.transactions.vm.AccountViewOptions
 import aktual.budget.transactions.vm.LoadedAccount
@@ -43,6 +42,7 @@ import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParams
+import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.DesktopPreview
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HazedPullToRefreshBox
@@ -328,24 +328,23 @@ private fun RowDialogs(
   onDelete: (TransactionId) -> Unit,
 ) {
   confirmUnlock?.let { id ->
-    ReconciledDialog(
+    ConfirmSheet(
+      title = Strings.transactionReconciledTitle,
       message = Strings.transactionReconciledUnlock,
-      onConfirm = {
-        onConfirmUnlockChange(null)
-        onUnlock(id)
-      },
-      onCancel = { onConfirmUnlockChange(null) },
+      confirmText = Strings.commonUnlock,
+      confirmKind = Primary,
+      onConfirm = { onUnlock(id) },
+      onDismiss = { onConfirmUnlockChange(null) },
     )
   }
 
   confirmDelete?.let { id ->
-    ReconciledDialog(
+    ConfirmSheet(
+      title = Strings.transactionReconciledTitle,
       message = Strings.transactionReconciledDelete,
-      onConfirm = {
-        onConfirmDeleteChange(null)
-        onDelete(id)
-      },
-      onCancel = { onConfirmDeleteChange(null) },
+      confirmText = Strings.commonDelete,
+      onConfirm = { onDelete(id) },
+      onDismiss = { onConfirmDeleteChange(null) },
     )
   }
 }
