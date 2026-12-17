@@ -233,6 +233,7 @@ sealed interface SankeyColor {
 sealed interface SummaryData : ChartData, DateRange {
   val title: String
   val filter: SummaryFilter
+  val numberSize: SummaryNumberSize
 
   data class Sum(
     override val title: String,
@@ -240,6 +241,7 @@ sealed interface SummaryData : ChartData, DateRange {
     override val end: LocalDate,
     val value: Amount,
     override val filter: SummaryFilter = All,
+    override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
   data class AveragePerMonth(
@@ -250,6 +252,7 @@ sealed interface SummaryData : ChartData, DateRange {
     val total: Amount,
     val average: Amount,
     override val filter: SummaryFilter = All,
+    override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
   data class AveragePerYear(
@@ -260,6 +263,7 @@ sealed interface SummaryData : ChartData, DateRange {
     val total: Amount,
     val average: Amount,
     override val filter: SummaryFilter = All,
+    override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
   data class AveragePerTransaction(
@@ -270,6 +274,7 @@ sealed interface SummaryData : ChartData, DateRange {
     val total: Amount,
     val average: Amount,
     override val filter: SummaryFilter = All,
+    override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
   data class Percentage(
@@ -282,7 +287,21 @@ sealed interface SummaryData : ChartData, DateRange {
     val divisor: PercentageDivisor,
     override val filter: SummaryFilter = All,
     val divisorFilter: SummaryFilter = All,
+    override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
+}
+
+// How a dashboard card sizes the summary's number
+@Immutable
+sealed interface SummaryNumberSize {
+  // As large as fits the card
+  data object Dynamic : SummaryNumberSize
+
+  // The same as every other matched card on the dashboard
+  data object Matched : SummaryNumberSize
+
+  // Shrinks if it wouldn't fit the card
+  @JvmInline value class Static(val fontSize: Double) : SummaryNumberSize
 }
 
 // The conditions a summary's transactions match, with the names of the entities they point to

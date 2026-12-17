@@ -57,6 +57,12 @@ internal class DashboardSync(
 
   suspend fun renameWidget(id: WidgetId, name: String) = patchMeta(id, NAME to JsonPrimitive(name))
 
+  suspend fun setNumberSize(id: WidgetId, mode: SummaryFontSizeMode) =
+    patchMeta(
+      id,
+      "fontSizeMode" to DbJson.encodeToJsonElement(SummaryFontSizeMode.serializer(), mode),
+    )
+
   suspend fun setWidgetText(id: WidgetId, content: String, align: TextAlign) =
     patchMeta(
       id,

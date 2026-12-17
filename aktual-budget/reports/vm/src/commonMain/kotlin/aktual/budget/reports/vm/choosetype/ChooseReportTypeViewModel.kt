@@ -1,9 +1,11 @@
 package aktual.budget.reports.vm.choosetype
 
+import aktual.budget.db.DbJson
 import aktual.budget.model.DashboardPageId
 import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.vm.DashboardSync
+import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.enabledTypes
 import aktual.budget.reports.vm.featureFlag
 import aktual.core.l10n.Res
@@ -41,6 +43,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 @Stable
@@ -99,12 +102,18 @@ internal constructor(
     }
   }
 
-  // Upstream only gives markdown widgets a starting meta, the rest are left empty
+  // Upstream only gives markdown and summary widgets a starting meta, the rest are left empty
+  @Suppress("ElseCaseInsteadOfExhaustiveWhen")
   private suspend fun initialMeta(type: WidgetType): JsonObject =
-    if (type == Markdown) {
-      buildJsonObject { put("content", strings[Res.string.reports_text_default]) }
-    } else {
-      JsonObject.Empty
+    when (type) {
+      Markdown -> buildJsonObject { put("content", strings[Res.string.reports_text_default]) }
+      Summary ->
+        DbJson.encodeToJsonElement(
+            SummaryReportMeta.serializer(),
+            SummaryReportMeta(fontSizeMode = Matched),
+          )
+          .jsonObject
+      else -> JsonObject.Empty
     }
 
   data class ShouldNavigateEvent(val id: WidgetId)

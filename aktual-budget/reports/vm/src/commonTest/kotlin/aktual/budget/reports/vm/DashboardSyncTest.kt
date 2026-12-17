@@ -105,6 +105,26 @@ class DashboardSyncTest {
   }
 
   @Test
+  fun `Setting number size keeps other values`() = runSyncTest { dao ->
+    dao.insert(
+      WIDGET,
+      page = PAGE_1,
+      type = Summary,
+      x = 0,
+      y = 0,
+      meta = json("""{"name":"Sum","staticFontSize":24,"extra":1}"""),
+    )
+
+    setNumberSize(WIDGET, Matched)
+
+    val meta = dao.observeByPage(PAGE_1).first().single().meta
+    assertThat(meta)
+      .isEqualTo(
+        json("""{"name":"Sum","staticFontSize":24,"extra":1,"fontSizeMode":"matched"}"""),
+      )
+  }
+
+  @Test
   fun `Setting text keeps other values`() = runSyncTest { dao ->
     dao.insert(
       WIDGET,

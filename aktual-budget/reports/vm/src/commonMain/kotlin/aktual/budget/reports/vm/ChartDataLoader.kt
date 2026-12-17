@@ -452,7 +452,14 @@ internal class ChartDataLoader(
             today = today,
             latestTransaction = bounds.latest,
           )
-        val params = SummaryParams(meta.name.orEmpty(), range.start, range.endInclusive, content)
+        val params =
+          SummaryParams(
+            title = meta.name.orEmpty(),
+            start = range.start,
+            end = range.endInclusive,
+            content = content,
+            numberSize = meta.numberSize,
+          )
         val start = range.start.firstDay
         val end = range.endInclusive.lastDay
         val amounts = customReports.observeTransactions(start, end, divisor = 1L)
