@@ -40,9 +40,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -125,16 +122,7 @@ private fun CertificateRow(
   val removeText = Strings.settingsTrustedCertsRemove
   val background = colors.errorText
   SwipeToReveal(
-    modifier =
-      modifier.semantics {
-        customActions =
-          listOf(
-            CustomAccessibilityAction(removeText) {
-              onRemove()
-              true
-            },
-          )
-      },
+    modifier = modifier,
     actions =
       persistentListOf(
         SwipeAction(
@@ -142,6 +130,7 @@ private fun CertificateRow(
           icon = AktualIcons.Trash,
           background = background,
           foreground = background.contrastingTextColor(),
+          isDestructive = true,
           onClick = onRemove,
         ),
       ),

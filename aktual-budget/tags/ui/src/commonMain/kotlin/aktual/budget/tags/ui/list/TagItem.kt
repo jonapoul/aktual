@@ -74,6 +74,7 @@ internal fun TagItem(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = { onAction(DeleteTag(tag.id)) },
         ),
       ),

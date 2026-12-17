@@ -286,6 +286,7 @@ private fun SwipeableStorageRow(
           icon = AktualIcons.Trash,
           background = background,
           foreground = background.contrastingTextColor(),
+          isDestructive = true,
           onClick = {
             onOpenChange(false)
             onSwipeAction()

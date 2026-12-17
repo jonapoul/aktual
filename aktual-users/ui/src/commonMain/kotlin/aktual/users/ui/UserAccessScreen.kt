@@ -327,6 +327,7 @@ private fun SwipeableAccessRow(
           icon = AktualIcons.Trash,
           background = revokeBackground,
           foreground = revokeBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = { onAction(Revoke(user)) },
         ),
       ),

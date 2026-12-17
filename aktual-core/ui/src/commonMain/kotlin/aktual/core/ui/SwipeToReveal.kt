@@ -3,6 +3,7 @@ package aktual.core.ui
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Trash
+import aktual.core.ui.AktualTheme.colors
 import aktual.theme.Colors
 import androidx.compose.animation.core.EaseOutBack
 import androidx.compose.foundation.background
@@ -29,8 +30,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
@@ -43,11 +46,16 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
@@ -56,9 +64,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * Lets [content] be swiped left to reveal [actions] behind it. Only one item in a list should be
- * open at a time, so the caller holds [isOpen] and updates it from [onOpenChange]. [content] needs
- * an opaque background.
+ * Lets [content] be swiped left to reveal [actions] behind it, or right-clicked to open a menu of
+ * them. Only one item in a list should be open at a time, so the caller holds [isOpen] and updates
+ * it from [onOpenChange]. [content] needs an opaque background.
  */
 @Composable
 fun SwipeToReveal(
@@ -111,7 +119,20 @@ fun SwipeToReveal(
 
   val revealedPx = { swipeState.offset.let { x -> if (x.isNaN()) 0f else -x } }
 
-  Box(modifier = modifier.fillMaxWidth().clip(shape)) {
+  var isMenuOpen by remember { mutableStateOf(false) }
+  var pressPosition by remember { mutableStateOf(IntOffset.Zero) }
+
+  Box(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .menuPress(
+          onPress = { pressPosition = it.round() },
+          onSecondaryPress = { isMenuOpen = true },
+        )
+        .semantics { customActions = actions.map(SwipeAction::toAccessibilityAction) },
+  ) {
     Row(modifier = Modifier.matchParentSize(), horizontalArrangement = Arrangement.End) {
       actions.fastForEachIndexed { index, action ->
         SwipeButton(
@@ -137,8 +158,39 @@ fun SwipeToReveal(
           ),
       content = content,
     )
+
+    // Anchors the menu at the press
+    Box(modifier = Modifier.offset { pressPosition }) {
+      ActionsMenu(actions = actions, isOpen = isMenuOpen, onDismiss = { isMenuOpen = false })
+    }
   }
 }
+
+@Composable
+private fun ActionsMenu(
+  actions: ImmutableList<SwipeAction>,
+  isOpen: Boolean,
+  onDismiss: () -> Unit,
+) =
+  AktualDropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
+    actions.fastForEach { action ->
+      AktualDropdownMenuItem(
+        text = action.text,
+        leadingIcon = action.icon,
+        color = if (action.isDestructive) colors.errorText else colors.menuItemText,
+        onClick = {
+          onDismiss()
+          action.onClick()
+        },
+      )
+    }
+  }
+
+private fun SwipeAction.toAccessibilityAction() =
+  CustomAccessibilityAction(text) {
+    onClick()
+    true
+  }
 
 @Immutable
 data class SwipeAction(
@@ -146,6 +198,8 @@ data class SwipeAction(
   val icon: ImageVector,
   val background: Color,
   val foreground: Color,
+  // Deletes or removes something, so it's red in the menu
+  val isDestructive: Boolean = false,
   val onClick: () -> Unit,
 )
 

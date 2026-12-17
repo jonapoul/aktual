@@ -43,6 +43,7 @@ import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SwipeAction
 import aktual.core.ui.SwipeToReveal
 import aktual.core.ui.contrastingTextColor
+import aktual.core.ui.menuPress
 import aktual.theme.Colors
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,10 +67,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -247,6 +246,7 @@ private fun SwipeableReportCard(
             icon = action.icon,
             background = background,
             foreground = foreground,
+            isDestructive = action == Delete,
             onClick = { currentOnCardAction(action) },
           )
         }
@@ -350,23 +350,6 @@ private fun NumberSizeMenuItems(
     )
   }
 }
-
-// Keeps where the card was last pressed, and opens the menu on a right-click before the card sees
-// it
-private fun Modifier.menuPress(onPress: (Offset) -> Unit, onSecondaryPress: () -> Unit): Modifier =
-  pointerInput(onPress, onSecondaryPress) {
-    awaitPointerEventScope {
-      while (true) {
-        val event = awaitPointerEvent(Initial)
-        if (event.type != Press) continue
-        event.changes.firstOrNull()?.let { onPress(it.position) }
-        if (event.buttons.isSecondaryPressed) {
-          event.changes.fastForEach { it.consume() }
-          onSecondaryPress()
-        }
-      }
-    }
-  }
 
 private enum class ReportCardAction(val icon: ImageVector) {
   Pin(AktualIcons.Pin),

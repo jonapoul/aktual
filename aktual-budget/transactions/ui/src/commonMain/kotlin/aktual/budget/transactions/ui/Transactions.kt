@@ -293,6 +293,7 @@ private fun SwipeToDelete(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = fgColor,
+          isDestructive = true,
           onClick = onDelete,
         ),
       )

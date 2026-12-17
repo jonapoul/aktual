@@ -73,6 +73,7 @@ internal fun SwipeablePayeeItem(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = {
             onOpenChange(false)
             onAction(Delete(payee))
