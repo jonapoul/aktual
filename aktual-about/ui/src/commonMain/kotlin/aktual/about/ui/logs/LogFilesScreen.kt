@@ -13,7 +13,6 @@ import aktual.core.icons.material.Share
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.model.bytes
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -24,7 +23,7 @@ import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
+import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -95,7 +94,8 @@ internal fun LogFilesScaffold(
   modifier: Modifier = Modifier,
 ) {
   var showExport by remember { mutableStateOf(false) }
-  var showDelete by remember { mutableStateOf(false) }
+  var showDeleteAll by remember { mutableStateOf(false) }
+  var deletingDay by remember { mutableStateOf<LocalDate?>(null) }
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
 
@@ -110,7 +110,7 @@ internal fun LogFilesScaffold(
     },
     bottomBar = {
       if (state is Loaded) {
-        LogFilesBottomBar(onDelete = { showDelete = true }, onExport = { showExport = true })
+        LogFilesBottomBar(onDelete = { showDeleteAll = true }, onExport = { showExport = true })
       }
     },
   ) { innerPadding ->
@@ -121,7 +121,14 @@ internal fun LogFilesScaffold(
         when (state) {
           Loading -> ShimmerLogFiles(contentPadding)
           Empty -> SearchMessage(text = Strings.logsEmpty, icon = MaterialIcons.Description)
-          is Loaded -> LogFilesList(state, contentPadding, listState, onAction)
+          is Loaded ->
+            LogFilesList(
+              state = state,
+              contentPadding = contentPadding,
+              listState = listState,
+              onDelete = { deletingDay = it },
+              onAction = onAction,
+            )
         }
       }
     }
@@ -137,13 +144,24 @@ internal fun LogFilesScaffold(
     )
   }
 
-  if (showDelete) {
-    DeleteAllDialog(
-      onConfirm = {
-        showDelete = false
-        onAction(DeleteAll)
-      },
-      onDismiss = { showDelete = false },
+  if (showDeleteAll) {
+    ConfirmSheet(
+      title = Strings.logsDeleteTitle,
+      message = Strings.logsDeleteMessage,
+      confirmText = Strings.commonDelete,
+      onConfirm = { onAction(DeleteAll) },
+      onDismiss = { showDeleteAll = false },
+    )
+  }
+
+  val day = deletingDay
+  if (day != null && state is Loaded) {
+    ConfirmSheet(
+      title = Strings.logsDeleteDayTitle(day.dayLabel(state.today)),
+      message = Strings.logsDeleteDayMessage,
+      confirmText = Strings.commonDelete,
+      onConfirm = { onAction(DeleteDay(day)) },
+      onDismiss = { deletingDay = null },
     )
   }
 }
@@ -153,6 +171,7 @@ private fun LogFilesList(
   state: LogFilesState.Loaded,
   contentPadding: PaddingValues,
   listState: LazyListState,
+  onDelete: (LocalDate) -> Unit,
   onAction: OnAction<LogsAction>,
 ) {
   // Only one row may be swiped open at a time
@@ -185,7 +204,8 @@ private fun LogFilesList(
               else -> openDate
             }
         },
-        onAction = onAction,
+        onClick = { onAction(OpenDay(file.date)) },
+        onDelete = { onDelete(file.date) },
       )
     }
   }
@@ -228,7 +248,8 @@ private fun SwipeableLogFileItem(
   today: LocalDate,
   isOpen: Boolean,
   onOpenChange: (Boolean) -> Unit,
-  onAction: OnAction<LogsAction>,
+  onClick: () -> Unit,
+  onDelete: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val deleteBackground = colors.errorText
@@ -241,7 +262,10 @@ private fun SwipeableLogFileItem(
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
           isDestructive = true,
-          onClick = { onAction(DeleteDay(file.date)) },
+          onClick = {
+            onOpenChange(false)
+            onDelete()
+          },
         ),
       ),
     isOpen = isOpen,
@@ -249,7 +273,7 @@ private fun SwipeableLogFileItem(
     modifier = modifier,
     shape = RowShape,
   ) {
-    LogFileItem(file, today, onClick = { onAction(OpenDay(file.date)) })
+    LogFileItem(file, today, onClick)
   }
 }
 
@@ -391,20 +415,6 @@ private fun LogFilesBottomBar(onDelete: () -> Unit, onExport: () -> Unit) =
       )
     }
     BottomSpacing()
-  }
-
-@Composable
-private fun DeleteAllDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) =
-  AktualAlertDialog(
-    title = Strings.logsDeleteTitle,
-    onDismissRequest = onDismiss,
-    highlight = colors.errorText,
-    buttons = {
-      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
-      DialogTextButton(kind = Destructive, text = Strings.commonDelete, onClick = onConfirm)
-    },
-  ) {
-    Text(text = Strings.logsDeleteMessage)
   }
 
 @PortraitPreview

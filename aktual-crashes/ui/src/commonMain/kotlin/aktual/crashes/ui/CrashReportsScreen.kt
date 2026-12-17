@@ -10,7 +10,6 @@ import aktual.core.l10n.Strings
 import aktual.core.model.CrashFile
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.CrashReportNavigator
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -19,7 +18,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
+import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -117,6 +116,7 @@ internal fun CrashReportsScaffold(
   modifier: Modifier = Modifier,
 ) {
   var showDeleteAll by remember { mutableStateOf(false) }
+  var deletingFile by remember { mutableStateOf<CrashFile?>(null) }
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
 
@@ -152,21 +152,36 @@ internal fun CrashReportsScaffold(
         when (state) {
           Loading -> ShimmerCrashReports(contentPadding)
           Empty -> SearchMessage(text = Strings.crashesEmpty, icon = AktualIcons.CheckCircle1)
-          is Loaded -> CrashReportsList(state, contentPadding, listState, onAction)
+          is Loaded ->
+            CrashReportsList(
+              state = state,
+              contentPadding = contentPadding,
+              listState = listState,
+              onDelete = { deletingFile = it },
+              onAction = onAction,
+            )
         }
       }
     }
   }
 
   if (showDeleteAll) {
-    CrashDeleteDialog(
+    ConfirmSheet(
       title = Strings.crashesDeleteAllTitle,
       message = Strings.crashesDeleteAllMessage,
-      onConfirm = {
-        showDeleteAll = false
-        onAction(DeleteAll)
-      },
+      confirmText = Strings.commonDelete,
+      onConfirm = { onAction(DeleteAll) },
       onDismiss = { showDeleteAll = false },
+    )
+  }
+
+  deletingFile?.let { file ->
+    ConfirmSheet(
+      title = Strings.crashesDeleteTitle,
+      message = Strings.crashesDeleteMessage,
+      confirmText = Strings.commonDelete,
+      onConfirm = { onAction(Delete(file)) },
+      onDismiss = { deletingFile = null },
     )
   }
 }
@@ -176,6 +191,7 @@ private fun CrashReportsList(
   state: CrashReportsState.Loaded,
   contentPadding: PaddingValues,
   listState: LazyListState,
+  onDelete: (CrashFile) -> Unit,
   onAction: OnAction<CrashesAction>,
 ) {
   // Only one row may be swiped open at a time
@@ -204,7 +220,10 @@ private fun CrashReportsList(
               background = deleteBackground,
               foreground = deleteBackground.contrastingTextColor(),
               isDestructive = true,
-              onClick = { onAction(Delete(report.file)) },
+              onClick = {
+                openFile = null
+                onDelete(report.file)
+              },
             ),
           ),
         isOpen = openFile == report.file,
@@ -354,25 +373,6 @@ private fun ShimmerCrashReportItem(shimmer: Shimmer) =
   }
 
 private val IconSize = 24.dp
-
-@Composable
-internal fun CrashDeleteDialog(
-  title: String,
-  message: String,
-  onConfirm: () -> Unit,
-  onDismiss: () -> Unit,
-) =
-  AktualAlertDialog(
-    title = title,
-    onDismissRequest = onDismiss,
-    highlight = colors.errorText,
-    buttons = {
-      DialogTextButton(text = Strings.commonCancel, onClick = onDismiss)
-      DialogTextButton(kind = Destructive, text = Strings.commonDelete, onClick = onConfirm)
-    },
-  ) {
-    Text(text = message)
-  }
 
 @PortraitPreview
 @Composable
