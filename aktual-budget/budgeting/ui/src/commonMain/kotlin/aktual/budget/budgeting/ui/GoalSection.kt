@@ -8,14 +8,18 @@ import aktual.budget.model.status
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.ColorParams
+import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.LocalCurrencyConfig
+import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formattedString
 import aktual.core.ui.redacted
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -26,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -103,3 +109,44 @@ private fun GoalStatus.label(): String =
   }
 
 private const val PERCENT = 100f
+
+private class GoalCategoryProvider :
+  ColorParamsProvider<CategoryRow>(
+    goalCategory(goal = 150.0, budgeted = 100.0, balance = 40.0),
+    goalCategory(goal = 150.0, budgeted = 0.0, balance = 0.0),
+    goalCategory(goal = 100.0, budgeted = 100.0, balance = 0.0),
+    goalCategory(goal = 100.0, budgeted = 120.0, balance = 60.0),
+    goalCategory(goal = 150.0, budgeted = 100.0, balance = -20.0),
+    goalCategory(goal = 1_000.0, budgeted = 50.0, balance = 900.0, isLongTerm = true),
+  )
+
+private fun goalCategory(
+  goal: Double,
+  budgeted: Double,
+  balance: Double,
+  isLongTerm: Boolean = false,
+) =
+  category(
+    name = "Utilities",
+    budgeted = budgeted,
+    spent = 0.0,
+    balance = balance,
+    goal = Goal(Amount(goal), isLongTerm),
+  )
+
+// With the pill from the category's row
+@Preview(widthDp = 360)
+@Composable
+private fun PreviewGoalSection(
+  @PreviewParameter(GoalCategoryProvider::class) params: ColorParams<CategoryRow>,
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    val status = checkNotNull(goalStatus())
+    Column(
+      modifier = Modifier.padding(Dimens.Large),
+      verticalArrangement = Arrangement.spacedBy(Dimens.Large),
+    ) {
+      BalancePill(balance = balance, carryover = carryover, goal = status)
+      GoalSection(status = status)
+    }
+  }

@@ -165,3 +165,21 @@ internal fun previewColumns(count: Int, type: BudgetType = Envelope): BudgetStat
     months = List(count) { template.copy(month = first.plus(it, MONTH)) }.toImmutableList(),
   )
 }
+
+private val PREVIEW_GOALS =
+  mapOf(
+    "Rent" to Goal(Amount(900.0), isLongTerm = false),
+    "Utilities" to Goal(Amount(150.0), isLongTerm = false),
+    "Groceries" to Goal(Amount(300.0), isLongTerm = false),
+    "Eating out" to Goal(Amount(100.0), isLongTerm = false),
+    "Parking" to Goal(Amount(200.0), isLongTerm = true),
+  )
+
+internal fun BudgetState.Loaded.withPreviewGoals(): BudgetState.Loaded =
+  copy(months = months.map { it.withPreviewGoals() }.toImmutableList())
+
+private fun MonthBudget.withPreviewGoals() =
+  copy(groups = groups.map { it.withPreviewGoals() }.toImmutableList())
+
+private fun GroupRow.withPreviewGoals() =
+  copy(categories = categories.map { it.copy(goal = PREVIEW_GOALS[it.name]) }.toImmutableList())
