@@ -66,6 +66,7 @@ internal fun SwipeablePayeeLocationRow(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = {
             onOpenChange(false)
             onDelete()

@@ -203,6 +203,7 @@ private fun CrashReportsList(
               icon = AktualIcons.Trash,
               background = deleteBackground,
               foreground = deleteBackground.contrastingTextColor(),
+              isDestructive = true,
               onClick = { onAction(Delete(report.file)) },
             ),
           ),

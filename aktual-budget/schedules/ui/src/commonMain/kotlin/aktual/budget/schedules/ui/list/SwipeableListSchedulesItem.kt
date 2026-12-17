@@ -66,6 +66,7 @@ private fun swipeActions(
       icon = AktualIcons.Trash,
       background = deleteBackground,
       foreground = deleteBackground.contrastingTextColor(),
+      isDestructive = true,
       onClick = action(Delete(schedule)),
     )
 

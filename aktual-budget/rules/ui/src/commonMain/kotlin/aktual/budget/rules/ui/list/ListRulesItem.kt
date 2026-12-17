@@ -74,6 +74,7 @@ internal fun ListRulesItem(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = {
             onOpenChange(false)
             onAction(Delete(rule.id))

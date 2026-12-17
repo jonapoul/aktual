@@ -240,6 +240,7 @@ private fun SwipeableLogFileItem(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = { onAction(DeleteDay(file.date)) },
         ),
       ),

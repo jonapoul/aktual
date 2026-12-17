@@ -69,6 +69,7 @@ internal fun BudgetListItem(
           icon = AktualIcons.Trash,
           background = deleteBackground,
           foreground = deleteBackground.contrastingTextColor(),
+          isDestructive = true,
           onClick = {
             onOpenChange(false)
             onAction(Delete(budget))
