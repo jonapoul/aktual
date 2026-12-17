@@ -1378,6 +1378,9 @@
   <string name="reports_dashboard_delete_report_remove">Remove</string>
   <string name="reports_dashboard_delete_report_saved">Delete report</string>
   <string name="reports_dashboard_delete_report_saved_message">Remove takes it off this dashboard and keeps the saved report. Delete report deletes the saved report from every dashboard.</string>
+  <string name="reports_dashboard_removed">Report removed</string>
+  <string name="reports_dashboard_remove_failed">Couldn't remove report</string>
+  <string name="reports_dashboard_restore_failed">Couldn't restore report</string>
   <string name="reports_dashboard_delete_page">Delete dashboard</string>
   <string name="reports_dashboard_delete_page_message">All reports on this dashboard will be deleted too.</string>
   <string name="reports_dashboard_search">Search reports</string>

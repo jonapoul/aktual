@@ -12,6 +12,7 @@ import aktual.budget.model.WidgetType
 import aktual.budget.model.localChange
 import aktual.budget.model.sortOrderAfter
 import aktual.budget.model.tombstone
+import aktual.budget.model.untombstone
 import aktual.budget.utils.BudgetSync
 import dev.zacsweers.metro.Inject
 import kotlinx.serialization.KSerializer
@@ -150,6 +151,9 @@ internal class DashboardSync(
   }
 
   suspend fun deleteWidget(id: WidgetId) = sync(tombstone(DASHBOARD, id.value))
+
+  // Undoes deleteWidget. The row keeps its position, so the widget goes back where it was
+  suspend fun restoreWidget(id: WidgetId) = sync(untombstone(DASHBOARD, id.value))
 
   suspend fun renameCustomReport(id: CustomReportId, name: String) =
     sync(localChange(CUSTOM_REPORTS, id.value, "name", name))
