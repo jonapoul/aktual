@@ -11,6 +11,8 @@ import kotlinx.datetime.yearMonth
 private const val MAX_RECUR_PERIODS = 100_000
 private const val DAYS_PER_WEEK = 7
 private const val MAX_ADVANCE_ATTEMPTS = 7
+// Upstream's WEEKEND_SHIFT_PAD_DAYS, more than moving off a weekend can shift a date
+private const val WEEKEND_SHIFT_DAYS = 3
 private const val MONTHS_PER_YEAR = 12
 private const val SHORTEST_MONTH_END = 29
 private const val LONGEST_MONTH_END = 31
@@ -192,8 +194,9 @@ fun RecurConfig.nextDateAfter(after: LocalDate): LocalDate? {
   return null
 }
 
-// packages/loot-core/src/shared/schedules.ts getNextDate()
-private fun RecurConfig.firstDateFrom(from: LocalDate, skipWeekend: Boolean = true): LocalDate? {
+// packages/loot-core/src/shared/schedules.ts getNextDate(): the first occurrence on or after the
+// day, or the final one when a limited schedule has run out
+fun RecurConfig.firstDateFrom(from: LocalDate, skipWeekend: Boolean = true): LocalDate? {
   val adjust: (LocalDate) -> LocalDate = if (skipWeekend) ::adjustForWeekend else { date -> date }
   for (years in SEARCH_HORIZON_YEARS) {
     val occurrences = occurrences(until = maxOf(from, start).plus(years, YEAR))
@@ -214,6 +217,20 @@ private fun RecurConfig.movedAfterWeekendOnto(day: LocalDate): LocalDate? {
     .filter { it >= earliest && it < day }
     .map(::adjustForWeekend)
     .firstOrNull { it >= day }
+}
+
+// packages/loot-core/src/shared/schedules.ts getOccurrencesBetween(): the dates from [start] up to
+// but not including [end], after moving them off a weekend if configured
+fun RecurConfig.occurrencesBetween(start: LocalDate, end: LocalDate): List<LocalDate> {
+  if (start >= end) return emptyList()
+  val from = start.minus(WEEKEND_SHIFT_DAYS, DAY)
+  return occurrences(until = end.plus(WEEKEND_SHIFT_DAYS, DAY))
+    .dates
+    .asSequence()
+    .filter { it >= from }
+    .map(::adjustForWeekend)
+    .filter { it >= start && it < end }
+    .toList()
 }
 
 // packages/loot-core/src/server/schedules/app.ts getUpcomingDates()

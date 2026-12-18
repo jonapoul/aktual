@@ -8,6 +8,7 @@ internal interface TemplateData {
   val month: BudgetMonth
   val currentMonth: YearMonth
   val hideFraction: Boolean
+  val schedules: ScheduleData
 
   // Null before the budget starts
   suspend fun month(month: YearMonth): BudgetMonth?

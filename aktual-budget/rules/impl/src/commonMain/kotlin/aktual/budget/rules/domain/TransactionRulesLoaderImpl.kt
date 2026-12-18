@@ -3,6 +3,8 @@ package aktual.budget.rules.domain
 import aktual.budget.db.dao.RuleContextDao
 import aktual.budget.db.dao.RulesDao
 import aktual.budget.model.PayeeId
+import aktual.budget.model.RuleAction
+import aktual.budget.model.RuleId
 import aktual.core.utils.UuidGenerator
 import aktual.di.BudgetScope
 import dev.zacsweers.metro.ContributesBinding
@@ -43,6 +45,12 @@ class LoadedRulesImpl(val engine: RulesEngine, private val context: SnapshotRule
 
   fun run(actions: RuleActions, transaction: RuleTransaction): RuleTransaction =
     actions.run(transaction, context)
+
+  override fun runActions(
+    rule: RuleId,
+    actions: List<RuleAction>,
+    transaction: RuleTransaction,
+  ): RuleTransaction? = RuleActions.compile(rule, actions)?.let { run(it, transaction) }
 
   override fun resolvePayee(name: String): PayeeId = context.resolvePayee(name)
 }

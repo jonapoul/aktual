@@ -16,6 +16,7 @@ import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isGreaterThan
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
 import kotlin.test.Test
@@ -409,7 +410,7 @@ internal class TemplateEngineTest {
     val noInterval = Template.Periodic(10.0, Period(Day, 0), priority = 1)
     val noStart = Template.Simple(limit = Limit(10.0, period = Weekly), priority = 1)
 
-    assertError(SchedulesUnsupported, Template.Schedule("Rent", priority = 1))
+    assertError(TemplateError.UnknownSchedule("Rent"), Template.Schedule("Rent", priority = 1))
     assertError(InvalidInterval, noInterval)
     assertError(TemplateError.DifferentPriorities(lowest = 1), target, target.copy(priority = 2))
     assertError(
@@ -424,6 +425,58 @@ internal class TemplateEngineTest {
     assertError(WeeklyLimitWithoutStart, noStart)
     assertError(MultipleSpends, spend, spend)
     assertError(MultipleGoals, goal, goal)
+  }
+
+  // packages/loot-core/src/server/budget/category-template-context.test.ts schedule templates
+  @Test
+  fun `Schedules budget what they forecast`() = runTest {
+    val [templates, schedules] = twoSchedules()
+
+    val result = compute(data(1_000.0, food, schedules = schedules), food to templates)
+
+    val expected = forecastSchedules(templates, january, 0, food, isTracking = false, schedules)
+    assertThat(expected).isGreaterThan(0)
+    assertThat(result).budgets("Food" to expected / 100.0)
+  }
+
+  @Test
+  fun `Schedules budget nothing when last month left more than they need`() = runTest {
+    val [templates, schedules] = twoSchedules()
+    val data = data(1_000.0, food, lastBalance = 5_000.0, schedules = schedules)
+
+    assertThat(compute(data, food to templates)).budgets("Food" to 0.0)
+  }
+
+  @Test
+  fun `Schedules and targets need the same priority`() = runTest {
+    val schedules =
+      FakeScheduleData(schedules = mutableListOf(testSchedule("Rent", "2024-03-01", -1, Monthly)))
+    val templates =
+      listOf(
+        Template.Schedule("Rent", priority = 1),
+        Template.By(1_200.0, YearMonth(2024, 12), priority = 2),
+      )
+
+    assertThat(compute(data(1_000.0, food, schedules = schedules), food to templates))
+      .isEqualTo(Failed(mapOf(food.id to TemplateError.DifferentPriorities(lowest = 1))))
+  }
+
+  // $100 due each March and $600 each December
+  private fun twoSchedules(): Pair<List<Template.Schedule>, FakeScheduleData> {
+    val schedules =
+      FakeScheduleData(
+        schedules =
+          mutableListOf(
+            testSchedule("Internet", "2024-03-15", -10_000, Yearly),
+            testSchedule("Insurance", "2024-12-15", -60_000, Yearly),
+          ),
+      )
+    val templates =
+      listOf(
+        Template.Schedule("Internet", priority = 1),
+        Template.Schedule("Insurance", priority = 1),
+      )
+    return templates to schedules
   }
 
   private suspend fun assertError(expected: TemplateError, vararg templates: Template) =
@@ -474,6 +527,7 @@ internal class TemplateEngineTest {
     hideFraction: Boolean = false,
     currentMonth: YearMonth = january,
     before: List<BudgetMonth> = emptyList(),
+    schedules: ScheduleData = FakeScheduleData(),
   ): TemplateData =
     FakeTemplateData(
       month =
@@ -485,6 +539,7 @@ internal class TemplateEngineTest {
       history = before + envelope(december, toBudget = 0.0, income = 1_000.0, last),
       hideFraction = hideFraction,
       currentMonth = currentMonth,
+      schedules = schedules,
     )
 
   private fun envelope(
@@ -523,6 +578,7 @@ internal class TemplateEngineTest {
     private val history: List<BudgetMonth>,
     override val hideFraction: Boolean,
     override val currentMonth: YearMonth,
+    override val schedules: ScheduleData,
   ) : TemplateData {
     override suspend fun month(month: YearMonth): BudgetMonth? =
       (history + this.month).firstOrNull { it.month == month }

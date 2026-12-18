@@ -7,6 +7,9 @@ import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.DatabaseTables.CATEGORIES
 import aktual.budget.db.dao.PreferencesDao
+import aktual.budget.db.dao.RuleContextDao
+import aktual.budget.db.dao.RulesDao
+import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
@@ -17,6 +20,7 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.Template
 import aktual.budget.model.TemplateJson
+import aktual.budget.rules.domain.TransactionRulesLoaderImpl
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.test.FakeBudgetFormatPreferences
@@ -217,6 +221,11 @@ internal class TemplateRunnerTest {
         calculator = calculator,
         calendar = calendar,
         formatPreferences = FakeBudgetFormatPreferences(),
+        scheduleDao = ScheduleDao(database),
+        rulesLoader =
+          TransactionRulesLoaderImpl(RulesDao(database), RuleContextDao(database)) {
+            "id"
+          },
       )
 
     override suspend fun invoke(changes: List<LocalChange>) {

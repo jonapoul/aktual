@@ -16,8 +16,7 @@ import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.SyncedPrefKey.Global.UpcomingScheduledTransactionLength
 import aktual.budget.model.UpcomingLength
-import aktual.budget.model.adjustForWeekend
-import aktual.budget.model.occurrences
+import aktual.budget.model.occurrencesBetween
 import aktual.budget.model.upcomingDays
 import aktual.core.utils.Calendar
 import aktual.di.BudgetScope
@@ -205,16 +204,6 @@ private fun GetAllActive.recurConfig(): RecurConfig? {
   }
     .getOrNull()
 }
-
-// packages/loot-core/src/shared/schedules.ts getOccurrencesBetween(): occurrences from [start] up
-// to but not including [end], after moving them off a weekend
-private fun RecurConfig.occurrencesBetween(start: LocalDate, end: LocalDate): List<LocalDate> =
-  occurrences(until = end.plus(value = WEEKEND_SHIFT_PAD_DAYS, unit = DAY))
-    .dates
-    .map(::adjustForWeekend)
-    .filter { it >= start && it < end }
-
-private const val WEEKEND_SHIFT_PAD_DAYS = 3
 
 // DEFAULT_UPCOMING_SCHEDULE_DAYS in packages/loot-core/src/shared/schedules.ts
 val DefaultUpcomingLength: UpcomingLength = UpcomingLength.Days(count = 7)

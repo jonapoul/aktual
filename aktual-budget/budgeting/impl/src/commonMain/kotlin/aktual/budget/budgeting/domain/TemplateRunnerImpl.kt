@@ -6,6 +6,7 @@ import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.DatabaseTables.CATEGORIES
 import aktual.budget.db.dao.PreferencesDao
+import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -13,6 +14,7 @@ import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.Template
 import aktual.budget.model.TemplateJson
 import aktual.budget.model.localChange
+import aktual.budget.rules.domain.TransactionRulesLoader
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.di.BudgetScope
@@ -37,6 +39,8 @@ internal constructor(
   private val calculator: BudgetMonthCalculator,
   private val calendar: Calendar,
   private val formatPreferences: BudgetFormatPreferences,
+  private val scheduleDao: ScheduleDao,
+  private val rulesLoader: TransactionRulesLoader,
 ) : TemplateRunner {
   private val averages = CategoryAverages(budgetDao, calendar)
 
@@ -52,7 +56,7 @@ internal constructor(
     val templates = categoryDao.templateSources().associate { it.id to it.templates() }
     val errors =
       data.month.categories.mapNotNull { category ->
-        val error = templates[category.id]?.findError(data.month)
+        val error = templates[category.id]?.findError(data.month, data.schedules)
         error?.let { CategoryError(category.name, it) }
       }
     return if (errors.isEmpty()) Passed else TemplateOutcome.Failed(errors)
@@ -132,6 +136,13 @@ internal constructor(
       currentMonth = calendar.today().yearMonth,
       hideFraction = formatPreferences.hideFraction.get(),
       averages = averages,
+      schedules =
+        BudgetScheduleData(
+          schedules = scheduleDao.getAll().mapNotNull { it.toTemplateSchedule() },
+          today = calendar.today(),
+          scheduleDao = scheduleDao,
+          rulesLoader = rulesLoader,
+        ),
     )
   }
 
@@ -144,6 +155,7 @@ internal constructor(
     override val currentMonth: YearMonth,
     override val hideFraction: Boolean,
     private val averages: CategoryAverages,
+    override val schedules: ScheduleData,
   ) : TemplateData {
     override val month: BudgetMonth = months.last()
 

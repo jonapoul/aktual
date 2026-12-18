@@ -1,11 +1,14 @@
 package aktual.budget.db.dao
 
 import aktual.budget.db.BudgetDatabase
+import aktual.budget.db.CategoryTransactionsBetween
 import aktual.budget.db.GetBaseNextDate
+import aktual.budget.db.ScheduleTransactionsBetween
 import aktual.budget.db.TransactionDatesFromDate
 import aktual.budget.db.schedules.GetAllActive
 import aktual.budget.db.withResult
 import aktual.budget.db.withoutResult
+import aktual.budget.model.CategoryId
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.ScheduleJsonPathIndex
@@ -31,6 +34,23 @@ class ScheduleDao(database: BudgetDatabase) {
   }
 
   suspend fun getAll(): List<GetAllActive> = schedules.withResult { getAllActive().awaitAsList() }
+
+  // The category's on-budget transactions from [start] up to but not including [end]
+  suspend fun categoryTransactionsBetween(
+    category: CategoryId,
+    start: LocalDate,
+    end: LocalDate,
+  ): List<CategoryTransactionsBetween> = schedules.withResult {
+    categoryTransactionsBetween(category, start, end).awaitAsList()
+  }
+
+  // On-budget transactions linked to a schedule, from [start] up to but not including [end]
+  suspend fun scheduleTransactionsBetween(
+    start: LocalDate,
+    end: LocalDate,
+  ): List<ScheduleTransactionsBetween> = schedules.withResult {
+    scheduleTransactionsBetween(start, end).awaitAsList()
+  }
 
   fun observeAll(): Flow<List<GetAllActive>> =
     schedules.getAllActive().asFlow().map { it.awaitAsList() }.distinctUntilChanged()

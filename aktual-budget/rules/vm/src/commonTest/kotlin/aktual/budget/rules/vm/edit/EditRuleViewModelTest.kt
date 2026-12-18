@@ -612,7 +612,11 @@ class EditRuleViewModelTest {
           categoryDao = CategoryDao(this),
           payeeDao = PayeeDao(this),
           rulesLoader =
-            TransactionRulesLoaderImpl(RulesDao(this), RuleContextDao(this)) { "id-${nextId++}" },
+            TransactionRulesLoaderImpl(
+              rulesDao = RulesDao(this),
+              contextDao = RuleContextDao(this),
+              uuidGenerator = { "id-${nextId++}" },
+            ),
           writer =
             TransactionWriterImpl(
               budgetSync = sync,
