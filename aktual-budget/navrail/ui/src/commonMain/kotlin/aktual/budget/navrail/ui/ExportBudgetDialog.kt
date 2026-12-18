@@ -152,7 +152,7 @@ private fun PreviewExportBudgetDialog(
 
 private class ExportBudgetDialogProvider :
   ColorParamsProvider<ExportBudgetState>(
-    Idle,
-    Exporting,
-    ExportBudgetState.Failed("Disk full"),
+    "Idle" to Idle,
+    "Exporting" to Exporting,
+    "Failed" to ExportBudgetState.Failed("Disk full"),
   )
