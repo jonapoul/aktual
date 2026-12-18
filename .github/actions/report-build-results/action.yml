@@ -24,7 +24,8 @@ runs:
       with:
         filterPassedTests: true
         invalidFileAction: report
-    - uses: ./.github/actions/pr-comment
+    - name: Update PR comment
+      uses: ./.github/actions/pr-comment
       if: ${{ !cancelled() && inputs.comment-id != '' }}
       with:
         comment-id: ${{ inputs.comment-id }}
