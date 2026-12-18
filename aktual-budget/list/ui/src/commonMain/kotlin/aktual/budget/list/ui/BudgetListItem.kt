@@ -203,13 +203,13 @@ private data class BudgetListItemParams(
 
 private class BudgetListItemProvider :
   ColorParamsProvider<BudgetListItemParams>(
-    BudgetListItemParams(PreviewBudgetSynced),
-    BudgetListItemParams(PreviewBudgetSynced, width = 300.dp),
-    BudgetListItemParams(PreviewBudgetLocal),
-    BudgetListItemParams(PreviewBudgetDetached),
-    BudgetListItemParams(PreviewBudgetBroken),
-    BudgetListItemParams(PreviewBudgetRemote, owner = BudgetOwner.Named("Sam Lee")),
-    BudgetListItemParams(PreviewBudgetNeedsKey),
+    "Synced" to BudgetListItemParams(PreviewBudgetSynced),
+    "Narrow" to BudgetListItemParams(PreviewBudgetSynced, width = 300.dp),
+    "Local" to BudgetListItemParams(PreviewBudgetLocal),
+    "Detached" to BudgetListItemParams(PreviewBudgetDetached),
+    "Broken" to BudgetListItemParams(PreviewBudgetBroken),
+    "Remote" to BudgetListItemParams(PreviewBudgetRemote, owner = BudgetOwner.Named("Sam Lee")),
+    "Needs key" to BudgetListItemParams(PreviewBudgetNeedsKey),
   )
 
 @Preview(widthDp = 800)
