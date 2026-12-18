@@ -88,10 +88,10 @@ SELECT id, buffered FROM zero_budget_months;
 
 -- packages/loot-core/src/server/budget/actions.ts setBudget() and setCarryover()
 zeroBudgetRow:
-SELECT id, amount, carryover FROM zero_budgets WHERE month = :month AND category = :category LIMIT 1;
+SELECT id, amount, carryover, goal, long_goal FROM zero_budgets WHERE month = :month AND category = :category LIMIT 1;
 
 reflectBudgetRow:
-SELECT id, amount, carryover FROM reflect_budgets WHERE month = :month AND category = :category LIMIT 1;
+SELECT id, amount, carryover, goal, long_goal FROM reflect_budgets WHERE month = :month AND category = :category LIMIT 1;
 
 -- packages/loot-core/src/server/budget/base.ts doTransfer(), the rows a deleted category's
 -- budget moves out of
@@ -163,3 +163,33 @@ FROM (
     IFNULL(t.tombstone, 0) = 0 AND
     (t.isChild = 0 OR t2.tombstone = 0)
 );
+
+-- packages/loot-core/src/server/budget/actions.ts getCategoryWeeklyAverage(), with
+-- v_transactions_internal_alive's filters inlined as in zeroBudgetFirstActivity
+categoryFirstTransactionDate:
+SELECT MIN(t.date) AS date
+FROM transactions t
+JOIN accounts a ON a.id = t.acct
+LEFT JOIN transactions t2 ON (t.isChild = 1 AND t2.id = t.parent_id)
+WHERE
+  t.category IN (SELECT id FROM category_mapping WHERE transferId = :category) AND
+  a.offbudget = 0 AND
+  IFNULL(t.isParent, 0) != 1 AND
+  (t.isChild = 0 OR t.parent_id IS NOT NULL) AND
+  IFNULL(t.tombstone, 0) = 0 AND
+  (t.isChild = 0 OR t2.tombstone = 0) AND
+  t.date <= :end;
+
+categorySpentBetween:
+SELECT CAST(IFNULL(SUM(t.amount), 0) AS INTEGER) AS total
+FROM transactions t
+JOIN accounts a ON a.id = t.acct
+LEFT JOIN transactions t2 ON (t.isChild = 1 AND t2.id = t.parent_id)
+WHERE
+  t.category IN (SELECT id FROM category_mapping WHERE transferId = :category) AND
+  a.offbudget = 0 AND
+  IFNULL(t.isParent, 0) != 1 AND
+  (t.isChild = 0 OR t.parent_id IS NOT NULL) AND
+  IFNULL(t.tombstone, 0) = 0 AND
+  (t.isChild = 0 OR t2.tombstone = 0) AND
+  t.date >= :start AND t.date <= :end;

@@ -106,11 +106,18 @@ internal data class CoverOverbudgeted(
 // Every category in the month, once confirmed
 internal data class ApplyMonthAction(val month: YearMonth, val action: MonthAction) : BudgetWrite
 
-// packages/desktop-client/src/components/budget/envelope/budgetsummary/BudgetMonthMenu.tsx
+// packages/desktop-client/src/components/budget/envelope/budgetsummary/BudgetMonthMenu.tsx. The
+// template entries only show while goal templates are on
 internal enum class MonthAction {
   CopyLastMonth,
   SetZero,
   Average3,
   Average6,
   Average12,
+  CheckTemplates,
+  ApplyTemplates,
+  OverwriteTemplates;
+
+  val isTemplates: Boolean
+    get() = this == CheckTemplates || this == ApplyTemplates || this == OverwriteTemplates
 }

@@ -5,6 +5,8 @@ import aktual.budget.budgeting.domain.BudgetMonthCalculator
 import aktual.budget.budgeting.domain.BudgetWriter
 import aktual.budget.budgeting.domain.CategoryGroupMonth
 import aktual.budget.budgeting.domain.CategoryMonth
+import aktual.budget.budgeting.domain.TemplateOutcome
+import aktual.budget.budgeting.domain.TemplateRunner
 import aktual.budget.budgeting.domain.UndoToken
 import aktual.budget.db.dao.TransactionDao
 import aktual.budget.model.Amount
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -75,6 +78,7 @@ internal constructor(
   @Assisted private val month: YearMonth?,
   private val calculator: BudgetMonthCalculator,
   private val writer: BudgetWriter,
+  private val templates: TemplateRunner,
   private val transactionDao: TransactionDao,
   private val localPreferences: BudgetLocalPreferences,
   private val calendar: Calendar,
@@ -98,17 +102,25 @@ internal constructor(
       val metadata by localPreferences.collectAsState()
       val sourceFlow = remember(retries) { observeSource() }
       val source by sourceFlow.collectAsState(initial = Source.Loading)
+      val templatesEnabled by remember {
+        templates.observeEnabled()
+      }
+        .collectAsState(initial = false)
 
       when (val current = source) {
         Loading -> BudgetState.Loading
         Failed -> BudgetState.Failed
-        is Data -> current.toState(metadata)
+        is Data -> current.toState(metadata).copy(templatesEnabled = templatesEnabled)
       }
     }
 
   private val mutableEvents =
     MutableSharedFlow<BudgetEvent>(extraBufferCapacity = 1, onBufferOverflow = DROP_OLDEST)
   val events: SharedFlow<BudgetEvent> = mutableEvents.asSharedFlow()
+
+  // Errors or warnings from applying templates, until dismissed
+  private val mutableReport = MutableStateFlow<TemplateReport?>(null)
+  val report: StateFlow<TemplateReport?> = mutableReport.asStateFlow()
 
   // Only the latest change can be undone
   private var lastUndo: UndoToken? = null
@@ -183,6 +195,20 @@ internal constructor(
   fun setMonthAverage(month: YearMonth, months: Int) =
     write("set $months month averages") { setAverage(month, months) }
 
+  fun checkTemplates(month: YearMonth) = runTemplates("check templates") { check(month) }
+
+  // Only fills in unbudgeted categories unless overwriting
+  fun applyTemplates(month: YearMonth, overwrite: Boolean) =
+    runTemplates("apply templates") { applyMonth(month, overwrite) }
+
+  fun applyTemplate(month: YearMonth, category: CategoryId) =
+    runTemplates("apply category template") { applyCategory(month, category) }
+
+  fun applyGroupTemplates(month: YearMonth, group: CategoryGroupId) =
+    runTemplates("apply group templates") { applyGroup(month, group) }
+
+  fun dismissReport() = mutableReport.update { null }
+
   // Does nothing once a later change has been made
   fun undo(token: UndoToken) {
     if (lastUndo !== token) return
@@ -243,6 +269,33 @@ internal constructor(
         mutableEvents.tryEmit(BudgetEvent.Updated(token))
       }
         .onFailure { e -> log.e(TAG, e) { "Failed to $description" } }
+    }
+  }
+
+  private fun runTemplates(
+    description: String,
+    action: suspend TemplateRunner.() -> TemplateOutcome,
+  ) {
+    viewModelScope.launch {
+      runSuspendCatching { templates.action() }
+        .onSuccess(::show)
+        .onFailure { e -> log.e(TAG, e) { "Failed to $description" } }
+    }
+  }
+
+  private fun show(outcome: TemplateOutcome) {
+    when (outcome) {
+      is Failed -> mutableReport.update { TemplateReport.Errors(outcome.errors.toImmutableList()) }
+
+      Passed -> mutableEvents.tryEmit(TemplatesPassed)
+
+      is Applied -> {
+        if (outcome.token != null) lastUndo = outcome.token
+        mutableEvents.tryEmit(BudgetEvent.TemplatesApplied(outcome.count, outcome.token))
+        if (outcome.pastTargets.isNotEmpty()) {
+          mutableReport.update { TemplateReport.PastTargets(outcome.pastTargets.toImmutableList()) }
+        }
+      }
     }
   }
 

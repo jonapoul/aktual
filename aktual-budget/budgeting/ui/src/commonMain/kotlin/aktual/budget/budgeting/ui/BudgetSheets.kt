@@ -113,11 +113,12 @@ internal fun BudgetSheets(
   val budget = state[request.month] ?: return
   val month = request.month
   val envelope = budget.summary as? Envelope
+  val quickActions = QuickAction.available(state.type, state.templatesEnabled)
 
   when (request) {
     is EditSheet ->
       budget.category(request.category)?.let { category ->
-        BudgetSheet(month, category, state.type, onAction, onDismiss)
+        BudgetSheet(month, category, quickActions, onAction, onDismiss)
       }
 
     is BalanceSheet ->
@@ -145,7 +146,7 @@ internal fun BudgetSheets(
     is CoverOverbudgetedSheet ->
       envelope?.let { CoverOverbudgetedBudgetSheet(month, budget, it, onAction, onDismiss) }
 
-    is GroupSheet -> GroupMenuSheet(budget, request, state.type, onAction, onDismiss)
+    is GroupSheet -> GroupMenuSheet(budget, request, quickActions, onAction, onDismiss)
 
     is OverspentSheet -> OverspentMenuSheet(month, budget, onAction, onDismiss)
 
@@ -153,17 +154,26 @@ internal fun BudgetSheets(
   }
 }
 
-// The month menu of upstream's budget summary
+// The month menu of upstream's budget summary. Checking templates changes nothing, so it isn't
+// confirmed
 @Composable
 internal fun monthActions(
   month: YearMonth,
+  templates: Boolean,
   onAction: OnAction<BudgetAction>,
 ): ImmutableList<MenuItem> =
   MonthAction.entries
+    .filter { templates || !it.isTemplates }
     .map { action ->
       MenuItem(
         label = action.label(),
-        onClick = { onAction(OpenSheet(SheetRequest.ConfirmMonthSheet(month, action))) },
+        onClick = {
+          if (action == CheckTemplates) {
+            onAction(ApplyMonthAction(month, action))
+          } else {
+            onAction(OpenSheet(SheetRequest.ConfirmMonthSheet(month, action)))
+          }
+        },
       )
     }
     .toImmutableList()
@@ -176,6 +186,9 @@ private fun MonthAction.label(): String =
     Average3 -> Strings.budgetingMonthAverage3
     Average6 -> Strings.budgetingMonthAverage6
     Average12 -> Strings.budgetingMonthAverage12
+    CheckTemplates -> Strings.budgetingTemplatesCheck
+    ApplyTemplates -> Strings.budgetingTemplatesApply
+    OverwriteTemplates -> Strings.budgetingTemplatesOverwrite
   }
 
 @Composable
@@ -199,7 +212,21 @@ private fun ConfirmMonthDialog(
         },
       )
     },
-    content = { Text(Strings.budgetingMonthConfirm(month.stringLong())) },
+    content = {
+      val name = month.stringLong()
+      val text =
+        when (action) {
+          ApplyTemplates -> Strings.budgetingTemplatesApplyConfirm(name)
+          OverwriteTemplates -> Strings.budgetingTemplatesOverwriteConfirm(name)
+          CopyLastMonth,
+          SetZero,
+          Average3,
+          Average6,
+          Average12,
+          CheckTemplates -> Strings.budgetingMonthConfirm(name)
+        }
+      Text(text)
+    },
   )
 
 @Composable
@@ -405,7 +432,7 @@ internal fun balanceActions(
 private fun GroupMenuSheet(
   budget: MonthBudget,
   request: SheetRequest.GroupSheet,
-  type: BudgetType,
+  actions: ImmutableList<QuickAction>,
   onAction: OnAction<BudgetAction>,
   onDismiss: () -> Unit,
 ) {
@@ -415,7 +442,7 @@ private fun GroupMenuSheet(
     items =
       when (request.menu) {
         Options -> groupActions(group, isIncome = group.id == budget.income?.id, onAction)
-        Budget -> groupBudgetActions(request.month, group.id, type, onAction)
+        Budget -> groupBudgetActions(request.month, group.id, actions, onAction)
       },
     onDismiss = onDismiss,
   )
@@ -425,19 +452,18 @@ private fun MonthBudget.group(id: CategoryGroupId): GroupRow? =
   (groups + listOfNotNull(income)).firstOrNull { it.id == id }
 
 // packages/desktop-client/src/hooks/useGroupBudgetActions.ts (actualbudget/actual#9492): the
-// per-category quick actions, applied to the whole group. Upstream's template entry is left out,
-// as Aktual doesn't apply templates
+// per-category quick actions, applied to the whole group
 @Composable
 internal fun groupBudgetActions(
   month: YearMonth,
   group: CategoryGroupId,
-  type: BudgetType,
+  actions: ImmutableList<QuickAction>,
   onAction: OnAction<BudgetAction>,
 ): ImmutableList<MenuItem> =
-  QuickAction.available(type)
+  actions
     .map { action ->
       MenuItem(
-        label = action.string(),
+        label = action.string(isGroup = true),
         onClick = { onAction(ApplyGroupQuickAction(month, group, action)) },
       )
     }

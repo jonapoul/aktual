@@ -1,6 +1,10 @@
 package aktual.budget.budgeting.vm
 
 import aktual.budget.budgeting.domain.BudgetMonthCalculatorImpl
+import aktual.budget.budgeting.domain.CategoryError
+import aktual.budget.budgeting.domain.PastTarget
+import aktual.budget.budgeting.domain.TemplateOutcome
+import aktual.budget.budgeting.domain.UndoToken
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.buildDatabase
 import aktual.budget.db.dao.BudgetDao
@@ -36,6 +40,7 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.test.Test
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -47,6 +52,7 @@ class BudgetViewModelTest {
   private val calendar = TestCalendar(LocalDate(2026, 4, 15))
   private val prefs = TestBudgetLocalPreferences(DbMetadata())
   private val writer = RecordingBudgetWriter()
+  private val templates = FakeTemplateRunner()
 
   private val BudgetState.Loaded.shown: MonthBudget
     get() = checkNotNull(this[month]) { "$month hasn't loaded" }
@@ -533,6 +539,68 @@ class BudgetViewModelTest {
     }
   }
 
+  @Test
+  fun `Shows template actions when the feature is on`() = runBudgetTest { viewModel, _ ->
+    viewModel.state.test {
+      assertThat(awaitLoaded().templatesEnabled).isFalse()
+      templates.enable()
+      var state = awaitLoaded()
+      while (!state.templatesEnabled) state = awaitLoaded()
+    }
+  }
+
+  @Test
+  fun `Applied templates can be undone`() = runBudgetTest { viewModel, _ ->
+    val token = UndoToken(emptyList())
+    templates.outcome = TemplateOutcome.Applied(count = 2, token = token, pastTargets = emptyList())
+
+    viewModel.events.test {
+      viewModel.applyTemplates(APRIL, overwrite = true)
+      assertThat(awaitItem()).isEqualTo(BudgetEvent.TemplatesApplied(count = 2, token = token))
+
+      viewModel.undo(token)
+      testScheduler.advanceUntilIdle()
+    }
+    assertThat(templates.calls).containsExactly(listOf("applyMonth", APRIL, true))
+    assertThat(writer.calls.last()).containsExactly("undo", token)
+  }
+
+  @Test
+  fun `Template errors are reported until dismissed`() = runBudgetTest { viewModel, _ ->
+    val error = CategoryError("Food", MultipleGoals)
+    templates.outcome = TemplateOutcome.Failed(listOf(error))
+
+    viewModel.report.test {
+      assertThat(awaitItem()).isNull()
+      viewModel.applyTemplate(APRIL, CategoryId("food"))
+      assertThat(awaitItem()).isEqualTo(TemplateReport.Errors(persistentListOf(error)))
+      viewModel.dismissReport()
+      assertThat(awaitItem()).isNull()
+    }
+  }
+
+  @Test
+  fun `Past targets are reported alongside the applied templates`() =
+    runBudgetTest { viewModel, _ ->
+      val past = PastTarget("Food", 500.0, YearMonth(2026, 1))
+      templates.outcome =
+        TemplateOutcome.Applied(count = 1, token = null, pastTargets = listOf(past))
+
+      viewModel.report.test {
+        assertThat(awaitItem()).isNull()
+        viewModel.applyGroupTemplates(APRIL, CategoryGroupId("usual"))
+        assertThat(awaitItem()).isEqualTo(TemplateReport.PastTargets(persistentListOf(past)))
+      }
+    }
+
+  @Test
+  fun `Passing templates are announced`() = runBudgetTest { viewModel, _ ->
+    viewModel.events.test {
+      viewModel.checkTemplates(APRIL)
+      assertThat(awaitItem()).isEqualTo(TemplatesPassed)
+    }
+  }
+
   private suspend fun ReceiveTurbine<BudgetState>.awaitLoaded(): BudgetState.Loaded {
     var state = awaitItem()
     while (state !is Loaded) state = awaitItem()
@@ -571,6 +639,7 @@ class BudgetViewModelTest {
           contexts = contexts,
         ),
       writer = writer,
+      templates = templates,
       transactionDao = TransactionDao(this),
       localPreferences = prefs,
       calendar = calendar,
@@ -586,6 +655,8 @@ class BudgetViewModelTest {
   }
 
   private companion object {
+    val APRIL = YearMonth(2026, 4)
+
     @Suppress("MaxLineLength")
     val SETUP =
       listOf(

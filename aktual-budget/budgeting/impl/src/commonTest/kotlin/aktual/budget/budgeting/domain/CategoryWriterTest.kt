@@ -9,7 +9,6 @@ import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
-import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.LocalChange
@@ -197,7 +196,7 @@ internal class CategoryWriterTest {
 
     writer.deleteCategory(INCOME, transferTo = CategoryId("income2"))
 
-    assertThat(budgetDao.budgetRow(BudgetType.Envelope, JAN, CategoryId("income2"))).isNull()
+    assertThat(budgetDao.budgetRow(Envelope, JAN, CategoryId("income2"))).isNull()
   }
 
   @Test
@@ -247,7 +246,7 @@ internal class CategoryWriterTest {
       budgetDao.categoryOrder().filter { it.group_id == group }.map { it.name }
 
     suspend fun budgeted(month: YearMonth, category: CategoryId): Amount? =
-      budgetDao.budgetRow(BudgetType.Envelope, month, category)?.amount
+      budgetDao.budgetRow(Envelope, month, category)?.amount
 
     suspend fun insertBudget(month: YearMonth, category: CategoryId, amount: Int) =
       run(

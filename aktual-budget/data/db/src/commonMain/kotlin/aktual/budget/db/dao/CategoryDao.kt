@@ -3,6 +3,7 @@ package aktual.budget.db.dao
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.Categories
 import aktual.budget.db.GetAllGrouped
+import aktual.budget.db.TemplateSources
 import aktual.budget.db.categories.GetAllActive
 import aktual.budget.db.withResult
 import aktual.budget.db.withoutResult
@@ -60,6 +61,10 @@ class CategoryDao(database: BudgetDatabase) {
 
   suspend fun getAllGrouped(): List<GetAllGrouped> = queries.withResult {
     getAllGrouped().awaitAsList()
+  }
+
+  suspend fun templateSources(): List<TemplateSources> = queries.withResult {
+    templateSources().awaitAsList()
   }
 
   // Hidden categories included

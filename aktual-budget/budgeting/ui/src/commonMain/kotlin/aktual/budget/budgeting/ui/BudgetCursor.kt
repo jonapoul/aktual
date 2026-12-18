@@ -1,7 +1,6 @@
 package aktual.budget.budgeting.ui
 
 import aktual.budget.model.Amount
-import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryId
 import aktual.budget.model.evaluateAmountInput
 import aktual.budget.model.toSignedInputText
@@ -184,7 +183,7 @@ internal fun RowScope.BudgetedCell(
   cell: BudgetCell,
   amount: Amount,
   name: String,
-  type: BudgetType,
+  actions: ImmutableList<QuickAction>,
   cursor: BudgetCursor,
   grid: BudgetGrid,
   onAction: OnAction<BudgetAction>,
@@ -250,7 +249,7 @@ internal fun RowScope.BudgetedCell(
 
     if (isMenuOpen) {
       AktualDropdownMenu(expanded = true, onDismissRequest = cursor::closeMenu) {
-        for (action in QuickAction.available(type)) {
+        for (action in actions) {
           AktualDropdownMenuItem(
             text = action.string(),
             onClick = {

@@ -26,6 +26,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.YearMonth
 
 // packages/desktop-client/src/components/modals/EnvelopeBudgetMenuModal.tsx and
@@ -34,7 +36,7 @@ import kotlinx.datetime.YearMonth
 internal fun BudgetSheet(
   month: YearMonth,
   category: CategoryRow,
-  type: BudgetType,
+  actions: ImmutableList<QuickAction>,
   onAction: OnAction<BudgetAction>,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
@@ -63,7 +65,7 @@ internal fun BudgetSheet(
 
     val sheet = this
     QuickActionButtons(
-      type = type,
+      actions = actions,
       onClick = { action ->
         sheet.close { onAction(ApplyQuickAction(month, category.id, action)) }
       },
@@ -73,14 +75,14 @@ internal fun BudgetSheet(
 
 @Composable
 private fun QuickActionButtons(
-  type: BudgetType,
+  actions: ImmutableList<QuickAction>,
   onClick: (QuickAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   // Material pads each button to a 48dp touch target, which widens the gap between rows
   CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Unspecified) {
     AnimatedFlowRow(modifier = modifier.fillMaxWidth(), maxItemsInEachRow = 2) {
-      for (action in QuickAction.available(type)) {
+      for (action in actions) {
         item(key = action, weight = 1f) {
           AktualButton(
             text = action.string(),
@@ -99,23 +101,29 @@ internal enum class QuickAction {
   Average3,
   Average6,
   Average12,
-  CopyToYearEnd;
+  CopyToYearEnd,
+  Template;
 
   companion object {
     // Upstream only offers copying to the year end for tracking budgets
-    fun available(type: BudgetType): List<QuickAction> =
-      if (type == Tracking) entries else entries - CopyToYearEnd
+    fun available(type: BudgetType, templates: Boolean): ImmutableList<QuickAction> =
+      entries
+        .filter { it != CopyToYearEnd || type == Tracking }
+        .filter { it != Template || templates }
+        .toImmutableList()
   }
 }
 
 @Composable
-internal fun QuickAction.string(): String =
+internal fun QuickAction.string(isGroup: Boolean = false): String =
   when (this) {
     CopyLastMonth -> Strings.budgetingCopyLastMonth
     Average3 -> Strings.budgetingAverage3
     Average6 -> Strings.budgetingAverage6
     Average12 -> Strings.budgetingAverage12
     CopyToYearEnd -> Strings.budgetingCopyYearEnd
+    Template ->
+      if (isGroup) Strings.budgetingTemplateOverwriteGroup else Strings.budgetingTemplateOverwrite
   }
 
 private class QuickActionsProvider : ColorParamsProvider<BudgetType>(Envelope, Tracking)
@@ -124,4 +132,7 @@ private class QuickActionsProvider : ColorParamsProvider<BudgetType>(Envelope, T
 @Composable
 private fun PreviewQuickActionButtons(
   @PreviewParameter(QuickActionsProvider::class) params: ColorParams<BudgetType>,
-) = PreviewWithColorParams(params, isModal = true) { QuickActionButtons(type = this, onClick = {}) }
+) =
+  PreviewWithColorParams(params, isModal = true) {
+    QuickActionButtons(actions = QuickAction.available(this, templates = true), onClick = {})
+  }

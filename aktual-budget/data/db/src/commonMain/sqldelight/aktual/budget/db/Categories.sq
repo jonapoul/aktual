@@ -65,3 +65,11 @@ categories:
     FROM categories
     WHERE tombstone = 0
     ORDER BY sort_order, id;
+
+-- Where each live category's goal templates come from, for
+-- packages/loot-core/src/server/budget/template-notes.ts getCategoriesWithTemplates()
+templateSources:
+SELECT c.id, c.goal_def, c.template_settings, n.note
+  FROM categories c
+  LEFT JOIN notes n ON n.id = c.id
+  WHERE c.tombstone = 0;

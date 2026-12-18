@@ -30,6 +30,8 @@ sealed interface BudgetState {
     val months: ImmutableList<MonthBudget>,
     val showSpent: Boolean,
     val showHidden: Boolean,
+    // Whether the goal templates feature is on
+    val templatesEnabled: Boolean = false,
   ) : BudgetState {
     val lastMonth: YearMonth
       get() = month.plus(monthCount - 1, MONTH)

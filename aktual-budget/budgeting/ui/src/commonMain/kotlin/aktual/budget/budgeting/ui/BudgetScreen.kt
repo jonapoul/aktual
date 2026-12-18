@@ -1,5 +1,9 @@
 package aktual.budget.budgeting.ui
 
+import aktual.budget.budgeting.domain.UndoToken
+import aktual.budget.budgeting.vm.BudgetEvent
+import aktual.budget.budgeting.vm.BudgetEvent.TemplatesApplied
+import aktual.budget.budgeting.vm.BudgetEvent.TemplatesPassed
 import aktual.budget.budgeting.vm.BudgetEvent.Updated
 import aktual.budget.budgeting.vm.BudgetState
 import aktual.budget.budgeting.vm.BudgetViewModel
@@ -17,6 +21,9 @@ import aktual.core.icons.material.DragIndicator
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.l10n.Res
 import aktual.core.l10n.Strings
+import aktual.core.l10n.budgeting_templates_applied
+import aktual.core.l10n.budgeting_templates_passed
+import aktual.core.l10n.budgeting_templates_up_to_date
 import aktual.core.l10n.budgeting_updated
 import aktual.core.l10n.common_undo
 import aktual.core.nav.BudgetCategoryNavigator
@@ -105,6 +112,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 
 @Composable
@@ -122,12 +130,7 @@ internal fun BudgetScreen(
 
   // A newer change replaces the snackbar, as only the latest can be undone
   LaunchedEffect(viewModel) {
-    viewModel.events.collect { event ->
-      when (event) {
-        is Updated ->
-          snackbars.show(key = viewModel) { showUpdated(onUndo = { viewModel.undo(event.token) }) }
-      }
-    }
+    viewModel.events.collect { event -> snackbars.show(key = viewModel) { show(event, viewModel) } }
   }
 
   LaunchedEffect(editor) {
@@ -164,6 +167,9 @@ internal fun BudgetScreen(
 
   val dialog by editor.dialog.collectAsStateWithLifecycle()
   dialog?.let { CategoryEditDialog(dialog = it, onAction = editor::onAction) }
+
+  val report by viewModel.report.collectAsStateWithLifecycle()
+  report?.let { TemplateReportSheet(report = it, onDismiss = viewModel::dismissReport) }
 }
 
 private fun CategoryEditViewModel.edit(action: CategoryEdit) {
@@ -230,6 +236,9 @@ private fun BudgetViewModel.apply(action: ApplyMonthAction) {
     Average3 -> setMonthAverage(month, months = 3)
     Average6 -> setMonthAverage(month, months = 6)
     Average12 -> setMonthAverage(month, months = 12)
+    CheckTemplates -> checkTemplates(month)
+    ApplyTemplates -> applyTemplates(month, overwrite = false)
+    OverwriteTemplates -> applyTemplates(month, overwrite = true)
   }
 }
 
@@ -241,6 +250,7 @@ private fun BudgetViewModel.apply(action: ApplyQuickAction) {
     Average6 -> setAverage(month, category, months = 6)
     Average12 -> setAverage(month, category, months = 12)
     CopyToYearEnd -> copyToYearEnd(month, category)
+    Template -> applyTemplate(month, category)
   }
 }
 
@@ -252,6 +262,7 @@ private fun BudgetViewModel.apply(action: ApplyGroupQuickAction) {
     Average6 -> setGroupAverage(month, group, months = 6)
     Average12 -> setGroupAverage(month, group, months = 12)
     CopyToYearEnd -> copyGroupToYearEnd(month, group)
+    Template -> applyGroupTemplates(month, group)
   }
 }
 
@@ -631,7 +642,7 @@ private fun BudgetMenu(
 
       // Expanded widths have a menu on each month's summary instead
       if (withMonthActions) {
-        monthActions(state.month, onAction).fastForEach { item ->
+        monthActions(state.month, state.templatesEnabled, onAction).fastForEach { item ->
           AktualDropdownMenuItem(
             text = item.label,
             onClick = {
@@ -653,6 +664,35 @@ internal suspend fun SnackbarHostState.showUpdated(onUndo: () -> Unit) {
       duration = SnackbarDuration.Long,
     )
   if (result == ActionPerformed) onUndo()
+}
+
+private suspend fun SnackbarHostState.show(event: BudgetEvent, viewModel: BudgetViewModel) {
+  when (event) {
+    is Updated -> showUpdated(onUndo = { viewModel.undo(event.token) })
+    is TemplatesApplied -> showTemplatesApplied(event, onUndo = viewModel::undo)
+    TemplatesPassed -> showSnackbar(getString(Res.string.budgeting_templates_passed))
+  }
+}
+
+// Undo is only offered when something changed
+private suspend fun SnackbarHostState.showTemplatesApplied(
+  event: TemplatesApplied,
+  onUndo: (UndoToken) -> Unit,
+) {
+  val message =
+    if (event.count == 0) {
+      getString(Res.string.budgeting_templates_up_to_date)
+    } else {
+      getPluralString(Res.plurals.budgeting_templates_applied, event.count, event.count)
+    }
+  val token = event.token
+  val result =
+    showSnackbar(
+      message = message,
+      actionLabel = token?.let { getString(Res.string.common_undo) },
+      duration = SnackbarDuration.Long,
+    )
+  if (result == ActionPerformed && token != null) onUndo(token)
 }
 
 private class BudgetStateProvider :
