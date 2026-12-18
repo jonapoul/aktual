@@ -260,15 +260,15 @@ private data class BottomBarParams(
 
 private class BottomBarProvider :
   ColorParamsProvider<BottomBarParams>(
-    BottomBarParams(state = Success, budgetName = NAME),
-    BottomBarParams(state = Success, syncState = NoToken, budgetName = NAME),
-    BottomBarParams(state = Success, syncState = SyncFailed("abc"), budgetName = NAME),
-    BottomBarParams(state = Success, syncState = ClockDrift, budgetName = NAME),
-    BottomBarParams(state = Success, syncState = FileNotFound, budgetName = NAME),
-    BottomBarParams(state = Success, syncState = Syncing, budgetName = NAME),
-    BottomBarParams(state = Success, syncState = ClockDrift, budgetName = LONG_NAME),
-    BottomBarParams(state = Failure),
-    BottomBarParams(state = Unknown),
+    "Synced" to BottomBarParams(Success, budgetName = NAME),
+    "No token" to BottomBarParams(Success, NoToken, NAME),
+    "Sync failed" to BottomBarParams(Success, SyncFailed("abc"), NAME),
+    "Clock drift" to BottomBarParams(Success, ClockDrift, NAME),
+    "File not found" to BottomBarParams(Success, FileNotFound, NAME),
+    "Syncing" to BottomBarParams(Success, Syncing, NAME),
+    "Long name" to BottomBarParams(Success, ClockDrift, LONG_NAME),
+    "Server failure" to BottomBarParams(Failure),
+    "Server unknown" to BottomBarParams(Unknown),
   ) {
   private companion object {
     const val NAME = "My Budget"
