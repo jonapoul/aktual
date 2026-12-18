@@ -370,9 +370,9 @@ private val PreviewLoadedState =
 
 private class StoragePreviewParams :
   ColorParamsProvider<ManageStorageState>(
-    PreviewLoadedState,
-    Loading,
-    PreviewLoadedState.copy(budgets = persistentListOf(), cacheSize = 0L.bytes),
+    "Loaded" to PreviewLoadedState,
+    "Loading" to Loading,
+    "Empty" to PreviewLoadedState.copy(budgets = persistentListOf(), cacheSize = 0L.bytes),
   )
 
 @PortraitPreview

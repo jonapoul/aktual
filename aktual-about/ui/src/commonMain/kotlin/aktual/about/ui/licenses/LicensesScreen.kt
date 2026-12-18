@@ -290,10 +290,11 @@ private val LOADED_STATE =
 
 private class LicensesParamsProvider :
   ColorParamsProvider<LicensesState>(
-    LicensesState.Failure("Something broke lol! Here's some more shite to show how it looks"),
-    NoneFound,
-    Loading,
-    LOADED_STATE,
-    LicensesState.Loaded(persistentListOf(MoleculeRuntime), query = "molecule"),
-    LicensesState.Loaded(persistentListOf(), query = "xyz"),
+    "Failure" to
+      LicensesState.Failure("Something broke lol! Here's some more shite to show how it looks"),
+    "None found" to NoneFound,
+    "Loading" to Loading,
+    "Loaded" to LOADED_STATE,
+    "Search match" to LicensesState.Loaded(persistentListOf(MoleculeRuntime), query = "molecule"),
+    "Search no match" to LicensesState.Loaded(persistentListOf(), query = "xyz"),
   )

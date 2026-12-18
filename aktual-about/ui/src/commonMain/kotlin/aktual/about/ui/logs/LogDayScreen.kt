@@ -437,24 +437,26 @@ internal val PREVIEW_LINES =
 
 private class LogDayProvider :
   ColorParamsProvider<LogEntriesState>(
-    LogEntriesState.Loaded(
-      date = PREVIEW_DATE,
-      today = PREVIEW_DATE,
-      lines = PREVIEW_LINES,
-      counts =
-        persistentMapOf(
-          LogPriority.INFO to 2,
-          LogPriority.DEBUG to 1,
-          LogPriority.WARN to 1,
-          LogPriority.ERROR to 1,
-        ),
-      live = LiveState.Paused(pending = 12),
-    ),
-    LogEntriesState.Loaded(
-      date = PREVIEW_DATE,
-      today = PREVIEW_DATE,
-      lines = persistentListOf(),
-      counts = persistentMapOf(),
-      live = None,
-    ),
+    "Loaded" to
+      LogEntriesState.Loaded(
+        date = PREVIEW_DATE,
+        today = PREVIEW_DATE,
+        lines = PREVIEW_LINES,
+        counts =
+          persistentMapOf(
+            LogPriority.INFO to 2,
+            LogPriority.DEBUG to 1,
+            LogPriority.WARN to 1,
+            LogPriority.ERROR to 1,
+          ),
+        live = LiveState.Paused(pending = 12),
+      ),
+    "Empty" to
+      LogEntriesState.Loaded(
+        date = PREVIEW_DATE,
+        today = PREVIEW_DATE,
+        lines = persistentListOf(),
+        counts = persistentMapOf(),
+        live = None,
+      ),
   )

@@ -440,16 +440,17 @@ private val PREVIEW_TODAY = LocalDate(2026, 10, 18)
 
 private class LogFilesProvider :
   ColorParamsProvider<LogFilesState>(
-    LogFilesState.Loaded(
-      files =
-        persistentListOf(
-          LogFile(PREVIEW_TODAY, 612_000.bytes, errorCount = 3),
-          LogFile(PREVIEW_TODAY - DatePeriod(days = 1), 1_100_000.bytes, errorCount = 0),
-          LogFile(PREVIEW_TODAY - DatePeriod(days = 3), 388_000.bytes, errorCount = 1),
-        ),
-      totalSize = 2_100_000.bytes,
-      today = PREVIEW_TODAY,
-    ),
-    Empty,
-    Loading,
+    "Loaded" to
+      LogFilesState.Loaded(
+        files =
+          persistentListOf(
+            LogFile(PREVIEW_TODAY, 612_000.bytes, errorCount = 3),
+            LogFile(PREVIEW_TODAY - DatePeriod(days = 1), 1_100_000.bytes, errorCount = 0),
+            LogFile(PREVIEW_TODAY - DatePeriod(days = 3), 388_000.bytes, errorCount = 1),
+          ),
+        totalSize = 2_100_000.bytes,
+        today = PREVIEW_TODAY,
+      ),
+    "Empty" to Empty,
+    "Loading" to Loading,
   )
