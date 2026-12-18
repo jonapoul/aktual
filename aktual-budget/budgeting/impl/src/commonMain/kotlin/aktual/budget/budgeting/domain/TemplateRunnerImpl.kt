@@ -140,7 +140,7 @@ internal constructor(
         BudgetScheduleData(
           schedules = scheduleDao.getAll().mapNotNull { it.toTemplateSchedule() },
           today = calendar.today(),
-          budgetDao = budgetDao,
+          scheduleDao = scheduleDao,
           rulesLoader = rulesLoader,
         ),
     )

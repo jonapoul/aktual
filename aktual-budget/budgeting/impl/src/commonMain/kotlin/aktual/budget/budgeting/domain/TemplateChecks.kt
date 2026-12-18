@@ -1,6 +1,5 @@
 package aktual.budget.budgeting.domain
 
-import aktual.budget.model.Field
 import aktual.budget.model.RuleAction
 import aktual.budget.model.Template
 import kotlinx.datetime.YearMonth
@@ -51,7 +50,7 @@ private fun Template.Schedule.findError(schedules: ScheduleData): TemplateError?
 private fun RuleAction.isUnsupported(): Boolean {
   val options = options ?: return false
   val isWorkedOut = !options.formula.isNullOrEmpty() || !options.template.isNullOrEmpty()
-  return options.method == Formula || isWorkedOut && (field == Field.Amount || field == Category)
+  return options.method == Formula || isWorkedOut && (field == Amount || field == Category)
 }
 
 private fun Template.Limit?.findError(): TemplateError? =

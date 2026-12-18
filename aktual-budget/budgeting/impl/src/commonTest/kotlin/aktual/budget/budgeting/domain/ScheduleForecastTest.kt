@@ -1,10 +1,7 @@
 package aktual.budget.budgeting.domain
 
-import aktual.budget.model.Amount
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
-import aktual.budget.model.Field
-import aktual.budget.model.RecurFrequency
 import aktual.budget.model.RuleAction
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.Template
@@ -97,7 +94,7 @@ class ScheduleForecastTest {
   @Test
   fun `Doesn't count a linked payment made before its due date twice`() = runTest {
     val data = rent(today = "2024-09-21", nextDate = "2024-09-25")
-    data.paid(-10_000, "2024-09-20", schedule = "Rent")
+    data.paid(-10_000, "2024-09-20", schedule = RENT_ID)
 
     assertThat(data.outflow(SEP, RENT)[0]).isEqualTo(10_000)
   }
@@ -105,7 +102,7 @@ class ScheduleForecastTest {
   @Test
   fun `A late linked payment goes to last month's occurrence`() = runTest {
     val data = rent(today = "2024-09-15", nextDate = "2024-09-25")
-    data.paid(-10_000, "2024-09-02", schedule = "Rent")
+    data.paid(-10_000, "2024-09-02", schedule = RENT_ID)
 
     // The $100 already spent and September's $100
     assertThat(data.outflow(SEP, RENT)[0]).isEqualTo(20_000)
@@ -154,7 +151,7 @@ class ScheduleForecastTest {
   @Test
   fun `A linked payment before its due date settles a pending occurrence`() = runTest {
     val data = rent(today = "2024-10-21", nextDate = "2024-10-25")
-    data.paid(-10_000, "2024-10-20", schedule = "Rent")
+    data.paid(-10_000, "2024-10-20", schedule = RENT_ID)
 
     val outflow = data.outflow(NOV, RENT)
 
@@ -173,7 +170,7 @@ class ScheduleForecastTest {
   @Test
   fun `A late payment of last month's doesn't settle a pending occurrence`() = runTest {
     val data = rent(today = "2024-10-20", nextDate = "2024-10-25")
-    data.paid(-10_000, "2024-10-03", schedule = "Rent")
+    data.paid(-10_000, "2024-10-03", schedule = RENT_ID)
 
     assertThat(data.outflow(NOV, RENT)[0]).isEqualTo(20_000)
   }
@@ -205,7 +202,7 @@ class ScheduleForecastTest {
         nextDate = date("2024-04-28"),
       )
     val data = FakeScheduleData(today = date("2024-04-20"), schedules = mutableListOf(quarterly))
-    data.paid(-30_000, "2024-03-12", schedule = "Rent")
+    data.paid(-30_000, "2024-03-12", schedule = RENT_ID)
 
     // April's pending $300 and July's
     assertThat(data.outflow(YearMonth(2024, 7), RENT)[0]).isEqualTo(60_000)
@@ -224,8 +221,8 @@ class ScheduleForecastTest {
         nextDate = date("2024-10-12"),
       )
     val data = FakeScheduleData(today = date("2024-10-10"), schedules = mutableListOf(fortnightly))
-    data.paid(-5_000, "2024-10-09", schedule = "Rent")
-    data.paid(-5_000, "2024-10-10", schedule = "Rent")
+    data.paid(-5_000, "2024-10-09", schedule = RENT_ID)
+    data.paid(-5_000, "2024-10-10", schedule = RENT_ID)
 
     // Oct 26 pending, Nov 9 and Nov 23
     assertThat(data.outflow(NOV, RENT)[0]).isEqualTo(30_000)
@@ -328,7 +325,7 @@ class ScheduleForecastTest {
   @Test
   fun `Applies a percent adjustment`() = runTest {
     val data = FakeScheduleData(schedules = mutableListOf(monthly("Bill", "2024-08-15", -10_000)))
-    val template = template("Bill", adjustment = 10.0, type = Template.AdjustmentType.Percent)
+    val template = template("Bill", adjustment = 10.0, type = Percent)
 
     assertThat(data.forecast(AUG, template)).isEqualTo(11_000)
   }
@@ -336,7 +333,7 @@ class ScheduleForecastTest {
   @Test
   fun `Applies a fixed adjustment`() = runTest {
     val data = FakeScheduleData(schedules = mutableListOf(monthly("Bill", "2024-08-15", -10_000)))
-    val template = template("Bill", adjustment = 5.0, type = Template.AdjustmentType.Fixed)
+    val template = template("Bill", adjustment = 5.0, type = Fixed)
 
     assertThat(data.forecast(AUG, template)).isEqualTo(10_500)
   }
@@ -433,27 +430,27 @@ class ScheduleForecastTest {
     val actions =
       listOf(
         RuleAction(
-          op = RuleAction.Op.SetSplitAmount,
+          op = SetSplitAmount,
           value = JsonPrimitive(-3_000),
-          options = RuleAction.Options(method = RuleAction.Method.FixedAmount, splitIndex = 1),
+          options = RuleAction.Options(method = FixedAmount, splitIndex = 1),
         ),
         RuleAction(
           op = RuleAction.Op.Set,
-          field = Field.Category,
+          field = Category,
           value = JsonPrimitive(CATEGORY.id.value),
-          type = RuleAction.Type.Id,
+          type = Id,
           options = RuleAction.Options(splitIndex = 1),
         ),
         RuleAction(
-          op = RuleAction.Op.SetSplitAmount,
+          op = SetSplitAmount,
           value = JsonNull,
-          options = RuleAction.Options(method = RuleAction.Method.Remainder, splitIndex = 2),
+          options = RuleAction.Options(method = Remainder, splitIndex = 2),
         ),
         RuleAction(
           op = RuleAction.Op.Set,
-          field = Field.Payee,
+          field = Payee,
           value = JsonPrimitive("other-payee"),
-          type = RuleAction.Type.Id,
+          type = Id,
           options = RuleAction.Options(splitIndex = 2),
         ),
       )
@@ -545,9 +542,8 @@ class ScheduleForecastTest {
       schedules = mutableListOf(monthly("Rent", "2024-01-25", -10_000, nextDate = date(nextDate))),
     )
 
-  private fun FakeScheduleData.paid(amount: Long, date: String, schedule: String? = null) {
-    transactions +=
-      ScheduleTransaction(date(date), schedule?.let(::ScheduleId), amount, CATEGORY.id)
+  private fun FakeScheduleData.paid(amount: Long, date: String, schedule: ScheduleId? = null) {
+    transactions += ScheduleTransaction(date(date), schedule, amount, CATEGORY.id)
   }
 
   private suspend fun FakeScheduleData.forecast(
@@ -578,8 +574,8 @@ class ScheduleForecastTest {
 
   // $1,200 due each March and $600 each September, from January
   private fun yearlyBills(startMonth: Int) =
-    LongArray(60) {
-      when ((startMonth + it) % 12) {
+    LongArray(60) { month ->
+      when ((startMonth + month) % 12) {
         2 -> 120_000
         8 -> 60_000
         else -> 0
@@ -592,6 +588,7 @@ class ScheduleForecastTest {
     val SEP = YearMonth(2024, 9)
     val NOV = YearMonth(2024, 11)
     val RENT = template("Rent")
+    val RENT_ID = ScheduleId("Rent")
 
     val CATEGORY =
       CategoryMonth(
@@ -600,9 +597,9 @@ class ScheduleForecastTest {
         group = CategoryGroupId("group"),
         isIncome = false,
         isHidden = false,
-        budgeted = Amount.Zero,
-        spent = Amount.Zero,
-        balance = Amount.Zero,
+        budgeted = Zero,
+        spent = Zero,
+        balance = Zero,
         carryover = false,
       )
 
@@ -623,6 +620,6 @@ class ScheduleForecastTest {
       )
 
     fun monthly(name: String, start: String, amount: Long, nextDate: LocalDate? = null) =
-      testSchedule(name, start, amount, RecurFrequency.Monthly, nextDate = nextDate)
+      testSchedule(name, start, amount, Monthly, nextDate = nextDate)
   }
 }

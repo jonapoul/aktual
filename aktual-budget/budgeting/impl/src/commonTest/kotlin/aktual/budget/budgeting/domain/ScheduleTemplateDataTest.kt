@@ -2,11 +2,9 @@ package aktual.budget.budgeting.domain
 
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.buildDatabase
-import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.RuleContextDao
 import aktual.budget.db.dao.RulesDao
 import aktual.budget.db.dao.ScheduleDao
-import aktual.budget.model.Amount
 import aktual.budget.model.BudgetId
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -17,16 +15,15 @@ import aktual.budget.model.nextDate
 import aktual.budget.model.nextDateAfter
 import aktual.budget.rules.domain.TransactionRulesLoaderImpl
 import aktual.budget.rules.domain.toRecurConfigOrNull
-import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.number
 import kotlinx.serialization.json.Json
 
 // packages/loot-core/src/server/budget/schedule-template.db.test.ts: the forecast against a real
@@ -274,14 +271,13 @@ internal class ScheduleTemplateDataTest {
     today = date("2024-09-15")
     val rent = rent()
     val utilities = utilities()
-    val adjusted =
-      utilities.template.copy(adjustment = 5.0, adjustmentType = Template.AdjustmentType.Fixed)
+    val adjusted = utilities.template.copy(adjustment = 5.0, adjustmentType = Fixed)
 
     assertThat(forecast(SEP, rent.template, utilities.template)).isEqualTo(10_000)
     assertThat(forecast(SEP, rent.template, adjusted)).isEqualTo(10_000)
   }
 
-  private class Bill(
+  private data class Bill(
     val id: ScheduleId,
     val amount: Long,
     val template: Template.Schedule,
@@ -294,8 +290,6 @@ internal class ScheduleTemplateDataTest {
 
   private class DbScope(database: BudgetDatabase, private val driver: SqlDriver) {
     var today: LocalDate = LocalDate(2017, 1, 1)
-    private val contexts = TestCoroutineContexts(EmptyCoroutineContext)
-    private val budgetDao = BudgetDao(database, contexts)
     private val scheduleDao = ScheduleDao(database)
     private val rules =
       TransactionRulesLoaderImpl(RulesDao(database), RuleContextDao(database)) { "id" }
@@ -351,7 +345,8 @@ internal class ScheduleTemplateDataTest {
     // setNextDate() with advance, as skipping the next date does
     suspend fun advance(bill: Bill) {
       val schedule = scheduleDao.getAll().single { it.id == bill.id }
-      val next = requireNotNull(bill.config?.nextDateAfter(requireNotNull(schedule.next_date)))
+      val config = requireNotNull(bill.config)
+      val next = requireNotNull(config.nextDateAfter(requireNotNull(schedule.next_date)))
       run(
         "UPDATE schedules_next_date SET local_next_date = ${next.repr()}, " +
           "base_next_date = ${next.repr()} WHERE schedule_id = '${bill.id.value}'",
@@ -378,7 +373,7 @@ internal class ScheduleTemplateDataTest {
       balance: Long = 0,
     ): Long {
       val schedules = scheduleDao.getAll().mapNotNull { it.toTemplateSchedule() }
-      val data = BudgetScheduleData(schedules, today, budgetDao, rules)
+      val data = BudgetScheduleData(schedules, today, scheduleDao, rules)
       return forecastSchedules(templates.toList(), month, balance, CATEGORY, false, data)
     }
 
@@ -408,9 +403,9 @@ internal class ScheduleTemplateDataTest {
         group = CategoryGroupId("bills"),
         isIncome = false,
         isHidden = false,
-        budgeted = Amount.Zero,
-        spent = Amount.Zero,
-        balance = Amount.Zero,
+        budgeted = Zero,
+        spent = Zero,
+        balance = Zero,
         carryover = false,
       )
 
@@ -426,7 +421,7 @@ internal class ScheduleTemplateDataTest {
 
     fun date(value: String) = LocalDate.parse(value)
 
-    fun LocalDate.repr(): Int = year * 10_000 + month.ordinal.plus(1) * 100 + day
+    fun LocalDate.repr(): Int = year * 10_000 + month.number * 100 + day
 
     fun recurring(start: String, frequency: String = "monthly") =
       """{"start":"$start","frequency":"$frequency","interval":1,"patterns":[],""" +

@@ -226,9 +226,11 @@ fun RecurConfig.occurrencesBetween(start: LocalDate, end: LocalDate): List<Local
   val from = start.minus(WEEKEND_SHIFT_DAYS, DAY)
   return occurrences(until = end.plus(WEEKEND_SHIFT_DAYS, DAY))
     .dates
+    .asSequence()
     .filter { it >= from }
     .map(::adjustForWeekend)
     .filter { it >= start && it < end }
+    .toList()
 }
 
 // packages/loot-core/src/server/schedules/app.ts getUpcomingDates()

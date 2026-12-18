@@ -2,12 +2,10 @@ package aktual.budget.budgeting.domain
 
 import aktual.budget.model.CategoryId
 import aktual.budget.model.RecurConfig
-import aktual.budget.model.RecurEndMode
 import aktual.budget.model.RecurFrequency
 import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.Template
-import aktual.budget.model.WeekendSolveMode
 import aktual.budget.rules.domain.RuleActions
 import aktual.budget.rules.domain.RuleTransaction
 import aktual.budget.rules.domain.SnapshotRuleContext
@@ -76,8 +74,8 @@ internal fun testSchedule(
           interval = interval,
           patterns = emptyList(),
           skipWeekend = false,
-          endMode = RecurEndMode.Never,
-          weekendSolveMode = WeekendSolveMode.Before,
+          endMode = Never,
+          weekendSolveMode = Before,
         ),
       ),
     amount = amount,

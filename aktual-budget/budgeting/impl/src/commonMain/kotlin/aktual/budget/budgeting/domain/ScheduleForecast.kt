@@ -100,12 +100,12 @@ internal class ScheduleEntry(
 ) {
   val id: ScheduleId = schedule.id
   val isCompleted: Boolean = schedule.isCompleted
-  val isRepeating: Boolean = schedule.date is ScheduleDate.Recurring
+  val isRepeating: Boolean = schedule.date is Recurring
 
   fun occurrencesBetween(start: LocalDate, end: LocalDate): List<LocalDate> =
     when (val date = schedule.date) {
-      is ScheduleDate.Once -> listOfNotNull(date.date.takeIf { it >= start && it < end })
-      is ScheduleDate.Recurring -> date.config.occurrencesBetween(start, end)
+      is Once -> listOfNotNull(date.date.takeIf { it >= start && it < end })
+      is Recurring -> date.config.occurrencesBetween(start, end)
     }
 }
 
@@ -192,15 +192,18 @@ private suspend fun entry(
   val result = data.runRule(schedule, transaction)
   val splits = result?.subtransactions.orEmpty().filter { it.category == category.id }
   val sign = if (category.isIncome) 1 else -1
-  val perOccurrence =
-    sign *
-      if (splits.isNotEmpty()) splits.sumOf { it.amount.toLong() }
-      else result?.amount?.toLong() ?: amount
+  val ruleAmount =
+    if (splits.isNotEmpty()) {
+      splits.sumOf { it.amount.toLong() }
+    } else {
+      result?.amount?.toLong() ?: amount
+    }
+  val perOccurrence = sign * ruleAmount
 
   val monthsAway = nextDate?.let { month.monthsUntil(it.yearMonth) } ?: -1
   val isPastDue = monthsAway < 0
   val target =
-    if (!schedule.isCompleted && schedule.date is ScheduleDate.Recurring && !isPastDue) {
+    if (!schedule.isCompleted && schedule.date is Recurring && !isPastDue) {
       perOccurrence * schedule.date.config.countIn(month.plus(monthsAway, MONTH), month.firstDay)
     } else {
       perOccurrence
@@ -213,20 +216,20 @@ private suspend fun entry(
 private fun RecurConfig.countIn(month: YearMonth, from: LocalDate): Long {
   val end = month.plus(1, MONTH).firstDay
   var count = 0L
-  var base = firstDateFrom(from, skipWeekend = false) ?: return 0
-  while (adjustForWeekend(base) < end) {
+  var previous: LocalDate? = null
+  var base = firstDateFrom(from, skipWeekend = false)
+  while (base != null && base != previous && adjustForWeekend(base) < end) {
     count++
-    val next = firstDateFrom(base.plus(1, DAY), skipWeekend = false) ?: break
-    if (next == base) break
-    base = next
+    previous = base
+    base = firstDateFrom(base.plus(1, DAY), skipWeekend = false)
   }
   return count
 }
 
 private fun ScheduleDate.firstFrom(from: LocalDate, skipWeekend: Boolean): LocalDate? =
   when (this) {
-    is ScheduleDate.Once -> date
-    is ScheduleDate.Recurring -> config.firstDateFrom(from, skipWeekend)
+    is Once -> date
+    is Recurring -> config.firstDateFrom(from, skipWeekend)
   }
 
 /**
@@ -237,7 +240,7 @@ private fun ScheduleDate.firstFrom(from: LocalDate, skipWeekend: Boolean): Local
  */
 private fun ScheduleEntry.monthlyRate(): Double {
   val date = schedule.date
-  if (date !is ScheduleDate.Recurring || isCompleted) return 0.0
+  if (date !is Recurring || isCompleted) return 0.0
   val interval = date.config.interval?.takeIf { it > 0 } ?: 1
   return when (date.config.frequency) {
     Daily -> perOccurrence * DAYS_PER_YEAR / MONTHS_PER_YEAR / interval

@@ -95,20 +95,15 @@ internal class CategoryTemplates(
   // Targets and schedules are each worked out together, at the first of them. Schedules count what
   // the templates before them in this priority asked for as already in the category
   private suspend fun wanted(templates: List<Template.Prioritised>, availableAtStart: Long): Long {
+    val firstTarget = templates.firstOrNull { it is By }
+    val firstSchedule = templates.firstOrNull { it is Schedule }
     var wanted = 0L
-    var targetsDone = false
-    var schedulesDone = false
     for (template in templates) {
       wanted +=
-        when (template) {
-          is By -> {
-            if (targetsDone) continue
-            targetsDone = true
+        when {
+          template === firstTarget ->
             templates.filterIsInstance<Template.By>().centsFor(month, carried)
-          }
-          is Schedule -> {
-            if (schedulesDone) continue
-            schedulesDone = true
+          template === firstSchedule ->
             forecastSchedules(
               templates = templates.filterIsInstance<Template.Schedule>(),
               month = month,
@@ -117,7 +112,6 @@ internal class CategoryTemplates(
               isTracking = data.month is Tracking,
               data = data.schedules,
             )
-          }
           else -> cents(template, availableAtStart)
         }
     }

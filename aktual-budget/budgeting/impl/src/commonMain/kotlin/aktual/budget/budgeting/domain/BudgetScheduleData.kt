@@ -1,9 +1,8 @@
 package aktual.budget.budgeting.domain
 
-import aktual.budget.db.dao.BudgetDao
+import aktual.budget.db.dao.ScheduleDao
 import aktual.budget.db.schedules.GetAllActive
 import aktual.budget.model.CategoryId
-import aktual.budget.model.Field
 import aktual.budget.model.Operator
 import aktual.budget.model.Template
 import aktual.budget.model.parseScheduleAmount
@@ -20,7 +19,7 @@ import kotlinx.serialization.json.contentOrNull
 internal class BudgetScheduleData(
   private val schedules: List<TemplateSchedule>,
   override val today: LocalDate,
-  private val budgetDao: BudgetDao,
+  private val scheduleDao: ScheduleDao,
   private val rulesLoader: TransactionRulesLoader,
 ) : ScheduleData {
   private var rules: LoadedRules? = null
@@ -41,7 +40,7 @@ internal class BudgetScheduleData(
     start: LocalDate,
     end: LocalDate,
   ): List<ScheduleTransaction> =
-    budgetDao.transactionsBetween(category, start, end).mapNotNull { row ->
+    scheduleDao.categoryTransactionsBetween(category, start, end).mapNotNull { row ->
       row.date?.let { ScheduleTransaction(it, row.schedule, row.amount?.toLong() ?: 0L) }
     }
 
@@ -49,7 +48,7 @@ internal class BudgetScheduleData(
     start: LocalDate,
     end: LocalDate,
   ): List<ScheduleTransaction> =
-    budgetDao.scheduleTransactionsBetween(start, end).mapNotNull { row ->
+    scheduleDao.scheduleTransactionsBetween(start, end).mapNotNull { row ->
       row.date?.let { ScheduleTransaction(it, row.schedule, category = row.category) }
     }
 
@@ -75,7 +74,7 @@ internal fun GetAllActive.toTemplateSchedule(): TemplateSchedule? {
       ?: (dateValue as? JsonPrimitive)?.contentOrNull?.toDayOrNull()?.let(ScheduleDate::Once)
       ?: return null
   val amount = conditions.firstOrNull {
-    it.field == Field.Amount && it.operator in AMOUNT_OPERATORS
+    it.field == Amount && it.operator in AMOUNT_OPERATORS
   }
   return TemplateSchedule(
     id = id,
