@@ -11,11 +11,11 @@ sealed interface LoginResult {
 
   @Immutable sealed interface Failure : LoginResult
 
-  data object InvalidPassword : Failure
+  value object InvalidPassword : Failure
 
-  data object InvalidApiKey : Failure
+  value object InvalidApiKey : Failure
 
-  data object TokenExpired : Failure
+  value object TokenExpired : Failure
 
   value class HttpFailure(val code: Int, val message: String) : Failure
 

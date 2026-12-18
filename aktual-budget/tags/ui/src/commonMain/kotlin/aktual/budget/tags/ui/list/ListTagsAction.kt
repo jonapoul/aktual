@@ -6,15 +6,15 @@ import aktual.budget.tags.vm.list.TagItem
 
 internal sealed interface ListTagsAction
 
-internal data object Retry : ListTagsAction
+internal value object Retry : ListTagsAction
 
-internal data object OpenSearch : ListTagsAction
+internal value object OpenSearch : ListTagsAction
 
-internal data object CloseSearch : ListTagsAction
+internal value object CloseSearch : ListTagsAction
 
 @JvmInline internal value class SetQuery(val query: String) : ListTagsAction
 
-internal data object CreateTag : ListTagsAction
+internal value object CreateTag : ListTagsAction
 
 @JvmInline internal value class EditTag(val id: TagId) : ListTagsAction
 

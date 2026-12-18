@@ -5,13 +5,13 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface UsersAction
 
-internal data object NavBack : UsersAction
+internal value object NavBack : UsersAction
 
-internal data object Retry : UsersAction
+internal value object Retry : UsersAction
 
-internal data object LearnMore : UsersAction
+internal value object LearnMore : UsersAction
 
-internal data object AddUser : UsersAction
+internal value object AddUser : UsersAction
 
 @JvmInline internal value class Edit(val user: UserItem) : UsersAction
 

@@ -6,9 +6,9 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface SearchThemeState {
-  data object NoQuery : SearchThemeState
+  value object NoQuery : SearchThemeState
 
-  data object NoResults : SearchThemeState
+  value object NoResults : SearchThemeState
 
   value class Results(val query: String, val properties: ImmutableList<ThemeProperty>) :
     SearchThemeState

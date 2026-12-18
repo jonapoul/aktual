@@ -20,14 +20,14 @@ data class UserItem(
 
 @Immutable sealed interface UsersState
 
-data object Loading : UsersState
+value object Loading : UsersState
 
 // The server doesn't have the user admin endpoints
-data object Unsupported : UsersState
+value object Unsupported : UsersState
 
 @JvmInline value class Failure(val cause: String?) : UsersState
 
-data object Empty : UsersState
+value object Empty : UsersState
 
 @JvmInline value class Loaded(val users: ImmutableList<UserItem>) : UsersState
 

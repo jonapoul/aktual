@@ -8,29 +8,29 @@ import aktual.budget.reports.vm.montecarlo.RunPercentile
 import aktual.core.ui.OnAction
 
 internal sealed interface MonteCarloAction {
-  data object NavBack : MonteCarloAction
+  value object NavBack : MonteCarloAction
 
-  data object Save : MonteCarloAction
+  value object Save : MonteCarloAction
 
-  data object Revert : MonteCarloAction
+  value object Revert : MonteCarloAction
 
   value class Rename(val name: String) : MonteCarloAction
 
   value class Edit(val transform: (McConfig) -> McConfig) : MonteCarloAction
 
-  data object AddPot : MonteCarloAction
+  value object AddPot : MonteCarloAction
 
   value class AddInvestmentPhase(val potId: String) : MonteCarloAction
 
-  data object AddIncomeStream : MonteCarloAction
+  value object AddIncomeStream : MonteCarloAction
 
-  data object AddContribution : MonteCarloAction
+  value object AddContribution : MonteCarloAction
 
-  data object AddLumpSum : MonteCarloAction
+  value object AddLumpSum : MonteCarloAction
 
-  data object AddSpendingPhase : MonteCarloAction
+  value object AddSpendingPhase : MonteCarloAction
 
-  data object AddTaxBand : MonteCarloAction
+  value object AddTaxBand : MonteCarloAction
 
   value class SetKeepSurplus(val keep: Boolean) : MonteCarloAction
 

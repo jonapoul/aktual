@@ -10,9 +10,9 @@ sealed interface BudgetOwner {
   @JvmInline value class Named(val name: String) : BudgetOwner
 
   // The anonymous user that owns budgets made before the server had multiple users
-  data object Server : BudgetOwner
+  value object Server : BudgetOwner
 
-  data object Unassigned : BudgetOwner
+  value object Unassigned : BudgetOwner
 }
 
 /**

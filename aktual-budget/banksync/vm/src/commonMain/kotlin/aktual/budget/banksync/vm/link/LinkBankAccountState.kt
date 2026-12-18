@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface LinkBankAccountState {
-  data object Loading : LinkBankAccountState
+  value object Loading : LinkBankAccountState
 
   @JvmInline value class Failure(val cause: String?) : LinkBankAccountState
 
@@ -32,7 +32,7 @@ sealed interface LinkTarget {
 
 @Immutable
 sealed interface ExternalAccounts {
-  data object Loading : ExternalAccounts
+  value object Loading : ExternalAccounts
 
   @JvmInline value class Failure(val cause: String?) : ExternalAccounts
 
@@ -52,7 +52,7 @@ data class BankLogin(
 
 @Immutable
 sealed interface LoginBanks {
-  data object Loading : LoginBanks
+  value object Loading : LoginBanks
 
   @JvmInline value class Failure(val cause: String?) : LoginBanks
 
@@ -68,7 +68,7 @@ enum class LoginAccountType {
 
 @Immutable
 sealed interface BankLoginStatus {
-  data object Idle : BankLoginStatus
+  value object Idle : BankLoginStatus
 
   value class Waiting(val bank: String, val link: String? = null) : BankLoginStatus
 

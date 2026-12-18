@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface CloseAccountState
 
-data object Loading : CloseAccountState
+value object Loading : CloseAccountState
 
 @JvmInline value class Failure(val message: String) : CloseAccountState
 

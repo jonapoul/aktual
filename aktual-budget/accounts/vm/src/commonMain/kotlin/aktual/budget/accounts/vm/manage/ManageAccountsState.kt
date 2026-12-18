@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface ManageAccountsState
 
-data object Loading : ManageAccountsState
+value object Loading : ManageAccountsState
 
 @JvmInline value class Failure(val message: String) : ManageAccountsState
 

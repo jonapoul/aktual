@@ -13,17 +13,17 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal sealed interface Action {
-  data object NavBack : Action
+  value object NavBack : Action
 
   @JvmInline value class EditAccount(val id: AccountId) : Action
 
   @JvmInline value class SwitchAccount(val id: AccountId) : Action
 
-  data object SwitchToAllAccounts : Action
+  value object SwitchToAllAccounts : Action
 
-  data object BankSync : ViewModelAction
+  value object BankSync : ViewModelAction
 
-  data object DeleteAccount : ViewModelAction
+  value object DeleteAccount : ViewModelAction
 
   value class SetDensity(val density: TransactionsDensity) : ViewModelAction
 
@@ -42,7 +42,7 @@ internal sealed interface Action {
 
   @JvmInline value class OpenTag(val id: TagId) : Action
 
-  data object CreateTransaction : Action
+  value object CreateTransaction : Action
 
   @JvmInline value class StartReconciling(val target: Amount) : ViewModelAction
 
@@ -50,9 +50,9 @@ internal sealed interface Action {
   value class ToggleCleared(val id: TransactionId, val cleared: Boolean, val reconciled: Boolean) :
     Action
 
-  data object CreateReconcileAdjustment : Action
+  value object CreateReconcileAdjustment : Action
 
-  data object FinishReconciling : ViewModelAction
+  value object FinishReconciling : ViewModelAction
 
   @JvmInline value class SetQuery(val text: String) : ViewModelAction
 
@@ -64,19 +64,19 @@ internal sealed interface Action {
 
   @JvmInline value class SetConditionsOp(val op: ConditionOp) : ViewModelAction
 
-  data object ClearFilters : ViewModelAction
+  value object ClearFilters : ViewModelAction
 
-  data object ClearConditions : ViewModelAction
+  value object ClearConditions : ViewModelAction
 
   @JvmInline value class ApplySavedFilter(val filter: SavedFilter) : ViewModelAction
 
   @JvmInline value class SaveFilter(val name: String) : ViewModelAction
 
-  data object UpdateSavedFilter : ViewModelAction
+  value object UpdateSavedFilter : ViewModelAction
 
   @JvmInline value class RenameSavedFilter(val name: String) : ViewModelAction
 
-  data object DeleteSavedFilter : ViewModelAction
+  value object DeleteSavedFilter : ViewModelAction
 }
 
 // Handled by the view model alone

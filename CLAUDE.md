@@ -21,6 +21,7 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
 - Since Kotlin 2.5, we have enabled the `-Xfull-value-classes` compiler flag.
   - Default to `value class` (no `@JvmInline`) for new data holder types with two or more properties, including in tests and Compose previews.
   - Use a `data class` instead if you would use any of these: `copy()`, positional destructuring (`val (a, b) = x`), a property in the class body that stores a value (`val x = compute()`, `lateinit`, `by lazy`; getter-only properties are fine), `===`, or a superclass that isn't a value class. Don't work around these to make a value class fit, just use a data class. This includes existing value classes: if a change needs one of these, turn the value class into a data class.
+  - Prefer `value object` over `data object`, unless it needs a stored property, `===`, or a superclass that isn't a value class. The same goes for switching an existing one later.
   - Single-property types stay `@JvmInline value class`, so they're inlined.
   - Full value classes support the `@Redacted` and `@Serializable` annotations.
 - `Strings.xyz` (user-facing text) is generated from XML in `aktual-core:l10n` - add the string there and regenerate, don't hardcode. See [aktual-core/l10n](aktual-core/l10n/CLAUDE.md).

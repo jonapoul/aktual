@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface EditAccountState
 
-data object Loading : EditAccountState
+value object Loading : EditAccountState
 
 @JvmInline value class Failure(val message: String) : EditAccountState
 

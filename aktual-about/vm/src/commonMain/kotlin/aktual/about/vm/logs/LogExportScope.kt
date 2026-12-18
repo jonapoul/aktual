@@ -6,11 +6,11 @@ import kotlinx.datetime.LocalDate
 @Immutable
 sealed interface LogExportScope {
   // Lines left after the search and filters on the open day
-  data object Shown : LogExportScope
+  value object Shown : LogExportScope
 
   value class Day(val date: LocalDate) : LogExportScope
 
-  data object LastWeek : LogExportScope
+  value object LastWeek : LogExportScope
 
-  data object All : LogExportScope
+  value object All : LogExportScope
 }

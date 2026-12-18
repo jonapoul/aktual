@@ -13,7 +13,7 @@ value class SavedFilter(val id: TransactionFilterId, val name: String, val condi
 sealed interface SaveFilterResult {
   @JvmInline value class Saved(val id: TransactionFilterId) : SaveFilterResult
 
-  data object NameRequired : SaveFilterResult
+  value object NameRequired : SaveFilterResult
 
   @JvmInline value class NameTaken(val name: String) : SaveFilterResult
 

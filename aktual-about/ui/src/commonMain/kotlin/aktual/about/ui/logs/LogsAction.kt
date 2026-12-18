@@ -8,11 +8,11 @@ import logcat.LogPriority
 
 @Immutable internal sealed interface LogsAction
 
-internal data object NavBack : LogsAction
+internal value object NavBack : LogsAction
 
 internal value class OpenDay(val date: LocalDate) : LogsAction
 
-internal data object DeleteAll : LogsAction
+internal value object DeleteAll : LogsAction
 
 internal value class DeleteDay(val date: LocalDate) : LogsAction
 
@@ -26,6 +26,6 @@ internal value class AddTag(val tag: String) : LogsAction
 
 internal value class RemoveTag(val tag: String) : LogsAction
 
-internal data object Pause : LogsAction
+internal value object Pause : LogsAction
 
-internal data object Resume : LogsAction
+internal value object Resume : LogsAction

@@ -662,8 +662,8 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
       class Password
 
       sealed interface State {
-        data object Loading : State
-        data object Idle : State
+        value object Loading : State
+        value object Idle : State
         data class Failure(val reason: String) : State
         companion object {
           val Default: State = Loading
@@ -686,7 +686,7 @@ internal class RedundantQualifierTest(private val env: KotlinEnvironmentContaine
       infix fun Role.sameAs(other: Role) = this == other
 
       sealed interface Patch<out T> {
-        data object Keep : Patch<Nothing>
+        value object Keep : Patch<Nothing>
         data class To<out T>(val value: T) : Patch<T>
       }
 

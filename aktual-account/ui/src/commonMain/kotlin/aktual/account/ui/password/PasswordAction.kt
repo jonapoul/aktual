@@ -7,13 +7,13 @@ internal sealed interface PasswordAction
 // The actions shared with setting the first password on a new server
 internal sealed interface NewPasswordAction : PasswordAction
 
-internal data object NavBack : NewPasswordAction
+internal value object NavBack : NewPasswordAction
 
-internal data object Submit : NewPasswordAction
+internal value object Submit : NewPasswordAction
 
-internal data object SignIn : NewPasswordAction
+internal value object SignIn : NewPasswordAction
 
-internal data object LeaveConfirmPassword : NewPasswordAction
+internal value object LeaveConfirmPassword : NewPasswordAction
 
 @JvmInline internal value class SetCurrentPassword(val value: Password) : PasswordAction
 

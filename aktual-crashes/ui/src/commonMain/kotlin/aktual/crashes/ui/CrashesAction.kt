@@ -6,14 +6,14 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface CrashesAction
 
-internal data object NavBack : CrashesAction
+internal value object NavBack : CrashesAction
 
 internal value class Open(val file: CrashFile) : CrashesAction
 
 internal value class Delete(val file: CrashFile) : CrashesAction
 
-internal data object DeleteAll : CrashesAction
+internal value object DeleteAll : CrashesAction
 
 internal value class Export(val includeLogs: Boolean, val target: LogExportTarget) : CrashesAction
 
-internal data object ReportIssue : CrashesAction
+internal value object ReportIssue : CrashesAction

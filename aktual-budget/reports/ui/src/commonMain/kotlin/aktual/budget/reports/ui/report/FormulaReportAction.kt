@@ -5,27 +5,27 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal sealed interface FormulaReportAction {
-  data object Back : FormulaReportAction
+  value object Back : FormulaReportAction
 
-  data object StartEditing : FormulaReportAction
+  value object StartEditing : FormulaReportAction
 
-  data object StopEditing : FormulaReportAction
+  value object StopEditing : FormulaReportAction
 
-  data object Save : FormulaReportAction
+  value object Save : FormulaReportAction
 
-  data object Revert : FormulaReportAction
+  value object Revert : FormulaReportAction
 
   @JvmInline value class Edit(val transform: (FormulaEdits) -> FormulaEdits) : FormulaReportAction
 
-  data object EditName : FormulaReportAction
+  value object EditName : FormulaReportAction
 
-  data object EditFormula : FormulaReportAction
+  value object EditFormula : FormulaReportAction
 
-  data object EditColorRule : FormulaReportAction
+  value object EditColorRule : FormulaReportAction
 
-  data object EditFontSize : FormulaReportAction
+  value object EditFontSize : FormulaReportAction
 
-  data object AddQuery : FormulaReportAction
+  value object AddQuery : FormulaReportAction
 
   @JvmInline value class EditQuery(val name: String) : FormulaReportAction
 }

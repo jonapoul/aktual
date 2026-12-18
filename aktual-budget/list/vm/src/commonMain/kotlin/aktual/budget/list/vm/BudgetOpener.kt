@@ -77,7 +77,7 @@ internal class BudgetOpener(
 }
 
 internal sealed interface CreateResult {
-  data object Failed : CreateResult
+  value object Failed : CreateResult
 
   @JvmInline value class Created(val id: BudgetId) : CreateResult
 

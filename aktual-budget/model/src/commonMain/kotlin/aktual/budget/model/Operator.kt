@@ -12,7 +12,7 @@ import kotlinx.serialization.encoding.Encoder
 @Immutable
 @Serializable(OperatorSerializer::class)
 sealed interface Operator {
-  data object Contains :
+  value object Contains :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,
@@ -22,7 +22,7 @@ sealed interface Operator {
     PayeeNameOperator,
     ImportedPayeeOperator
 
-  data object DoesNotContain :
+  value object DoesNotContain :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,
@@ -32,15 +32,15 @@ sealed interface Operator {
     PayeeNameOperator,
     ImportedPayeeOperator
 
-  data object GreaterThan : AmountOperator, DateOperator
+  value object GreaterThan : AmountOperator, DateOperator
 
-  data object GreaterThanOrEquals : AmountOperator, DateOperator
+  value object GreaterThanOrEquals : AmountOperator, DateOperator
 
-  data object HasAnyTag : NotesOperator, PayeeNameOperator
+  value object HasAnyTag : NotesOperator, PayeeNameOperator
 
-  data object HasTags : NotesOperator, PayeeNameOperator
+  value object HasTags : NotesOperator, PayeeNameOperator
 
-  data object Is :
+  value object Is :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,
@@ -57,11 +57,11 @@ sealed interface Operator {
     ParentOperator,
     TransferOperator
 
-  data object IsApprox : AmountOperator, DateOperator
+  value object IsApprox : AmountOperator, DateOperator
 
-  data object IsBetween : AmountOperator, DateOperator
+  value object IsBetween : AmountOperator, DateOperator
 
-  data object IsNot :
+  value object IsNot :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,
@@ -71,11 +71,11 @@ sealed interface Operator {
     PayeeNameOperator,
     ImportedPayeeOperator
 
-  data object LessThan : AmountOperator, DateOperator
+  value object LessThan : AmountOperator, DateOperator
 
-  data object LessThanOrEquals : AmountOperator, DateOperator
+  value object LessThanOrEquals : AmountOperator, DateOperator
 
-  data object Matches :
+  value object Matches :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,
@@ -85,7 +85,7 @@ sealed interface Operator {
     PayeeNameOperator,
     ImportedPayeeOperator
 
-  data object NotOneOf :
+  value object NotOneOf :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,
@@ -94,11 +94,11 @@ sealed interface Operator {
     PayeeNameOperator,
     ImportedPayeeOperator
 
-  data object OffBudget : AccountOperator
+  value object OffBudget : AccountOperator
 
-  data object OnBudget : AccountOperator
+  value object OnBudget : AccountOperator
 
-  data object OneOf :
+  value object OneOf :
     AccountOperator,
     AccountGroupOperator,
     CategoryOperator,

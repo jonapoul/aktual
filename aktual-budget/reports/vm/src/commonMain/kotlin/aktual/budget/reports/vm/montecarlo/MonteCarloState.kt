@@ -11,9 +11,9 @@ import kotlinx.collections.immutable.ImmutableSet
 
 @Immutable
 sealed interface MonteCarloState {
-  data object Loading : MonteCarloState
+  value object Loading : MonteCarloState
 
-  data object NotFound : MonteCarloState
+  value object NotFound : MonteCarloState
 
   value class Loaded(
     val title: String?,

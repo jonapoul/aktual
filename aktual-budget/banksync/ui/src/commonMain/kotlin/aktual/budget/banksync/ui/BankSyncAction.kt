@@ -5,13 +5,13 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface BankSyncAction
 
-internal data object Reload : BankSyncAction
+internal value object Reload : BankSyncAction
 
-internal data object SyncAll : BankSyncAction
+internal value object SyncAll : BankSyncAction
 
-internal data object AddAccount : BankSyncAction
+internal value object AddAccount : BankSyncAction
 
-internal data object OpenProviders : BankSyncAction, LinkBankAccountAction
+internal value object OpenProviders : BankSyncAction, LinkBankAccountAction
 
 @JvmInline internal value class SyncAccount(val id: AccountId) : BankSyncAction
 

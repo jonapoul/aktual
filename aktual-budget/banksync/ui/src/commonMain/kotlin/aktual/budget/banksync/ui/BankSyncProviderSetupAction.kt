@@ -5,9 +5,9 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface BankSyncProviderSetupAction
 
-internal data object CloseSetup : BankSyncProviderSetupAction
+internal value object CloseSetup : BankSyncProviderSetupAction
 
-internal data object SaveSetup : BankSyncProviderSetupAction
+internal value object SaveSetup : BankSyncProviderSetupAction
 
 internal value class SetCredential(val credential: ProviderCredential, val value: String) :
   BankSyncProviderSetupAction

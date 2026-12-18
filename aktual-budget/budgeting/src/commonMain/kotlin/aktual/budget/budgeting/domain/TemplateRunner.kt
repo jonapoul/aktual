@@ -29,7 +29,7 @@ sealed interface TemplateOutcome {
   // Nothing was budgeted
   @JvmInline value class Failed(val errors: List<CategoryError>) : TemplateOutcome
 
-  data object Passed : TemplateOutcome
+  value object Passed : TemplateOutcome
 
   // How many categories were budgeted. The token is null if nothing changed
   value class Applied(val count: Int, val token: UndoToken?, val pastTargets: List<PastTarget>) :

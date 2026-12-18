@@ -25,16 +25,16 @@ sealed interface CustomGroup {
   value class Account(val id: AccountId, val name: String) : CustomGroup
 
   /** On budget, with no category and not a transfer */
-  data object Uncategorized : CustomGroup
+  value object Uncategorized : CustomGroup
 
   /** On budget, with no category and a transfer payee */
-  data object Transfers : CustomGroup
+  value object Transfers : CustomGroup
 
   /** Anything in an off-budget account, categorised or not */
-  data object OffBudget : CustomGroup
+  value object OffBudget : CustomGroup
 
   /** The category group holding [Uncategorized], [Transfers] and [OffBudget] */
-  data object UncategorizedAndOffBudget : CustomGroup
+  value object UncategorizedAndOffBudget : CustomGroup
 
   /**
    * Transactions tagged with exactly these of the report's tags, sorted by name. Tags outside the
@@ -43,7 +43,7 @@ sealed interface CustomGroup {
   value class TagSet(val ids: ImmutableList<TagId>, val names: ImmutableList<String>) : CustomGroup
 
   /** Transactions with none of the report's tags */
-  data object Untagged : CustomGroup
+  value object Untagged : CustomGroup
 }
 
 /**

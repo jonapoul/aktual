@@ -8,9 +8,9 @@ import kotlinx.datetime.LocalDate
 
 @Immutable
 sealed interface LogFilesState {
-  data object Loading : LogFilesState
+  value object Loading : LogFilesState
 
-  data object Empty : LogFilesState
+  value object Empty : LogFilesState
 
   value class Loaded(
     val files: ImmutableList<LogFile>,

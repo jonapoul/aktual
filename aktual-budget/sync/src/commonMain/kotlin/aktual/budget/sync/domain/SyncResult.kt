@@ -9,11 +9,11 @@ internal sealed interface SyncResult {
 
   value class NetworkError(val cause: IOException) : Failure
 
-  data object OutOfSyncError : Failure
+  value object OutOfSyncError : Failure
 
-  data object ClockDriftError : Failure
+  value object ClockDriftError : Failure
 
-  data object FileNotFoundError : Failure
+  value object FileNotFoundError : Failure
 
   value class MissingPrefError(val missingGroupId: Boolean, val missingBudgetId: Boolean) : Failure
 

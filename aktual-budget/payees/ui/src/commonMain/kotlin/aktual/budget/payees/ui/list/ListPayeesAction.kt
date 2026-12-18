@@ -5,19 +5,19 @@ import aktual.budget.payees.vm.list.PayeeItem
 
 internal sealed interface ListPayeesAction
 
-internal data object Retry : ListPayeesAction
+internal value object Retry : ListPayeesAction
 
-internal data object OpenSearch : ListPayeesAction
+internal value object OpenSearch : ListPayeesAction
 
-internal data object CloseSearch : ListPayeesAction
+internal value object CloseSearch : ListPayeesAction
 
 @JvmInline internal value class SetQuery(val query: String) : ListPayeesAction
 
-internal data object ToggleUnusedOnly : ListPayeesAction
+internal value object ToggleUnusedOnly : ListPayeesAction
 
-internal data object OpenCategoryLearning : ListPayeesAction
+internal value object OpenCategoryLearning : ListPayeesAction
 
-internal data object OpenLocations : ListPayeesAction
+internal value object OpenLocations : ListPayeesAction
 
 @JvmInline internal value class SetLearningEnabled(val enabled: Boolean) : ListPayeesAction
 

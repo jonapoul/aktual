@@ -30,7 +30,7 @@ sealed interface GoCardlessLoginResponse {
 
 sealed interface GoCardlessAccountsResponse {
   /** The user hasn't finished logging in yet. */
-  data object Pending : GoCardlessAccountsResponse
+  value object Pending : GoCardlessAccountsResponse
 
   /** Each account's [ExternalBankAccount.orgId] is the requisition, to store as the bank's ID. */
   value class Success(val accounts: List<ExternalBankAccount>) : GoCardlessAccountsResponse

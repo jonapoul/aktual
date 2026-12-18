@@ -38,7 +38,7 @@ sealed interface FilteredSpec {
 }
 
 sealed interface AccountSpec {
-  data object AllAccounts : AccountSpec
+  value object AllAccounts : AccountSpec
 
   value class SpecificAccount(val id: AccountId) : AccountSpec
 
@@ -54,15 +54,15 @@ enum class AccountGroup {
 }
 
 sealed interface TagSpec {
-  data object AllTags : TagSpec
+  value object AllTags : TagSpec
 
   value class SpecificTag(val id: TagId) : TagSpec
 }
 
 sealed interface CategorySpec {
-  data object AllCategories : CategorySpec
+  value object AllCategories : CategorySpec
 
-  data object Uncategorised : CategorySpec
+  value object Uncategorised : CategorySpec
 
   // A null month covers every month
   value class SpecificCategory(val id: CategoryId, val month: YearMonth? = null) : CategorySpec {

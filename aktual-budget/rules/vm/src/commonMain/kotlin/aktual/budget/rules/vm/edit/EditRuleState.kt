@@ -10,7 +10,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 sealed interface EditRuleState {
-  data object Loading : EditRuleState
+  value object Loading : EditRuleState
 
   value class Success(
     val rule: Rule,
@@ -31,7 +31,7 @@ sealed interface EditRuleState {
 
   sealed interface Failure : EditRuleState
 
-  data object NotFound : Failure
+  value object NotFound : Failure
 
   @JvmInline value class OtherFailure(val reason: String) : Failure
 }

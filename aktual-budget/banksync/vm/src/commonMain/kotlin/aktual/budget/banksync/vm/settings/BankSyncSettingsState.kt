@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface BankSyncSettingsState {
-  data object Loading : BankSyncSettingsState
+  value object Loading : BankSyncSettingsState
 
   @JvmInline value class Failure(val cause: String?) : BankSyncSettingsState
 

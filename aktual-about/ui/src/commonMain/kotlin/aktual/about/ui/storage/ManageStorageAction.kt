@@ -5,30 +5,30 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface ManageStorageAction
 
-internal data object NavBack : ManageStorageAction
+internal value object NavBack : ManageStorageAction
 
-internal data object Reload : ManageStorageAction
+internal value object Reload : ManageStorageAction
 
-internal data object OpenLogs : ManageStorageAction
+internal value object OpenLogs : ManageStorageAction
 
-internal data object RequestClearAllFiles : ManageStorageAction
+internal value object RequestClearAllFiles : ManageStorageAction
 
 internal value class RequestClearBudget(val id: BudgetId, val name: String) : ManageStorageAction
 
-internal data object RequestClearCache : ManageStorageAction
+internal value object RequestClearCache : ManageStorageAction
 
-internal data object RequestClearLogs : ManageStorageAction
+internal value object RequestClearLogs : ManageStorageAction
 
-internal data object RequestClearPreferences : ManageStorageAction
+internal value object RequestClearPreferences : ManageStorageAction
 
-internal data object ConfirmClearAllFiles : ManageStorageAction
+internal value object ConfirmClearAllFiles : ManageStorageAction
 
 @JvmInline internal value class ConfirmClearBudget(val id: BudgetId) : ManageStorageAction
 
-internal data object ConfirmClearCache : ManageStorageAction
+internal value object ConfirmClearCache : ManageStorageAction
 
-internal data object ConfirmClearLogs : ManageStorageAction
+internal value object ConfirmClearLogs : ManageStorageAction
 
-internal data object ConfirmClearPreferences : ManageStorageAction
+internal value object ConfirmClearPreferences : ManageStorageAction
 
-internal data object DismissSheet : ManageStorageAction
+internal value object DismissSheet : ManageStorageAction

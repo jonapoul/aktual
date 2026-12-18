@@ -7,7 +7,7 @@ import kotlin.jvm.JvmInline
 sealed interface SidebarAccountsAction {
   @JvmInline value class ToggleSection(val section: SidebarSection) : SidebarAccountsAction
 
-  data object ToggleAllSections : SidebarAccountsAction
+  value object ToggleAllSections : SidebarAccountsAction
 
   // Null hides the search field
   @JvmInline value class Search(val query: String?) : SidebarAccountsAction

@@ -5,9 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-@Serializable data object SettingsNavRoute : NavKey
+@Serializable value object SettingsNavRoute : NavKey
 
-@Serializable data object SearchSettingsNavRoute : NavKey
+@Serializable value object SearchSettingsNavRoute : NavKey
 
 @Serializable value class ThemeSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 

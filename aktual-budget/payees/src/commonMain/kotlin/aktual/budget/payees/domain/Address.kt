@@ -10,13 +10,13 @@ import kotlinx.collections.immutable.persistentMapOf
 
 @Immutable
 sealed interface AddressResult {
-  data object Loading : AddressResult
+  value object Loading : AddressResult
 
   @JvmInline value class Found(val address: Address) : AddressResult
 
-  data object NotFound : AddressResult
+  value object NotFound : AddressResult
 
-  data object Failed : AddressResult
+  value object Failed : AddressResult
 }
 
 // Lookups keyed by coordinates rounded to about a metre, so near-identical saves share one

@@ -17,11 +17,11 @@ value class AdvancedSettingsState(
 
 @Immutable
 sealed interface ResetSyncState {
-  data object Idle : ResetSyncState
+  value object Idle : ResetSyncState
 
-  data object Confirming : ResetSyncState
+  value object Confirming : ResetSyncState
 
-  data object Running : ResetSyncState
+  value object Running : ResetSyncState
 
   // droppedMessages is true when changes from other devices that couldn't be applied were lost
   @JvmInline value class Done(val droppedMessages: Boolean) : ResetSyncState
@@ -31,29 +31,29 @@ sealed interface ResetSyncState {
 
 @Immutable
 sealed interface ResetSyncError {
-  data object NotLoggedIn : ResetSyncError
+  value object NotLoggedIn : ResetSyncError
 
   // Only the budget's owner or a server admin can reset it
-  data object NotAllowed : ResetSyncError
+  value object NotAllowed : ResetSyncError
 
-  data object Unreachable : ResetSyncError
+  value object Unreachable : ResetSyncError
 
   // The server has a newer encryption key than this device
-  data object FileHasNewKey : ResetSyncError
+  value object FileHasNewKey : ResetSyncError
 
   // The sync history is already gone, so the reset needs running again
-  data object UploadFailed : ResetSyncError
+  value object UploadFailed : ResetSyncError
 
   @JvmInline value class Other(val reason: String) : ResetSyncError
 }
 
 @Immutable
 sealed interface RepairState {
-  data object Idle : RepairState
+  value object Idle : RepairState
 
-  data object Running : RepairState
+  value object Running : RepairState
 
-  data object Failed : RepairState
+  value object Failed : RepairState
 
   value class Done(
     val blankPayees: Int,

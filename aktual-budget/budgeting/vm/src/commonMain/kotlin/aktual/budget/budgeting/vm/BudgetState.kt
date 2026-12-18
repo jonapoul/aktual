@@ -12,9 +12,9 @@ import kotlinx.datetime.plus
 
 @Immutable
 sealed interface BudgetState {
-  data object Loading : BudgetState
+  value object Loading : BudgetState
 
-  data object Failed : BudgetState
+  value object Failed : BudgetState
 
   data class Loaded(
     val type: BudgetType,

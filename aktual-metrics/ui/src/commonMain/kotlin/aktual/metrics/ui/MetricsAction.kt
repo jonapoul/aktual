@@ -4,6 +4,6 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface MetricsAction
 
-internal data object NavBack : MetricsAction
+internal value object NavBack : MetricsAction
 
-internal data object Refresh : MetricsAction
+internal value object Refresh : MetricsAction

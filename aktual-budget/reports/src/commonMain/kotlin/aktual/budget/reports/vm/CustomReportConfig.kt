@@ -67,7 +67,7 @@ data class CustomReportConfig(
 // CustomReportTagScope: which tags a report split by tag buckets transactions by
 @Immutable
 sealed interface CustomTagScope {
-  data object All : CustomTagScope
+  value object All : CustomTagScope
 
   value class Selected(val tagIds: ImmutableList<TagId>) : CustomTagScope
 }

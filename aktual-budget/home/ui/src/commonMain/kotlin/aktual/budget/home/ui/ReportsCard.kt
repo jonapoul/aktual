@@ -170,7 +170,7 @@ private fun ReportsHeader(onManage: (() -> Unit)?, modifier: Modifier = Modifier
 
 // Picking either fills a free slot or, with [replacing], takes that report's place
 private sealed interface SheetPage {
-  data object Pinned : SheetPage
+  value object Pinned : SheetPage
 
   value class Picking(val replacing: WidgetId?) : SheetPage
 }

@@ -9,7 +9,7 @@ value class TextValue(val value: String) : FormulaValue
 
 value class BooleanValue(val value: Boolean) : FormulaValue
 
-data object EmptyValue : FormulaValue
+value object EmptyValue : FormulaValue
 
 value class ErrorValue(
   val type: FormulaErrorType,

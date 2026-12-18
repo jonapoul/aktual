@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
 
 @Immutable sealed interface EditPayeeState
 
-data object Loading : EditPayeeState
+value object Loading : EditPayeeState
 
 // The payee as it's stored, kept up to date so the rule and transaction counts stay right
 @JvmInline value class Editing(val payee: PayeeItem) : EditPayeeState

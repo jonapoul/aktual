@@ -24,11 +24,11 @@ sealed interface ImportResult {
 
   sealed interface Failure : ImportResult
 
-  data object NotZipFile : Failure
+  value object NotZipFile : Failure
 
-  data object InvalidZipFile : Failure
+  value object InvalidZipFile : Failure
 
-  data object InvalidMetaFile : Failure
+  value object InvalidMetaFile : Failure
 
   @JvmInline value class OtherFailure(val message: String) : Failure
 }

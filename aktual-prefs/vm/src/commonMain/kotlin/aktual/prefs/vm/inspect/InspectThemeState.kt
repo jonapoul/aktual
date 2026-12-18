@@ -9,7 +9,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface InspectThemeState {
-  data object Loading : InspectThemeState
+  value object Loading : InspectThemeState
 
   @JvmInline value class NotFound(val id: ThemeId) : InspectThemeState
 
@@ -32,7 +32,7 @@ enum class ThemeSource {
 sealed interface InspectThemeEvent {
   @JvmInline value class Duplicated(val id: ThemeId) : InspectThemeEvent
 
-  data object Deleted : InspectThemeEvent
+  value object Deleted : InspectThemeEvent
 }
 
 @Immutable value class ThemeProperty(val name: String, val color: Color)

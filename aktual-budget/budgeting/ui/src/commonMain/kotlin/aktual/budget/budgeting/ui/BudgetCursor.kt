@@ -157,7 +157,7 @@ private sealed interface CursorTarget {
   value class Edit(val cell: BudgetCell) : CursorTarget
 
   // Handled, but at the edge of the table
-  data object Stay : CursorTarget
+  value object Stay : CursorTarget
 }
 
 private fun KeyEvent.cursorTarget(selected: BudgetCell, grid: BudgetGrid): CursorTarget? {

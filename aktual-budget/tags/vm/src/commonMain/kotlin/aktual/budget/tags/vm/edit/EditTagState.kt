@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 @Immutable
 sealed interface EditTagState {
-  data object Loading : EditTagState
+  value object Loading : EditTagState
 
   value class Editing(
     val initialTag: String = "",

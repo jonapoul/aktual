@@ -6,11 +6,11 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface ListTagsState
 
-data object Loading : ListTagsState
+value object Loading : ListTagsState
 
 @JvmInline value class Failure(val cause: String?) : ListTagsState
 
-data object Empty : ListTagsState
+value object Empty : ListTagsState
 
 value class Success(
   val tags: ImmutableList<TagItem>,

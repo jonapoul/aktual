@@ -378,9 +378,9 @@ internal constructor(
   }
 
   private sealed interface Source {
-    data object Loading : Source
+    value object Loading : Source
 
-    data object Failed : Source
+    value object Failed : Source
 
     data class Data(
       val window: Window,

@@ -13,25 +13,25 @@ internal sealed interface HomeAction
 
 @JvmInline internal value class NewTransaction(val account: AccountId) : HomeAction
 
-internal data object OpenBankSync : HomeAction
+internal value object OpenBankSync : HomeAction
 
-internal data object AddAccount : HomeAction
+internal value object AddAccount : HomeAction
 
 @JvmInline internal value class OpenBankSyncSettings(val id: AccountId) : HomeAction
 
 @JvmInline internal value class LinkBankAccount(val id: AccountId) : HomeAction
 
-internal data object ReviewUncategorised : HomeAction
+internal value object ReviewUncategorised : HomeAction
 
 @JvmInline internal value class OpenSchedule(val id: ScheduleId) : HomeAction
 
-internal data object OpenSchedules : HomeAction
+internal value object OpenSchedules : HomeAction
 
 @JvmInline internal value class OpenTransaction(val id: TransactionId) : HomeAction
 
-internal data object OpenTransactions : HomeAction
+internal value object OpenTransactions : HomeAction
 
-internal data object Retry : HomeAction
+internal value object Retry : HomeAction
 
 @JvmInline internal value class OpenReport(val id: WidgetId) : HomeAction
 

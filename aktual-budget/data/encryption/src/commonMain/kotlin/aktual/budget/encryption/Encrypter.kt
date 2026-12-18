@@ -26,7 +26,7 @@ sealed interface EncryptResult {
 
   sealed interface Failure : EncryptResult
 
-  data object MissingKey : Failure
+  value object MissingKey : Failure
 
   value class UnknownAlgorithm(val algorithm: String) : Failure
 

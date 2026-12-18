@@ -22,7 +22,7 @@ enum class BankSyncSecret(val value: String) {
 }
 
 sealed interface SecretResponse {
-  data object Success : SecretResponse
+  value object Success : SecretResponse
 
   value class Failed(val reason: FailureReason?, val details: String?) : SecretResponse
 }

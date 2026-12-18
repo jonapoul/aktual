@@ -9,5 +9,5 @@ sealed interface BudgetEvent {
   // How many categories were budgeted. The token is null if nothing changed
   value class TemplatesApplied(val count: Int, val token: UndoToken?) : BudgetEvent
 
-  data object TemplatesPassed : BudgetEvent
+  value object TemplatesPassed : BudgetEvent
 }

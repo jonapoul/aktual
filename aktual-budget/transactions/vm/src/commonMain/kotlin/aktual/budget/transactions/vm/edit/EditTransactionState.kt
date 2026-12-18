@@ -177,20 +177,20 @@ enum class LocationAction {
 
 @Immutable
 sealed interface EditTransactionState {
-  data object Loading : EditTransactionState
+  value object Loading : EditTransactionState
 
   sealed interface Failure : EditTransactionState
 
-  data object NotFound : Failure
+  value object NotFound : Failure
 
   @JvmInline value class OtherFailure(val reason: String) : Failure
 
   // A new transaction needs an account to go in and, as upstream has it, a category to pick
   sealed interface Empty : EditTransactionState
 
-  data object NoCategories : Empty
+  value object NoCategories : Empty
 
-  data object NoAccounts : Empty
+  value object NoAccounts : Empty
 
   data class Loaded(
     // Null for a new transaction
@@ -241,9 +241,9 @@ value class UnusedPayees(
 
 // Each of these closes the screen
 sealed interface EditTransactionEvent {
-  data object Deleted : EditTransactionEvent
+  value object Deleted : EditTransactionEvent
 
-  data object Saved : EditTransactionEvent
+  value object Saved : EditTransactionEvent
 
   // Saved, after merging the payees it left unused. Holds what undoMerge() needs
   value class MergedPayees(
@@ -253,21 +253,21 @@ sealed interface EditTransactionEvent {
   ) : EditTransactionEvent
 
   // Saved, but merging the payees it left unused failed
-  data object MergePayeesFailed : EditTransactionEvent
+  value object MergePayeesFailed : EditTransactionEvent
 
-  data object Discarded : EditTransactionEvent
+  value object Discarded : EditTransactionEvent
 
   sealed interface LocationEvent : EditTransactionEvent
 
-  data object NearbyPayeesFound : LocationEvent
+  value object NearbyPayeesFound : LocationEvent
 
-  data object NoNearbyPayees : LocationEvent
+  value object NoNearbyPayees : LocationEvent
 
-  data object LocationUnavailable : LocationEvent
+  value object LocationUnavailable : LocationEvent
 
   @JvmInline value class LocationSaved(val payee: String) : LocationEvent
 
   @JvmInline value class LocationAlreadySaved(val payee: String) : LocationEvent
 
-  data object LocationSaveFailed : LocationEvent
+  value object LocationSaveFailed : LocationEvent
 }

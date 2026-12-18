@@ -21,12 +21,12 @@ internal enum class AuthAvailability {
 }
 
 internal sealed interface AuthResult {
-  data object Success : AuthResult
+  value object Success : AuthResult
 
-  data object Cancelled : AuthResult
+  value object Cancelled : AuthResult
 
   // No screen lock is set up, or the device can't authenticate at all
-  data object Unavailable : AuthResult
+  value object Unavailable : AuthResult
 
   value class Failed(val code: Int, val message: CharSequence) : AuthResult
 }

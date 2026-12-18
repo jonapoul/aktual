@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface NightlyUpdateState {
-  data object None : NightlyUpdateState
+  value object None : NightlyUpdateState
 
   value class Available(
     val installed: Version,

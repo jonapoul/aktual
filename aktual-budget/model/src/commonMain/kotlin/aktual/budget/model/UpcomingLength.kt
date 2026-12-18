@@ -15,9 +15,9 @@ import kotlinx.serialization.encoding.Encoder
 @Immutable
 @Serializable(UpcomingLengthSerializer::class)
 sealed interface UpcomingLength {
-  data object OneMonth : UpcomingLength
+  value object OneMonth : UpcomingLength
 
-  data object CurrentMonth : UpcomingLength
+  value object CurrentMonth : UpcomingLength
 
   value class Days(val count: Int) : UpcomingLength
 

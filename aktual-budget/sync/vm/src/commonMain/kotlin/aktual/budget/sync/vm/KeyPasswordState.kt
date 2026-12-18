@@ -7,5 +7,5 @@ import androidx.compose.runtime.Immutable
 sealed interface KeyPasswordState {
   value class Active(val input: Password, val isWrong: Boolean = false) : KeyPasswordState
 
-  data object Inactive : KeyPasswordState
+  value object Inactive : KeyPasswordState
 }

@@ -15,13 +15,13 @@ data class AccessItem(
 
 @Immutable sealed interface UserAccessState
 
-data object AccessLoading : UserAccessState
+value object AccessLoading : UserAccessState
 
 // The server doesn't have the access endpoints
-data object AccessUnsupported : UserAccessState
+value object AccessUnsupported : UserAccessState
 
 // The budget hasn't been uploaded, so there's nothing to share
-data object AccessNotSynced : UserAccessState
+value object AccessNotSynced : UserAccessState
 
 @JvmInline value class AccessFailure(val cause: String?) : UserAccessState
 

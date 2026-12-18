@@ -55,7 +55,7 @@ sealed interface MessageValue {
 
   @JvmInline value class String(val value: KString) : MessageValue
 
-  data object Null : MessageValue
+  value object Null : MessageValue
 
   fun encode(): KString =
     when (this) {

@@ -7,36 +7,36 @@ import kotlinx.datetime.YearMonth
 
 @Immutable internal sealed interface BudgetAction
 
-internal data object Retry : BudgetAction
+internal value object Retry : BudgetAction
 
 internal value class ShowMonth(val month: YearMonth) : BudgetAction
 
-internal data object PreviousMonth : BudgetAction
+internal value object PreviousMonth : BudgetAction
 
-internal data object NextMonth : BudgetAction
+internal value object NextMonth : BudgetAction
 
-internal data object ShowToday : BudgetAction
+internal value object ShowToday : BudgetAction
 
 internal value class SetMonthCount(val count: Int) : BudgetAction
 
 internal value class SetFittingMonths(val count: Int) : BudgetAction
 
-internal data object ToggleSpent : BudgetAction
+internal value object ToggleSpent : BudgetAction
 
-internal data object ToggleHidden : BudgetAction
+internal value object ToggleHidden : BudgetAction
 
 internal value class ToggleGroup(val id: CategoryGroupId) : BudgetAction
 
-internal data object ReviewUncategorised : BudgetAction
+internal value object ReviewUncategorised : BudgetAction
 
-internal data object ReorderCategories : BudgetAction
+internal value object ReorderCategories : BudgetAction
 
 internal value class OpenCategory(val month: YearMonth, val category: CategoryId) : BudgetAction
 
 // Handled by CategoryEditViewModel
 internal sealed interface CategoryEdit : BudgetAction
 
-internal data object AddCategory : CategoryEdit
+internal value object AddCategory : CategoryEdit
 
 internal value class RenameGroup(val id: CategoryGroupId, val name: String) : CategoryEdit
 

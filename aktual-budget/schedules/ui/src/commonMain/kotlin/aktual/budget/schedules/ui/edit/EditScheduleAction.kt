@@ -9,15 +9,15 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface EditScheduleAction
 
-internal data object NavigateBack : EditScheduleAction
+internal value object NavigateBack : EditScheduleAction
 
-internal data object SaveSchedule : EditScheduleAction
+internal value object SaveSchedule : EditScheduleAction
 
-internal data object RevertSchedule : EditScheduleAction
+internal value object RevertSchedule : EditScheduleAction
 
-internal data object DeleteSchedule : EditScheduleAction
+internal value object DeleteSchedule : EditScheduleAction
 
-internal data object DismissError : EditScheduleAction
+internal value object DismissError : EditScheduleAction
 
 @JvmInline internal value class ViewTransactions(val title: String) : EditScheduleAction
 

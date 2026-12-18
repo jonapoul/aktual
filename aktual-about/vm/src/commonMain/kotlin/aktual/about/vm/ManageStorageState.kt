@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface ManageStorageState {
-  data object Loading : ManageStorageState
+  value object Loading : ManageStorageState
 
   data class Loaded(
     val totalSize: Bytes,
@@ -26,15 +26,15 @@ sealed interface ManageStorageState {
 
 @Immutable
 sealed interface StorageSheet {
-  data object None : StorageSheet
+  value object None : StorageSheet
 
-  data object ConfirmClearAllFiles : StorageSheet
+  value object ConfirmClearAllFiles : StorageSheet
 
   value class ConfirmClearBudget(val id: BudgetId, val name: String) : StorageSheet
 
-  data object ConfirmClearCache : StorageSheet
+  value object ConfirmClearCache : StorageSheet
 
-  data object ConfirmClearLogs : StorageSheet
+  value object ConfirmClearLogs : StorageSheet
 
-  data object ConfirmClearPreferences : StorageSheet
+  value object ConfirmClearPreferences : StorageSheet
 }

@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface BankSyncProvidersAction
 
-internal data object CloseProviders : BankSyncProvidersAction
+internal value object CloseProviders : BankSyncProvidersAction
 
 @JvmInline
 internal value class SetUpProvider(val source: AccountSyncSource) : BankSyncProvidersAction

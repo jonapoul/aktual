@@ -10,17 +10,17 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface EditRuleAction
 
-internal data object NavBack : EditRuleAction
+internal value object NavBack : EditRuleAction
 
 @JvmInline internal value class OpenSchedule(val id: ScheduleId) : EditRuleAction
 
 @Immutable internal sealed interface ViewModelAction : EditRuleAction
 
-internal data object Delete : ViewModelAction
+internal value object Delete : ViewModelAction
 
-internal data object Save : ViewModelAction
+internal value object Save : ViewModelAction
 
-internal data object Revert : ViewModelAction
+internal value object Revert : ViewModelAction
 
 @JvmInline internal value class SetStage(val value: RuleStage) : ViewModelAction
 
@@ -38,12 +38,12 @@ internal value class SetAction(val key: Long, val action: RuleAction) : ViewMode
 
 @JvmInline internal value class RemoveAction(val key: Long) : ViewModelAction
 
-internal data object AddSplit : ViewModelAction
+internal value object AddSplit : ViewModelAction
 
 @JvmInline internal value class RemoveSplit(val splitIndex: Int) : ViewModelAction
 
-internal data object ApplyActions : ViewModelAction
+internal value object ApplyActions : ViewModelAction
 
 @JvmInline internal value class ToggleMatch(val id: TransactionId) : ViewModelAction
 
-internal data object ToggleAllMatches : ViewModelAction
+internal value object ToggleAllMatches : ViewModelAction

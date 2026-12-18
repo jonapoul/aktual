@@ -7,9 +7,9 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface ReorderCategoriesState {
-  data object Loading : ReorderCategoriesState
+  value object Loading : ReorderCategoriesState
 
-  data object Failed : ReorderCategoriesState
+  value object Failed : ReorderCategoriesState
 
   data class Loaded(
     // Expense groups first, then income ones
@@ -31,7 +31,7 @@ data class ReorderGroup(
 @Immutable value class ReorderCategory(val id: CategoryId, val name: String, val isHidden: Boolean)
 
 sealed interface ReorderCategoriesEvent {
-  data object Saved : ReorderCategoriesEvent
+  value object Saved : ReorderCategoriesEvent
 
-  data object SaveFailed : ReorderCategoriesEvent
+  value object SaveFailed : ReorderCategoriesEvent
 }

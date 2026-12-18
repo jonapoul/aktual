@@ -157,7 +157,7 @@ fun <T> AktualExposedDropDownMenu(
   }
 }
 
-private data object ExposedDropdownMenuAnchorKey
+private value object ExposedDropdownMenuAnchorKey
 
 @Preview
 @Composable

@@ -11,35 +11,35 @@ import kotlinx.datetime.LocalDate
 
 @Immutable internal sealed interface EditTransactionAction
 
-internal data object NavigateBack : EditTransactionAction
+internal value object NavigateBack : EditTransactionAction
 
 // Throws away any changes and closes
-internal data object DiscardChanges : EditTransactionAction
+internal value object DiscardChanges : EditTransactionAction
 
 // Puts a saved transaction back to what's saved
-internal data object RevertChanges : EditTransactionAction
+internal value object RevertChanges : EditTransactionAction
 
-internal data object SaveTransaction : EditTransactionAction
+internal value object SaveTransaction : EditTransactionAction
 
-internal data object DeleteTransaction : EditTransactionAction
+internal value object DeleteTransaction : EditTransactionAction
 
-internal data object UnlockReconciled : EditTransactionAction
+internal value object UnlockReconciled : EditTransactionAction
 
-internal data object DismissError : EditTransactionAction
+internal value object DismissError : EditTransactionAction
 
-internal data object CommitAmount : EditTransactionAction
+internal value object CommitAmount : EditTransactionAction
 
-internal data object GoToBudget : EditTransactionAction
+internal value object GoToBudget : EditTransactionAction
 
-internal data object ToggleHiddenCategories : EditTransactionAction
+internal value object ToggleHiddenCategories : EditTransactionAction
 
 internal value class PickingCategory(val isPicking: Boolean) : EditTransactionAction
 
 @JvmInline internal value class SetSyncTransferDate(val enabled: Boolean) : EditTransactionAction
 
-internal data object FindNearbyPayees : EditTransactionAction
+internal value object FindNearbyPayees : EditTransactionAction
 
-internal data object SavePayeeLocation : EditTransactionAction
+internal value object SavePayeeLocation : EditTransactionAction
 
 // What changes one of the transaction's own fields
 @Immutable internal sealed interface FieldAction : EditTransactionAction
@@ -67,9 +67,9 @@ internal data object SavePayeeLocation : EditTransactionAction
 // What changes a split and its parts
 @Immutable internal sealed interface SplitAction : EditTransactionAction
 
-internal data object SplitTransaction : SplitAction
+internal value object SplitTransaction : SplitAction
 
-internal data object AddSplit : SplitAction
+internal value object AddSplit : SplitAction
 
 @JvmInline internal value class RemoveSplit(val id: TransactionId) : SplitAction
 

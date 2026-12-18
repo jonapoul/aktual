@@ -9,13 +9,13 @@ import kotlin.jvm.JvmInline
 
 internal sealed interface ManageAccountsAction
 
-internal data object NavigateBack : ManageAccountsAction
+internal value object NavigateBack : ManageAccountsAction
 
-internal data object Retry : ManageAccountsAction
+internal value object Retry : ManageAccountsAction
 
-internal data object ToggleClosed : ManageAccountsAction
+internal value object ToggleClosed : ManageAccountsAction
 
-internal data object NewAccount : ManageAccountsAction
+internal value object NewAccount : ManageAccountsAction
 
 @JvmInline internal value class Show(val overlay: ManageOverlay) : ManageAccountsAction
 
@@ -43,7 +43,7 @@ internal value class MoveGroup(val id: AccountGroupId, val before: AccountGroupI
 
 @JvmInline internal value class AccountMenu(val account: ManagedAccount) : ManageOverlay
 
-internal data object CreateGroupDialog : ManageOverlay
+internal value object CreateGroupDialog : ManageOverlay
 
 @JvmInline internal value class RenameGroupDialog(val group: AccountGroupItem) : ManageOverlay
 

@@ -98,9 +98,9 @@ internal constructor(
     }
 
   private sealed interface UploadStep {
-    data object Idle : UploadStep
+    value object Idle : UploadStep
 
-    data object Uploading : UploadStep
+    value object Uploading : UploadStep
 
     value class Failed(val failure: UploadResult.Failure) : UploadStep
   }
@@ -114,7 +114,7 @@ internal constructor(
 
 @Immutable
 sealed interface MissingBudgetState {
-  data object Hidden : MissingBudgetState
+  value object Hidden : MissingBudgetState
 
   value class Shown(
     // Uploading encrypted budgets isn't supported yet

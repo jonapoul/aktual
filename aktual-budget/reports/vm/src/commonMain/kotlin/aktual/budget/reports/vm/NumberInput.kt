@@ -8,7 +8,7 @@ import kotlin.math.roundToLong
 
 sealed interface NumberInput {
   // Not a number, so the field reverts to its last value
-  data object Invalid : NumberInput
+  value object Invalid : NumberInput
 
   // null when an optional field was cleared
   value class Valid(val value: Double?) : NumberInput

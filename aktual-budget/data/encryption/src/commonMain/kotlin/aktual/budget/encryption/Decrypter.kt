@@ -25,9 +25,9 @@ sealed interface DecryptResult {
 
   sealed interface Failure : DecryptResult
 
-  data object FailedFetchingKey : Failure
+  value object FailedFetchingKey : Failure
 
-  data object MissingKey : Failure
+  value object MissingKey : Failure
 
   value class UnknownAlgorithm(val algorithm: String) : Failure
 

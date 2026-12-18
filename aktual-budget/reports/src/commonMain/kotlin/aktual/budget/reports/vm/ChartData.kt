@@ -192,22 +192,22 @@ value class SankeyLink(
 sealed interface SankeyLabel {
   value class Text(val value: String) : SankeyLabel
 
-  data object Income : SankeyLabel
+  value object Income : SankeyLabel
 
-  data object Other : SankeyLabel
+  value object Other : SankeyLabel
 
-  data object NoPayee : SankeyLabel
+  value object NoPayee : SankeyLabel
 
   // Budgeted mode, see createBudgetGraph() in upstream's sankey-spreadsheet.ts
-  data object Budgeted : SankeyLabel
+  value object Budgeted : SankeyLabel
 
-  data object AvailableFunds : SankeyLabel
+  value object AvailableFunds : SankeyLabel
 
-  data object ToBudget : SankeyLabel
+  value object ToBudget : SankeyLabel
 
-  data object Overbudgeted : SankeyLabel
+  value object Overbudgeted : SankeyLabel
 
-  data object Overspent : SankeyLabel
+  value object Overspent : SankeyLabel
 
   value class FromCategory(val category: String) : SankeyLabel
 
@@ -220,13 +220,13 @@ sealed interface SankeyLabel {
 sealed interface SankeyColor {
   value class Palette(val index: Int) : SankeyColor
 
-  data object Primary : SankeyColor
+  value object Primary : SankeyColor
 
-  data object Negative : SankeyColor
+  value object Negative : SankeyColor
 
-  data object Positive : SankeyColor
+  value object Positive : SankeyColor
 
-  data object Neutral : SankeyColor
+  value object Neutral : SankeyColor
 }
 
 @Immutable
@@ -295,10 +295,10 @@ sealed interface SummaryData : ChartData, DateRange {
 @Immutable
 sealed interface SummaryNumberSize {
   // As large as fits the card
-  data object Dynamic : SummaryNumberSize
+  value object Dynamic : SummaryNumberSize
 
   // The same as every other matched card on the dashboard
-  data object Matched : SummaryNumberSize
+  value object Matched : SummaryNumberSize
 
   // Shrinks if it wouldn't fit the card
   @JvmInline value class Static(val fontSize: Double) : SummaryNumberSize
@@ -389,7 +389,7 @@ value class SpendingData(
 sealed interface SpendingDayNumber {
   @JvmInline value class Specific(val number: Int) : SpendingDayNumber
 
-  data object End : SpendingDayNumber
+  value object End : SpendingDayNumber
 }
 
 value class SpendingDay(val number: SpendingDayNumber, val target: Amount?, val comparison: Amount?)
@@ -398,9 +398,9 @@ value class SpendingDay(val number: SpendingDayNumber, val target: Amount?, val 
 sealed interface SpendingComparison {
   value class SingleMonth(val value: YearMonth) : SpendingComparison
 
-  data object Budgeted : SpendingComparison
+  value object Budgeted : SpendingComparison
 
-  data object Average : SpendingComparison
+  value object Average : SpendingComparison
 }
 
 value class TextData(val content: String, val align: TextAlign = Left) : ChartData

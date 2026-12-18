@@ -7,7 +7,7 @@ import kotlin.time.Instant
 
 @Immutable
 sealed interface AccountSyncState {
-  data object NotLinked : AccountSyncState
+  value object NotLinked : AccountSyncState
 
   value class Ok(val lastSync: Instant?) : AccountSyncState
 

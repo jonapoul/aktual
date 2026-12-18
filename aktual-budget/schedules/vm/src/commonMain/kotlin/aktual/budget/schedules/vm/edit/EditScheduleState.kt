@@ -9,11 +9,11 @@ import kotlinx.datetime.LocalDate
 
 @Immutable
 sealed interface EditScheduleState {
-  data object Loading : EditScheduleState
+  value object Loading : EditScheduleState
 
   sealed interface Failure : EditScheduleState
 
-  data object NotFound : Failure
+  value object NotFound : Failure
 
   @JvmInline value class OtherFailure(val reason: String) : Failure
 
@@ -46,9 +46,9 @@ sealed interface EditScheduleError {
 }
 
 sealed interface EditScheduleEvent {
-  data object Created : EditScheduleEvent
+  value object Created : EditScheduleEvent
 
-  data object Saved : EditScheduleEvent
+  value object Saved : EditScheduleEvent
 
-  data object Deleted : EditScheduleEvent
+  value object Deleted : EditScheduleEvent
 }

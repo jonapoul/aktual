@@ -11,7 +11,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 internal sealed interface Action {
-  data object NavBack : Action
+  value object NavBack : Action
 
   @JvmInline value class OpenItem(val id: WidgetId) : Action
 
@@ -32,16 +32,16 @@ internal sealed interface Action {
   // Changes the report's draft settings, saved by [SaveSettings]
   @JvmInline value class EditSettings(val transform: (ReportMeta) -> ReportMeta) : Action
 
-  data object SaveSettings : Action
+  value object SaveSettings : Action
 
   // Throws away unsaved changes to the settings, staying on the report
-  data object RevertSettings : Action
+  value object RevertSettings : Action
 
-  data object CreateNewReport : Action
+  value object CreateNewReport : Action
 
-  data object OpenSearch : Action
+  value object OpenSearch : Action
 
-  data object CloseSearch : Action
+  value object CloseSearch : Action
 
   @JvmInline value class SetQuery(val query: String) : Action
 

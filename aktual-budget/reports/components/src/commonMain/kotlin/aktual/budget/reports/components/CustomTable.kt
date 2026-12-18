@@ -263,7 +263,7 @@ internal sealed interface CustomTableRow {
   ) : CustomTableRow
 
   // The space upstream leaves after each category group's categories
-  data object Gap : CustomTableRow
+  value object Gap : CustomTableRow
 }
 
 // ReportTableHeader.tsx: the group by column, then a column per interval in time mode, or deposits

@@ -4,17 +4,17 @@ import aktual.core.model.LoginMethod
 
 internal sealed interface LoginAction
 
-internal data object ChangeServer : LoginAction
+internal value object ChangeServer : LoginAction
 
-internal data object NavBack : LoginAction
+internal value object NavBack : LoginAction
 
-internal data object OpenSettings : LoginAction
+internal value object OpenSettings : LoginAction
 
-internal data object SignIn : LoginAction
+internal value object SignIn : LoginAction
 
-internal data object RetryConnection : LoginAction
+internal value object RetryConnection : LoginAction
 
-internal data object CancelOpenId : LoginAction
+internal value object CancelOpenId : LoginAction
 
 @JvmInline internal value class OpenUrl(val url: String) : LoginAction
 

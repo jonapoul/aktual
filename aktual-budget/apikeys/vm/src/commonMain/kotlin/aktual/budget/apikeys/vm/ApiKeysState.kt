@@ -17,14 +17,14 @@ data class ApiKeyItem(
 
 @Immutable sealed interface ApiKeysState
 
-data object Loading : ApiKeysState
+value object Loading : ApiKeysState
 
 // The server doesn't have the API key endpoints, or this budget isn't on a server
-data object Unsupported : ApiKeysState
+value object Unsupported : ApiKeysState
 
 @JvmInline value class Failure(val cause: String?) : ApiKeysState
 
-data object Empty : ApiKeysState
+value object Empty : ApiKeysState
 
 @JvmInline value class Loaded(val keys: ImmutableList<ApiKeyItem>) : ApiKeysState
 

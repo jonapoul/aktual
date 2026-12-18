@@ -54,9 +54,9 @@ sealed interface CategoryDialog {
 // Whether a deleted category's transactions and budgets need somewhere to go
 @Immutable
 sealed interface Transfer {
-  data object Checking : Transfer
+  value object Checking : Transfer
 
-  data object NotNeeded : Transfer
+  value object NotNeeded : Transfer
 
   // The categories they can move to, under their groups
   @JvmInline value class Needed(val groups: ImmutableList<TransferGroup>) : Transfer

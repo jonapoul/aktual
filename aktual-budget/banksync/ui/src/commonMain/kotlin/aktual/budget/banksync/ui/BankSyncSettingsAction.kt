@@ -7,13 +7,13 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface BankSyncSettingsAction
 
-internal data object NavigateBack : BankSyncSettingsAction
+internal value object NavigateBack : BankSyncSettingsAction
 
-internal data object SaveSettings : BankSyncSettingsAction
+internal value object SaveSettings : BankSyncSettingsAction
 
-internal data object RevertSettings : BankSyncSettingsAction
+internal value object RevertSettings : BankSyncSettingsAction
 
-internal data object UnlinkAccount : BankSyncSettingsAction
+internal value object UnlinkAccount : BankSyncSettingsAction
 
 internal value class SetToggle(val toggle: BankSyncToggle, val value: Boolean) :
   BankSyncSettingsAction

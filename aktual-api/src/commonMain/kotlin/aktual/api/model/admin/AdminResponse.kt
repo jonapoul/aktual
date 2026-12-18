@@ -8,5 +8,5 @@ sealed interface AdminResponse<out T> {
   value class Failed(val reason: FailureReason?) : AdminResponse<Nothing>
 
   // The server didn't reply with JSON, so likely doesn't have these endpoints
-  data object Unsupported : AdminResponse<Nothing>
+  value object Unsupported : AdminResponse<Nothing>
 }

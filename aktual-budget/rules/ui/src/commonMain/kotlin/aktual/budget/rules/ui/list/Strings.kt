@@ -314,7 +314,7 @@ private fun formatAmount(
 @Composable private fun RuleAction.opString(): String = stringResource(op.label())
 
 private sealed interface Name<out T> {
-  data object Loading : Name<Nothing>
+  value object Loading : Name<Nothing>
 
   @JvmInline value class Loaded<T>(val value: T?) : Name<T>
 }

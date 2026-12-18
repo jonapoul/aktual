@@ -6,11 +6,11 @@ import aktual.core.model.Coordinates
 
 internal sealed interface ListPayeeLocationsAction
 
-internal data object NavBack : ListPayeeLocationsAction, SearchPayeeLocationsAction
+internal value object NavBack : ListPayeeLocationsAction, SearchPayeeLocationsAction
 
-internal data object Retry : ListPayeeLocationsAction, SearchPayeeLocationsAction
+internal value object Retry : ListPayeeLocationsAction, SearchPayeeLocationsAction
 
-internal data object OpenSearch : ListPayeeLocationsAction
+internal value object OpenSearch : ListPayeeLocationsAction
 
 @JvmInline
 internal value class OpenLocation(val coordinates: Coordinates) :

@@ -4,11 +4,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface CheckUpdatesState {
-  @Serializable data object Inactive : CheckUpdatesState
+  @Serializable value object Inactive : CheckUpdatesState
 
-  @Serializable data object Checking : CheckUpdatesState
+  @Serializable value object Checking : CheckUpdatesState
 
-  @Serializable data object NoUpdateFound : CheckUpdatesState
+  @Serializable value object NoUpdateFound : CheckUpdatesState
 
   @Serializable value class Failed(val cause: String) : CheckUpdatesState
 

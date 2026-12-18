@@ -8,5 +8,5 @@ sealed interface ApiKeysResponse<out T> {
   value class Failed(val reason: FailureReason?) : ApiKeysResponse<Nothing>
 
   // The server didn't reply with JSON, so likely doesn't have these endpoints
-  data object Unsupported : ApiKeysResponse<Nothing>
+  value object Unsupported : ApiKeysResponse<Nothing>
 }

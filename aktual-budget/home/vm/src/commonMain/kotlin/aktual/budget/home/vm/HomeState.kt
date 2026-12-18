@@ -40,9 +40,9 @@ value class HomeState(
 
 @Immutable
 sealed interface ThisMonthCardState {
-  data object Loading : ThisMonthCardState
+  value object Loading : ThisMonthCardState
 
-  data object Failed : ThisMonthCardState
+  value object Failed : ThisMonthCardState
 
   sealed interface Loaded : ThisMonthCardState {
     val month: YearMonth
@@ -76,11 +76,11 @@ sealed interface ThisMonthCardState {
 
 @Immutable
 sealed interface AttentionCardState {
-  data object Loading : AttentionCardState
+  value object Loading : AttentionCardState
 
-  data object Empty : AttentionCardState
+  value object Empty : AttentionCardState
 
-  data object Failed : AttentionCardState
+  value object Failed : AttentionCardState
 
   value class Loaded(val items: ImmutableList<AttentionItem>) : AttentionCardState
 }
@@ -102,11 +102,11 @@ sealed interface AttentionItem {
 
 @Immutable
 sealed interface UpcomingCardState {
-  data object Loading : UpcomingCardState
+  value object Loading : UpcomingCardState
 
-  data object Empty : UpcomingCardState
+  value object Empty : UpcomingCardState
 
-  data object Failed : UpcomingCardState
+  value object Failed : UpcomingCardState
 
   // total covers the hidden schedules too
   data class Loaded(
@@ -120,22 +120,22 @@ sealed interface UpcomingCardState {
 
 @Immutable
 sealed interface RecentCardState {
-  data object Loading : RecentCardState
+  value object Loading : RecentCardState
 
-  data object Empty : RecentCardState
+  value object Empty : RecentCardState
 
-  data object Failed : RecentCardState
+  value object Failed : RecentCardState
 
   value class Loaded(val transactions: ImmutableList<RecentTransaction>) : RecentCardState
 }
 
 @Immutable
 sealed interface AccountsCardState {
-  data object Loading : AccountsCardState
+  value object Loading : AccountsCardState
 
-  data object Empty : AccountsCardState
+  value object Empty : AccountsCardState
 
-  data object Failed : AccountsCardState
+  value object Failed : AccountsCardState
 
   // recent is the cut-down summary shown until the card is expanded, null if there's nothing to
   // hide
@@ -145,11 +145,11 @@ sealed interface AccountsCardState {
 
 @Immutable
 sealed interface ReportsCardState {
-  data object Loading : ReportsCardState
+  value object Loading : ReportsCardState
 
-  data object Empty : ReportsCardState
+  value object Empty : ReportsCardState
 
-  data object Failed : ReportsCardState
+  value object Failed : ReportsCardState
 
   value class Loaded(val reports: ImmutableList<PinnedReport>, val canPinMore: Boolean) :
     ReportsCardState

@@ -7,9 +7,9 @@ import kotlin.time.Instant
 
 @Immutable
 sealed interface MetricsState {
-  data object Loading : MetricsState
+  value object Loading : MetricsState
 
-  data object Disconnected : MetricsState
+  value object Disconnected : MetricsState
 
   value class Failure(val cause: String) : MetricsState
 

@@ -6,12 +6,12 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface FormulaReportState {
-  data object Loading : FormulaReportState
+  value object Loading : FormulaReportState
 
-  data object NotFound : FormulaReportState
+  value object NotFound : FormulaReportState
 
   // Formula mode is off in experimental settings
-  data object FeatureDisabled : FormulaReportState
+  value object FeatureDisabled : FormulaReportState
 
   // The draft matches the saved card unless editing. The preview is null until the draft's first
   // evaluation finishes

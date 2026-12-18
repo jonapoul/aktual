@@ -29,11 +29,11 @@ value class CatalogItem(val summary: CustomThemeSummary, val download: DownloadS
 
 @Immutable
 sealed interface DownloadState {
-  data object Remote : DownloadState
+  value object Remote : DownloadState
 
-  data object Downloading : DownloadState
+  value object Downloading : DownloadState
 
-  data object Downloaded : DownloadState
+  value object Downloaded : DownloadState
 
   @JvmInline value class Failed(val reason: String) : DownloadState
 }
@@ -84,7 +84,7 @@ value class SystemThemePicker(
 
 @Immutable
 sealed interface ThemeSettingsEvent {
-  data object CatalogRefreshed : ThemeSettingsEvent
+  value object CatalogRefreshed : ThemeSettingsEvent
 
   @JvmInline value class ThemeDownloaded(val name: String) : ThemeSettingsEvent
 
@@ -93,7 +93,7 @@ sealed interface ThemeSettingsEvent {
   @JvmInline value class InspectTheme(val id: ThemeId) : ThemeSettingsEvent
 
   // The light or dark theme picker can close
-  data object ThemePicked : ThemeSettingsEvent
+  value object ThemePicked : ThemeSettingsEvent
 }
 
 // The same six colours the catalog gives each theme

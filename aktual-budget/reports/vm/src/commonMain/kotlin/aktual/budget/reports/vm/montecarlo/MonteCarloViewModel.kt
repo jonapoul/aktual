@@ -303,9 +303,9 @@ internal constructor(
   }
 
   private sealed interface SavedMeta {
-    data object Loading : SavedMeta
+    value object Loading : SavedMeta
 
-    data object NotFound : SavedMeta
+    value object NotFound : SavedMeta
 
     value class Found(val meta: MonteCarloReportMeta) : SavedMeta
   }

@@ -48,9 +48,9 @@ internal class SavedReportLoader(
 }
 
 internal sealed interface SavedReport {
-  data object Loading : SavedReport
+  value object Loading : SavedReport
 
-  data object NotFound : SavedReport
+  value object NotFound : SavedReport
 
   // A null config means the row can't be read
   value class Found(

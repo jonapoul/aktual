@@ -308,9 +308,9 @@ enum class SpendingMode {
 sealed interface SpendingAverageRange {
   value class LastMonths(val months: Int) : SpendingAverageRange
 
-  data object YearToDate : SpendingAverageRange
+  value object YearToDate : SpendingAverageRange
 
-  data object AllTime : SpendingAverageRange
+  value object AllTime : SpendingAverageRange
 
   companion object {
     val Default = LastMonths(months = 3)

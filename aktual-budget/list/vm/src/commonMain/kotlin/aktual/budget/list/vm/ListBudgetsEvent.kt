@@ -3,11 +3,11 @@ package aktual.budget.list.vm
 import aktual.budget.model.BudgetId
 
 sealed interface ListBudgetsEvent {
-  data object NavToBudget : ListBudgetsEvent
+  value object NavToBudget : ListBudgetsEvent
 
-  data object LogOut : ListBudgetsEvent
+  value object LogOut : ListBudgetsEvent
 
-  data object SignOut : ListBudgetsEvent
+  value object SignOut : ListBudgetsEvent
 
   value class ShowSyncSheet(val id: BudgetId, val name: String) : ListBudgetsEvent
 }

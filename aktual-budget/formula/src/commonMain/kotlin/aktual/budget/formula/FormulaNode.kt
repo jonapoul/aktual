@@ -9,7 +9,7 @@ internal value class TextNode(val value: String) : FormulaNode
 internal value class ErrorNode(val type: FormulaErrorType) : FormulaNode
 
 // An argument left out between separators, e.g. the second one in ROUND(1.5,)
-internal data object EmptyArgNode : FormulaNode
+internal value object EmptyArgNode : FormulaNode
 
 // Formulas are evaluated in cell A1 of an otherwise empty sheet
 internal value class CellReferenceNode(val isFormulaCell: Boolean) : FormulaNode

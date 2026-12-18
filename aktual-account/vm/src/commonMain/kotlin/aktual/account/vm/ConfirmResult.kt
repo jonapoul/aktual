@@ -11,7 +11,7 @@ internal sealed interface ConfirmResult {
   value class Succeeded(val isBootstrapped: Boolean) : ConfirmResult
 
   // Failed to connect to a local network address without the permission
-  data object LocalNetworkBlocked : ConfirmResult
+  value object LocalNetworkBlocked : ConfirmResult
 
   // The server's certificate was refused, and the user can choose to trust it
   value class UntrustedCertificate(
