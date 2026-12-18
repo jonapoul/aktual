@@ -302,17 +302,18 @@ private fun PreviewCreateAccountScreen(
 
 private class CreateAccountStateProvider :
   ColorParamsProvider<CreateAccountState>(
-    CreateAccountState(),
-    CreateAccountState(
-      offBudget = true,
-      canCreate = true,
-      group = AccountGroupId("savings"),
-      groups =
-        persistentListOf(
-          AccountGroupItem(AccountGroupId("everyday"), "Everyday"),
-          AccountGroupItem(AccountGroupId("savings"), "Savings"),
-        ),
-    ),
-    CreateAccountState(duplicateName = "Savings", isBalanceValid = false),
-    CreateAccountState(canCreate = true, isSaving = true),
+    "Empty" to CreateAccountState(),
+    "Off budget" to
+      CreateAccountState(
+        offBudget = true,
+        canCreate = true,
+        group = AccountGroupId("savings"),
+        groups =
+          persistentListOf(
+            AccountGroupItem(AccountGroupId("everyday"), "Everyday"),
+            AccountGroupItem(AccountGroupId("savings"), "Savings"),
+          ),
+      ),
+    "Invalid" to CreateAccountState(duplicateName = "Savings", isBalanceValid = false),
+    "Saving" to CreateAccountState(canCreate = true, isSaving = true),
   )
