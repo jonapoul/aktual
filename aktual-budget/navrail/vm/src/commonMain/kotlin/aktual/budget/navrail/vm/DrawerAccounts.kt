@@ -23,11 +23,6 @@ data class DrawerAccounts(
   val total: Amount
     get() = onBudget.total + offBudget.total
 
-  // Upstream only leaves room for sync dots when some open account is linked
-  val hasLinkedAccounts: Boolean
-    get() =
-      sequenceOf(onBudget, offBudget).flatMap { it.accounts }.any { it.syncState != NotLinked }
-
   operator fun get(group: AccountGroup): DrawerAccountSection =
     when (group) {
       OnBudget -> onBudget
@@ -91,17 +86,17 @@ private fun List<GetAllWithBalances>.toSection(
   newTransactions: Map<AccountId, Int>,
 ): DrawerAccountSection {
   val groupIds = groups.mapTo(mutableSetOf()) { it.id }
-  val byGroup = groupBy { row ->
-    row.account_group_id?.takeIf { it in groupIds }
-  }
-    .mapValues { [_, rows] -> rows.map { it.toDrawerAccount(newTransactions) } }
+  val byGroup =
+    groupBy(
+      keySelector = { row -> row.account_group_id?.takeIf { it in groupIds } },
+      valueTransform = { it.toDrawerAccount(newTransactions) },
+    )
 
-  val buckets = buildList {
-    byGroup[null]?.let { add(DrawerAccountBucket(group = null, it.toImmutableList())) }
-    groups.forEach { group ->
-      byGroup[group.id]?.let { add(DrawerAccountBucket(group, it.toImmutableList())) }
+  // Ungrouped accounts first, under the null key
+  val buckets =
+    (listOf(null) + groups).mapNotNull { group ->
+      byGroup[group?.id]?.let { DrawerAccountBucket(group, it.toImmutableList()) }
     }
-  }
   return DrawerAccountSection(buckets.toImmutableList())
 }
 
