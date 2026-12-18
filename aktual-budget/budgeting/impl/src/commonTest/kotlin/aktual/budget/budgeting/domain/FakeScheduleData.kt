@@ -1,7 +1,13 @@
 package aktual.budget.budgeting.domain
 
 import aktual.budget.model.CategoryId
+import aktual.budget.model.RecurConfig
+import aktual.budget.model.RecurEndMode
+import aktual.budget.model.RecurFrequency
+import aktual.budget.model.RuleId
+import aktual.budget.model.ScheduleId
 import aktual.budget.model.Template
+import aktual.budget.model.WeekendSolveMode
 import aktual.budget.rules.domain.RuleActions
 import aktual.budget.rules.domain.RuleTransaction
 import aktual.budget.rules.domain.SnapshotRuleContext
@@ -47,3 +53,33 @@ internal class FakeScheduleData(
   ): RuleTransaction? =
     RuleActions.compile(schedule.rule, schedule.actions)?.run(transaction, context)
 }
+
+internal fun testSchedule(
+  name: String,
+  start: String,
+  amount: Long,
+  frequency: RecurFrequency,
+  interval: Int = 1,
+  nextDate: LocalDate? = null,
+) =
+  TemplateSchedule(
+    id = ScheduleId(name),
+    name = name,
+    rule = RuleId("rule-$name"),
+    isCompleted = false,
+    nextDate = nextDate,
+    date =
+      ScheduleDate.Recurring(
+        RecurConfig(
+          frequency = frequency,
+          start = LocalDate.parse(start),
+          interval = interval,
+          patterns = emptyList(),
+          skipWeekend = false,
+          endMode = RecurEndMode.Never,
+          weekendSolveMode = WeekendSolveMode.Before,
+        ),
+      ),
+    amount = amount,
+    actions = emptyList(),
+  )

@@ -4,14 +4,10 @@ import aktual.budget.model.Amount
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Field
-import aktual.budget.model.RecurConfig
-import aktual.budget.model.RecurEndMode
 import aktual.budget.model.RecurFrequency
 import aktual.budget.model.RuleAction
-import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.Template
-import aktual.budget.model.WeekendSolveMode
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isGreaterThan
@@ -56,7 +52,9 @@ class ScheduleForecastTest {
   fun `Buckets a weekly schedule by each occurrence, not its monthly total`() = runTest {
     // Mondays: 5 in January 2024, 4 in February
     val data =
-      FakeScheduleData(schedules = mutableListOf(schedule("Weekly", "2024-01-01", -1_000, Weekly)))
+      FakeScheduleData(
+        schedules = mutableListOf(testSchedule("Weekly", "2024-01-01", -1_000, Weekly)),
+      )
 
     val [entry] = scheduleEntries(listOf(template("Weekly")), JAN, CATEGORY, data)
     val outflow = data.outflow(JAN, template("Weekly"))
@@ -198,7 +196,14 @@ class ScheduleForecastTest {
   fun `A late payment of the previous quarter doesn't settle a pending one`() = runTest {
     // Due Jan 28, Apr 28 and Jul 28. January's was paid on Mar 12, nearer Jan 28 than Apr 28
     val quarterly =
-      schedule("Rent", "2024-01-28", -30_000, Monthly, interval = 3, nextDate = date("2024-04-28"))
+      testSchedule(
+        "Rent",
+        "2024-01-28",
+        -30_000,
+        Monthly,
+        interval = 3,
+        nextDate = date("2024-04-28"),
+      )
     val data = FakeScheduleData(today = date("2024-04-20"), schedules = mutableListOf(quarterly))
     data.paid(-30_000, "2024-03-12", schedule = "Rent")
 
@@ -210,7 +215,14 @@ class ScheduleForecastTest {
   fun `A bill paid in parts only settles its occurrence once`() = runTest {
     // Due Oct 12 and Oct 26, and the Oct 12 bill was paid in two parts
     val fortnightly =
-      schedule("Rent", "2024-09-28", -10_000, Weekly, interval = 2, nextDate = date("2024-10-12"))
+      testSchedule(
+        "Rent",
+        "2024-09-28",
+        -10_000,
+        Weekly,
+        interval = 2,
+        nextDate = date("2024-10-12"),
+      )
     val data = FakeScheduleData(today = date("2024-10-10"), schedules = mutableListOf(fortnightly))
     data.paid(-5_000, "2024-10-09", schedule = "Rent")
     data.paid(-5_000, "2024-10-10", schedule = "Rent")
@@ -240,7 +252,7 @@ class ScheduleForecastTest {
         schedules =
           mutableListOf(
             monthly("Monthly", "2024-01-15", -10_000),
-            schedule("Yearly", "2024-12-15", -60_000, Yearly),
+            testSchedule("Yearly", "2024-12-15", -60_000, Yearly),
           ),
       )
     val templates = arrayOf(template("Monthly"), template("Yearly"))
@@ -255,7 +267,9 @@ class ScheduleForecastTest {
   @Test
   fun `Covers a schedule due this month in full`() = runTest {
     val data =
-      FakeScheduleData(schedules = mutableListOf(schedule("Due", "2024-01-15", -60_000, Yearly)))
+      FakeScheduleData(
+        schedules = mutableListOf(testSchedule("Due", "2024-01-15", -60_000, Yearly)),
+      )
 
     assertThat(data.forecast(JAN, template("Due"))).isEqualTo(60_000)
   }
@@ -266,7 +280,7 @@ class ScheduleForecastTest {
       FakeScheduleData(
         schedules =
           mutableListOf(
-            schedule("Full", "2024-12-15", -60_000, Yearly),
+            testSchedule("Full", "2024-12-15", -60_000, Yearly),
             monthly("Smooth", "2024-01-15", -10_000),
           ),
       )
@@ -282,7 +296,7 @@ class ScheduleForecastTest {
       FakeScheduleData(
         schedules =
           mutableListOf(
-            schedule("Full", "2024-01-20", -60_000, Yearly),
+            testSchedule("Full", "2024-01-20", -60_000, Yearly),
             monthly("Smooth", "2024-01-15", -10_000),
           ),
       )
@@ -298,8 +312,8 @@ class ScheduleForecastTest {
       FakeScheduleData(
         schedules =
           mutableListOf(
-            schedule("Bill A", "2025-02-15", -10_000, Yearly),
-            schedule("Bill B", "2025-03-15", -9_000, Yearly),
+            testSchedule("Bill A", "2025-02-15", -10_000, Yearly),
+            testSchedule("Bill B", "2025-03-15", -9_000, Yearly),
           ),
       )
     val templates = arrayOf(template("Bill A"), template("Bill B"))
@@ -340,7 +354,8 @@ class ScheduleForecastTest {
     // actualbudget/actual#6644: $500 due 2026-05-15 with $100 saved, so $100 a month to May
     val data =
       FakeScheduleData(
-        schedules = mutableListOf(schedule("Bill", "2026-05-15", -50_000, Daily, interval = 360)),
+        schedules =
+          mutableListOf(testSchedule("Bill", "2026-05-15", -50_000, Daily, interval = 360)),
       )
 
     assertThat(data.forecast(YearMonth(2026, 2), template("Bill"), balance = 10_000))
@@ -350,7 +365,9 @@ class ScheduleForecastTest {
   @Test
   fun `Budgets nothing while the category holds more than its bills need`() = runTest {
     val data =
-      FakeScheduleData(schedules = mutableListOf(schedule("Bill", "2024-03-15", -120_000, Yearly)))
+      FakeScheduleData(
+        schedules = mutableListOf(testSchedule("Bill", "2024-03-15", -120_000, Yearly)),
+      )
 
     assertThat(data.forecast(JAN, template("Bill"), balance = 500_000)).isEqualTo(0)
     assertThat(data.forecast(JAN, template("Bill"), balance = 10_000_000)).isEqualTo(0)
@@ -359,7 +376,9 @@ class ScheduleForecastTest {
   @Test
   fun `Tracking budgets budget nothing ahead of a later bill`() = runTest {
     val data =
-      FakeScheduleData(schedules = mutableListOf(schedule("Bill", "2024-12-15", -12_000, Yearly)))
+      FakeScheduleData(
+        schedules = mutableListOf(testSchedule("Bill", "2024-12-15", -12_000, Yearly)),
+      )
 
     assertThat(data.forecast(JAN, template("Bill"), isTracking = true)).isEqualTo(0)
   }
@@ -367,7 +386,9 @@ class ScheduleForecastTest {
   @Test
   fun `Tracking budgets budget a bill in full in its month`() = runTest {
     val data =
-      FakeScheduleData(schedules = mutableListOf(schedule("Bill", "2024-12-15", -12_000, Yearly)))
+      FakeScheduleData(
+        schedules = mutableListOf(testSchedule("Bill", "2024-12-15", -12_000, Yearly)),
+      )
 
     assertThat(data.forecast(YearMonth(2024, 12), template("Bill"), isTracking = true))
       .isEqualTo(12_000)
@@ -396,8 +417,8 @@ class ScheduleForecastTest {
         schedules =
           mutableListOf(
             monthly("Monthly", "2026-10-01", -100_000),
-            schedule("Yearly 1", "2027-02-01", -500_000, Yearly),
-            schedule("Yearly 2", "2027-04-01", -500_000, Yearly),
+            testSchedule("Yearly 1", "2027-02-01", -500_000, Yearly),
+            testSchedule("Yearly 2", "2027-04-01", -500_000, Yearly),
           ),
       )
     val templates = arrayOf(template("Monthly"), template("Yearly 1"), template("Yearly 2"))
@@ -602,36 +623,6 @@ class ScheduleForecastTest {
       )
 
     fun monthly(name: String, start: String, amount: Long, nextDate: LocalDate? = null) =
-      schedule(name, start, amount, RecurFrequency.Monthly, nextDate = nextDate)
-
-    fun schedule(
-      name: String,
-      start: String,
-      amount: Long,
-      frequency: RecurFrequency,
-      interval: Int = 1,
-      nextDate: LocalDate? = null,
-    ) =
-      TemplateSchedule(
-        id = ScheduleId(name),
-        name = name,
-        rule = RuleId("rule-$name"),
-        isCompleted = false,
-        nextDate = nextDate,
-        date =
-          ScheduleDate.Recurring(
-            RecurConfig(
-              frequency = frequency,
-              start = date(start),
-              interval = interval,
-              patterns = emptyList(),
-              skipWeekend = false,
-              endMode = RecurEndMode.Never,
-              weekendSolveMode = WeekendSolveMode.Before,
-            ),
-          ),
-        amount = amount,
-        actions = emptyList(),
-      )
+      testSchedule(name, start, amount, RecurFrequency.Monthly, nextDate = nextDate)
   }
 }
