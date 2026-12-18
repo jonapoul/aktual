@@ -459,8 +459,8 @@ private fun PreviewListSchedulesScaffold(
 
 private class ListSchedulesProvider :
   ColorParamsProvider<ListSchedulesState>(
-    Success(schedules = persistentListOf(scheduleA, scheduleB), sort = Default),
-    Empty,
-    Loading,
-    Failure("Some problem happened"),
+    "Success" to Success(schedules = persistentListOf(scheduleA, scheduleB), sort = Default),
+    "Empty" to Empty,
+    "Loading" to Loading,
+    "Failure" to Failure("Some problem happened"),
   )

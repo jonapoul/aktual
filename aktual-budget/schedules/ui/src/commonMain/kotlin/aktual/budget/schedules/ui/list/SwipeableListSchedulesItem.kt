@@ -117,6 +117,6 @@ private fun PreviewSwipeableListSchedulesItem(
 
 private class SwipeableProvider :
   ColorParamsProvider<Schedule>(
-    ListSchedulesPreview.scheduleA,
-    ListSchedulesPreview.scheduleCompleted,
+    "Upcoming" to ListSchedulesPreview.scheduleA,
+    "Completed" to ListSchedulesPreview.scheduleCompleted,
   )
