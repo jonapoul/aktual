@@ -43,8 +43,8 @@ internal class BudgetBatch(private val type: BudgetType, private val budgetDao: 
   // setGoal(), which writes both columns. Long-term goals are flagged with 1
   suspend fun setGoal(month: YearMonth, category: CategoryId, goal: Goal?) {
     upsert(month, category, column = "goal", goal?.amount.messageValue())
-    val isLongTerm = if (goal?.isLongTerm == true) MessageValue.Number(1) else MessageValue.Null
-    upsert(month, category, column = "long_goal", isLongTerm)
+    val longGoal = if (goal?.isLongTerm == true) MessageValue.Number(1) else MessageValue.Null
+    upsert(month, category, column = "long_goal", longGoal)
   }
 
   // As upstream, an existing row for the month and category is updated whatever its ID
@@ -70,7 +70,7 @@ internal class BudgetBatch(private val type: BudgetType, private val budgetDao: 
 
 internal fun Amount.messageValue(): MessageValue = MessageValue.Number(toLong())
 
-private fun Amount?.messageValue(): MessageValue = this?.messageValue() ?: MessageValue.Null
+private fun Amount?.messageValue(): MessageValue = this?.messageValue() ?: Null
 
 private operator fun BudgetRow.get(column: String): MessageValue =
   when (column) {
@@ -85,7 +85,7 @@ private operator fun BudgetRow.get(column: String): MessageValue =
 private fun default(column: String): MessageValue =
   when (column) {
     "goal",
-    "long_goal" -> MessageValue.Null
+    "long_goal" -> Null
     else -> MessageValue.Number(0)
   }
 

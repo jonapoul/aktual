@@ -171,6 +171,8 @@ private fun LazyListScope.budgetColumns(
   stuck: StuckHeaders,
   onAction: OnAction<BudgetAction>,
 ) {
+  val quickActions = QuickAction.available(state.type, state.templatesEnabled)
+
   item(key = "summaries") {
     Summaries(state = state, columns = columns, layout = layout, onAction = onAction)
   }
@@ -196,7 +198,7 @@ private fun LazyListScope.budgetColumns(
           GroupBudgetedCell(
             month = column.month,
             group = month,
-            type = state.type,
+            actions = quickActions,
             onAction = onAction,
           )
           AmountCell(amount = month.spent, bold = true)
@@ -227,7 +229,7 @@ private fun LazyListScope.budgetColumns(
               cell = BudgetCell(column.month, category.id),
               amount = month.budgeted,
               name = category.name,
-              type = state.type,
+              actions = quickActions,
               cursor = cursor,
               grid = grid,
               onAction = onAction,
@@ -264,6 +266,7 @@ private fun LazyListScope.incomeColumns(
   onAction: OnAction<BudgetAction>,
 ) {
   val isTracking = state.type == Tracking
+  val quickActions = QuickAction.available(state.type, state.templatesEnabled)
 
   stuckHeader(key = "group-${income.id.value}", stuck = stuck) { modifier ->
     GroupHeaderRow(
@@ -279,7 +282,7 @@ private fun LazyListScope.incomeColumns(
           GroupBudgetedCell(
             month = column.month,
             group = month,
-            type = state.type,
+            actions = quickActions,
             onAction = onAction,
           )
         } else {
@@ -316,7 +319,7 @@ private fun LazyListScope.incomeColumns(
               cell = BudgetCell(column.month, category.id),
               amount = month.budgeted,
               name = category.name,
-              type = state.type,
+              actions = quickActions,
               cursor = cursor,
               grid = grid,
               onAction = onAction,
@@ -372,6 +375,7 @@ private fun Summaries(
           onAction = onAction,
           column = column,
           isCurrent = column.month == state.current,
+          templates = state.templatesEnabled,
         )
       }
     }
@@ -382,6 +386,7 @@ private fun Summaries(
 private fun SummaryCard(
   column: MonthColumn,
   isCurrent: Boolean,
+  templates: Boolean,
   onClick: () -> Unit,
   onAction: OnAction<BudgetAction>,
   modifier: Modifier = Modifier,
@@ -414,7 +419,7 @@ private fun SummaryCard(
           textAlign = End,
         )
       }
-      MonthMenu(month = column.month, onAction = onAction)
+      MonthMenu(month = column.month, templates = templates, onAction = onAction)
     }
 
     val summary = column.budget?.summary ?: return@Column
@@ -457,9 +462,9 @@ private fun SummaryCard(
 }
 
 @Composable
-private fun MonthMenu(month: YearMonth, onAction: OnAction<BudgetAction>) {
+private fun MonthMenu(month: YearMonth, templates: Boolean, onAction: OnAction<BudgetAction>) {
   var expanded by remember { mutableStateOf(false) }
-  val actions = monthActions(month, onAction)
+  val actions = monthActions(month, templates, onAction)
   Box {
     AktualIconButton(
       imageVector = AktualIcons.DotsHorizontalTriple,
@@ -571,7 +576,7 @@ private fun RowScope.AmountCell(
 private fun RowScope.GroupBudgetedCell(
   month: YearMonth,
   group: GroupRow,
-  type: BudgetType,
+  actions: ImmutableList<QuickAction>,
   onAction: OnAction<BudgetAction>,
 ) {
   if (group.isHidden) {
@@ -593,7 +598,7 @@ private fun RowScope.GroupBudgetedCell(
     // Only composed while open, as every cell has one
     if (expanded) {
       AktualDropdownMenu(expanded = true, onDismissRequest = { expanded = false }) {
-        groupBudgetActions(month, group.id, type, onAction).fastForEach { action ->
+        groupBudgetActions(month, group.id, actions, onAction).fastForEach { action ->
           AktualDropdownMenuItem(
             text = action.label,
             onClick = {

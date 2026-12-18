@@ -55,7 +55,7 @@ internal constructor(
         val error = templates[category.id]?.findError(data.month)
         error?.let { CategoryError(category.name, it) }
       }
-    return if (errors.isEmpty()) TemplateOutcome.Passed else TemplateOutcome.Failed(errors)
+    return if (errors.isEmpty()) Passed else TemplateOutcome.Failed(errors)
   }
 
   override suspend fun applyMonth(month: YearMonth, overwrite: Boolean): TemplateOutcome =
@@ -83,7 +83,7 @@ internal constructor(
     val templates = batch.storeNoteTemplates(categoryDao.templateSources())
 
     return when (val result = computeTemplates(data, templates, overwrite, only)) {
-      is TemplateResult.Failed -> {
+      is Failed -> {
         batch.send(budgetSync)
         val names = data.month.categories.associate { it.id to it.name }
         TemplateOutcome.Failed(

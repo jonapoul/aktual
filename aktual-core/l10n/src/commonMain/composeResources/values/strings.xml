@@ -772,6 +772,31 @@
   <string name="budgeting_month_confirm">This changes the budget of every category in %1$s.</string>
   <string name="budgeting_updated">Budget updated</string>
 
+  <string name="budgeting_template_overwrite">Overwrite with template</string>
+  <string name="budgeting_template_overwrite_group">Overwrite with templates</string>
+  <string name="budgeting_templates_check">Check templates</string>
+  <string name="budgeting_templates_apply">Apply budget templates</string>
+  <string name="budgeting_templates_overwrite">Overwrite with budget templates</string>
+  <string name="budgeting_templates_apply_confirm">This budgets every category with templates that has nothing budgeted in %1$s.</string>
+  <string name="budgeting_templates_overwrite_confirm">This replaces the budget of every category with templates in %1$s.</string>
+  <string name="budgeting_templates_up_to_date">Everything is up to date</string>
+  <string name="budgeting_templates_passed">All templates passed</string>
+  <string name="budgeting_templates_errors">Some templates have errors</string>
+  <string name="budgeting_templates_errors_message">Nothing was budgeted. Fix these templates and try again.</string>
+  <string name="budgeting_templates_past">Some targets have passed</string>
+  <string name="budgeting_templates_past_message">These were skipped. You can remove them.</string>
+  <string name="budgeting_templates_past_target">%1$s by %2$s</string>
+  <string name="budgeting_template_error_unreadable">Can't read %1$s</string>
+  <string name="budgeting_template_error_unsupported">Uses a template from a newer version of Actual</string>
+  <string name="budgeting_template_error_schedules">Schedule templates aren't supported yet</string>
+  <string name="budgeting_template_error_interval">Repeats must be at least 1 apart</string>
+  <string name="budgeting_template_error_priorities">By templates must all have the same priority</string>
+  <string name="budgeting_template_error_income">There's no income category called %1$s</string>
+  <string name="budgeting_template_error_limits">Only one limit is allowed per category</string>
+  <string name="budgeting_template_error_weekly_limit">Weekly limits need a start date</string>
+  <string name="budgeting_template_error_spends">Only one spend template is allowed per category</string>
+  <string name="budgeting_template_error_goals">Only one #goal is allowed per category</string>
+
   <!-- budget-home -->
   <string name="home_title">Home</string>
   <string name="home_amount_negative">minus %1$s</string>

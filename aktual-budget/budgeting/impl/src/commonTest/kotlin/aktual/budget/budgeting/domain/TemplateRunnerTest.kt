@@ -75,8 +75,9 @@ internal class TemplateRunnerTest {
   @Test
   fun `Automations ignore their notes`() = runRunnerTest {
     val templates = TemplateJson.encode(listOf(Template.Simple(20.0, priority = 0)))
+    val settings = """{"source":"ui"}"""
     run(
-      "UPDATE categories SET goal_def = '$templates', template_settings = '{\"source\":\"ui\"}' " +
+      "UPDATE categories SET goal_def = '$templates', template_settings = '$settings' " +
         "WHERE id = 'cat1'",
     )
     note(CAT1, "#template 50")
@@ -148,7 +149,7 @@ internal class TemplateRunnerTest {
   @Test
   fun `Checking changes nothing`() = runRunnerTest {
     note(CAT1, "#template 50")
-    assertThat(runner.check(FEB)).isEqualTo(TemplateOutcome.Passed)
+    assertThat(runner.check(FEB)).isEqualTo(Passed)
 
     note(CAT2, "#template broken template")
     assertThat(runner.check(FEB)).isInstanceOf<TemplateOutcome.Failed>()
