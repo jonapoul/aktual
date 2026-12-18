@@ -15,9 +15,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable value class SearchThemeNavRoute(val id: ThemeId) : NavKey
 
-@Serializable value class SystemUiSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
+@Serializable
+value class SystemUiSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
-@Serializable value class SecuritySettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
+@Serializable
+value class SecuritySettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
 @Serializable value class FormatSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
@@ -36,7 +38,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 value class TransactionSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
-@Serializable value class AdvancedSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
+@Serializable
+value class AdvancedSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
 @Serializable
 value class ExperimentalSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey

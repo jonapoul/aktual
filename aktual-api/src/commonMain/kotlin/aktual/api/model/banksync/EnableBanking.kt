@@ -36,5 +36,6 @@ sealed interface EnableBankingLoginResponse {
 sealed interface EnableBankingAccountsResponse {
   value class Success(val accounts: List<ExternalBankAccount>) : EnableBankingAccountsResponse
 
-  value class Failed(val error: BankSyncTransactionsResponse.Failure) : EnableBankingAccountsResponse
+  value class Failed(val error: BankSyncTransactionsResponse.Failure) :
+    EnableBankingAccountsResponse
 }

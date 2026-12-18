@@ -24,7 +24,11 @@ private fun lazyMerkle(string: KString) = lazy {
   Json.decodeFromString(JsonObject.serializer(), string)
 }
 
-value class MessageEnvelope(val timestamp: Timestamp, val isEncrypted: Boolean, val content: Message)
+value class MessageEnvelope(
+  val timestamp: Timestamp,
+  val isEncrypted: Boolean,
+  val content: Message,
+)
 
 value class Message(
   val dataset: KString,

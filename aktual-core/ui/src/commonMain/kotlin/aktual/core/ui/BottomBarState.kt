@@ -18,8 +18,11 @@ sealed interface BottomBarState {
 
   /** [syncState] is null when the open budget is local-only, so there's nothing to sync. */
   @Immutable
-  value class Visible(val pingState: PingState, val syncState: SyncState?, val budgetName: String?) :
-    BottomBarState
+  value class Visible(
+    val pingState: PingState,
+    val syncState: SyncState?,
+    val budgetName: String?,
+  ) : BottomBarState
 }
 
 // Lets a layout that already shows the bar's details hide it while composed
