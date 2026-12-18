@@ -197,11 +197,12 @@ private fun PreviewViewOptions(
 
 private class ViewOptionsProvider :
   ColorParamsProvider<ViewOptions>(
-    ViewOptions(Comfortable),
-    ViewOptions(
-      density = Compact,
-      alternateRowColours = true,
-      account = AccountViewOptions(true, hideReconciled = false, showExtraBalances = true),
-    ),
-    ViewOptions(Dense, expandSplits = true),
+    "Comfortable" to ViewOptions(Comfortable),
+    "Compact" to
+      ViewOptions(
+        density = Compact,
+        alternateRowColours = true,
+        account = AccountViewOptions(true, hideReconciled = false, showExtraBalances = true),
+      ),
+    "Dense" to ViewOptions(Dense, expandSplits = true),
   )

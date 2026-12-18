@@ -359,13 +359,15 @@ private data class TransactionsParams(
 
 private class TransactionsProvider :
   ColorParamsProvider<TransactionsParams>(
-    TransactionsParams(Comfortable),
-    TransactionsParams(Compact),
-    TransactionsParams(Dense),
-    TransactionsParams(Comfortable, emptyPreviewPagingData(loading = true)),
-    TransactionsParams(Compact, emptyPreviewPagingData(loading = true)),
-    TransactionsParams(Dense, emptyPreviewPagingData(loading = true)),
-    TransactionsParams(Compact, emptyPreviewPagingData(loading = false)),
-    TransactionsParams(Dense, emptyPreviewPagingData(loading = false)),
-    TransactionsParams(Compact, emptyPreviewPagingData(loading = false), isSearched = true),
+    "Comfortable" to TransactionsParams(Comfortable),
+    "Compact" to TransactionsParams(Compact),
+    "Dense" to TransactionsParams(Dense),
+    "Comfortable loading" to
+      TransactionsParams(Comfortable, emptyPreviewPagingData(loading = true)),
+    "Compact loading" to TransactionsParams(Compact, emptyPreviewPagingData(loading = true)),
+    "Dense loading" to TransactionsParams(Dense, emptyPreviewPagingData(loading = true)),
+    "Compact empty" to TransactionsParams(Compact, emptyPreviewPagingData(loading = false)),
+    "Dense empty" to TransactionsParams(Dense, emptyPreviewPagingData(loading = false)),
+    "Compact no results" to
+      TransactionsParams(Compact, emptyPreviewPagingData(loading = false), isSearched = true),
   )

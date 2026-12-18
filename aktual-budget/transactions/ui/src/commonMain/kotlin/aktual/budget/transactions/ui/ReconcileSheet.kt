@@ -109,12 +109,14 @@ private fun PreviewReconcileFields(
 
 private class ReconcileFieldsProvider :
   ColorParamsProvider<ReconcileStart>(
-    ReconcileStart(cleared = PREVIEW_BALANCE, lastSynced = null, lastReconciled = null),
-    ReconcileStart(
-      cleared = PREVIEW_DEBT,
-      lastSynced = PREVIEW_SYNCED,
-      lastReconciled = PREVIEW_RECONCILED,
-    ),
+    "Never synced" to
+      ReconcileStart(cleared = PREVIEW_BALANCE, lastSynced = null, lastReconciled = null),
+    "Debt synced" to
+      ReconcileStart(
+        cleared = PREVIEW_DEBT,
+        lastSynced = PREVIEW_SYNCED,
+        lastReconciled = PREVIEW_RECONCILED,
+      ),
   )
 
 private val PREVIEW_DEBT = Amount(-123.45)
