@@ -6,13 +6,23 @@ import aktual.budget.db.dao.BudgetDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.DatabaseTables.CATEGORIES
 import aktual.budget.db.dao.PreferencesDao
+import aktual.budget.db.dao.ScheduleDao
+import aktual.budget.db.schedules.GetAllActive
 import aktual.budget.model.BudgetType
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
+import aktual.budget.model.Field
+import aktual.budget.model.Operator
 import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.Template
 import aktual.budget.model.TemplateJson
 import aktual.budget.model.localChange
+import aktual.budget.model.parseScheduleAmount
+import aktual.budget.rules.domain.LoadedRules
+import aktual.budget.rules.domain.RuleTransaction
+import aktual.budget.rules.domain.TransactionRulesLoader
+import aktual.budget.rules.domain.toDayOrNull
+import aktual.budget.rules.domain.toRecurConfigOrNull
 import aktual.budget.utils.BudgetSync
 import aktual.core.utils.Calendar
 import aktual.di.BudgetScope
@@ -22,8 +32,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -37,6 +49,8 @@ internal constructor(
   private val calculator: BudgetMonthCalculator,
   private val calendar: Calendar,
   private val formatPreferences: BudgetFormatPreferences,
+  private val scheduleDao: ScheduleDao,
+  private val rulesLoader: TransactionRulesLoader,
 ) : TemplateRunner {
   private val averages = CategoryAverages(budgetDao, calendar)
 
@@ -52,7 +66,7 @@ internal constructor(
     val templates = categoryDao.templateSources().associate { it.id to it.templates() }
     val errors =
       data.month.categories.mapNotNull { category ->
-        val error = templates[category.id]?.findError(data.month)
+        val error = templates[category.id]?.findError(data.month, data.schedules)
         error?.let { CategoryError(category.name, it) }
       }
     return if (errors.isEmpty()) Passed else TemplateOutcome.Failed(errors)
@@ -132,6 +146,13 @@ internal constructor(
       currentMonth = calendar.today().yearMonth,
       hideFraction = formatPreferences.hideFraction.get(),
       averages = averages,
+      schedules =
+        BudgetScheduleData(
+          schedules = scheduleDao.getAll().mapNotNull { it.toTemplateSchedule() },
+          today = calendar.today(),
+          budgetDao = budgetDao,
+          rulesLoader = rulesLoader,
+        ),
     )
   }
 
@@ -144,6 +165,7 @@ internal constructor(
     override val currentMonth: YearMonth,
     override val hideFraction: Boolean,
     private val averages: CategoryAverages,
+    override val schedules: ScheduleData,
   ) : TemplateData {
     override val month: BudgetMonth = months.last()
 
@@ -163,7 +185,82 @@ internal constructor(
     override suspend fun weeklyAverage(category: CategoryId, weeks: Int): Double =
       averages.weekly(month.month, weeks, category)
   }
+
+  private class BudgetScheduleData(
+    private val schedules: List<TemplateSchedule>,
+    override val today: LocalDate,
+    private val budgetDao: BudgetDao,
+    private val rulesLoader: TransactionRulesLoader,
+  ) : ScheduleData {
+    private var rules: LoadedRules? = null
+
+    // Upstream prefers the ID, so renaming a schedule doesn't break automations
+    override fun schedule(template: Template.Schedule): TemplateSchedule? {
+      val id = template.scheduleId
+      val name = template.name?.trim()
+      return when {
+        id != null -> schedules.firstOrNull { it.id == id }
+        name != null -> schedules.firstOrNull { it.name?.trim() == name }
+        else -> null
+      }
+    }
+
+    override suspend fun categoryTransactions(
+      category: CategoryId,
+      start: LocalDate,
+      end: LocalDate,
+    ): List<ScheduleTransaction> =
+      budgetDao.transactionsBetween(category, start, end).mapNotNull { row ->
+        row.date?.let { ScheduleTransaction(it, row.schedule, row.amount?.toLong() ?: 0L) }
+      }
+
+    override suspend fun linkedTransactions(
+      start: LocalDate,
+      end: LocalDate,
+    ): List<ScheduleTransaction> =
+      budgetDao.scheduleTransactionsBetween(start, end).mapNotNull { row ->
+        row.date?.let { ScheduleTransaction(it, row.schedule, category = row.category) }
+      }
+
+    override suspend fun runRule(
+      schedule: TemplateSchedule,
+      transaction: RuleTransaction,
+    ): RuleTransaction? {
+      val loaded = rules ?: rulesLoader.load().also { rules = it }
+      return loaded.runActions(schedule.rule, schedule.actions, transaction)
+    }
+  }
 }
+
+// The schedule's date and amount from extractScheduleConds() in
+// packages/loot-core/src/shared/schedules.ts. Null without a rule or a date
+private fun GetAllActive.toTemplateSchedule(): TemplateSchedule? {
+  val rule = rule ?: return null
+  val conditions = _conditions.orEmpty()
+  val dateValue =
+    conditions.firstOrNull { it.field == Date && it.operator in DATE_OPERATORS }?.value
+      ?: return null
+  val date =
+    dateValue.toRecurConfigOrNull()?.let(ScheduleDate::Recurring)
+      ?: (dateValue as? JsonPrimitive)?.contentOrNull?.toDayOrNull()?.let(ScheduleDate::Once)
+      ?: return null
+  val amount = conditions.firstOrNull {
+    it.field == Field.Amount && it.operator in AMOUNT_OPERATORS
+  }
+  return TemplateSchedule(
+    id = id,
+    name = name,
+    rule = rule,
+    isCompleted = completed == true,
+    nextDate = next_date,
+    date = date,
+    amount = amount?.value?.toString()?.let(::parseScheduleAmount),
+    actions = _actions.orEmpty(),
+  )
+}
+
+private val DATE_OPERATORS = setOf<Operator>(Is, IsApprox)
+private val AMOUNT_OPERATORS = setOf<Operator>(Is, IsApprox, IsBetween)
 
 // Automations keep their stored templates, others are read from the note. An empty list is none
 private fun TemplateSources.templates(): List<Template> =

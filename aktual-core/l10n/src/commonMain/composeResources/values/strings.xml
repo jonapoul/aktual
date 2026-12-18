@@ -788,9 +788,10 @@
   <string name="budgeting_templates_past_target">%1$s by %2$s</string>
   <string name="budgeting_template_error_unreadable">Can't read %1$s</string>
   <string name="budgeting_template_error_unsupported">Uses a template from a newer version of Actual</string>
-  <string name="budgeting_template_error_schedules">Schedule templates aren't supported yet</string>
+  <string name="budgeting_template_error_schedule">There's no schedule called %1$s</string>
+  <string name="budgeting_template_error_schedule_rule">The rule for %1$s uses a formula or template, which isn't supported yet</string>
   <string name="budgeting_template_error_interval">Repeats must be at least 1 apart</string>
-  <string name="budgeting_template_error_priorities">By templates must all have the same priority</string>
+  <string name="budgeting_template_error_priorities">By and schedule templates must all have the same priority</string>
   <string name="budgeting_template_error_income">There's no income category called %1$s</string>
   <string name="budgeting_template_error_limits">Only one limit is allowed per category</string>
   <string name="budgeting_template_error_weekly_limit">Weekly limits need a start date</string>

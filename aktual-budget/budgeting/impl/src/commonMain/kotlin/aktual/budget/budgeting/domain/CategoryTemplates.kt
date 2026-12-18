@@ -56,9 +56,7 @@ internal class CategoryTemplates(
   suspend fun fund(priority: Int, available: Long, availableAtStart: Long): Long {
     if (priority !in priorities || isLimitMet) return 0
     val templates = prioritised.filter { it.priority == priority }
-    val targets = templates.filterIsInstance<Template.By>()
-    val others = templates.filterNot { it is By }.sumOf { cents(it, availableAtStart) }
-    val wanted = others + if (targets.isEmpty()) 0L else targets.centsFor(month, carried)
+    val wanted = wanted(templates, availableAtStart)
 
     val capped = applyLimit(wanted)
     val rounded = applyFraction(capped)
@@ -94,6 +92,38 @@ internal class CategoryTemplates(
         },
     )
 
+  // Targets and schedules are each worked out together, at the first of them. Schedules count what
+  // the templates before them in this priority asked for as already in the category
+  private suspend fun wanted(templates: List<Template.Prioritised>, availableAtStart: Long): Long {
+    var wanted = 0L
+    var targetsDone = false
+    var schedulesDone = false
+    for (template in templates) {
+      wanted +=
+        when (template) {
+          is By -> {
+            if (targetsDone) continue
+            targetsDone = true
+            templates.filterIsInstance<Template.By>().centsFor(month, carried)
+          }
+          is Schedule -> {
+            if (schedulesDone) continue
+            schedulesDone = true
+            forecastSchedules(
+              templates = templates.filterIsInstance<Template.Schedule>(),
+              month = month,
+              balance = carried + wanted,
+              category = category,
+              isTracking = data.month is Tracking,
+              data = data.schedules,
+            )
+          }
+          else -> cents(template, availableAtStart)
+        }
+    }
+    return wanted
+  }
+
   private fun applyLimit(cents: Long): Long {
     if (limit == null || cents + budgeted + carried < limitCents) return cents
     isLimitMet = true
@@ -117,7 +147,7 @@ internal class CategoryTemplates(
         val average = template.adjust(data.weeklyAverage(category.id, template.numWeeks))
         (average * template.weekday.countIn(month)).roundToLong()
       }
-      // Targets are worked out together, and schedules are rejected as errors
+      // Worked out together in wanted()
       is By,
       is Schedule -> 0
     }

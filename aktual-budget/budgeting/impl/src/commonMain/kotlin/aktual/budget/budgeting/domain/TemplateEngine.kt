@@ -34,7 +34,7 @@ internal suspend fun computeTemplates(
 
   val errors = buildMap {
     for (category in selected) {
-      val error = templates.getValue(category.id).findError(data.month)
+      val error = templates.getValue(category.id).findError(data.month, data.schedules)
       if (error != null) put(category.id, error)
     }
   }

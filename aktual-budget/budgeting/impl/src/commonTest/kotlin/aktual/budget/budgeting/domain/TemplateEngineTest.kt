@@ -409,7 +409,7 @@ internal class TemplateEngineTest {
     val noInterval = Template.Periodic(10.0, Period(Day, 0), priority = 1)
     val noStart = Template.Simple(limit = Limit(10.0, period = Weekly), priority = 1)
 
-    assertError(SchedulesUnsupported, Template.Schedule("Rent", priority = 1))
+    assertError(TemplateError.UnknownSchedule("Rent"), Template.Schedule("Rent", priority = 1))
     assertError(InvalidInterval, noInterval)
     assertError(TemplateError.DifferentPriorities(lowest = 1), target, target.copy(priority = 2))
     assertError(
@@ -524,6 +524,8 @@ internal class TemplateEngineTest {
     override val hideFraction: Boolean,
     override val currentMonth: YearMonth,
   ) : TemplateData {
+    override val schedules: ScheduleData = FakeScheduleData()
+
     override suspend fun month(month: YearMonth): BudgetMonth? =
       (history + this.month).firstOrNull { it.month == month }
 

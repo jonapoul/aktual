@@ -70,7 +70,8 @@ private fun TemplateError.message(): String =
   when (this) {
     is Unreadable -> Strings.budgetingTemplateErrorUnreadable(line.trim())
     Unsupported -> Strings.budgetingTemplateErrorUnsupported
-    SchedulesUnsupported -> Strings.budgetingTemplateErrorSchedules
+    is UnknownSchedule -> Strings.budgetingTemplateErrorSchedule(schedule)
+    is UnsupportedScheduleRule -> Strings.budgetingTemplateErrorScheduleRule(schedule)
     InvalidInterval -> Strings.budgetingTemplateErrorInterval
     is DifferentPriorities -> Strings.budgetingTemplateErrorPriorities
     is UnknownIncomeCategory -> Strings.budgetingTemplateErrorIncome(category)
@@ -84,7 +85,7 @@ private val PREVIEW_ERRORS =
   TemplateReport.Errors(
     persistentListOf(
       CategoryError("Food", TemplateError.Unreadable("#template broken", reason = "")),
-      CategoryError("Rent", SchedulesUnsupported),
+      CategoryError("Rent", TemplateError.UnknownSchedule("Rent")),
       CategoryError("Savings", TemplateError.UnknownIncomeCategory("Bonus")),
     ),
   )

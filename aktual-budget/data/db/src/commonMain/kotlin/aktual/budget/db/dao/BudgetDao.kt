@@ -5,6 +5,8 @@ import aktual.budget.db.BudgetCategoryGroups
 import aktual.budget.db.BudgetCategoryOrder
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.BudgetSpentByMonth
+import aktual.budget.db.CategoryTransactionsBetween
+import aktual.budget.db.ScheduleTransactionsBetween
 import aktual.budget.db.Zero_budget_months
 import aktual.budget.db.withResult
 import aktual.budget.model.Amount
@@ -160,6 +162,23 @@ class BudgetDao(database: BudgetDatabase, private val contexts: CoroutineContext
     queries.withResult {
       categorySpentBetween(category, start, end).awaitAsOne()
     }
+
+  // The category's on-budget transactions from [start] up to but not including [end]
+  suspend fun transactionsBetween(
+    category: CategoryId,
+    start: LocalDate,
+    end: LocalDate,
+  ): List<CategoryTransactionsBetween> = queries.withResult {
+    categoryTransactionsBetween(category, start, end).awaitAsList()
+  }
+
+  // On-budget transactions linked to a schedule, from [start] up to but not including [end]
+  suspend fun scheduleTransactionsBetween(
+    start: LocalDate,
+    end: LocalDate,
+  ): List<ScheduleTransactionsBetween> = queries.withResult {
+    scheduleTransactionsBetween(start, end).awaitAsList()
+  }
 
   // The earliest month up to [end] with a budget row or an on-budget transaction for [category]
   suspend fun firstActivityMonth(

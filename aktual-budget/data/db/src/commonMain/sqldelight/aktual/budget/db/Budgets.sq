@@ -193,3 +193,35 @@ WHERE
   IFNULL(t.tombstone, 0) = 0 AND
   (t.isChild = 0 OR t2.tombstone = 0) AND
   t.date >= :start AND t.date <= :end;
+
+-- A category's on-budget transactions in [start, end), split children included, for schedule
+-- templates
+categoryTransactionsBetween:
+SELECT t.date, t.amount, t.schedule
+FROM transactions t
+JOIN accounts a ON a.id = t.acct
+LEFT JOIN transactions t2 ON (t.isChild = 1 AND t2.id = t.parent_id)
+WHERE
+  t.category IN (SELECT id FROM category_mapping WHERE transferId = :category) AND
+  a.offbudget = 0 AND
+  IFNULL(t.isParent, 0) != 1 AND
+  (t.isChild = 0 OR t.parent_id IS NOT NULL) AND
+  IFNULL(t.tombstone, 0) = 0 AND
+  (t.isChild = 0 OR t2.tombstone = 0) AND
+  t.date >= :start AND t.date < :end;
+
+-- On-budget transactions linked to a schedule in [start, end), in any category
+scheduleTransactionsBetween:
+SELECT t.date, t.schedule, cm.transferId AS category
+FROM transactions t
+JOIN accounts a ON a.id = t.acct
+LEFT JOIN transactions t2 ON (t.isChild = 1 AND t2.id = t.parent_id)
+LEFT JOIN category_mapping cm ON cm.id = t.category
+WHERE
+  t.schedule IS NOT NULL AND
+  a.offbudget = 0 AND
+  IFNULL(t.isParent, 0) != 1 AND
+  (t.isChild = 0 OR t.parent_id IS NOT NULL) AND
+  IFNULL(t.tombstone, 0) = 0 AND
+  (t.isChild = 0 OR t2.tombstone = 0) AND
+  t.date >= :start AND t.date < :end;
