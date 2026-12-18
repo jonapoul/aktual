@@ -434,13 +434,14 @@ private fun PreviewShimmerUserRow(@PreviewParameter(ColorParameters::class) colo
 
 private class UserRowProvider :
   ColorParamsProvider<UserItem>(
-    PREVIEW_OWNER,
-    PREVIEW_BASIC,
-    PREVIEW_BASIC.copy(
-      displayName = "Friedrich Wilhelm Vennegoor of Hesselink III",
-      isEnabled = true,
-    ),
-    PREVIEW_BASIC.copy(role = null, isEnabled = true),
+    "Owner" to PREVIEW_OWNER,
+    "Basic" to PREVIEW_BASIC,
+    "Long name" to
+      PREVIEW_BASIC.copy(
+        displayName = "Friedrich Wilhelm Vennegoor of Hesselink III",
+        isEnabled = true,
+      ),
+    "No role" to PREVIEW_BASIC.copy(role = null, isEnabled = true),
   )
 
 @PortraitPreview
@@ -473,9 +474,9 @@ private val PREVIEW_BASIC =
 
 private class UsersStateProvider :
   ColorParamsProvider<UsersState>(
-    Loaded(persistentListOf(PREVIEW_OWNER, PREVIEW_BASIC)),
-    Loading,
-    Empty,
-    Unsupported,
-    Failure("unauthorized"),
+    "Loaded" to Loaded(persistentListOf(PREVIEW_OWNER, PREVIEW_BASIC)),
+    "Loading" to Loading,
+    "Empty" to Empty,
+    "Unsupported" to Unsupported,
+    "Failure" to Failure("unauthorized"),
   )

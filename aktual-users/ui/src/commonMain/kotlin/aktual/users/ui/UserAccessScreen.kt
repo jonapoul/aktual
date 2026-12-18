@@ -441,12 +441,13 @@ private fun PreviewUserAccessScaffold(
 
 private class UserAccessStateProvider :
   ColorParamsProvider<UserAccessState>(
-    AccessLoaded(
-      users = persistentListOf(PREVIEW_ACCESS_OWNER, PREVIEW_ACCESS_USER),
-      available = persistentListOf(),
-    ),
-    AccessLoading,
-    AccessUnsupported,
-    AccessNotSynced,
-    AccessFailure("file-denied"),
+    "Loaded" to
+      AccessLoaded(
+        users = persistentListOf(PREVIEW_ACCESS_OWNER, PREVIEW_ACCESS_USER),
+        available = persistentListOf(),
+      ),
+    "Loading" to AccessLoading,
+    "Unsupported" to AccessUnsupported,
+    "Not synced" to AccessNotSynced,
+    "Failure" to AccessFailure("file-denied"),
   )

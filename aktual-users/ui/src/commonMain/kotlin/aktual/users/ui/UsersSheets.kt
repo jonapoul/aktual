@@ -329,11 +329,11 @@ private fun PreviewEditUserSheet(
 
 private class EditUserProvider :
   ColorParamsProvider<EditUser>(
-    EditUser(),
-    EditUser(PREVIEW_SHEET_USER),
-    EditUser(PREVIEW_SHEET_USER.copy(isOwner = true, role = Admin)),
-    EditUser(PREVIEW_SHEET_USER, isBusy = true),
-    EditUser(failure = ChangeFailure(UserAlreadyExists)),
+    "New" to EditUser(),
+    "Existing" to EditUser(PREVIEW_SHEET_USER),
+    "Owner" to EditUser(PREVIEW_SHEET_USER.copy(isOwner = true, role = Admin)),
+    "Busy" to EditUser(PREVIEW_SHEET_USER, isBusy = true),
+    "Failure" to EditUser(failure = ChangeFailure(UserAlreadyExists)),
   )
 
 @Preview
@@ -347,9 +347,9 @@ private fun PreviewDeleteUserSheet(
 
 private class DeleteUserProvider :
   ColorParamsProvider<DeleteUser>(
-    DeleteUser(PREVIEW_SHEET_USER),
-    DeleteUser(PREVIEW_SHEET_USER, isBusy = true),
-    DeleteUser(PREVIEW_SHEET_USER, failure = ChangeFailure(reason = null)),
+    "Default" to DeleteUser(PREVIEW_SHEET_USER),
+    "Busy" to DeleteUser(PREVIEW_SHEET_USER, isBusy = true),
+    "Failure" to DeleteUser(PREVIEW_SHEET_USER, failure = ChangeFailure(reason = null)),
   )
 
 private val PREVIEW_SHEET_USER =
