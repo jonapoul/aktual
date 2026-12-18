@@ -2,6 +2,7 @@ package aktual.crashes.data
 
 import aktual.core.model.CrashFile
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.TimeZoneProvider
 import aktual.logging.CrashReport
 import aktual.logging.CrashReportFormat
 import aktual.logging.LogStorage
@@ -18,6 +19,7 @@ internal constructor(
   private val storage: LogStorage,
   private val fileSystem: FileSystem,
   private val contexts: CoroutineContexts,
+  private val timeZones: TimeZoneProvider,
 ) {
   suspend fun reports(): List<CrashReport> =
     withContext(contexts.io) {
@@ -60,7 +62,7 @@ internal constructor(
 
   private fun readReport(path: Path): CrashReport? {
     val text = readText(path) ?: return null
-    return CrashReportFormat.parse(CrashFile(path.name), text)
+    return CrashReportFormat.parse(CrashFile(path.name), text, timeZones.get())
   }
 
   // The file can be pruned or unreadable, so skip it rather than failing the whole list

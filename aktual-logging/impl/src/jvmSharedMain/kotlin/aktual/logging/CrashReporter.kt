@@ -6,7 +6,6 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import okio.FileSystem
 import okio.Path
@@ -45,12 +44,12 @@ class CrashReporter(
   }
 
   fun write(threadName: String, throwable: Throwable): Path {
-    val time = clock.now().toLocalDateTime(timeZone.get())
-    val file = CrashReportFormat.file(time)
+    val now = clock.now()
+    val file = CrashReportFormat.file(now)
     val report =
       CrashReport(
         file = file,
-        time = time,
+        time = now.toLocalDateTime(timeZone.get()),
         version = version,
         platform = platform,
         thread = threadName,
@@ -67,12 +66,11 @@ class CrashReporter(
     try {
       if (fileSystem.exists(directory)) {
         val cutoff = clock.now() - MAX_AGE
-        val zone = timeZone.get()
         fileSystem
           .list(directory)
           .asSequence()
           .mapNotNull { path ->
-            CrashReportFormat.parseFileName(path.name)?.let { time -> path to time.toInstant(zone) }
+            CrashReportFormat.parseFileName(path.name)?.let { time -> path to time }
           }
           .sortedByDescending { [_, time] -> time }
           .filterIndexed { index, [_, time] -> index >= MAX_COUNT || time < cutoff }

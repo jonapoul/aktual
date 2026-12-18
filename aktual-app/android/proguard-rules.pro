@@ -14,3 +14,6 @@
 -dontwarn javax.mail.internet.MimeBodyPart
 -dontwarn javax.mail.internet.MimeMessage
 -dontwarn javax.mail.internet.MimeMultipart
+
+# kotlinx-datetime JvmTimeZone.toString() uses it, Android doesn't have it. Never call toString on a TimeZone
+-dontwarn java.time.zone.ZoneRulesProvider

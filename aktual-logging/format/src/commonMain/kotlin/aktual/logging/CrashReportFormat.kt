@@ -2,8 +2,12 @@ package aktual.logging
 
 import aktual.core.model.CrashFile
 import androidx.compose.runtime.Immutable
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import okio.Path
 
 @Immutable
@@ -52,7 +56,7 @@ object CrashReportFormat {
     secondFraction(minLength = 3, maxLength = 3)
   }
 
-  // "crash-20251024-161912-175.txt"
+  // "crash-20251024-161912-175.txt", in UTC
   private val FILENAME = LocalDateTime.Format {
     chars(PREFIX)
     year()
@@ -67,9 +71,9 @@ object CrashReportFormat {
     chars(SUFFIX)
   }
 
-  fun file(time: LocalDateTime): CrashFile = CrashFile(FILENAME.format(time))
+  fun file(time: Instant): CrashFile = CrashFile(FILENAME.format(time.toLocalDateTime(UTC)))
 
-  fun parseFileName(name: String): LocalDateTime? = FILENAME.parseOrNull(name)
+  fun parseFileName(name: String): Instant? = FILENAME.parseOrNull(name)?.toInstant(offset = ZERO)
 
   fun isCrashFile(name: String): Boolean = parseFileName(name) != null
 
@@ -82,7 +86,7 @@ object CrashReportFormat {
     appendLine(report.stackTrace.trimEnd())
   }
 
-  fun parse(file: CrashFile, text: String): CrashReport? {
+  fun parse(file: CrashFile, text: String, timeZone: TimeZone): CrashReport? {
     val fileTime = parseFileName(file.name) ?: return null
     val header = text.substringBefore("\n\n")
     val stackTrace = text.substringAfter("\n\n", missingDelimiterValue = "").trimEnd()
@@ -93,7 +97,7 @@ object CrashReportFormat {
 
     return CrashReport(
       file = file,
-      time = values[KEY_TIME]?.let(TIMESTAMP::parseOrNull) ?: fileTime,
+      time = values[KEY_TIME]?.let(TIMESTAMP::parseOrNull) ?: fileTime.toLocalDateTime(timeZone),
       version = values[KEY_VERSION].orEmpty(),
       platform = values[KEY_PLATFORM].orEmpty(),
       thread = values[KEY_THREAD].orEmpty(),

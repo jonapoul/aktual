@@ -73,6 +73,7 @@ class CrashesRepositoryTest {
       storage = { temporaryFolder.root },
       fileSystem = fileSystem,
       contexts = TestCoroutineContexts(unconfinedDispatcher),
+      timeZones = { UTC },
     )
 
   private fun write(file: CrashFile, trace: String) {

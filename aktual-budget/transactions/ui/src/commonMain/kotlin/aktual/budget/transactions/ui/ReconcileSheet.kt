@@ -12,6 +12,7 @@ import aktual.core.ui.AmountField
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.EditorSheet
+import aktual.core.ui.LocalTimeZone
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedString
@@ -30,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 // The bank balance to reconcile with, as upstream's AccountReconcileModal. It starts at the cleared
@@ -94,7 +94,7 @@ private fun ReconcileFields(start: ReconcileStart, state: TextFieldState) =
 @Composable
 private fun lastReconciledText(lastReconciled: Instant?): String {
   if (lastReconciled == null) return Strings.transactionsReconcileNever
-  val date = lastReconciled.toLocalDateTime(TimeZone.currentSystemDefault()).date
+  val date = lastReconciled.toLocalDateTime(LocalTimeZone.current).date
   return Strings.transactionsReconcileLastReconciled(date.formatted())
 }
 

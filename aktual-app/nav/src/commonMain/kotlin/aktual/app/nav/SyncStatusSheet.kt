@@ -13,6 +13,7 @@ import aktual.core.ui.CardShape
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.LocalTimeZone
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetPage
 import aktual.core.ui.formatted
@@ -48,7 +49,6 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
@@ -188,7 +188,7 @@ private fun SyncState.sheetTint(colors: Colors) =
 @Composable
 @ReadOnlyComposable
 private fun Instant.formattedTime(): String {
-  val zone = TimeZone.currentSystemDefault()
+  val zone = LocalTimeZone.current
   val dateTime = toLocalDateTime(zone)
   val time = dateTime.time.format(TimeFormat)
   return if (dateTime.date == Clock.System.todayIn(zone)) {

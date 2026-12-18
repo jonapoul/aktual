@@ -8,6 +8,9 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import kotlin.test.Test
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 class CrashReportFormatTest {
   @Test
@@ -27,12 +30,13 @@ class CrashReportFormatTest {
         |"""
           .trimMargin(),
       )
-    assertThat(CrashReportFormat.parse(REPORT.file, text)).isEqualTo(REPORT)
+    assertThat(CrashReportFormat.parse(REPORT.file, text, UTC)).isEqualTo(REPORT)
   }
 
   @Test
   fun `File names`() {
-    assertThat(CrashReportFormat.file(TIME)).isEqualTo(CrashFile("crash-20260207-161522-572.txt"))
+    assertThat(CrashReportFormat.file(INSTANT))
+      .isEqualTo(CrashFile("crash-20260207-161522-572.txt"))
     assertThat(CrashReportFormat.isCrashFile("crash-20260207-161522-572.txt")).isTrue()
     assertThat(CrashReportFormat.isCrashFile("log-2026-02-07.log")).isFalse()
     assertThat(CrashReportFormat.isCrashFile("../crash-20260207-161522-572.txt")).isFalse()
@@ -40,10 +44,15 @@ class CrashReportFormatTest {
 
   @Test
   fun `Parse falls back to the file name time`() {
-    val report = CrashReportFormat.parse(REPORT.file, "garbage")
+    val report = CrashReportFormat.parse(REPORT.file, "garbage", PARIS)
 
-    assertThat(report?.time).isEqualTo(TIME)
-    assertThat(CrashReportFormat.parse(CrashFile("other.txt"), "garbage")).isNull()
+    assertThat(report?.time).isEqualTo(INSTANT.toLocalDateTime(PARIS))
+    assertThat(CrashReportFormat.parse(CrashFile("other.txt"), "garbage", UTC)).isNull()
+  }
+
+  @Test
+  fun `File name is in UTC`() {
+    assertThat(CrashReportFormat.parseFileName("crash-20260207-161522-572.txt")).isEqualTo(INSTANT)
   }
 
   private companion object {
@@ -55,6 +64,8 @@ class CrashReportFormatTest {
         .trimMargin()
 
     val TIME = LocalDateTime(2026, 2, 7, 16, 15, 22, 572_000_000)
+    val INSTANT = TIME.toInstant(offset = ZERO)
+    val PARIS = TimeZoneContext.System.get("Europe/Paris")
     val REPORT =
       CrashReport(
         file = CrashFile("crash-20260207-161522-572.txt"),
