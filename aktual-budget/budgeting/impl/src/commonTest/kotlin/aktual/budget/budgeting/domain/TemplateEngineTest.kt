@@ -30,6 +30,7 @@ import kotlinx.datetime.YearMonth
 internal class TemplateEngineTest {
   private val january = YearMonth(2024, 1)
   private val december = YearMonth(2023, 12)
+  private val november = YearMonth(2023, 11)
   private val food = category("Food")
   private val rent = category("Rent")
   private val salary = category("Salary", isIncome = true, spent = 3_000.0)
@@ -127,6 +128,53 @@ internal class TemplateEngineTest {
   }
 
   @Test
+  fun `Weekly limits only count weeks starting in the month`() = runTest {
+    fun limited(start: LocalDate, amount: Double) =
+      listOf(Template.Simple(1_000.0, Limit(amount, period = Weekly, start = start), priority = 1))
+
+    val data = data(1_000.0, food, rent)
+    val result =
+      compute(
+        data,
+        food to limited(LocalDate(2024, 1, 15), amount = 50.0),
+        rent to limited(LocalDate(2023, 12, 25), amount = 100.0),
+      )
+    assertThat(result).budgets("Food" to 150.0, "Rent" to 500.0)
+  }
+
+  @Test
+  fun `Daily limits use the days in the month`() {
+    val daily = Limit(10.0, period = Daily)
+    assertThat(daily.centsIn(YearMonth(2023, 2))).isEqualTo(28_000L)
+    assertThat(daily.centsIn(YearMonth(2024, 2))).isEqualTo(29_000L)
+  }
+
+  @Test
+  fun `Releases what's over a weekly limit unless held`() {
+    fun excess(hold: Boolean): Long {
+      val cap = Template.Cap(50.0, hold, Weekly, LocalDate(2024, 1, 1))
+      return CategoryTemplates(listOf(cap), food, data(0.0, food), carried = 30_000).limitExcess
+    }
+
+    assertThat(excess(hold = false)).isEqualTo(5_000L)
+    assertThat(excess(hold = true)).isEqualTo(0L)
+  }
+
+  @Test
+  fun `Refills up to the limit`() = runTest {
+    fun refill(cap: Template.Cap) = listOf(Template.Refill(priority = 1), cap)
+
+    val monthly = Template.Cap(150.0, period = Monthly)
+    val weekly = Template.Cap(100.0, period = Weekly, start = LocalDate(2024, 1, 1))
+    val daily = Template.Cap(10.0, period = Daily)
+
+    assertThat(compute(data(1_000.0, food, lastBalance = 90.0), food to refill(monthly)))
+      .budgets("Food" to 60.0)
+    assertThat(compute(data(1_000.0, food), food to refill(weekly))).budgets("Food" to 500.0)
+    assertThat(compute(data(1_000.0, food), food to refill(daily))).budgets("Food" to 310.0)
+  }
+
+  @Test
   fun `Remainders share what's left by weight`() = runTest {
     val result =
       compute(
@@ -154,6 +202,24 @@ internal class TemplateEngineTest {
     val sharing =
       List(size = 5) { CategoryTemplates(listOf(Template.Remainder(1.0)), food, data, carried = 0) }
     assertThat(sharing.fundRemainders(available = 2)).isEqualTo(2L)
+  }
+
+  @Test
+  fun `Remainders take the last cent but never more than is left`() {
+    val templates = CategoryTemplates(listOf(Template.Remainder(1.0)), food, data(0.0, food), 0)
+    assertThat(templates.fundRemainder(available = 101, perWeight = 100.0)).isEqualTo(101L)
+    assertThat(templates.fundRemainder(available = 99, perWeight = 100.0)).isEqualTo(99L)
+  }
+
+  @Test
+  fun `Remainders stop at the limit and drop hidden fractions`() {
+    val limited = listOf(Template.Remainder(1.0), Template.Cap(100.0, period = Monthly))
+    val capped = CategoryTemplates(limited, food, data(0.0, food), carried = 3_000)
+    assertThat(capped.fundRemainder(available = 10_000, perWeight = 8_000.0)).isEqualTo(7_000L)
+
+    val hidden = data(0.0, food, hideFraction = true)
+    val whole = CategoryTemplates(listOf(Template.Remainder(1.0)), food, hidden, carried = 0)
+    assertThat(whole.fundRemainder(available = 20_000, perWeight = 12_345.0)).isEqualTo(12_300L)
   }
 
   @Test
@@ -218,6 +284,36 @@ internal class TemplateEngineTest {
   }
 
   @Test
+  fun `Spending targets count what's been budgeted since the first month`() = runTest {
+    val spend = Template.Spend(1_000.0, january, from = november, priority = 1)
+
+    fun data(novemberBalance: Double) =
+      data(
+        5_000.0,
+        food,
+        last = food.copy(budgeted = Amount(100.0)),
+        before =
+          listOf(
+            envelope(
+              november,
+              toBudget = 0.0,
+              income = 0.0,
+              food.copy(spent = Amount(-100.0), balance = Amount(novemberBalance)),
+            ),
+          ),
+      )
+
+    assertThat(compute(data(200.0), food to listOf(spend))).budgets("Food" to 600.0)
+    assertThat(compute(data(1_200.0), food to listOf(spend))).budgets("Food" to 0.0)
+  }
+
+  @Test
+  fun `Repeating spending targets save for the next one`() = runTest {
+    val spend = Template.Spend(1_000.0, december, from = november, repeat = 3, priority = 1)
+    assertThat(compute(data(5_000.0, food), food to listOf(spend))).budgets("Food" to 333.33)
+  }
+
+  @Test
   fun `Percentages of income`() = runTest {
     fun percent(category: String, previous: Boolean = false) =
       listOf(Template.Percentage(10.0, previous, category, priority = 1))
@@ -261,6 +357,26 @@ internal class TemplateEngineTest {
       .prop(Computed::expired)
       .transform { it.keys }
       .isEmpty()
+  }
+
+  @Test
+  fun `Past targets don't hold back the others`() = runTest {
+    val past = Template.By(1_200.0, december, priority = 1)
+    val next = Template.By(600.0, YearMonth(2024, 2), priority = 1)
+
+    assertThat(compute(data(1_000.0, food), food to listOf(past, next))).budgets("Food" to 300.0)
+    // What's left from the past target stays in the category
+    assertThat(compute(data(1_000.0, food, lastBalance = 1_000.0), food to listOf(past, next)))
+      .budgets("Food" to 0.0)
+    assertError(TemplateError.DifferentPriorities(lowest = 1), past.copy(priority = 2), next)
+  }
+
+  @Test
+  fun `A goal keeps a category with past targets`() = runTest {
+    val past = Template.By(1_200.0, december, priority = 1)
+    val result = compute(data(1_000.0, food), food to listOf(past, Template.LongTermGoal(500.0)))
+    assertThat(result)
+      .isComputed(TemplateBudget(food.id, Zero, Goal(Amount(500.0), isLongTerm = true)))
   }
 
   @Test
@@ -357,6 +473,7 @@ internal class TemplateEngineTest {
     last: CategoryMonth = categories.first().copy(balance = Amount(lastBalance)),
     hideFraction: Boolean = false,
     currentMonth: YearMonth = january,
+    before: List<BudgetMonth> = emptyList(),
   ): TemplateData =
     FakeTemplateData(
       month =
@@ -365,7 +482,7 @@ internal class TemplateEngineTest {
         } else {
           tracking(toBudget, *categories)
         },
-      previous = envelope(december, toBudget = 0.0, income = 1_000.0, last),
+      history = before + envelope(december, toBudget = 0.0, income = 1_000.0, last),
       hideFraction = hideFraction,
       currentMonth = currentMonth,
     )
@@ -403,12 +520,12 @@ internal class TemplateEngineTest {
 
   private class FakeTemplateData(
     override val month: BudgetMonth,
-    private val previous: BudgetMonth,
+    private val history: List<BudgetMonth>,
     override val hideFraction: Boolean,
     override val currentMonth: YearMonth,
   ) : TemplateData {
     override suspend fun month(month: YearMonth): BudgetMonth? =
-      listOf(this.month, previous).firstOrNull { it.month == month }
+      (history + this.month).firstOrNull { it.month == month }
 
     override suspend fun monthlyAverage(category: CategoryId, months: Int): Double = -30_000.0
 
