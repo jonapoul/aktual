@@ -43,7 +43,13 @@ data class CategoryBudget(
 )
 
 // The stored values of one budget row
-data class BudgetRow(val id: String, val amount: Amount, val carryover: Boolean)
+data class BudgetRow(
+  val id: String,
+  val amount: Amount,
+  val carryover: Boolean,
+  val goal: Long? = null,
+  val longGoal: Long? = null,
+)
 
 data class CategoryMonthAmount(val id: String, val month: YearMonth, val amount: Amount)
 
@@ -143,6 +149,18 @@ class BudgetDao(database: BudgetDatabase, private val contexts: CoroutineContext
       }.awaitAsList()
     }
 
+  // The date of the category's first on-budget transaction up to [end]
+  suspend fun firstTransactionDate(category: CategoryId, end: LocalDate): LocalDate? =
+    queries.withResult {
+      categoryFirstTransactionDate(category, end).awaitAsOne().date
+    }
+
+  // The total of the category's on-budget transactions in the range, both ends included
+  suspend fun spentBetween(category: CategoryId, start: LocalDate, end: LocalDate): Long =
+    queries.withResult {
+      categorySpentBetween(category, start, end).awaitAsOne()
+    }
+
   // The earliest month up to [end] with a budget row or an on-budget transaction for [category]
   suspend fun firstActivityMonth(
     type: BudgetType,
@@ -181,8 +199,20 @@ class BudgetDao(database: BudgetDatabase, private val contexts: CoroutineContext
   private fun categoryMonthAmount(id: String, month: YearMonth?, amount: Amount?) =
     CategoryMonthAmount(id = id, month = requireNotNull(month), amount = amount ?: Zero)
 
-  private fun budgetRow(id: String, amount: Amount?, carryover: Long?) =
-    BudgetRow(id = id, amount = amount ?: Zero, carryover = carryover == 1L)
+  private fun budgetRow(
+    id: String,
+    amount: Amount?,
+    carryover: Long?,
+    goal: Long?,
+    longGoal: Long?,
+  ) =
+    BudgetRow(
+      id = id,
+      amount = amount ?: Zero,
+      carryover = carryover == 1L,
+      goal = goal,
+      longGoal = longGoal,
+    )
 
   @Suppress("CanBeNonNullable")
   private fun monthBudget(

@@ -2,11 +2,8 @@ package aktual.budget.budgeting.domain
 
 import aktual.budget.db.BudgetCategories
 import aktual.budget.db.dao.BudgetDao
-import aktual.budget.db.dao.BudgetRow
 import aktual.budget.db.dao.DatabaseTables.CATEGORIES
 import aktual.budget.db.dao.DatabaseTables.NOTES
-import aktual.budget.db.dao.DatabaseTables.REFLECT_BUDGETS
-import aktual.budget.db.dao.DatabaseTables.ZERO_BUDGETS
 import aktual.budget.db.dao.DatabaseTables.ZERO_BUDGET_MONTHS
 import aktual.budget.db.dao.MonthBudget
 import aktual.budget.db.dao.NotesDao
@@ -17,7 +14,6 @@ import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.CurrencyConfig
 import aktual.budget.model.LocalChange
-import aktual.budget.model.MessageValue
 import aktual.budget.model.NumberFormatConfig
 import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.localChange
@@ -27,16 +23,13 @@ import aktual.core.utils.Calendar
 import aktual.di.BudgetScope
 import aktual.prefs.BudgetFormatPreferences
 import dev.zacsweers.metro.ContributesBinding
-import kotlin.math.floor
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
-import kotlinx.datetime.number
 import kotlinx.datetime.plus
-import kotlinx.datetime.yearMonth
 
 @ContributesBinding(BudgetScope::class)
 class BudgetWriterImpl
@@ -49,6 +42,8 @@ internal constructor(
   private val notesDao: NotesDao,
   private val formatPreferences: BudgetFormatPreferences,
 ) : BudgetWriter {
+  private val averages = CategoryAverages(budgetDao, calendar)
+
   override suspend fun setBudget(month: YearMonth, category: CategoryId, amount: Amount) = send {
     set(month, category, amount)
   }
@@ -153,13 +148,13 @@ internal constructor(
     budgetDao.categories().filter { it.group_id == group && !it.hidden && !it.group_hidden }
 
   // Upstream budgets zero when the category had no row last month
-  private suspend fun Batch.copyFrom(
+  private suspend fun BudgetBatch.copyFrom(
     previous: List<MonthBudget>,
     month: YearMonth,
     category: CategoryId,
   ) = set(month, category, previous.firstOrNull { it.category == category }?.amount ?: Zero)
 
-  private suspend fun Batch.copyToYearEnd(
+  private suspend fun BudgetBatch.copyToYearEnd(
     current: List<MonthBudget>,
     month: YearMonth,
     end: YearMonth,
@@ -298,7 +293,7 @@ internal constructor(
       ?.buffered ?: Zero
 
   // setBuffer()
-  private fun Batch.setBuffer(month: YearMonth, previous: Amount, amount: Amount) =
+  private fun BudgetBatch.setBuffer(month: YearMonth, previous: Amount, amount: Amount) =
     change(
       LocalChange(ZERO_BUDGET_MONTHS, month.toString(), "buffered", amount.messageValue()),
       previous = previous.messageValue(),
@@ -308,7 +303,7 @@ internal constructor(
     calculator.observe(month).first() as? Envelope
 
   // addMovementNotes(). Not translated, since the note is synced
-  private suspend fun Batch.movementNote(
+  private suspend fun BudgetBatch.movementNote(
     sheet: BudgetMonth.Envelope,
     amount: Amount,
     from: String,
@@ -343,7 +338,7 @@ internal constructor(
     )
   }
 
-  // getCategoryAverage(). Expense averages are flipped to a positive budget
+  // Expense averages are flipped to a positive budget
   private suspend fun average(
     type: BudgetType,
     window: List<YearMonth>,
@@ -351,32 +346,13 @@ internal constructor(
     category: CategoryId,
     isIncome: Boolean,
   ): Amount {
-    if (window.isEmpty()) return Zero
-    // getAverageMonths() stops before the category's first activity
-    val firstActivity = budgetDao.firstActivityMonth(type, category, window.first())
-    val months = window.takeWhile { firstActivity == null || it >= firstActivity }
-    if (months.isEmpty()) return Zero
-    val sum = months.sumOf { spent[MonthCategory(it, category)] ?: 0L }
-    // Math.round() rounds halves up
-    val average = floor(sum.toDouble() / months.size + HALF).toLong()
+    val average = averages.monthly(type, window, spent, category)
     return Amount(if (isIncome) average else -average)
   }
 
-  // getAverageMonths(). Newest first, from the month before but never later than last month
-  private fun averageWindow(month: YearMonth, count: Int): List<YearMonth> {
-    val first = minOf(month.previous(), calendar.today().yearMonth.previous())
-    return generateSequence(first) { it.previous() }.take(count).toList()
-  }
+  private fun averageWindow(month: YearMonth, count: Int) = averages.window(month, count)
 
-  // Every category's spending across the window, fetched once for all of them
-  private suspend fun spentIn(window: List<YearMonth>): Map<MonthCategory, Long> =
-    if (window.isEmpty()) {
-      emptyMap()
-    } else {
-      budgetDao.spentByMonth(window.last().firstDay, window.first().lastDay).associate {
-        MonthCategory(it.month.toYearMonth(), it.category) to it.total
-      }
-    }
+  private suspend fun spentIn(window: List<YearMonth>) = averages.spentIn(window)
 
   private suspend fun bounds(): ClosedRange<YearMonth> = calculator.observeBounds().first()
 
@@ -384,54 +360,13 @@ internal constructor(
   private suspend fun type(): BudgetType =
     BudgetType.from(preferencesDao[SyncedPrefKey.Global.BudgetType]) ?: Envelope
 
-  private suspend fun send(known: BudgetType? = null, block: suspend Batch.() -> Unit): UndoToken? {
-    val batch = Batch(known ?: type())
+  private suspend fun send(
+    known: BudgetType? = null,
+    block: suspend BudgetBatch.() -> Unit,
+  ): UndoToken? {
+    val batch = BudgetBatch(known ?: type(), budgetDao)
     batch.block()
-    if (batch.changes.isEmpty()) return null
-    budgetSync(batch.changes)
-    return UndoToken(batch.previous.values.toList())
-  }
-
-  private inner class Batch(private val type: BudgetType) {
-    val changes = mutableListOf<LocalChange>()
-
-    // The first value seen for each cell, since nothing is applied until the batch is sent
-    val previous = linkedMapOf<Triple<String, String, String>, LocalChange>()
-
-    private val table =
-      when (type) {
-        Envelope -> ZERO_BUDGETS
-        Tracking -> REFLECT_BUDGETS
-      }
-
-    fun change(change: LocalChange, previous: MessageValue) {
-      changes += change
-      this.previous.getOrPut(Triple(change.dataset, change.row, change.column)) {
-        change.copy(value = previous)
-      }
-    }
-
-    // setBudget()
-    suspend fun set(month: YearMonth, category: CategoryId, amount: Amount) =
-      upsert(month, category, column = "amount", amount.messageValue())
-
-    // As upstream, an existing row for the month and category is updated whatever its ID
-    suspend fun upsert(
-      month: YearMonth,
-      category: CategoryId,
-      column: String,
-      value: MessageValue,
-    ) {
-      val existing = budgetDao.budgetRow(type, month, category)
-      if (existing != null) {
-        change(LocalChange(table, existing.id, column, value), previous = existing[column])
-      } else {
-        val id = "${month.dbMonth}-${category.value}"
-        changes += localChange(table, id, "month", month.dbMonth)
-        changes += localChange(table, id, "category", category.value)
-        change(LocalChange(table, id, column, value), previous = MessageValue.Number(0))
-      }
-    }
+    return batch.send(budgetSync)
   }
 }
 
@@ -445,15 +380,6 @@ private val NOTE_DAY_FORMAT = LocalDate.Format {
   day()
 }
 
-private fun Amount.messageValue(): MessageValue = MessageValue.Number(toLong())
-
-private operator fun BudgetRow.get(column: String): MessageValue =
-  when (column) {
-    "amount" -> amount.messageValue()
-    "carryover" -> carryover.messageValue()
-    else -> error("Unknown budget column $column")
-  }
-
 // Upstream treats a zero amount as unset
 private fun Amount?.orDefault(default: Amount): Amount = this?.takeIf { it != Zero } ?: default
 
@@ -466,15 +392,6 @@ private fun BudgetMonth.Envelope.balance(id: CategoryId): Amount =
 
 private fun BudgetMonth.Envelope.name(id: CategoryId): String =
   categories.firstOrNull { it.id == id }?.name.orEmpty()
-
-private const val HALF = 0.5
-internal const val DB_MONTH_FACTOR = 100
-
-internal val YearMonth.dbMonth: Long
-  get() = year.toLong() * DB_MONTH_FACTOR + month.number
-
-private fun Long.toYearMonth(): YearMonth =
-  YearMonth(year = (this / DB_MONTH_FACTOR).toInt(), month = (this % DB_MONTH_FACTOR).toInt())
 
 private fun YearMonth.previous(): YearMonth = minus(1, MONTH)
 

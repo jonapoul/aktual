@@ -128,8 +128,6 @@ class BudgetMonthCalculatorImpl(
   }
 }
 
-private const val YEAR_MONTH_FACTOR = 100
-
 private fun budgetData(
   groups: List<BudgetCategoryGroups>,
   categories: List<BudgetCategories>,
@@ -171,10 +169,6 @@ private fun budgetData(
         )
       },
   )
-
-// Stored as YYYYMM
-private fun Long.toYearMonth(): YearMonth =
-  YearMonth(year = (this / YEAR_MONTH_FACTOR).toInt(), month = (this % YEAR_MONTH_FACTOR).toInt())
 
 // Budget month IDs look like "2026-03"
 private fun String.toYearMonthOrNull(): YearMonth? =
