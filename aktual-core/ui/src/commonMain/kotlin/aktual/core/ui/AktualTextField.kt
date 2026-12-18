@@ -219,10 +219,10 @@ private data class TextInputPreviewParams(
 
 private class TextInputPreviewProvider :
   ColorParamsProvider<TextInputPreviewParams>(
-    TextInputPreviewParams(initialText = ""),
-    TextInputPreviewParams(initialText = "I'm full"),
-    TextInputPreviewParams(initialText = "I'm full", clearable = true),
-    TextInputPreviewParams(initialText = "I'm wrong", isError = true),
+    "Empty" to TextInputPreviewParams(initialText = ""),
+    "Filled" to TextInputPreviewParams(initialText = "I'm full"),
+    "Clearable" to TextInputPreviewParams(initialText = "I'm full", clearable = true),
+    "Error" to TextInputPreviewParams(initialText = "I'm wrong", isError = true),
   )
 
 @Preview

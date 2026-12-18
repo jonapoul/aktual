@@ -184,6 +184,6 @@ private fun PreviewChip(@PreviewParameter(ChipProvider::class) params: ColorPara
 
 private class ChipProvider :
   ColorParamsProvider<String>(
-    "Tesco",
-    "A deliberately long payee name to check how the chip truncates its text",
+    "Short" to "Tesco",
+    "Long" to "A deliberately long payee name to check how the chip truncates its text",
   )

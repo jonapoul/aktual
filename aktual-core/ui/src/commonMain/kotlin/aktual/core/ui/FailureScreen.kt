@@ -179,16 +179,17 @@ private data class FailureScreenParams(
 
 private class FailureScreenProvider :
   ColorParamsProvider<FailureScreenParams>(
-    FailureScreenParams(reason = "Some error"),
-    FailureScreenParams(
-      reason =
+    "Short reason" to FailureScreenParams("Some error"),
+    "Long reason" to
+      FailureScreenParams(
         "Failed to do the thing, here's a bit more text to show how it behaves when wrapping",
-    ),
-    FailureScreenParams(action = null),
-    FailureScreenParams(
-      title = "No doodads yet",
-      action = FailureAction(text = { "Create new" }, icon = AktualIcons.Add, onClick = {}),
-      icon = AktualIcons.Tag,
-      tone = Neutral,
-    ),
+      ),
+    "No action" to FailureScreenParams(action = null),
+    "Empty state" to
+      FailureScreenParams(
+        title = "No doodads yet",
+        action = FailureAction(text = { "Create new" }, icon = AktualIcons.Add, onClick = {}),
+        icon = AktualIcons.Tag,
+        tone = Neutral,
+      ),
   )

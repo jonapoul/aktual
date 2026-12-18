@@ -27,6 +27,6 @@ private fun PreviewVersionsText(
 
 private class VersionsTextProvider :
   ColorParamsProvider<AktualVersions>(
-    AktualVersions(app = "1.2.3", server = null),
-    AktualVersions(app = "1.2.3", server = "2.3.4"),
+    "No server" to AktualVersions(app = "1.2.3", server = null),
+    "With server" to AktualVersions(app = "1.2.3", server = "2.3.4"),
   )
