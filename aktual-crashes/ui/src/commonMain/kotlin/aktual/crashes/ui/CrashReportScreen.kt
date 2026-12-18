@@ -326,7 +326,7 @@ private fun PreviewCrashReport(
 
 private class CrashReportProvider :
   ColorParamsProvider<CrashReportState>(
-    CrashReportState.Loaded(PREVIEW_REPORT, issueUrl = ""),
-    Missing,
-    Loading,
+    "Loaded" to CrashReportState.Loaded(PREVIEW_REPORT, issueUrl = ""),
+    "Missing" to Missing,
+    "Loading" to Loading,
   )

@@ -392,15 +392,16 @@ private fun PreviewCrashReports(
 
 private class CrashReportsProvider :
   ColorParamsProvider<CrashReportsState>(
-    CrashReportsState.Loaded(
-      persistentListOf(
-        PREVIEW_REPORT,
-        PREVIEW_REPORT.copy(
-          file = CrashFile("crash-20261012-091500-000.txt"),
-          stackTrace = "java.lang.NullPointerException\n\tat aktual.Foo.bar(Foo.kt:1)",
+    "Loaded" to
+      CrashReportsState.Loaded(
+        persistentListOf(
+          PREVIEW_REPORT,
+          PREVIEW_REPORT.copy(
+            file = CrashFile("crash-20261012-091500-000.txt"),
+            stackTrace = "java.lang.NullPointerException\n\tat aktual.Foo.bar(Foo.kt:1)",
+          ),
         ),
       ),
-    ),
-    Empty,
-    Loading,
+    "Empty" to Empty,
+    "Loading" to Loading,
   )
