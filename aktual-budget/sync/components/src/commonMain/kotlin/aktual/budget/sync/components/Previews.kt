@@ -29,64 +29,70 @@ internal data class SyncBudgetSheetParams(
 
 internal class SyncBudgetSheetProvider :
   ColorParamsProvider<SyncBudgetSheetParams>(
-    SyncBudgetSheetParams(
-      overallState = InProgress,
-      passwordState = Inactive,
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to IndefiniteProgress,
-          DownloadingDatabase to DefiniteProgress(read = 0.3.MB, total = 4.2.MB),
-          ValidatingDatabase to NotStarted,
-        ),
-    ),
-    SyncBudgetSheetParams(
-      overallState = InProgress,
-      passwordState = Inactive,
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to Succeeded,
-          DownloadingDatabase to DefiniteProgress(read = 1.9.MB, total = 4.2.MB),
-          ValidatingDatabase to NotStarted,
-        ),
-    ),
-    SyncBudgetSheetParams(
-      overallState = InProgress,
-      passwordState = Inactive,
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to Succeeded,
-          DownloadingDatabase to Succeeded,
-          ValidatingDatabase to IndefiniteProgress,
-        ),
-    ),
-    SyncBudgetSheetParams(
-      overallState = SyncOverallState.Failed,
-      passwordState = Inactive,
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to Succeeded,
-          DownloadingDatabase to Failed("Server responded with HTTP 502 (Bad Gateway)"),
-          ValidatingDatabase to NotStarted,
-        ),
-    ),
-    SyncBudgetSheetParams(
-      overallState = SyncOverallState.NeedsPassword,
-      passwordState = Active(input = Empty),
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to Succeeded,
-          DownloadingDatabase to Succeeded,
-          ValidatingDatabase to NeedsPassword,
-        ),
-    ),
-    SyncBudgetSheetParams(
-      overallState = SyncOverallState.NeedsPassword,
-      passwordState = Active(input = Password("hunter2"), isWrong = true),
-      stepStates =
-        persistentMapOf(
-          FetchingFileInfo to Succeeded,
-          DownloadingDatabase to Succeeded,
-          ValidatingDatabase to NeedsPassword,
-        ),
-    ),
+    "Fetching" to
+      SyncBudgetSheetParams(
+        overallState = InProgress,
+        passwordState = Inactive,
+        stepStates =
+          persistentMapOf(
+            FetchingFileInfo to IndefiniteProgress,
+            DownloadingDatabase to DefiniteProgress(read = 0.3.MB, total = 4.2.MB),
+            ValidatingDatabase to NotStarted,
+          ),
+      ),
+    "Downloading" to
+      SyncBudgetSheetParams(
+        overallState = InProgress,
+        passwordState = Inactive,
+        stepStates =
+          persistentMapOf(
+            FetchingFileInfo to Succeeded,
+            DownloadingDatabase to DefiniteProgress(read = 1.9.MB, total = 4.2.MB),
+            ValidatingDatabase to NotStarted,
+          ),
+      ),
+    "Opening" to
+      SyncBudgetSheetParams(
+        overallState = InProgress,
+        passwordState = Inactive,
+        stepStates =
+          persistentMapOf(
+            FetchingFileInfo to Succeeded,
+            DownloadingDatabase to Succeeded,
+            ValidatingDatabase to IndefiniteProgress,
+          ),
+      ),
+    "Failed" to
+      SyncBudgetSheetParams(
+        overallState = SyncOverallState.Failed,
+        passwordState = Inactive,
+        stepStates =
+          persistentMapOf(
+            FetchingFileInfo to Succeeded,
+            DownloadingDatabase to Failed("Server responded with HTTP 502 (Bad Gateway)"),
+            ValidatingDatabase to NotStarted,
+          ),
+      ),
+    "Needs password" to
+      SyncBudgetSheetParams(
+        overallState = SyncOverallState.NeedsPassword,
+        passwordState = Active(input = Empty),
+        stepStates =
+          persistentMapOf(
+            FetchingFileInfo to Succeeded,
+            DownloadingDatabase to Succeeded,
+            ValidatingDatabase to NeedsPassword,
+          ),
+      ),
+    "Wrong password" to
+      SyncBudgetSheetParams(
+        overallState = SyncOverallState.NeedsPassword,
+        passwordState = Active(input = Password("hunter2"), isWrong = true),
+        stepStates =
+          persistentMapOf(
+            FetchingFileInfo to Succeeded,
+            DownloadingDatabase to Succeeded,
+            ValidatingDatabase to NeedsPassword,
+          ),
+      ),
   )
