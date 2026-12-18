@@ -147,12 +147,12 @@ internal constructor(
   ) : TemplateData {
     override val month: BudgetMonth = months.last()
 
+    // Every category's spending, fetched once per window length rather than once per category
+    private val spentByWindow = mutableMapOf<Int, Map<MonthCategory, Long>>()
+
     override suspend fun month(month: YearMonth): BudgetMonth? = months.firstOrNull {
       it.month == month
     }
-
-    // Every category's spending, fetched once per window length rather than once per category
-    private val spentByWindow = mutableMapOf<Int, Map<MonthCategory, Long>>()
 
     override suspend fun monthlyAverage(category: CategoryId, months: Int): Double {
       val window = averages.window(month.month, months)
