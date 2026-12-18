@@ -684,36 +684,41 @@ private data class SummaryChartParams(
 
 private class SummaryChartProvider :
   ColorParamsProvider<SummaryChartParams>(
-    SummaryChartParams(SUM_DATA, compact = true),
-    SummaryChartParams(
-      SUM_DATA.copy(numberSize = SummaryNumberSize.Static(fontSize = 32.0)),
-      compact = true,
-    ),
-    SummaryChartParams(SUM_DATA, compact = false),
-    SummaryChartParams(SUM_DATA, compact = false, private = true),
-    SummaryChartParams(SUM_DATA.copy(filter = PREVIEW_FILTER), compact = false),
-    SummaryChartParams(
-      PERCENT_DATA.copy(filter = PREVIEW_FILTER, divisorFilter = PREVIEW_DIVISOR_FILTER),
-      compact = false,
-    ),
-    SummaryChartParams(PERCENT_DATA, compact = true),
-    SummaryChartParams(PER_MONTH_DATA, compact = true),
-    SummaryChartParams(PER_MONTH_DATA, compact = false),
-    SummaryChartParams(PER_YEAR_DATA, compact = true),
-    SummaryChartParams(PER_YEAR_DATA, compact = false),
-    SummaryChartParams(PER_TRANSACTION_DATA, compact = true),
-    SummaryChartParams(PER_TRANSACTION_DATA, compact = false),
-    SummaryChartParams(PER_TRANSACTION_DATA, compact = false, private = true),
-    SummaryChartParams(
-      PERCENT_DATA.copy(divisor = AllTime),
-      compact = false,
-      private = true,
-    ),
-    SummaryChartParams(
-      PERCENT_DATA.copy(divisor = PercentageDivisor.Specific(START_DATE, END_DATE)),
-      compact = false,
-      private = true,
-    ),
+    "Sum compact" to SummaryChartParams(SUM_DATA, compact = true),
+    "Sum static size" to
+      SummaryChartParams(
+        SUM_DATA.copy(numberSize = SummaryNumberSize.Static(fontSize = 32.0)),
+        compact = true,
+      ),
+    "Sum" to SummaryChartParams(SUM_DATA, compact = false),
+    "Sum private" to SummaryChartParams(SUM_DATA, compact = false, private = true),
+    "Sum filtered" to SummaryChartParams(SUM_DATA.copy(filter = PREVIEW_FILTER), compact = false),
+    "Percent filtered" to
+      SummaryChartParams(
+        PERCENT_DATA.copy(filter = PREVIEW_FILTER, divisorFilter = PREVIEW_DIVISOR_FILTER),
+        compact = false,
+      ),
+    "Percent compact" to SummaryChartParams(PERCENT_DATA, compact = true),
+    "Per month compact" to SummaryChartParams(PER_MONTH_DATA, compact = true),
+    "Per month" to SummaryChartParams(PER_MONTH_DATA, compact = false),
+    "Per year compact" to SummaryChartParams(PER_YEAR_DATA, compact = true),
+    "Per year" to SummaryChartParams(PER_YEAR_DATA, compact = false),
+    "Per transaction compact" to SummaryChartParams(PER_TRANSACTION_DATA, compact = true),
+    "Per transaction" to SummaryChartParams(PER_TRANSACTION_DATA, compact = false),
+    "Per transaction private" to
+      SummaryChartParams(PER_TRANSACTION_DATA, compact = false, private = true),
+    "Percent all time" to
+      SummaryChartParams(
+        PERCENT_DATA.copy(divisor = AllTime),
+        compact = false,
+        private = true,
+      ),
+    "Percent specific" to
+      SummaryChartParams(
+        PERCENT_DATA.copy(divisor = PercentageDivisor.Specific(START_DATE, END_DATE)),
+        compact = false,
+        private = true,
+      ),
   )
 
 private val PREVIEW_FILTER =

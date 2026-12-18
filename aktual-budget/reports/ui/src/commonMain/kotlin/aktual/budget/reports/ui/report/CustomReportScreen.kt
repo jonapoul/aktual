@@ -227,20 +227,22 @@ private fun PreviewCustomReportScaffold(
 
 private class CustomReportProvider :
   ColorParamsProvider<CustomReportState>(
-    CustomReportState.Loaded(
-      name = PREVIEW_CUSTOM_DATA.title,
-      draft = PREVIEW_CUSTOM_DATA.config,
-      preview = PREVIEW_CUSTOM_DATA,
-      isEditing = false,
-      hasChanges = false,
-    ),
-    CustomReportState.Loaded(
-      name = PREVIEW_CUSTOM_DATA.title,
-      draft = PREVIEW_CUSTOM_DATA.config,
-      preview = PREVIEW_CUSTOM_DATA,
-      isEditing = true,
-      hasChanges = true,
-    ),
-    Loading,
-    NotFound,
+    "Viewing" to
+      CustomReportState.Loaded(
+        name = PREVIEW_CUSTOM_DATA.title,
+        draft = PREVIEW_CUSTOM_DATA.config,
+        preview = PREVIEW_CUSTOM_DATA,
+        isEditing = false,
+        hasChanges = false,
+      ),
+    "Editing" to
+      CustomReportState.Loaded(
+        name = PREVIEW_CUSTOM_DATA.title,
+        draft = PREVIEW_CUSTOM_DATA.config,
+        preview = PREVIEW_CUSTOM_DATA,
+        isEditing = true,
+        hasChanges = true,
+      ),
+    "Loading" to Loading,
+    "Not found" to NotFound,
   )

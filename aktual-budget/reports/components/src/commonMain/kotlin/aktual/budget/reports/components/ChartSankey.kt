@@ -495,12 +495,14 @@ private data class SankeyChartParams(val data: SankeyData, val compact: Boolean)
 
 private class SankeyChartProvider :
   ColorParamsProvider<SankeyChartParams>(
-    SankeyChartParams(PREVIEW_SANKEY_DATA, compact = true),
-    SankeyChartParams(PREVIEW_SANKEY_DATA.copy(showPercentages = true), compact = false),
-    SankeyChartParams(
-      PREVIEW_SANKEY_DATA.copy(nodes = persistentListOf(), links = persistentListOf()),
-      compact = true,
-    ),
+    "Compact" to SankeyChartParams(PREVIEW_SANKEY_DATA, compact = true),
+    "Percentages" to
+      SankeyChartParams(PREVIEW_SANKEY_DATA.copy(showPercentages = true), compact = false),
+    "Empty" to
+      SankeyChartParams(
+        PREVIEW_SANKEY_DATA.copy(nodes = persistentListOf(), links = persistentListOf()),
+        compact = true,
+      ),
   )
 
 private const val PREVIEW_TOTAL = 5000.0

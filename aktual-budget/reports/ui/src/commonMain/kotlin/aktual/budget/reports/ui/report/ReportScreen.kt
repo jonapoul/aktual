@@ -478,11 +478,12 @@ private fun PreviewReportScaffold(
 
 private class ReportScaffoldProvider :
   ColorParamsProvider<ReportState>(
-    ReportState.Loaded(
-      type = AgeOfMoney,
-      item = DashboardItem(id = WidgetId("preview"), x = 0, y = 0, meta = AgeOfMoneyReportMeta()),
-      data = PREVIEW_AGE_OF_MONEY_DATA,
-    ),
-    Loading,
-    NotFound,
+    "Loaded" to
+      ReportState.Loaded(
+        type = AgeOfMoney,
+        item = DashboardItem(id = WidgetId("preview"), x = 0, y = 0, meta = AgeOfMoneyReportMeta()),
+        data = PREVIEW_AGE_OF_MONEY_DATA,
+      ),
+    "Loading" to Loading,
+    "Not found" to NotFound,
   )

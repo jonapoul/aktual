@@ -294,8 +294,8 @@ private data class SpendingChartParams(
 
 private class SpendingChartProvider :
   ColorParamsProvider<SpendingChartParams>(
-    SpendingChartParams(JUL_2025, compact = false),
-    SpendingChartParams(JUL_2025, compact = true),
+    "Full" to SpendingChartParams(JUL_2025, compact = false),
+    "Compact" to SpendingChartParams(JUL_2025, compact = true),
   )
 
 val JUL_2025 =

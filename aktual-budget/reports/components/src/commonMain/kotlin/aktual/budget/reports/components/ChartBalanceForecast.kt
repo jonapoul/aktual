@@ -415,13 +415,14 @@ private data class BalanceForecastChartParams(val data: BalanceForecastData, val
 
 private class BalanceForecastChartProvider :
   ColorParamsProvider<BalanceForecastChartParams>(
-    BalanceForecastChartParams(PREVIEW_BALANCE_FORECAST_DATA, compact = true),
-    BalanceForecastChartParams(PREVIEW_BALANCE_FORECAST_DATA, compact = false),
-    BalanceForecastChartParams(PREVIEW_DAILY_BALANCE_FORECAST_DATA, compact = false),
-    BalanceForecastChartParams(
-      PREVIEW_BALANCE_FORECAST_DATA.copy(items = persistentMapOf()),
-      compact = true,
-    ),
+    "Compact" to BalanceForecastChartParams(PREVIEW_BALANCE_FORECAST_DATA, compact = true),
+    "Full" to BalanceForecastChartParams(PREVIEW_BALANCE_FORECAST_DATA, compact = false),
+    "Daily" to BalanceForecastChartParams(PREVIEW_DAILY_BALANCE_FORECAST_DATA, compact = false),
+    "Empty" to
+      BalanceForecastChartParams(
+        PREVIEW_BALANCE_FORECAST_DATA.copy(items = persistentMapOf()),
+        compact = true,
+      ),
   )
 
 val PREVIEW_BALANCE_FORECAST_DATA =

@@ -304,11 +304,12 @@ private fun PreviewForecastContributorsList(
 
 private class ForecastContributorsProvider :
   ColorParamsProvider<ForecastContributors>(
-    PREVIEW_FORECAST_CONTRIBUTORS,
-    PREVIEW_FORECAST_CONTRIBUTORS.copy(
-      inflows = persistentListOf(),
-      internalTransferCount = 0,
-    ),
+    "Default" to PREVIEW_FORECAST_CONTRIBUTORS,
+    "No inflows" to
+      PREVIEW_FORECAST_CONTRIBUTORS.copy(
+        inflows = persistentListOf(),
+        internalTransferCount = 0,
+      ),
   )
 
 private fun previewContributor(

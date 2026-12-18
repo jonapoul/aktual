@@ -273,38 +273,51 @@ private data class CustomChartParams(
 
 private class CustomChartProvider :
   ColorParamsProvider<CustomChartParams>(
-    CustomChartParams(PREVIEW_CUSTOM_DATA, compact = false),
-    CustomChartParams(PREVIEW_CUSTOM_DATA, compact = false, isPrivacyEnabled = true),
-    CustomChartParams(PREVIEW_CUSTOM_DATA, compact = true),
-    CustomChartParams(previewCustomData(BarGraph, Interval, Net), compact = false),
-    CustomChartParams(previewCustomData(BarGraph, Interval, Net), compact = true),
-    CustomChartParams(previewCustomData(StackedBarGraph, Category, Payment), compact = false),
-    CustomChartParams(previewCustomData(StackedBarGraph, Category, Payment), compact = true),
-    CustomChartParams(previewCustomData(StackedBarGraph, Category, Net), compact = false),
-    CustomChartParams(previewCustomData(LineGraph, Category, Payment), compact = false),
-    CustomChartParams(previewCustomData(LineGraph, Category, Payment), compact = true),
-    CustomChartParams(
-      previewCustomData(LineGraph, Category, Payment, showTrendLines = true),
-      compact = false,
-    ),
-    CustomChartParams(previewCustomData(AreaGraph, Interval, Net), compact = false),
-    CustomChartParams(previewCustomData(AreaGraph, Interval, Payment), compact = true),
-    CustomChartParams(previewCustomData(BarLineGraph, Interval, Net), compact = false),
-    CustomChartParams(previewCustomData(DonutGraph, Category, Payment), compact = false),
-    CustomChartParams(previewCustomData(DonutGraph, Category, Payment), compact = true),
-    CustomChartParams(previewCustomData(DonutGraph, Interval, Payment), compact = false),
-    CustomChartParams(previewCustomData(TableGraph, Category, Payment), compact = false),
-    CustomChartParams(previewCustomData(TableGraph, Category, Payment), compact = true),
-    CustomChartParams(previewCustomData(TableGraph, Payee, Net), compact = false),
-    CustomChartParams(previewCustomData(TableGraph, Interval, Net), compact = false),
-    CustomChartParams(
-      previewCustomData(TableGraph, Category, Payment, mode = Time),
-      compact = false,
-    ),
-    CustomChartParams(
-      previewCustomData(TableGraph, Category, Payment, mode = Time),
-      compact = true,
-    ),
+    "Default" to CustomChartParams(PREVIEW_CUSTOM_DATA, compact = false),
+    "Private" to CustomChartParams(PREVIEW_CUSTOM_DATA, compact = false, isPrivacyEnabled = true),
+    "Compact" to CustomChartParams(PREVIEW_CUSTOM_DATA, compact = true),
+    "Bar" to CustomChartParams(previewCustomData(BarGraph, Interval, Net), compact = false),
+    "Bar compact" to CustomChartParams(previewCustomData(BarGraph, Interval, Net), compact = true),
+    "Stacked bar" to
+      CustomChartParams(previewCustomData(StackedBarGraph, Category, Payment), compact = false),
+    "Stacked bar compact" to
+      CustomChartParams(previewCustomData(StackedBarGraph, Category, Payment), compact = true),
+    "Stacked bar net" to
+      CustomChartParams(previewCustomData(StackedBarGraph, Category, Net), compact = false),
+    "Line" to CustomChartParams(previewCustomData(LineGraph, Category, Payment), compact = false),
+    "Line compact" to
+      CustomChartParams(previewCustomData(LineGraph, Category, Payment), compact = true),
+    "Line trend" to
+      CustomChartParams(
+        previewCustomData(LineGraph, Category, Payment, showTrendLines = true),
+        compact = false,
+      ),
+    "Area net" to CustomChartParams(previewCustomData(AreaGraph, Interval, Net), compact = false),
+    "Area compact" to
+      CustomChartParams(previewCustomData(AreaGraph, Interval, Payment), compact = true),
+    "Bar line" to
+      CustomChartParams(previewCustomData(BarLineGraph, Interval, Net), compact = false),
+    "Donut" to CustomChartParams(previewCustomData(DonutGraph, Category, Payment), compact = false),
+    "Donut compact" to
+      CustomChartParams(previewCustomData(DonutGraph, Category, Payment), compact = true),
+    "Donut interval" to
+      CustomChartParams(previewCustomData(DonutGraph, Interval, Payment), compact = false),
+    "Table" to CustomChartParams(previewCustomData(TableGraph, Category, Payment), compact = false),
+    "Table compact" to
+      CustomChartParams(previewCustomData(TableGraph, Category, Payment), compact = true),
+    "Table payee" to CustomChartParams(previewCustomData(TableGraph, Payee, Net), compact = false),
+    "Table interval" to
+      CustomChartParams(previewCustomData(TableGraph, Interval, Net), compact = false),
+    "Table time" to
+      CustomChartParams(
+        previewCustomData(TableGraph, Category, Payment, mode = Time),
+        compact = false,
+      ),
+    "Table time compact" to
+      CustomChartParams(
+        previewCustomData(TableGraph, Category, Payment, mode = Time),
+        compact = true,
+      ),
   )
 
 private val PREVIEW_START = LocalDate(2025, Month.JANUARY, 1)

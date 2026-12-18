@@ -361,16 +361,18 @@ private data class BudgetAnalysisChartParams(val data: BudgetAnalysisData, val c
 
 private class BudgetAnalysisChartProvider :
   ColorParamsProvider<BudgetAnalysisChartParams>(
-    BudgetAnalysisChartParams(PREVIEW_BUDGET_ANALYSIS_DATA, compact = true),
-    BudgetAnalysisChartParams(PREVIEW_BUDGET_ANALYSIS_DATA, compact = false),
-    BudgetAnalysisChartParams(
-      PREVIEW_BUDGET_ANALYSIS_DATA.copy(graphType = Line),
-      compact = false,
-    ),
-    BudgetAnalysisChartParams(
-      PREVIEW_BUDGET_ANALYSIS_DATA.copy(balanceOnly = true),
-      compact = true,
-    ),
+    "Compact" to BudgetAnalysisChartParams(PREVIEW_BUDGET_ANALYSIS_DATA, compact = true),
+    "Full" to BudgetAnalysisChartParams(PREVIEW_BUDGET_ANALYSIS_DATA, compact = false),
+    "Line" to
+      BudgetAnalysisChartParams(
+        PREVIEW_BUDGET_ANALYSIS_DATA.copy(graphType = Line),
+        compact = false,
+      ),
+    "Balance only" to
+      BudgetAnalysisChartParams(
+        PREVIEW_BUDGET_ANALYSIS_DATA.copy(balanceOnly = true),
+        compact = true,
+      ),
   )
 
 private fun datum(budgeted: Double, spent: Double, overspending: Double, balance: Double) =

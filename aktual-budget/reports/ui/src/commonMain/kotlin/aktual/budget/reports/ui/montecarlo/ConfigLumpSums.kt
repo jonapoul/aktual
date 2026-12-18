@@ -181,14 +181,15 @@ private val PREVIEW_LUMP_SUMS =
 
 private class LumpSumsProvider :
   ColorParamsProvider<McConfig>(
-    McConfig(
-      pots =
-        persistentListOf(
-          surplusPot("surplus"),
-          McPot(id = "pot-1", name = "Pension", accessAge = 67),
-          McPot(id = "pot-2"),
-        ),
-      lumpSums = PREVIEW_LUMP_SUMS,
-    ),
-    McConfig(taxModel = Bands, lumpSums = PREVIEW_LUMP_SUMS),
+    "Pots" to
+      McConfig(
+        pots =
+          persistentListOf(
+            surplusPot("surplus"),
+            McPot(id = "pot-1", name = "Pension", accessAge = 67),
+            McPot(id = "pot-2"),
+          ),
+        lumpSums = PREVIEW_LUMP_SUMS,
+      ),
+    "Bands" to McConfig(taxModel = Bands, lumpSums = PREVIEW_LUMP_SUMS),
   )

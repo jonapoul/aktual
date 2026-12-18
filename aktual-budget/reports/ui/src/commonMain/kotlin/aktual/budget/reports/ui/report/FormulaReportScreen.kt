@@ -712,18 +712,20 @@ private fun PreviewFormulaReportScaffold(
 
 private class FormulaReportProvider :
   ColorParamsProvider<FormulaReportState>(
-    FormulaReportState.Loaded(
-      draft = PREVIEW_FORMULA_META.toEdits(),
-      preview = PREVIEW_FORMULA_DATA,
-      isEditing = false,
-      hasChanges = false,
-    ),
-    FormulaReportState.Loaded(
-      draft = PREVIEW_FORMULA_META.toEdits(),
-      preview = PREVIEW_FORMULA_DATA,
-      isEditing = true,
-      hasChanges = true,
-    ),
-    Loading,
-    NotFound,
+    "Viewing" to
+      FormulaReportState.Loaded(
+        draft = PREVIEW_FORMULA_META.toEdits(),
+        preview = PREVIEW_FORMULA_DATA,
+        isEditing = false,
+        hasChanges = false,
+      ),
+    "Editing" to
+      FormulaReportState.Loaded(
+        draft = PREVIEW_FORMULA_META.toEdits(),
+        preview = PREVIEW_FORMULA_DATA,
+        isEditing = true,
+        hasChanges = true,
+      ),
+    "Loading" to Loading,
+    "Not found" to NotFound,
   )

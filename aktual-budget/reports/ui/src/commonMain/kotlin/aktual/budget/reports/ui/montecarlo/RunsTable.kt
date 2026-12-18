@@ -242,8 +242,8 @@ private val PREVIEW_RUNS =
 
 private class RunsTableProvider :
   ColorParamsProvider<ImmutableList<MonteCarloRun>>(
-    PREVIEW_RUNS,
-    persistentListOf(PREVIEW_RUNS.last()),
+    "Many" to PREVIEW_RUNS,
+    "One" to persistentListOf(PREVIEW_RUNS.last()),
   )
 
 private const val PAGE_SIZE = 20

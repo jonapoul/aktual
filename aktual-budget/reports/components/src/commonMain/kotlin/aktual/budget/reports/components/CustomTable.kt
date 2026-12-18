@@ -422,11 +422,12 @@ private data class CustomTableParams(val data: CustomData, val compact: Boolean 
 
 private class CustomTableProvider :
   ColorParamsProvider<CustomTableParams>(
-    CustomTableParams(previewCustomData(TableGraph, Category, Payment)),
-    CustomTableParams(previewCustomData(TableGraph, Category, Payment), compact = true),
-    CustomTableParams(previewCustomData(TableGraph, Payee, Net)),
-    CustomTableParams(previewCustomData(TableGraph, GroupBy.Interval, Net)),
-    CustomTableParams(previewCustomData(TableGraph, Category, Payment, mode = Time)),
+    "Category" to CustomTableParams(previewCustomData(TableGraph, Category, Payment)),
+    "Category compact" to
+      CustomTableParams(previewCustomData(TableGraph, Category, Payment), compact = true),
+    "Payee" to CustomTableParams(previewCustomData(TableGraph, Payee, Net)),
+    "Interval" to CustomTableParams(previewCustomData(TableGraph, GroupBy.Interval, Net)),
+    "Time" to CustomTableParams(previewCustomData(TableGraph, Category, Payment, mode = Time)),
   )
 
 private val NAME_WIDTH = 125.dp

@@ -331,10 +331,12 @@ private data class CashFlowChartParams(
 
 private class CashFlowChartProvider :
   ColorParamsProvider<CashFlowChartParams>(
-    CashFlowChartParams(PREVIEW_CASH_FLOW_DATA, compact = false),
-    CashFlowChartParams(PREVIEW_CASH_FLOW_DATA, compact = false, isPrivacyEnabled = true),
-    CashFlowChartParams(PREVIEW_CASH_FLOW_DATA, compact = true),
-    CashFlowChartParams(PREVIEW_CASH_FLOW_DATA.copy(showBalance = false), compact = false),
+    "Full" to CashFlowChartParams(PREVIEW_CASH_FLOW_DATA, compact = false),
+    "Private" to
+      CashFlowChartParams(PREVIEW_CASH_FLOW_DATA, compact = false, isPrivacyEnabled = true),
+    "Compact" to CashFlowChartParams(PREVIEW_CASH_FLOW_DATA, compact = true),
+    "No balance" to
+      CashFlowChartParams(PREVIEW_CASH_FLOW_DATA.copy(showBalance = false), compact = false),
   )
 
 val PREVIEW_CASH_FLOW_META = CashFlowReportMeta()
