@@ -1,6 +1,7 @@
 package aktual.logging
 
 import aktual.core.model.CrashFile
+import aktual.core.utils.TimeZoneProvider
 import aktual.test.TemporaryFolder
 import aktual.test.TestClock
 import app.cash.burst.InterceptTest
@@ -17,6 +18,7 @@ import kotlin.test.Test
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import okio.FileSystem
 import okio.Path
@@ -39,7 +41,8 @@ class CrashReporterTest {
     val path = reporter().write("main", IllegalStateException("Boom"))
 
     assertThat(path.name).isEqualTo("crash-20260207-161522-572.txt")
-    val report = CrashReportFormat.parse(CrashFile(path.name), fileSystem.read(path) { readUtf8() })
+    val report =
+      CrashReportFormat.parse(CrashFile(path.name), fileSystem.read(path) { readUtf8() }, UTC)
     assertThat(report).isNotNull().all {
       prop(CrashReport::version).isEqualTo("1.2.3 (abc)")
       prop(CrashReport::platform).isEqualTo("Test OS")
@@ -48,6 +51,13 @@ class CrashReporterTest {
       prop(CrashReport::exceptionName).isEqualTo("IllegalStateException")
       prop(CrashReport::stackTrace).startsWith("java.lang.IllegalStateException: Boom\n\tat ")
     }
+  }
+
+  @Test
+  fun `Name the file in UTC whatever the time zone`() {
+    val path = reporter(timeZone = { PARIS }).write("main", IllegalStateException("Boom"))
+
+    assertThat(path.name).isEqualTo("crash-20260207-161522-572.txt")
   }
 
   @Test
@@ -88,13 +98,13 @@ class CrashReporterTest {
     assertThat(names().sorted()).isEqualTo(kept.sorted())
   }
 
-  private fun reporter() =
+  private fun reporter(timeZone: TimeZoneProvider = TimeZoneProvider { UTC }) =
     CrashReporter(
       storage = storage,
       version = "1.2.3 (abc)",
       platform = "Test OS",
       clock = TestClock { now },
-      timeZone = { UTC },
+      timeZone = timeZone,
       fileSystem = fileSystem,
     )
 
@@ -108,5 +118,6 @@ class CrashReporterTest {
   private companion object {
     // Sat Feb 07 2026 16:15:22.572 UTC
     val NOW = Instant.fromEpochMilliseconds(1_770_480_922_572L)
+    val PARIS = TimeZoneContext.System.get("Europe/Paris")
   }
 }

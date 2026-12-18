@@ -38,6 +38,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.Font
@@ -128,7 +129,7 @@ val LocalDateFormatter =
 fun LocalDate.formatted(formatter: DateTimeFormat<LocalDate> = LocalDateFormatter.current): String =
   formatter.format(this)
 
-val LocalTimeZone = staticCompositionLocalOf { TimeZone.currentSystemDefault() }
+val LocalTimeZone = staticCompositionLocalOf { TimeZoneContext.System.currentTimeZone() }
 
 @Stable
 @Composable
