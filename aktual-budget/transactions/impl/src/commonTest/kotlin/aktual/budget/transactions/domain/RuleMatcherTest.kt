@@ -134,9 +134,11 @@ internal class RuleMatcherTest {
       categoryDao = categoryDao,
       payeeDao = payeeDao,
       rulesLoader =
-        TransactionRulesLoaderImpl(RulesDao(database), RuleContextDao(database)) {
-          "new-${nextId++}"
-        },
+        TransactionRulesLoaderImpl(
+          rulesDao = RulesDao(database),
+          contextDao = RuleContextDao(database),
+          uuidGenerator = { "new-${nextId++}" },
+        ),
       writer = writer,
       uuidGenerator = { "split-${nextId++}" },
     )
