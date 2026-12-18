@@ -461,14 +461,15 @@ private fun PreviewEditTagScreen(
 @Suppress("MagicNumber")
 private class EditTagStateProvider :
   ColorParamsProvider<EditTagState>(
-    Loading,
-    EditTagState.Editing(isNew = true),
-    EditTagState.Editing(initialTag = "work", isNew = false),
-    EditTagState.Editing(
-      initialTag = "groceries",
-      initialDescription = "Food and household shopping",
-      color = Color(0xFF388E3C),
-      isNew = false,
-    ),
-    EditTagState.Failure(cause = null),
+    "Loading" to Loading,
+    "New" to EditTagState.Editing(isNew = true),
+    "Existing" to EditTagState.Editing(initialTag = "work", isNew = false),
+    "With description" to
+      EditTagState.Editing(
+        initialTag = "groceries",
+        initialDescription = "Food and household shopping",
+        color = Color(0xFF388E3C),
+        isNew = false,
+      ),
+    "Failure" to EditTagState.Failure(cause = null),
   )
