@@ -5,6 +5,7 @@ package aktual.gradle
 import aktual.gradle.dsl.apply
 import aktual.gradle.dsl.configure
 import aktual.gradle.dsl.withType
+import blueprint.core.boolProperty
 import blueprint.core.get
 import blueprint.core.libs
 import dev.detekt.gradle.Detekt
@@ -30,7 +31,7 @@ class ConventionDetekt : ProjectPlugin {
       buildUponDefaultConfig.set(true)
       allRules.set(true)
       parallel.set(true)
-      debug.set(false)
+      debug.set(providers.boolProperty("aktual.detekt.debug").orElse(false))
     }
 
     val detektTasks = tasks.withType(Detekt::class)
