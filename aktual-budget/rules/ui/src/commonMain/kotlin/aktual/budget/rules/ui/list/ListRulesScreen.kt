@@ -365,16 +365,17 @@ private data class ListRulesStateParams(val state: ListRulesState)
 
 private class ListRulesStateProvider :
   ColorParamsProvider<ListRulesStateParams>(
-    ListRulesStateParams(
-      Success(
-        persistentListOf(
-          PreviewRule1.copy(id = RuleId("pre"), stage = Pre),
-          PreviewRule1,
-          PreviewRule2,
+    "Success" to
+      ListRulesStateParams(
+        Success(
+          persistentListOf(
+            PreviewRule1.copy(id = RuleId("pre"), stage = Pre),
+            PreviewRule1,
+            PreviewRule2,
+          ),
         ),
       ),
-    ),
-    ListRulesStateParams(Loading),
-    ListRulesStateParams(Empty),
-    ListRulesStateParams(Failure("Something broke")),
+    "Loading" to ListRulesStateParams(Loading),
+    "Empty" to ListRulesStateParams(Empty),
+    "Failure" to ListRulesStateParams(Failure("Something broke")),
   )
