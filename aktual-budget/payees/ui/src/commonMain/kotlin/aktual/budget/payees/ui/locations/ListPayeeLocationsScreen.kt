@@ -321,11 +321,11 @@ private fun PayeeLocationSort.Field.label(): String =
 
 private class ListPayeeLocationsStateProvider :
   ColorParamsProvider<ListPayeeLocationsState>(
-    Success(PayeeLocationsPreview.all),
-    Success(PayeeLocationsPreview.withAddresses),
-    Empty,
-    Loading,
-    Failure("Database connection lost"),
+    "Success" to Success(PayeeLocationsPreview.all),
+    "With addresses" to Success(PayeeLocationsPreview.withAddresses),
+    "Empty" to Empty,
+    "Loading" to Loading,
+    "Failure" to Failure("Database connection lost"),
   )
 
 @PortraitPreview

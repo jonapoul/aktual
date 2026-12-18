@@ -403,11 +403,11 @@ private fun PayeesList(
 
 private class ListPayeesStateProvider :
   ColorParamsProvider<ListPayeesState>(
-    Success(PayeesPreview.all),
-    Success(PayeesPreview.all, unusedOnly = true),
-    Empty,
-    Loading,
-    Failure("Database connection lost"),
+    "Success" to Success(PayeesPreview.all),
+    "Unused only" to Success(PayeesPreview.all, unusedOnly = true),
+    "Empty" to Empty,
+    "Loading" to Loading,
+    "Failure" to Failure("Database connection lost"),
   )
 
 @PortraitPreview
