@@ -105,12 +105,13 @@ private const val PERCENT = 100f
 
 private class GoalCategoryProvider :
   ColorParamsProvider<CategoryRow>(
-    goalCategory(goal = 150.0, budgeted = 100.0, balance = 40.0),
-    goalCategory(goal = 150.0, budgeted = 0.0, balance = 0.0),
-    goalCategory(goal = 100.0, budgeted = 100.0, balance = 0.0),
-    goalCategory(goal = 100.0, budgeted = 120.0, balance = 60.0),
-    goalCategory(goal = 150.0, budgeted = 100.0, balance = -20.0),
-    goalCategory(goal = 1_000.0, budgeted = 50.0, balance = 900.0, isLongTerm = true),
+    "Underfunded" to goalCategory(goal = 150.0, budgeted = 100.0, balance = 40.0),
+    "Nothing budgeted" to goalCategory(goal = 150.0, budgeted = 0.0, balance = 0.0),
+    "Met" to goalCategory(goal = 100.0, budgeted = 100.0, balance = 0.0),
+    "Overfunded" to goalCategory(goal = 100.0, budgeted = 120.0, balance = 60.0),
+    "Overspent" to goalCategory(goal = 150.0, budgeted = 100.0, balance = -20.0),
+    "Long term" to
+      goalCategory(goal = 1_000.0, budgeted = 50.0, balance = 900.0, isLongTerm = true),
   )
 
 private fun goalCategory(

@@ -508,10 +508,10 @@ private fun previewGroup(
 
 private class ReorderCategoriesStateProvider :
   ColorParamsProvider<ReorderCategoriesState>(
-    PREVIEW_REORDER,
-    PREVIEW_REORDER.copy(hasChanges = true),
-    PREVIEW_REORDER.copy(hasChanges = true, isSaving = true),
-    Failed,
+    "Default" to PREVIEW_REORDER,
+    "Changed" to PREVIEW_REORDER.copy(hasChanges = true),
+    "Saving" to PREVIEW_REORDER.copy(hasChanges = true, isSaving = true),
+    "Failed" to Failed,
   )
 
 @PortraitPreview

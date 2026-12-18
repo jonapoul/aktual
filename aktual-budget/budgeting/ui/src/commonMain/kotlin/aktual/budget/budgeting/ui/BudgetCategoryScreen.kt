@@ -625,12 +625,12 @@ internal val PREVIEW_CATEGORY =
 
 private class BudgetCategoryStateProvider :
   ColorParamsProvider<BudgetCategoryState>(
-    PREVIEW_CATEGORY,
-    PREVIEW_CATEGORY.copy(type = Tracking, selected = PREVIEW_EARLIER_MONTH),
-    PREVIEW_CATEGORY.copy(history = persistentListOf(PREVIEW_HISTORY.last())),
-    PREVIEW_CATEGORY.copy(isHidden = true),
-    Loading,
-    Failed,
+    "Envelope" to PREVIEW_CATEGORY,
+    "Tracking" to PREVIEW_CATEGORY.copy(type = Tracking, selected = PREVIEW_EARLIER_MONTH),
+    "One month" to PREVIEW_CATEGORY.copy(history = persistentListOf(PREVIEW_HISTORY.last())),
+    "Hidden" to PREVIEW_CATEGORY.copy(isHidden = true),
+    "Loading" to Loading,
+    "Failed" to Failed,
   )
 
 @PortraitPreview
