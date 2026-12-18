@@ -217,27 +217,30 @@ private fun PreviewSyncStatusSheet(
 
 private class SyncStatusProvider :
   ColorParamsProvider<SyncStatus>(
-    SyncStatus(Inactive, SyncHistory()),
-    SyncStatus(Inactive, SyncHistory(lastSuccess = SUCCESS)),
-    SyncStatus(Syncing, SyncHistory(lastSuccess = SUCCESS)),
-    SyncStatus(
-      Inactive,
-      SyncHistory(
-        lastSuccess = SUCCESS,
-        lastFailure = SyncFailure(SyncFailed("NetworkError(cause=timeout)"), FAILURE),
+    "Never synced" to SyncStatus(Inactive, SyncHistory()),
+    "Synced" to SyncStatus(Inactive, SyncHistory(lastSuccess = SUCCESS)),
+    "Syncing" to SyncStatus(Syncing, SyncHistory(lastSuccess = SUCCESS)),
+    "Failed after success" to
+      SyncStatus(
+        Inactive,
+        SyncHistory(
+          lastSuccess = SUCCESS,
+          lastFailure = SyncFailure(SyncFailed("NetworkError(cause=timeout)"), FAILURE),
+        ),
       ),
-    ),
-    SyncStatus(
-      Inactive,
-      SyncHistory(
-        lastSuccess = LATER_SUCCESS,
-        lastFailure = SyncFailure(SyncFailed("NetworkError(cause=timeout)"), FAILURE),
+    "Succeeded after failure" to
+      SyncStatus(
+        Inactive,
+        SyncHistory(
+          lastSuccess = LATER_SUCCESS,
+          lastFailure = SyncFailure(SyncFailed("NetworkError(cause=timeout)"), FAILURE),
+        ),
       ),
-    ),
-    SyncStatus(
-      ClockDrift,
-      SyncHistory(lastFailure = SyncFailure(ClockDrift, FAILURE)),
-    ),
+    "Clock drift" to
+      SyncStatus(
+        ClockDrift,
+        SyncHistory(lastFailure = SyncFailure(ClockDrift, FAILURE)),
+      ),
   ) {
   private companion object {
     val SUCCESS = Instant.fromEpochSeconds(1_764_900_000)
