@@ -47,7 +47,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
-@Suppress("TooManyFunctions")
 class BudgetViewModelTest {
   private val calendar = TestCalendar(LocalDate(2026, 4, 15))
   private val prefs = TestBudgetLocalPreferences(DbMetadata())

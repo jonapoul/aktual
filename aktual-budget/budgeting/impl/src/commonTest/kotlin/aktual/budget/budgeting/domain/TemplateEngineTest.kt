@@ -27,7 +27,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 // packages/loot-core/src/server/budget/{goal-template,category-template-context}.test.ts
-@Suppress("TooManyFunctions")
 internal class TemplateEngineTest {
   private val january = YearMonth(2024, 1)
   private val december = YearMonth(2023, 12)
