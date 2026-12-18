@@ -290,43 +290,47 @@ private val PreviewHost = HostAndPort("budget.home.lan", 5006)
 
 private class CertificateSheetProvider :
   ColorParamsProvider<CertificatePrompt>(
-    CertificatePrompt(
-      hostAndPort = PreviewHost,
-      certificate = PreviewCertificate,
-      previous = null,
-      isTrusting = false,
-      isExpired = false,
-    ),
-    CertificatePrompt(
-      hostAndPort = PreviewHost,
-      certificate = PreviewCertificate,
-      previous = null,
-      isTrusting = true,
-      isExpired = false,
-    ),
-    CertificatePrompt(
-      hostAndPort = PreviewHost,
-      certificate = PreviewCertificate.copy(expiresAt = Instant.parse("2028-12-02T00:00:00Z")),
-      previous =
-        TrustedCertificate(
-          hostAndPort = PreviewHost,
-          info =
-            PreviewCertificate.copy(
-              fingerprint =
-                CertificateFingerprint(
-                  "3FA29C017EB455D85CE01A9B42A1CC07" + "8F7216BDE9503AD4610CA8F72B95E47D",
-                ),
-            ),
-          trustedAt = Instant.parse("2026-01-12T00:00:00Z"),
-        ),
-      isTrusting = false,
-      isExpired = false,
-    ),
-    CertificatePrompt(
-      hostAndPort = PreviewHost,
-      certificate = PreviewCertificate.copy(expiresAt = Instant.parse("2025-03-14T00:00:00Z")),
-      previous = null,
-      isTrusting = false,
-      isExpired = true,
-    ),
+    "New" to
+      CertificatePrompt(
+        hostAndPort = PreviewHost,
+        certificate = PreviewCertificate,
+        previous = null,
+        isTrusting = false,
+        isExpired = false,
+      ),
+    "Trusting" to
+      CertificatePrompt(
+        hostAndPort = PreviewHost,
+        certificate = PreviewCertificate,
+        previous = null,
+        isTrusting = true,
+        isExpired = false,
+      ),
+    "Changed" to
+      CertificatePrompt(
+        hostAndPort = PreviewHost,
+        certificate = PreviewCertificate.copy(expiresAt = Instant.parse("2028-12-02T00:00:00Z")),
+        previous =
+          TrustedCertificate(
+            hostAndPort = PreviewHost,
+            info =
+              PreviewCertificate.copy(
+                fingerprint =
+                  CertificateFingerprint(
+                    "3FA29C017EB455D85CE01A9B42A1CC07" + "8F7216BDE9503AD4610CA8F72B95E47D",
+                  ),
+              ),
+            trustedAt = Instant.parse("2026-01-12T00:00:00Z"),
+          ),
+        isTrusting = false,
+        isExpired = false,
+      ),
+    "Expired" to
+      CertificatePrompt(
+        hostAndPort = PreviewHost,
+        certificate = PreviewCertificate.copy(expiresAt = Instant.parse("2025-03-14T00:00:00Z")),
+        previous = null,
+        isTrusting = false,
+        isExpired = true,
+      ),
   )

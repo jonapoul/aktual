@@ -215,12 +215,13 @@ private data class ChangePasswordParams(
 
 private class ChangePasswordProvider :
   ColorParamsProvider<ChangePasswordParams>(
-    ChangePasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
-    ChangePasswordParams(canSubmit = true),
-    ChangePasswordParams(canSubmit = true, closesBudget = true),
-    ChangePasswordParams(state = Loading, canSubmit = true),
-    ChangePasswordParams(state = Success, canSubmit = true),
-    ChangePasswordParams(state = NetworkFailure, canSubmit = true),
-    ChangePasswordParams(state = InvalidCurrentPassword, canSubmit = true),
-    ChangePasswordParams(state = SignInFailed, canSubmit = true),
+    "Empty" to ChangePasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
+    "Can submit" to ChangePasswordParams(canSubmit = true),
+    "Closes budget" to ChangePasswordParams(canSubmit = true, closesBudget = true),
+    "Loading" to ChangePasswordParams(state = Loading, canSubmit = true),
+    "Success" to ChangePasswordParams(state = Success, canSubmit = true),
+    "Network failure" to ChangePasswordParams(state = NetworkFailure, canSubmit = true),
+    "Invalid current password" to
+      ChangePasswordParams(state = InvalidCurrentPassword, canSubmit = true),
+    "Sign in failed" to ChangePasswordParams(state = SignInFailed, canSubmit = true),
   )

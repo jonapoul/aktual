@@ -93,8 +93,9 @@ private data class PasswordLoginParams(
 
 private class PasswordLoginProvider :
   ColorParamsProvider<PasswordLoginParams>(
-    PasswordLoginParams(password = Dummy, isLoading = true),
-    PasswordLoginParams(password = Dummy, isLoading = false),
-    PasswordLoginParams(password = Empty, isLoading = false),
-    PasswordLoginParams(password = Dummy, isLoading = false, isWrongPassword = true),
+    "Loading" to PasswordLoginParams(password = Dummy, isLoading = true),
+    "Filled" to PasswordLoginParams(password = Dummy, isLoading = false),
+    "Empty" to PasswordLoginParams(password = Empty, isLoading = false),
+    "Wrong password" to
+      PasswordLoginParams(password = Dummy, isLoading = false, isWrongPassword = true),
   )

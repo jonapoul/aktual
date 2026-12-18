@@ -99,9 +99,10 @@ private data class ConfirmPasswordParams(
 
 private class ConfirmPasswordProvider :
   ColorParamsProvider<ConfirmPasswordParams>(
-    ConfirmPasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
-    ConfirmPasswordParams(canSubmit = true),
-    ConfirmPasswordParams(state = Loading, canSubmit = true),
-    ConfirmPasswordParams(state = InvalidCurrentPassword, canSubmit = true),
-    ConfirmPasswordParams(state = PasswordsDontMatch, canSubmit = true),
+    "Empty" to ConfirmPasswordParams(currentPassword = Empty, password1 = Empty, password2 = Empty),
+    "Can submit" to ConfirmPasswordParams(canSubmit = true),
+    "Loading" to ConfirmPasswordParams(state = Loading, canSubmit = true),
+    "Invalid current password" to
+      ConfirmPasswordParams(state = InvalidCurrentPassword, canSubmit = true),
+    "Passwords differ" to ConfirmPasswordParams(state = PasswordsDontMatch, canSubmit = true),
   )

@@ -96,6 +96,6 @@ private data class InputFieldsParams(val url: String, val protocol: Protocol)
 
 private class InputFieldsProvider :
   ColorParamsProvider<InputFieldsParams>(
-    InputFieldsParams(url = "", protocol = Http),
-    InputFieldsParams(url = "my.server.com:1234/path", protocol = Https),
+    "Empty" to InputFieldsParams(url = "", protocol = Http),
+    "Filled" to InputFieldsParams(url = "my.server.com:1234/path", protocol = Https),
   )

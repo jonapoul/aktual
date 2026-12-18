@@ -138,9 +138,10 @@ private data class OpenIdLoginParams(
 
 private class OpenIdLoginProvider :
   ColorParamsProvider<OpenIdLoginParams>(
-    OpenIdLoginParams(isLoading = false, firstLogin = NotFirst),
-    OpenIdLoginParams(isLoading = true, firstLogin = NotFirst),
-    OpenIdLoginParams(isLoading = false, firstLogin = First),
-    OpenIdLoginParams(isLoading = false, firstLogin = FirstWithPassword),
-    OpenIdLoginParams(isLoading = false, firstLogin = NotFirst, redirectUrl = "https://a.b"),
+    "Not first" to OpenIdLoginParams(isLoading = false, firstLogin = NotFirst),
+    "Loading" to OpenIdLoginParams(isLoading = true, firstLogin = NotFirst),
+    "First" to OpenIdLoginParams(isLoading = false, firstLogin = First),
+    "First with password" to OpenIdLoginParams(isLoading = false, firstLogin = FirstWithPassword),
+    "Redirect URL" to
+      OpenIdLoginParams(isLoading = false, firstLogin = NotFirst, redirectUrl = "https://a.b"),
   )
