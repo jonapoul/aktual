@@ -142,29 +142,32 @@ private data class SliderPreferenceItemParams(
 
 private class SliderPreferenceItemProvider :
   ColorParamsProvider<SliderPreferenceItemParams>(
-    SliderPreferenceItemParams(
-      value = 0f,
-      range = 0f..100f,
-      title = "Change the doodad",
-      subtitle =
-        "When you change this setting, the doodad will update. This might also affect the thingybob.",
-      icon = AktualIcons.InformationOutline,
-    ),
-    SliderPreferenceItemParams(
-      value = 50f,
-      range = 0f..100f,
-      title = "This one has no subtitle and no icon",
-      subtitle = null,
-      icon = null,
-    ),
-    SliderPreferenceItemParams(
-      value = 100f,
-      range = 0f..100f,
-      title = "Disabled preference",
-      subtitle = "This item is disabled and should appear subdued",
-      icon = AktualIcons.InformationOutline,
-      enabled = false,
-    ),
+    "Full" to
+      SliderPreferenceItemParams(
+        value = 0f,
+        range = 0f..100f,
+        title = "Change the doodad",
+        subtitle =
+          "When you change this setting, the doodad will update. This might also affect the thingybob.",
+        icon = AktualIcons.InformationOutline,
+      ),
+    "Plain" to
+      SliderPreferenceItemParams(
+        value = 50f,
+        range = 0f..100f,
+        title = "This one has no subtitle and no icon",
+        subtitle = null,
+        icon = null,
+      ),
+    "Disabled" to
+      SliderPreferenceItemParams(
+        value = 100f,
+        range = 0f..100f,
+        title = "Disabled preference",
+        subtitle = "This item is disabled and should appear subdued",
+        icon = AktualIcons.InformationOutline,
+        enabled = false,
+      ),
   )
 
 // Holds a slider's value while it's dragged, since the preference only saves on release. Resets

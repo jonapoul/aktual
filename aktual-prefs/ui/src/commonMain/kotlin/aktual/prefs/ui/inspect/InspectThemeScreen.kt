@@ -426,9 +426,9 @@ private fun PreviewInspectColors(
 
 private class InspectThemePreviewProvider :
   ColorParamsProvider<InspectThemeState>(
-    NotFound(id = ThemeId("username/repo")),
-    Loading,
-    Loaded(LightColors.id, null, BuiltIn, LightColors.properties()),
-    Loaded(DarkColors.id, "Dark (copy)", Local, DarkColors.properties()),
-    Loaded(MidnightColors.id, "Midnight", Downloaded, MidnightColors.properties()),
+    "Not found" to NotFound(id = ThemeId("username/repo")),
+    "Loading" to Loading,
+    "Built in" to Loaded(LightColors.id, null, BuiltIn, LightColors.properties()),
+    "Local" to Loaded(DarkColors.id, "Dark (copy)", Local, DarkColors.properties()),
+    "Downloaded" to Loaded(MidnightColors.id, "Midnight", Downloaded, MidnightColors.properties()),
   )

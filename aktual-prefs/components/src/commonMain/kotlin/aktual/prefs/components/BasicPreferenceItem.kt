@@ -227,22 +227,25 @@ private data class BasicPreferenceItemParams(
 
 private class BasicPreferenceItemProvider :
   ColorParamsProvider<BasicPreferenceItemParams>(
-    BasicPreferenceItemParams(
-      title = "Change the doodad",
-      subtitle =
-        "When you change this setting, the doodad will update. This might also affect the thingybob.",
-      icon = AktualIcons.InformationOutline,
-      withAction = true,
-    ),
-    BasicPreferenceItemParams(
-      title = "This one has no subtitle and no icon",
-      subtitle = null,
-      icon = null,
-    ),
-    BasicPreferenceItemParams(
-      title = "Disabled preference",
-      subtitle = "This item is disabled and should appear subdued",
-      icon = AktualIcons.InformationOutline,
-      enabled = false,
-    ),
+    "Full" to
+      BasicPreferenceItemParams(
+        title = "Change the doodad",
+        subtitle =
+          "When you change this setting, the doodad will update. This might also affect the thingybob.",
+        icon = AktualIcons.InformationOutline,
+        withAction = true,
+      ),
+    "Plain" to
+      BasicPreferenceItemParams(
+        title = "This one has no subtitle and no icon",
+        subtitle = null,
+        icon = null,
+      ),
+    "Disabled" to
+      BasicPreferenceItemParams(
+        title = "Disabled preference",
+        subtitle = "This item is disabled and should appear subdued",
+        icon = AktualIcons.InformationOutline,
+        enabled = false,
+      ),
   )
