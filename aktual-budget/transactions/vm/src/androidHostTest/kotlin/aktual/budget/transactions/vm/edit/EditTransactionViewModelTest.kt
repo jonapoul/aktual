@@ -125,7 +125,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-@Suppress("TooManyFunctions")
 @RunWith(RobolectricTestRunner::class)
 class EditTransactionViewModelTest {
   @Test

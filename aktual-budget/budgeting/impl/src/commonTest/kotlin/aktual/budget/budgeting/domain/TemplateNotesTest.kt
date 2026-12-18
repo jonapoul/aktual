@@ -15,7 +15,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 // packages/loot-core/src/server/budget/template-notes.test.ts
-@Suppress("TooManyFunctions")
 class TemplateNotesTest {
   private val day = LocalDate(2025, 1, 7)
 

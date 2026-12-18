@@ -26,6 +26,7 @@ complexity:
     allowedDuplications: 3
     excludes: [ "**/test/**", "**/*Test/**" ]
   TooManyFunctions:
+    excludes: [ "**/test/**", "**/*Test/**" ]
     allowedFunctionsPerClass: 20
     allowedFunctionsPerFile: 20
     allowedFunctionsPerInterface: 20
