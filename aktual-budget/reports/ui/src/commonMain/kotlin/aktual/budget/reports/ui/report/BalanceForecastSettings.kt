@@ -235,7 +235,8 @@ private fun PreviewBalanceForecastSettings(
 
 private class BalanceForecastMetaProvider :
   ColorParamsProvider<BalanceForecastReportMeta>(
-    BalanceForecastReportMeta(),
-    BalanceForecastReportMeta(granularity = Daily, yAxisBase = ZeroBased, monthsFromToday = 6),
-    BalanceForecastReportMeta(source = TrackingBudget),
+    "Defaults" to BalanceForecastReportMeta(),
+    "Daily" to
+      BalanceForecastReportMeta(granularity = Daily, yAxisBase = ZeroBased, monthsFromToday = 6),
+    "Tracking budget" to BalanceForecastReportMeta(source = TrackingBudget),
   )

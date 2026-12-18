@@ -118,6 +118,6 @@ private fun PreviewCatalogOptionsContent(
 
 private class CatalogOptionsProvider :
   ColorParamsProvider<CatalogOptions>(
-    CatalogOptions(),
-    CatalogOptions(mode = Dark, download = DownloadedOnly, sorting = DownloadedFirst),
+    "Defaults" to CatalogOptions(),
+    "Changed" to CatalogOptions(mode = Dark, download = DownloadedOnly, sorting = DownloadedFirst),
   )

@@ -264,18 +264,21 @@ private data class FormulaFieldParams(
 
 private class FormulaFieldProvider :
   ColorParamsProvider<FormulaFieldParams>(
-    FormulaFieldParams(Formula, PREVIEW_FORMULA_META.formula.orEmpty(), PREVIEW_FORMULA_DATA),
-    FormulaFieldParams(
-      ColorRule,
-      PREVIEW_FORMULA_META.colorFormula.orEmpty(),
-      PREVIEW_FORMULA_DATA,
-    ),
-    FormulaFieldParams(
-      Formula,
-      "=SUM(1,",
-      PREVIEW_FORMULA_DATA.copy(
-        output = FormulaOutput.Failure(ErrorValue(Generic, UnexpectedEnd, null)),
+    "Formula" to
+      FormulaFieldParams(Formula, PREVIEW_FORMULA_META.formula.orEmpty(), PREVIEW_FORMULA_DATA),
+    "Color rule" to
+      FormulaFieldParams(
+        ColorRule,
+        PREVIEW_FORMULA_META.colorFormula.orEmpty(),
+        PREVIEW_FORMULA_DATA,
       ),
-    ),
-    FormulaFieldParams(Formula, "", null),
+    "Error" to
+      FormulaFieldParams(
+        Formula,
+        "=SUM(1,",
+        PREVIEW_FORMULA_DATA.copy(
+          output = FormulaOutput.Failure(ErrorValue(Generic, UnexpectedEnd, null)),
+        ),
+      ),
+    "Empty" to FormulaFieldParams(Formula, "", null),
   )

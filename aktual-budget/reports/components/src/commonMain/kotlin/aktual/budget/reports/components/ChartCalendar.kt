@@ -523,10 +523,10 @@ private data class CalendarChartParams(val data: CalendarData, val compact: Bool
 
 private class CalendarChartProvider :
   ColorParamsProvider<CalendarChartParams>(
-    CalendarChartParams(ONE_MONTH, compact = true),
-    CalendarChartParams(THREE_MONTHS, compact = true),
-    CalendarChartParams(ONE_MONTH, compact = false),
-    CalendarChartParams(THREE_MONTHS, compact = false),
+    "One month compact" to CalendarChartParams(ONE_MONTH, compact = true),
+    "Three months compact" to CalendarChartParams(THREE_MONTHS, compact = true),
+    "One month" to CalendarChartParams(ONE_MONTH, compact = false),
+    "Three months" to CalendarChartParams(THREE_MONTHS, compact = false),
   )
 
 @Preview
@@ -544,8 +544,8 @@ private data class MonthHeaderParams(val month: CalendarMonth, val compact: Bool
 
 private class MonthHeaderProvider :
   ColorParamsProvider<MonthHeaderParams>(
-    MonthHeaderParams(JAN_2025.copy(expenses = Zero), compact = false),
-    MonthHeaderParams(JAN_2025, compact = true),
+    "No expenses" to MonthHeaderParams(JAN_2025.copy(expenses = Zero), compact = false),
+    "Compact" to MonthHeaderParams(JAN_2025, compact = true),
   )
 
 @Preview
@@ -563,9 +563,9 @@ private data class CalendarSummaryParams(val data: CalendarData, val compact: Bo
 
 private class CalendarSummaryProvider :
   ColorParamsProvider<CalendarSummaryParams>(
-    CalendarSummaryParams(ONE_MONTH, compact = false),
-    CalendarSummaryParams(THREE_MONTHS, compact = false),
-    CalendarSummaryParams(THREE_MONTHS, compact = true),
+    "One month" to CalendarSummaryParams(ONE_MONTH, compact = false),
+    "Three months" to CalendarSummaryParams(THREE_MONTHS, compact = false),
+    "Three months compact" to CalendarSummaryParams(THREE_MONTHS, compact = true),
   )
 
 @Preview
@@ -593,14 +593,16 @@ private data class DayButtonParams(
 
 private class DayButtonProvider :
   ColorParamsProvider<DayButtonParams>(
-    DayButtonParams(
-      day = day(day = 26, income = 5345.67, expenses = 1234.56),
-      month = JAN_2025.copy(income = Amount(value = 10345.89), expenses = Amount(value = 3456.90)),
-    ),
-    DayButtonParams(day = day(day = 26, income = 2345.67), month = JAN_2025),
-    DayButtonParams(day = day(day = 26, expenses = 1234.56), month = JAN_2025),
-    DayButtonParams(day = day(day = 26), month = JAN_2025),
-    DayButtonParams(day = day(day = 26), month = JAN_2025, size = 35.dp),
+    "Both" to
+      DayButtonParams(
+        day = day(day = 26, income = 5345.67, expenses = 1234.56),
+        month =
+          JAN_2025.copy(income = Amount(value = 10345.89), expenses = Amount(value = 3456.90)),
+      ),
+    "Income" to DayButtonParams(day = day(day = 26, income = 2345.67), month = JAN_2025),
+    "Expenses" to DayButtonParams(day = day(day = 26, expenses = 1234.56), month = JAN_2025),
+    "Neither" to DayButtonParams(day = day(day = 26), month = JAN_2025),
+    "Small" to DayButtonParams(day = day(day = 26), month = JAN_2025, size = 35.dp),
   )
 
 @Preview
@@ -622,9 +624,9 @@ private data class CalendarMonthParams(
 
 private class CalendarMonthProvider :
   ColorParamsProvider<CalendarMonthParams>(
-    CalendarMonthParams(month = JAN_2025, compact = false),
-    CalendarMonthParams(month = JAN_2025, compact = false, isPrivacyEnabled = true),
-    CalendarMonthParams(month = JAN_2025, compact = true),
+    "Full" to CalendarMonthParams(month = JAN_2025, compact = false),
+    "Private" to CalendarMonthParams(month = JAN_2025, compact = false, isPrivacyEnabled = true),
+    "Compact" to CalendarMonthParams(month = JAN_2025, compact = true),
   )
 
 private val JAN_2025 =

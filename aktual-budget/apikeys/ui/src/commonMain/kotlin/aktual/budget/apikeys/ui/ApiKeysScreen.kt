@@ -312,9 +312,9 @@ private val PREVIEW_HOME_ASSISTANT =
 
 private class ApiKeysStateProvider :
   ColorParamsProvider<ApiKeysState>(
-    Loaded(persistentListOf(PREVIEW_IMPORTER, PREVIEW_HOME_ASSISTANT)),
-    Loading,
-    Empty,
-    Unsupported,
-    Failure("unauthorized"),
+    "Loaded" to Loaded(persistentListOf(PREVIEW_IMPORTER, PREVIEW_HOME_ASSISTANT)),
+    "Loading" to Loading,
+    "Empty" to Empty,
+    "Unsupported" to Unsupported,
+    "Failure" to Failure("unauthorized"),
   )

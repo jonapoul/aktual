@@ -428,8 +428,8 @@ private fun PreviewListBudgetsScaffold(
 
 private class ListBudgetsScaffoldProvider :
   ColorParamsProvider<ListBudgetsState>(
-    PreviewSuccessState,
-    ListBudgetsState.Success(persistentListOf(), persistentListOf(), persistentListOf()),
-    ListBudgetsState.Loading(numLoadingItems = 3),
-    ListBudgetsState.Failure(reason = "Something broke lol"),
+    "Success" to PreviewSuccessState,
+    "Empty" to ListBudgetsState.Success(persistentListOf(), persistentListOf(), persistentListOf()),
+    "Loading" to ListBudgetsState.Loading(numLoadingItems = 3),
+    "Failure" to ListBudgetsState.Failure(reason = "Something broke lol"),
   )

@@ -234,31 +234,32 @@ private fun previewItem(
 
 private class TrustedCertificatesSettingsProvider :
   ColorParamsProvider<TrustedCertificatesSettingsState>(
-    TrustedCertificatesSettingsState(
-      certificates =
-        persistentListOf(
-          previewItem(
-            host = "budget.home.lan",
-            port = 5006,
-            fingerprint = "B74E0D91C26AF3185DE0279B44A1CC038F7216BDE9503AD4610CA8F72B95E47D",
-            expiresAt = "2027-03-14T00:00:00Z",
-            expiry = Valid,
+    "Loaded" to
+      TrustedCertificatesSettingsState(
+        certificates =
+          persistentListOf(
+            previewItem(
+              host = "budget.home.lan",
+              port = 5006,
+              fingerprint = "B74E0D91C26AF3185DE0279B44A1CC038F7216BDE9503AD4610CA8F72B95E47D",
+              expiresAt = "2027-03-14T00:00:00Z",
+              expiry = Valid,
+            ),
+            previewItem(
+              host = "192.168.1.20",
+              port = 443,
+              fingerprint = "3FA29C017EB455D85CE01A9B42A1CC078F7216BDE9503AD4610CA8F72B95E47D",
+              expiresAt = "2026-12-20T00:00:00Z",
+              expiry = ExpiresSoon,
+            ),
+            previewItem(
+              host = "nas.local",
+              port = 8443,
+              fingerprint = "0D9C7E21A4B3F58612CE0A7F33D9E1B4C5A6F7081920AB3C4D5E6F7A8B9C0D1E",
+              expiresAt = "2025-06-01T00:00:00Z",
+              expiry = Expired,
+            ),
           ),
-          previewItem(
-            host = "192.168.1.20",
-            port = 443,
-            fingerprint = "3FA29C017EB455D85CE01A9B42A1CC078F7216BDE9503AD4610CA8F72B95E47D",
-            expiresAt = "2026-12-20T00:00:00Z",
-            expiry = ExpiresSoon,
-          ),
-          previewItem(
-            host = "nas.local",
-            port = 8443,
-            fingerprint = "0D9C7E21A4B3F58612CE0A7F33D9E1B4C5A6F7081920AB3C4D5E6F7A8B9C0D1E",
-            expiresAt = "2025-06-01T00:00:00Z",
-            expiry = Expired,
-          ),
-        ),
-    ),
-    TrustedCertificatesSettingsState(certificates = persistentListOf()),
+      ),
+    "Empty" to TrustedCertificatesSettingsState(certificates = persistentListOf()),
   )

@@ -292,7 +292,7 @@ private fun PreviewQueryScaffold(
 
 private class QueryProvider :
   ColorParamsProvider<FormulaQuery>(
-    PREVIEW_FORMULA_META.queries.getValue("groceries"),
-    PREVIEW_FORMULA_META.queries.getValue("income"),
-    FormulaQuery(conditions = emptyList(), conditionsOp = And, timeFrame = null),
+    "Groceries" to PREVIEW_FORMULA_META.queries.getValue("groceries"),
+    "Income" to PREVIEW_FORMULA_META.queries.getValue("income"),
+    "Empty" to FormulaQuery(conditions = emptyList(), conditionsOp = And, timeFrame = null),
   )

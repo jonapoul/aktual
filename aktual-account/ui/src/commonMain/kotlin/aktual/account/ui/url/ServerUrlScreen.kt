@@ -310,17 +310,19 @@ private data class ServerUrlScaffoldParams(
 
 private class ServerUrlScaffoldProvider :
   ColorParamsProvider<ServerUrlScaffoldParams>(
-    ServerUrlScaffoldParams(
-      url = "",
-      protocol = Https,
-      isLoading = false,
-      errorMessage = null,
-    ),
-    ServerUrlScaffoldParams(
-      url = "my.server.com:1234/path",
-      protocol = Http,
-      isLoading = true,
-      errorMessage =
-        "Hello this is an error message, split over multiple lines so you can see how it behaves",
-    ),
+    "Empty" to
+      ServerUrlScaffoldParams(
+        url = "",
+        protocol = Https,
+        isLoading = false,
+        errorMessage = null,
+      ),
+    "Loading with error" to
+      ServerUrlScaffoldParams(
+        url = "my.server.com:1234/path",
+        protocol = Http,
+        isLoading = true,
+        errorMessage =
+          "Hello this is an error message, split over multiple lines so you can see how it behaves",
+      ),
   )

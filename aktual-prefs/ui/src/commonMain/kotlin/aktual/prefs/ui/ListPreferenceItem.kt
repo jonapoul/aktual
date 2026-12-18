@@ -190,17 +190,20 @@ private data class ListPreferenceItemParams(
 
 private class ListPreferenceItemProvider :
   ColorParamsProvider<ListPreferenceItemParams>(
-    ListPreferenceItemParams(
-      title = "Change the doodad",
-      subtitle =
-        "When you change this setting, the doodad will update. This might also affect the thingybob.",
-      icon = AktualIcons.InformationOutline,
-    ),
-    ListPreferenceItemParams(title = "No subtitle or icon", subtitle = null, icon = null),
-    ListPreferenceItemParams(
-      title = "Disabled preference",
-      subtitle = "This item is disabled and should appear subdued",
-      icon = AktualIcons.InformationOutline,
-      enabled = false,
-    ),
+    "Full" to
+      ListPreferenceItemParams(
+        title = "Change the doodad",
+        subtitle =
+          "When you change this setting, the doodad will update. This might also affect the thingybob.",
+        icon = AktualIcons.InformationOutline,
+      ),
+    "Plain" to
+      ListPreferenceItemParams(title = "No subtitle or icon", subtitle = null, icon = null),
+    "Disabled" to
+      ListPreferenceItemParams(
+        title = "Disabled preference",
+        subtitle = "This item is disabled and should appear subdued",
+        icon = AktualIcons.InformationOutline,
+        enabled = false,
+      ),
   )

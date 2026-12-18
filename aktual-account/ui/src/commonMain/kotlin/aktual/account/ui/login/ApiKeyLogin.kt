@@ -71,8 +71,9 @@ private data class ApiKeyLoginParams(
 
 private class ApiKeyLoginProvider :
   ColorParamsProvider<ApiKeyLoginParams>(
-    ApiKeyLoginParams(apiKey = Token("actual_abc123"), isLoading = true),
-    ApiKeyLoginParams(apiKey = Token("actual_abc123"), isLoading = false),
-    ApiKeyLoginParams(apiKey = Token(""), isLoading = false),
-    ApiKeyLoginParams(apiKey = Token("actual_abc123"), isLoading = false, isInvalidKey = true),
+    "Loading" to ApiKeyLoginParams(apiKey = Token("actual_abc123"), isLoading = true),
+    "Filled" to ApiKeyLoginParams(apiKey = Token("actual_abc123"), isLoading = false),
+    "Empty" to ApiKeyLoginParams(apiKey = Token(""), isLoading = false),
+    "Invalid key" to
+      ApiKeyLoginParams(apiKey = Token("actual_abc123"), isLoading = false, isInvalidKey = true),
   )

@@ -274,16 +274,17 @@ private fun PreviewTransactionFilterChips(
 
 private class FilterChipsProvider :
   ColorParamsProvider<ConditionSet>(
-    ConditionSet(emptyList()),
-    ConditionSet(listOf(Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE)))),
-    ConditionSet(
-      listOf(
-        Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE)),
-        Condition(Notes, Contains, JsonPrimitive("a deliberately long note to check truncation")),
-        Condition(Amount, GreaterThan, JsonPrimitive(PREVIEW_AMOUNT)),
+    "None" to ConditionSet(emptyList()),
+    "One" to ConditionSet(listOf(Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE)))),
+    "Many" to
+      ConditionSet(
+        listOf(
+          Condition(Payee, Is, JsonPrimitive(PREVIEW_PAYEE)),
+          Condition(Notes, Contains, JsonPrimitive("a deliberately long note to check truncation")),
+          Condition(Amount, GreaterThan, JsonPrimitive(PREVIEW_AMOUNT)),
+        ),
+        op = Or,
       ),
-      op = Or,
-    ),
   )
 
 private const val PREVIEW_PAYEE = "payee-1"

@@ -299,10 +299,10 @@ private fun PreviewCreateKeySheet(
 
 private class CreateKeyProvider :
   ColorParamsProvider<CreateKey>(
-    CreateKey(),
-    CreateKey(isBusy = true),
-    CreateKey(error = Failed),
-    CreateKey(error = NoBudgetAccess),
+    "Default" to CreateKey(),
+    "Busy" to CreateKey(isBusy = true),
+    "Failed" to CreateKey(error = Failed),
+    "No budget access" to CreateKey(error = NoBudgetAccess),
   )
 
 @Preview
@@ -329,7 +329,7 @@ private val PREVIEW_KEY = ApiKeyItem(ApiKeyId("1"), "Transaction importer", Loca
 
 private class RevokeKeyProvider :
   ColorParamsProvider<RevokeKey>(
-    RevokeKey(PREVIEW_KEY),
-    RevokeKey(PREVIEW_KEY, isBusy = true),
-    RevokeKey(PREVIEW_KEY, hasFailed = true),
+    "Default" to RevokeKey(PREVIEW_KEY),
+    "Busy" to RevokeKey(PREVIEW_KEY, isBusy = true),
+    "Failed" to RevokeKey(PREVIEW_KEY, hasFailed = true),
   )

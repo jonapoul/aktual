@@ -128,8 +128,8 @@ private fun PreviewMissingBudgetDialog(
 
 private class MissingBudgetDialogProvider :
   ColorParamsProvider<MissingBudgetState.Shown>(
-    MissingBudgetState.Shown(canReupload = true),
-    MissingBudgetState.Shown(canReupload = false),
-    MissingBudgetState.Shown(canReupload = true, isUploading = true),
-    MissingBudgetState.Shown(canReupload = true, failure = UploadResult.Unreachable),
+    "Can reupload" to MissingBudgetState.Shown(canReupload = true),
+    "Can't reupload" to MissingBudgetState.Shown(canReupload = false),
+    "Uploading" to MissingBudgetState.Shown(canReupload = true, isUploading = true),
+    "Failure" to MissingBudgetState.Shown(canReupload = true, failure = UploadResult.Unreachable),
   )

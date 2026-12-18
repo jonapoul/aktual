@@ -240,10 +240,10 @@ private fun PreviewGrantAccessSheet(
 
 private class GrantAccessProvider :
   ColorParamsProvider<GrantAccess>(
-    GrantAccess(PREVIEW_AVAILABLE),
-    GrantAccess(PREVIEW_AVAILABLE, busyId = UserId("3")),
-    GrantAccess(PREVIEW_AVAILABLE, failure = ChangeFailure(FileDenied)),
-    GrantAccess(persistentListOf()),
+    "Default" to GrantAccess(PREVIEW_AVAILABLE),
+    "Busy" to GrantAccess(PREVIEW_AVAILABLE, busyId = UserId("3")),
+    "Failure" to GrantAccess(PREVIEW_AVAILABLE, failure = ChangeFailure(FileDenied)),
+    "No users" to GrantAccess(persistentListOf()),
   )
 
 @Preview
@@ -257,9 +257,9 @@ private fun PreviewRevokeAccessSheet(
 
 private class RevokeAccessProvider :
   ColorParamsProvider<RevokeAccess>(
-    RevokeAccess(PREVIEW_ACCESS_USER),
-    RevokeAccess(PREVIEW_ACCESS_USER, isBusy = true),
-    RevokeAccess(PREVIEW_ACCESS_USER, failure = ChangeFailure(reason = null)),
+    "Default" to RevokeAccess(PREVIEW_ACCESS_USER),
+    "Busy" to RevokeAccess(PREVIEW_ACCESS_USER, isBusy = true),
+    "Failure" to RevokeAccess(PREVIEW_ACCESS_USER, failure = ChangeFailure(reason = null)),
   )
 
 @Preview
@@ -273,21 +273,24 @@ private fun PreviewTransferOwnershipSheet(
 
 private class TransferOwnershipProvider :
   ColorParamsProvider<TransferOwnership>(
-    TransferOwnership(PREVIEW_AVAILABLE, losesAccess = false),
-    TransferOwnership(PREVIEW_AVAILABLE, losesAccess = true, selectedId = UserId("3")),
-    TransferOwnership(
-      PREVIEW_AVAILABLE,
-      losesAccess = false,
-      selectedId = UserId("3"),
-      isBusy = true,
-    ),
-    TransferOwnership(
-      PREVIEW_AVAILABLE,
-      losesAccess = false,
-      selectedId = UserId("3"),
-      failure = ChangeFailure(NewUserNotFound),
-    ),
-    TransferOwnership(persistentListOf(), losesAccess = false),
+    "Default" to TransferOwnership(PREVIEW_AVAILABLE, losesAccess = false),
+    "Loses access" to
+      TransferOwnership(PREVIEW_AVAILABLE, losesAccess = true, selectedId = UserId("3")),
+    "Busy" to
+      TransferOwnership(
+        PREVIEW_AVAILABLE,
+        losesAccess = false,
+        selectedId = UserId("3"),
+        isBusy = true,
+      ),
+    "Failure" to
+      TransferOwnership(
+        PREVIEW_AVAILABLE,
+        losesAccess = false,
+        selectedId = UserId("3"),
+        failure = ChangeFailure(NewUserNotFound),
+      ),
+    "No users" to TransferOwnership(persistentListOf(), losesAccess = false),
   )
 
 private val PREVIEW_AVAILABLE =

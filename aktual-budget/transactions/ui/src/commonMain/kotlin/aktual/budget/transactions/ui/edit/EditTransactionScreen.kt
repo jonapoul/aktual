@@ -701,24 +701,29 @@ private val PREVIEW_NEW =
 
 private class EditTransactionStateProvider :
   ColorParamsProvider<EditTransactionState>(
-    Loading,
-    NotFound,
-    previewLoaded(TRANSACTION_1),
-    previewLoaded(TRANSACTION_1, previewForm(TRANSACTION_1, hasChanges = true)),
-    previewLoaded(TRANSACTION_1, previewForm(TRANSACTION_1, hasChanges = true))
-      .copy(changedElsewhere = Conflicting),
-    previewLoaded(TRANSACTION_1, previewForm(TRANSACTION_1, hasChanges = true))
-      .copy(changedElsewhere = Deleted),
-    previewLoaded(
-      TRANSACTION_TRANSFER.copy(notes = null),
-      previewForm(TRANSACTION_TRANSFER.copy(notes = null), reconciled = true),
-    ),
-    previewLoaded(TRANSACTION_OFF_BUDGET, previewForm(TRANSACTION_OFF_BUDGET, cleared = false)),
-    previewLoaded(TRANSACTION_SPLIT_UNBALANCED, PREVIEW_SPLIT_FORM),
-    EditTransactionState.Loaded(
-      saved = null,
-      mode = TransactionEditMode.Create(PREVIEW_NEW),
-    ),
-    NoAccounts,
-    NoCategories,
+    "Loading" to Loading,
+    "Not found" to NotFound,
+    "Loaded" to previewLoaded(TRANSACTION_1),
+    "Changed" to previewLoaded(TRANSACTION_1, previewForm(TRANSACTION_1, hasChanges = true)),
+    "Conflicting" to
+      previewLoaded(TRANSACTION_1, previewForm(TRANSACTION_1, hasChanges = true))
+        .copy(changedElsewhere = Conflicting),
+    "Deleted" to
+      previewLoaded(TRANSACTION_1, previewForm(TRANSACTION_1, hasChanges = true))
+        .copy(changedElsewhere = Deleted),
+    "Reconciled transfer" to
+      previewLoaded(
+        TRANSACTION_TRANSFER.copy(notes = null),
+        previewForm(TRANSACTION_TRANSFER.copy(notes = null), reconciled = true),
+      ),
+    "Off budget" to
+      previewLoaded(TRANSACTION_OFF_BUDGET, previewForm(TRANSACTION_OFF_BUDGET, cleared = false)),
+    "Unbalanced split" to previewLoaded(TRANSACTION_SPLIT_UNBALANCED, PREVIEW_SPLIT_FORM),
+    "Create" to
+      EditTransactionState.Loaded(
+        saved = null,
+        mode = TransactionEditMode.Create(PREVIEW_NEW),
+      ),
+    "No accounts" to NoAccounts,
+    "No categories" to NoCategories,
   )

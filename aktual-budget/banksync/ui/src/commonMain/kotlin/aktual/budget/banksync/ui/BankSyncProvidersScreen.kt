@@ -303,8 +303,8 @@ internal val PreviewLoaded =
 
 private class BankSyncProvidersStateProvider :
   ColorParamsProvider<BankSyncProvidersState>(
-    PreviewLoaded,
-    PreviewLoaded.copy(resetting = GoCardless),
-    NoServer,
-    ApiKeySession,
+    "Loaded" to PreviewLoaded,
+    "Resetting" to PreviewLoaded.copy(resetting = GoCardless),
+    "No server" to NoServer,
+    "API key session" to ApiKeySession,
   )

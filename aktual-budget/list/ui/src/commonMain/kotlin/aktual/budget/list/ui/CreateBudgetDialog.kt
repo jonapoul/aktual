@@ -203,9 +203,9 @@ private data class PreviewParams(
 
 private class CreateBudgetDialogProvider :
   ColorParamsProvider<PreviewParams>(
-    PreviewParams("My Finances 1", Idle, syncWithServer = true),
-    PreviewParams("My Finances", Idle),
-    PreviewParams("Household", Failed),
+    "Sync with server" to PreviewParams("My Finances 1", Idle, syncWithServer = true),
+    "Idle" to PreviewParams("My Finances", Idle),
+    "Failed" to PreviewParams("Household", Failed),
   )
 
 @Preview
@@ -216,6 +216,6 @@ private fun PreviewUploadFailedDialog(
 
 private class UploadFailedDialogProvider :
   ColorParamsProvider<UploadResult.Failure>(
-    UploadResult.Rejected("file-has-new-key"),
-    UploadResult.Unreachable,
+    "Rejected" to UploadResult.Rejected("file-has-new-key"),
+    "Unreachable" to UploadResult.Unreachable,
   )

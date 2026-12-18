@@ -393,19 +393,23 @@ private val ALL_METHODS = (LoginMethod.entries - LoginMethod.Unknown).toImmutabl
 
 private class LoginScaffoldProvider :
   ColorParamsProvider<LoginScaffoldParams>(
-    LoginScaffoldParams(password = Empty, isLoading = false),
-    LoginScaffoldParams(password = Empty, sessionEnded = true, serverStatus = Unreachable),
-    LoginScaffoldParams(
-      password = Dummy,
-      isLoading = true,
-      loginFailure = InvalidPassword,
-    ),
-    LoginScaffoldParams(loginMethods = ALL_METHODS, selectedLoginMethod = LoginMethod.Password),
-    LoginScaffoldParams(
-      loginMethods = ALL_METHODS,
-      selectedLoginMethod = Header,
-      isLoading = true,
-    ),
-    LoginScaffoldParams(loginMethods = ALL_METHODS, selectedLoginMethod = OpenId),
-    LoginScaffoldParams(loginMethods = ALL_METHODS, selectedLoginMethod = ApiKey),
+    "Empty" to LoginScaffoldParams(password = Empty, isLoading = false),
+    "Session ended" to
+      LoginScaffoldParams(password = Empty, sessionEnded = true, serverStatus = Unreachable),
+    "Loading with failure" to
+      LoginScaffoldParams(
+        password = Dummy,
+        isLoading = true,
+        loginFailure = InvalidPassword,
+      ),
+    "Password" to
+      LoginScaffoldParams(loginMethods = ALL_METHODS, selectedLoginMethod = LoginMethod.Password),
+    "Header loading" to
+      LoginScaffoldParams(
+        loginMethods = ALL_METHODS,
+        selectedLoginMethod = Header,
+        isLoading = true,
+      ),
+    "OpenID" to LoginScaffoldParams(loginMethods = ALL_METHODS, selectedLoginMethod = OpenId),
+    "API key" to LoginScaffoldParams(loginMethods = ALL_METHODS, selectedLoginMethod = ApiKey),
   )

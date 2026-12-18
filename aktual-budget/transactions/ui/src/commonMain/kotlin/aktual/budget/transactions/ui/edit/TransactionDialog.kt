@@ -330,17 +330,19 @@ private fun PreviewUnusedPayeesDialog(
 
 private class UnusedPayeesProvider :
   ColorParamsProvider<UnusedPayees>(
-    UnusedPayees(
-      payees = persistentListOf(EntityOption(PayeeId("kroger-1"), "KROGER #123")),
-      target = EntityOption(PayeeId("kroger"), "Kroger"),
-    ),
-    UnusedPayees(
-      payees =
-        persistentListOf(
-          EntityOption(PayeeId("kroger-1"), "KROGER #123"),
-          EntityOption(PayeeId("kroger-2"), "KROGER #456"),
-          EntityOption(PayeeId("kroger-3"), "Kroger Fuel"),
-        ),
-      target = EntityOption(PayeeId("kroger"), "Kroger"),
-    ),
+    "One" to
+      UnusedPayees(
+        payees = persistentListOf(EntityOption(PayeeId("kroger-1"), "KROGER #123")),
+        target = EntityOption(PayeeId("kroger"), "Kroger"),
+      ),
+    "Many" to
+      UnusedPayees(
+        payees =
+          persistentListOf(
+            EntityOption(PayeeId("kroger-1"), "KROGER #123"),
+            EntityOption(PayeeId("kroger-2"), "KROGER #456"),
+            EntityOption(PayeeId("kroger-3"), "Kroger Fuel"),
+          ),
+        target = EntityOption(PayeeId("kroger"), "Kroger"),
+      ),
   )

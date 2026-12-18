@@ -346,25 +346,27 @@ private val PREVIEW_GROUPS =
 
 private class CategoryDialogProvider :
   ColorParamsProvider<CategoryDialog>(
-    CategoryDialog.Add(PREVIEW_GROUPS),
-    CategoryDialog.Add(PREVIEW_GROUPS, Duplicate),
-    CategoryDialog.Rename(CategoryTarget.Group(PREVIEW_GROUP, PREVIEW_GROUP_NAME)),
-    CategoryDialog.Delete(
-      target = CategoryTarget.Category(CategoryId("food"), "Food"),
-      transfer = NotNeeded,
-    ),
-    CategoryDialog.Delete(
-      target = CategoryTarget.Group(PREVIEW_GROUP, PREVIEW_GROUP_NAME),
-      transfer =
-        Transfer.Needed(
-          persistentListOf(
-            TransferGroup(
-              "Bills",
-              persistentListOf(TransferCategory(CategoryId("rent"), "Rent")),
+    "Add" to CategoryDialog.Add(PREVIEW_GROUPS),
+    "Add duplicate" to CategoryDialog.Add(PREVIEW_GROUPS, Duplicate),
+    "Rename" to CategoryDialog.Rename(CategoryTarget.Group(PREVIEW_GROUP, PREVIEW_GROUP_NAME)),
+    "Delete" to
+      CategoryDialog.Delete(
+        target = CategoryTarget.Category(CategoryId("food"), "Food"),
+        transfer = NotNeeded,
+      ),
+    "Delete with transfer" to
+      CategoryDialog.Delete(
+        target = CategoryTarget.Group(PREVIEW_GROUP, PREVIEW_GROUP_NAME),
+        transfer =
+          Transfer.Needed(
+            persistentListOf(
+              TransferGroup(
+                "Bills",
+                persistentListOf(TransferCategory(CategoryId("rent"), "Rent")),
+              ),
             ),
           ),
-        ),
-    ),
+      ),
   )
 
 @Preview

@@ -59,24 +59,14 @@ const val MY_PHONE_HEIGHT_DP = 1140 // 2280px * 160 / 400dpi
 const val MY_MONITOR_HEIGHT_DP = 1920 // 1440px * 160 / 111dpi
 const val MY_MONITOR_WIDTH_DP = 3413 // 2560px × 160 / 111dpi
 
-open class PreviewParameters<T>(protected val data: List<T>) : PreviewParameterProvider<T> {
-  private var labels = emptyList<String>()
-  override val values: Sequence<T>
-    get() = data.asSequence()
-
-  constructor(vararg values: T) : this(values.toList())
-
-  constructor(vararg values: Pair<String, T>) : this(values.map { it.second }) {
-    labels = values.map { it.first }
-  }
-
-  override fun getDisplayName(index: Int): String? =
-    labels.getOrNull(index) ?: data[index]?.toString()
-}
-
 @Immutable data class ColorParams<T>(val colors: DefaultColors, val data: T)
 
+/**
+ * Previews each value in every default color scheme. Pass `"label" to value` pairs, or a [Map], to
+ * name the previews instead of using [toString]
+ */
 open class ColorParamsProvider<T>(collection: List<T>) : PreviewParameterProvider<ColorParams<T>> {
+  private var labels = emptyList<String>()
   private val all: List<ColorParams<T>> = collection.flatMap { data ->
     Colors.Defaults.map { type -> ColorParams(type, data) }
   }
@@ -86,8 +76,19 @@ open class ColorParamsProvider<T>(collection: List<T>) : PreviewParameterProvide
 
   constructor(vararg values: T) : this(values.toList())
 
+  constructor(vararg values: Pair<String, T>) : this(values.map { it.second }) {
+    labels = values.map { it.first }
+  }
+
+  constructor(values: Map<String, T>) : this(values.values.toList()) {
+    labels = values.keys.toList()
+  }
+
   override fun getDisplayName(index: Int): String? =
-    all.getOrNull(index)?.let { params -> "${prefix(params.colors)}: ${params.data}" }
+    all.getOrNull(index)?.let { params ->
+      val label = labels.getOrNull(index / Colors.Defaults.size) ?: params.data
+      "${prefix(params.colors)}: $label"
+    }
 
   private fun prefix(colors: DefaultColors): String =
     when (colors) {
@@ -97,7 +98,14 @@ open class ColorParamsProvider<T>(collection: List<T>) : PreviewParameterProvide
     }
 }
 
-class ColorParameters : PreviewParameters<Colors>(Colors.Defaults.toList())
+class ColorParameters : PreviewParameterProvider<Colors> {
+  private val colors = Colors.Defaults.toList()
+
+  override val values: Sequence<Colors>
+    get() = colors.asSequence()
+
+  override fun getDisplayName(index: Int): String? = colors.getOrNull(index)?.toString()
+}
 
 class BooleanColorParameters : ColorParamsProvider<Boolean>(true, false)
 

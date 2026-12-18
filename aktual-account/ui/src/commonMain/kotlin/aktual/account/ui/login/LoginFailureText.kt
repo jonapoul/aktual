@@ -40,10 +40,10 @@ private fun PreviewLoginFailureText(
 
 private class LoginFailureProvider :
   ColorParamsProvider<LoginResult.Failure>(
-    LoginResult.InvalidPassword,
-    LoginResult.InvalidApiKey,
-    LoginResult.TokenExpired,
-    LoginResult.HttpFailure(code = 404, message = "Resource not found"),
-    LoginResult.NetworkFailure(reason = "Network problem"),
-    LoginResult.OtherFailure("Something broke"),
+    "Invalid password" to LoginResult.InvalidPassword,
+    "Invalid API key" to LoginResult.InvalidApiKey,
+    "Token expired" to LoginResult.TokenExpired,
+    "HTTP failure" to LoginResult.HttpFailure(code = 404, message = "Resource not found"),
+    "Network failure" to LoginResult.NetworkFailure(reason = "Network problem"),
+    "Other failure" to LoginResult.OtherFailure("Something broke"),
   )

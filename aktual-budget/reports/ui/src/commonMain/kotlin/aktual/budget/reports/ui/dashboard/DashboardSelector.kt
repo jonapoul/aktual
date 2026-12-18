@@ -134,6 +134,6 @@ internal val PREVIEW_PAGES =
 
 private class DashboardSelectorItemsProvider :
   ColorParamsProvider<ImmutableList<DashboardPage>>(
-    PREVIEW_PAGES,
-    persistentListOf(PREVIEW_PAGES[0]),
+    "Many" to PREVIEW_PAGES,
+    "One" to persistentListOf(PREVIEW_PAGES[0]),
   )

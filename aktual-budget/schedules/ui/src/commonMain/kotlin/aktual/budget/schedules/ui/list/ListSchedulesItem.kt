@@ -212,9 +212,9 @@ private fun PreviewListItem(
 
 private class SchedulesProvider :
   ColorParamsProvider<Schedule>(
-    ListSchedulesPreview.scheduleA,
-    ListSchedulesPreview.scheduleB,
-    ListSchedulesPreview.scheduleCompleted,
+    "Schedule A" to ListSchedulesPreview.scheduleA,
+    "Schedule B" to ListSchedulesPreview.scheduleB,
+    "Completed" to ListSchedulesPreview.scheduleCompleted,
   )
 
 @Preview

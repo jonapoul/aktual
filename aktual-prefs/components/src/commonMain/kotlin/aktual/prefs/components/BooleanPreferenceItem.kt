@@ -82,24 +82,27 @@ private data class BooleanPreferenceItemParams(
 
 private class BooleanPreferenceItemProvider :
   ColorParamsProvider<BooleanPreferenceItemParams>(
-    BooleanPreferenceItemParams(
-      value = true,
-      title = "Change the doodad",
-      subtitle =
-        "When you change this setting, the doodad will update. This might also affect the thingybob.",
-      icon = AktualIcons.InformationOutline,
-    ),
-    BooleanPreferenceItemParams(
-      value = false,
-      title = "This one has no subtitle and no icon",
-      subtitle = null,
-      icon = null,
-    ),
-    BooleanPreferenceItemParams(
-      value = true,
-      title = "Disabled preference",
-      subtitle = "This item is disabled and should appear subdued",
-      icon = AktualIcons.InformationOutline,
-      enabled = false,
-    ),
+    "Full" to
+      BooleanPreferenceItemParams(
+        value = true,
+        title = "Change the doodad",
+        subtitle =
+          "When you change this setting, the doodad will update. This might also affect the thingybob.",
+        icon = AktualIcons.InformationOutline,
+      ),
+    "Plain" to
+      BooleanPreferenceItemParams(
+        value = false,
+        title = "This one has no subtitle and no icon",
+        subtitle = null,
+        icon = null,
+      ),
+    "Disabled" to
+      BooleanPreferenceItemParams(
+        value = true,
+        title = "Disabled preference",
+        subtitle = "This item is disabled and should appear subdued",
+        icon = AktualIcons.InformationOutline,
+        enabled = false,
+      ),
   )

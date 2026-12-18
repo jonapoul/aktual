@@ -982,11 +982,11 @@ private fun PreviewEditScheduleScaffold(
 
 private class EditScheduleStateProvider :
   ColorParamsProvider<EditScheduleState>(
-    PreviewLoaded,
-    PreviewDirty,
-    PreviewDirty.copy(isWorking = true),
-    PreviewNew,
-    PreviewOnce,
-    Loading,
-    NotFound,
+    "Loaded" to PreviewLoaded,
+    "Dirty" to PreviewDirty,
+    "Working" to PreviewDirty.copy(isWorking = true),
+    "New" to PreviewNew,
+    "Once" to PreviewOnce,
+    "Loading" to Loading,
+    "Not found" to NotFound,
   )

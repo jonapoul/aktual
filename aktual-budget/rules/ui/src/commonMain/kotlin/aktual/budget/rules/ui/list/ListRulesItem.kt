@@ -287,10 +287,10 @@ private data class ListRulesItemParams(
 
 private class ListRulesItemProvider :
   ColorParamsProvider<ListRulesItemParams>(
-    ListRulesItemParams(item = PreviewRule1),
-    ListRulesItemParams(item = PreviewRule2),
-    ListRulesItemParams(item = PreviewRule1, isOpen = true),
-    ListRulesItemParams(item = PreviewRule1, isLoadingNames = true),
+    "Rule 1" to ListRulesItemParams(item = PreviewRule1),
+    "Rule 2" to ListRulesItemParams(item = PreviewRule2),
+    "Open" to ListRulesItemParams(item = PreviewRule1, isOpen = true),
+    "Loading names" to ListRulesItemParams(item = PreviewRule1, isLoadingNames = true),
   )
 
 @Preview

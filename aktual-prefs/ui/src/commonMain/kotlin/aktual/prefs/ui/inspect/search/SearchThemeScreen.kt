@@ -140,15 +140,16 @@ private data class SearchThemeParams(val query: String, val state: SearchThemeSt
 
 private class SearchThemeScaffoldProvider :
   ColorParamsProvider<SearchThemeParams>(
-    SearchThemeParams(query = "", state = NoQuery),
-    SearchThemeParams(query = "xyz", state = NoResults),
-    SearchThemeParams(
-      query = "page",
-      state =
-        Results(
-          query = "page",
-          properties =
-            LightColors.properties().filter { "page" in it.name.lowercase() }.toImmutableList(),
-        ),
-    ),
+    "No query" to SearchThemeParams(query = "", state = NoQuery),
+    "No results" to SearchThemeParams(query = "xyz", state = NoResults),
+    "Results" to
+      SearchThemeParams(
+        query = "page",
+        state =
+          Results(
+            query = "page",
+            properties =
+              LightColors.properties().filter { "page" in it.name.lowercase() }.toImmutableList(),
+          ),
+      ),
   )

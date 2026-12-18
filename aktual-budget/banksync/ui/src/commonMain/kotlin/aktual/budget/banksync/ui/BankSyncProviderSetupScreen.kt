@@ -359,11 +359,12 @@ private fun previewState(
 
 private class BankSyncProviderSetupStateProvider :
   ColorParamsProvider<BankSyncProviderSetupState>(
-    previewState(GoCardless),
-    previewState(GoCardless, isSaving = true),
-    previewState(PluggyAi, error = NotAdmin),
-    previewState(
-      EnableBanking,
-      redirectUrl = "http://192.168.1.10:5006/enablebanking/auth_callback",
-    ),
+    "GoCardless" to previewState(GoCardless),
+    "Saving" to previewState(GoCardless, isSaving = true),
+    "Not admin" to previewState(PluggyAi, error = NotAdmin),
+    "Enable Banking" to
+      previewState(
+        EnableBanking,
+        redirectUrl = "http://192.168.1.10:5006/enablebanking/auth_callback",
+      ),
   )

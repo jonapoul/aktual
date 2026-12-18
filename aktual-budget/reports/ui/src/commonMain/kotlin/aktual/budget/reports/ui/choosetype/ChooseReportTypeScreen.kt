@@ -278,6 +278,6 @@ private data class ChooseReportTypeScaffoldParams(val dialog: ChooseReportTypeDi
 
 private class ChooseReportTypeScaffoldParameters :
   ColorParamsProvider<ChooseReportTypeScaffoldParams>(
-    ChooseReportTypeScaffoldParams(dialog = null),
-    ChooseReportTypeScaffoldParams(dialog = UnsupportedType),
+    "Default" to ChooseReportTypeScaffoldParams(dialog = null),
+    "Unsupported" to ChooseReportTypeScaffoldParams(dialog = UnsupportedType),
   )

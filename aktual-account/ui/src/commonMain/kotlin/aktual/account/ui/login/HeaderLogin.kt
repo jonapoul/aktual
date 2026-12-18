@@ -111,6 +111,6 @@ private data class HeaderLoginParams(
 
 private class HeaderLoginProvider :
   ColorParamsProvider<HeaderLoginParams>(
-    HeaderLoginParams(isLoading = true, hasFailure = false),
-    HeaderLoginParams(isLoading = false, hasFailure = true),
+    "Loading" to HeaderLoginParams(isLoading = true, hasFailure = false),
+    "Failure" to HeaderLoginParams(isLoading = false, hasFailure = true),
   )

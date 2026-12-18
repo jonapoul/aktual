@@ -133,10 +133,12 @@ private fun PreviewReconcilingBanner(
 
 private class ReconcilingBannerProvider :
   ColorParamsProvider<Reconciling>(
-    Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE, toLock = 3L),
-    Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE, toLock = 0L),
-    Reconciling(target = PREVIEW_ABOVE, cleared = PREVIEW_BALANCE, toLock = 3L),
-    Reconciling(target = PREVIEW_BELOW, cleared = PREVIEW_BALANCE, toLock = 3L, isBusy = true),
+    "Balanced" to Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE, toLock = 3L),
+    "Nothing to lock" to
+      Reconciling(target = PREVIEW_BALANCE, cleared = PREVIEW_BALANCE, toLock = 0L),
+    "Above" to Reconciling(target = PREVIEW_ABOVE, cleared = PREVIEW_BALANCE, toLock = 3L),
+    "Below busy" to
+      Reconciling(target = PREVIEW_BELOW, cleared = PREVIEW_BALANCE, toLock = 3L, isBusy = true),
   )
 
 private val PREVIEW_ABOVE = Amount(3500.00)

@@ -187,10 +187,10 @@ private data class BootstrapParams(
 
 private class BootstrapProvider :
   ColorParamsProvider<BootstrapParams>(
-    BootstrapParams(password1 = Empty, password2 = Empty, canSubmit = false),
-    BootstrapParams(),
-    BootstrapParams(state = Loading),
-    BootstrapParams(state = PasswordsDontMatch),
-    BootstrapParams(state = AlreadyBootstrapped),
-    BootstrapParams(state = NetworkFailure),
+    "Empty" to BootstrapParams(password1 = Empty, password2 = Empty, canSubmit = false),
+    "Filled" to BootstrapParams(),
+    "Loading" to BootstrapParams(state = Loading),
+    "Passwords differ" to BootstrapParams(state = PasswordsDontMatch),
+    "Already bootstrapped" to BootstrapParams(state = AlreadyBootstrapped),
+    "Network failure" to BootstrapParams(state = NetworkFailure),
   )

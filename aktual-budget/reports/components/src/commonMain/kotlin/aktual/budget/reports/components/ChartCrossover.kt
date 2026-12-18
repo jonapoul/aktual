@@ -234,12 +234,13 @@ private data class CrossoverChartParams(val data: CrossoverData, val compact: Bo
 
 private class CrossoverChartProvider :
   ColorParamsProvider<CrossoverChartParams>(
-    CrossoverChartParams(PREVIEW_CROSSOVER_DATA, compact = true),
-    CrossoverChartParams(PREVIEW_CROSSOVER_DATA, compact = false),
-    CrossoverChartParams(
-      PREVIEW_CROSSOVER_DATA.copy(crossover = null, yearsToRetire = null),
-      compact = true,
-    ),
+    "Compact" to CrossoverChartParams(PREVIEW_CROSSOVER_DATA, compact = true),
+    "Full" to CrossoverChartParams(PREVIEW_CROSSOVER_DATA, compact = false),
+    "No crossover" to
+      CrossoverChartParams(
+        PREVIEW_CROSSOVER_DATA.copy(crossover = null, yearsToRetire = null),
+        compact = true,
+      ),
   )
 
 private fun datum(income: Double, expenses: Double, nestEgg: Double, adjusted: Double? = null) =

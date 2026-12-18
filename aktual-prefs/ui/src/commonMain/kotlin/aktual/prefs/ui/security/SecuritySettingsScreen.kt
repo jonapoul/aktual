@@ -171,24 +171,26 @@ private fun PreviewSecuritySettingsScaffold(
 
 private class SecuritySettingsProvider :
   ColorParamsProvider<SecuritySettingsState>(
-    SecuritySettingsState(
-      appLockEnabled = BooleanPreference(true),
-      appLockTimeout = ListPreference(Minutes1),
-      hidePreviewInAppSwitcher = BooleanPreference(true, enabled = false),
-      autoSavePayeeLocations = BooleanPreference(true),
-      lookUpPayeeAddresses = BooleanPreference(false),
-      isLocationSupported = true,
-      hasLocationPermission = true,
-      isScreenLockAvailable = true,
-    ),
-    SecuritySettingsState(
-      appLockEnabled = BooleanPreference(false, enabled = false),
-      appLockTimeout = ListPreference(Immediately, enabled = false),
-      hidePreviewInAppSwitcher = BooleanPreference(false),
-      autoSavePayeeLocations = BooleanPreference(true, enabled = false),
-      lookUpPayeeAddresses = BooleanPreference(true),
-      isLocationSupported = true,
-      hasLocationPermission = false,
-      isScreenLockAvailable = false,
-    ),
+    "Enabled" to
+      SecuritySettingsState(
+        appLockEnabled = BooleanPreference(true),
+        appLockTimeout = ListPreference(Minutes1),
+        hidePreviewInAppSwitcher = BooleanPreference(true, enabled = false),
+        autoSavePayeeLocations = BooleanPreference(true),
+        lookUpPayeeAddresses = BooleanPreference(false),
+        isLocationSupported = true,
+        hasLocationPermission = true,
+        isScreenLockAvailable = true,
+      ),
+    "Disabled" to
+      SecuritySettingsState(
+        appLockEnabled = BooleanPreference(false, enabled = false),
+        appLockTimeout = ListPreference(Immediately, enabled = false),
+        hidePreviewInAppSwitcher = BooleanPreference(false),
+        autoSavePayeeLocations = BooleanPreference(true, enabled = false),
+        lookUpPayeeAddresses = BooleanPreference(true),
+        isLocationSupported = true,
+        hasLocationPermission = false,
+        isScreenLockAvailable = false,
+      ),
   )

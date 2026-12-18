@@ -361,8 +361,8 @@ private data class MonteCarloChartParams(val data: MonteCarloData, val compact: 
 
 private class MonteCarloChartProvider :
   ColorParamsProvider<MonteCarloChartParams>(
-    MonteCarloChartParams(PREVIEW_MONTE_CARLO_DATA, compact = true),
-    MonteCarloChartParams(PREVIEW_MONTE_CARLO_DATA, compact = false),
+    "Compact" to MonteCarloChartParams(PREVIEW_MONTE_CARLO_DATA, compact = true),
+    "Full" to MonteCarloChartParams(PREVIEW_MONTE_CARLO_DATA, compact = false),
   )
 
 // A fan that widens and drifts down over 30 years, like the default plan

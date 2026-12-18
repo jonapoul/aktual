@@ -217,16 +217,18 @@ private data class SearchPayeeLocationsParams(
 
 private class SearchPayeeLocationsProvider :
   ColorParamsProvider<SearchPayeeLocationsParams>(
-    SearchPayeeLocationsParams(query = "", state = NoQuery),
-    SearchPayeeLocationsParams(query = "t", state = Loading),
-    SearchPayeeLocationsParams(query = "xyz", state = NoResults),
-    SearchPayeeLocationsParams(query = "t", state = Failure("Database connection lost")),
-    SearchPayeeLocationsParams(
-      query = "tes",
-      state =
-        Results(
-          query = "tes",
-          locations = persistentListOf(PayeeLocationsPreview.tesco, PayeeLocationsPreview.noDate),
-        ),
-    ),
+    "No query" to SearchPayeeLocationsParams(query = "", state = NoQuery),
+    "Loading" to SearchPayeeLocationsParams(query = "t", state = Loading),
+    "No results" to SearchPayeeLocationsParams(query = "xyz", state = NoResults),
+    "Failure" to
+      SearchPayeeLocationsParams(query = "t", state = Failure("Database connection lost")),
+    "Results" to
+      SearchPayeeLocationsParams(
+        query = "tes",
+        state =
+          Results(
+            query = "tes",
+            locations = persistentListOf(PayeeLocationsPreview.tesco, PayeeLocationsPreview.noDate),
+          ),
+      ),
   )

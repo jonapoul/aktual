@@ -377,17 +377,18 @@ internal val PREVIEW_ATTENTION =
 
 private class AttentionCardStateProvider :
   ColorParamsProvider<AttentionCardState>(
-    PREVIEW_ATTENTION,
-    Loaded(persistentListOf(AttentionItem.Uncategorised(count = 1))),
-    Loaded(
-      persistentListOf(
-        AttentionItem.SyncFailedMany(count = 4),
-        AttentionItem.OverdueSchedules(count = 3),
+    "Loaded" to PREVIEW_ATTENTION,
+    "One item" to Loaded(persistentListOf(AttentionItem.Uncategorised(count = 1))),
+    "Two items" to
+      Loaded(
+        persistentListOf(
+          AttentionItem.SyncFailedMany(count = 4),
+          AttentionItem.OverdueSchedules(count = 3),
+        ),
       ),
-    ),
-    Empty,
-    Loading,
-    Failed,
+    "Empty" to Empty,
+    "Loading" to Loading,
+    "Failed" to Failed,
   )
 
 private class OverspentProvider : ColorParamsProvider<AttentionItem.Overspent>(PREVIEW_OVERSPENT)

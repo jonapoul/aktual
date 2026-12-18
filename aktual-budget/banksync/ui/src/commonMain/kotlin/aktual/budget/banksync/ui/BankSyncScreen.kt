@@ -314,11 +314,11 @@ private fun PreviewBankSyncScaffold(
 
 private class BankSyncStateProvider :
   ColorParamsProvider<BankSyncState>(
-    BankSyncPreview.success,
-    BankSyncPreview.syncing,
-    BankSyncPreview.unlinkedOnly,
-    Empty(canSync = true),
-    Empty(),
-    Loading,
-    Failure("Some problem happened"),
+    "Success" to BankSyncPreview.success,
+    "Syncing" to BankSyncPreview.syncing,
+    "Unlinked only" to BankSyncPreview.unlinkedOnly,
+    "Empty can sync" to Empty(canSync = true),
+    "Empty" to Empty(),
+    "Loading" to Loading,
+    "Failure" to Failure("Some problem happened"),
   )

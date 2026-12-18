@@ -302,14 +302,15 @@ private data class SchedulePickerPreview(
 
 private class SchedulePickerProvider :
   ColorParamsProvider<SchedulePickerPreview>(
-    SchedulePickerPreview(PREVIEW_SCHEDULES, selected = PREVIEW_SCHEDULES[1].id),
-    SchedulePickerPreview(PREVIEW_SCHEDULES, statuses = persistentSetOf(Due)),
-    SchedulePickerPreview(
-      PREVIEW_SCHEDULES,
-      statuses = persistentSetOf(Completed),
-    ),
-    SchedulePickerPreview(PREVIEW_SCHEDULES, query = "Insurance"),
-    SchedulePickerPreview(persistentListOf(), completed = persistentListOf()),
+    "Selected" to SchedulePickerPreview(PREVIEW_SCHEDULES, selected = PREVIEW_SCHEDULES[1].id),
+    "Due" to SchedulePickerPreview(PREVIEW_SCHEDULES, statuses = persistentSetOf(Due)),
+    "Completed" to
+      SchedulePickerPreview(
+        PREVIEW_SCHEDULES,
+        statuses = persistentSetOf(Completed),
+      ),
+    "Search" to SchedulePickerPreview(PREVIEW_SCHEDULES, query = "Insurance"),
+    "Empty" to SchedulePickerPreview(persistentListOf(), completed = persistentListOf()),
   )
 
 private val PREVIEW_SCHEDULE =

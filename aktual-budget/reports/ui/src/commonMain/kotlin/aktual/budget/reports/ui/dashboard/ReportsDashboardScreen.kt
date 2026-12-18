@@ -823,19 +823,22 @@ private data class ReportsDashboardScaffoldParams(
 
 private class ReportsDashboardScaffoldProvider :
   ColorParamsProvider<ReportsDashboardScaffoldParams>(
-    ReportsDashboardScaffoldParams(
-      pages =
-        persistentListOf(
-          DashboardPage(DashboardPageId("a"), "Main"),
-          DashboardPage(DashboardPageId("b"), "Savings"),
-        ),
-      items = PREVIEW_DASHBOARD_ITEMS,
-      chartData = PREVIEW_CASH_FLOW_DATA,
-    ),
-    ReportsDashboardScaffoldParams(
-      pages = persistentListOf(),
-      items = persistentListOf(),
-      chartData = null,
-    ),
-    ReportsDashboardScaffoldParams(pages = persistentListOf(), items = null, chartData = null),
+    "Loaded" to
+      ReportsDashboardScaffoldParams(
+        pages =
+          persistentListOf(
+            DashboardPage(DashboardPageId("a"), "Main"),
+            DashboardPage(DashboardPageId("b"), "Savings"),
+          ),
+        items = PREVIEW_DASHBOARD_ITEMS,
+        chartData = PREVIEW_CASH_FLOW_DATA,
+      ),
+    "Empty" to
+      ReportsDashboardScaffoldParams(
+        pages = persistentListOf(),
+        items = persistentListOf(),
+        chartData = null,
+      ),
+    "Loading" to
+      ReportsDashboardScaffoldParams(pages = persistentListOf(), items = null, chartData = null),
   )

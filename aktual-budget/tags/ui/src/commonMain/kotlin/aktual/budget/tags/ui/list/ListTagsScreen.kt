@@ -404,10 +404,10 @@ private fun TagSort.Field.label(): String =
 
 private class ListTagsStateProvider :
   ColorParamsProvider<ListTagsState>(
-    Success(tags = TagsPreview.all, sort = Default),
-    Empty,
-    Loading,
-    Failure("Database connection lost"),
+    "Success" to Success(tags = TagsPreview.all, sort = Default),
+    "Empty" to Empty,
+    "Loading" to Loading,
+    "Failure" to Failure("Database connection lost"),
   )
 
 @Preview

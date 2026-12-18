@@ -320,11 +320,13 @@ private data class CatalogPreferenceParams(val catalog: CatalogState, val isSele
 
 private class CatalogPreferenceProvider :
   ColorParamsProvider<CatalogPreferenceParams>(
-    CatalogPreferenceParams(CatalogState(PreviewItems, Idle), isSelectable = true),
-    CatalogPreferenceParams(CatalogState(PreviewItems, Idle), isSelectable = false),
-    CatalogPreferenceParams(Initial, isSelectable = true),
-    CatalogPreferenceParams(
-      CatalogState(PreviewItems, Failed),
-      isSelectable = true,
-    ),
+    "Selectable" to CatalogPreferenceParams(CatalogState(PreviewItems, Idle), isSelectable = true),
+    "Not selectable" to
+      CatalogPreferenceParams(CatalogState(PreviewItems, Idle), isSelectable = false),
+    "Initial" to CatalogPreferenceParams(Initial, isSelectable = true),
+    "Failed" to
+      CatalogPreferenceParams(
+        CatalogState(PreviewItems, Failed),
+        isSelectable = true,
+      ),
   )

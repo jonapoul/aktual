@@ -276,13 +276,16 @@ private data class NetWorthChartParams(
 
 private class NetWorthChartProvider :
   ColorParamsProvider<NetWorthChartParams>(
-    NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = true, private = false),
-    NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = true, private = true),
-    NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = false, private = false),
-    NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = false, private = true),
-    NetWorthChartParams(PREVIEW_NET_WORTH_STACKED, compact = true, private = false),
-    NetWorthChartParams(PREVIEW_NET_WORTH_STACKED, compact = false, private = false),
-    NetWorthChartParams(PREVIEW_NET_WORTH_STACKED, compact = false, private = true),
+    "Compact" to NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = true, private = false),
+    "Compact private" to
+      NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = true, private = true),
+    "Full" to NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = false, private = false),
+    "Full private" to NetWorthChartParams(PREVIEW_NET_WORTH_DATA, compact = false, private = true),
+    "Stacked compact" to
+      NetWorthChartParams(PREVIEW_NET_WORTH_STACKED, compact = true, private = false),
+    "Stacked" to NetWorthChartParams(PREVIEW_NET_WORTH_STACKED, compact = false, private = false),
+    "Stacked private" to
+      NetWorthChartParams(PREVIEW_NET_WORTH_STACKED, compact = false, private = true),
   )
 
 val PREVIEW_NET_WORTH_META =

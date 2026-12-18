@@ -485,19 +485,21 @@ private fun previewChoosing(
 
 private class LinkBankAccountStateProvider :
   ColorParamsProvider<LinkBankAccountState>(
-    previewChoosing(ExternalAccounts.Loaded(PreviewAccounts)),
-    previewChoosing(ExternalAccounts.Loaded(PreviewAccounts), isLinking = true),
-    previewChoosing(ExternalAccounts.Loaded(PreviewAccounts), target = LinkTarget.New()),
-    previewChoosing(Loading),
-    previewChoosing(ExternalAccounts.Failure("Invalid access token")),
-    previewLogin(),
-    previewLogin(accountType = Business),
-    previewLogin(banks = Loading),
-    previewLogin(banks = LoginBanks.Failure("Invalid secret")),
-    previewLogin(status = BankLoginStatus.Waiting("Monzo", link = "https://example.com")),
-    previewLogin(status = BankLoginStatus.Failed(cause = null, isTimeout = true)),
-    LinkBankAccountState.NoProviders(hasServer = true),
-    LinkBankAccountState.NoProviders(hasServer = false),
-    Loading,
-    LinkBankAccountState.Failure(cause = null),
+    "Choosing" to previewChoosing(ExternalAccounts.Loaded(PreviewAccounts)),
+    "Linking" to previewChoosing(ExternalAccounts.Loaded(PreviewAccounts), isLinking = true),
+    "New account" to
+      previewChoosing(ExternalAccounts.Loaded(PreviewAccounts), target = LinkTarget.New()),
+    "Accounts loading" to previewChoosing(Loading),
+    "Accounts failure" to previewChoosing(ExternalAccounts.Failure("Invalid access token")),
+    "Login" to previewLogin(),
+    "Login business" to previewLogin(accountType = Business),
+    "Banks loading" to previewLogin(banks = Loading),
+    "Banks failure" to previewLogin(banks = LoginBanks.Failure("Invalid secret")),
+    "Waiting" to
+      previewLogin(status = BankLoginStatus.Waiting("Monzo", link = "https://example.com")),
+    "Timed out" to previewLogin(status = BankLoginStatus.Failed(cause = null, isTimeout = true)),
+    "No providers" to LinkBankAccountState.NoProviders(hasServer = true),
+    "No server" to LinkBankAccountState.NoProviders(hasServer = false),
+    "Loading" to Loading,
+    "Failure" to LinkBankAccountState.Failure(cause = null),
   )

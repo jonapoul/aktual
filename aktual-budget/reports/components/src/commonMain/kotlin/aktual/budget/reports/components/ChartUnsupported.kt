@@ -109,11 +109,12 @@ private fun PreviewUnsupportedChart(
 
 private class UnsupportedChartProvider :
   ColorParamsProvider<UnsupportedData>(
-    UnsupportedData(reason = ReportType, type = Calendar, name = null),
-    UnsupportedData(
-      reason = InvalidMeta,
-      type = NetWorth,
-      name = "Net worth",
-      stackTrace = "SerializationException: Unexpected field",
-    ),
+    "Report type" to UnsupportedData(reason = ReportType, type = Calendar, name = null),
+    "Invalid meta" to
+      UnsupportedData(
+        reason = InvalidMeta,
+        type = NetWorth,
+        name = "Net worth",
+        stackTrace = "SerializationException: Unexpected field",
+      ),
   )

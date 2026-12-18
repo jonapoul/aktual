@@ -347,19 +347,20 @@ private object PreviewClock : Clock {
 @Suppress("MagicNumber")
 private class MetricsStateProvider :
   ColorParamsProvider<MetricsState>(
-    Loading,
-    Disconnected,
-    MetricsState.Failure("Something broke"),
-    MetricsState.Success(
-      memory =
-        GetMetricsResponse.Memory(
-          rss = 123.bytes,
-          heapTotal = 456.kB,
-          heapUsed = 789.MB,
-          external = 12.GB,
-          arrayBuffers = 34.TB,
-        ),
-      uptime = 123.days + 4.hours + 5.seconds + 678.milliseconds,
-      lastUpdate = Instant.fromEpochMilliseconds(1765211833825L), // Mon Dec 08 2025 16:37:13.825
-    ),
+    "Loading" to Loading,
+    "Disconnected" to Disconnected,
+    "Failure" to MetricsState.Failure("Something broke"),
+    "Success" to
+      MetricsState.Success(
+        memory =
+          GetMetricsResponse.Memory(
+            rss = 123.bytes,
+            heapTotal = 456.kB,
+            heapUsed = 789.MB,
+            external = 12.GB,
+            arrayBuffers = 34.TB,
+          ),
+        uptime = 123.days + 4.hours + 5.seconds + 678.milliseconds,
+        lastUpdate = Instant.fromEpochMilliseconds(1765211833825L), // Mon Dec 08 2025 16:37:13.825
+      ),
   )

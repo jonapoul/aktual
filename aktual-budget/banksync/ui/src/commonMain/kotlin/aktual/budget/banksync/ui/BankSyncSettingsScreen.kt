@@ -570,9 +570,9 @@ internal val PreviewEditing =
 
 private class BankSyncSettingsStateProvider :
   ColorParamsProvider<BankSyncSettingsState>(
-    PreviewEditing,
-    PreviewEditing.copy(fields = null, hasChanges = false),
-    PreviewEditing.copy(importTransactions = false),
-    Loading,
-    BankSyncSettingsState.Failure(cause = null),
+    "Editing" to PreviewEditing,
+    "No fields" to PreviewEditing.copy(fields = null, hasChanges = false),
+    "No import" to PreviewEditing.copy(importTransactions = false),
+    "Loading" to Loading,
+    "Failure" to BankSyncSettingsState.Failure(cause = null),
   )

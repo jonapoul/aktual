@@ -277,19 +277,21 @@ private fun PreviewThisMonthCard(
 
 private class ThisMonthCardStateProvider :
   ColorParamsProvider<ThisMonthCardState>(
-    PREVIEW_THIS_MONTH,
-    PREVIEW_THIS_MONTH.copy(toBudget = Zero),
-    PREVIEW_THIS_MONTH.copy(toBudget = Amount(-120.00), spent = Amount(2_310.40), daysLeft = 0),
-    Tracking(
-      month = YearMonth(2026, 4),
-      daysLeft = 1,
-      spent = Amount(1_184.50),
-      budgeted = Amount(2_100.00),
-      income = Amount(2_650.00),
-      incomeBudgeted = Amount(2_800.00),
-    ),
-    Loading,
-    Failed,
+    "Envelope" to PREVIEW_THIS_MONTH,
+    "Nothing to budget" to PREVIEW_THIS_MONTH.copy(toBudget = Zero),
+    "Overbudgeted" to
+      PREVIEW_THIS_MONTH.copy(toBudget = Amount(-120.00), spent = Amount(2_310.40), daysLeft = 0),
+    "Tracking" to
+      Tracking(
+        month = YearMonth(2026, 4),
+        daysLeft = 1,
+        spent = Amount(1_184.50),
+        budgeted = Amount(2_100.00),
+        income = Amount(2_650.00),
+        incomeBudgeted = Amount(2_800.00),
+      ),
+    "Loading" to Loading,
+    "Failed" to Failed,
   )
 
 internal val PREVIEW_THIS_MONTH =

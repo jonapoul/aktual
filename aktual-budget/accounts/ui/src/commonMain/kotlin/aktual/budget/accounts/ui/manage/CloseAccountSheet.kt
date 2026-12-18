@@ -351,13 +351,14 @@ private val previewReady =
 
 private class CloseAccountStateProvider :
   ColorParamsProvider<CloseAccountState>(
-    previewReady,
-    previewReady.copy(case = ZeroBalance, isLinked = false, canClose = true),
-    previewReady.copy(case = NoTransactions, isLinked = false, canClose = true),
+    "Ready" to previewReady,
+    "Zero balance" to previewReady.copy(case = ZeroBalance, isLinked = false, canClose = true),
+    "No transactions" to
+      previewReady.copy(case = NoTransactions, isLinked = false, canClose = true),
   )
 
 private class DeleteAccountStateProvider :
   ColorParamsProvider<CloseAccountState>(
-    previewReady,
-    previewReady.copy(transferCount = 0, isLinked = false, error = "Database is locked"),
+    "Ready" to previewReady,
+    "Error" to previewReady.copy(transferCount = 0, isLinked = false, error = "Database is locked"),
   )

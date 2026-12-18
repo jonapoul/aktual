@@ -251,15 +251,20 @@ private fun PreviewMonteCarloScaffold(
 
 private class MonteCarloScaffoldProvider :
   ColorParamsProvider<MonteCarloState>(
-    previewMonteCarloState(),
-    previewMonteCarloState(resultsView = Cashflow),
-    previewMonteCarloState(resultsView = Pots),
-    previewMonteCarloState(resultsView = Runs),
-    previewMonteCarloState(
-      collapsedSections =
-        persistentSetOf<MonteCarloSection>(Configuration, Depletion, MonteCarloSection.HowItWorks),
-    ),
-    Loading,
+    "Default" to previewMonteCarloState(),
+    "Cashflow" to previewMonteCarloState(resultsView = Cashflow),
+    "Pots" to previewMonteCarloState(resultsView = Pots),
+    "Runs" to previewMonteCarloState(resultsView = Runs),
+    "Collapsed" to
+      previewMonteCarloState(
+        collapsedSections =
+          persistentSetOf<MonteCarloSection>(
+            Configuration,
+            Depletion,
+            MonteCarloSection.HowItWorks,
+          ),
+      ),
+    "Loading" to Loading,
   )
 
 // Saving, leaving and collapsing wait for a field being edited to commit first

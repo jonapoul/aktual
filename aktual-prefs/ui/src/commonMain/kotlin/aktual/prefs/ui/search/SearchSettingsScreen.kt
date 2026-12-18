@@ -303,12 +303,13 @@ private data class SearchSettingsParams(val query: String, val state: SearchSett
 
 private class SearchSettingsScaffoldProvider :
   ColorParamsProvider<SearchSettingsParams>(
-    SearchSettingsParams(query = "", state = NoQuery),
-    SearchSettingsParams(query = "xyz", state = NoResults),
-    SearchSettingsParams(
-      query = "blur",
-      state = Results(query = "blur", settings = PreviewSearchResults),
-    ),
+    "No query" to SearchSettingsParams(query = "", state = NoQuery),
+    "No results" to SearchSettingsParams(query = "xyz", state = NoResults),
+    "Results" to
+      SearchSettingsParams(
+        query = "blur",
+        state = Results(query = "blur", settings = PreviewSearchResults),
+      ),
   )
 
 @PortraitPreview

@@ -184,30 +184,32 @@ private val savings = AccountGroupItem(AccountGroupId("savings"), "Savings")
 
 private class EditAccountStateProvider :
   ColorParamsProvider<EditAccountState>(
-    Editing(
-      name = "Current account",
-      notes = "Joint with Sam",
-      group = everyday.id,
-      groups = persistentListOf(everyday, savings),
-      offBudget = false,
-      balance = Zero,
-      transactionCount = 412,
-      duplicateName = null,
-      canSave = true,
-      isSaving = false,
-      saveError = null,
-    ),
-    Editing(
-      name = "Credit card",
-      notes = "",
-      group = null,
-      groups = persistentListOf(everyday),
-      offBudget = false,
-      balance = Zero,
-      transactionCount = 0,
-      duplicateName = "Credit card",
-      canSave = false,
-      isSaving = false,
-      saveError = "Database is locked",
-    ),
+    "Current account" to
+      Editing(
+        name = "Current account",
+        notes = "Joint with Sam",
+        group = everyday.id,
+        groups = persistentListOf(everyday, savings),
+        offBudget = false,
+        balance = Zero,
+        transactionCount = 412,
+        duplicateName = null,
+        canSave = true,
+        isSaving = false,
+        saveError = null,
+      ),
+    "Credit card" to
+      Editing(
+        name = "Credit card",
+        notes = "",
+        group = null,
+        groups = persistentListOf(everyday),
+        offBudget = false,
+        balance = Zero,
+        transactionCount = 0,
+        duplicateName = "Credit card",
+        canSave = false,
+        isSaving = false,
+        saveError = "Database is locked",
+      ),
   )

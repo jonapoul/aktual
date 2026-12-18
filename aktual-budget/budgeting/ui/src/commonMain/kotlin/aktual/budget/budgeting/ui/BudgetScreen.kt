@@ -697,13 +697,13 @@ private suspend fun SnackbarHostState.showTemplatesApplied(
 
 private class BudgetStateProvider :
   ColorParamsProvider<BudgetState>(
-    PREVIEW_ENVELOPE,
-    PREVIEW_ENVELOPE.withPreviewGoals(),
-    PREVIEW_TRACKING,
-    PREVIEW_TRACKING.withPreviewGoals(),
-    PREVIEW_EMPTY,
-    Loading,
-    Failed,
+    "Envelope" to PREVIEW_ENVELOPE,
+    "Envelope goals" to PREVIEW_ENVELOPE.withPreviewGoals(),
+    "Tracking" to PREVIEW_TRACKING,
+    "Tracking goals" to PREVIEW_TRACKING.withPreviewGoals(),
+    "Empty" to PREVIEW_EMPTY,
+    "Loading" to Loading,
+    "Failed" to Failed,
   )
 
 @PortraitPreview
@@ -717,11 +717,11 @@ private fun PreviewBudgetScaffold(
 
 private class BudgetColumnsProvider :
   ColorParamsProvider<BudgetState>(
-    previewColumns(count = 1),
-    previewColumns(count = 2),
-    previewColumns(count = 2).withPreviewGoals(),
-    previewColumns(count = 4),
-    previewColumns(count = 3, type = Tracking),
+    "One column" to previewColumns(count = 1),
+    "Two columns" to previewColumns(count = 2),
+    "Two columns goals" to previewColumns(count = 2).withPreviewGoals(),
+    "Four columns" to previewColumns(count = 4),
+    "Three columns tracking" to previewColumns(count = 3, type = Tracking),
   )
 
 @Preview(widthDp = 1440, heightDp = 900, locale = "en")

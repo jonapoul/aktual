@@ -469,8 +469,8 @@ private data class DashboardItemParams(val item: DashboardItem, val chartData: C
 
 private class ReportDashboardItemProvider :
   ColorParamsProvider<DashboardItemParams>(
-    DashboardItemParams(PREVIEW_DASHBOARD_ITEM_1, PREVIEW_CASH_FLOW_DATA),
-    DashboardItemParams(PREVIEW_DASHBOARD_ITEM_2, PREVIEW_NET_WORTH_DATA),
-    DashboardItemParams(PREVIEW_DASHBOARD_ITEM_3, PER_TRANSACTION_DATA),
-    DashboardItemParams(PREVIEW_DASHBOARD_ITEM_3, chartData = null),
+    "Cash flow" to DashboardItemParams(PREVIEW_DASHBOARD_ITEM_1, PREVIEW_CASH_FLOW_DATA),
+    "Net worth" to DashboardItemParams(PREVIEW_DASHBOARD_ITEM_2, PREVIEW_NET_WORTH_DATA),
+    "Summary" to DashboardItemParams(PREVIEW_DASHBOARD_ITEM_3, PER_TRANSACTION_DATA),
+    "No data" to DashboardItemParams(PREVIEW_DASHBOARD_ITEM_3, chartData = null),
   )

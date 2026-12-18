@@ -241,14 +241,14 @@ private fun PreviewTransactionsTitleBar(
 
 private class TransactionsTitleBarProvider :
   ColorParamsProvider<LoadedAccount>(
-    AllAccounts,
-    Uncategorised,
-    Loading,
-    LoadedAccount.SpecificAccount(PREVIEW_ACCOUNT),
-    LoadedAccount.Group(OnBudget),
-    LoadedAccount.SpecificTag("groceries"),
-    LoadedAccount.SpecificCategory("Groceries", PREVIEW_MONTH),
-    LoadedAccount.Filtered("Groceries, Mar 26"),
+    "All accounts" to AllAccounts,
+    "Uncategorised" to Uncategorised,
+    "Loading" to Loading,
+    "Account" to LoadedAccount.SpecificAccount(PREVIEW_ACCOUNT),
+    "Group" to LoadedAccount.Group(OnBudget),
+    "Tag" to LoadedAccount.SpecificTag("groceries"),
+    "Category" to LoadedAccount.SpecificCategory("Groceries", PREVIEW_MONTH),
+    "Filtered" to LoadedAccount.Filtered("Groceries, Mar 26"),
   )
 
 private val PREVIEW_MONTH = YearMonth(2026, 10)

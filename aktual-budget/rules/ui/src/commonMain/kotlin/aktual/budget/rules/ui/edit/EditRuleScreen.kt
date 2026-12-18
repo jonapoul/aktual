@@ -633,13 +633,13 @@ private data class EditRuleStateParams(val state: EditRuleState, val mode: Mode 
 
 private class EditRuleStateProvider :
   ColorParamsProvider<EditRuleStateParams>(
-    EditRuleStateParams(Success(PREVIEW_RULE, isWorking = false)),
-    EditRuleStateParams(Success(PREVIEW_RULE, isWorking = false, hasChanges = true)),
-    EditRuleStateParams(Success(PREVIEW_RULE, isWorking = true, hasChanges = true)),
-    EditRuleStateParams(Success(PREVIEW_EMPTY_RULE, isWorking = false), mode = Create),
-    EditRuleStateParams(Success(PREVIEW_UNKNOWN_RULE, isWorking = false)),
-    EditRuleStateParams(Loading),
-    EditRuleStateParams(EditRuleState.OtherFailure("Something broke")),
+    "Saved" to EditRuleStateParams(Success(PREVIEW_RULE, isWorking = false)),
+    "Changed" to EditRuleStateParams(Success(PREVIEW_RULE, isWorking = false, hasChanges = true)),
+    "Working" to EditRuleStateParams(Success(PREVIEW_RULE, isWorking = true, hasChanges = true)),
+    "Create" to EditRuleStateParams(Success(PREVIEW_EMPTY_RULE, isWorking = false), mode = Create),
+    "Unknown" to EditRuleStateParams(Success(PREVIEW_UNKNOWN_RULE, isWorking = false)),
+    "Loading" to EditRuleStateParams(Loading),
+    "Failure" to EditRuleStateParams(EditRuleState.OtherFailure("Something broke")),
   )
 
 private val PREVIEW_RULE =

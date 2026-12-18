@@ -690,8 +690,8 @@ private val PreviewLocations =
 
 private class EditPayeeStateProvider :
   ColorParamsProvider<EditPayeeState>(
-    Loading,
-    Editing(PayeesPreview.tesco),
-    Editing(PayeesPreview.transfer),
-    Failure(cause = null),
+    "Loading" to Loading,
+    "Payee" to Editing(PayeesPreview.tesco),
+    "Transfer" to Editing(PayeesPreview.transfer),
+    "Failure" to Failure(cause = null),
   )

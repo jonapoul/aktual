@@ -395,8 +395,8 @@ private fun PreviewManageAccounts(
 
 private class ManageAccountsStateProvider :
   ColorParamsProvider<ManageAccountsState>(
-    ManageAccountsPreview.success,
-    ManageAccountsPreview.success.copy(closedExpanded = false),
-    Loading,
-    Failure("Database connection lost"),
+    "Success" to ManageAccountsPreview.success,
+    "Closed collapsed" to ManageAccountsPreview.success.copy(closedExpanded = false),
+    "Loading" to Loading,
+    "Failure" to Failure("Database connection lost"),
   )

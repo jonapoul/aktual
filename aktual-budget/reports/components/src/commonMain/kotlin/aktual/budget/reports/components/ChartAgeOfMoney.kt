@@ -352,12 +352,13 @@ private data class AgeOfMoneyChartParams(val data: AgeOfMoneyData, val compact: 
 
 private class AgeOfMoneyChartProvider :
   ColorParamsProvider<AgeOfMoneyChartParams>(
-    AgeOfMoneyChartParams(PREVIEW_AGE_OF_MONEY_DATA, compact = true),
-    AgeOfMoneyChartParams(PREVIEW_AGE_OF_MONEY_DATA, compact = false),
-    AgeOfMoneyChartParams(
-      PREVIEW_AGE_OF_MONEY_DATA.copy(currentAge = null, insufficientData = true),
-      compact = true,
-    ),
+    "Compact" to AgeOfMoneyChartParams(PREVIEW_AGE_OF_MONEY_DATA, compact = true),
+    "Full" to AgeOfMoneyChartParams(PREVIEW_AGE_OF_MONEY_DATA, compact = false),
+    "Insufficient data" to
+      AgeOfMoneyChartParams(
+        PREVIEW_AGE_OF_MONEY_DATA.copy(currentAge = null, insufficientData = true),
+        compact = true,
+      ),
   )
 
 val PREVIEW_AGE_OF_MONEY_DATA =
