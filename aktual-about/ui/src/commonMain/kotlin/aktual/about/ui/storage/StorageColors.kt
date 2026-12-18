@@ -9,7 +9,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
-internal data class StorageColors(
+internal value class StorageColors(
   val budgets: ImmutableList<Color>,
   val logs: Color,
   val cache: Color,

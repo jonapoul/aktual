@@ -32,11 +32,11 @@ sealed interface TemplateOutcome {
   data object Passed : TemplateOutcome
 
   // How many categories were budgeted. The token is null if nothing changed
-  data class Applied(val count: Int, val token: UndoToken?, val pastTargets: List<PastTarget>) :
+  value class Applied(val count: Int, val token: UndoToken?, val pastTargets: List<PastTarget>) :
     TemplateOutcome
 }
 
-data class CategoryError(val category: String, val error: TemplateError)
+value class CategoryError(val category: String, val error: TemplateError)
 
 // A target that was skipped because its month has passed
-data class PastTarget(val category: String, val amount: Double, val month: YearMonth)
+value class PastTarget(val category: String, val amount: Double, val month: YearMonth)

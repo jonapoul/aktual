@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 // The tag being typed into a note: the word up to the cursor, when it starts with a single '#'.
 // Upstream has "##name" for a literal "#name", so that isn't one
-@Immutable data class TagQuery(val start: Int, val end: Int, val name: String)
+@Immutable value class TagQuery(val start: Int, val end: Int, val name: String)
 
 fun tagQuery(notes: String, cursor: Int): TagQuery? {
   if (cursor <= 0 || cursor > notes.length) return null
@@ -38,7 +38,7 @@ fun ImmutableList<TagLabel>.canCreate(query: TagQuery): Boolean =
   query.name.isNotEmpty() && none { it.name == query.name }
 
 // Replaces the notes from start to end with text, leaving the cursor after it
-@Immutable data class NotesEdit(val start: Int, val end: Int, val text: String)
+@Immutable value class NotesEdit(val start: Int, val end: Int, val text: String)
 
 // As upstream's NoteInsertHashButton, the '#' starts a new word
 fun insertHash(notes: String, start: Int, end: Int): NotesEdit {

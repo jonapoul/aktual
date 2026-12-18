@@ -63,7 +63,7 @@ internal fun spendingTotals(rows: List<ReportTransactions>): Map<LocalDate, Long
     .groupBy { it.date }
     .mapValues { [_, group] -> group.sumOf { it.amount } }
 
-internal data class SpendingParams(
+internal value class SpendingParams(
   val title: String?,
   val dateRangeMode: DateRangeMode,
   val months: SpendingMonths,

@@ -19,6 +19,6 @@ internal data object DismissCertificate : ServerUrlAction
 
 internal data object ViewCertificate : ServerUrlAction
 
-internal data class EnterUrl(val url: String) : ServerUrlAction
+internal value class EnterUrl(val url: String) : ServerUrlAction
 
-internal data class SelectProtocol(val protocol: Protocol) : ServerUrlAction
+internal value class SelectProtocol(val protocol: Protocol) : ServerUrlAction

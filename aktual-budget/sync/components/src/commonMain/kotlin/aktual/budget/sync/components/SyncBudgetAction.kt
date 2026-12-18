@@ -6,7 +6,7 @@ internal sealed interface SyncBudgetAction
 
 internal data object Retry : SyncBudgetAction
 
-internal data class EnterKeyPassword(val input: Password) : SyncBudgetAction
+internal value class EnterKeyPassword(val input: Password) : SyncBudgetAction
 
 internal data object ConfirmKeyPassword : SyncBudgetAction
 

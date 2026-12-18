@@ -21,7 +21,7 @@ data class AccountsSummary(
 @Immutable data class AccountSection(val accounts: ImmutableList<AccountBalance>, val total: Amount)
 
 @Immutable
-data class AccountBalance(
+value class AccountBalance(
   val id: AccountId,
   val name: String,
   val balance: Amount,

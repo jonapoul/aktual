@@ -15,7 +15,7 @@ import kotlinx.serialization.encoding.Encoder
 
 /** Corresponds to packages/crdt/src/crdt/timestamp.ts#Timestamp */
 @Serializable(Timestamp.Serializer::class)
-data class Timestamp(val instant: Instant, val counter: Long, val node: String) {
+value class Timestamp(val instant: Instant, val counter: Long, val node: String) {
   val milliseconds: Long
     get() = instant.toEpochMilliseconds()
 

@@ -15,10 +15,10 @@ internal data object RevertSettings : BankSyncSettingsAction
 
 internal data object UnlinkAccount : BankSyncSettingsAction
 
-internal data class SetToggle(val toggle: BankSyncToggle, val value: Boolean) :
+internal value class SetToggle(val toggle: BankSyncToggle, val value: Boolean) :
   BankSyncSettingsAction
 
 @JvmInline
 internal value class SetDirection(val direction: TransactionDirection) : BankSyncSettingsAction
 
-internal data class SetMapping(val field: MappedField, val value: String) : BankSyncSettingsAction
+internal value class SetMapping(val field: MappedField, val value: String) : BankSyncSettingsAction

@@ -13,7 +13,7 @@ internal data object OpenLogs : ManageStorageAction
 
 internal data object RequestClearAllFiles : ManageStorageAction
 
-internal data class RequestClearBudget(val id: BudgetId, val name: String) : ManageStorageAction
+internal value class RequestClearBudget(val id: BudgetId, val name: String) : ManageStorageAction
 
 internal data object RequestClearCache : ManageStorageAction
 

@@ -13,6 +13,6 @@ sealed interface SearchPayeeLocationsState {
 
   @JvmInline value class Failure(val cause: String?) : SearchPayeeLocationsState
 
-  data class Results(val query: String, val locations: ImmutableList<PayeeLocationItem>) :
+  value class Results(val query: String, val locations: ImmutableList<PayeeLocationItem>) :
     SearchPayeeLocationsState
 }

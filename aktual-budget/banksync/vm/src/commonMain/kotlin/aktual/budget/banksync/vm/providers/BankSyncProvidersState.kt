@@ -20,7 +20,7 @@ sealed interface BankSyncProvidersState {
 }
 
 @Immutable
-data class BankSyncProviderItem(val source: AccountSyncSource, val status: BankSyncProviderStatus)
+value class BankSyncProviderItem(val source: AccountSyncSource, val status: BankSyncProviderStatus)
 
 sealed interface BankSyncProvidersEvent {
   data object Reset : BankSyncProvidersEvent

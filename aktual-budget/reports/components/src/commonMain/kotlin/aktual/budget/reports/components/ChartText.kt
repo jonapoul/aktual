@@ -300,7 +300,7 @@ private fun PreviewTextChart(
     }
   }
 
-private data class TextChartParams(val data: TextData, val compact: Boolean, val private: Boolean)
+private value class TextChartParams(val data: TextData, val compact: Boolean, val private: Boolean)
 
 private class TextChartProvider :
   ColorParamsProvider<TextChartParams>(

@@ -369,8 +369,6 @@ private fun LazyItemScope.DraggableLine(
         handleModifier = handle,
         onClick = { onAction(Show(AccountMenu(line.account))) },
       )
-
-    is EmptyLine -> Unit
   }
 }
 

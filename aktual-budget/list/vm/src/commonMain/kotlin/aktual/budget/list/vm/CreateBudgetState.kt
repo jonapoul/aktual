@@ -13,5 +13,5 @@ sealed interface CreateBudgetState {
   data object Failed : CreateBudgetState
 
   // Created and opened, but only on this device
-  data class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateBudgetState
+  value class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateBudgetState
 }

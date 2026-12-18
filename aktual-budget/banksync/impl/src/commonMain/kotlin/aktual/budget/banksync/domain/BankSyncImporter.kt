@@ -329,13 +329,13 @@ internal constructor(
       rawSyncedData = transaction.raw,
     )
 
-  private data class Options(
+  private value class Options(
     val account: AccountId,
     val settings: BankSyncSettings,
     val strictIdChecking: Boolean,
   )
 
-  private data class Normalized(
+  private value class Normalized(
     val transaction: RuleTransaction,
     val importedId: String?,
     val rawSyncedData: String,

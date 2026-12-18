@@ -15,7 +15,7 @@ sealed interface MonteCarloState {
 
   data object NotFound : MonteCarloState
 
-  data class Loaded(
+  value class Loaded(
     val title: String?,
     // The plan being edited, with linked pots taking their accounts' live balances
     val config: McConfig,
@@ -36,7 +36,7 @@ sealed interface MonteCarloState {
 }
 
 @Immutable
-data class MonteCarloAccount(
+value class MonteCarloAccount(
   val id: AccountId,
   val name: String,
   val isClosed: Boolean,
@@ -78,7 +78,7 @@ enum class RunPercentile(val fraction: Double) {
 }
 
 @Immutable
-data class MonteCarloResults(
+value class MonteCarloResults(
   val successRate: Percent,
   val depletionChance: Percent,
   val medianEndingBalance: Amount,
@@ -100,7 +100,7 @@ data class MonteCarloResults(
 )
 
 @Immutable
-data class MonteCarloFanBand(
+value class MonteCarloFanBand(
   val age: Int,
   val p5: Amount,
   val p10: Amount,
@@ -113,10 +113,10 @@ data class MonteCarloFanBand(
   val worstRun: Amount,
 )
 
-@Immutable data class MonteCarloDepletion(val age: Int, val count: Int)
+@Immutable value class MonteCarloDepletion(val age: Int, val count: Int)
 
 @Immutable
-data class MonteCarloRun(
+value class MonteCarloRun(
   val index: Int,
   // null when the run survived
   val depletionAge: Int?,
@@ -125,7 +125,7 @@ data class MonteCarloRun(
 )
 
 @Immutable
-data class MonteCarloRunDetail(
+value class MonteCarloRunDetail(
   val index: Int,
   // Includes the unfunded years after a failure, which only the charts show
   val rows: ImmutableList<McRunDetailRow>,

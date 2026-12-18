@@ -172,7 +172,7 @@ private fun ReportsHeader(onManage: (() -> Unit)?, modifier: Modifier = Modifier
 private sealed interface SheetPage {
   data object Pinned : SheetPage
 
-  data class Picking(val replacing: WidgetId?) : SheetPage
+  value class Picking(val replacing: WidgetId?) : SheetPage
 }
 
 @Composable

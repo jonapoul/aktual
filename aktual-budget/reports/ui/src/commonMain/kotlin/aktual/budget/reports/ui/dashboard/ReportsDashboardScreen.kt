@@ -815,7 +815,7 @@ private fun PreviewReportsDashboardScaffold(
     )
   }
 
-private data class ReportsDashboardScaffoldParams(
+private value class ReportsDashboardScaffoldParams(
   val pages: ImmutableList<DashboardPage>,
   val items: ImmutableList<DashboardItem>?,
   val chartData: ChartData?,

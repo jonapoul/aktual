@@ -31,7 +31,7 @@ internal enum class TokenType {
   Comma,
 }
 
-internal data class Token(val type: TokenType, val image: String, val offset: Int)
+internal value class Token(val type: TokenType, val image: String, val offset: Int)
 
 internal class FormulaParseException(
   val reason: ErrorReason,

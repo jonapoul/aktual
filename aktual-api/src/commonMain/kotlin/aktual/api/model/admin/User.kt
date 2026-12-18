@@ -17,7 +17,7 @@ data class User(
 )
 
 @Serializable
-data class CreateUserRequest(
+value class CreateUserRequest(
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String?,
   @SerialName("enabled") val isEnabled: Boolean,
@@ -25,7 +25,7 @@ data class CreateUserRequest(
 )
 
 @Serializable
-data class UpdateUserRequest(
+value class UpdateUserRequest(
   @SerialName("id") val id: UserId,
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String?,
@@ -33,10 +33,10 @@ data class UpdateUserRequest(
   @SerialName("role") val role: UserRole,
 )
 
-@Serializable data class DeleteUsersRequest(@SerialName("ids") val ids: List<UserId>)
+@Serializable value class DeleteUsersRequest(@SerialName("ids") val ids: List<UserId>)
 
 @Serializable
-data class DeleteUsersData(@SerialName("someDeletionsFailed") val someDeletionsFailed: Boolean)
+value class DeleteUsersData(@SerialName("someDeletionsFailed") val someDeletionsFailed: Boolean)
 
 // What create and update reply with
-@Serializable data class UserIdData(@SerialName("id") val id: UserId)
+@Serializable value class UserIdData(@SerialName("id") val id: UserId)

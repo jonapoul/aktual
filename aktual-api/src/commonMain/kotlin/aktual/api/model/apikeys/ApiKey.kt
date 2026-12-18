@@ -24,7 +24,7 @@ value class ApiKeyPermission(val value: String) {
 }
 
 @Serializable
-data class ApiKey(
+value class ApiKey(
   @SerialName("id") val id: ApiKeyId,
   @SerialName("name") val name: String,
   @SerialName("fileIds") val budgets: List<BudgetId>,
@@ -34,7 +34,7 @@ data class ApiKey(
 
 // The server only returns the key itself once, when it's created
 @Serializable
-data class CreatedApiKey(
+value class CreatedApiKey(
   @SerialName("id") val id: ApiKeyId,
   @SerialName("name") val name: String,
   @SerialName("fileIds") val budgets: List<BudgetId>,
@@ -44,7 +44,7 @@ data class CreatedApiKey(
 )
 
 @Serializable
-data class CreateApiKeyRequest(
+value class CreateApiKeyRequest(
   @SerialName("name") val name: String,
   @SerialName("fileIds") val budgets: List<BudgetId>,
   // Null when empty, so older servers never see the field

@@ -25,7 +25,7 @@ sealed interface BankSyncSettingsState {
 }
 
 @Immutable
-data class MappedFieldRow(
+value class MappedFieldRow(
   val field: MappedField,
   val selected: String?,
   val options: ImmutableList<FieldOption>,
@@ -34,7 +34,7 @@ data class MappedFieldRow(
     get() = options.firstOrNull { it.field == selected }?.example
 }
 
-@Immutable data class FieldOption(val field: String, val example: String)
+@Immutable value class FieldOption(val field: String, val example: String)
 
 enum class BankSyncToggle {
   ImportTransactions,

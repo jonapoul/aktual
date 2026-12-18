@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 sealed interface EditTagState {
   data object Loading : EditTagState
 
-  data class Editing(
+  value class Editing(
     val initialTag: String = "",
     val initialDescription: String = "",
     val color: Color? = null,

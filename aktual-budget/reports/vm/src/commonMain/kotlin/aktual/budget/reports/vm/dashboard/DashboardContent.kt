@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
-data class DashboardContent(
+value class DashboardContent(
   val page: DashboardPage?,
   // Null while loading
   val items: ImmutableList<DashboardItem>?,

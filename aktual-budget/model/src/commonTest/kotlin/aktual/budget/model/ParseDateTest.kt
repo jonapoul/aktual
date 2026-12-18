@@ -10,7 +10,7 @@ import kotlinx.datetime.Month
 
 @Burst
 class ParseDateTest {
-  data class TestCase(val year: Int, val month: Month, val day: Int, val expected: String)
+  value class TestCase(val year: Int, val month: Month, val day: Int, val expected: String)
 
   @Test
   fun `Parse and stringify`(

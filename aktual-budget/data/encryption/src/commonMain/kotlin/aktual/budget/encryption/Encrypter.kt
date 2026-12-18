@@ -20,15 +20,15 @@ sealed interface EncryptResult {
     val meta: Meta
   }
 
-  data class EncryptedBuffer(val buffer: Buffer, override val meta: Meta) : Success
+  value class EncryptedBuffer(val buffer: Buffer, override val meta: Meta) : Success
 
-  data class EncryptedFile(val path: Path, override val meta: Meta) : Success
+  value class EncryptedFile(val path: Path, override val meta: Meta) : Success
 
   sealed interface Failure : EncryptResult
 
   data object MissingKey : Failure
 
-  data class UnknownAlgorithm(val algorithm: String) : Failure
+  value class UnknownAlgorithm(val algorithm: String) : Failure
 
-  data class OtherFailure(val message: String) : Failure
+  value class OtherFailure(val message: String) : Failure
 }

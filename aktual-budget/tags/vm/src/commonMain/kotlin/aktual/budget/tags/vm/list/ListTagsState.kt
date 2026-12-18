@@ -12,7 +12,7 @@ data object Loading : ListTagsState
 
 data object Empty : ListTagsState
 
-data class Success(
+value class Success(
   val tags: ImmutableList<TagItem>,
   val sort: TagSort,
   val query: String = "",

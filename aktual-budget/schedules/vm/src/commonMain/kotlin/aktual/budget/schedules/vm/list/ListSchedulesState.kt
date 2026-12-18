@@ -13,7 +13,7 @@ data object Loading : ListSchedulesState
 
 data object Empty : ListSchedulesState
 
-data class Success(
+value class Success(
   val schedules: ImmutableList<Schedule>,
   val sort: ScheduleSort,
   val query: String = "",

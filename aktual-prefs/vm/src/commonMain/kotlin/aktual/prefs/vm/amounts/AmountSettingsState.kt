@@ -10,7 +10,7 @@ import aktual.prefs.vm.ListPreference
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class AmountSettingsState(
+value class AmountSettingsState(
   val budgetName: String,
   val numberFormat: ListPreference<NumberFormat>,
   val hideFraction: BooleanPreference,

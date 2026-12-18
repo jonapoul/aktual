@@ -291,7 +291,7 @@ internal constructor(
     }
   }
 
-  private data class SavedSchedule(
+  private value class SavedSchedule(
     val form: ScheduleForm,
     val ruleId: RuleId?,
     val conditions: List<Condition>,
@@ -299,7 +299,7 @@ internal constructor(
     val status: ScheduleStatus?,
   )
 
-  private data class Entities(
+  private value class Entities(
     val payees: ImmutableList<NamedEntity<PayeeId>>,
     val accounts: ImmutableList<NamedEntity<AccountId>>,
     val payeeNames: Map<PayeeId, String>,

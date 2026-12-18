@@ -88,7 +88,7 @@ class NewCustomReportViewModelTest {
     assertThat(dashboard.observeByPage(PAGE).first()).isEmpty()
   }
 
-  private data class Harness(
+  private value class Harness(
     val database: BudgetDatabase,
     val viewModel: NewCustomReportViewModel,
     val customReports: CustomReportsDao,

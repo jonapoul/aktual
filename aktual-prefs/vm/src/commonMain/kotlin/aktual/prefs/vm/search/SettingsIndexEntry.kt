@@ -72,7 +72,7 @@ import org.jetbrains.compose.resources.StringResource
 // Mirrors the layout of the settings screens. An entry with children is a group, one without is a
 // single preference. Keep it in sync when adding, moving or removing a setting. An entry with a
 // flag, and everything in it, only shows while the open budget has that flag on
-internal data class SettingsIndexEntry(
+internal value class SettingsIndexEntry(
   val title: StringResource,
   val children: List<SettingsIndexEntry> = emptyList(),
   val needsLocation: Boolean = false,

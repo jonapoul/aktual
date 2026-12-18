@@ -30,7 +30,7 @@ data object Empty : ApiKeysState
 
 @Immutable sealed interface ApiKeysSheet
 
-data class CreateKey(val isBusy: Boolean = false, val error: CreateKeyError? = null) : ApiKeysSheet
+value class CreateKey(val isBusy: Boolean = false, val error: CreateKeyError? = null) : ApiKeysSheet
 
 enum class CreateKeyError {
   Failed,

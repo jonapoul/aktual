@@ -198,9 +198,9 @@ internal constructor(
   private fun Rule.toTransactionRule() =
     TransactionRule(id = id, conditions = conditions, actions = actions)
 
-  private data class SearchableRule(val rule: Rule, val text: String, val payees: Set<PayeeId>)
+  private value class SearchableRule(val rule: Rule, val text: String, val payees: Set<PayeeId>)
 
-  private data class SearchableRules(val rules: List<SearchableRule>, val hasText: Boolean)
+  private value class SearchableRules(val rules: List<SearchableRule>, val hasText: Boolean)
 
   private companion object {
     const val TAG = "ListRulesViewModel"

@@ -26,4 +26,4 @@ value class KeyDerivationAlgorithm(val value: String) {
   }
 }
 
-@Redacted data class Key(val raw: SecretKey, val encoded: ByteString)
+@Redacted value class Key(val raw: SecretKey, val encoded: ByteString)

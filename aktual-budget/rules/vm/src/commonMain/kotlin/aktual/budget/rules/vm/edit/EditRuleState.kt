@@ -12,7 +12,7 @@ import kotlinx.collections.immutable.persistentListOf
 sealed interface EditRuleState {
   data object Loading : EditRuleState
 
-  data class Success(
+  value class Success(
     val rule: Rule,
     val isWorking: Boolean,
     // One per condition and action, for animating them in and out

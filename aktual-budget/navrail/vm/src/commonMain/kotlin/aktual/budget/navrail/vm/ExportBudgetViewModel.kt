@@ -115,7 +115,7 @@ enum class ExportBudgetTarget {
  * not it was written.
  */
 @Immutable
-data class ReadyBudgetExport(
+value class ReadyBudgetExport(
   val fileName: String,
   val target: ExportBudgetTarget,
   val write: (OutputStream) -> Unit,

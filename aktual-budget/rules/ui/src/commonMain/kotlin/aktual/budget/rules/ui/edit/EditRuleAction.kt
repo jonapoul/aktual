@@ -26,13 +26,13 @@ internal data object Revert : ViewModelAction
 
 @JvmInline internal value class SetConditionsOp(val value: ConditionOp) : ViewModelAction
 
-internal data class SetCondition(val key: Long, val condition: Condition) : ViewModelAction
+internal value class SetCondition(val key: Long, val condition: Condition) : ViewModelAction
 
 @JvmInline internal value class AddCondition(val condition: Condition) : ViewModelAction
 
 @JvmInline internal value class RemoveCondition(val key: Long) : ViewModelAction
 
-internal data class SetAction(val key: Long, val action: RuleAction) : ViewModelAction
+internal value class SetAction(val key: Long, val action: RuleAction) : ViewModelAction
 
 @JvmInline internal value class AddAction(val action: RuleAction) : ViewModelAction
 

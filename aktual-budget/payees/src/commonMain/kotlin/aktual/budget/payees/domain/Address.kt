@@ -6,7 +6,7 @@ import kotlin.math.roundToLong
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 
-@Immutable data class Address(val title: String, val subtitle: String?)
+@Immutable value class Address(val title: String, val subtitle: String?)
 
 @Immutable
 sealed interface AddressResult {
@@ -21,7 +21,7 @@ sealed interface AddressResult {
 
 // Lookups keyed by coordinates rounded to about a metre, so near-identical saves share one
 @Immutable
-data class AddressBook(
+value class AddressBook(
   private val results: ImmutableMap<Coordinates, AddressResult>,
   private val isEnabled: Boolean,
 ) {

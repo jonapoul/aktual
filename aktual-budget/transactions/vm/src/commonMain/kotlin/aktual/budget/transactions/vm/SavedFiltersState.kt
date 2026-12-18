@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.persistentListOf
 // [applied] is the saved filter last applied or saved, and [isModified] whether the conditions have
 // changed since
 @Immutable
-data class SavedFiltersState(
+value class SavedFiltersState(
   val filters: ImmutableList<SavedFilter> = persistentListOf(),
   val applied: SavedFilter? = null,
   val isModified: Boolean = false,

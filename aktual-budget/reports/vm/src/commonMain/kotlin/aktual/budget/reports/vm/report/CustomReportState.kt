@@ -30,7 +30,7 @@ sealed interface CustomReportState {
 
 // What the editor picks categories, tags and filters from
 @Immutable
-data class CustomReportEditorData(
+value class CustomReportEditorData(
   val query: QueryEditorData,
   val categories: ImmutableList<CategoryGroupChoice>,
   // The visible tags a split by tag can be scoped to, by name

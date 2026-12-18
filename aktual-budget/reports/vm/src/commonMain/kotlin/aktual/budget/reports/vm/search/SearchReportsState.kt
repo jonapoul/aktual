@@ -12,7 +12,7 @@ sealed interface SearchReportsState {
 
   data object NoResults : SearchReportsState
 
-  data class Results(val query: String, val groups: ImmutableList<SearchReportsGroup>) :
+  value class Results(val query: String, val groups: ImmutableList<SearchReportsGroup>) :
     SearchReportsState
 }
 

@@ -13,8 +13,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object LogsNavRoute : NavKey
 
-@Serializable data class LogDayNavRoute(val date: LocalDate) : NavKey
+@Serializable value class LogDayNavRoute(val date: LocalDate) : NavKey
 
 @Serializable data object CrashReportsNavRoute : NavKey
 
-@Serializable data class CrashReportNavRoute(val file: CrashFile) : NavKey
+@Serializable value class CrashReportNavRoute(val file: CrashFile) : NavKey

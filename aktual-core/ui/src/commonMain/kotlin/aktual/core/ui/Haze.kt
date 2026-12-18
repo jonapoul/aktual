@@ -90,7 +90,7 @@ fun rememberHazedTopBarState(): HazedTopBarState {
 }
 
 @Stable
-data class HazedTopBarState(val hazeState: HazeState, val effect: BarEffect) {
+value class HazedTopBarState(val hazeState: HazeState, val effect: BarEffect) {
   val enabled: Boolean
     get() = effect != None
 }

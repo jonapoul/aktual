@@ -22,7 +22,7 @@ internal data object CreateTag : ListTagsAction
 
 @JvmInline internal value class DeleteTag(val id: TagId) : ListTagsAction
 
-internal data class SetHidden(val item: TagItem, val hidden: Boolean) : ListTagsAction
+internal value class SetHidden(val item: TagItem, val hidden: Boolean) : ListTagsAction
 
 @JvmInline internal value class SetShowHidden(val show: Boolean) : ListTagsAction
 

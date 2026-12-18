@@ -7,7 +7,7 @@ import aktual.budget.schedules.domain.Schedule
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 
-internal data class UpcomingSchedules(
+internal value class UpcomingSchedules(
   val length: UpcomingLength,
   val today: LocalDate,
   val schedules: ImmutableList<Schedule>,

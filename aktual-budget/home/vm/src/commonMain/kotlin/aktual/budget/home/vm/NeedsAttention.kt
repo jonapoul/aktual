@@ -6,14 +6,14 @@ import aktual.budget.model.BankSyncStatus
 import aktual.budget.model.CategoryId
 import kotlinx.collections.immutable.ImmutableList
 
-internal data class NeedsAttention(
+internal value class NeedsAttention(
   val failedAccounts: ImmutableList<FailedAccount>,
   val uncategorisedCount: Int,
   val overspent: ImmutableList<OverspentCategory>,
   val overdueSchedules: Int,
 )
 
-internal data class FailedAccount(val id: AccountId, val name: String, val status: BankSyncStatus)
+internal value class FailedAccount(val id: AccountId, val name: String, val status: BankSyncStatus)
 
 // The balance is negative
-data class OverspentCategory(val id: CategoryId, val name: String, val balance: Amount)
+value class OverspentCategory(val id: CategoryId, val name: String, val balance: Amount)

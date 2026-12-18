@@ -437,7 +437,7 @@ fun keypadDisplayText(typed: String): String =
   typed.replace(DECIMAL_POINT, LocalNumberFormatConfig.current.format.decimalSeparator)
 
 internal sealed interface KeypadInput {
-  data class Append(val text: String) : KeypadInput
+  value class Append(val text: String) : KeypadInput
 
   data object Backspace : KeypadInput
 

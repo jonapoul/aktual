@@ -57,7 +57,7 @@ class TrustingTrustManagerTest {
   @Test
   fun `Trusted fingerprint on another port fails`() = runTest {
     trusted.trust(HOME, SelfSigned.toCertificateInfo())
-    val otherPort = HOME.copy(port = 443)
+    val otherPort = HostAndPort(HOME.host, port = 443)
     assertFailure { check(SelfSigned, otherPort) }.isInstanceOf<CertificateException>()
     assertThat(rejected.recorded).isEqualToMap(otherPort to SelfSigned.toCertificateInfo())
   }

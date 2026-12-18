@@ -544,11 +544,12 @@ private data class LazyListStateScrollableDelegate(private val lazyListState: La
   }
 }
 
-private data class ScrollStateScrollableDelegate(
+private value class ScrollStateScrollableDelegate(
   private val scrollState: ScrollState,
   override val orientation: Orientation,
 ) : ScrollableDelegate, ScrollableState by scrollState {
-  override val isReversed = false
+  override val isReversed: Boolean
+    get() = false
 
   override val scrollPosition: Int
     get() = scrollState.value

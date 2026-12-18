@@ -7,7 +7,7 @@ import kotlinx.datetime.LocalDate
 // syncId is null for a budget that isn't on a server. canResetSync is false for one that isn't
 // either, and stays true while a reset clears the sync ID
 @Immutable
-data class AdvancedSettingsState(
+value class AdvancedSettingsState(
   val budgetId: String?,
   val syncId: String?,
   val repair: RepairState,
@@ -55,7 +55,7 @@ sealed interface RepairState {
 
   data object Failed : RepairState
 
-  data class Done(
+  value class Done(
     val blankPayees: Int,
     val cleared: Int,
     val deleted: Int,

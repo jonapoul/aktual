@@ -4,7 +4,7 @@ import kotlin.jvm.JvmInline
 
 // Any of these stops the whole run, so a month is never half budgeted
 sealed interface TemplateError {
-  data class Unreadable(val line: String, val reason: String) : TemplateError
+  value class Unreadable(val line: String, val reason: String) : TemplateError
 
   // From a newer upstream version
   data object Unsupported : TemplateError
@@ -16,9 +16,9 @@ sealed interface TemplateError {
 
   data object InvalidInterval : TemplateError
 
-  data class DifferentPriorities(val lowest: Int) : TemplateError
+  value class DifferentPriorities(val lowest: Int) : TemplateError
 
-  data class UnknownIncomeCategory(val category: String) : TemplateError
+  value class UnknownIncomeCategory(val category: String) : TemplateError
 
   data object MultipleLimits : TemplateError
 

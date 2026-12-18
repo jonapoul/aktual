@@ -14,14 +14,14 @@ sealed interface BankSyncResult {
   val account: AccountId
   val name: String?
 
-  data class Synced(
+  value class Synced(
     override val account: AccountId,
     override val name: String?,
     val added: List<TransactionId>,
     val updated: List<TransactionId>,
   ) : BankSyncResult
 
-  data class Failed(
+  value class Failed(
     override val account: AccountId,
     override val name: String?,
     val error: BankSyncError,
@@ -34,17 +34,17 @@ sealed interface BankSyncResult {
  */
 sealed interface BankSyncError {
   /** The provider failed, e.g. the bank needs logging into again. */
-  data class Provider(val category: String, val code: String, val reason: String? = null) :
+  value class Provider(val category: String, val code: String, val reason: String? = null) :
     BankSyncError
 
   /**
    * The server refused the request, e.g. the provider isn't configured. Upstream shows [reason], or
    * says the account isn't linked properly without one.
    */
-  data class Rejected(val reason: String?) : BankSyncError
+  value class Rejected(val reason: String?) : BankSyncError
 
   /** Anything else, like a download that couldn't be imported. */
-  data class Internal(val message: String?) : BankSyncError
+  value class Internal(val message: String?) : BankSyncError
 }
 
 // getBankSyncStatusFromError() in packages/loot-core/src/server/accounts/app.ts

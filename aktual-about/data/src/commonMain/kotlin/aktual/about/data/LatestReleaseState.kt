@@ -12,7 +12,7 @@ sealed interface LatestReleaseState {
   // Couldn't access the repo - it's probably set to private
   data object PrivateRepo : LatestReleaseState
 
-  data class UpdateAvailable(val release: GithubRelease) : LatestReleaseState
+  value class UpdateAvailable(val release: GithubRelease) : LatestReleaseState
 
-  data class Failure(val errorMessage: String) : LatestReleaseState
+  value class Failure(val errorMessage: String) : LatestReleaseState
 }

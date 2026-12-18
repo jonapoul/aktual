@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class GithubRelease(
+value class GithubRelease(
   @SerialName("name") val versionName: String,
   @SerialName("published_at") val publishedAt: Instant?, // Null for drafts
   @SerialName("html_url") val htmlUrl: String,

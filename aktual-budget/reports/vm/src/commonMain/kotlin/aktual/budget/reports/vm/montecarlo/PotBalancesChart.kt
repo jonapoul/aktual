@@ -10,7 +10,7 @@ import kotlinx.collections.immutable.toImmutableList
 // packages/desktop-client/src/components/reports/graphs/util/monteCarloPotBalancesChart.ts
 
 @Immutable
-data class PotBalancesYear(
+value class PotBalancesYear(
   val year: Int,
   val age: Int,
   // A synthetic year after the plan ran out, with every pot empty
@@ -23,7 +23,7 @@ data class PotBalancesYear(
 }
 
 @Immutable
-data class PotBalancesChart(
+value class PotBalancesChart(
   // One stacked series per pot, coloured as in the cashflow chart
   val series: ImmutableList<CashflowSeries>,
   val years: ImmutableList<PotBalancesYear>,

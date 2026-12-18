@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
-data class TagSort(val field: Field, val direction: SortDirection) {
+value class TagSort(val field: Field, val direction: SortDirection) {
   companion object {
     val Default = TagSort(Field.Default, SortDirection.Default)
   }

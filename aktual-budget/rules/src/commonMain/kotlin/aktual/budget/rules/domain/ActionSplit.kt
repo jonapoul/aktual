@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * the whole transaction, which has no [amount].
  */
 @Immutable
-data class ActionSplit(
+value class ActionSplit(
   val index: Int,
   val amount: IndexedValue<RuleAction>?,
   val actions: ImmutableList<IndexedValue<RuleAction>>,

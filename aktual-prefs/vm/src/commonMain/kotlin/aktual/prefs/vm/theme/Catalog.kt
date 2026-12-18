@@ -22,7 +22,7 @@ enum class CatalogStatus {
 }
 
 @Immutable
-data class CatalogItem(val summary: CustomThemeSummary, val download: DownloadState) {
+value class CatalogItem(val summary: CustomThemeSummary, val download: DownloadState) {
   val id: ThemeId
     get() = ThemeId(summary.repo.id)
 }
@@ -76,7 +76,7 @@ data class ThemeOption(
 )
 
 @Immutable
-data class SystemThemePicker(
+value class SystemThemePicker(
   val value: ThemeId,
   val options: ImmutableList<ThemeOption>,
   val enabled: Boolean,
@@ -88,7 +88,7 @@ sealed interface ThemeSettingsEvent {
 
   @JvmInline value class ThemeDownloaded(val name: String) : ThemeSettingsEvent
 
-  data class DownloadFailed(val name: String, val reason: String) : ThemeSettingsEvent
+  value class DownloadFailed(val name: String, val reason: String) : ThemeSettingsEvent
 
   @JvmInline value class InspectTheme(val id: ThemeId) : ThemeSettingsEvent
 

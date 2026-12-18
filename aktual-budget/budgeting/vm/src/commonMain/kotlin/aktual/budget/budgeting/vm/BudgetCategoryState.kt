@@ -34,7 +34,7 @@ sealed interface BudgetCategoryState {
 
 // Amounts keep their transaction sign, so spending is negative
 @Immutable
-data class CategoryHistoryMonth(
+value class CategoryHistoryMonth(
   val month: YearMonth,
   val budgeted: Amount,
   val spent: Amount,

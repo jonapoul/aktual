@@ -149,7 +149,7 @@ internal constructor(
   private fun SettingsSearchResult.inBudget(budgetName: String?): SettingsSearchResult =
     if (page in BudgetSettingsPages) copy(budgetName = budgetName) else this
 
-  private data class IndexedResult(val result: SettingsSearchResult, val flag: FeatureFlag?)
+  private value class IndexedResult(val result: SettingsSearchResult, val flag: FeatureFlag?)
 
   private companion object {
     const val KEY_QUERY = "query"

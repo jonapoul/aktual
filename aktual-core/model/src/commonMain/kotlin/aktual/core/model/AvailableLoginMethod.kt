@@ -8,7 +8,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 @Serializable
-data class AvailableLoginMethod(
+value class AvailableLoginMethod(
   @SerialName("method") val method: LoginMethod,
   @SerialName("displayName") val displayName: String,
   @SerialName("active") val isActive: @Serializable(IntToBoolSerializer::class) Boolean,

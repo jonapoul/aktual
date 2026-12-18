@@ -259,7 +259,7 @@ internal constructor(
     }
   }
 
-  private data class CachedEncryptedData(
+  private value class CachedEncryptedData(
     val encryptedPath: Path,
     val userFile: UserFile,
     val meta: EncryptMeta?,

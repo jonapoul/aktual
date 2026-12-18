@@ -192,7 +192,7 @@ internal constructor(
     data object NotFound : Saved
 
     // The base is the saved meta with defaults filled in, which the edits apply to
-    data class Found(val type: WidgetType, val item: DashboardItem, val base: ReportMeta) : Saved
+    value class Found(val type: WidgetType, val item: DashboardItem, val base: ReportMeta) : Saved
   }
 
   private companion object {

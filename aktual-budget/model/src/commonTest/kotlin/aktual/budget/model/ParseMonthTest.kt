@@ -17,7 +17,7 @@ class ParseMonthTest(
       TestCase(year = 9999, month = DECEMBER, expected = "9999-12"),
     ),
 ) {
-  data class TestCase(val year: Int, val month: Month, val expected: String)
+  value class TestCase(val year: Int, val month: Month, val expected: String)
 
   @Test
   fun `Parse and stringify`() {

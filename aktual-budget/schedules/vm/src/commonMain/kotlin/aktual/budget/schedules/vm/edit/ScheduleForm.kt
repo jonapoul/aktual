@@ -20,12 +20,12 @@ data class ScheduleForm(
 /** Amounts are signed: negative for payments, positive for deposits */
 @Immutable
 sealed interface ScheduleAmount {
-  data class Exactly(val amount: Amount) : ScheduleAmount
+  value class Exactly(val amount: Amount) : ScheduleAmount
 
   // Upstream matches within 7.5% either side
-  data class Approximately(val amount: Amount) : ScheduleAmount
+  value class Approximately(val amount: Amount) : ScheduleAmount
 
-  data class Between(val from: Amount, val to: Amount) : ScheduleAmount
+  value class Between(val from: Amount, val to: Amount) : ScheduleAmount
 }
 
 val ScheduleAmount.isDeposit: Boolean
@@ -86,12 +86,14 @@ private fun Amount.abs(): Amount = if (this < Zero) -this else this
 sealed interface ScheduleDate {
   val start: LocalDate
 
-  data class Once(val date: LocalDate) : ScheduleDate {
-    override val start = date
+  value class Once(val date: LocalDate) : ScheduleDate {
+    override val start: LocalDate
+      get() = date
   }
 
-  data class Recurring(val config: RecurConfig) : ScheduleDate {
-    override val start = config.start
+  value class Recurring(val config: RecurConfig) : ScheduleDate {
+    override val start: LocalDate
+      get() = config.start
   }
 }
 
@@ -109,4 +111,4 @@ fun defaultRecurConfig(start: LocalDate): RecurConfig =
     endDate = start,
   )
 
-@Immutable data class NamedEntity<T : Any>(val id: T, val name: String)
+@Immutable value class NamedEntity<T : Any>(val id: T, val name: String)

@@ -38,11 +38,11 @@ sealed interface EditScheduleState {
 
 @Immutable
 sealed interface EditScheduleError {
-  data class DuplicateName(val name: String) : EditScheduleError
+  value class DuplicateName(val name: String) : EditScheduleError
 
-  data class Saving(val reason: String) : EditScheduleError
+  value class Saving(val reason: String) : EditScheduleError
 
-  data class Deleting(val reason: String) : EditScheduleError
+  value class Deleting(val reason: String) : EditScheduleError
 }
 
 sealed interface EditScheduleEvent {

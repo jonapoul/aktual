@@ -23,5 +23,5 @@ sealed interface LoadedAccount {
   @JvmInline value class Filtered(val title: String) : LoadedAccount
 
   // A null month covers every month
-  data class SpecificCategory(val name: String, val month: YearMonth?) : LoadedAccount
+  value class SpecificCategory(val name: String, val month: YearMonth?) : LoadedAccount
 }

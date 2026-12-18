@@ -15,9 +15,9 @@ internal sealed interface Action {
 
   @JvmInline value class OpenItem(val id: WidgetId) : Action
 
-  data class Rename(val item: DashboardItem, val name: String) : Action
+  value class Rename(val item: DashboardItem, val name: String) : Action
 
-  data class SetNumberSize(val id: WidgetId, val mode: SummaryFontSizeMode) : Action
+  value class SetNumberSize(val id: WidgetId, val mode: SummaryFontSizeMode) : Action
 
   @JvmInline value class Delete(val id: WidgetId) : Action
 
@@ -49,7 +49,7 @@ internal sealed interface Action {
 
   @JvmInline value class CreatePage(val name: String) : Action
 
-  data class RenamePage(val id: DashboardPageId, val name: String) : Action
+  value class RenamePage(val id: DashboardPageId, val name: String) : Action
 
   @JvmInline value class DeletePage(val id: DashboardPageId) : Action
 

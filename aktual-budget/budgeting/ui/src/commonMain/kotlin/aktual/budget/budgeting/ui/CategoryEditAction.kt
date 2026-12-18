@@ -13,7 +13,7 @@ internal sealed interface CategoryEditAction {
   // The input changed, clearing a duplicate or failure
   data object Edited : CategoryEditAction
 
-  data class CreateCategory(val group: CategoryGroupId, val name: String) : CategoryEditAction
+  value class CreateCategory(val group: CategoryGroupId, val name: String) : CategoryEditAction
 
   @JvmInline value class CreateGroup(val name: String) : CategoryEditAction
 

@@ -30,7 +30,7 @@ data class LogFilters(
 sealed interface LogEntriesState {
   data object Loading : LogEntriesState
 
-  data class Loaded(
+  value class Loaded(
     val date: LocalDate,
     val today: LocalDate,
     val lines: ImmutableList<LogLine>,
@@ -46,5 +46,5 @@ sealed interface LiveState {
 
   data object Following : LiveState
 
-  data class Paused(val pending: Int) : LiveState
+  value class Paused(val pending: Int) : LiveState
 }

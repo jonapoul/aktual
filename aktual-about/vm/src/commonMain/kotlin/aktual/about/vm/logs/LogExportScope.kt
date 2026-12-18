@@ -8,7 +8,7 @@ sealed interface LogExportScope {
   // Lines left after the search and filters on the open day
   data object Shown : LogExportScope
 
-  data class Day(val date: LocalDate) : LogExportScope
+  value class Day(val date: LocalDate) : LogExportScope
 
   data object LastWeek : LogExportScope
 

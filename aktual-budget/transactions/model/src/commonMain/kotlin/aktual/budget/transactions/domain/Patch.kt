@@ -7,5 +7,5 @@ package aktual.budget.transactions.domain
 sealed interface Patch<out T> {
   data object Keep : Patch<Nothing>
 
-  data class To<out T>(val value: T) : Patch<T>
+  value class To<out T>(val value: T) : Patch<T>
 }

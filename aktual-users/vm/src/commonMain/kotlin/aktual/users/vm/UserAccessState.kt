@@ -26,7 +26,7 @@ data object AccessNotSynced : UserAccessState
 @JvmInline value class AccessFailure(val cause: String?) : UserAccessState
 
 // Owner first. The rest are the users who could be given access
-data class AccessLoaded(
+value class AccessLoaded(
   val users: ImmutableList<AccessItem>,
   val available: ImmutableList<AccessItem>,
 ) : UserAccessState

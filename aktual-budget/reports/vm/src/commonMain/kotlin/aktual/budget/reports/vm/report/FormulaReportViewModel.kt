@@ -172,7 +172,7 @@ internal constructor(
 
     data object NotFound : SavedMeta
 
-    data class Found(val meta: FormulaReportMeta) : SavedMeta
+    value class Found(val meta: FormulaReportMeta) : SavedMeta
   }
 
   private companion object {

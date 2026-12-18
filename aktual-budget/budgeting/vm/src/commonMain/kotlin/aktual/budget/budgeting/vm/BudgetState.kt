@@ -82,7 +82,7 @@ sealed interface BudgetSummary {
 
   // packages/desktop-client/src/components/mobile/budget/BudgetTable.tsx Saved. Months that
   // haven't finished show what the budget is set to save, others what was actually saved
-  data class Tracking(
+  value class Tracking(
     val saved: Amount,
     val isProjected: Boolean,
     val budgeted: Amount,
@@ -120,9 +120,9 @@ data class CategoryRow(
 // packages/desktop-client/src/components/mobile/budget/BudgetPage.tsx Banners
 @Immutable
 sealed interface Banner {
-  data class Uncategorised(val count: Int) : Banner
+  value class Uncategorised(val count: Int) : Banner
 
-  data class Overspent(val count: Int, val total: Amount) : Banner
+  value class Overspent(val count: Int, val total: Amount) : Banner
 
-  data class Overbudgeted(val amount: Amount) : Banner
+  value class Overbudgeted(val amount: Amount) : Banner
 }

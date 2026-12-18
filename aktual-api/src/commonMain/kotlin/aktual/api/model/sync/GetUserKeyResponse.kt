@@ -20,10 +20,10 @@ import kotlinx.serialization.json.jsonPrimitive
 
 sealed interface GetUserKeyResponse {
   @Serializable(Serializer::class)
-  data class Success(@SerialName("data") val data: Data) : GetUserKeyResponse
+  value class Success(@SerialName("data") val data: Data) : GetUserKeyResponse
 
   @Serializable
-  data class Failure(
+  value class Failure(
     @SerialName("reason") val reason: FailureReason,
     @SerialName("details") val details: String? = null,
   ) : GetUserKeyResponse
@@ -36,7 +36,7 @@ sealed interface GetUserKeyResponse {
   )
 
   @Serializable
-  data class Test(
+  value class Test(
     @SerialName("value") val value: SerializableByteString,
     @SerialName("meta") val meta: EncryptMeta,
     // Missing for keys made before upstream stored how they were derived
@@ -44,7 +44,7 @@ sealed interface GetUserKeyResponse {
   )
 
   @Serializable
-  data class KeyDerivation(
+  value class KeyDerivation(
     @SerialName("algorithm") val algorithm: KeyDerivationAlgorithm,
     @SerialName("iterations") val iterations: Long,
   )

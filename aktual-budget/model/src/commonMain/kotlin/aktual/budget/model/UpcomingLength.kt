@@ -19,13 +19,13 @@ sealed interface UpcomingLength {
 
   data object CurrentMonth : UpcomingLength
 
-  data class Days(val count: Int) : UpcomingLength
+  value class Days(val count: Int) : UpcomingLength
 
-  data class Weeks(val count: Int) : UpcomingLength
+  value class Weeks(val count: Int) : UpcomingLength
 
-  data class Months(val count: Int) : UpcomingLength
+  value class Months(val count: Int) : UpcomingLength
 
-  data class Years(val count: Int) : UpcomingLength
+  value class Years(val count: Int) : UpcomingLength
 
   fun encode(): String =
     when (this) {

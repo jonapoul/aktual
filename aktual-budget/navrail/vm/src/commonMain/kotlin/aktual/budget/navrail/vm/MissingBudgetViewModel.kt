@@ -102,7 +102,7 @@ internal constructor(
 
     data object Uploading : UploadStep
 
-    data class Failed(val failure: UploadResult.Failure) : UploadStep
+    value class Failed(val failure: UploadResult.Failure) : UploadStep
   }
 
   private companion object {
@@ -116,7 +116,7 @@ internal constructor(
 sealed interface MissingBudgetState {
   data object Hidden : MissingBudgetState
 
-  data class Shown(
+  value class Shown(
     // Uploading encrypted budgets isn't supported yet
     val canReupload: Boolean,
     val isUploading: Boolean = false,

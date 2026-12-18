@@ -33,7 +33,7 @@ internal data object GoToBudget : EditTransactionAction
 
 internal data object ToggleHiddenCategories : EditTransactionAction
 
-internal data class PickingCategory(val isPicking: Boolean) : EditTransactionAction
+internal value class PickingCategory(val isPicking: Boolean) : EditTransactionAction
 
 @JvmInline internal value class SetSyncTransferDate(val enabled: Boolean) : EditTransactionAction
 
@@ -75,12 +75,12 @@ internal data object AddSplit : SplitAction
 
 @JvmInline internal value class FillRemaining(val id: TransactionId) : SplitAction
 
-internal data class SetPartAmount(val id: TransactionId, val amount: Amount) : SplitAction
+internal value class SetPartAmount(val id: TransactionId, val amount: Amount) : SplitAction
 
-internal data class SetPartPayee(val id: TransactionId, val payee: PayeeId?) : SplitAction
+internal value class SetPartPayee(val id: TransactionId, val payee: PayeeId?) : SplitAction
 
-internal data class CreatePartPayee(val id: TransactionId, val name: String) : SplitAction
+internal value class CreatePartPayee(val id: TransactionId, val name: String) : SplitAction
 
-internal data class SetPartCategory(val id: TransactionId, val category: CategoryId?) : SplitAction
+internal value class SetPartCategory(val id: TransactionId, val category: CategoryId?) : SplitAction
 
-internal data class SetPartNotes(val id: TransactionId, val notes: String) : SplitAction
+internal value class SetPartNotes(val id: TransactionId, val notes: String) : SplitAction

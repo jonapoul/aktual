@@ -170,7 +170,7 @@ internal fun RunDetailView(
     }
   }
 
-private data class Columns(
+private value class Columns(
   val hasContributions: Boolean,
   val hasIncome: Boolean,
   val showInflation: Boolean,

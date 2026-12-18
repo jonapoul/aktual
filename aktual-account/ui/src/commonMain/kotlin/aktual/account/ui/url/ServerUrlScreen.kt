@@ -301,7 +301,7 @@ private fun PreviewServerUrlScaffold(
     )
   }
 
-private data class ServerUrlScaffoldParams(
+private value class ServerUrlScaffoldParams(
   val url: String,
   val protocol: Protocol,
   val isLoading: Boolean,

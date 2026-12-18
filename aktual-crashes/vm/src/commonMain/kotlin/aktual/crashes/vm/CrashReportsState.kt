@@ -10,7 +10,7 @@ sealed interface CrashReportsState {
 
   data object Empty : CrashReportsState
 
-  data class Loaded(val reports: ImmutableList<CrashReport>) : CrashReportsState
+  value class Loaded(val reports: ImmutableList<CrashReport>) : CrashReportsState
 }
 
 @Immutable
@@ -19,5 +19,5 @@ sealed interface CrashReportState {
 
   data object Missing : CrashReportState
 
-  data class Loaded(val report: CrashReport, val issueUrl: String) : CrashReportState
+  value class Loaded(val report: CrashReport, val issueUrl: String) : CrashReportState
 }

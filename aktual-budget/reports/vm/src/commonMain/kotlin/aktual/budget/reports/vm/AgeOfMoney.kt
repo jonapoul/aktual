@@ -12,9 +12,9 @@ import kotlinx.datetime.plus
 
 // packages/desktop-client/src/components/reports/spreadsheets/age-of-money-spreadsheet.ts
 
-internal data class AgeOfMoneyTransaction(val date: LocalDate, val amount: Long)
+internal value class AgeOfMoneyTransaction(val date: LocalDate, val amount: Long)
 
-internal data class ExpenseAge(val date: LocalDate, val age: Int)
+internal value class ExpenseAge(val date: LocalDate, val age: Int)
 
 internal data class ExpenseAges(val ages: List<ExpenseAge>, val insufficientData: Boolean)
 

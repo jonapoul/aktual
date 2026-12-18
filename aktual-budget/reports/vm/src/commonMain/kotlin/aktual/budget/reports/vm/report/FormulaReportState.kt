@@ -15,7 +15,7 @@ sealed interface FormulaReportState {
 
   // The draft matches the saved card unless editing. The preview is null until the draft's first
   // evaluation finishes
-  data class Loaded(
+  value class Loaded(
     val draft: FormulaEdits,
     val preview: FormulaData?,
     val isEditing: Boolean,

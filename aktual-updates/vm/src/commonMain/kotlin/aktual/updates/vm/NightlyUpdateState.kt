@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 sealed interface NightlyUpdateState {
   data object None : NightlyUpdateState
 
-  data class Available(
+  value class Available(
     val installed: Version,
     val nightly: Version,
     val commitsAhead: Int,
@@ -14,4 +14,4 @@ sealed interface NightlyUpdateState {
   ) : NightlyUpdateState
 }
 
-@Immutable data class Version(val name: String, val gitHash: String)
+@Immutable value class Version(val name: String, val gitHash: String)

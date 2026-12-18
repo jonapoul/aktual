@@ -5,20 +5,20 @@ import aktual.api.model.sync.UserFile
 import kotlinx.collections.immutable.ImmutableList
 
 sealed interface FetchBudgetsResult {
-  data class Success(val userFiles: ImmutableList<UserFile>) : FetchBudgetsResult
+  value class Success(val userFiles: ImmutableList<UserFile>) : FetchBudgetsResult
 
   sealed interface Failure : FetchBudgetsResult {
     val reason: String?
   }
 
-  data class FailureResponse(val failureReason: FailureReason) : Failure {
+  value class FailureResponse(val failureReason: FailureReason) : Failure {
     override val reason: String
       get() = failureReason.reason
   }
 
-  data class InvalidResponse(override val reason: String) : Failure
+  value class InvalidResponse(override val reason: String) : Failure
 
-  data class NetworkFailure(override val reason: String) : Failure
+  value class NetworkFailure(override val reason: String) : Failure
 
-  data class OtherFailure(override val reason: String) : Failure
+  value class OtherFailure(override val reason: String) : Failure
 }

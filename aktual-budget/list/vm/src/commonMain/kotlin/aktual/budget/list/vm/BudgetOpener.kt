@@ -82,5 +82,5 @@ internal sealed interface CreateResult {
   @JvmInline value class Created(val id: BudgetId) : CreateResult
 
   // It stays local-only, like upstream, but the user should know before it opens
-  data class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateResult
+  value class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateResult
 }

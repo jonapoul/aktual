@@ -8,12 +8,12 @@ import androidx.compose.runtime.Immutable
 
 internal data object NavBack : CrashesAction
 
-internal data class Open(val file: CrashFile) : CrashesAction
+internal value class Open(val file: CrashFile) : CrashesAction
 
-internal data class Delete(val file: CrashFile) : CrashesAction
+internal value class Delete(val file: CrashFile) : CrashesAction
 
 internal data object DeleteAll : CrashesAction
 
-internal data class Export(val includeLogs: Boolean, val target: LogExportTarget) : CrashesAction
+internal value class Export(val includeLogs: Boolean, val target: LogExportTarget) : CrashesAction
 
 internal data object ReportIssue : CrashesAction

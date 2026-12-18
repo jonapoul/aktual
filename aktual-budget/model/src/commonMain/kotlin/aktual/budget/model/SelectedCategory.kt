@@ -10,7 +10,7 @@ import kotlinx.serialization.json.JsonElement
 
 /** Same as [aktual.budget.db.Categories], but serializable */
 @Serializable
-data class SelectedCategory(
+value class SelectedCategory(
   @SerialName("id") val id: CategoryId,
   @SerialName("name") val name: String,
   @SerialName("cat_group") val groupId: CategoryGroupId,

@@ -15,7 +15,7 @@ import dev.zacsweers.metro.Inject
 import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
 
-data class BankSyncCandidate(
+value class BankSyncCandidate(
   val id: TransactionId,
   val date: LocalDate,
   val isParent: Boolean = false,
@@ -30,7 +30,7 @@ data class BankSyncCandidate(
   val rawSyncedData: String? = null,
 )
 
-data class BankSyncAccount(
+value class BankSyncAccount(
   val id: AccountId,
   val name: String?,
   val accountId: String,

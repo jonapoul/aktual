@@ -459,7 +459,7 @@ private fun LazyListScope.accountItems(
   }
 
 @Immutable
-private data class HidingToggle(
+private value class HidingToggle(
   val isShown: Boolean,
   val showText: String,
   val hideText: String,

@@ -10,7 +10,7 @@ sealed interface CheckUpdatesState {
 
   @Serializable data object NoUpdateFound : CheckUpdatesState
 
-  @Serializable data class Failed(val cause: String) : CheckUpdatesState
+  @Serializable value class Failed(val cause: String) : CheckUpdatesState
 
-  @Serializable data class UpdateFound(val version: String, val url: String) : CheckUpdatesState
+  @Serializable value class UpdateFound(val version: String, val url: String) : CheckUpdatesState
 }

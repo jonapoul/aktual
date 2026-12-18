@@ -18,4 +18,4 @@ internal data object AppLogs : InfoAction
 
 internal data object ViewCrashReports : InfoAction
 
-internal data class OpenUrl(val url: String) : InfoAction
+internal value class OpenUrl(val url: String) : InfoAction

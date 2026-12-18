@@ -29,7 +29,7 @@ internal sealed interface CompiledAction {
 
   fun exec(subject: RuleSubject): RuleSubject
 
-  data class SetField(
+  value class SetField(
     val field: RuleField,
     val value: JsonPrimitive?,
     override val splitIndex: Int,
@@ -78,7 +78,7 @@ internal sealed interface CompiledAction {
     }
   }
 
-  data class SetSplitAmount(
+  value class SetSplitAmount(
     val method: RuleAction.Method?,
     val value: Double?,
     override val splitIndex: Int,
@@ -92,13 +92,13 @@ internal sealed interface CompiledAction {
       }
   }
 
-  data class LinkSchedule(val schedule: ScheduleId?, override val splitIndex: Int) :
+  value class LinkSchedule(val schedule: ScheduleId?, override val splitIndex: Int) :
     CompiledAction {
     override fun exec(subject: RuleSubject) =
       subject.copy(transaction = subject.transaction.copy(schedule = schedule))
   }
 
-  data class PrependNotes(val text: String, override val splitIndex: Int) : CompiledAction {
+  value class PrependNotes(val text: String, override val splitIndex: Int) : CompiledAction {
     override fun exec(subject: RuleSubject): RuleSubject {
       val notes = subject.transaction.notes
       val updated = if (notes.isNullOrEmpty()) text else text + notes
@@ -106,7 +106,7 @@ internal sealed interface CompiledAction {
     }
   }
 
-  data class AppendNotes(val text: String, override val splitIndex: Int) : CompiledAction {
+  value class AppendNotes(val text: String, override val splitIndex: Int) : CompiledAction {
     override fun exec(subject: RuleSubject): RuleSubject {
       val notes = subject.transaction.notes
       val updated = if (notes.isNullOrEmpty()) text else notes + text
@@ -114,14 +114,14 @@ internal sealed interface CompiledAction {
     }
   }
 
-  data class DeleteTransaction(override val splitIndex: Int) : CompiledAction {
+  value class DeleteTransaction(override val splitIndex: Int) : CompiledAction {
     override fun exec(subject: RuleSubject) =
       subject.copy(transaction = subject.transaction.copy(tombstone = true))
   }
 
   // TODO(#1681): Handlebars templates and HyperFormula formulas aren't supported, so these
   // actions are skipped
-  data class Unsupported(val reason: String, override val splitIndex: Int) : CompiledAction {
+  value class Unsupported(val reason: String, override val splitIndex: Int) : CompiledAction {
     override fun exec(subject: RuleSubject) = subject
   }
 

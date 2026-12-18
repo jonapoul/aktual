@@ -124,7 +124,7 @@ class AccountViewPrefsTest {
       .isEqualTo(expected)
   }
 
-  private data class PrefsScope(
+  private value class PrefsScope(
     val preferences: PreferencesDao,
     val sync: TestBudgetSync,
     val prefs: AccountViewPrefsImpl = AccountViewPrefsImpl(preferences, sync),

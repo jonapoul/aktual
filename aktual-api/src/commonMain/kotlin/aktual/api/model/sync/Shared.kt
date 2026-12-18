@@ -22,7 +22,7 @@ data class UserFile(
 )
 
 @Serializable
-data class UserWithAccess(
+value class UserWithAccess(
   @SerialName("userId") val userId: UserId,
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String? = null,

@@ -35,7 +35,7 @@ sealed interface RuleMatchesState {
 }
 
 @Immutable
-data class MatchRow(
+value class MatchRow(
   val id: TransactionId,
   val date: LocalDate,
   val amount: Amount,
@@ -49,11 +49,11 @@ data class MatchRow(
 @Immutable
 sealed interface MatchChange {
   // A payee, category, account or notes, by name
-  data class Named(val field: Field, val from: String?, val to: String?) : MatchChange
+  value class Named(val field: Field, val from: String?, val to: String?) : MatchChange
 
-  data class Moved(val from: LocalDate, val to: LocalDate) : MatchChange
+  value class Moved(val from: LocalDate, val to: LocalDate) : MatchChange
 
-  data class Amounted(val from: Amount, val to: Amount) : MatchChange
+  value class Amounted(val from: Amount, val to: Amount) : MatchChange
 
   @JvmInline value class Cleared(val isCleared: Boolean) : MatchChange
 

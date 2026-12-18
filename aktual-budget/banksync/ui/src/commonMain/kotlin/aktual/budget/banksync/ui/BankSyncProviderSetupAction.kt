@@ -9,7 +9,7 @@ internal data object CloseSetup : BankSyncProviderSetupAction
 
 internal data object SaveSetup : BankSyncProviderSetupAction
 
-internal data class SetCredential(val credential: ProviderCredential, val value: String) :
+internal value class SetCredential(val credential: ProviderCredential, val value: String) :
   BankSyncProviderSetupAction
 
 @JvmInline internal value class OpenProviderSite(val url: String) : BankSyncProviderSetupAction

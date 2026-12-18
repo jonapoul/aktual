@@ -7,12 +7,12 @@ import aktual.budget.model.Template
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 
-internal data class TemplateBudget(val category: CategoryId, val budgeted: Amount, val goal: Goal?)
+internal value class TemplateBudget(val category: CategoryId, val budgeted: Amount, val goal: Goal?)
 
 internal sealed interface TemplateResult {
-  data class Failed(val errors: Map<CategoryId, TemplateError>) : TemplateResult
+  value class Failed(val errors: Map<CategoryId, TemplateError>) : TemplateResult
 
-  data class Computed(
+  value class Computed(
     val budgets: List<TemplateBudget>,
     // Categories with a goal from templates they no longer have
     val clearedGoals: List<CategoryId>,

@@ -12,7 +12,7 @@ sealed interface LogFilesState {
 
   data object Empty : LogFilesState
 
-  data class Loaded(
+  value class Loaded(
     val files: ImmutableList<LogFile>,
     val totalSize: Bytes,
     val today: LocalDate,

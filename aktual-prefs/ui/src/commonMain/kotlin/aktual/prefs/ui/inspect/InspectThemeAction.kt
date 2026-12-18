@@ -30,6 +30,6 @@ internal data object ConfirmDelete : InspectThemeAction
 
 @JvmInline internal value class EditProperty(val property: ThemeProperty) : InspectThemeAction
 
-internal data class SetColor(val name: String, val color: Color) : InspectThemeAction
+internal value class SetColor(val name: String, val color: Color) : InspectThemeAction
 
 internal data object DismissDialog : InspectThemeAction

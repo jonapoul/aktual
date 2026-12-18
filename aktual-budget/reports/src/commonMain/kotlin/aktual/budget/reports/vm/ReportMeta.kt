@@ -56,13 +56,13 @@ sealed interface ReportMeta {
 
 // A widget whose stored metadata couldn't be deserialized, shown instead of crashing the dashboard.
 // Never persisted, so not @Serializable. The raw json is kept so the original row isn't lost
-data class UnsupportedReportMeta(
+value class UnsupportedReportMeta(
   val type: WidgetType,
   val raw: JsonObject,
   val stackTrace: String? = null,
 ) : ReportMeta
 
-@Serializable data class CustomReportMeta(@SerialName("id") val id: CustomReportId) : ReportMeta
+@Serializable value class CustomReportMeta(@SerialName("id") val id: CustomReportId) : ReportMeta
 
 @Serializable
 data class NetWorthReportMeta(
@@ -109,7 +109,7 @@ data class BudgetAnalysisReportMeta(
 ) : ReportMeta
 
 @Serializable
-data class MarkdownReportMeta(
+value class MarkdownReportMeta(
   @SerialName("content") val content: String = "",
   @SerialName("text_align") val textAlign: TextAlign? = null,
 ) : ReportMeta
@@ -212,7 +212,7 @@ data class BalanceForecastReportMeta(
 
 @Immutable
 @Serializable
-data class ForecastSeries(
+value class ForecastSeries(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String,
   @SerialName("accounts") val accounts: List<AccountId>? = null,
@@ -306,7 +306,7 @@ enum class SpendingMode {
 @Immutable
 @Serializable(SpendingAverageRangeSerializer::class)
 sealed interface SpendingAverageRange {
-  data class LastMonths(val months: Int) : SpendingAverageRange
+  value class LastMonths(val months: Int) : SpendingAverageRange
 
   data object YearToDate : SpendingAverageRange
 

@@ -218,7 +218,7 @@ private fun RegularLegend(
     )
   }
 
-private data class MtdSpending(val target: Amount, val comparison: Amount)
+private value class MtdSpending(val target: Amount, val comparison: Amount)
 
 // A month that hasn't started yet has spent nothing
 @Stable
@@ -286,7 +286,7 @@ private fun PreviewSpendingChart(
     }
   }
 
-private data class SpendingChartParams(
+private value class SpendingChartParams(
   val data: SpendingData,
   val compact: Boolean,
   val private: Boolean = false,

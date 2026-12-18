@@ -9,7 +9,7 @@ sealed interface ListPayeesEvent {
 
   data object DeleteFailed : ListPayeesEvent
 
-  data class Merged(val payee: PayeeItem, val target: PayeeItem, val merge: PayeeMerge) :
+  value class Merged(val payee: PayeeItem, val target: PayeeItem, val merge: PayeeMerge) :
     ListPayeesEvent
 
   data object MergeFailed : ListPayeesEvent

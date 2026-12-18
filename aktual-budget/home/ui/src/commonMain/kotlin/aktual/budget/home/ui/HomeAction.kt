@@ -39,8 +39,8 @@ internal data object Retry : HomeAction
 
 @JvmInline internal value class UnpinReport(val id: WidgetId) : HomeAction
 
-internal data class ReplaceReport(val old: WidgetId, val new: WidgetId) : HomeAction
+internal value class ReplaceReport(val old: WidgetId, val new: WidgetId) : HomeAction
 
-internal data class SwapCards(val card: HomeCardType, val other: HomeCardType) : HomeAction
+internal value class SwapCards(val card: HomeCardType, val other: HomeCardType) : HomeAction
 
 @JvmInline internal value class ReorderCards(val cards: ImmutableList<HomeCardType>) : HomeAction

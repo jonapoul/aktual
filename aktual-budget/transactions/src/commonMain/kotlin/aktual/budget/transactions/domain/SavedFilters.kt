@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.Flow
 
 @Immutable
-data class SavedFilter(val id: TransactionFilterId, val name: String, val conditions: ConditionSet)
+value class SavedFilter(val id: TransactionFilterId, val name: String, val conditions: ConditionSet)
 
 @Immutable
 sealed interface SaveFilterResult {

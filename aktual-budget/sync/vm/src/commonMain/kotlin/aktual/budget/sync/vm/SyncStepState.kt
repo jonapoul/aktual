@@ -12,14 +12,14 @@ sealed interface SyncStepState {
 
   data object IndefiniteProgress : InProgress
 
-  data class DefiniteProgress(val read: Bytes, val total: Bytes) : InProgress {
+  value class DefiniteProgress(val read: Bytes, val total: Bytes) : InProgress {
     val progress: Percent
       get() = Percent(read.numBytes, total.numBytes)
   }
 
   sealed interface Stopped : SyncStepState
 
-  data class Failed(val moreInfo: String) : Stopped
+  value class Failed(val moreInfo: String) : Stopped
 
   data object NeedsPassword : Stopped
 

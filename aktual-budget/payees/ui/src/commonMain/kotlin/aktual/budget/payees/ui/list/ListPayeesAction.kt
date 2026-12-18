@@ -30,6 +30,6 @@ internal data object OpenLocations : ListPayeesAction
 // Picks the payee to merge into
 @JvmInline internal value class StartMerge(val payee: PayeeItem) : ListPayeesAction
 
-internal data class Merge(val payee: PayeeItem, val into: PayeeItem) : ListPayeesAction
+internal value class Merge(val payee: PayeeItem, val into: PayeeItem) : ListPayeesAction
 
 @JvmInline internal value class ToggleFavorite(val payee: PayeeItem) : ListPayeesAction

@@ -35,7 +35,7 @@ sealed interface InspectThemeEvent {
   data object Deleted : InspectThemeEvent
 }
 
-@Immutable data class ThemeProperty(val name: String, val color: Color)
+@Immutable value class ThemeProperty(val name: String, val color: Color)
 
 @Stable
 @Suppress("MagicNumber")

@@ -27,9 +27,9 @@ const val MC_MAX_ANNUAL_FEE_RATE = 0.1
 private const val MIN_HORIZON_YEARS = 1
 private const val MAX_HORIZON_YEARS = 100
 
-data class AssetWeights(val stocks: Double, val bonds: Double, val cash: Double)
+value class AssetWeights(val stocks: Double, val bonds: Double, val cash: Double)
 
-@Immutable data class ReturnStats(val mean: Double, val stdDev: Double)
+@Immutable value class ReturnStats(val mean: Double, val stdDev: Double)
 
 // ALLOCATION_PRESETS: the mean and volatility each preset fills in
 val AllocationPreset.presetStats: ReturnStats?

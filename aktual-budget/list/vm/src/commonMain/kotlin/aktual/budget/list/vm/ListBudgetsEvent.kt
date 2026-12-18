@@ -9,5 +9,5 @@ sealed interface ListBudgetsEvent {
 
   data object SignOut : ListBudgetsEvent
 
-  data class ShowSyncSheet(val id: BudgetId, val name: String) : ListBudgetsEvent
+  value class ShowSyncSheet(val id: BudgetId, val name: String) : ListBudgetsEvent
 }

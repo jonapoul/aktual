@@ -39,7 +39,7 @@ value class SidebarSection(val key: String) {
  * [openSections] holds what's been toggled; anything else is open, apart from closed accounts.
  */
 @Immutable
-data class SidebarAccountsState(
+value class SidebarAccountsState(
   val accounts: DrawerAccounts = DrawerAccounts(),
   val search: String? = null,
   val openSections: ImmutableMap<String, Boolean> = persistentMapOf(),

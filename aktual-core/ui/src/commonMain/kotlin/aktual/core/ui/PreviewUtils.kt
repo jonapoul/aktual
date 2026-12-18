@@ -59,7 +59,7 @@ const val MY_PHONE_HEIGHT_DP = 1140 // 2280px * 160 / 400dpi
 const val MY_MONITOR_HEIGHT_DP = 1920 // 1440px * 160 / 111dpi
 const val MY_MONITOR_WIDTH_DP = 3413 // 2560px × 160 / 111dpi
 
-@Immutable data class ColorParams<T>(val colors: DefaultColors, val data: T)
+@Immutable value class ColorParams<T>(val colors: DefaultColors, val data: T)
 
 /**
  * Previews each value in every default color scheme. Pass `"label" to value` pairs, or a [Map], to

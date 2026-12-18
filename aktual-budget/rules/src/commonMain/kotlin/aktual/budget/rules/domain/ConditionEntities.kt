@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 
-@Immutable data class ConditionEntity(val id: String, val name: String)
+@Immutable value class ConditionEntity(val id: String, val name: String)
 
 // What the condition editor picks from
 @Stable
@@ -55,7 +55,7 @@ fun ConditionEntities.entities(field: Field): ImmutableList<ConditionEntity> =
   }
 
 @Immutable
-data class ConditionEntityLists(
+value class ConditionEntityLists(
   override val accounts: ImmutableList<ConditionEntity>,
   override val accountGroups: ImmutableList<ConditionEntity> = persistentListOf(),
   override val categories: ImmutableList<ConditionEntity>,

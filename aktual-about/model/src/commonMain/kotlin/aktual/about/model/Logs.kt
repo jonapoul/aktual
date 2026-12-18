@@ -10,6 +10,6 @@ enum class LogExportTarget {
   Copy,
 }
 
-@Immutable data class LogExport(val fileName: String, val text: String, val target: LogExportTarget)
+@Immutable value class LogExport(val fileName: String, val text: String, val target: LogExportTarget)
 
-@Immutable data class LogFile(val date: LocalDate, val size: Bytes, val errorCount: Int)
+@Immutable value class LogFile(val date: LocalDate, val size: Bytes, val errorCount: Int)

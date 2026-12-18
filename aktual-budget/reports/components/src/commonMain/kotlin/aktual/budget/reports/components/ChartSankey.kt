@@ -249,7 +249,7 @@ private fun Modifier.onTap(
     }
   }
 
-private data class NodeLabel(
+private value class NodeLabel(
   val name: TextLayoutResult,
   val value: TextLayoutResult,
   val bounds: Rect,
@@ -491,7 +491,7 @@ private fun PreviewSankeyChart(
     }
   }
 
-private data class SankeyChartParams(val data: SankeyData, val compact: Boolean)
+private value class SankeyChartParams(val data: SankeyData, val compact: Boolean)
 
 private class SankeyChartProvider :
   ColorParamsProvider<SankeyChartParams>(

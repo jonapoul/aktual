@@ -106,7 +106,7 @@ data class TransactionDraft(
 }
 
 // What saving a draft writes
-data class TransactionChanges(
+value class TransactionChanges(
   val added: List<NewTransaction> = emptyList(),
   val updated: List<TransactionUpdate> = emptyList(),
   val deleted: List<TransactionId> = emptyList(),
@@ -126,7 +126,7 @@ enum class TransactionField {
  * The bank sync and reconciliation fields of an account, written like upstream's
  * db.update('accounts', ...).
  */
-data class AccountUpdate(
+value class AccountUpdate(
   val id: AccountId,
   val balanceCurrent: Patch<Amount?> = Keep,
   val lastSync: Patch<Instant?> = Keep,
@@ -135,7 +135,7 @@ data class AccountUpdate(
 )
 
 /** packages/loot-core/src/server/accounts/payees.ts getStartingBalancePayee() */
-data class StartingBalancePayee(val id: PayeeId, val category: CategoryId?)
+value class StartingBalancePayee(val id: PayeeId, val category: CategoryId?)
 
 // convertInputType() rejects dates before this
 val MIN_TRANSACTION_DATE = LocalDate(year = 1995, month = 1, day = 1)

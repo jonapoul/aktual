@@ -22,7 +22,7 @@ sealed interface ManageStorageState {
   ) : ManageStorageState
 }
 
-@Immutable data class BudgetStorageItem(val id: BudgetId, val name: String, val size: Bytes)
+@Immutable value class BudgetStorageItem(val id: BudgetId, val name: String, val size: Bytes)
 
 @Immutable
 sealed interface StorageSheet {
@@ -30,7 +30,7 @@ sealed interface StorageSheet {
 
   data object ConfirmClearAllFiles : StorageSheet
 
-  data class ConfirmClearBudget(val id: BudgetId, val name: String) : StorageSheet
+  value class ConfirmClearBudget(val id: BudgetId, val name: String) : StorageSheet
 
   data object ConfirmClearCache : StorageSheet
 

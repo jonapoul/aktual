@@ -117,7 +117,7 @@ internal class ThemeCatalog(private val themeApi: ThemeApi, private val cache: C
 }
 
 internal sealed interface DownloadResult {
-  data class Success(val theme: CustomColors, val wasDownloaded: Boolean) : DownloadResult
+  value class Success(val theme: CustomColors, val wasDownloaded: Boolean) : DownloadResult
 
   @JvmInline value class Failure(val reason: String) : DownloadResult
 }

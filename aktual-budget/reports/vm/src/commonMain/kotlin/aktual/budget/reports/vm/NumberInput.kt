@@ -11,7 +11,7 @@ sealed interface NumberInput {
   data object Invalid : NumberInput
 
   // null when an optional field was cleared
-  data class Valid(val value: Double?) : NumberInput
+  value class Valid(val value: Double?) : NumberInput
 }
 
 fun numberInputText(value: Double?, scale: Int = 1): String {

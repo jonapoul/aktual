@@ -10,9 +10,9 @@ import kotlinx.collections.immutable.ImmutableList
 sealed interface CategoryTarget {
   val name: String
 
-  data class Category(val id: CategoryId, override val name: String) : CategoryTarget
+  value class Category(val id: CategoryId, override val name: String) : CategoryTarget
 
-  data class Group(val id: CategoryGroupId, override val name: String) : CategoryTarget
+  value class Group(val id: CategoryGroupId, override val name: String) : CategoryTarget
 }
 
 enum class AddKind {
@@ -49,7 +49,7 @@ sealed interface CategoryDialog {
   ) : CategoryDialog
 }
 
-@Immutable data class GroupChoice(val id: CategoryGroupId, val name: String, val isIncome: Boolean)
+@Immutable value class GroupChoice(val id: CategoryGroupId, val name: String, val isIncome: Boolean)
 
 // Whether a deleted category's transactions and budgets need somewhere to go
 @Immutable
@@ -63,9 +63,9 @@ sealed interface Transfer {
 }
 
 @Immutable
-data class TransferGroup(val name: String, val categories: ImmutableList<TransferCategory>)
+value class TransferGroup(val name: String, val categories: ImmutableList<TransferCategory>)
 
-@Immutable data class TransferCategory(val id: CategoryId, val name: String)
+@Immutable value class TransferCategory(val id: CategoryId, val name: String)
 
 sealed interface CategoryEditEvent {
   // Undoes the change

@@ -66,7 +66,7 @@ internal data class SankeyEntry(
   val payeeName: String? = null,
 )
 
-internal data class SankeyTransfer(
+internal value class SankeyTransfer(
   val id: String,
   val transferId: String,
   val amount: Long,
@@ -74,7 +74,7 @@ internal data class SankeyTransfer(
   val accountName: String,
 )
 
-internal data class SankeyTransferPair(
+internal value class SankeyTransferPair(
   val fromAccountId: String,
   val fromAccountName: String,
   val toAccountId: String,
@@ -95,7 +95,7 @@ internal data class SankeyBudgetEntry(
 
 // packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.ts
 // createBudgetSpreadsheet()
-internal data class SankeyBudget(
+internal value class SankeyBudget(
   val entries: List<SankeyBudgetEntry>,
   // From the last month
   val toBudget: Long,
@@ -105,7 +105,7 @@ internal data class SankeyBudget(
   val forNextMonth: Long,
 )
 
-internal data class SankeyParams(
+internal value class SankeyParams(
   // Nodes under this share of their column group into "Other"
   val categoryPercentage: Double = DEFAULT_SANKEY_GROUPING,
   val sort: CategorySort = PerGroup,
@@ -329,7 +329,7 @@ private fun transactionsGraph(
         graph.addNode(negativeKey, GraphNode(IncomeCategory, categoryLabel))
         addAccount(entry.accountId, entry.accountName)
         graph.addLink(negativeKey, account, value)
-        val payeeKey = entry.payeeId ?: entry.categoryId + NO_PAYEE_SUFFIX
+        val payeeKey = entry.payeeId ?: (entry.categoryId + NO_PAYEE_SUFFIX)
         val payeeLabel: SankeyLabel =
           if (entry.payeeId == null) NoPayee else SankeyLabel.Text(entry.payeeName.orEmpty())
         graph.addNode(payeeKey, GraphNode(IncomePayee, payeeLabel))

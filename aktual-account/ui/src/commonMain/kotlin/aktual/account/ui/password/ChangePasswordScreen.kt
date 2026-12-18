@@ -204,7 +204,7 @@ private fun PreviewChangePassword(
     )
   }
 
-private data class ChangePasswordParams(
+private value class ChangePasswordParams(
   val currentPassword: Password = Dummy,
   val password1: Password = Dummy,
   val password2: Password = Dummy,

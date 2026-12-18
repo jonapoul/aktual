@@ -130,7 +130,7 @@ private fun PreviewOpenIdLogin(
     )
   }
 
-private data class OpenIdLoginParams(
+private value class OpenIdLoginParams(
   val isLoading: Boolean,
   val firstLogin: OpenIdFirstLogin,
   val redirectUrl: String? = null,

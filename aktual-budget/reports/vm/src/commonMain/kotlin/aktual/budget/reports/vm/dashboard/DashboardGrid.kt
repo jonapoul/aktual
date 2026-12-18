@@ -21,7 +21,7 @@ data class GridPlacement(
 )
 
 @Immutable
-data class DashboardGrid(val placements: ImmutableList<GridPlacement>, val rows: Int) {
+value class DashboardGrid(val placements: ImmutableList<GridPlacement>, val rows: Int) {
   companion object {
     const val COLUMNS = MAX_WIDTH.toInt()
   }

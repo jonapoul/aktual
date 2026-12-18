@@ -11,7 +11,7 @@ data class OrderedGroup(
   val categories: List<OrderedCategory>,
 )
 
-data class OrderedCategory(val id: CategoryId, val name: String, val isHidden: Boolean)
+value class OrderedCategory(val id: CategoryId, val name: String, val isHidden: Boolean)
 
 // The order of groups and categories on the budget page, as moveCategory() and
 // moveCategoryGroup() in packages/loot-core/src/server/db/index.ts write it

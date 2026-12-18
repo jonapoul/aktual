@@ -275,7 +275,7 @@ internal fun trendSeries(data: CustomData, legend: List<CustomBar>): List<List<D
 }
 
 /** A row of the area and bar-line markers: which of an interval's totals to show, and its name */
-@Immutable internal data class TotalsRow(val name: String, val metric: CustomMetric)
+@Immutable internal value class TotalsRow(val name: String, val metric: CustomMetric)
 
 // AreaGraph.tsx CustomTooltip: assets and debts, plus the net total for net reports
 @Composable

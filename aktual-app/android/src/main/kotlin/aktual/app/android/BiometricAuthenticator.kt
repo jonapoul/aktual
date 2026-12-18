@@ -28,7 +28,7 @@ internal sealed interface AuthResult {
   // No screen lock is set up, or the device can't authenticate at all
   data object Unavailable : AuthResult
 
-  data class Failed(val code: Int, val message: CharSequence) : AuthResult
+  value class Failed(val code: Int, val message: CharSequence) : AuthResult
 }
 
 // Must be created before the activity is started, since it registers for activity results

@@ -3,7 +3,7 @@ package aktual.account.vm
 import aktual.core.tls.HostAndPort
 
 sealed interface ServerUrlError {
-  data class Failed(val message: String) : ServerUrlError
+  value class Failed(val message: String) : ServerUrlError
 
   // Failed to connect to a local network address without the permission
   data object LocalNetworkBlocked : ServerUrlError

@@ -14,13 +14,13 @@ internal sealed interface MonteCarloAction {
 
   data object Revert : MonteCarloAction
 
-  data class Rename(val name: String) : MonteCarloAction
+  value class Rename(val name: String) : MonteCarloAction
 
-  data class Edit(val transform: (McConfig) -> McConfig) : MonteCarloAction
+  value class Edit(val transform: (McConfig) -> McConfig) : MonteCarloAction
 
   data object AddPot : MonteCarloAction
 
-  data class AddInvestmentPhase(val potId: String) : MonteCarloAction
+  value class AddInvestmentPhase(val potId: String) : MonteCarloAction
 
   data object AddIncomeStream : MonteCarloAction
 
@@ -32,19 +32,19 @@ internal sealed interface MonteCarloAction {
 
   data object AddTaxBand : MonteCarloAction
 
-  data class SetKeepSurplus(val keep: Boolean) : MonteCarloAction
+  value class SetKeepSurplus(val keep: Boolean) : MonteCarloAction
 
-  data class SetShowTodaysMoney(val show: Boolean) : MonteCarloAction
+  value class SetShowTodaysMoney(val show: Boolean) : MonteCarloAction
 
-  data class ToggleSection(val section: MonteCarloSection) : MonteCarloAction
+  value class ToggleSection(val section: MonteCarloSection) : MonteCarloAction
 
-  data class SetResultsView(val view: MonteCarloResultsView) : MonteCarloAction
+  value class SetResultsView(val view: MonteCarloResultsView) : MonteCarloAction
 
-  data class SetGraphView(val view: MonteCarloGraphView) : MonteCarloAction
+  value class SetGraphView(val view: MonteCarloGraphView) : MonteCarloAction
 
-  data class SetCashflowPercentile(val percentile: RunPercentile) : MonteCarloAction
+  value class SetCashflowPercentile(val percentile: RunPercentile) : MonteCarloAction
 
-  data class SelectRun(val index: Int?) : MonteCarloAction
+  value class SelectRun(val index: Int?) : MonteCarloAction
 }
 
 internal fun OnAction<MonteCarloAction>.edit(transform: (McConfig) -> McConfig) =

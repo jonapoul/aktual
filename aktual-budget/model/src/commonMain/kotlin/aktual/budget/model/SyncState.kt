@@ -18,5 +18,5 @@ sealed interface SyncState {
   // The budget was deleted from the server while open here
   data object FileNotFound : Failure
 
-  data class SyncFailed(val cause: String) : Failure
+  value class SyncFailed(val cause: String) : Failure
 }

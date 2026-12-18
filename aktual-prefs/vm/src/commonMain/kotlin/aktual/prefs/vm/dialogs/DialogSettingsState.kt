@@ -5,7 +5,7 @@ import aktual.prefs.vm.SliderPreference
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class DialogSettingsState(
+value class DialogSettingsState(
   val blurDialogs: BooleanPreference,
   val blurRadius: SliderPreference,
   val blurAlpha: SliderPreference,

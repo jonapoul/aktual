@@ -25,20 +25,20 @@ internal sealed interface Action {
 
   data object DeleteAccount : ViewModelAction
 
-  data class SetDensity(val density: TransactionsDensity) : ViewModelAction
+  value class SetDensity(val density: TransactionsDensity) : ViewModelAction
 
-  data class SetAlternateRowColours(val enabled: Boolean) : ViewModelAction
+  value class SetAlternateRowColours(val enabled: Boolean) : ViewModelAction
 
-  data class SetExpandSplits(val enabled: Boolean) : ViewModelAction
+  value class SetExpandSplits(val enabled: Boolean) : ViewModelAction
 
-  data class SetAccountOption(val option: AccountOption, val enabled: Boolean) : ViewModelAction
+  value class SetAccountOption(val option: AccountOption, val enabled: Boolean) : ViewModelAction
 
-  data class ToggleSplit(val id: TransactionId) : ViewModelAction
+  value class ToggleSplit(val id: TransactionId) : ViewModelAction
 
-  data class OpenTransaction(val id: TransactionId) : Action
+  value class OpenTransaction(val id: TransactionId) : Action
 
   // Swiped on a row. reconciled asks first, as the editor does
-  data class DeleteTransaction(val id: TransactionId, val reconciled: Boolean) : Action
+  value class DeleteTransaction(val id: TransactionId, val reconciled: Boolean) : Action
 
   @JvmInline value class OpenTag(val id: TagId) : Action
 
@@ -47,7 +47,7 @@ internal sealed interface Action {
   @JvmInline value class StartReconciling(val target: Amount) : ViewModelAction
 
   // Tapped in a row's cleared column while reconciling
-  data class ToggleCleared(val id: TransactionId, val cleared: Boolean, val reconciled: Boolean) :
+  value class ToggleCleared(val id: TransactionId, val cleared: Boolean, val reconciled: Boolean) :
     Action
 
   data object CreateReconcileAdjustment : Action
@@ -58,7 +58,7 @@ internal sealed interface Action {
 
   @JvmInline value class AddCondition(val condition: Condition) : ViewModelAction
 
-  data class EditCondition(val index: Int, val condition: Condition) : ViewModelAction
+  value class EditCondition(val index: Int, val condition: Condition) : ViewModelAction
 
   @JvmInline value class RemoveCondition(val index: Int) : ViewModelAction
 

@@ -9,7 +9,7 @@ import kotlinx.datetime.number
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-data class SyncResponse(val messages: List<MessageEnvelope>, val merkle: Merkle)
+value class SyncResponse(val messages: List<MessageEnvelope>, val merkle: Merkle)
 
 data class Merkle(private val encoded: KString) :
   Lazy<JsonObject> by lazyMerkle(encoded), CharSequence by encoded {
@@ -24,9 +24,9 @@ private fun lazyMerkle(string: KString) = lazy {
   Json.decodeFromString(JsonObject.serializer(), string)
 }
 
-data class MessageEnvelope(val timestamp: Timestamp, val isEncrypted: Boolean, val content: Message)
+value class MessageEnvelope(val timestamp: Timestamp, val isEncrypted: Boolean, val content: Message)
 
-data class Message(
+value class Message(
   val dataset: KString,
   val row: KString,
   val column: KString,

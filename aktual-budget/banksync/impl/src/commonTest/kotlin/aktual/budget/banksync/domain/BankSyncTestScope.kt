@@ -55,7 +55,7 @@ internal val NOW = Instant.parse("2026-10-03T12:34:56.789Z")
 internal val TODAY = LocalDate(2026, 10, 3)
 internal val ACCOUNT = AccountId("account-1")
 
-internal data class Change(
+internal value class Change(
   val dataset: String,
   val row: String,
   val column: String,

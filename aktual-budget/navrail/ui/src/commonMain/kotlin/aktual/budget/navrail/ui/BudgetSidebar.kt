@@ -841,7 +841,7 @@ private val GroupHeaderIndent = AccountNameIndent - HeaderGap - GroupChevronSize
 private val GroupedAccountNameIndent = AccountNameIndent + GroupChevronSize
 
 @Immutable
-private data class DrawerAction(
+private value class DrawerAction(
   val icon: ImageVector,
   val label: String,
   val onClick: () -> Unit,

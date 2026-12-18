@@ -25,7 +25,7 @@ internal object TrustedCertificatesTranslator : Translator<String, List<TrustedC
     }
 
   @Serializable
-  private data class StoredCertificate(
+  private value class StoredCertificate(
     val host: String,
     val port: Int,
     val fingerprint: String,

@@ -411,7 +411,7 @@ private fun PreviewBalanceForecastChart(
     }
   }
 
-private data class BalanceForecastChartParams(val data: BalanceForecastData, val compact: Boolean)
+private value class BalanceForecastChartParams(val data: BalanceForecastData, val compact: Boolean)
 
 private class BalanceForecastChartProvider :
   ColorParamsProvider<BalanceForecastChartParams>(

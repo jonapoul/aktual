@@ -28,7 +28,7 @@ data class ReorderGroup(
   val categories: ImmutableList<ReorderCategory>,
 )
 
-@Immutable data class ReorderCategory(val id: CategoryId, val name: String, val isHidden: Boolean)
+@Immutable value class ReorderCategory(val id: CategoryId, val name: String, val isHidden: Boolean)
 
 sealed interface ReorderCategoriesEvent {
   data object Saved : ReorderCategoriesEvent

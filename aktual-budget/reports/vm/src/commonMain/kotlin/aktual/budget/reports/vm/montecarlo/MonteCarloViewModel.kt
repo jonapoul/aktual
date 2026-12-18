@@ -307,10 +307,10 @@ internal constructor(
 
     data object NotFound : SavedMeta
 
-    data class Found(val meta: MonteCarloReportMeta) : SavedMeta
+    value class Found(val meta: MonteCarloReportMeta) : SavedMeta
   }
 
-  private data class SelectedRun(val config: McConfig?, val index: Int)
+  private value class SelectedRun(val config: McConfig?, val index: Int)
 
   internal companion object {
     // The size of the theme's qualitative chart palette

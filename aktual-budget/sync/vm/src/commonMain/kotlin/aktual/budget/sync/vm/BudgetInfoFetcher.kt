@@ -24,15 +24,15 @@ internal constructor(
   private val contexts: CoroutineContexts,
 ) {
   sealed interface Result {
-    data class Success(val userFile: UserFile) : Result
+    value class Success(val userFile: UserFile) : Result
 
     sealed interface Failure : Result {
       val reason: String
     }
 
-    data class IOFailure(override val reason: String) : Failure
+    value class IOFailure(override val reason: String) : Failure
 
-    data class HttpFailure(val failureReason: FailureReason) : Failure {
+    value class HttpFailure(val failureReason: FailureReason) : Failure {
       override val reason: String
         get() = failureReason.reason
     }

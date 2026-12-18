@@ -13,7 +13,7 @@ internal sealed interface ChangePasswordResult {
 
   data object NetworkFailure : Failure
 
-  data class HttpFailure(val code: Int, val reason: String) : Failure
+  value class HttpFailure(val code: Int, val reason: String) : Failure
 
-  data class OtherFailure(val reason: String) : Failure
+  value class OtherFailure(val reason: String) : Failure
 }

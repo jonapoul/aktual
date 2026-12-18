@@ -10,6 +10,6 @@ sealed interface SearchThemeState {
 
   data object NoResults : SearchThemeState
 
-  data class Results(val query: String, val properties: ImmutableList<ThemeProperty>) :
+  value class Results(val query: String, val properties: ImmutableList<ThemeProperty>) :
     SearchThemeState
 }

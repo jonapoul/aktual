@@ -24,5 +24,5 @@ enum class BankSyncSecret(val value: String) {
 sealed interface SecretResponse {
   data object Success : SecretResponse
 
-  data class Failed(val reason: FailureReason?, val details: String?) : SecretResponse
+  value class Failed(val reason: FailureReason?, val details: String?) : SecretResponse
 }

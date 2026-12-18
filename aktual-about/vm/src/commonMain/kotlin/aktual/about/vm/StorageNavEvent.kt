@@ -8,7 +8,7 @@ sealed interface StorageNavEvent {
   data object AllFilesCleared : StorageNavEvent
 
   /** A specific budget was deleted and it was the currently-active budget. */
-  data class ActiveBudgetCleared(val id: BudgetId) : StorageNavEvent
+  value class ActiveBudgetCleared(val id: BudgetId) : StorageNavEvent
 
   data object PreferencesCleared : StorageNavEvent
 }

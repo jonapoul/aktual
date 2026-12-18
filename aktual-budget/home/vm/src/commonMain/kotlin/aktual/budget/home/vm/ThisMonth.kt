@@ -4,7 +4,7 @@ import aktual.budget.budgeting.domain.BudgetMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
-internal data class ThisMonth(val today: LocalDate, val budget: BudgetMonth) {
+internal value class ThisMonth(val today: LocalDate, val budget: BudgetMonth) {
   val daysLeft: Int
     get() = today.daysUntil(budget.month.lastDay)
 }

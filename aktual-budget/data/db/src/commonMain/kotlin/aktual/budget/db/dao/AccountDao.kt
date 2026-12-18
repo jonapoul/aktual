@@ -111,4 +111,4 @@ class AccountDao(database: BudgetDatabase) {
   }
 }
 
-data class AccountProperties(val balance: Amount, val transactionCount: Long)
+value class AccountProperties(val balance: Amount, val transactionCount: Long)

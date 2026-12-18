@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Immutable
-data class ChipColors(
+value class ChipColors(
   val background: Color,
   val content: Color,
   val border: Color = Unspecified,

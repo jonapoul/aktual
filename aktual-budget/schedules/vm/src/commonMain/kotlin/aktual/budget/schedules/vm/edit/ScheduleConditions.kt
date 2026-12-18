@@ -24,7 +24,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 /** The conditions of a schedule's rule that make up the schedule itself */
-internal data class ScheduleConditions(
+internal value class ScheduleConditions(
   val payee: Condition?,
   val account: Condition?,
   val amount: Condition?,
@@ -161,7 +161,7 @@ private fun scheduledAmount(value: JsonElement): Long =
     is JsonArray -> 0L
   }
 
-internal data class JsonPaths(
+internal value class JsonPaths(
   val payee: ScheduleJsonPathIndex?,
   val account: ScheduleJsonPathIndex?,
   val amount: ScheduleJsonPathIndex?,

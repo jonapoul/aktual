@@ -9,7 +9,7 @@ sealed interface SearchSettingsState {
 
   data object NoResults : SearchSettingsState
 
-  data class Results(val query: String, val settings: ImmutableList<SettingsSearchResult>) :
+  value class Results(val query: String, val settings: ImmutableList<SettingsSearchResult>) :
     SearchSettingsState
 }
 

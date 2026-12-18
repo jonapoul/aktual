@@ -17,7 +17,7 @@ data object Loading : EditPayeeState
 @JvmInline value class Failure(val cause: String?) : EditPayeeState
 
 @Immutable
-data class SavedLocation(
+value class SavedLocation(
   val id: PayeeLocationId,
   val coordinates: Coordinates,
   val date: LocalDate?,

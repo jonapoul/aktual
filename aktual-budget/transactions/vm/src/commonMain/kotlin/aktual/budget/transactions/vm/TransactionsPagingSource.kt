@@ -165,7 +165,7 @@ internal class TransactionsPagingSource(
     }
 
   // top is the balance after the page's first row, when its list has a running balance
-  private data class LoadedPage(val transactions: List<Transaction>, val top: Long? = null)
+  private value class LoadedPage(val transactions: List<Transaction>, val top: Long? = null)
 
   // One query for all of the page's splits, and none when it has no splits
   private suspend fun childrenOf(
@@ -241,4 +241,4 @@ internal class TransactionsPagingSource(
 }
 
 // The row offset a page starts at, or a prepend's ends at, with the balance its neighbour knows
-internal data class PageKey(val offset: Int, val balance: KnownBalance? = null)
+internal value class PageKey(val offset: Int, val balance: KnownBalance? = null)

@@ -218,7 +218,7 @@ class CustomReportViewModelTest {
     }
   }
 
-  private data class Harness(
+  private value class Harness(
     val viewModel: CustomReportViewModel,
     val customReports: CustomReportsDao,
     val sync: BudgetSync,

@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.YearMonth
 
-internal data class BudgetCell(val month: YearMonth, val category: CategoryId) {
+internal value class BudgetCell(val month: YearMonth, val category: CategoryId) {
   val tag: String
     get() = "budgeted-$month-${category.value}"
 }
@@ -152,9 +152,9 @@ internal fun KeyEvent.moveCursor(cursor: BudgetCursor, grid: BudgetGrid): Boolea
 private fun KeyEvent.hasModifier() = isCtrlPressed || isAltPressed
 
 private sealed interface CursorTarget {
-  data class Select(val cell: BudgetCell?) : CursorTarget
+  value class Select(val cell: BudgetCell?) : CursorTarget
 
-  data class Edit(val cell: BudgetCell) : CursorTarget
+  value class Edit(val cell: BudgetCell) : CursorTarget
 
   // Handled, but at the edge of the table
   data object Stay : CursorTarget

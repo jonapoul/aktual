@@ -220,7 +220,7 @@ class ReportViewModelTest {
     }
   }
 
-  private data class Harness(
+  private value class Harness(
     val viewModel: ReportViewModel,
     val dao: DashboardDao,
     val scope: TestScope,

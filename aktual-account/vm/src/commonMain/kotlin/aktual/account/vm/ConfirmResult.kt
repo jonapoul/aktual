@@ -6,15 +6,15 @@ import aktual.core.tls.HostAndPort
 import aktual.core.tls.TrustedCertificate
 
 internal sealed interface ConfirmResult {
-  data class Failed(val reason: String) : ConfirmResult
+  value class Failed(val reason: String) : ConfirmResult
 
-  data class Succeeded(val isBootstrapped: Boolean) : ConfirmResult
+  value class Succeeded(val isBootstrapped: Boolean) : ConfirmResult
 
   // Failed to connect to a local network address without the permission
   data object LocalNetworkBlocked : ConfirmResult
 
   // The server's certificate was refused, and the user can choose to trust it
-  data class UntrustedCertificate(
+  value class UntrustedCertificate(
     val url: ServerUrl,
     val hostAndPort: HostAndPort,
     val certificate: CertificateInfo,

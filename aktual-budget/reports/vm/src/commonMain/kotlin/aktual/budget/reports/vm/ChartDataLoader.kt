@@ -1159,19 +1159,19 @@ internal class ChartDataLoader(
   private inline fun List<CashFlowByMonth>.total(predicate: (CashFlowByMonth) -> Boolean): Amount =
     Amount(filter(predicate).sumOf { it.total })
 
-  private data class ScheduleInputs(
+  private value class ScheduleInputs(
     val accounts: List<ForecastAccounts>,
     val schedules: List<ForecastSchedules>,
     val posted: List<ForecastPostedScheduleTransactions>,
     val payees: List<ForecastPayees>,
   )
 
-  private data class PostedForecastTotals(
+  private value class PostedForecastTotals(
     val starting: Map<AccountId, Long>,
     val daily: List<PostedForecastTotal>,
   )
 
-  private data class PostedForecastTotal(
+  private value class PostedForecastTotal(
     val account: AccountId,
     val date: LocalDate,
     val total: Long,

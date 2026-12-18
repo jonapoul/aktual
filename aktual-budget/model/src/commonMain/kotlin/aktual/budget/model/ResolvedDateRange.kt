@@ -4,7 +4,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-data class ResolvedDateRange(val start: LocalDate, val end: LocalDate)
+value class ResolvedDateRange(val start: LocalDate, val end: LocalDate)
 
 @Suppress("MagicNumber")
 fun DateRangeType.resolve(today: LocalDate): ResolvedDateRange {

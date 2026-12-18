@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 // A transaction with its split's parts, if it's a split parent, and its account's balance after it
-data class LoadedTransaction(
+value class LoadedTransaction(
   val detail: TransactionDetail,
   val children: List<TransactionRow>,
   val balanceAfter: Long,

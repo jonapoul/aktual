@@ -6,10 +6,10 @@ import kotlinx.serialization.Serializable
 
 sealed interface ListUserFilesResponse {
   @Serializable
-  data class Success(@SerialName("data") val data: List<UserFile>) : ListUserFilesResponse
+  value class Success(@SerialName("data") val data: List<UserFile>) : ListUserFilesResponse
 
   @Serializable
-  data class Failure(
+  value class Failure(
     @SerialName("reason") val reason: FailureReason,
     @SerialName("details") val details: String? = null,
   ) : ListUserFilesResponse

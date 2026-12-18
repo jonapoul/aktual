@@ -15,7 +15,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 @Immutable
-data class HomeState(
+value class HomeState(
   val budgetName: String?,
   val thisMonth: ThisMonthCardState = Loading,
   val attention: AttentionCardState = Loading,
@@ -61,7 +61,7 @@ sealed interface ThisMonthCardState {
     val toBudget: Amount,
   ) : Loaded
 
-  data class Tracking(
+  value class Tracking(
     override val month: YearMonth,
     override val daysLeft: Int,
     override val spent: Amount,
@@ -82,22 +82,22 @@ sealed interface AttentionCardState {
 
   data object Failed : AttentionCardState
 
-  data class Loaded(val items: ImmutableList<AttentionItem>) : AttentionCardState
+  value class Loaded(val items: ImmutableList<AttentionItem>) : AttentionCardState
 }
 
 @Immutable
 sealed interface AttentionItem {
-  data class SyncFailed(val account: AccountId, val name: String, val status: BankSyncStatus) :
+  value class SyncFailed(val account: AccountId, val name: String, val status: BankSyncStatus) :
     AttentionItem
 
   // Stands in for the individual rows when too many accounts are failing
-  data class SyncFailedMany(val count: Int) : AttentionItem
+  value class SyncFailedMany(val count: Int) : AttentionItem
 
-  data class Uncategorised(val count: Int) : AttentionItem
+  value class Uncategorised(val count: Int) : AttentionItem
 
-  data class Overspent(val categories: ImmutableList<OverspentCategory>) : AttentionItem
+  value class Overspent(val categories: ImmutableList<OverspentCategory>) : AttentionItem
 
-  data class OverdueSchedules(val count: Int) : AttentionItem
+  value class OverdueSchedules(val count: Int) : AttentionItem
 }
 
 @Immutable
@@ -126,7 +126,7 @@ sealed interface RecentCardState {
 
   data object Failed : RecentCardState
 
-  data class Loaded(val transactions: ImmutableList<RecentTransaction>) : RecentCardState
+  value class Loaded(val transactions: ImmutableList<RecentTransaction>) : RecentCardState
 }
 
 @Immutable
@@ -139,7 +139,7 @@ sealed interface AccountsCardState {
 
   // recent is the cut-down summary shown until the card is expanded, null if there's nothing to
   // hide
-  data class Loaded(val summary: AccountsSummary, val recent: AccountsSummary? = null) :
+  value class Loaded(val summary: AccountsSummary, val recent: AccountsSummary? = null) :
     AccountsCardState
 }
 
@@ -151,6 +151,6 @@ sealed interface ReportsCardState {
 
   data object Failed : ReportsCardState
 
-  data class Loaded(val reports: ImmutableList<PinnedReport>, val canPinMore: Boolean) :
+  value class Loaded(val reports: ImmutableList<PinnedReport>, val canPinMore: Boolean) :
     ReportsCardState
 }

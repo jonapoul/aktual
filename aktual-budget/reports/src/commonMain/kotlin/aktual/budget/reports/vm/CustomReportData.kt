@@ -16,13 +16,13 @@ import kotlinx.datetime.LocalDateRange
 /** One row of a custom report: a category, payee, etc. that the report's amounts are grouped by */
 @Immutable
 sealed interface CustomGroup {
-  data class Category(val id: CategoryId, val name: String) : CustomGroup
+  value class Category(val id: CategoryId, val name: String) : CustomGroup
 
-  data class Group(val id: CategoryGroupId, val name: String) : CustomGroup
+  value class Group(val id: CategoryGroupId, val name: String) : CustomGroup
 
-  data class Payee(val id: PayeeId, val name: String) : CustomGroup
+  value class Payee(val id: PayeeId, val name: String) : CustomGroup
 
-  data class Account(val id: AccountId, val name: String) : CustomGroup
+  value class Account(val id: AccountId, val name: String) : CustomGroup
 
   /** On budget, with no category and not a transfer */
   data object Uncategorized : CustomGroup
@@ -40,7 +40,7 @@ sealed interface CustomGroup {
    * Transactions tagged with exactly these of the report's tags, sorted by name. Tags outside the
    * report's scope don't count
    */
-  data class TagSet(val ids: ImmutableList<TagId>, val names: ImmutableList<String>) : CustomGroup
+  value class TagSet(val ids: ImmutableList<TagId>, val names: ImmutableList<String>) : CustomGroup
 
   /** Transactions with none of the report's tags */
   data object Untagged : CustomGroup
@@ -75,7 +75,7 @@ val BalanceType.metric: CustomMetric
     }
 
 @Immutable
-data class CustomTotals(
+value class CustomTotals(
   val assets: Amount,
   val debts: Amount,
   val netAssets: Amount,
@@ -101,14 +101,14 @@ data class CustomTotals(
  * [range] is the dates it covers, which for the first and last intervals is cut to the report's
  * dates.
  */
-@Immutable data class CustomInterval(val start: LocalDate, val range: LocalDateRange)
+@Immutable value class CustomInterval(val start: LocalDate, val range: LocalDateRange)
 
 /**
  * The whole report's totals for one interval. [stacked] has each group's amount for the report's
  * metric, as a stacked chart draws it: debts are made positive.
  */
 @Immutable
-data class CustomIntervalTotals(
+value class CustomIntervalTotals(
   val interval: CustomInterval,
   val totals: CustomTotals,
   val stacked: ImmutableMap<CustomGroup, Amount>,
@@ -116,7 +116,7 @@ data class CustomIntervalTotals(
 
 /** One group's totals for one interval. [change] is how much its total moved since the last one */
 @Immutable
-data class CustomGroupIntervalTotals(
+value class CustomGroupIntervalTotals(
   val interval: CustomInterval,
   val totals: CustomTotals,
   val change: Amount,
@@ -135,4 +135,4 @@ data class CustomGroupTotals(
  * A straight line fitted through one group's amounts, as a stacked chart draws them. [start] is its
  * value at the first interval and [end] at the last.
  */
-@Immutable data class CustomTrend(val start: Amount, val end: Amount)
+@Immutable value class CustomTrend(val start: Amount, val end: Amount)

@@ -31,7 +31,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
 /** The dates [CustomReportAmounts] is queried for, and how its dates are cut down to intervals */
-internal data class CustomReportQuery(val start: LocalDate, val end: LocalDate, val divisor: Long)
+internal value class CustomReportQuery(val start: LocalDate, val end: LocalDate, val divisor: Long)
 
 // packages/desktop-client/src/components/reports/spreadsheets/makeQuery.ts compares dates by the
 // interval they fall in, so monthly and yearly reports cover the whole of their first and last
@@ -70,7 +70,7 @@ internal data class CustomReportInputs(
 /** A transaction's amounts, with the notes its tags are read from */
 internal data class TaggedAmounts(val amounts: CustomReportAmounts, val notes: String?)
 
-internal data class CustomSpreadsheet(
+internal value class CustomSpreadsheet(
   val intervals: ImmutableList<CustomIntervalTotals>,
   val intervalCount: Int,
   val groups: ImmutableList<CustomGroupTotals>,

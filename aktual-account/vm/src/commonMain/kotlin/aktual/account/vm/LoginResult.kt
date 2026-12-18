@@ -5,9 +5,9 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface LoginResult {
-  data class Success(val token: Token) : LoginResult
+  value class Success(val token: Token) : LoginResult
 
-  data class Redirect(val url: String) : LoginResult
+  value class Redirect(val url: String) : LoginResult
 
   @Immutable sealed interface Failure : LoginResult
 
@@ -17,9 +17,9 @@ sealed interface LoginResult {
 
   data object TokenExpired : Failure
 
-  data class HttpFailure(val code: Int, val message: String) : Failure
+  value class HttpFailure(val code: Int, val message: String) : Failure
 
-  data class NetworkFailure(val reason: String) : Failure
+  value class NetworkFailure(val reason: String) : Failure
 
-  data class OtherFailure(val reason: String) : Failure
+  value class OtherFailure(val reason: String) : Failure
 }

@@ -11,13 +11,13 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 @Serializable
-data class GetMetricsResponse(
+value class GetMetricsResponse(
   @SerialName("mem") val memory: Memory,
   @SerialName("uptime") @Serializable(DurationAsDoubleSerializer::class) val uptime: Duration,
 ) {
   // See https://www.geeksforgeeks.org/node-js/node-js-process-memoryusage-method/
   @Serializable
-  data class Memory(
+  value class Memory(
     @SerialName("rss") val rss: Bytes,
     @SerialName("heapTotal") val heapTotal: Bytes,
     @SerialName("heapUsed") val heapUsed: Bytes,

@@ -298,7 +298,7 @@ internal class TransactionBatchImpl(
 }
 
 // The transactions a batch wrote, whose transfers need looking at
-internal data class TouchedTransactions(
+internal value class TouchedTransactions(
   val added: Set<TransactionId>,
   val updated: Set<TransactionId>,
   val deleted: Set<TransactionId>,
