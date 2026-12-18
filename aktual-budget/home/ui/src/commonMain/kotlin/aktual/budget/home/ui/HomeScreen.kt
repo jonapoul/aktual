@@ -308,26 +308,28 @@ private val PREVIEW_HOME =
 
 private class HomeStateProvider :
   ColorParamsProvider<HomeState>(
-    PREVIEW_HOME,
-    HomeState(budgetName = PREVIEW_BUDGET_NAME),
-    HomeState(
-      budgetName = null,
-      thisMonth = PREVIEW_THIS_MONTH,
-      attention = Empty,
-      upcoming = Empty,
-      recent = Empty,
-      accounts = Empty,
-      reports = Empty,
-    ),
-    HomeState(
-      budgetName = PREVIEW_BUDGET_NAME,
-      thisMonth = Failed,
-      attention = Failed,
-      upcoming = Failed,
-      recent = Failed,
-      accounts = Failed,
-      reports = Failed,
-    ),
+    "Loaded" to PREVIEW_HOME,
+    "Loading" to HomeState(budgetName = PREVIEW_BUDGET_NAME),
+    "Empty" to
+      HomeState(
+        budgetName = null,
+        thisMonth = PREVIEW_THIS_MONTH,
+        attention = Empty,
+        upcoming = Empty,
+        recent = Empty,
+        accounts = Empty,
+        reports = Empty,
+      ),
+    "Failed" to
+      HomeState(
+        budgetName = PREVIEW_BUDGET_NAME,
+        thisMonth = Failed,
+        attention = Failed,
+        upcoming = Failed,
+        recent = Failed,
+        accounts = Failed,
+        reports = Failed,
+      ),
   )
 
 private class WideHomeStateProvider : ColorParamsProvider<HomeState>(PREVIEW_HOME)

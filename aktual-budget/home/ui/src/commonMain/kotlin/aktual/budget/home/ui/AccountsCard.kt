@@ -359,12 +359,12 @@ private fun PreviewAccountsCard(
 
 private class AccountsCardStateProvider :
   ColorParamsProvider<AccountsCardState>(
-    Loaded(PREVIEW_ACCOUNTS),
-    Loaded(PREVIEW_ACCOUNTS, recent = PREVIEW_ACCOUNTS.mostRecentlyActive(limit = 5)),
-    Loaded(PREVIEW_ACCOUNTS.copy(offBudget = section())),
-    Empty,
-    Loading,
-    Failed,
+    "Loaded" to Loaded(PREVIEW_ACCOUNTS),
+    "Recent" to Loaded(PREVIEW_ACCOUNTS, recent = PREVIEW_ACCOUNTS.mostRecentlyActive(limit = 5)),
+    "No off budget" to Loaded(PREVIEW_ACCOUNTS.copy(offBudget = section())),
+    "Empty" to Empty,
+    "Loading" to Loading,
+    "Failed" to Failed,
   )
 
 internal val PREVIEW_ACCOUNTS =

@@ -415,17 +415,21 @@ private class ReportsCardStateProvider :
 
 private class PinnedContentProvider :
   ColorParamsProvider<Loaded>(
-    PREVIEW_REPORTS,
-    Loaded(
-      reports =
-        persistentListOf(
-          previewReport("a", PREVIEW_NET_WORTH),
-          previewReport("b", PREVIEW_SAVINGS),
-          previewReport("c", name = null),
-        ),
-      canPinMore = false,
-    ),
+    "Loaded" to PREVIEW_REPORTS,
+    "Full" to
+      Loaded(
+        reports =
+          persistentListOf(
+            previewReport("a", PREVIEW_NET_WORTH),
+            previewReport("b", PREVIEW_SAVINGS),
+            previewReport("c", name = null),
+          ),
+        canPinMore = false,
+      ),
   )
 
 private class PickerContentProvider :
-  ColorParamsProvider<ImmutableList<ReportPage>>(PREVIEW_REPORT_CHOICES, persistentListOf())
+  ColorParamsProvider<ImmutableList<ReportPage>>(
+    "Choices" to PREVIEW_REPORT_CHOICES,
+    "No choices" to persistentListOf(),
+  )

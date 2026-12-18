@@ -330,10 +330,10 @@ private fun PreviewUpcomingCard(
 
 private class UpcomingCardStateProvider :
   ColorParamsProvider<UpcomingCardState>(
-    PREVIEW_UPCOMING,
-    PREVIEW_UPCOMING.copy(length = CurrentMonth, hiddenCount = 3),
-    Loading,
-    Failed,
+    "Loaded" to PREVIEW_UPCOMING,
+    "Current month" to PREVIEW_UPCOMING.copy(length = CurrentMonth, hiddenCount = 3),
+    "Loading" to Loading,
+    "Failed" to Failed,
   )
 
 private val PREVIEW_TODAY = LocalDate(2026, 4, 1)
