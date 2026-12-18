@@ -12,7 +12,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
+    - name: Write signing config
+      shell: bash
       env:
         KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
         KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}

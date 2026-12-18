@@ -37,31 +37,40 @@ jobs:
     outputs:
       test-results-url: ${{ steps.test-results.outputs.artifact-url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
           ref: ${{ github.head_ref }}
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
-      - run: ./gradlew testAll koverXmlReport koverVerify -Pkover
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Run tests with coverage
+        run: ./gradlew testAll koverXmlReport koverVerify -Pkover
       # Fills the Gradle cache that PR jobs restore, so they don't hit Maven Central. Runs after the
       # tests so a failed download can't fail the build
-      - run: ./gradlew resolveDependencies --continue
+      - name: Resolve dependencies
+        run: ./gradlew resolveDependencies --continue
         continue-on-error: true
-      - uses: ./.github/actions/report-build-results
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
       # The XML keeps suppressed exceptions, e.g. the cause of UncaughtExceptionsBeforeTest
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload test results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: test-results
         if: ${{ failure() }}
         with:
           name: test-results
           path: '**/build/test-results/**/*.xml'
 
-      - shell: bash
+      - name: Read coverage
+        shell: bash
         run: |
           REPORT=build/reports/kover/report.xml
           COVERAGE=$(tail -6 "$REPORT" \
@@ -70,7 +79,8 @@ jobs:
             | awk '{printf "%.1f", $2 * 100 / ($1 + $2)}')
           echo "COVERAGE=$COVERAGE" >> $GITHUB_ENV
 
-      - uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0
+      - name: Update coverage badge
+        uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0
         with:
           auth: ${{ secrets.GIST_SECRET }}
           gistID: 6bf1b7a292bc61bcca966bee22e8b456
@@ -81,7 +91,8 @@ jobs:
           minColorRange: 0
           maxColorRange: 100
 
-      - uses: ./.github/actions/report-build-results
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
 
   charts:
@@ -90,17 +101,22 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
         # PR jobs restore the newest Linux cache on main, so only the main job, which downloads
         # every dependency, writes one
         with:
           cache-read-only: true
-      - uses: ./.github/actions/setup-gradle-properties
-      - run: ./gradlew atlasGenerate
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Generate module graphs
+        run: ./gradlew atlasGenerate
       - name: Collect module graphs
         run: |
           find . -path '*/build/atlas/chart.*' \( -name '*.png' -o -name '*.svg' \) | while read -r chart; do
@@ -108,7 +124,8 @@ jobs:
             mkdir -p "$dest"
             cp "$chart" "$dest/"
           done
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/site
 
@@ -124,7 +141,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Deploy pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deploy
 
   markdown-links:
@@ -133,11 +151,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Only local file links and anchors, so external sites going down can't fail the build
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+      - name: Check markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --offline --no-progress --include-fragments './**/*.md'
 

@@ -39,25 +39,29 @@ jobs:
       readme-screenshots: ${{ steps.filter.outputs.readme-screenshots }}
       comment-id: ${{ steps.comment.outputs.id }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           filter: blob:none
       # One comment per PR collects failures and the APK link. Fork PRs can't comment
-      - id: comment
+      - name: Create PR comment
+        id: comment
         if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         continue-on-error: true
         env:
           PR: ${{ github.event.pull_request.number }}
         run: echo "id=$(python3 .github/actions/pr-comment/pr_comment.py create)" >> "$GITHUB_OUTPUT"
-      - if: ${{ steps.comment.outputs.id }}
+      - name: Mark checks running
+        if: ${{ steps.comment.outputs.id }}
         uses: ./.github/actions/pr-comment
         with:
           comment-id: ${{ steps.comment.outputs.id }}
           section: status
           body: ':hourglass: Checks running on ${{ github.event.pull_request.head.sha }}'
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+      - name: Filter changed files
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -121,7 +125,8 @@ jobs:
               - 'gradle/**'
               - 'scripts/readmeScreenshots.sh'
       # Separate step because "every" needs all patterns to match, which breaks the filters above
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+      - name: Filter Gradle changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: gradle-filter
         with:
           predicate-quantifier: every
@@ -139,7 +144,8 @@ jobs:
               - '!.github/workflows/nightly.yml'
               - '!config/betterleaks.toml'
       # Same module selection as test.sh and lint.sh. detekt.sh can pick fewer
-      - id: modules
+      - name: List affected modules
+        id: modules
         if: ${{ steps.comment.outputs.id && steps.gradle-filter.outputs.gradle == 'true' }}
         continue-on-error: true
         run: |
@@ -149,7 +155,8 @@ jobs:
             python3 .github/actions/pr-comment/pr_comment.py modules "$RUNNER_TEMP/modules.log"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-      - if: ${{ steps.modules.outputs.body }}
+      - name: Comment affected modules
+        if: ${{ steps.modules.outputs.body }}
         uses: ./.github/actions/pr-comment
         with:
           comment-id: ${{ steps.comment.outputs.id }}
@@ -162,14 +169,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 'lts/*'
-      - run: npm install -g renovate
-      - run: renovate-config-validator
+      - name: Install Renovate
+        run: npm install -g renovate
+      - name: Validate Renovate config
+        run: renovate-config-validator
 
   validate-wrapper:
     needs: changed-files
@@ -177,10 +188,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
   shellcheck:
     needs: changed-files
@@ -188,25 +201,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck scripts/*.sh scripts/lib/*.sh
+      - name: Run shellcheck
+        run: shellcheck scripts/*.sh scripts/lib/*.sh
 
   betterleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dortort/betterleaks-action@d3e841507264cb7b91d2afbb410417ab06c16c12 # v0.3.0
+      - name: Scan for leaks
+        uses: dortort/betterleaks-action@d3e841507264cb7b91d2afbb410417ab06c16c12 # v0.3.0
         id: betterleaks
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           config: ./config/betterleaks.toml
           fail-on-leak: 'true'
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always()
         with:
           sarif_file: ${{ steps.betterleaks.outputs.sarif-path }}
@@ -215,11 +233,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Only local file links and anchors, so external sites going down can't fail a PR
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+      - name: Check markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --offline --no-progress --include-fragments './**/*.md'
 
@@ -229,11 +249,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-java
-      - run: scripts/ktfmt.sh check --force
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Check formatting
+        run: scripts/ktfmt.sh check --force
 
   validation:
     needs: [ changed-files, validate-renovate, validate-wrapper, shellcheck, betterleaks, markdown-links, ktfmt ]
@@ -241,12 +264,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ needs.changed-files.outputs.comment-id }}
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
-      - id: check
+      - name: Check validation results
+        id: check
         env:
           NEEDS: ${{ toJSON(needs) }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -257,7 +282,8 @@ jobs:
             echo "One or more validation jobs failed or were cancelled"
             exit 1
           fi
-      - uses: ./.github/actions/pr-comment
+      - name: Update PR comment
+        uses: ./.github/actions/pr-comment
         if: ${{ !cancelled() && needs.changed-files.outputs.comment-id }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -274,14 +300,19 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
       # Fork PRs get no secrets, so their CI APK falls back to debug signing
-      - if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+      - name: Setup Android signing
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         uses: ./.github/actions/setup-android-signing
         with:
           keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -291,12 +322,14 @@ jobs:
       # R8 fails on missing classes, e.g. a JVM-only module calling a library whose android
       # artifact differs from its JVM one, which a debug build only finds at runtime. Only
       # dependency and build changes can cause that, so skip it otherwise
-      - env:
+      - name: Assemble CI APK
+        env:
           R8: ${{ needs.changed-files.outputs.minify == 'true' && ':aktual-app:android:minifyReleaseWithR8' || '' }}
         run: ./gradlew :aktual-app:android:assembleCi $R8 -Paktual.android.ciBuildType=true
       # Metro misses contributions that only reach a graph through another module's implementation
       # dependencies, so check every compilation that builds a graph
-      - run: |
+      - name: Check Metro hidden dependencies
+        run: |
           ./gradlew -Paktual.android.ciBuildType=true \
             :aktual-app:android:checkCiMetroHiddenDependencies \
             :aktual-account:vm:checkAndroidHostTestMetroHiddenDependencies \
@@ -318,7 +351,8 @@ jobs:
           # nightly.link skips GitHub's login wall and the mobile app's link handling, but only
           # serves zipped artifacts
           body: ':package: [CI APK](https://nightly.link/${{ github.repository }}/actions/artifacts/${{ steps.upload-apk.outputs.artifact-id }}.zip) for ${{ github.event.pull_request.head.sha }}'
-      - uses: ./.github/actions/report-build-results
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -336,24 +370,31 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
       # Same idea as R8 above. ProGuard doesn't support the config cache, which can't be disabled
       # with isolated projects on
-      - env:
+      - name: Assemble desktop app
+        env:
           PROGUARD: ${{ needs.changed-files.outputs.minify == 'true' && ':aktual-app:desktop:proguardReleaseJars --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false' || '' }}
         run: ./gradlew :aktual-app:desktop:assemble $PROGUARD
       # See assemble-android
-      - run: |
+      - name: Check Metro hidden dependencies
+        run: |
           ./gradlew \
             :aktual-app:desktop:checkMainMetroHiddenDependencies \
             :aktual-budget:transactions:vm:checkDesktopTestMetroHiddenDependencies \
             :aktual-test:smoke:checkDesktopTestMetroHiddenDependencies
-      - uses: ./.github/actions/report-build-results
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -371,16 +412,22 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
-      - run: ./scripts/detekt.sh origin/main
-      - uses: ./.github/actions/report-build-results
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Run detekt
+        run: ./scripts/detekt.sh origin/main
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -398,16 +445,22 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
-      - run: ./scripts/lint.sh origin/main
-      - uses: ./.github/actions/report-build-results
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Run lint
+        run: ./scripts/lint.sh origin/main
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -425,16 +478,22 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
-      - run: ./scripts/test.sh origin/main
-      - uses: ./.github/actions/report-build-results
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Run tests
+        run: ./scripts/test.sh origin/main
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -457,16 +516,22 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
-      - if: ${{ needs.changed-files.outputs.build-logic == 'true' }}
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Check build-logic
+        if: ${{ needs.changed-files.outputs.build-logic == 'true' }}
         run: ./gradlew -p build-logic check
       # The strings catalog feeds unusedStrings.sh. The rest only check build files and dependencies
-      - if: ${{ needs.changed-files.outputs.build-checks == 'true' || needs.changed-files.outputs.strings == 'true' }}
+      - name: Run build checks
+        if: ${{ needs.changed-files.outputs.build-checks == 'true' || needs.changed-files.outputs.strings == 'true' }}
         env:
           BUILD_CHECKS: ${{ needs.changed-files.outputs.build-checks }}
           STRINGS: ${{ needs.changed-files.outputs.strings }}
@@ -494,9 +559,11 @@ jobs:
             echo "::error::atlasGenerate produced README changes that were not committed. Please run './gradlew atlasGenerate' locally and commit the results."
             exit 1
           fi
-      - if: ${{ needs.changed-files.outputs.strings == 'true' }}
+      - name: Check unused strings
+        if: ${{ needs.changed-files.outputs.strings == 'true' }}
         run: ./scripts/unusedStrings.sh
-      - uses: ./.github/actions/report-build-results
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -516,13 +583,18 @@ jobs:
         # Keeps a failing step's output for the PR comment
         shell: bash .github/actions/pr-comment/run-step.sh {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-java
-      - uses: ./.github/actions/setup-gradle
-      - uses: ./.github/actions/setup-gradle-properties
-      - run: ./scripts/readmeScreenshots.sh
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Generate README screenshots
+        run: ./scripts/readmeScreenshots.sh
       - name: Check README screenshots are up to date
         run: |
           if [[ -n "$(git status --porcelain -- docs/img)" ]]; then
@@ -530,13 +602,15 @@ jobs:
             echo "::error::README screenshots are out of date. Please run './scripts/readmeScreenshots.sh' locally and commit the results."
             exit 1
           fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:
           name: readme-screenshots
           path: docs/img
           retention-days: 7
-      - uses: ./.github/actions/report-build-results
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -562,12 +636,14 @@ jobs:
     outputs:
       result: ${{ steps.check.outputs.result }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ needs.changed-files.outputs.comment-id }}
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
-      - id: check
+      - name: Check job results
+        id: check
         env:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -580,7 +656,8 @@ jobs:
             echo "result=success" >> "$GITHUB_OUTPUT"
             echo "body=:white_check_mark: Checks passed on $SHA" >> "$GITHUB_OUTPUT"
           fi
-      - uses: ./.github/actions/pr-comment
+      - name: Update PR comment
+        uses: ./.github/actions/pr-comment
         if: ${{ !cancelled() && needs.changed-files.outputs.comment-id }}
         with:
           comment-id: ${{ needs.changed-files.outputs.comment-id }}
@@ -598,11 +675,13 @@ jobs:
       issues: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+      - name: Claude review
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         continue-on-error: true
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
