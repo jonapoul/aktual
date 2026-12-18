@@ -152,11 +152,11 @@ internal constructor(
     }
 
     // Every category's spending, fetched once per window length rather than once per category
-    private val spent = mutableMapOf<Int, Map<MonthCategory, Long>>()
+    private val spentByWindow = mutableMapOf<Int, Map<MonthCategory, Long>>()
 
     override suspend fun monthlyAverage(category: CategoryId, months: Int): Double {
       val window = averages.window(month.month, months)
-      val spent = spent.getOrPut(months) { averages.spentIn(window) }
+      val spent = spentByWindow.getOrPut(months) { averages.spentIn(window) }
       return averages.monthly(type, window, spent, category).toDouble()
     }
 
