@@ -76,10 +76,10 @@ internal fun BarsPreview(config: HazeConfig, modifier: Modifier = Modifier) =
         maxLines = 1,
       )
     },
-  ) { topPadding ->
+  ) {
     SampleTransactionList(
       modifier = Modifier.fillMaxSize(),
-      contentPadding = PaddingValues(top = topPadding, bottom = BarHeight),
+      contentPadding = PaddingValues(bottom = BarHeight),
     )
   }
 
@@ -90,16 +90,21 @@ private fun HazedBars(
   topBar: @Composable RowScope.() -> Unit,
   bottomBar: @Composable RowScope.() -> Unit,
   modifier: Modifier = Modifier,
-  content: @Composable (topPadding: Dp) -> Unit,
+  content: @Composable () -> Unit,
 ) {
   val hazeState = rememberHazeState()
-  // With no effect the app lays content out below the top bar instead of behind it
+  // With no effect the app lays content out below the top bar instead of behind it. Pad the box
+  // rather than the list's contentPadding, which would let rows scroll up behind the bar.
   val topPadding = if (config.appBarEffect == None) barHeight else 0.dp
   Box(modifier = modifier.clip(CardShape)) {
     Box(
-      modifier = Modifier.matchParentSize().hazeSource(hazeState).background(colors.backgroundPage),
+      modifier =
+        Modifier.matchParentSize()
+          .hazeSource(hazeState)
+          .background(colors.backgroundPage)
+          .padding(top = topPadding),
     ) {
-      content(topPadding)
+      content()
     }
 
     Row(
