@@ -10,6 +10,7 @@ on:
       - '!.github/CODEOWNERS'
       - '!.github/renovate.json5'
       - '!.github/upstream-*/**'
+      - '!.github/workflows/build-health.yml'
       - '!.github/workflows/check-upstream-changes.yml'
       - '!.github/workflows/nightly.yml'
       - '!.github/workflows/pr.yml'

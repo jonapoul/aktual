@@ -4,9 +4,9 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(project(":aktual-budget:data:db"))
+    api(project(":aktual-budget:utils"))
     api(project(":aktual-prefs"))
-    implementation(project(":aktual-budget:data:db"))
-    implementation(project(":aktual-budget:utils"))
   }
 
   commonTestDependencies {

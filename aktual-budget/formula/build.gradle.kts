@@ -2,8 +2,8 @@ plugins { id("aktual.module.kotlin") }
 
 kotlin {
   commonMainDependencies {
+    api(libs.kotlinx.datetime)
     api(project(":aktual-core:utils"))
-    implementation(libs.kotlinx.datetime)
   }
 
   commonTestDependencies {

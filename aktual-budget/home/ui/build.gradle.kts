@@ -7,6 +7,7 @@ kotlin {
     api(libs.androidx.navigation3.runtime)
     api(project(":aktual-budget:home:vm"))
     api(project(":aktual-core:nav"))
+    implementation(libs.kotlinx.datetime)
     implementation(libs.metrox.viewmodel)
     implementation(libs.shimmer)
     implementation(project(":aktual-budget:accounts:components"))

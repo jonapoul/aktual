@@ -10,6 +10,7 @@ kotlin {
     api(libs.compose.ui)
     api(libs.compose.uiToolingPreview)
     api(libs.haze.blur)
+    api(libs.haze.core)
     api(libs.haze.glass)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.immutable)
@@ -17,7 +18,7 @@ kotlin {
     api(project(":aktual-budget:model"))
     api(project(":aktual-core:utils"))
     api(project(":aktual-theme"))
-    implementation(libs.compose.resources)
+    implementation(libs.androidx.annotation)
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))
     implementation(project(":aktual-logging"))
@@ -25,6 +26,7 @@ kotlin {
 
   androidMainDependencies {
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core)
+    implementation(libs.androidx.activity.core)
+    implementation(libs.androidx.coreKtx)
   }
 }

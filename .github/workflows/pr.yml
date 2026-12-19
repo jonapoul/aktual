@@ -139,6 +139,7 @@ jobs:
               - '!.github/renovate.json5'
               - '!.github/upstream-migration-tracker/**'
               - '!.github/upstream-theme-tracker/*.sh'
+              - '!.github/workflows/build-health.yml'
               - '!.github/workflows/check-upstream-changes.yml'
               - '!.github/workflows/main.yml'
               - '!.github/workflows/nightly.yml'

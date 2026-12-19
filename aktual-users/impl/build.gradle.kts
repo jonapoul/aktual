@@ -2,11 +2,11 @@ plugins { id("aktual.module.kotlin") }
 
 kotlin {
   commonMainDependencies {
-    implementation(project(":aktual-api"))
-    implementation(project(":aktual-core:utils"))
+    api(project(":aktual-api"))
+    api(project(":aktual-core:utils"))
+    api(project(":aktual-users"))
     implementation(project(":aktual-di:core"))
     implementation(project(":aktual-logging"))
-    implementation(project(":aktual-users"))
   }
 
   commonTestDependencies {

@@ -6,7 +6,7 @@ plugins {
 kotlin {
   commonMainDependencies {
     api(libs.okio)
-    api(project(":aktual-budget:model"))
     api(project(":aktual-core:model"))
+    implementation(project(":aktual-budget:model"))
   }
 }

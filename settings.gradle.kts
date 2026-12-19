@@ -42,6 +42,7 @@ plugins {
   id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
   id("org.jetbrains.kotlin.multiplatform") version "2.5.0" apply false
 
+  id("com.autonomousapps.build-health") version "3.21.0"
   id("com.github.burrunan.s3-build-cache") version "1.9.12"
   id("com.gradle.develocity") version "4.6.2"
   id("dev.jonpoulton.atlas") version "0.9.0"

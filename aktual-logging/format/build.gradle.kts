@@ -5,8 +5,8 @@ kotlin {
     api(libs.kotlinx.datetime)
     api(libs.logcat)
     api(libs.okio)
-    api(project(":aktual-core:model"))
     compileOnly(libs.androidx.compose.annotation)
+    implementation(project(":aktual-core:model"))
   }
 
   commonTestDependencies {

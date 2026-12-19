@@ -25,6 +25,7 @@ class ModuleViewModel : ProjectPlugin {
         api(project(":aktual-di:core"))
         implementation(libs["androidx.savedstate"])
         implementation(libs["compose.runtime"])
+        implementation(libs["kotlinx.datetime"])
         implementation(libs["molecule"])
         implementation(project(":aktual-logging"))
       }

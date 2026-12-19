@@ -8,7 +8,6 @@ kotlin {
     api(libs.compose.foundation)
     api(project(":aktual-budget:banksync:vm"))
     api(project(":aktual-core:nav"))
-    implementation(libs.compose.resources)
     implementation(libs.metrox.viewmodel)
     implementation(libs.shimmer)
     implementation(project(":aktual-budget:banksync:components"))

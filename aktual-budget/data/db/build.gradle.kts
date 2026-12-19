@@ -29,7 +29,6 @@ kotlin {
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.serialization.json)
-    api(libs.okio)
     api(project(":aktual-budget:model"))
     api(project(":aktual-core:utils"))
     compileOnly(libs.androidx.compose.annotation)

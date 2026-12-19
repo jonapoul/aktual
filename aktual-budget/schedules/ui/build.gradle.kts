@@ -6,10 +6,9 @@ kotlin {
   commonMainDependencies {
     api(libs.androidx.navigation3.runtime)
     api(libs.compose.foundation)
+    api(libs.kotlinx.datetime)
     api(project(":aktual-budget:schedules:vm"))
     api(project(":aktual-core:nav"))
-    implementation(libs.compose.resources)
-    implementation(libs.kotlinx.datetime)
     implementation(libs.shimmer)
     implementation(project(":aktual-budget:schedules:components"))
     implementation(project(":aktual-core:icons"))

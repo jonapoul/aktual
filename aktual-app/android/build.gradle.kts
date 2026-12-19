@@ -186,6 +186,8 @@ dependencies {
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.compose.annotation)
   implementation(libs.androidx.datastore.core)
+  implementation(libs.androidx.datastore.prefsCore)
+  implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.viewmodel)
   implementation(libs.androidx.lifecycle.viewmodel.savedstate)
   implementation(libs.androidx.splash)
@@ -193,6 +195,7 @@ dependencies {
   implementation(libs.compose.runtime)
   implementation(libs.compose.ui)
   implementation(libs.compose.uiGraphics)
+  implementation(libs.haze.core)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.ktor.core)
   implementation(libs.logcat)
@@ -201,7 +204,7 @@ dependencies {
   implementation(libs.metrox.viewmodel.compose)
   implementation(libs.okio)
   implementation(libs.sqldelight.runtime)
-  debugImplementation(libs.leakcanary)
+  debugRuntimeOnly(libs.leakcanary)
   coreLibraryDesugaring(libs.android.desugaring)
 }
 

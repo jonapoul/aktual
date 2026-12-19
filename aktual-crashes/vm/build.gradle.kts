@@ -4,10 +4,11 @@ kotlin {
   commonMainDependencies {
     api(project(":aktual-about:data"))
     api(project(":aktual-crashes:data"))
-    implementation(project(":aktual-prefs"))
+    api(project(":aktual-prefs"))
   }
 
   commonTestDependencies {
+    implementation(libs.androidx.datastore.core)
     implementation(project(":aktual-prefs:impl"))
   }
 }

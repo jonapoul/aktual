@@ -7,6 +7,7 @@ kotlin {
   }
 
   commonTestDependencies {
+    implementation(libs.sqldelight.runtime)
     implementation(project(":aktual-budget:banksync:impl"))
     implementation(project(":aktual-budget:transactions:impl"))
   }
