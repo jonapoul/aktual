@@ -501,8 +501,7 @@ private fun AnimatedFilterChips(
   onAction: OnAction<Action>,
 ) =
   AnimatedVisibility(
-    visible =
-      isSearching || search.conditions.conditions.isNotEmpty() || savedFilters.filters.isNotEmpty(),
+    visible = isSearching || search.conditions.conditions.isNotEmpty(),
     enter = expandVertically() + fadeIn(),
     exit = shrinkVertically() + fadeOut(),
   ) {
