@@ -258,19 +258,19 @@ private val PreviewSearchResults =
       title = "Blur behind dialogs",
       kind = Preference,
       page = SystemUi,
-      path = persistentListOf(SystemUiTitle, DialogsTitle),
+      path = persistentListOf(InterfaceTitle, DialogsTitle),
     ),
     SettingsSearchResult(
       title = "Blur strength",
       kind = Preference,
       page = SystemUi,
-      path = persistentListOf(SystemUiTitle, "App bars"),
+      path = persistentListOf(InterfaceTitle, "App bars"),
     ),
     SettingsSearchResult(
       title = "Blur strength",
       kind = Preference,
       page = SystemUi,
-      path = persistentListOf(SystemUiTitle, DialogsTitle),
+      path = persistentListOf(InterfaceTitle, DialogsTitle),
     ),
     // No budget open, so it's disabled
     SettingsSearchResult(
@@ -280,7 +280,7 @@ private val PreviewSearchResults =
       path = persistentListOf("Dates"),
     ),
     SettingsSearchResult(
-      title = "Currency Support",
+      title = "Currency support",
       kind = Preference,
       page = Experimental,
       path = persistentListOf("Main Budget", "Experimental", "Synced with this budget"),
@@ -322,5 +322,5 @@ private fun PreviewSearchSettingsScaffold(
     SearchSettingsScaffold(query = query, state = state, onAction = {})
   }
 
-private const val SystemUiTitle = "System UI"
+private const val InterfaceTitle = "Interface"
 private const val DialogsTitle = "Dialogs"
