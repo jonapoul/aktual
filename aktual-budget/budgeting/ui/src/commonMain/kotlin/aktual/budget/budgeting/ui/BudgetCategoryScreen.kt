@@ -41,6 +41,7 @@ import aktual.core.ui.ShimmerLine
 import aktual.core.ui.card
 import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.padding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.stringLong
@@ -215,6 +216,7 @@ internal fun BudgetCategoryScaffold(
       Modifier.fillMaxSize()
         .verticalScrollWithBar(scroll, innerPadding)
         .padding(innerPadding)
+        .limitContentWidth()
         .padding(horizontal = Dimens.ScreenPadding)
         .padding(top = Dimens.ScreenPadding)
 

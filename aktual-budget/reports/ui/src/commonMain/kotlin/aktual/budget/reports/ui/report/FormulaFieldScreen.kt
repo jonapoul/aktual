@@ -29,6 +29,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.keyboardFocusRequester
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.background
@@ -136,6 +137,7 @@ private fun FormulaFieldScaffold(
             .imePadding()
             .verticalScrollWithBar(scrollState, hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(hazedTopBarContentPadding(hazeState, innerPadding))
+            .limitContentWidth()
             .padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {

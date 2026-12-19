@@ -1,5 +1,6 @@
 package aktual.account.ui.url
 
+import aktual.account.ui.login.MaxContentWidth
 import aktual.account.ui.password.AnimatedBanner
 import aktual.account.ui.password.SpacedBanner
 import aktual.account.vm.ServerUrlError
@@ -34,6 +35,7 @@ import aktual.core.ui.WavyBackground
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.overlappingImePadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.rememberLocalNetworkPermissionRequest
@@ -220,6 +222,7 @@ private fun ServerUrlContent(
           .overlappingImePadding()
           .verticalScrollWithBar(scrollState, contentPadding, behindBottomBars = false)
           .padding(contentPadding)
+          .limitContentWidth(MaxContentWidth)
           .padding(horizontal = Dimens.Huge),
     ) {
       Text(text = Strings.serverUrlTitle, style = typography.headlineLarge)

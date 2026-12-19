@@ -71,6 +71,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
 import aktual.core.ui.verticalScrollWithBar
@@ -385,6 +386,7 @@ private fun EditPayeeContent(
         .fillMaxSize()
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
+        .limitContentWidth()
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(EditPayeeDS.fieldSpacing),
   ) {

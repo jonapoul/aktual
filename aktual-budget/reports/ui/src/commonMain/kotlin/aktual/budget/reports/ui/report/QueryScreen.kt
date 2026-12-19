@@ -36,6 +36,7 @@ import aktual.core.ui.bareIconButton
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
@@ -216,6 +217,7 @@ private fun QueryContent(
         .fillMaxSize()
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
+        .limitContentWidth()
         .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.Medium),
     verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
   ) {
