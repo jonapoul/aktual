@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
@@ -22,11 +23,13 @@ fun AktualProgressIndicator(
   size: Dp = ProgressIndicatorSize,
   color: Color = colors.text,
   strokeWidth: Dp = size / STROKE_RATIO,
+  trackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
 ) =
   CircularProgressIndicator(
     modifier = modifier.size(size),
     color = color,
     strokeWidth = strokeWidth,
+    trackColor = trackColor,
   )
 
 @Composable
@@ -36,12 +39,16 @@ fun AktualProgressIndicator(
   size: Dp = ProgressIndicatorSize,
   color: Color = colors.text,
   strokeWidth: Dp = size / STROKE_RATIO,
+  trackColor: Color = ProgressIndicatorDefaults.circularDeterminateTrackColor,
+  gapSize: Dp = ProgressIndicatorDefaults.CircularIndicatorTrackGapSize,
 ) =
   CircularProgressIndicator(
     progress = progress,
     modifier = modifier.size(size),
     color = color,
     strokeWidth = strokeWidth,
+    trackColor = trackColor,
+    gapSize = gapSize,
   )
 
 @Composable

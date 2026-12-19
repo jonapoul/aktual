@@ -18,6 +18,7 @@ import aktual.core.model.ServerUrl
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualModalBottomSheet
+import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -52,7 +53,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -324,17 +324,19 @@ private fun StepIcon(step: SyncStep, state: SyncStepState) {
       }
 
     IndefiniteProgress ->
-      CircularProgressIndicator(
+      AktualProgressIndicator(
         modifier = modifier,
+        size = ICON_SIZE,
         color = accent,
         trackColor = track,
         strokeWidth = STROKE_WIDTH,
       )
 
     is DefiniteProgress ->
-      CircularProgressIndicator(
+      AktualProgressIndicator(
         progress = { state.progress.floatValue / 100f },
         modifier = modifier,
+        size = ICON_SIZE,
         color = accent,
         trackColor = track,
         strokeWidth = STROKE_WIDTH,
