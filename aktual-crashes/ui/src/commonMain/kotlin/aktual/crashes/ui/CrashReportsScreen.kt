@@ -21,6 +21,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
 import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -38,6 +39,7 @@ import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.normalButton
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
@@ -347,7 +349,11 @@ private fun Modifier.crashRow(colors: Colors, onClick: (() -> Unit)? = null) =
 private fun ShimmerCrashReports(contentPadding: PaddingValues) {
   val shimmer = rememberShimmer(Window)
   Column(
-    modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = Dimens.Large),
+    modifier =
+      Modifier.fillMaxSize()
+        .limitContentWidth(ListMaxWidth)
+        .padding(contentPadding)
+        .padding(horizontal = Dimens.Large),
     verticalArrangement = spacedBy(Dimens.Medium),
   ) {
     ShimmerCrashReportsSummary(shimmer, Modifier.padding(vertical = Dimens.Huge))

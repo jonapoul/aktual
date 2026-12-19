@@ -35,6 +35,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.NoticeBanner
@@ -46,6 +47,7 @@ import aktual.core.ui.SortSheet
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.prefs.components.BooleanPreferenceItem
@@ -192,7 +194,7 @@ private fun ListPayeeLocationsContent(
   when (state) {
     Loading ->
       Column(
-        modifier = Modifier.fillMaxSize().padding(padding),
+        modifier = Modifier.fillMaxSize().limitContentWidth(ListMaxWidth).padding(padding),
         verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
       ) {
         repeat(PayeeLocationsDS.SHIMMER_ITEMS) { ShimmerPayeeLocationRow() }

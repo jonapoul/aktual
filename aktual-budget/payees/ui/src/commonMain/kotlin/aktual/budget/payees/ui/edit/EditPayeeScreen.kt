@@ -556,7 +556,11 @@ private fun ShimmerEditPayee(numLocations: Int, modifier: Modifier = Modifier) {
 
   Column(
     modifier =
-      modifier.fillMaxSize().padding(Dimens.ScreenPadding).shimmer(rememberShimmer(Window)),
+      modifier
+        .fillMaxSize()
+        .limitContentWidth()
+        .padding(Dimens.ScreenPadding)
+        .shimmer(rememberShimmer(Window)),
     verticalArrangement = Arrangement.spacedBy(EditPayeeDS.fieldSpacing),
   ) {
     Column(

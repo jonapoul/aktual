@@ -22,6 +22,7 @@ import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HazedTopBarSpacing
 import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -32,6 +33,7 @@ import aktual.core.ui.WavyBackground
 import aktual.core.ui.card
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
@@ -140,7 +142,7 @@ private fun MetricsContent(
     horizontalAlignment = CenterHorizontally,
   ) {
     when (state) {
-      Loading -> LoadingContent()
+      Loading -> LoadingContent(Modifier.limitContentWidth(ListMaxWidth))
       Disconnected -> FailureContent(Strings.metricsDisconnected, onAction)
       is Failure -> FailureContent(state.cause, onAction)
       is Success -> SuccessContent(state)

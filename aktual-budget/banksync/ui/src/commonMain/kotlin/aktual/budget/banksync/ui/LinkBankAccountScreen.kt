@@ -34,6 +34,7 @@ import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureCard
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -46,6 +47,7 @@ import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tableRow
@@ -226,7 +228,11 @@ internal fun LinkBankAccountScaffold(
 @Composable
 private fun ShimmerLinkBankAccount(modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = Dimens.ScreenPadding),
+    modifier =
+      modifier
+        .fillMaxSize()
+        .limitContentWidth(ListMaxWidth)
+        .padding(horizontal = Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
   ) {
     Column(

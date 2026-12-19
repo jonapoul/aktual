@@ -761,7 +761,7 @@ private fun RecurConfig.endText(): String =
 private fun ShimmerSchedule(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
 
-  Column(modifier = modifier.fillMaxSize().padding(Dimens.ScreenPadding)) {
+  Column(modifier = modifier.fillMaxSize().limitContentWidth().padding(Dimens.ScreenPadding)) {
     Column(modifier = Modifier.shimmer(shimmer)) {
       ShimmerBlock(
         modifier = Modifier.fillMaxWidth().height(EditScheduleDS.shimmerNameHeight),

@@ -383,7 +383,11 @@ private fun ShimmerEditTag(modifier: Modifier = Modifier) {
 
   Column(
     modifier =
-      modifier.fillMaxSize().padding(Dimens.ScreenPadding).shimmer(rememberShimmer(Window)),
+      modifier
+        .fillMaxSize()
+        .limitContentWidth()
+        .padding(Dimens.ScreenPadding)
+        .shimmer(rememberShimmer(Window)),
     verticalArrangement = Arrangement.spacedBy(EditTagDS.fieldSpacing),
   ) {
     Column(

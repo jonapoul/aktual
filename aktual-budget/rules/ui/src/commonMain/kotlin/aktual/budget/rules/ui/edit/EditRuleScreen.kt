@@ -57,6 +57,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -70,6 +71,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
@@ -266,7 +268,8 @@ private fun EditRuleScaffold(
             action = null,
           )
 
-        Loading -> LoadingContent(contentModifier.padding(contentPadding))
+        Loading ->
+          LoadingContent(contentModifier.limitContentWidth(ListMaxWidth).padding(contentPadding))
 
         is Success ->
           LoadedContent(

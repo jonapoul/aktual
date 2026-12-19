@@ -24,6 +24,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -31,6 +32,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.ScrollToTopOnNewQuery
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.SearchScaffold
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.scrollbar
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -200,7 +202,11 @@ private fun ResultsList(
 @Composable
 private fun ShimmerResults(modifier: Modifier = Modifier) =
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = Dimens.ScreenPadding),
+    modifier =
+      modifier
+        .fillMaxSize()
+        .limitContentWidth(ListMaxWidth)
+        .padding(horizontal = Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
   ) {
     repeat(PayeeLocationsDS.SHIMMER_ITEMS) { ShimmerPayeeLocationRow() }
