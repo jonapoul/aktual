@@ -95,7 +95,8 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 // Keeps the rows from stretching across a wide window
-private fun Modifier.centredForm(): Modifier = limitContentWidth().padding(horizontal = CardInset)
+private fun Modifier.centredForm(): Modifier =
+  this.limitContentWidth().padding(horizontal = CardInset)
 
 internal fun TextFieldState.isValidAmount(): Boolean = evaluateKeypadInput(text.toString()) != null
 
