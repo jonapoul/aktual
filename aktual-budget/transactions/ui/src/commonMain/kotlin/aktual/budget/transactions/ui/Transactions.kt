@@ -110,9 +110,6 @@ private fun TransactionsLoading(contentPadding: PaddingValues, modifier: Modifie
   Column(modifier = modifier.fillMaxSize()) {
     VerticalSpacer(contentPadding.calculateTopPadding())
 
-    // Stands in for the year pinned under the top bar once rows load
-    YearDividerShimmer()
-
     Column(modifier = Modifier.fillMaxWidth().background(colors.background)) {
       repeat(times = NUM_SHIMMER_ROWS) { index ->
         if (index > 0 && (shimmerShowsDate(index) || density == Dense)) HorizontalDivider()
