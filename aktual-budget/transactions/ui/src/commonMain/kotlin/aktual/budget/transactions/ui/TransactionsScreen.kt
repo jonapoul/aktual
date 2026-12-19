@@ -502,12 +502,16 @@ private fun AnimatedFilterChips(
   onAction: OnAction<Action>,
 ) =
   AnimatedVisibility(
-    visible =
-      isSearching || search.conditions.conditions.isNotEmpty() || savedFilters.filters.isNotEmpty(),
+    visible = isSearching || search.conditions.conditions.isNotEmpty(),
     enter = expandVertically() + fadeIn(),
     exit = shrinkVertically() + fadeOut(),
   ) {
-    TransactionFilterChips(search.conditions, conditionEntities, savedFilters, onAction)
+    TransactionFilterChips(
+      conditions = search.conditions,
+      entities = conditionEntities,
+      saved = savedFilters,
+      onAction = onAction,
+    )
   }
 
 @Composable
