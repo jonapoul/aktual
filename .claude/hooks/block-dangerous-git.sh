@@ -171,37 +171,201 @@ check_git() {
   esac
 }
 
-check_segment() {
-  local words=() word
-  read -ra words <<<"$1"
+# Checks one simple command, given as its words
+check_words() {
+  local words=("$@") i=0
 
-  # Skip env assignments and wrapper commands before git
-  local i=0
-  while [ $i -lt ${#words[@]} ]; do
-    case ${words[$i]} in
-      *=* | sudo | env | command | exec | time | nohup) i=$((i + 1)) ;;
+  # Skip env assignments, shell keywords and wrapper commands (with their flags) before the command
+  while ((i < ${#words[@]})); do
+    case ${words[i]} in
+      *=* | sudo | env | command | exec | time | nohup | nice | xargs | \
+        if | then | do | else | elif | while | until | '!' | '{' | '}') i=$((i + 1)) ;;
+      -*) if ((i > 0)); then i=$((i + 1)); else break; fi ;;
       *) break ;;
     esac
   done
 
-  [[ ${words[$i]} == git || ${words[$i]} == */git ]] || return 0
-
-  # Strip simple surrounding quotes from each argument
-  local args=()
-  for word in "${words[@]:$((i + 1))}"; do
-    word=${word#[\"\']}
-    word=${word%[\"\']}
-    args+=("$word")
-  done
-
-  check_git "${args[@]}"
+  local cmd=${words[i]}
+  case ${cmd##*/} in
+    git) check_git "${words[@]:i+1}" ;;
+    bash | sh | zsh | dash)
+      local j
+      for ((j = i + 1; j < ${#words[@]}; j++)); do
+        if has_short_flag "${words[j]}" c; then
+          check_command "${words[j + 1]}"
+          return
+        fi
+      done
+      ;;
+    eval) check_command "${words[*]:i+1}" ;;
+  esac
 }
 
-# Split into simple commands on &&, ||, ;, |, newlines, subshells and backticks
-SEGMENTS=$(sed -E 's/&&|\|\||[;|()`]/\n/g' <<<"$COMMAND")
+# The helpers below share check_command's locals (s, len, i, word, words, ...) through bash's
+# dynamic scoping
 
-while IFS= read -r segment; do
-  check_segment "$segment"
-done <<<"$SEGMENTS"
+flush_word() {
+  if $has_word; then
+    if $redirect; then
+      redirect=false
+    else
+      words+=("$word")
+    fi
+  fi
+  word=""
+  has_word=false
+}
 
+flush_segment() {
+  ((${#words[@]} > 0)) && check_words "${words[@]}"
+  words=()
+}
+
+# At "$(" inside double quotes: checks the inner command and moves past the closing paren
+read_subst() {
+  local depth=0 start=$((i + 2)) j
+  for ((j = i + 1; j < len; j++)); do
+    case ${s:j:1} in
+      '(') depth=$((depth + 1)) ;;
+      ')')
+        depth=$((depth - 1))
+        ((depth == 0)) && break
+        ;;
+    esac
+  done
+  local inner=${s:start:j-start}
+  i=$j
+  check_command "$inner"
+}
+
+# At a backtick inside double quotes: checks the inner command and moves past the closing one
+read_backtick() {
+  local rest=${s:i+1} inner
+  inner=${rest%%\`*}
+  i=$((i + 1 + ${#inner}))
+  check_command "$inner"
+}
+
+# At "<<": records the heredoc delimiter, whose body is skipped at the end of the line
+read_heredoc_delimiter() {
+  flush_word
+  local strip=0 delim=""
+  i=$((i + 2))
+  if [[ ${s:i:1} == - ]]; then
+    strip=1
+    i=$((i + 1))
+  fi
+  while [[ ${s:i:1} == [[:blank:]] ]]; do i=$((i + 1)); done
+  while ((i < len)) && [[ ${s:i:1} != [[:space:]\;\&\|\(\)] ]]; do
+    [[ ${s:i:1} == [\"\'] ]] || delim+=${s:i:1}
+    i=$((i + 1))
+  done
+  i=$((i - 1))
+  heredocs+=("$strip:$delim")
+}
+
+# At a newline: skips the bodies of heredocs started on the line just ended
+skip_heredocs() {
+  local entry strip delim rest line
+  for entry in "${heredocs[@]}"; do
+    strip=${entry%%:*}
+    delim=${entry#*:}
+    while ((i < len)); do
+      rest=${s:i+1}
+      line=${rest%%$'\n'*}
+      i=$((i + 1 + ${#line}))
+      [[ $strip == 1 ]] && line=${line#"${line%%[!$'\t']*}"}
+      [[ $line == "$delim" ]] && break
+    done
+  done
+  heredocs=()
+}
+
+# Splits a shell command into simple commands, respecting quotes, and checks each one
+check_command() {
+  local s=$1 len=${#1} i=0 c rest quote="" word="" has_word=false redirect=false
+  local words=() heredocs=()
+
+  while ((i < len)); do
+    c=${s:i:1}
+    if [[ $quote == "'" ]]; then
+      if [[ $c == "'" ]]; then quote=""; else word+=$c; fi
+    elif [[ $quote == '"' ]]; then
+      case $c in
+        '"') quote="" ;;
+        \\)
+          case ${s:i+1:1} in
+            '$' | '`' | '"' | \\)
+              i=$((i + 1))
+              word+=${s:i:1}
+              ;;
+            *) word+=$c ;;
+          esac
+          ;;
+        '`') read_backtick ;;
+        '$') if [[ ${s:i+1:1} == '(' ]]; then read_subst; else word+=$c; fi ;;
+        *) word+=$c ;;
+      esac
+    else
+      case $c in
+        "'" | '"')
+          quote=$c
+          has_word=true
+          ;;
+        \\)
+          i=$((i + 1))
+          [[ ${s:i:1} == $'\n' ]] || word+=${s:i:1}
+          has_word=true
+          ;;
+        ' ' | $'\t') flush_word ;;
+        '#')
+          if $has_word; then
+            word+=$c
+          else
+            rest=${s:i}
+            rest=${rest%%$'\n'*}
+            i=$((i + ${#rest} - 1))
+          fi
+          ;;
+        '<' | '>' | '&')
+          if [[ ${s:i:3} == '<<<' ]]; then
+            flush_word
+            i=$((i + 2))
+            redirect=true
+          elif [[ ${s:i:2} == '<<' ]]; then
+            read_heredoc_delimiter
+          elif [[ $c == '&' && ${s:i+1:1} != '>' ]]; then
+            flush_word
+            flush_segment
+          else
+            # Redirection: drop a leading fd number and the target
+            [[ $word =~ ^[0-9]+$ ]] && has_word=false
+            flush_word
+            while [[ ${s:i+1:1} == [\<\>\&] ]]; do i=$((i + 1)); done
+            redirect=true
+          fi
+          ;;
+        $'\n')
+          flush_word
+          flush_segment
+          skip_heredocs
+          ;;
+        ';' | '|' | '(' | ')' | '`')
+          flush_word
+          flush_segment
+          ;;
+        *)
+          word+=$c
+          has_word=true
+          ;;
+      esac
+    fi
+    i=$((i + 1))
+  done
+
+  flush_word
+  flush_segment
+}
+
+check_command "$COMMAND"
 exit 0
