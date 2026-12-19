@@ -173,32 +173,30 @@ check_git() {
 
 # Checks one simple command, given as its words
 check_words() {
-  local words=("$@") i=0
+  local words=("$@") i j
 
-  # Skip env assignments, shell keywords and wrapper commands (with their flags) before the command
-  while ((i < ${#words[@]})); do
-    case ${words[i]} in
-      *=* | sudo | env | command | exec | time | nohup | nice | xargs | \
-        if | then | do | else | elif | while | until | '!' | '{' | '}') i=$((i + 1)) ;;
-      -*) if ((i > 0)); then i=$((i + 1)); else break; fi ;;
-      *) break ;;
+  # Look for git or a shell anywhere, so wrappers (sudo -u x, nice -n 10, xargs) and shell keywords
+  # don't hide it. This blocks e.g. "echo git reset --hard" too, which is fine
+  for ((i = 0; i < ${#words[@]}; i++)); do
+    case ${words[i]##*/} in
+      git)
+        check_git "${words[@]:i+1}"
+        return
+        ;;
+      bash | sh | zsh | dash)
+        for ((j = i + 1; j < ${#words[@]}; j++)); do
+          if has_short_flag "${words[j]}" c; then
+            check_command "${words[j + 1]}"
+            return
+          fi
+        done
+        ;;
+      eval)
+        check_command "${words[*]:i+1}"
+        return
+        ;;
     esac
   done
-
-  local cmd=${words[i]}
-  case ${cmd##*/} in
-    git) check_git "${words[@]:i+1}" ;;
-    bash | sh | zsh | dash)
-      local j
-      for ((j = i + 1; j < ${#words[@]}; j++)); do
-        if has_short_flag "${words[j]}" c; then
-          check_command "${words[j + 1]}"
-          return
-        fi
-      done
-      ;;
-    eval) check_command "${words[*]:i+1}" ;;
-  esac
 }
 
 # The helpers below share check_command's locals (s, len, i, word, words, ...) through bash's
@@ -236,6 +234,20 @@ read_subst() {
   local inner=${s:start:j-start}
   i=$j
   check_command "$inner"
+}
+
+# At "((" of arithmetic: moves past the closing parens, so "<<" in there isn't read as a heredoc
+skip_arith() {
+  local depth=0
+  for (( ; i < len; i++)); do
+    case ${s:i:1} in
+      '(') depth=$((depth + 1)) ;;
+      ')')
+        depth=$((depth - 1))
+        ((depth == 0)) && return
+        ;;
+    esac
+  done
 }
 
 # At a backtick inside double quotes: checks the inner command and moves past the closing one
@@ -350,7 +362,15 @@ check_command() {
           flush_segment
           skip_heredocs
           ;;
-        ';' | '|' | '(' | ')' | '`')
+        '(')
+          if [[ ${s:i+1:1} == '(' ]]; then
+            skip_arith
+          else
+            flush_word
+            flush_segment
+          fi
+          ;;
+        ';' | '|' | ')' | '`')
           flush_word
           flush_segment
           ;;

@@ -92,6 +92,13 @@ run_cases "$TMP/main" "$PATH" <<'EOF'
 2|for b in a; do git reset --hard; done
 2|{ git reset --hard; }
 2|! git reset --hard
+2|sudo -u root git reset --hard
+2|nice -n 10 git clean -fd
+2|sudo -u root bash -c "git reset --hard"
+2|x=$((1<<2))\ngit reset --hard
+2|for ((n = 0; n << 1; n++)); do git reset --hard; done
+2|(( x = 1 << 2 )) && git reset --hard
+2|echo $( (git reset --hard) )
 0|git commit -m "a; git reset --hard"
 0|git commit -m 'a | git clean -fd'
 0|git commit -m "it's (not) git merge"
