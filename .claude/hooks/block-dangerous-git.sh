@@ -4,12 +4,17 @@
 
 set -f
 
+INPUT=$(cat)
+
+# Without jq, only block commands that might run git, so installing jq still works
 if ! command -v jq >/dev/null 2>&1; then
-  echo "Blocked: jq is not installed, so block-dangerous-git.sh can't check this command." >&2
-  exit 2
+  if grep -qE '(^|[^[:alnum:]_.-]|\\n)git([[:space:]]|$)' <<<"$INPUT"; then
+    echo "Blocked: jq is not installed, so block-dangerous-git.sh can't check this git command. Install jq first." >&2
+    exit 2
+  fi
+  exit 0
 fi
 
-INPUT=$(cat)
 COMMAND=$(jq -r '.tool_input.command // empty' <<<"$INPUT")
 CWD=$(jq -r '.cwd // empty' <<<"$INPUT")
 GIT_DIR_ARG=""
