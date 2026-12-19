@@ -21,6 +21,7 @@ import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -62,7 +63,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -199,7 +199,7 @@ private fun LogMatchCount(count: Int) =
 
 @Composable
 private fun LogDaySnackbarHost(hostState: SnackbarHostState, hasLiveBar: Boolean) =
-  SnackbarHost(
+  AktualSnackbarHost(
     hostState = hostState,
     // The live bar already includes the bottom spacing
     modifier =

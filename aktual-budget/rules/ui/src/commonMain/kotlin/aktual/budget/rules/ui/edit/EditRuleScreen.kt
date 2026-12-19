@@ -39,7 +39,7 @@ import aktual.core.nav.EditScheduleNavigator
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualSnackbar
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -88,7 +88,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -383,10 +382,9 @@ private fun BoxScope.BottomBar(
       isSaving = success?.isWorking == true,
       isExpanded = listState.isScrollingUp(),
     )
-    SnackbarHost(
+    AktualSnackbarHost(
       hostState = snackbarHostState,
       modifier = Modifier.align(CenterHorizontally),
-      snackbar = ::AktualSnackbar,
     )
     BottomSpacing()
   }

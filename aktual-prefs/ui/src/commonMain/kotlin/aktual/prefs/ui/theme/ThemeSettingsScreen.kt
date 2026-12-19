@@ -9,7 +9,7 @@ import aktual.core.model.ThemeId
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.InspectThemeNavigator
 import aktual.core.nav.SettingsHighlight
-import aktual.core.ui.AktualSnackbar
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.BooleanColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.LocalBottomSpacing
@@ -39,7 +39,6 @@ import aktual.theme.LightColors
 import aktual.theme.MidnightColors
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -152,10 +151,9 @@ internal fun ThemeSettingsScaffold(
     preview = { ThemePreviews(state.previews, state.customThemeNames) },
     highlight = highlight,
     snackbarHost = {
-      SnackbarHost(
+      AktualSnackbarHost(
         hostState = snackbarHostState,
         modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
-        snackbar = ::AktualSnackbar,
       )
     },
   ) {

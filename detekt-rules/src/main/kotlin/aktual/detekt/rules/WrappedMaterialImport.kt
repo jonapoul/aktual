@@ -64,6 +64,7 @@ internal class WrappedMaterialImport(config: Config) :
         "ModalBottomSheet" to "AktualModalBottomSheet",
         "CircularProgressIndicator" to "AktualProgressIndicator",
         "Snackbar" to "AktualSnackbar",
+        "SnackbarHost" to "AktualSnackbarHost",
         "OutlinedTextField" to "AktualTextField",
         "TextField" to "AktualTextField",
         "CenterAlignedTopAppBar" to "AktualTopAppBar",

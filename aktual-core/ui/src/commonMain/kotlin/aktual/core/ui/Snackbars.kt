@@ -17,13 +17,17 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -109,16 +113,19 @@ fun rememberSnackbars(): Snackbars {
 
 @Composable
 fun SnackbarsHost(snackbars: Snackbars, modifier: Modifier = Modifier) =
-  SnackbarHost(
+  AktualSnackbarHost(
     hostState = snackbars.hostState,
     modifier = modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
-    snackbar = ::AktualSnackbar,
   )
+
+@Composable
+fun AktualSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) =
+  SnackbarHost(hostState = hostState, modifier = modifier, snackbar = ::AktualSnackbar)
 
 // Renders snackbars from showSuccessSnackbar, showErrorSnackbar and showWarningSnackbar in their
 // colours, and any others like a tooltip
 @Composable
-fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
+private fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
   val visuals = data.visuals
   val [border, background, content] =
     with(colors) {
@@ -129,10 +136,37 @@ fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         null -> Triple(tooltipBorder, tooltipBackground, tooltipText)
       }
     }
-  // Material's Snackbar(snackbarData) pads outside the given modifier, which would leave the border
-  // floating 12dp clear of the surface, so pad first and draw the border on the surface itself
+  // A fresh state per snackbar, so the next one doesn't appear already swiped away
+  val dismissState = key(data) { rememberSwipeToDismissBoxState() }
+  SwipeToDismissBox(
+    state = dismissState,
+    backgroundContent = {},
+    modifier = modifier,
+    onDismiss = { data.dismiss() },
+  ) {
+    AktualSnackbarContent(
+      border = border,
+      background = background,
+      content = content,
+      visuals = visuals,
+      data = data,
+    )
+  }
+}
+
+@Composable
+private fun AktualSnackbarContent(
+  border: Color,
+  background: Color,
+  content: Color,
+  visuals: SnackbarVisuals,
+  data: SnackbarData,
+) {
+  // Material's Snackbar(snackbarData) pads outside the given modifier, which would leave the
+  // border floating 12dp clear of the surface, so pad first and draw the border on the surface
+  // itself
   Snackbar(
-    modifier = modifier.padding(Dimens.VeryLarge).border(Hairline, border, SnackbarDefaults.shape),
+    modifier = Modifier.padding(Dimens.VeryLarge).border(Hairline, border, SnackbarDefaults.shape),
     containerColor = background,
     contentColor = content,
     action =
@@ -161,7 +195,6 @@ fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
       } else {
         null
       },
-  ) {
-    Text(visuals.message)
-  }
+    content = { Text(visuals.message) },
+  )
 }
