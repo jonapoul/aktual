@@ -36,6 +36,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetHost
 import aktual.core.ui.verticalScrollWithBar
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -119,7 +120,7 @@ private fun ReportsContent(
       PinnedReportChart(
         modifier =
           Modifier.fillMaxWidth()
-            .hoverClickable { onAction(OpenReport(report.summary.id)) }
+            .clickable { onAction(OpenReport(report.summary.id)) }
             .padding(horizontal = CardPadding - ChartInset),
         data = report.data,
       )

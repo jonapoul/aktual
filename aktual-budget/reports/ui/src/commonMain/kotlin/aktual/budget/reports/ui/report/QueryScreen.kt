@@ -140,8 +140,8 @@ private fun DeleteQueryDialog(name: String, onConfirm: () -> Unit, onDismiss: ()
     content = {},
   )
 
-private val DELETE_COLORS = IconButtonColorProvider { colors, isPressed ->
-  colors.bareIconButton(isPressed).copy(contentColor = colors.errorText)
+private val DELETE_COLORS = IconButtonColorProvider { colors, state ->
+  colors.bareIconButton(state).copy(contentColor = colors.errorText)
 }
 
 @Composable

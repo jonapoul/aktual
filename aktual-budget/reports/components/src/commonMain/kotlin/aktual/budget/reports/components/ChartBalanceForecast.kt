@@ -117,8 +117,8 @@ internal fun BalanceForecastChart(
         modifier = Modifier.fillMaxWidth(),
         text = Strings.reportsBalanceForecastShowContributors,
         onClick = { showContributors = true },
-        colors = { pressed ->
-          colors.normalButton(pressed, container = colors.tableRowHeaderBackground)
+        colors = { state ->
+          colors.normalButton(state, container = colors.tableRowHeaderBackground)
         },
       )
 

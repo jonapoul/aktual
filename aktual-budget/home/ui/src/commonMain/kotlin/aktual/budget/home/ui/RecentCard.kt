@@ -14,6 +14,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -95,7 +96,7 @@ private fun RecentRow(
       modifier
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
-        .hoverClickable(onClick = onClick)
+        .clickable(onClick = onClick)
         .padding(horizontal = CardPadding, vertical = Dimens.Medium),
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,

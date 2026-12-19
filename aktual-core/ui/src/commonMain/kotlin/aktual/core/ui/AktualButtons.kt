@@ -10,6 +10,7 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTheme.typography
 import aktual.theme.Colors
+import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -25,26 +26,26 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Typography
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
@@ -52,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -94,10 +96,10 @@ fun AktualButton(
 ) {
   val themeColors = AktualTheme.colors
   val enabled = isEnabled && !isLoading
-  val colors: @Composable (Boolean) -> ButtonColors = { pressed ->
+  val colors: @Composable (InteractionState) -> ButtonColors = { state ->
     when (variant) {
-      Filled -> themeColors.buttonColors(kind, pressed)
-      Secondary -> themeColors.secondaryButtonColors(kind, pressed)
+      Filled -> themeColors.buttonColors(kind, state)
+      Secondary -> themeColors.secondaryButtonColors(kind, state)
     }
   }
   val border =
@@ -120,7 +122,7 @@ fun AktualButton(
     fontSize = fontSize,
     icon = icon,
   ) {
-    LoadingTextButtonContent(isLoading, colors(false).contentColor) {
+    LoadingTextButtonContent(isLoading, colors(Idle).contentColor) {
       DefaultTextButtonContent(text, style, fontSize, icon)
     }
   }
@@ -153,7 +155,7 @@ fun AktualFab(
   ) {
     BasicTextButton(
       text = text,
-      colors = { pressed -> themeColors.fabColors(kind, pressed) },
+      colors = { state -> themeColors.fabColors(kind, state) },
       onClick = onClick,
       modifier = Modifier.alpha(alpha),
       isEnabled = enabled,
@@ -161,7 +163,7 @@ fun AktualFab(
       shape = RounderCardShape,
       border = themeColors.buttonBorder(kind, enabled),
     ) {
-      LoadingTextButtonContent(isLoading, themeColors.buttonColors(kind, false).contentColor) {
+      LoadingTextButtonContent(isLoading, themeColors.buttonColors(kind, Idle).contentColor) {
         FabContent(text, icon, isExpanded)
       }
     }
@@ -193,8 +195,8 @@ private fun FabContent(text: String, icon: ImageVector, isExpanded: Boolean) {
 
 // Opaque, so translucent kinds like Tonal don't show the content scrolling underneath
 @Composable
-internal fun Colors.fabColors(kind: ButtonKind, isPressed: Boolean): ButtonColors {
-  val colors = buttonColors(kind, isPressed)
+internal fun Colors.fabColors(kind: ButtonKind, state: InteractionState): ButtonColors {
+  val colors = buttonColors(kind, state)
   return colors.copy(
     containerColor = colors.containerColor.compositeOver(pageBackground),
     disabledContainerColor = colors.disabledContainerColor.compositeOver(pageBackground),
@@ -230,9 +232,9 @@ fun DialogTextButton(
 
   BasicTextButton(
     text = text,
-    colors = {
+    colors = { state ->
       ButtonColors(
-        containerColor = Transparent,
+        containerColor = tint.tintFor(state),
         disabledContainerColor = Transparent,
         contentColor = tint,
         disabledContentColor = tint.disabled,
@@ -284,13 +286,13 @@ enum class ButtonKind {
 }
 
 @Composable
-internal fun Colors.buttonColors(kind: ButtonKind, isPressed: Boolean): ButtonColors =
+internal fun Colors.buttonColors(kind: ButtonKind, state: InteractionState): ButtonColors =
   when (kind) {
-    Primary -> primaryButton(isPressed)
-    Normal -> normalButton(isPressed)
-    Bare -> bareButton(isPressed)
-    Tonal -> tonalButton(isPressed)
-    Destructive -> errorButton(isPressed)
+    Primary -> primaryButton(state)
+    Normal -> normalButton(state)
+    Bare -> bareButton(state)
+    Tonal -> tonalButton(state)
+    Destructive -> errorButton(state)
   }
 
 internal fun Colors.buttonBorder(kind: ButtonKind, isEnabled: Boolean): BorderStroke? {
@@ -321,10 +323,10 @@ private fun Colors.secondaryButtonTint(kind: ButtonKind): Color =
     Destructive -> errorText
   }
 
-private fun Colors.secondaryButtonColors(kind: ButtonKind, isPressed: Boolean): ButtonColors {
+private fun Colors.secondaryButtonColors(kind: ButtonKind, state: InteractionState): ButtonColors {
   val tint = secondaryButtonTint(kind)
   return ButtonColors(
-    containerColor = if (isPressed) tint.copy(alpha = SECONDARY_PRESSED_ALPHA) else Transparent,
+    containerColor = tint.tintFor(state),
     disabledContainerColor = Transparent,
     contentColor = tint,
     disabledContentColor = tint.disabled,
@@ -338,7 +340,16 @@ private fun Colors.secondaryButtonBorder(kind: ButtonKind, isEnabled: Boolean): 
     BorderStroke(SecondaryButtonBorder, secondaryButtonTint(kind).disabledIf(!isEnabled))
   }
 
-private const val SECONDARY_PRESSED_ALPHA = 0.12f
+// Faint wash of a transparent button's text colour, for hover and press
+private fun Color.tintFor(state: InteractionState): Color =
+  state.pick(
+    idle = Transparent,
+    hovered = copy(alpha = SECONDARY_HOVERED_ALPHA),
+    pressed = copy(alpha = SECONDARY_PRESSED_ALPHA),
+  )
+
+private const val SECONDARY_HOVERED_ALPHA = 0.08f
+private const val SECONDARY_PRESSED_ALPHA = 0.16f
 private val SecondaryButtonBorder = 1.dp
 private val TonalButtonBorder = 1.dp
 private val LoadingIndicatorSize = 20.dp
@@ -346,7 +357,7 @@ private val LoadingIndicatorSize = 20.dp
 @Composable
 fun BasicTextButton(
   text: String,
-  colors: @Composable (isPressed: Boolean) -> ButtonColors,
+  colors: @Composable (state: InteractionState) -> ButtonColors,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   isEnabled: Boolean = true,
@@ -361,19 +372,38 @@ fun BasicTextButton(
     DefaultTextButtonContent(text, style, fontSize, icon)
   },
 ) {
-  val isPressed by interactionSource.collectIsPressedAsState()
+  val buttonColors = colors(interactionSource.collectInteractionState())
+  val containerColor =
+    if (isEnabled) buttonColors.containerColor else buttonColors.disabledContainerColor
+  val contentColor = if (isEnabled) buttonColors.contentColor else buttonColors.disabledContentColor
 
-  TextButton(
-    modifier = modifier.widthIn(min = 1.dp),
-    enabled = isEnabled,
-    shape = shape,
-    border = border,
-    colors = colors(isPressed),
-    contentPadding = contentPadding,
-    interactionSource = interactionSource,
-    onClick = onClick,
-    content = content,
-  )
+  // Laid out like Material's TextButton, which can't turn off the ripple's hover layer
+  Row(
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .then(border?.let { Modifier.border(it, shape) } ?: Modifier)
+        .background(containerColor, shape)
+        .clip(shape)
+        .clickable(
+          onClick = onClick,
+          enabled = isEnabled,
+          role = Button,
+          interactionSource = interactionSource,
+          indication = ripple(color = contentColor, enableHoverIndication = false),
+        )
+        .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+        .padding(contentPadding),
+    horizontalArrangement = Arrangement.Center,
+    verticalAlignment = CenterVertically,
+  ) {
+    CompositionLocalProvider(
+      LocalContentColor provides contentColor,
+      LocalTextStyle provides LocalTextStyle.current.merge(typography.labelLarge),
+    ) {
+      content()
+    }
+  }
 }
 
 @Composable
@@ -430,7 +460,7 @@ fun AktualIconButton(
 ) {
   val colors =
     remember(kind) {
-      IconButtonColorProvider { theme, isPressed -> theme.iconButtonColors(kind, isPressed) }
+      IconButtonColorProvider { theme, state -> theme.iconButtonColors(kind, state) }
     }
 
   BasicIconButton(
@@ -455,7 +485,7 @@ fun AktualIconButton(
       if (isLoading) {
         AktualProgressIndicator(
           size = size?.coerceAtMost(LoadingIndicatorSize) ?: LoadingIndicatorSize,
-          color = colors(AktualTheme.colors, isPressed = false).disabledContentColor,
+          color = colors(AktualTheme.colors, Idle).disabledContentColor,
         )
       }
     }
@@ -477,10 +507,10 @@ fun BasicIconButton(
     DefaultIconButtonContent(imageVector, contentDescription, size)
   },
 ) {
-  val isPressed by interactionSource.collectIsPressedAsState()
-  val buttonColors = colors(AktualTheme.colors, isPressed)
+  val state = interactionSource.collectInteractionState()
+  val buttonColors = colors(AktualTheme.colors, state)
   val background by
-    animateColorAsState(
+    animateBackgroundAsState(
       if (isEnabled) buttonColors.containerColor else buttonColors.disabledContainerColor,
     )
 
@@ -489,41 +519,61 @@ fun BasicIconButton(
       if (isEnabled) buttonColors.contentColor else buttonColors.disabledContentColor,
     )
 
-  Box(
-    modifier =
-      modifier
-        .clip(shape)
-        .background(background)
-        .clickable(
-          onClick = onClick,
-          enabled = isEnabled,
-          role = Button,
-          interactionSource = interactionSource,
-          indication = ripple(color = contentColor),
-        )
-        .minimumInteractiveComponentSize()
-        .size(IconButtonSize),
-    contentAlignment = Center,
-  ) {
-    CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
+  CompositionLocalProvider(LocalContentColor provides contentColor) {
+    Box(
+      modifier =
+        modifier
+          .clip(shape)
+          .background(background)
+          .clickable(
+            onClick = onClick,
+            enabled = isEnabled,
+            role = Button,
+            interactionSource = interactionSource,
+            indication = ripple(color = contentColor, enableHoverIndication = false),
+          )
+          .minimumInteractiveComponentSize()
+          .size(IconButtonSize),
+      contentAlignment = Center,
+      content = { content() },
+    )
   }
 }
 
 private val IconButtonSize = 40.dp
 
+// Like animateColorAsState, but fades to and from Transparent as the other colour with no alpha.
+// Fading straight from Transparent (black with no alpha) flashes dark grey on the way
+@Composable
+private fun animateBackgroundAsState(target: Color): State<Color> {
+  val animatable = remember { Animatable(target) }
+  LaunchedEffect(target) {
+    val current = animatable.value
+    when {
+      current.alpha == 0f -> {
+        animatable.snapTo(target.copy(alpha = 0f))
+        animatable.animateTo(target)
+      }
+      target.alpha == 0f -> animatable.animateTo(current.copy(alpha = 0f))
+      else -> animatable.animateTo(target)
+    }
+  }
+  return animatable.asState()
+}
+
 @Immutable
 fun interface IconButtonColorProvider {
-  @Composable operator fun invoke(colors: Colors, isPressed: Boolean): IconButtonColors
+  @Composable operator fun invoke(colors: Colors, state: InteractionState): IconButtonColors
 }
 
 @Composable
-private fun Colors.iconButtonColors(kind: ButtonKind, isPressed: Boolean): IconButtonColors =
+private fun Colors.iconButtonColors(kind: ButtonKind, state: InteractionState): IconButtonColors =
   when (kind) {
-    Primary -> primaryIconButton(isPressed)
-    Normal -> normalIconButton(isPressed)
-    Bare -> bareIconButton(isPressed)
-    Tonal -> tonalIconButton(isPressed)
-    Destructive -> errorIconButton(isPressed)
+    Primary -> primaryIconButton(state)
+    Normal -> normalIconButton(state)
+    Bare -> bareIconButton(state)
+    Tonal -> tonalIconButton(state)
+    Destructive -> errorIconButton(state)
   }
 
 @Composable

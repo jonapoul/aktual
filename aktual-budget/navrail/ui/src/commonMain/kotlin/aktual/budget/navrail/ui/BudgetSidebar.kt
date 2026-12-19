@@ -77,6 +77,8 @@ import aktual.core.ui.WarningBanner
 import aktual.core.ui.bareIconButton
 import aktual.core.ui.disabled
 import aktual.core.ui.formattedText
+import aktual.core.ui.highlighted
+import aktual.core.ui.hoverIndication
 import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.normalIconButton
 import aktual.core.ui.overlappingImePadding
@@ -92,6 +94,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -176,7 +179,11 @@ private val SidebarPadding = Dimens.Large
 @Composable
 internal fun ProvideSidebarColors(content: @Composable () -> Unit) {
   val sidebarColors = colors.sidebarColors()
-  CompositionLocalProvider(LocalColors provides sidebarColors, content = content)
+  CompositionLocalProvider(
+    LocalColors provides sidebarColors,
+    LocalIndication provides hoverIndication(sidebarColors.sidebarItemBackgroundHover),
+    content = content,
+  )
 }
 
 // transactionsRoot is what the transactions tab is showing, or null if another tab is selected.
@@ -384,12 +391,17 @@ private fun HeaderIconButton(
     size = HeaderIconSize,
     isEnabled = isEnabled,
     colors =
-      IconButtonColorProvider { theme, isPressed ->
-        val isHighlighted = isPressed || isToggledOn
+      IconButtonColorProvider { theme, state ->
+        val isHighlighted = state == Pressed || isToggledOn
         theme
-          .bareIconButton(isPressed)
+          .bareIconButton(state)
           .copy(
-            containerColor = if (isHighlighted) theme.sidebarControlBackground else Transparent,
+            containerColor =
+              when {
+                isHighlighted -> theme.sidebarControlBackground
+                state == Hovered -> theme.sidebarItemBackgroundHover
+                else -> Transparent
+              },
             contentColor =
               if (isHighlighted) theme.sidebarItemTextSelected else theme.sidebarTextSubdued,
             disabledContainerColor = Transparent,
@@ -440,8 +452,8 @@ private fun AccountSearchField(
           contentDescription = Strings.commonCloseSearch,
           size = HeaderIconSize,
           colors =
-            IconButtonColorProvider { theme, isPressed ->
-              theme.bareIconButton(isPressed).copy(contentColor = theme.sidebarTextSubdued)
+            IconButtonColorProvider { theme, state ->
+              theme.bareIconButton(state).copy(contentColor = theme.sidebarTextSubdued)
             },
           onClick = onClose,
         )
@@ -642,8 +654,8 @@ private fun AccountSectionHeader(
       imageVector = AktualIcons.CheveronDown,
       contentDescription = toggleDescription,
       colors =
-        IconButtonColorProvider { theme, isPressed ->
-          theme.bareIconButton(isPressed).copy(contentColor = color)
+        IconButtonColorProvider { theme, state ->
+          theme.bareIconButton(state).copy(contentColor = color)
         },
       onClick = onToggle,
     ) {
@@ -811,10 +823,11 @@ private fun BalanceText(
     maxLines = 1,
   )
 
+// The selected background goes after selectable, so the hover fill draws under it
 private fun Modifier.sidebarRow(theme: Colors, selected: Boolean, onClick: () -> Unit): Modifier =
   clip(SelectedShape)
-    .background(if (selected) theme.sidebarItemBackgroundSelected else Transparent)
     .selectable(selected = selected, onClick = onClick)
+    .background(if (selected) theme.sidebarItemBackgroundSelected else Transparent)
 
 @Composable
 private fun AccountGroup.label(): String =
@@ -914,13 +927,17 @@ private fun DrawerActions(actions: ImmutableList<DrawerAction>, modifier: Modifi
   }
 }
 
-private val DrawerButtonColors = IconButtonColorProvider { theme, isPressed ->
+private val DrawerButtonColors = IconButtonColorProvider { theme, state ->
   theme
-    .normalIconButton(isPressed)
+    .normalIconButton(state)
     .copy(
       containerColor =
-        if (isPressed) theme.sidebarItemBackgroundSelected else theme.sidebarControlBackground,
-      contentColor = if (isPressed) theme.sidebarItemTextSelected else theme.sidebarItemText,
+        state.pick(
+          idle = theme.sidebarControlBackground,
+          hovered = theme.highlighted(theme.sidebarControlBackground),
+          pressed = theme.sidebarItemBackgroundSelected,
+        ),
+      contentColor = if (state == Pressed) theme.sidebarItemTextSelected else theme.sidebarItemText,
       disabledContainerColor = theme.sidebarControlBackground.disabled,
       disabledContentColor = theme.sidebarItemText.disabled,
     )
@@ -1081,12 +1098,17 @@ private fun HeaderMenu(
   }
 }
 
-private val HeaderButtonColors = IconButtonColorProvider { theme, isPressed ->
+private val HeaderButtonColors = IconButtonColorProvider { theme, state ->
   theme
-    .bareIconButton(isPressed)
+    .bareIconButton(state)
     .copy(
-      containerColor = if (isPressed) theme.sidebarItemBackgroundSelected else Transparent,
-      contentColor = if (isPressed) theme.sidebarItemTextSelected else theme.sidebarItemText,
+      containerColor =
+        state.pick(
+          idle = Transparent,
+          hovered = theme.sidebarItemBackgroundHover,
+          pressed = theme.sidebarItemBackgroundSelected,
+        ),
+      contentColor = if (state == Pressed) theme.sidebarItemTextSelected else theme.sidebarItemText,
     )
 }
 

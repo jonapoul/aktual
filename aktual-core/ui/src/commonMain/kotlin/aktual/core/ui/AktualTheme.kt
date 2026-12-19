@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -57,7 +56,8 @@ fun AktualTheme(colors: Colors?, content: @Composable () -> Unit) {
   LoadingScreenIfNull(colors) { c ->
     CompositionLocalProvider(
       LocalColors provides c,
-      LocalIndication provides ripple(),
+      // Translucent, so it suits any surface. Components on a known one pass their own colour
+      LocalIndication provides hoverIndication(c.buttonBareBackgroundHover),
       LocalShimmerTheme provides aktualShimmerTheme(c),
       LocalOverscrollFactory provides releasingOverscrollFactory(),
       LocalContentColor provides c.text,
