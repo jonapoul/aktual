@@ -6,6 +6,7 @@ import aktual.detekt.rules.LogTagFromReceiver
 import aktual.detekt.rules.RedundantQualifier
 import aktual.detekt.rules.SetMainDispatcher
 import aktual.detekt.rules.StringPropName
+import aktual.detekt.rules.UnthemedSnackbar
 import aktual.detekt.rules.WrappedMaterialImport
 import dev.detekt.api.RuleSet
 import dev.detekt.api.RuleSetId
@@ -25,6 +26,7 @@ class AktualRuleSetProvider : RuleSetProvider {
           ::RedundantQualifier,
           ::SetMainDispatcher,
           ::StringPropName,
+          ::UnthemedSnackbar,
           ::WrappedMaterialImport,
         ),
     )

@@ -9,6 +9,7 @@ import aktual.core.l10n.rules_delete_linked_to_schedule
 import aktual.core.l10n.rules_deleted
 import aktual.core.l10n.rules_restore_failed
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import org.jetbrains.compose.resources.getString
@@ -27,7 +28,7 @@ private suspend fun SnackbarHostState.showDeleted(
   onUndo: (RuleId) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.rules_deleted),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

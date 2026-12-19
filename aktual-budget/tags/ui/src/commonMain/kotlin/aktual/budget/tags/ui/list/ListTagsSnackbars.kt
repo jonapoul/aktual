@@ -11,6 +11,7 @@ import aktual.core.l10n.tags_hidden
 import aktual.core.l10n.tags_restore_failed
 import aktual.core.l10n.tags_visibility_failed
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import org.jetbrains.compose.resources.getString
@@ -20,7 +21,7 @@ internal suspend fun SnackbarHostState.showDeleted(
   onUndo: (TagItem) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.tags_deleted, event.item.tag),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
@@ -46,7 +47,7 @@ internal suspend fun SnackbarHostState.showTagHidden(
   onUndo: (TagItem) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.tags_hidden, event.item.tag),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

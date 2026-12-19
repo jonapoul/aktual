@@ -10,7 +10,7 @@ import aktual.core.l10n.bank_sync_result_synced
 import aktual.core.l10n.bank_sync_result_view
 import aktual.core.l10n.bank_sync_unnamed_account
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.showWarningSnackbar
 import androidx.compose.material3.SnackbarDuration.Long
 import androidx.compose.material3.SnackbarDuration.Short
@@ -62,7 +62,7 @@ suspend fun SnackbarHostState.showBankSyncSummary(
       summary is Several && summary.failed > 0 ->
         showWarningSnackbar(message, actionLabel, withDismissAction = true, duration = duration)
       else ->
-        showSuccessSnackbar(message, actionLabel, withDismissAction = true, duration = duration)
+        showNoticeSnackbar(message, actionLabel, withDismissAction = true, duration = duration)
     }
   if (linked != null && result == ActionPerformed) onViewAdded(linked)
 }

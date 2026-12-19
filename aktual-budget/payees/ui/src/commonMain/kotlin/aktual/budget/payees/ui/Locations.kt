@@ -18,6 +18,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.SnackbarDuration
@@ -46,7 +47,7 @@ internal suspend fun SnackbarHostState.showLocationDeleted(
   onUndo: (PayeeLocationId) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.payees_location_deleted),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

@@ -11,6 +11,7 @@ import aktual.core.l10n.payees_merged
 import aktual.core.l10n.payees_restore_failed
 import aktual.core.l10n.payees_update_failed
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import org.jetbrains.compose.resources.getString
@@ -20,7 +21,7 @@ internal suspend fun SnackbarHostState.showDeleted(
   onUndo: (PayeeItem) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.common_deleted_prefix, event.payee.name),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
@@ -35,7 +36,7 @@ internal suspend fun SnackbarHostState.showMerged(
   onUndo: (ListPayeesEvent.Merged) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.payees_merged, event.payee.name, event.target.name),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

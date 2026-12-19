@@ -13,7 +13,7 @@ import aktual.core.l10n.bank_sync_setup_no_budget_access
 import aktual.core.l10n.bank_sync_setup_not_admin
 import aktual.core.l10n.common_unexpected_error
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarHostState
 import org.jetbrains.compose.resources.getString
 
@@ -42,7 +42,7 @@ internal suspend fun SnackbarHostState.showLinkFailed(cause: String?) =
   )
 
 internal suspend fun SnackbarHostState.showProviderReset() =
-  showSuccessSnackbar(getString(Res.string.bank_sync_providers_reset_done))
+  showNoticeSnackbar(getString(Res.string.bank_sync_providers_reset_done))
 
 internal suspend fun SnackbarHostState.showProviderResetFailed(error: SetupError) {
   val reason =

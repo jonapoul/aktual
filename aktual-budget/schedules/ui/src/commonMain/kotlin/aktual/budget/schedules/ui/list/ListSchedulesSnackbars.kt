@@ -15,6 +15,7 @@ import aktual.core.l10n.list_schedules_restart_failed
 import aktual.core.l10n.list_schedules_restore_failed
 import aktual.core.l10n.list_schedules_unpost_failed
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import org.jetbrains.compose.resources.getString
@@ -24,7 +25,7 @@ internal suspend fun SnackbarHostState.showDeleted(
   onUndo: (Schedule) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.common_deleted_prefix, event.schedule.label()),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
@@ -47,7 +48,7 @@ internal suspend fun SnackbarHostState.showCompleted(
   onUndo: (Schedule) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.list_schedules_completed, event.schedule.label()),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
@@ -72,7 +73,7 @@ internal suspend fun SnackbarHostState.showPosted(
   onUndo: (ListSchedulesEvent.Posted) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.list_schedules_posted, event.schedule.label()),
       actionLabel = getString(Res.string.common_undo).takeIf { event.posted.canUndo },
       duration = SnackbarDuration.Long,

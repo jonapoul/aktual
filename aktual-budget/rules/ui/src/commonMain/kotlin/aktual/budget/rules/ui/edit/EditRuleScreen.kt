@@ -39,7 +39,7 @@ import aktual.core.nav.EditScheduleNavigator
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualSnackbar
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -72,7 +72,7 @@ import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,7 +88,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -140,12 +139,12 @@ internal fun EditRuleScreen(
         Created,
         DeletedRule -> back()
         is AppliedActions ->
-          snackbarHostState.showSnackbar(
+          snackbarHostState.showNoticeSnackbar(
             getPluralString(Res.plurals.edit_rule_matches_applied, event.count, event.count),
           )
         ApplyFailed ->
           snackbarHostState.showErrorSnackbar(getString(Res.string.edit_rule_matches_apply_failed))
-        Saved -> snackbarHostState.showSuccessSnackbar(getString(Res.string.edit_rule_saved))
+        Saved -> snackbarHostState.showNoticeSnackbar(getString(Res.string.edit_rule_saved))
         is SaveFailed ->
           snackbarHostState.showErrorSnackbar(
             getString(Res.string.edit_rule_failed_saving, event.reason),
@@ -383,10 +382,9 @@ private fun BoxScope.BottomBar(
       isSaving = success?.isWorking == true,
       isExpanded = listState.isScrollingUp(),
     )
-    SnackbarHost(
+    AktualSnackbarHost(
       hostState = snackbarHostState,
       modifier = Modifier.align(CenterHorizontally),
-      snackbar = ::AktualSnackbar,
     )
     BottomSpacing()
   }

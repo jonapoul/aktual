@@ -9,7 +9,7 @@ import aktual.core.model.ThemeId
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.InspectThemeNavigator
 import aktual.core.nav.SettingsHighlight
-import aktual.core.ui.AktualSnackbar
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.BooleanColorParameters
 import aktual.core.ui.ColorParams
 import aktual.core.ui.LocalBottomSpacing
@@ -18,7 +18,7 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.bottomNavBarPadding
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.prefs.components.PreferenceGroup
 import aktual.prefs.ui.PreviewSettingsScaffold
 import aktual.prefs.vm.BooleanPreference
@@ -39,7 +39,6 @@ import aktual.theme.LightColors
 import aktual.theme.MidnightColors
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,9 +73,9 @@ fun ThemeSettingsScreen(
     viewModel.events.collect { event ->
       when (event) {
         CatalogRefreshed ->
-          snackbar.showSuccessSnackbar(getString(Res.string.settings_theme_refresh_success))
+          snackbar.showNoticeSnackbar(getString(Res.string.settings_theme_refresh_success))
         is ThemeDownloaded ->
-          snackbar.showSuccessSnackbar(getString(Res.string.settings_theme_downloaded, event.name))
+          snackbar.showNoticeSnackbar(getString(Res.string.settings_theme_downloaded, event.name))
         is DownloadFailed ->
           snackbar.showErrorSnackbar(
             getString(Res.string.settings_theme_download_failed_title, event.name),
@@ -152,10 +151,9 @@ internal fun ThemeSettingsScaffold(
     preview = { ThemePreviews(state.previews, state.customThemeNames) },
     highlight = highlight,
     snackbarHost = {
-      SnackbarHost(
+      AktualSnackbarHost(
         hostState = snackbarHostState,
         modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
-        snackbar = ::AktualSnackbar,
       )
     },
   ) {

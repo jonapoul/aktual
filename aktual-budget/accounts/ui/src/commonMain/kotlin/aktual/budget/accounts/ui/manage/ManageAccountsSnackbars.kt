@@ -18,7 +18,7 @@ import aktual.core.l10n.accounts_manage_ungrouped
 import aktual.core.l10n.common_deleted_suffix
 import aktual.core.l10n.common_undo
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.showWarningSnackbar
 import androidx.compose.material3.SnackbarDuration.Long
 import androidx.compose.material3.SnackbarHostState
@@ -114,6 +114,6 @@ internal suspend fun SnackbarHostState.showDeleted(event: CloseAccountEvent.Dele
     val message = getString(Res.string.accounts_delete_unlink_failed, event.name)
     showWarningSnackbar(message, duration = Long)
   } else {
-    showSuccessSnackbar(getString(Res.string.common_deleted_suffix, event.name))
+    showNoticeSnackbar(getString(Res.string.common_deleted_suffix, event.name))
   }
 }

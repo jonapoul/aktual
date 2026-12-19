@@ -79,7 +79,7 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.showWarningSnackbar
 import aktual.core.ui.tabular
 import androidx.compose.foundation.ScrollState
@@ -239,13 +239,13 @@ private suspend fun SnackbarHostState.showLocationEvent(
   toLocations: ListPayeeLocationsNavigator,
 ) {
   when (event) {
-    NoNearbyPayees -> showSnackbar(getString(Res.string.transaction_location_none_nearby))
+    NoNearbyPayees -> showNoticeSnackbar(getString(Res.string.transaction_location_none_nearby))
     LocationUnavailable ->
       showWarningSnackbar(getString(Res.string.transaction_location_unavailable))
     LocationSaveFailed -> showErrorSnackbar(getString(Res.string.transaction_location_save_failed))
     is LocationSaved -> {
       val result =
-        showSuccessSnackbar(
+        showNoticeSnackbar(
           message = getString(Res.string.transaction_location_saved, event.payee),
           actionLabel = getString(Res.string.transaction_location_saved_view),
           duration = SnackbarDuration.Long,
@@ -253,7 +253,7 @@ private suspend fun SnackbarHostState.showLocationEvent(
       if (result == ActionPerformed) toLocations()
     }
     is LocationAlreadySaved ->
-      showSnackbar(getString(Res.string.transaction_location_already_saved, event.payee))
+      showNoticeSnackbar(getString(Res.string.transaction_location_already_saved, event.payee))
     NearbyPayeesFound -> Unit
   }
 }
@@ -263,7 +263,7 @@ private suspend fun SnackbarHostState.showMerged(
   onUndo: (MergedPayees) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.transaction_unused_payees_merged, event.payees.target.name),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

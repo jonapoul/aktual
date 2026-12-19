@@ -58,6 +58,7 @@ import aktual.core.ui.isCompactWidth
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.topBarHazeOffset
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -658,7 +659,7 @@ private fun BudgetMenu(
 
 internal suspend fun SnackbarHostState.showUpdated(onUndo: () -> Unit) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.budgeting_updated),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,
@@ -670,7 +671,7 @@ private suspend fun SnackbarHostState.show(event: BudgetEvent, viewModel: Budget
   when (event) {
     is Updated -> showUpdated(onUndo = { viewModel.undo(event.token) })
     is TemplatesApplied -> showTemplatesApplied(event, onUndo = viewModel::undo)
-    TemplatesPassed -> showSnackbar(getString(Res.string.budgeting_templates_passed))
+    TemplatesPassed -> showNoticeSnackbar(getString(Res.string.budgeting_templates_passed))
   }
 }
 
@@ -687,7 +688,7 @@ private suspend fun SnackbarHostState.showTemplatesApplied(
     }
   val token = event.token
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = message,
       actionLabel = token?.let { getString(Res.string.common_undo) },
       duration = SnackbarDuration.Long,

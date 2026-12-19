@@ -19,7 +19,7 @@ import aktual.core.nav.ListBudgetsNavigator
 import aktual.core.nav.ServerUrlNavigator
 import aktual.core.nav.SettingsNavigator
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualSnackbar
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -56,7 +56,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -189,10 +188,9 @@ internal fun LoginScaffold(
       )
     },
     snackbarHost = {
-      SnackbarHost(
+      AktualSnackbarHost(
         hostState = snackbarHostState,
         modifier = Modifier.padding(bottom = LocalBottomSpacing.current + bottomNavBarPadding()),
-        snackbar = ::AktualSnackbar,
       )
     },
   ) { innerPadding ->

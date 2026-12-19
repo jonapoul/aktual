@@ -35,7 +35,7 @@ import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualSlidingToggleButton
-import aktual.core.ui.AktualSnackbar
+import aktual.core.ui.AktualSnackbarHost
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -73,7 +73,7 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.redacted
 import aktual.core.ui.rememberHazedTopBarState
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.stringShort
 import aktual.core.ui.switch
 import aktual.core.ui.tabular
@@ -101,7 +101,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -155,7 +154,7 @@ internal fun EditScheduleScreen(
       when (event) {
         Created,
         Deleted -> back()
-        Saved -> snackbarHostState.showSuccessSnackbar(getString(Res.string.edit_schedule_saved))
+        Saved -> snackbarHostState.showNoticeSnackbar(getString(Res.string.edit_schedule_saved))
       }
     }
   }
@@ -294,10 +293,9 @@ private fun EditScheduleScaffold(
           scrollState = scrollState,
           onAction = onAction,
         )
-        SnackbarHost(
+        AktualSnackbarHost(
           hostState = snackbarHostState,
           modifier = Modifier.align(CenterHorizontally),
-          snackbar = ::AktualSnackbar,
         )
         BottomSpacing()
       }
