@@ -20,6 +20,8 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -33,6 +35,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -193,7 +196,12 @@ private fun LicensesContent(
 @Composable
 private fun LoadingContent(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = Dimens.Medium).padding(contentPadding),
+    modifier =
+      modifier
+        .fillMaxSize()
+        .limitContentWidth(ListMaxWidth)
+        .padding(horizontal = Dimens.Medium)
+        .padding(contentPadding),
     verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
   ) {
     val shimmer = rememberShimmer(Window)
@@ -219,29 +227,30 @@ private fun ArtifactList(
   onAction: OnAction<LicensesAction>,
   modifier: Modifier = Modifier,
 ) {
-  LazyColumn(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .padding(horizontal = Dimens.Medium)
-        .scrollbar(listState, contentPadding),
-    contentPadding = contentPadding,
-    state = listState,
-    verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
-  ) {
-    items(state.artifacts, key = { it.id }) { artifact ->
-      ArtifactItem(
-        modifier = Modifier.animateItem(),
-        artifact = artifact,
-        onLaunchUrl = { onAction(LaunchUrl(it)) },
-        query = state.query,
-      )
-    }
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier =
+        Modifier.fillMaxSize()
+          .padding(horizontal = Dimens.Medium)
+          .scrollbar(listState, contentPadding),
+      contentPadding = padding,
+      state = listState,
+      verticalArrangement = Arrangement.spacedBy(Dimens.Medium),
+    ) {
+      items(state.artifacts, key = { it.id }) { artifact ->
+        ArtifactItem(
+          modifier = Modifier.animateItem(),
+          artifact = artifact,
+          onLaunchUrl = { onAction(LaunchUrl(it)) },
+          query = state.query,
+        )
+      }
 
-    item {
-      Column {
-        VerticalSpacer(FabClearance)
-        BottomSpacing()
+      item {
+        Column {
+          VerticalSpacer(FabClearance)
+          BottomSpacing()
+        }
       }
     }
   }

@@ -9,6 +9,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
@@ -115,16 +116,19 @@ private fun ResultsList(
   listState: LazyListState,
   modifier: Modifier = Modifier,
 ) =
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState).padding(Dimens.Large),
-    state = listState,
-    verticalArrangement = Arrangement.spacedBy(2.dp),
-  ) {
-    items(results.properties, key = { it.name }) { property ->
-      ThemePropertyRow(property, modifier = Modifier.animateItem(), query = results.query)
-    }
+  LimitedWidthBox(modifier = modifier.fillMaxSize()) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState).padding(Dimens.Large),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      items(results.properties, key = { it.name }) { property ->
+        ThemePropertyRow(property, modifier = Modifier.animateItem(), query = results.query)
+      }
 
-    item(key = "bottom") { BottomSpacing() }
+      item(key = "bottom") { BottomSpacing() }
+    }
   }
 
 @PortraitPreview

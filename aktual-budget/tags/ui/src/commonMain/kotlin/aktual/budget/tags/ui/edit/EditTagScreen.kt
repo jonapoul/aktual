@@ -42,6 +42,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
@@ -320,6 +321,7 @@ private fun EditTagContent(
         .fillMaxSize()
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
+        .limitContentWidth()
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(EditTagDS.fieldSpacing),
   ) {
@@ -381,7 +383,11 @@ private fun ShimmerEditTag(modifier: Modifier = Modifier) {
 
   Column(
     modifier =
-      modifier.fillMaxSize().padding(Dimens.ScreenPadding).shimmer(rememberShimmer(Window)),
+      modifier
+        .fillMaxSize()
+        .limitContentWidth()
+        .padding(Dimens.ScreenPadding)
+        .shimmer(rememberShimmer(Window)),
     verticalArrangement = Arrangement.spacedBy(EditTagDS.fieldSpacing),
   ) {
     Column(

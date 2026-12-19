@@ -71,6 +71,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.redacted
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showNoticeSnackbar
@@ -414,6 +415,7 @@ private fun EditScheduleContent(
         .fillMaxSize()
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
+        .limitContentWidth()
         .padding(Dimens.ScreenPadding),
   ) {
     NameField(name = form.name, onNameChange = { onAction(SetName(it)) })
@@ -759,7 +761,7 @@ private fun RecurConfig.endText(): String =
 private fun ShimmerSchedule(modifier: Modifier = Modifier) {
   val shimmer = rememberShimmer(Window)
 
-  Column(modifier = modifier.fillMaxSize().padding(Dimens.ScreenPadding)) {
+  Column(modifier = modifier.fillMaxSize().limitContentWidth().padding(Dimens.ScreenPadding)) {
     Column(modifier = Modifier.shimmer(shimmer)) {
       ShimmerBlock(
         modifier = Modifier.fillMaxWidth().height(EditScheduleDS.shimmerNameHeight),

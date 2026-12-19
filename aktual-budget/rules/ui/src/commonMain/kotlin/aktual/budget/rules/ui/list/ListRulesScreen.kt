@@ -32,6 +32,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.NoticeBanner
@@ -48,6 +49,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +76,7 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -217,7 +220,10 @@ private fun ListRulesContent(
   ) {
     when (state) {
       is Loading -> {
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)) {
+        Column(
+          modifier = Modifier.limitContentWidth(RulesMaxWidth),
+          verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+        ) {
           VerticalSpacer(contentPadding.calculateTopPadding())
           repeat(times = 10) { ShimmerListRulesItem() }
         }
@@ -284,66 +290,69 @@ private fun ContentSuccess(
 
   // Pass the top inset as the LazyColumn's contentPadding (not Modifier.padding) so items rest
   // below the bar but scroll up *behind* it, which is what reveals the haze.
-  LazyColumn(
-    modifier = modifier.scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    item(key = "notice") {
-      NoticeBanner(
-        text = rulesHeaderText(),
-        onClick = { onAction(OpenUrl(LEARN_MORE_URL)) },
-      )
-    }
-
-    if (payeeName != null) {
-      item(key = "payee") {
-        Chip(
-          text = payeeName,
-          trailingIcon = AktualIcons.Delete,
-          trailingIconDescription = Strings.rulesSearchPayeeRemove(payeeName),
-          onClick = { onAction(ClearPayee) },
+  LimitedWidthBox(modifier = modifier, contentPadding = contentPadding, maxWidth = RulesMaxWidth) {
+    padding ->
+    LazyColumn(
+      modifier = Modifier.scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      item(key = "notice") {
+        NoticeBanner(
+          text = rulesHeaderText(),
+          onClick = { onAction(OpenUrl(LEARN_MORE_URL)) },
         )
       }
-    }
 
-    if (rules.isEmpty()) {
-      item(key = "no-results") {
-        SearchMessage(
-          icon = MaterialIcons.SearchOff,
-          text =
-            if (query.isEmpty()) {
-              Strings.rulesSearchPayeeNoResults
-            } else {
-              Strings.rulesSearchNoResults(query)
-            },
+      if (payeeName != null) {
+        item(key = "payee") {
+          Chip(
+            text = payeeName,
+            trailingIcon = AktualIcons.Delete,
+            trailingIconDescription = Strings.rulesSearchPayeeRemove(payeeName),
+            onClick = { onAction(ClearPayee) },
+          )
+        }
+      }
+
+      if (rules.isEmpty()) {
+        item(key = "no-results") {
+          SearchMessage(
+            icon = MaterialIcons.SearchOff,
+            text =
+              if (query.isEmpty()) {
+                Strings.rulesSearchPayeeNoResults
+              } else {
+                Strings.rulesSearchNoResults(query)
+              },
+          )
+        }
+      }
+
+      ruleSections(rules, stuck) { rule ->
+        ListRulesItem(
+          modifier = Modifier.animateItem(),
+          rule = rule,
+          query = query,
+          isOpen = openId == rule.id,
+          onOpenChange = { open ->
+            openId =
+              when {
+                open -> rule.id
+                openId == rule.id -> null
+                else -> openId
+              }
+          },
+          onAction = onAction,
         )
       }
-    }
 
-    ruleSections(rules, stuck) { rule ->
-      ListRulesItem(
-        modifier = Modifier.animateItem(),
-        rule = rule,
-        query = query,
-        isOpen = openId == rule.id,
-        onOpenChange = { open ->
-          openId =
-            when {
-              open -> rule.id
-              openId == rule.id -> null
-              else -> openId
-            }
-        },
-        onAction = onAction,
-      )
-    }
-
-    item {
-      // Room to scroll the last rule out from under the create button
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
+      item {
+        // Room to scroll the last rule out from under the create button
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
+      }
     }
   }
 }
@@ -351,6 +360,9 @@ private fun ContentSuccess(
 @Composable internal expect fun rulesHeaderText(): String
 
 private const val LEARN_MORE_URL = "https://actualbudget.org/docs/budgeting/rules/"
+
+// Wider than other lists, since wide rows show conditions and actions side by side
+private val RulesMaxWidth = 1200.dp
 
 @PortraitPreview
 @Composable

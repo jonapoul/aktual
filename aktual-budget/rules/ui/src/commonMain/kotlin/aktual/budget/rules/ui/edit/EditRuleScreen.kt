@@ -56,6 +56,8 @@ import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HostedSheet
+import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -69,6 +71,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
@@ -83,6 +86,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -265,7 +269,8 @@ private fun EditRuleScaffold(
             action = null,
           )
 
-        Loading -> LoadingContent(contentModifier.padding(contentPadding))
+        Loading ->
+          LoadingContent(contentModifier.limitContentWidth(ListMaxWidth).padding(contentPadding))
 
         is Success ->
           LoadedContent(
@@ -483,6 +488,14 @@ private fun ShimmerCard() =
     Text(text = "", style = typography.bodyLarge)
   }
 
+private fun LazyListScope.unknownValuesBanner() =
+  item(key = "unknown-values") {
+    WarningBanner(
+      modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
+      text = Strings.editRuleUnknownValues,
+    )
+  }
+
 /** Keep in sync with [LoadingContent] */
 @Composable
 private fun LoadedContent(
@@ -506,49 +519,44 @@ private fun LoadedContent(
   var addingActionToSplit by rememberSaveable { mutableStateOf<Int?>(null) }
   var openSplit by rememberSaveable { mutableStateOf<Long?>(null) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-  ) {
-    if (rule.hasUnknownValues) {
-      item(key = "unknown-values") {
-        WarningBanner(
-          modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
-          text = Strings.editRuleUnknownValues,
-        )
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+    ) {
+      if (rule.hasUnknownValues) unknownValuesBanner()
+
+      stageNode(stage = rule.stage, isEnabled = isEnabled, onAction = onAction)
+
+      conditionsNode(
+        conditions = rule.conditions,
+        conditionKeys = conditionKeys,
+        conditionsOp = rule.conditionsOp,
+        names = names,
+        isEnabled = isEnabled,
+        onOpen = { key: Long -> openCondition = key }.takeIf { conditionEntities != null },
+        onAdd = { isAddingCondition = true }.takeIf { conditionEntities != null },
+        onAction = onAction,
+      )
+
+      actionsNode(
+        actions = rule.actions,
+        actionKeys = actionKeys,
+        names = names,
+        isEnabled = isEnabled,
+        onOpen = { key: Long -> openAction = key }.takeIf { conditionEntities != null },
+        onAdd = { split: Int -> addingActionToSplit = split }.takeIf { conditionEntities != null },
+        onOpenSplit = { key: Long -> openSplit = key },
+        onAction = onAction,
+        schedules = schedules,
+      )
+
+      item(key = "bottom") {
+        // Room to scroll the last card out from under the save button
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
       }
-    }
-
-    stageNode(stage = rule.stage, isEnabled = isEnabled, onAction = onAction)
-
-    conditionsNode(
-      conditions = rule.conditions,
-      conditionKeys = conditionKeys,
-      conditionsOp = rule.conditionsOp,
-      names = names,
-      isEnabled = isEnabled,
-      onOpen = { key: Long -> openCondition = key }.takeIf { conditionEntities != null },
-      onAdd = { isAddingCondition = true }.takeIf { conditionEntities != null },
-      onAction = onAction,
-    )
-
-    actionsNode(
-      actions = rule.actions,
-      actionKeys = actionKeys,
-      names = names,
-      isEnabled = isEnabled,
-      onOpen = { key: Long -> openAction = key }.takeIf { conditionEntities != null },
-      onAdd = { split: Int -> addingActionToSplit = split }.takeIf { conditionEntities != null },
-      onOpenSplit = { key: Long -> openSplit = key },
-      onAction = onAction,
-      schedules = schedules,
-    )
-
-    item(key = "bottom") {
-      // Room to scroll the last card out from under the save button
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
     }
   }
 

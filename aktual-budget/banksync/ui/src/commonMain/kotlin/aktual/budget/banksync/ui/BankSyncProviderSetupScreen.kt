@@ -31,6 +31,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.animation.CapturedAnimatedVisibility
@@ -155,6 +156,7 @@ private fun BankSyncProviderSetupContent(
         .fillMaxSize()
         .verticalScrollWithBar(scrollState, contentPadding)
         .padding(contentPadding)
+        .limitContentWidth()
         .padding(Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(BankSyncDS.settingsFieldSpacing),
   ) {

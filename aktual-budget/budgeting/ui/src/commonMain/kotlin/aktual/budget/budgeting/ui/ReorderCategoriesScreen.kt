@@ -28,6 +28,7 @@ import aktual.core.ui.EditFabs
 import aktual.core.ui.ExpandChevron
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.PortraitPreview
@@ -279,73 +280,78 @@ private fun ReorderList(
   val held = reorder.held
   LaunchedEffect(held) { if (held != null) reorder.autoScroll(held, edge, speed) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-  ) {
-    item(key = "hint") {
-      Text(
-        modifier = Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
-        text = Strings.budgetingReorderHint,
-        fontSize = textSizes.smallPlus,
-        color = colors.textTertiary,
-      )
-    }
-
-    var previousIncome = false
-    rows.fastForEach { row ->
-      val isIncomeHeader = row is HeaderRow && row.group.isIncome
-      if (isIncomeHeader && !previousIncome) {
-        item(key = "income") {
-          Text(
-            modifier =
-              Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
-            text = Strings.budgetingReorderIncomeLocked,
-            fontSize = textSizes.smallPlus,
-            color = colors.textTertiary,
-          )
-        }
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+    ) {
+      item(key = "hint") {
+        Text(
+          modifier =
+            Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
+          text = Strings.budgetingReorderHint,
+          fontSize = textSizes.smallPlus,
+          color = colors.textTertiary,
+        )
       }
-      previousIncome = previousIncome || isIncomeHeader
 
-      item(key = row.key, contentType = row::class) {
-        val isDragged = reorder.dragged == row.key
-        val elevation by animateDpAsState(if (reorder.held == row.key) 8.dp else 0.dp)
-        val rowModifier =
-          Modifier.zIndex(if (isDragged) 1f else 0f)
-            .then(if (isDragged) Modifier else Modifier.animateItem())
-            .graphicsLayer { translationY = reorder.offsetOf(row.key) }
-            .shadow(elevation)
-            .semantics {
-              customActions = buildList {
-                if (reorder.canMoveBy(row, -1)) {
-                  add(CustomAccessibilityAction(moveUp) { true.also { reorder.moveBy(row, -1) } })
-                }
-                if (reorder.canMoveBy(row, 1)) {
-                  add(CustomAccessibilityAction(moveDown) { true.also { reorder.moveBy(row, 1) } })
+      var previousIncome = false
+      rows.fastForEach { row ->
+        val isIncomeHeader = row is HeaderRow && row.group.isIncome
+        if (isIncomeHeader && !previousIncome) {
+          item(key = "income") {
+            Text(
+              modifier =
+                Modifier.padding(horizontal = BudgetDS.rowPadding, vertical = Dimens.VeryLarge),
+              text = Strings.budgetingReorderIncomeLocked,
+              fontSize = textSizes.smallPlus,
+              color = colors.textTertiary,
+            )
+          }
+        }
+        previousIncome = previousIncome || isIncomeHeader
+
+        item(key = row.key, contentType = row::class) {
+          val isDragged = reorder.dragged == row.key
+          val elevation by animateDpAsState(if (reorder.held == row.key) 8.dp else 0.dp)
+          val rowModifier =
+            Modifier.zIndex(if (isDragged) 1f else 0f)
+              .then(if (isDragged) Modifier else Modifier.animateItem())
+              .graphicsLayer { translationY = reorder.offsetOf(row.key) }
+              .shadow(elevation)
+              .semantics {
+                customActions = buildList {
+                  if (reorder.canMoveBy(row, -1)) {
+                    add(CustomAccessibilityAction(moveUp) { true.also { reorder.moveBy(row, -1) } })
+                  }
+                  if (reorder.canMoveBy(row, 1)) {
+                    add(
+                      CustomAccessibilityAction(moveDown) { true.also { reorder.moveBy(row, 1) } },
+                    )
+                  }
                 }
               }
-            }
-        val handle = Modifier.reorderHandle(reorder, row, haptics)
+          val handle = Modifier.reorderHandle(reorder, row, haptics)
 
-        when (row) {
-          is HeaderRow ->
-            ReorderHeader(
-              modifier = rowModifier,
-              row = row,
-              handleModifier = handle,
-              onToggle = { reorder.toggle(row.group.id) },
-            )
+          when (row) {
+            is HeaderRow ->
+              ReorderHeader(
+                modifier = rowModifier,
+                row = row,
+                handleModifier = handle,
+                onToggle = { reorder.toggle(row.group.id) },
+              )
 
-          is ItemRow -> ReorderItem(modifier = rowModifier, row = row, handleModifier = handle)
+            is ItemRow -> ReorderItem(modifier = rowModifier, row = row, handleModifier = handle)
+          }
         }
       }
-    }
 
-    item(key = "bottom") {
-      Spacer(Modifier.size(FabClearance))
-      BottomSpacing()
+      item(key = "bottom") {
+        Spacer(Modifier.size(FabClearance))
+        BottomSpacing()
+      }
     }
   }
 }

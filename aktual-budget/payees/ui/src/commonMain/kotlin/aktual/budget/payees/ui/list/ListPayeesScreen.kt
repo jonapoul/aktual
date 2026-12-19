@@ -34,7 +34,9 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.ListBottomSheet
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
@@ -49,6 +51,7 @@ import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import androidx.compose.foundation.layout.Arrangement
@@ -292,7 +295,7 @@ private fun ListPayeesContent(
   when (state) {
     Loading ->
       Column(
-        modifier = Modifier.fillMaxSize().padding(padding),
+        modifier = Modifier.fillMaxSize().limitContentWidth(ListMaxWidth).padding(padding),
         verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
       ) {
         repeat(ListPayeesDS.SHIMMER_ITEMS) { ShimmerPayeeItem() }
@@ -348,55 +351,57 @@ private fun PayeesList(
   // only one row may be swiped open at a time - opening another closes the previous one
   var openId by remember { mutableStateOf<PayeeId?>(null) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    // Upstream only offers the filter when there's something to filter, or it's already on
-    if (numUnused > 0 || unusedOnly) {
-      item(key = "unused") {
-        UnusedPayeesChip(
-          numUnused = numUnused,
-          isSelected = unusedOnly,
-          onClick = { onAction(ToggleUnusedOnly) },
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      // Upstream only offers the filter when there's something to filter, or it's already on
+      if (numUnused > 0 || unusedOnly) {
+        item(key = "unused") {
+          UnusedPayeesChip(
+            numUnused = numUnused,
+            isSelected = unusedOnly,
+            onClick = { onAction(ToggleUnusedOnly) },
+          )
+        }
+      }
+
+      items(payees, key = { it.id.value }) { payee ->
+        SwipeablePayeeItem(
+          modifier = Modifier.animateItem(),
+          payee = payee,
+          isOpen = openId == payee.id,
+          onOpenChange = { open ->
+            openId =
+              when {
+                open -> payee.id
+                openId == payee.id -> null
+                else -> openId
+              }
+          },
+          onAction = onAction,
+          showLearningOff = showLearningOff,
+          query = query,
         )
       }
-    }
 
-    items(payees, key = { it.id.value }) { payee ->
-      SwipeablePayeeItem(
-        modifier = Modifier.animateItem(),
-        payee = payee,
-        isOpen = openId == payee.id,
-        onOpenChange = { open ->
-          openId =
-            when {
-              open -> payee.id
-              openId == payee.id -> null
-              else -> openId
-            }
-        },
-        onAction = onAction,
-        showLearningOff = showLearningOff,
-        query = query,
-      )
-    }
-
-    if (payees.isEmpty() && query.isNotEmpty()) {
-      item(key = "no-results") {
-        SearchMessage(
-          icon = MaterialIcons.SearchOff,
-          text = Strings.payeesSearchNoResults(query),
-        )
+      if (payees.isEmpty() && query.isNotEmpty()) {
+        item(key = "no-results") {
+          SearchMessage(
+            icon = MaterialIcons.SearchOff,
+            text = Strings.payeesSearchNoResults(query),
+          )
+        }
       }
-    }
 
-    item {
-      // Room to scroll the last payee out from under the search button
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
+      item {
+        // Room to scroll the last payee out from under the search button
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
+      }
     }
   }
 }

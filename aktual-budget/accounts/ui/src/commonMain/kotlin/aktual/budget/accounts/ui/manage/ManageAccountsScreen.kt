@@ -23,6 +23,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
@@ -233,51 +234,53 @@ private fun AccountsList(
   val held = drag.held
   LaunchedEffect(held) { if (held != null) drag.autoScroll(held, edge, speed) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-  ) {
-    section(
-      side = OnBudget,
-      title = { Strings.commonOnBudget },
-      section = state.onBudget,
-      lines = drag.lines(OnBudget, sections),
-      drag = drag,
-      onAction = onAction,
-    )
-    section(
-      side = OffBudget,
-      title = { Strings.commonOffBudget },
-      section = state.offBudget,
-      lines = drag.lines(OffBudget, sections),
-      drag = drag,
-      onAction = onAction,
-    )
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+    ) {
+      section(
+        side = OnBudget,
+        title = { Strings.commonOnBudget },
+        section = state.onBudget,
+        lines = drag.lines(OnBudget, sections),
+        drag = drag,
+        onAction = onAction,
+      )
+      section(
+        side = OffBudget,
+        title = { Strings.commonOffBudget },
+        section = state.offBudget,
+        lines = drag.lines(OffBudget, sections),
+        drag = drag,
+        onAction = onAction,
+      )
 
-    if (state.closed.isNotEmpty()) {
-      item(key = "closed") {
-        ClosedHeader(
-          modifier = Modifier.animateItem().padding(top = ManageAccountsDS.sectionSpacing),
-          count = state.closed.size,
-          isExpanded = state.closedExpanded,
-          onToggle = { onAction(ToggleClosed) },
-        )
-      }
-      if (state.closedExpanded) {
-        items(state.closed, key = { "closed-${it.id.value}" }) { account ->
-          ClosedAccountRow(
-            modifier = Modifier.animateItem(),
-            account = account,
-            onReopen = { onAction(Reopen(account.id)) },
+      if (state.closed.isNotEmpty()) {
+        item(key = "closed") {
+          ClosedHeader(
+            modifier = Modifier.animateItem().padding(top = ManageAccountsDS.sectionSpacing),
+            count = state.closed.size,
+            isExpanded = state.closedExpanded,
+            onToggle = { onAction(ToggleClosed) },
           )
         }
+        if (state.closedExpanded) {
+          items(state.closed, key = { "closed-${it.id.value}" }) { account ->
+            ClosedAccountRow(
+              modifier = Modifier.animateItem(),
+              account = account,
+              onReopen = { onAction(Reopen(account.id)) },
+            )
+          }
+        }
       }
-    }
 
-    item(key = "bottom") {
-      Spacer(Modifier.height(Dimens.ScreenPadding))
-      BottomSpacing()
+      item(key = "bottom") {
+        Spacer(Modifier.height(Dimens.ScreenPadding))
+        BottomSpacing()
+      }
     }
   }
 }

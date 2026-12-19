@@ -17,6 +17,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalBottomSpacing
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -75,45 +76,48 @@ internal fun ContentSuccess(
   val serverTitle = Strings.listBudgetsSectionServer
   val noResultsText = Strings.listBudgetsSearchNoResults(state.query)
 
-  LazyColumn(
-    modifier = modifier.scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    item(key = "account") {
-      AccountChip(serverName = serverName, userName = userName, onAction = onAction)
-    }
-
-    if (state.isOffline) {
-      item(key = "offline") { OfflineBanner(serverName = serverName, onAction = onAction) }
-    }
-
-    val sectionArgs = SectionArgs(state.query, currentUserId, openBudgetId, onOpenChange, onAction)
-    section(deviceTitle, state.onDevice, sectionArgs)
-    section(serverTitle, state.onServer, sectionArgs)
-
-    if (state.query.isNotEmpty() && state.onDevice.isEmpty() && state.onServer.isEmpty()) {
-      item(key = "noResults") {
-        SearchMessage(
-          icon = MaterialIcons.SearchOff,
-          text = noResultsText,
-        )
+  LimitedWidthBox(modifier = modifier, contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      item(key = "account") {
+        AccountChip(serverName = serverName, userName = userName, onAction = onAction)
       }
-    }
 
-    if (state.isOffline) {
-      item(key = "offlineFooter") {
-        Text(
-          modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
-          text = Strings.listBudgetsOfflineFooter,
-          style = typography.bodySmall,
-          color = colors.pageTextLight,
-        )
+      if (state.isOffline) {
+        item(key = "offline") { OfflineBanner(serverName = serverName, onAction = onAction) }
       }
-    }
 
-    item { BottomSpacing(height = LocalBottomSpacing.current + FabClearance) }
+      val sectionArgs =
+        SectionArgs(state.query, currentUserId, openBudgetId, onOpenChange, onAction)
+      section(deviceTitle, state.onDevice, sectionArgs)
+      section(serverTitle, state.onServer, sectionArgs)
+
+      if (state.query.isNotEmpty() && state.onDevice.isEmpty() && state.onServer.isEmpty()) {
+        item(key = "noResults") {
+          SearchMessage(
+            icon = MaterialIcons.SearchOff,
+            text = noResultsText,
+          )
+        }
+      }
+
+      if (state.isOffline) {
+        item(key = "offlineFooter") {
+          Text(
+            modifier = Modifier.padding(horizontal = Dimens.Medium, vertical = Dimens.Large),
+            text = Strings.listBudgetsOfflineFooter,
+            style = typography.bodySmall,
+            color = colors.pageTextLight,
+          )
+        }
+      }
+
+      item { BottomSpacing(height = LocalBottomSpacing.current + FabClearance) }
+    }
   }
 }
 

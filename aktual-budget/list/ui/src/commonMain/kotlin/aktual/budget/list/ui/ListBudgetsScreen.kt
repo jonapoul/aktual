@@ -31,6 +31,7 @@ import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureCard
 import aktual.core.ui.HazedPullToRefreshBox
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
@@ -39,6 +40,7 @@ import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.isScrollingUp
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberFilePicker
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
@@ -381,6 +383,7 @@ private fun StateContent(
       modifier =
         Modifier.fillMaxSize()
           .verticalScrollWithBar(rememberScrollState(), contentPadding)
+          .limitContentWidth(ListMaxWidth)
           .padding(contentPadding),
       verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
     ) {

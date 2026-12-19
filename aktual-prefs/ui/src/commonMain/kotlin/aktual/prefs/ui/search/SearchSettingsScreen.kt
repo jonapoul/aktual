@@ -31,6 +31,8 @@ import aktual.core.ui.Dimens.ListItemSpacing
 import aktual.core.ui.Dimens.Medium
 import aktual.core.ui.Dimens.ScreenPadding
 import aktual.core.ui.Dimens.VeryLarge
+import aktual.core.ui.FormMaxWidth
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
@@ -147,22 +149,28 @@ private fun ResultsList(
   onAction: OnAction<SearchSettingsAction>,
   modifier: Modifier = Modifier,
 ) =
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
-    state = listState,
+  LimitedWidthBox(
+    modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = Medium),
-    verticalArrangement = Arrangement.spacedBy(ListItemSpacing),
-  ) {
-    items(results.settings, key = { it.key }) { setting ->
-      ResultItem(
-        modifier = Modifier.animateItem(),
-        setting = setting,
-        query = results.query,
-        onClick = { onAction(OpenSetting(setting)) },
-      )
-    }
+    maxWidth = FormMaxWidth,
+  ) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(ListItemSpacing),
+    ) {
+      items(results.settings, key = { it.key }) { setting ->
+        ResultItem(
+          modifier = Modifier.animateItem(),
+          setting = setting,
+          query = results.query,
+          onClick = { onAction(OpenSetting(setting)) },
+        )
+      }
 
-    item(key = "bottom") { BottomSpacing() }
+      item(key = "bottom") { BottomSpacing() }
+    }
   }
 
 @Composable

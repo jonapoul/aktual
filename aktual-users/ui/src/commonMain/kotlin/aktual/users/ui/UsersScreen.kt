@@ -26,6 +26,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.NoticeBanner
 import aktual.core.ui.OnAction
@@ -225,49 +226,51 @@ private fun UsersContent(
       var openId by remember { mutableStateOf<UserId?>(null) }
       val shimmer = rememberShimmer(Window)
 
-      LazyColumn(
-        modifier =
-          modifier
-            .fillMaxSize()
-            .padding(horizontal = Dimens.ScreenPadding)
-            .scrollbar(listState, contentPadding),
-        state = listState,
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-      ) {
-        item(key = "banner") {
-          NoticeBanner(
-            modifier = Modifier.padding(top = Dimens.ScreenPadding),
-            text = Strings.usersMessage,
-            onClick = { onAction(LearnMore) },
-          )
-        }
-
-        if (state is Loaded) {
-          items(state.users, key = { it.id.value }) { user ->
-            SwipeableUserRow(
-              modifier = Modifier.animateItem(),
-              user = user,
-              isOpen = openId == user.id,
-              onOpenChange = { open ->
-                openId =
-                  when {
-                    open -> user.id
-                    openId == user.id -> null
-                    else -> openId
-                  }
-              },
-              onAction = onAction,
+      LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding
+        ->
+        LazyColumn(
+          modifier =
+            Modifier.fillMaxSize()
+              .padding(horizontal = Dimens.ScreenPadding)
+              .scrollbar(listState, contentPadding),
+          state = listState,
+          contentPadding = padding,
+          verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+        ) {
+          item(key = "banner") {
+            NoticeBanner(
+              modifier = Modifier.padding(top = Dimens.ScreenPadding),
+              text = Strings.usersMessage,
+              onClick = { onAction(LearnMore) },
             )
           }
-        } else {
-          items(count = 3) { ShimmerUserRow(shimmer) }
-        }
 
-        item(key = "footer") {
-          Column {
-            VerticalSpacer(FabClearance)
-            BottomSpacing()
+          if (state is Loaded) {
+            items(state.users, key = { it.id.value }) { user ->
+              SwipeableUserRow(
+                modifier = Modifier.animateItem(),
+                user = user,
+                isOpen = openId == user.id,
+                onOpenChange = { open ->
+                  openId =
+                    when {
+                      open -> user.id
+                      openId == user.id -> null
+                      else -> openId
+                    }
+                },
+                onAction = onAction,
+              )
+            }
+          } else {
+            items(count = 3) { ShimmerUserRow(shimmer) }
+          }
+
+          item(key = "footer") {
+            Column {
+              VerticalSpacer(FabClearance)
+              BottomSpacing()
+            }
           }
         }
       }

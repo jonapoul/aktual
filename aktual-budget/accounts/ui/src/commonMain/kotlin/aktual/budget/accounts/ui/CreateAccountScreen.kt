@@ -31,6 +31,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
 import aktual.core.ui.toggleSign
@@ -153,6 +154,7 @@ private fun CreateAccountScaffold(
             .fillMaxSize()
             .verticalScrollWithBar(scrollState, hazedTopBarContentPadding(hazeState, innerPadding))
             .padding(hazedTopBarContentPadding(hazeState, innerPadding))
+            .limitContentWidth()
             .padding(CreateAccountDS.contentPadding),
         verticalArrangement = Arrangement.spacedBy(CreateAccountDS.fieldSpacing),
       ) {

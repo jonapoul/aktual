@@ -33,6 +33,8 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureCard
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -45,6 +47,7 @@ import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tableRow
@@ -199,16 +202,20 @@ internal fun LinkBankAccountScaffold(
           )
         }
         is Choosing -> {
-          LazyColumn(
-            modifier =
-              Modifier.hazedTopBarContent(hazeState, innerPadding)
-                .scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
-                .padding(horizontal = Dimens.ScreenPadding),
-            state = listState,
+          LimitedWidthBox(
+            modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
             contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-          ) {
-            choosing(state, bankQuery, { bankQuery = it }, onAction)
+          ) { padding ->
+            LazyColumn(
+              modifier =
+                Modifier.scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
+                  .padding(horizontal = Dimens.ScreenPadding),
+              state = listState,
+              contentPadding = padding,
+              verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+            ) {
+              choosing(state, bankQuery, { bankQuery = it }, onAction)
+            }
           }
         }
       }
@@ -221,7 +228,11 @@ internal fun LinkBankAccountScaffold(
 @Composable
 private fun ShimmerLinkBankAccount(modifier: Modifier = Modifier) {
   Column(
-    modifier = modifier.fillMaxSize().padding(horizontal = Dimens.ScreenPadding),
+    modifier =
+      modifier
+        .fillMaxSize()
+        .limitContentWidth(ListMaxWidth)
+        .padding(horizontal = Dimens.ScreenPadding),
     verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
   ) {
     Column(

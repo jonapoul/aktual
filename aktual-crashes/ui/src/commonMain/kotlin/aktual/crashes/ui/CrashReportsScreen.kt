@@ -20,6 +20,8 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
+import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -37,6 +39,7 @@ import aktual.core.ui.contrastingTextColor
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.normalButton
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
@@ -198,52 +201,54 @@ private fun CrashReportsList(
   // Only one row may be swiped open at a time
   var openFile by remember { mutableStateOf<CrashFile?>(null) }
 
-  LazyColumn(
-    modifier =
-      Modifier.fillMaxSize()
-        .padding(horizontal = Dimens.Large)
-        .scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = spacedBy(Dimens.Medium),
-  ) {
-    item { CrashReportsSummary(state.reports.size, Modifier.padding(vertical = Dimens.Huge)) }
+  LimitedWidthBox(modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier =
+        Modifier.fillMaxSize()
+          .padding(horizontal = Dimens.Large)
+          .scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = spacedBy(Dimens.Medium),
+    ) {
+      item { CrashReportsSummary(state.reports.size, Modifier.padding(vertical = Dimens.Huge)) }
 
-    items(state.reports, key = { it.file.name }) { report ->
-      val deleteBackground = colors.errorText
-      RowActionsBox(
-        name = report.exceptionName,
-        modifier = Modifier.animateItem(),
-        actions =
-          persistentListOf(
-            RowAction(
-              text = Strings.commonDelete,
-              icon = AktualIcons.Trash,
-              background = deleteBackground,
-              foreground = deleteBackground.contrastingTextColor(),
-              isDestructive = true,
-              onClick = {
-                openFile = null
-                onDelete(report.file)
-              },
+      items(state.reports, key = { it.file.name }) { report ->
+        val deleteBackground = colors.errorText
+        RowActionsBox(
+          name = report.exceptionName,
+          modifier = Modifier.animateItem(),
+          actions =
+            persistentListOf(
+              RowAction(
+                text = Strings.commonDelete,
+                icon = AktualIcons.Trash,
+                background = deleteBackground,
+                foreground = deleteBackground.contrastingTextColor(),
+                isDestructive = true,
+                onClick = {
+                  openFile = null
+                  onDelete(report.file)
+                },
+              ),
             ),
-          ),
-        isOpen = openFile == report.file,
-        onOpenChange = { open ->
-          openFile =
-            when {
-              open -> report.file
-              openFile == report.file -> null
-              else -> openFile
-            }
-        },
-        shape = RowShape,
-      ) { menuButton ->
-        CrashReportItem(
-          report = report,
-          onClick = { onAction(Open(report.file)) },
-          menuButton = menuButton,
-        )
+          isOpen = openFile == report.file,
+          onOpenChange = { open ->
+            openFile =
+              when {
+                open -> report.file
+                openFile == report.file -> null
+                else -> openFile
+              }
+          },
+          shape = RowShape,
+        ) { menuButton ->
+          CrashReportItem(
+            report = report,
+            onClick = { onAction(Open(report.file)) },
+            menuButton = menuButton,
+          )
+        }
       }
     }
   }
@@ -344,7 +349,11 @@ private fun Modifier.crashRow(colors: Colors, onClick: (() -> Unit)? = null) =
 private fun ShimmerCrashReports(contentPadding: PaddingValues) {
   val shimmer = rememberShimmer(Window)
   Column(
-    modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = Dimens.Large),
+    modifier =
+      Modifier.fillMaxSize()
+        .limitContentWidth(ListMaxWidth)
+        .padding(contentPadding)
+        .padding(horizontal = Dimens.Large),
     verticalArrangement = spacedBy(Dimens.Medium),
   ) {
     ShimmerCrashReportsSummary(shimmer, Modifier.padding(vertical = Dimens.Huge))

@@ -27,6 +27,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LoadingScreen
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -338,34 +339,37 @@ private fun InspectThemeContent(
     }
 
     is Loaded -> {
-      LazyColumn(
-        modifier =
-          modifier.fillMaxSize().scrollbar(listState, contentPadding).padding(Dimens.Large),
-        state = listState,
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-      ) {
-        val isEditable = state.source == Local
-        if (isEditable) {
-          item {
-            Text(
-              modifier = Modifier.padding(bottom = Dimens.Medium),
-              text = Strings.settingsThemeInspectEditHint,
-              style = typography.bodySmall,
-              color = colors.textTertiary,
+      LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding
+        ->
+        LazyColumn(
+          modifier =
+            Modifier.fillMaxSize().scrollbar(listState, contentPadding).padding(Dimens.Large),
+          state = listState,
+          contentPadding = padding,
+          verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+          val isEditable = state.source == Local
+          if (isEditable) {
+            item {
+              Text(
+                modifier = Modifier.padding(bottom = Dimens.Medium),
+                text = Strings.settingsThemeInspectEditHint,
+                style = typography.bodySmall,
+                color = colors.textTertiary,
+              )
+            }
+          }
+
+          items(state.properties, key = { it.name }) { property ->
+            ThemePropertyRow(
+              property = property,
+              modifier = Modifier.animateItem(),
+              onClick = { onAction(EditProperty(property)) }.takeIf { isEditable },
             )
           }
-        }
 
-        items(state.properties, key = { it.name }) { property ->
-          ThemePropertyRow(
-            property = property,
-            modifier = Modifier.animateItem(),
-            onClick = { onAction(EditProperty(property)) }.takeIf { isEditable },
-          )
+          item { BottomSpacing() }
         }
-
-        item { BottomSpacing() }
       }
     }
   }

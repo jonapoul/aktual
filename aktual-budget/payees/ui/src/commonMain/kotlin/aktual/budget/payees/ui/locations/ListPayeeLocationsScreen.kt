@@ -34,6 +34,8 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
+import aktual.core.ui.ListMaxWidth
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.NoticeBanner
@@ -45,6 +47,7 @@ import aktual.core.ui.SortSheet
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.prefs.components.BooleanPreferenceItem
@@ -191,7 +194,7 @@ private fun ListPayeeLocationsContent(
   when (state) {
     Loading ->
       Column(
-        modifier = Modifier.fillMaxSize().padding(padding),
+        modifier = Modifier.fillMaxSize().limitContentWidth(ListMaxWidth).padding(padding),
         verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
       ) {
         repeat(PayeeLocationsDS.SHIMMER_ITEMS) { ShimmerPayeeLocationRow() }
@@ -241,48 +244,50 @@ private fun PayeeLocationsList(
   // Only one row may be swiped open at a time - opening another closes the previous one
   var openId by remember { mutableStateOf<PayeeLocationId?>(null) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    item(key = "notice") { NoticeBanner(text = payeeLocationsHeaderText()) }
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      item(key = "notice") { NoticeBanner(text = payeeLocationsHeaderText()) }
 
-    item(key = "addresses") {
-      BooleanPreferenceItem(
-        value = lookUpAddresses,
-        onValueChange = { onAction(SetLookUpAddresses(it)) },
-        title = Strings.settingsSecurityLookUpAddresses,
-        subtitle = Strings.settingsSecurityLookUpAddressesDesc,
-        icon = AktualIcons.Globe,
-      )
+      item(key = "addresses") {
+        BooleanPreferenceItem(
+          value = lookUpAddresses,
+          onValueChange = { onAction(SetLookUpAddresses(it)) },
+          title = Strings.settingsSecurityLookUpAddresses,
+          subtitle = Strings.settingsSecurityLookUpAddressesDesc,
+          icon = AktualIcons.Globe,
+        )
+      }
+
+      items(locations, key = { it.id.value }) { location ->
+        SwipeablePayeeLocationRow(
+          modifier = Modifier.animateItem(),
+          location = location,
+          isOpen = openId == location.id,
+          onOpenChange = { open ->
+            openId =
+              when {
+                open -> location.id
+                openId == location.id -> null
+                else -> openId
+              }
+          },
+          onClick = { onAction(OpenLocation(location.coordinates)) },
+          onDelete = { onAction(DeleteLocation(location.id)) },
+          onRequestAddress = { onAction(RequestAddress(it)) },
+        )
+      }
+
+      if (lookUpAddresses) {
+        item(key = "attribution") { OpenStreetMapAttribution() }
+      }
+
+      item(key = "bottom") { BottomSpacing() }
     }
-
-    items(locations, key = { it.id.value }) { location ->
-      SwipeablePayeeLocationRow(
-        modifier = Modifier.animateItem(),
-        location = location,
-        isOpen = openId == location.id,
-        onOpenChange = { open ->
-          openId =
-            when {
-              open -> location.id
-              openId == location.id -> null
-              else -> openId
-            }
-        },
-        onClick = { onAction(OpenLocation(location.coordinates)) },
-        onDelete = { onAction(DeleteLocation(location.id)) },
-        onRequestAddress = { onAction(RequestAddress(it)) },
-      )
-    }
-
-    if (lookUpAddresses) {
-      item(key = "attribution") { OpenStreetMapAttribution() }
-    }
-
-    item(key = "bottom") { BottomSpacing() }
   }
 }
 
