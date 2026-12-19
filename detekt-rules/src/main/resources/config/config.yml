@@ -12,3 +12,6 @@ aktual:
     active: true
   StringPropName:
     active: true
+  WrappedMaterialImport:
+    active: true
+    excludes: [ "**/aktual-core/ui/**", "**/test/**", "**/*Test/**" ]

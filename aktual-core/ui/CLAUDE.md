@@ -2,6 +2,10 @@
 
 Shared Compose components and theming.
 
+## Material wrappers
+
+The `Aktual*` composables (`AktualButton`, `AktualTextField`, `AktualTopAppBar`, ...) wrap Material3 ones. Outside this module, use the wrapper: the `WrappedMaterialImport` detekt rule flags imports of the wrapped Material3 composables. If a wrapper lacks a parameter you need, add it to the wrapper. When wrapping another Material3 composable, add it to the rule's `REPLACEMENTS` map.
+
 ## AktualTheme
 
 `AktualTheme` is the single entry point for UI tokens. Read tokens from it rather than hardcoding values:
