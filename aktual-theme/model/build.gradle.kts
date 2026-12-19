@@ -7,7 +7,9 @@ plugins {
 kotlin {
   commonMainDependencies {
     api(libs.compose.uiGraphics)
-    api(project(":aktual-core:model"))
+    api(libs.kotlinx.serialization.core)
+    api(libs.kotlinx.serialization.json)
     compileOnly(libs.compose.runtime)
+    implementation(project(":aktual-core:model"))
   }
 }

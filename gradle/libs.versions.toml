@@ -29,6 +29,7 @@ androidx-annotation = { module = "androidx.annotation:annotation", version = "1.
 androidx-biometric = { module = "androidx.biometric:biometric", version = "1.4.0" }
 androidx-compose-annotation = { module = "androidx.compose.runtime:runtime-annotation", version.ref = "composeAndroidx" }
 androidx-core = { module = "androidx.core:core", version = "1.20.0" }
+androidx-coreKtx = { module = "androidx.core:core-ktx", version = "1.20.0" }
 androidx-crypto = { module = "androidx.security:security-crypto", version = "1.1.0" }
 androidx-datastore-core = { module = "androidx.datastore:datastore-core", version.ref = "androidx-datastore" }
 androidx-datastore-prefs = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
@@ -69,6 +70,7 @@ compose-savedstate = { module = "org.jetbrains.androidx.savedstate:savedstate", 
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-uiGraphics = { module = "org.jetbrains.compose.ui:ui-graphics", version.ref = "compose" }
 compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
+compose-uiTestJunit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "compose" }
 compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose" }
 compose-uiUnit = { module = "org.jetbrains.compose.ui:ui-unit", version.ref = "compose" }
@@ -81,6 +83,7 @@ detekt-testUtils = { module = "dev.detekt:detekt-test-utils", version.ref = "det
 detektCompose = { module = "io.nlopez.compose.rules:detekt", version = "0.7.0" }
 detektGradle = { module = "dev.jonpoulton.blueprint:detekt-rules", version.ref = "blueprint" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
+haze-core = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-glass = { module = "dev.chrisbanes.haze:haze-glass", version.ref = "haze" }
 junit = { module = "junit:junit", version = "4.13.2" }
 junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher", version = "6.1.3" }
@@ -111,6 +114,7 @@ metrox-viewmodel = { module = "dev.zacsweers.metro:metrox-viewmodel", version.re
 metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
 mockk = { module = "io.mockk:mockk", version = "1.14.13" }
 molecule = { module = "app.cash.molecule:molecule-runtime", version = "2.3.0" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version = "5.5.1" }
 okio = { module = "com.squareup.okio:okio", version = "3.18.2" }
 proguard = { module = "com.guardsquare:proguard-gradle", version = "7.10.0" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }

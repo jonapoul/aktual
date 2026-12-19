@@ -7,6 +7,7 @@ kotlin {
     api(project(":aktual-budget:data:db"))
     api(project(":aktual-di:runlevel"))
     api(project(":aktual-prefs"))
+    implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.sqldelight.runtime)
   }
 }

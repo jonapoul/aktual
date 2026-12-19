@@ -150,11 +150,11 @@ tasks.withType<AbstractJPackageTask>().configureEach {
 val copyLicenseeReportToResources =
   tasks.register("copyLicenseeReportToResources", Copy::class) {
     from(tasks.licensee.map { it.jsonOutput })
-    into("src/main/resources")
+    into(layout.buildDirectory.dir("generated/licensee"))
     rename { LICENSEE_REPORT_ASSET_NAME }
   }
 
-tasks.processResources.configure { dependsOn(copyLicenseeReportToResources) }
+sourceSets.main.configure { resources.srcDir(copyLicenseeReportToResources) }
 
 afterEvaluate {
   // Can't remove this afterEvaluate because apparently the compose plugin doesn't create the task
@@ -174,10 +174,18 @@ dependencies {
   implementation(project(":aktual-core:jvm"))
   implementation(project(":aktual-logging"))
   implementation(project(":aktual-prefs:components"))
+  implementation(libs.androidx.datastore.core)
+  implementation(libs.androidx.datastore.prefsCore)
   implementation(libs.androidx.lifecycle.viewmodel)
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.navigation3.runtime)
   implementation(libs.compose.foundation)
   implementation(libs.compose.ui)
-  implementation(libs.kotlinx.coroutines.swing)
+  implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.ktor.core)
   implementation(libs.metrox.viewmodel)
   implementation(libs.metrox.viewmodel.compose)
+  implementation(libs.okio)
+  implementation(libs.sqldelight.runtime)
+  runtimeOnly(libs.kotlinx.coroutines.swing)
 }

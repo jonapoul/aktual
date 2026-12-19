@@ -7,14 +7,15 @@ kotlin {
     api(libs.androidx.navigation3.runtime)
     api(libs.compose.foundation)
     api(project(":aktual-core:nav"))
-    api(project(":aktual-core:ui"))
     api(project(":aktual-prefs:vm"))
     implementation(libs.colorpicker)
-    implementation(libs.compose.resources)
+    implementation(libs.haze.core)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.metrox.viewmodel)
     implementation(libs.shimmer)
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))
+    implementation(project(":aktual-core:ui"))
     implementation(project(":aktual-prefs:components"))
   }
 

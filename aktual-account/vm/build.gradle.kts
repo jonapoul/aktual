@@ -10,12 +10,18 @@ kotlin {
   }
 
   commonTestDependencies {
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.ktor.test)
     implementation(project(":aktual-api:impl"))
-    implementation(project(":aktual-app:di"))
+    implementation(project(":aktual-prefs:impl"))
     implementation(project(":aktual-test:api"))
   }
 
   androidHostTestDependencies {
+    implementation(libs.androidx.datastore.prefsCore)
+    implementation(libs.okio)
+    implementation(libs.sqldelight.runtime)
+    implementation(project(":aktual-app:di"))
     implementation(project(":aktual-core:android"))
   }
 }

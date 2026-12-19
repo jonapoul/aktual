@@ -4,6 +4,8 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(libs.kotlinx.datetime)
+    api(libs.okio)
     api(project(":aktual-about:model"))
     api(project(":aktual-core:utils"))
     api(project(":aktual-logging:format"))

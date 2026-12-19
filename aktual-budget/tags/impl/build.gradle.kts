@@ -9,6 +9,7 @@ kotlin {
   }
 
   commonTestDependencies {
+    implementation(libs.compose.uiGraphics)
     implementation(project(":aktual-test"))
   }
 }

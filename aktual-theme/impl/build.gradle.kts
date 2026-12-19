@@ -19,8 +19,11 @@ kotlin {
   }
 
   commonTestDependencies {
-    implementation(project(":aktual-app:di"))
-    implementation(project(":aktual-di:bindings"))
+    implementation(libs.androidx.datastore.core)
+    implementation(libs.ktor.core)
+    implementation(libs.ktor.test)
+    implementation(project(":aktual-api:impl"))
+    implementation(project(":aktual-prefs:impl"))
     implementation(project(":aktual-test"))
     implementation(project(":aktual-test:api"))
   }

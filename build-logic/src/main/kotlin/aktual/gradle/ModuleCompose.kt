@@ -28,11 +28,14 @@ class ModuleCompose : ProjectPlugin {
       }
 
       commonMainDependencies {
+        api(libs["compose.animation"])
         api(libs["compose.runtime"])
+        api(libs["metrox.viewmodel.compose"])
         composeLibraries.forEach { implementation(it) }
       }
 
       commonTestDependencies {
+        implementation(libs["compose.uiTest"])
         implementation(project(":aktual-test"))
 
         if (project.path != ":aktual-test:compose") {

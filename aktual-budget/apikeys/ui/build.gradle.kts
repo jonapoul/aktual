@@ -8,7 +8,7 @@ kotlin {
     api(libs.compose.foundation)
     api(project(":aktual-budget:apikeys:vm"))
     api(project(":aktual-core:nav"))
-    implementation(libs.compose.resources)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.metrox.viewmodel)
     implementation(libs.shimmer)
     implementation(project(":aktual-core:icons"))

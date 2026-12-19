@@ -4,11 +4,13 @@ kotlin {
   commonMainDependencies {
     api(libs.kotlinx.datetime)
     api(project(":aktual-test:compose"))
-    implementation(project(":aktual-app:nav"))
   }
 
   // Paging collects on Dispatchers.Main, which the desktop app gets from Swing
   desktopMainDependencies {
-    implementation(libs.kotlinx.coroutines.swing)
+    api(libs.compose.uiTest)
+    implementation(libs.haze.core)
+    implementation(project(":aktual-app:nav"))
+    runtimeOnly(libs.kotlinx.coroutines.swing)
   }
 }

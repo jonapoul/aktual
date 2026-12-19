@@ -7,6 +7,7 @@ kotlin {
     api(libs.androidx.navigation3.runtime)
     api(project(":aktual-budget:budgeting:vm"))
     api(project(":aktual-core:nav"))
+    implementation(libs.kotlinx.datetime)
     implementation(libs.metrox.viewmodel)
     implementation(libs.shimmer)
     implementation(project(":aktual-core:icons"))
@@ -15,6 +16,7 @@ kotlin {
   }
 
   desktopTestDependencies {
+    implementation(libs.kotlinx.datetime)
     implementation(project(":aktual-test:readme"))
   }
 }

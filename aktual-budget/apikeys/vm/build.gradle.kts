@@ -2,8 +2,9 @@ plugins { id("aktual.module.viewmodel") }
 
 kotlin {
   commonMainDependencies {
+    api(libs.kotlinx.datetime)
     api(project(":aktual-api"))
-    implementation(project(":aktual-budget:utils"))
-    implementation(project(":aktual-core:utils"))
+    api(project(":aktual-budget:utils"))
+    api(project(":aktual-core:utils"))
   }
 }

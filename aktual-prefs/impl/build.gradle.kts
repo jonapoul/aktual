@@ -10,10 +10,9 @@ kotlin {
     api(libs.kotlinx.coroutines.core)
     api(libs.okio)
     api(project(":aktual-prefs"))
-    api(project(":aktual-theme:model"))
-    implementation(libs.androidx.datastore.prefs)
     implementation(libs.kotlinx.serialization.json)
     implementation(project(":aktual-di:core"))
+    implementation(project(":aktual-theme:model"))
   }
 
   commonTestDependencies {

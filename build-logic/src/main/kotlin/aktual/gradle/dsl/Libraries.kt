@@ -34,13 +34,12 @@ val Project.composeLibraries: List<Provider<MinimalExternalModuleDependency>>
     listOf(
         "androidx.lifecycle.runtime.compose",
         "androidx.lifecycle.viewmodel.compose",
-        "compose.animation",
         "compose.foundation",
         "compose.material3",
+        "compose.resources",
         "compose.ui",
         "compose.uiToolingPreview",
         "compose.uiUtil",
         "kotlinx.immutable",
-        "metrox.viewmodel.compose",
       )
       .map(libs::get)

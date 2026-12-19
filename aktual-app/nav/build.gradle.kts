@@ -19,6 +19,8 @@ kotlin {
     api(project(":aktual-di:runlevel"))
     api(project(":aktual-prefs"))
     implementation(libs.compose.viewmodelNavigation3)
+    implementation(libs.haze.core)
+    implementation(libs.kotlinx.datetime)
     implementation(libs.logcat)
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))
@@ -27,6 +29,7 @@ kotlin {
   }
 
   commonTestDependencies {
+    implementation(libs.androidx.datastore.core)
     implementation(project(":aktual-prefs:impl"))
   }
 }
