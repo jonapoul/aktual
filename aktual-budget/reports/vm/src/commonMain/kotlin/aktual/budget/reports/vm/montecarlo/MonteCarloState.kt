@@ -15,6 +15,7 @@ sealed interface MonteCarloState {
 
   value object NotFound : MonteCarloState
 
+  @Suppress("LongParameterList")
   value class Loaded(
     val title: String?,
     // The plan being edited, with linked pots taking their accounts' live balances
@@ -77,6 +78,7 @@ enum class RunPercentile(val fraction: Double) {
   Best(fraction = 1.0),
 }
 
+@Suppress("LongParameterList")
 @Immutable
 value class MonteCarloResults(
   val successRate: Percent,

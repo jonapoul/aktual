@@ -45,6 +45,7 @@ value class RowBounds(
 
 value class TransactionNotes(val id: TransactionId, val notes: String?, val parent: TransactionId?)
 
+@Suppress("LongParameterList")
 value class TransactionRow(
   val id: TransactionId,
   val date: LocalDate,

@@ -886,6 +886,7 @@ data class JsonCustomColors(
     get() = settings.settingsNavItemTextSelected
 }
 
+@Suppress("LongParameterList")
 @Serializable
 value class PageColors(
   @SerialName("pageBackground") val pageBackground: Color,
@@ -909,6 +910,7 @@ value class PageColors(
   @SerialName("cardShadow") val cardShadow: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class TableColors(
   @SerialName("tableBackground") val tableBackground: Color,
@@ -932,6 +934,7 @@ value class TableColors(
   @SerialName("tableRowHeaderText") val tableRowHeaderText: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class NavigationColors(
   @SerialName("sidebarBackground") val sidebarBackground: Color,
@@ -987,6 +990,7 @@ value class NavigationColors(
   @SerialName("menuAutoCompleteItemText") val menuAutoCompleteItemText: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class ModalMobileColors(
   @SerialName("modalBackground") val modalBackground: Color,
@@ -1008,6 +1012,7 @@ value class ModalMobileColors(
   @SerialName("markdownLight") val markdownLight: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class ButtonColors(
   @SerialName("buttonMenuText") val buttonMenuText: Color,
@@ -1057,6 +1062,7 @@ value class ButtonColors(
   @SerialName("calendarSelectedText") val calendarSelectedText: Color = buttonPrimaryText,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class StatusColors(
   @SerialName("noticeBackground") val noticeBackground: Color,
@@ -1080,6 +1086,7 @@ value class StatusColors(
   @SerialName("upcomingText") val upcomingText: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class FormColors(
   @SerialName("formLabelText") val formLabelText: Color,
@@ -1104,6 +1111,7 @@ value class FormColors(
   @SerialName("checkboxToggleDisabled") val checkboxToggleDisabled: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
 value class MiscColors(
   @SerialName("pillBackground") val pillBackground: Color,

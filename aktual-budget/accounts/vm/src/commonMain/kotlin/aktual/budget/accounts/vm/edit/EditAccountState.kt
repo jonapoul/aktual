@@ -13,6 +13,7 @@ value object Loading : EditAccountState
 @JvmInline value class Failure(val message: String) : EditAccountState
 
 // The working edits, seeded from the account when it first loads
+@Suppress("LongParameterList")
 value class Editing(
   val name: String,
   val notes: String,
