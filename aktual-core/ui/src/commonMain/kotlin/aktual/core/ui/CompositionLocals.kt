@@ -55,6 +55,9 @@ fun ProvideSurfaceColor(color: Color, content: @Composable () -> Unit) =
 // Opens the budget nav drawer, or null when the current layout has no drawer
 val LocalNavDrawerOpener = compositionLocalOf<(() -> Unit)?> { null }
 
+// Pops the budget nav stack the screen is in, or null when the screen is that stack's root
+val LocalNavBack = compositionLocalOf<(() -> Unit)?> { null }
+
 // Content drawn at the app root, above the bottom status bar. Later content is drawn on top
 @Stable
 class RootOverlay {

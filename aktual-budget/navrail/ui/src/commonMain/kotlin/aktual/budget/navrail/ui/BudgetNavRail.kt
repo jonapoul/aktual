@@ -32,12 +32,14 @@ import aktual.core.nav.ReportsListNavRoute
 import aktual.core.nav.SettingsHighlight
 import aktual.core.nav.TransactionsNavRoute
 import aktual.core.nav.UserAccessNavRoute
+import aktual.core.nav.budgetContentKey
 import aktual.core.nav.budgetTabOf
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AnimateScreenTransitions
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.HideBottomStatusBar
+import aktual.core.ui.LocalNavBack
 import aktual.core.ui.LocalNavDrawerOpener
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
@@ -103,6 +105,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -611,6 +614,7 @@ private fun BudgetNavEntries(
       listOf(
         rememberSaveableStateHolderNavEntryDecorator(),
         rememberViewModelStoreNavEntryDecorator(),
+        rememberNavBackDecorator(activeStack, selectedTab),
       ),
     entryProvider =
       entryProvider {
@@ -621,6 +625,24 @@ private fun BudgetNavEntries(
       },
   )
 }
+
+// Provides LocalNavBack to every entry but the stack's root. Remembered so the screen keeps its nav
+// icon while it animates out
+@Composable
+private fun rememberNavBackDecorator(
+  stack: NavStack<BudgetNavKey>,
+  tab: BudgetTab,
+): NavEntryDecorator<BudgetNavKey> =
+  remember(stack, tab) {
+    val pop: () -> Unit = { stack.pop() }
+    NavEntryDecorator { entry ->
+      val isRoot =
+        remember(entry.contentKey) {
+          stack.firstOrNull()?.let { budgetContentKey(tab, it) } == entry.contentKey
+        }
+      CompositionLocalProvider(LocalNavBack provides pop.takeUnless { isRoot }) { entry.Content() }
+    }
+  }
 
 @Composable
 internal fun BudgetTab.label(): String =

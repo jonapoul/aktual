@@ -32,7 +32,6 @@ import aktual.core.nav.TransactionsWithTagNavRoute
 import aktual.core.nav.UncategorisedTransactionsNavRoute
 import aktual.di.BudgetScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavKey
 import dev.zacsweers.metro.ContributesIntoSet
 
@@ -46,7 +45,6 @@ class TransactionsNavEntryContributor : BudgetNavEntryContributor {
       TransactionsScreen(
         stack = stack,
         spec = TransactionsSpec(),
-        isRoot = true,
       )
     }
 
@@ -61,7 +59,6 @@ class TransactionsNavEntryContributor : BudgetNavEntryContributor {
       TransactionsScreen(
         stack = stack,
         spec = TransactionsSpec(accountSpec = AccountSpec.SpecificAccount(route.id)),
-        isRoot = stack.isRootedAt(route),
       )
     }
 
@@ -69,7 +66,6 @@ class TransactionsNavEntryContributor : BudgetNavEntryContributor {
       TransactionsScreen(
         stack = stack,
         spec = TransactionsSpec(accountSpec = AccountSpec.Group(route.group)),
-        isRoot = stack.isRootedAt(route),
       )
     }
 
@@ -138,12 +134,6 @@ class TransactionsNavEntryContributor : BudgetNavEntryContributor {
   }
 }
 
-// The nav drawer opens an account as the only entry of its stack. Remembered so the screen keeps
-// its nav icon while it animates out
-@Composable
-private fun NavStack<BudgetNavKey>.isRootedAt(route: BudgetNavKey): Boolean =
-  remember(route) { firstOrNull() == route }
-
 @Composable
 private fun syncedTitle(route: SyncedTransactionsNavRoute): String =
   if (route.total > route.ids.size) {
@@ -156,14 +146,11 @@ private fun syncedTitle(route: SyncedTransactionsNavRoute): String =
 private fun TransactionsScreen(
   stack: NavStack<BudgetNavKey>,
   spec: TransactionsSpec,
-  isRoot: Boolean = false,
 ) =
   TransactionsScreen(
-    back = BackNavigator(stack),
     accountDeleted = DeletedAccountNavigator(stack),
     openTransaction = EditTransactionNavigator(stack),
     toTransactions = TransactionsNavigator(stack),
     switchAccount = SwitchAccountNavigator(stack),
     spec = spec,
-    isRoot = isRoot,
   )

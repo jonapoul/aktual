@@ -10,7 +10,6 @@ import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Refresh
 import aktual.core.l10n.Strings
-import aktual.core.nav.BackNavigator
 import aktual.core.nav.CreateAccountNavigator
 import aktual.core.nav.TransactionsNavigator
 import aktual.core.ui.AktualDropdownMenu
@@ -25,10 +24,8 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LoadingScreen
-import aktual.core.ui.LocalNavDrawerOpener
 import aktual.core.ui.LocalSnackbars
-import aktual.core.ui.NavBackIconButton
-import aktual.core.ui.NavDrawerIconButton
+import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -80,10 +77,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 internal fun ManageAccountsScreen(
-  back: BackNavigator,
   toCreateAccount: CreateAccountNavigator,
   toTransactions: TransactionsNavigator,
-  isRoot: Boolean,
   modifier: Modifier = Modifier,
   viewModel: ManageAccountsViewModel = metroViewModel(),
 ) {
@@ -97,7 +92,6 @@ internal fun ManageAccountsScreen(
 
   val onAction: OnAction<ManageAccountsAction> = { action ->
     when (action) {
-      NavigateBack -> back()
       Retry -> viewModel.retry()
       ToggleClosed -> viewModel.toggleClosed()
       NewAccount -> toCreateAccount()
@@ -112,7 +106,7 @@ internal fun ManageAccountsScreen(
     }
   }
 
-  ManageAccountsScaffold(modifier = modifier, state = state, isRoot = isRoot, onAction = onAction)
+  ManageAccountsScaffold(modifier = modifier, state = state, onAction = onAction)
 
   overlay?.let { current ->
     ManageOverlays(
@@ -129,7 +123,6 @@ internal fun ManageAccountsScreen(
 @Composable
 internal fun ManageAccountsScaffold(
   state: ManageAccountsState,
-  isRoot: Boolean,
   onAction: OnAction<ManageAccountsAction>,
   modifier: Modifier = Modifier,
 ) {
@@ -141,13 +134,7 @@ internal fun ManageAccountsScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        navigationIcon = {
-          if (isRoot && LocalNavDrawerOpener.current != null) {
-            NavDrawerIconButton()
-          } else {
-            NavBackIconButton(onClick = { onAction(NavigateBack) })
-          }
-        },
+        navigationIcon = { NavDrawerOrBackIconButton() },
         title = { Text(text = Strings.accountsManageTitle) },
         actions = { AddMenu(onAction) },
       )
@@ -390,7 +377,7 @@ private fun PreviewManageAccounts(
   @PreviewParameter(ManageAccountsStateProvider::class) params: ColorParams<ManageAccountsState>,
 ) =
   PreviewWithColorParams(params) {
-    ManageAccountsScaffold(state = this, isRoot = false, onAction = {})
+    ManageAccountsScaffold(state = this, onAction = {})
   }
 
 private class ManageAccountsStateProvider :

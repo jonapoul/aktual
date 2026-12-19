@@ -31,7 +31,7 @@ import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HazedPullToRefreshBox
 import aktual.core.ui.LocalSnackbars
-import aktual.core.ui.NavDrawerIconButton
+import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.NoticeBanner
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
@@ -127,7 +127,7 @@ private fun BankSyncScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        navigationIcon = { NavDrawerIconButton() },
+        navigationIcon = { NavDrawerOrBackIconButton() },
         title = { Text(text = Strings.bankSyncTitle) },
         actions = {
           val canLink = state is Success && state.canLink || state is Empty && state.canSync

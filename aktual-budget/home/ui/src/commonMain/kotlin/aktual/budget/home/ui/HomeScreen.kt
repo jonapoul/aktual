@@ -29,7 +29,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DesktopPreview
 import aktual.core.ui.Dimens
-import aktual.core.ui.NavDrawerIconButton
+import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -200,7 +200,7 @@ private fun HomeContent(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
-        navigationIcon = { NavDrawerIconButton() },
+        navigationIcon = { NavDrawerOrBackIconButton() },
         title = { HomeTitle(budgetName = state.budgetName) },
         actions = {
           if (!state.isEmpty) {

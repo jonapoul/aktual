@@ -9,8 +9,6 @@ import kotlin.jvm.JvmInline
 
 internal sealed interface ManageAccountsAction
 
-internal data object NavigateBack : ManageAccountsAction
-
 internal data object Retry : ManageAccountsAction
 
 internal data object ToggleClosed : ManageAccountsAction

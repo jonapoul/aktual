@@ -33,7 +33,6 @@ import aktual.core.l10n.common_undo
 import aktual.core.l10n.transactions_delete_transaction_done
 import aktual.core.l10n.transactions_filter_conditions_taken
 import aktual.core.l10n.transactions_filter_name_taken
-import aktual.core.nav.BackNavigator
 import aktual.core.nav.DeletedAccountNavigator
 import aktual.core.nav.EditTransactionNavigator
 import aktual.core.nav.SwitchAccountNavigator
@@ -104,13 +103,11 @@ import org.jetbrains.compose.resources.getString
 
 @Composable
 fun TransactionsScreen(
-  back: BackNavigator,
   accountDeleted: DeletedAccountNavigator,
   openTransaction: EditTransactionNavigator,
   toTransactions: TransactionsNavigator,
   switchAccount: SwitchAccountNavigator,
   spec: TransactionsSpec,
-  isRoot: Boolean = false,
   viewModel: TransactionsViewModel = metroViewModel(spec),
 ) {
   val loadedAccount by viewModel.loadedAccount.collectAsStateWithLifecycle()
@@ -157,7 +154,6 @@ fun TransactionsScreen(
     showBalance = showBalance,
     showRunningBalance = showRunningBalance,
     clearedBalances = clearedBalances,
-    isRoot = isRoot,
     canBankSync = canBankSync,
     isBankSyncing = isBankSyncing,
     toggledSplits = toggledSplits,
@@ -174,7 +170,6 @@ fun TransactionsScreen(
     savedFilters = savedFilters,
     onAction = { action ->
       when (action) {
-        NavBack -> back()
         is EditAccount -> editAccount = action.id
         is SwitchAccount -> switchAccount(action.id)
         SwitchToAllAccounts -> switchAccount.all()
@@ -377,7 +372,6 @@ internal fun TransactionsScaffold(
   loadedAccount: LoadedAccount,
   density: TransactionsDensity,
   balance: Amount?,
-  isRoot: Boolean,
   onAction: OnAction<Action>,
   showBalance: Boolean = true,
   showRunningBalance: Boolean = true,
@@ -427,7 +421,6 @@ internal fun TransactionsScaffold(
               hazeState = hazeState,
               listState = listState,
               loadedAccount = loadedAccount,
-              isRoot = isRoot,
               reconcileStart = reconcileStart,
               accountChoices = accountChoices,
               onAction = onAction,
@@ -584,7 +577,6 @@ private fun PreviewTransactionsScaffold(
       loadedAccount = AllAccounts,
       density = this,
       balance = PREVIEW_BALANCE,
-      isRoot = true,
       toggledSplits = persistentSetOf(TRANSACTION_SPLIT.id),
       onAction = {},
     )

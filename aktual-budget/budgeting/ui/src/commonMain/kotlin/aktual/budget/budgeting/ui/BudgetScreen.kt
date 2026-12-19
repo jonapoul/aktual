@@ -43,7 +43,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.LocalSnackbars
-import aktual.core.ui.NavDrawerIconButton
+import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -315,7 +315,7 @@ internal fun BudgetScaffold(
               (pageListState ?: listState).topBarHazeOffset()
             },
           ),
-        navigationIcon = { NavDrawerIconButton() },
+        navigationIcon = { NavDrawerOrBackIconButton() },
         title = {
           if (state is Loaded) {
             MonthSelector(

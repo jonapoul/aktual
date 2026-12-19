@@ -19,7 +19,7 @@ class ReadmeScreenshots {
   @Test
   fun accounts() =
     readmeScreenshot("feature_accounts", budgetName = Demo.BUDGET_NAME, colors = LightColors) {
-      ManageAccountsScaffold(state = STATE, isRoot = true, onAction = {})
+      ManageAccountsScaffold(state = STATE, onAction = {})
     }
 
   private companion object {

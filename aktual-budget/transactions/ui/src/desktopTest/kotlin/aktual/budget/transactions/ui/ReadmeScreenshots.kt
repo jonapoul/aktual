@@ -34,7 +34,6 @@ class ReadmeScreenshots {
         loadedAccount = AllAccounts,
         density = Comfortable,
         balance = Amount(5_312.70),
-        isRoot = true,
         onAction = {},
       )
     }

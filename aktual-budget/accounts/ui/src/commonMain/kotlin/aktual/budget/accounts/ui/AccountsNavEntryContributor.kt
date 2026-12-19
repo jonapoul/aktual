@@ -12,7 +12,6 @@ import aktual.core.nav.ManageAccountsNavRoute
 import aktual.core.nav.NavStack
 import aktual.core.nav.TransactionsNavigator
 import aktual.di.BudgetScope
-import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavKey
 import dev.zacsweers.metro.ContributesIntoSet
 
@@ -33,15 +32,10 @@ class AccountsNavEntryContributor : BudgetNavEntryContributor {
       )
     }
 
-    budgetEntry<ManageAccountsNavRoute> { route ->
-      // Opened from the nav drawer as the only entry of its stack. Remembered so the screen keeps
-      // its nav icon while it animates out
-      val isRoot = remember(route) { stack.firstOrNull() == route }
+    budgetEntry<ManageAccountsNavRoute> {
       ManageAccountsScreen(
-        back = BackNavigator(stack),
         toCreateAccount = CreateAccountNavigator(stack),
         toTransactions = TransactionsNavigator(stack),
-        isRoot = isRoot,
       )
     }
   }
