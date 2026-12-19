@@ -6,6 +6,8 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.Dimens
+import aktual.core.ui.FormMaxWidth
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.PageBackground
 import aktual.core.ui.hazedTopBar
@@ -57,17 +59,21 @@ internal fun SettingsListScaffold(
     ) { innerPadding ->
       Box {
         PageBackground()
-        SettingsList(
-          listState = listState,
-          description = description,
-          modifier =
-            Modifier.hazedTopBarContent(hazeState, innerPadding)
-              .fillMaxSize()
-              .scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
-              .padding(Dimens.Large),
-          contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
-          content = content,
-        )
+        val contentPadding = hazedTopBarContentPadding(hazeState, innerPadding)
+        LimitedWidthBox(
+          modifier = Modifier.hazedTopBarContent(hazeState, innerPadding).fillMaxSize(),
+          contentPadding = contentPadding,
+          maxWidth = FormMaxWidth,
+        ) { padding ->
+          SettingsList(
+            listState = listState,
+            description = description,
+            modifier =
+              Modifier.fillMaxSize().scrollbar(listState, contentPadding).padding(Dimens.Large),
+            contentPadding = padding,
+            content = content,
+          )
+        }
       }
     }
   }
