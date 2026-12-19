@@ -95,6 +95,10 @@ Put a list screen's main action (create, add) and its search in floating action 
 
 On a screen whose content scrolls behind the hazed top bar and the app's bottom bars, pass its `contentPadding` to `scrollbar(listState, contentPadding)` or `verticalScrollWithBar(scrollState, contentPadding)`, so the thumb stays in the visible area. Pass `Zero` when only the bottom bars overlap it. `ListSchedulesScreen` is the reference.
 
+## Content width
+
+Forms, settings and lists of plain rows shouldn't stretch across a wide window. Use the helpers in `ContentWidth.kt`: `Modifier.limitContentWidth()` on a scrolling `Column`, after the scroll modifier and its content padding, or `LimitedWidthBox` around a `LazyColumn`, which passes it the `contentPadding` to use so the list still scrolls from the margins. Forms and settings use `FormMaxWidth` (640dp), lists `ListMaxWidth` (840dp). Screens that use the extra width (budget, transactions, reports, two-pane layouts) don't.
+
 ## Progress indicators
 
 Use `AktualProgressIndicator` (`AktualProgressIndicator.kt`), not Material's `CircularProgressIndicator`. Pass `size` rather than `Modifier.size`, so the stroke scales with it. Defaults to `colors.text`. For a whole loading screen, use `LoadingScreen(modifier)`, which fills the space and centres the indicator.
