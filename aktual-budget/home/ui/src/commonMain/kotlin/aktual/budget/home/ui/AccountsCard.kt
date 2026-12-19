@@ -271,9 +271,9 @@ private fun AccountRow(
       imageVector = AktualIcons.Add,
       contentDescription = newTransaction,
       onClick = onNewTransaction,
-      colors = { theme, isPressed -> theme.bareIconButton(isPressed) },
+      colors = { theme, state -> theme.bareIconButton(state) },
     ) {
-      val tonal = colors.tonalIconButton(isPressed = false)
+      val tonal = colors.tonalIconButton(Idle)
       Box(
         modifier = Modifier.size(28.dp).background(tonal.containerColor, ButtonShape),
         contentAlignment = Center,

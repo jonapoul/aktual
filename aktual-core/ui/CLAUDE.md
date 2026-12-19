@@ -77,6 +77,8 @@ Use `FailureScreen` (or `FailureCard` inside a list) for load failures and empty
 
 Use `AktualButton` and `AktualIconButton` (`AktualButtons.kt`), picking a `ButtonKind` (`Primary`, `Normal`, `Bare`, `Tonal`, `Destructive`) and passing `isLoading` rather than building a spinner yourself. Pass `variant = Secondary` (`ButtonVariant`) for the less prominent option next to a filled button, e.g. cancel beside save: transparent body with the kind's colour on the border and text. Only drop to `BasicTextButton` / `BasicIconButton` for colours no kind covers.
 
+Button colours take an `InteractionState` (`Idle`, `Hovered`, `Pressed`, from `InteractionSource.collectInteractionState()`), not a pressed flag. Like upstream, hover uses the theme's `*Hover` tokens, and pressed goes a step further (`buttonBareBackgroundActive` for bare, `highlighted(...)` of the hover colour otherwise), so touch still shows a clear press. The ripple's own hover layer is off (`ripple(enableHoverIndication = false)`) so it doesn't stack on top. When writing an `IconButtonColorProvider`, give each state its own colour with `state.pick(idle, hovered, pressed)`.
+
 In `AktualAlertDialog` button slots (and `AktualDatePickerDialog` confirm/dismiss slots), use `DialogTextButton` instead: tinted text with no background, picking a `DialogButtonKind` (`Normal` for cancel/dismiss, `Primary` for confirm, `Destructive` for delete/discard).
 
 ## Edit screens

@@ -152,8 +152,8 @@ fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
             imageVector = AktualIcons.Delete,
             contentDescription = Strings.commonClose,
             colors =
-              IconButtonColorProvider { theme, isPressed ->
-                theme.bareIconButton(isPressed).copy(contentColor = content)
+              IconButtonColorProvider { theme, state ->
+                theme.bareIconButton(state).copy(contentColor = content)
               },
             onClick = data::dismiss,
           )

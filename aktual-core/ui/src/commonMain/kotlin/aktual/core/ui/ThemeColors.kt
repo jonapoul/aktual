@@ -8,7 +8,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.RadioButtonDefaults
@@ -172,103 +171,93 @@ private const val TEXT_MIN_CONTRAST = 4.5f
 private const val HIGHLIGHT_SHIFT = 0.1f
 
 @Composable
-fun Colors.primaryButton(isPressed: Boolean): ButtonColors =
+fun Colors.primaryButton(state: InteractionState): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = if (isPressed) buttonPrimaryBackgroundHover else buttonPrimaryBackground,
+    containerColor =
+      state.pick(
+        idle = buttonPrimaryBackground,
+        hovered = buttonPrimaryBackgroundHover,
+        pressed = highlighted(buttonPrimaryBackgroundHover),
+      ),
     disabledContainerColor = buttonPrimaryDisabledBackground,
-    contentColor = if (isPressed) buttonPrimaryTextHover else buttonPrimaryText,
+    contentColor = if (state == Idle) buttonPrimaryText else buttonPrimaryTextHover,
     disabledContentColor = buttonPrimaryDisabledText,
   )
 
 @Composable
 fun Colors.normalButton(
-  isPressed: Boolean,
+  state: InteractionState,
   container: Color = buttonNormalBackground,
-  containerPressed: Color = highlighted(container),
+  containerHovered: Color = buttonNormalBackgroundHover,
+  containerPressed: Color = highlighted(containerHovered),
   containerDisabled: Color = buttonNormalDisabledBackground,
   text: Color = buttonNormalText,
-  textPressed: Color = text,
+  textHovered: Color = buttonNormalTextHover,
   textDisabled: Color = buttonNormalDisabledText,
 ): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = if (isPressed) containerPressed else container,
+    containerColor = state.pick(container, containerHovered, containerPressed),
     disabledContainerColor = containerDisabled,
-    contentColor = if (isPressed) textPressed else text,
+    contentColor = if (state == Idle) text else textHovered,
     disabledContentColor = textDisabled,
   )
 
 @Composable
-fun Colors.tonalButton(isPressed: Boolean): ButtonColors =
+fun Colors.tonalButton(state: InteractionState): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = accent.copy(alpha = if (isPressed) ALPHA_TONAL_PRESSED else ALPHA_TONAL),
+    containerColor =
+      accent.copy(alpha = state.pick(ALPHA_TONAL, ALPHA_TONAL_HOVERED, ALPHA_TONAL_PRESSED)),
     disabledContainerColor = accent.copy(alpha = ALPHA_TONAL_DISABLED),
     contentColor = accentText,
     disabledContentColor = accentText.disabled,
   )
 
 @Composable
-fun Colors.errorButton(isPressed: Boolean): ButtonColors =
+fun Colors.errorButton(state: InteractionState): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = if (isPressed) error else errorBackground,
+    containerColor = state.pick(errorBackground, highlighted(errorBackground), error),
     disabledContainerColor = errorBackground.disabled,
-    contentColor = if (isPressed) errorBackground else errorText,
+    contentColor = if (state == Pressed) errorBackground else errorText,
     disabledContentColor = errorText.disabled,
   )
 
 @Composable
-fun Colors.bareButton(isPressed: Boolean): ButtonColors =
+fun Colors.bareButton(state: InteractionState): ButtonColors =
   ButtonDefaults.buttonColors(
-    containerColor = if (isPressed) buttonBareBackground else buttonBareBackgroundHover,
+    containerColor =
+      state.pick(buttonBareBackground, buttonBareBackgroundHover, buttonBareBackgroundActive),
     disabledContainerColor = buttonBareDisabledBackground,
-    contentColor = if (isPressed) buttonBareText else buttonBareTextHover,
+    contentColor = if (state == Idle) buttonBareText else buttonBareTextHover,
     disabledContentColor = buttonBareDisabledText,
   )
 
 @Composable
-fun Colors.primaryIconButton(isPressed: Boolean): IconButtonColors =
-  IconButtonDefaults.filledIconButtonColors(
-    containerColor = if (isPressed) buttonPrimaryBackgroundHover else buttonPrimaryBackground,
-    disabledContainerColor = buttonPrimaryDisabledBackground,
-    contentColor = if (isPressed) buttonPrimaryTextHover else buttonPrimaryText,
-    disabledContentColor = buttonPrimaryDisabledText,
-  )
+fun Colors.primaryIconButton(state: InteractionState): IconButtonColors =
+  primaryButton(state).toIconButtonColors()
 
 @Composable
-fun Colors.normalIconButton(isPressed: Boolean): IconButtonColors =
-  IconButtonDefaults.filledIconButtonColors(
-    containerColor = if (isPressed) buttonNormalBackground else buttonNormalBackgroundHover,
-    disabledContainerColor = buttonNormalDisabledBackground,
-    contentColor = if (isPressed) buttonNormalText else buttonNormalTextHover,
-    disabledContentColor = buttonNormalDisabledText,
-  )
+fun Colors.normalIconButton(state: InteractionState): IconButtonColors =
+  normalButton(state).toIconButtonColors()
 
 @Composable
-fun Colors.bareIconButton(isPressed: Boolean): IconButtonColors =
-  IconButtonDefaults.filledIconButtonColors(
-    containerColor = if (isPressed) buttonBareBackgroundHover else buttonBareBackground,
-    disabledContainerColor = buttonBareDisabledBackground,
-    contentColor = if (isPressed) buttonBareTextHover else buttonBareText,
-    disabledContentColor = buttonBareDisabledText,
-  )
+fun Colors.bareIconButton(state: InteractionState): IconButtonColors =
+  bareButton(state).toIconButtonColors()
 
 @Composable
-fun Colors.tonalIconButton(isPressed: Boolean): IconButtonColors =
-  IconButtonDefaults.filledIconButtonColors(
-    containerColor = accent.copy(alpha = if (isPressed) ALPHA_TONAL_PRESSED else ALPHA_TONAL),
-    disabledContainerColor = accent.copy(alpha = ALPHA_TONAL_DISABLED),
-    contentColor = accentText,
-    disabledContentColor = accentText.disabled,
-  )
+fun Colors.tonalIconButton(state: InteractionState): IconButtonColors =
+  tonalButton(state).toIconButtonColors()
 
 @Composable
-fun Colors.errorIconButton(isPressed: Boolean): IconButtonColors =
-  normalIconButton(isPressed)
-    .copy(
-      containerColor = if (isPressed) error else errorBackground,
-      disabledContainerColor = errorBackground.disabled,
-      contentColor = if (isPressed) errorBackground else errorText,
-      disabledContentColor = errorText.disabled,
-    )
+fun Colors.errorIconButton(state: InteractionState): IconButtonColors =
+  errorButton(state).toIconButtonColors()
+
+private fun ButtonColors.toIconButtonColors(): IconButtonColors =
+  IconButtonColors(
+    containerColor = containerColor,
+    contentColor = contentColor,
+    disabledContainerColor = disabledContainerColor,
+    disabledContentColor = disabledContentColor,
+  )
 
 @Composable
 fun Colors.switch(): SwitchColors =
@@ -337,5 +326,6 @@ val Color.disabled: Color
 
 private const val ALPHA_DISABLED = 0.38f
 private const val ALPHA_TONAL = 0.18f
+private const val ALPHA_TONAL_HOVERED = 0.24f
 private const val ALPHA_TONAL_PRESSED = 0.3f
 private const val ALPHA_TONAL_DISABLED = 0.07f

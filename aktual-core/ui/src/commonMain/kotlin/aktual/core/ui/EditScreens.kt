@@ -112,10 +112,10 @@ fun EditFabs(
   }
 }
 
-private val BackColors = IconButtonColorProvider { colors, isPressed ->
-  colors.bareIconButton(isPressed)
+private val BackColors = IconButtonColorProvider { colors, state ->
+  colors.bareIconButton(state)
 }
 
-private val DiscardColors = IconButtonColorProvider { colors, isPressed ->
-  colors.bareIconButton(isPressed).copy(contentColor = colors.errorText)
+private val DiscardColors = IconButtonColorProvider { colors, state ->
+  colors.bareIconButton(state).copy(contentColor = colors.errorText)
 }

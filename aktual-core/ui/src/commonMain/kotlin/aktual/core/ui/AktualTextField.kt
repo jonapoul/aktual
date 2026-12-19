@@ -201,8 +201,8 @@ private fun ClearButton(tint: Color, onClick: () -> Unit, modifier: Modifier = M
     imageVector = AktualIcons.Delete,
     contentDescription = Strings.commonClear,
     colors =
-      IconButtonColorProvider { theme, isPressed ->
-        theme.bareIconButton(isPressed).copy(contentColor = tint)
+      IconButtonColorProvider { theme, state ->
+        theme.bareIconButton(state).copy(contentColor = tint)
       },
     onClick = onClick,
   )
