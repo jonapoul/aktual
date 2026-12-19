@@ -47,6 +47,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
@@ -347,33 +348,35 @@ private fun ContentSuccess(
   // only one row may be swiped open at a time - opening another closes the previous one
   var openId by remember { mutableStateOf<ScheduleId?>(null) }
 
-  LazyColumn(
-    modifier = modifier.scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    items(schedules, key = { it.id.value }) { schedule ->
-      SwipeableListSchedulesItem(
-        modifier = Modifier.animateItem(),
-        schedule = schedule,
-        query = query,
-        isOpen = openId == schedule.id,
-        onOpenChange = { open ->
-          openId =
-            when {
-              open -> schedule.id
-              openId == schedule.id -> null
-              else -> openId
-            }
-        },
-        onAction = onAction,
-      )
-    }
-    item {
-      // Room to scroll the last schedule out from under the FABs
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
+  LimitedWidthBox(modifier = modifier, contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      items(schedules, key = { it.id.value }) { schedule ->
+        SwipeableListSchedulesItem(
+          modifier = Modifier.animateItem(),
+          schedule = schedule,
+          query = query,
+          isOpen = openId == schedule.id,
+          onOpenChange = { open ->
+            openId =
+              when {
+                open -> schedule.id
+                openId == schedule.id -> null
+                else -> openId
+              }
+          },
+          onAction = onAction,
+        )
+      }
+      item {
+        // Room to scroll the last schedule out from under the FABs
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
+      }
     }
   }
 }

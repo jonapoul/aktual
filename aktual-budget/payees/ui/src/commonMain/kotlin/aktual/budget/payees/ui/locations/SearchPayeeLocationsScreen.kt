@@ -23,6 +23,7 @@ import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -157,37 +158,42 @@ private fun ResultsList(
   // Only one row may be swiped open at a time - opening another closes the previous one
   var openId by remember { mutableStateOf<PayeeLocationId?>(null) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState),
-    state = listState,
+  LimitedWidthBox(
+    modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(horizontal = Dimens.ScreenPadding),
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    items(results.locations, key = { it.id.value }) { location ->
-      SwipeablePayeeLocationRow(
-        modifier = Modifier.animateItem(),
-        location = location,
-        query = results.query,
-        isOpen = openId == location.id,
-        onOpenChange = { open ->
-          openId =
-            when {
-              open -> location.id
-              openId == location.id -> null
-              else -> openId
-            }
-        },
-        onClick = { onAction(OpenLocation(location.coordinates)) },
-        onDelete = { onAction(DeleteLocation(location.id)) },
-        onRequestAddress = { onAction(RequestAddress(it)) },
-      )
-    }
+  ) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      items(results.locations, key = { it.id.value }) { location ->
+        SwipeablePayeeLocationRow(
+          modifier = Modifier.animateItem(),
+          location = location,
+          query = results.query,
+          isOpen = openId == location.id,
+          onOpenChange = { open ->
+            openId =
+              when {
+                open -> location.id
+                openId == location.id -> null
+                else -> openId
+              }
+          },
+          onClick = { onAction(OpenLocation(location.coordinates)) },
+          onDelete = { onAction(DeleteLocation(location.id)) },
+          onRequestAddress = { onAction(RequestAddress(it)) },
+        )
+      }
 
-    if (results.locations.any { it.address != null }) {
-      item(key = "attribution") { OpenStreetMapAttribution() }
-    }
+      if (results.locations.any { it.address != null }) {
+        item(key = "attribution") { OpenStreetMapAttribution() }
+      }
 
-    item(key = "bottom") { BottomSpacing() }
+      item(key = "bottom") { BottomSpacing() }
+    }
   }
 }
 

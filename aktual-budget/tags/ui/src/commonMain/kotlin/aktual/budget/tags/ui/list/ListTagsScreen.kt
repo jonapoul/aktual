@@ -37,6 +37,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
@@ -308,34 +309,36 @@ private fun TagsList(
   // only one row may be swiped open at a time - opening another closes the previous one
   var openTagId by remember { mutableStateOf<TagId?>(null) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    items(tags, key = { it.id.value }) { tag ->
-      TagItem(
-        modifier = Modifier.animateItem(),
-        tag = tag,
-        query = query,
-        isOpen = openTagId == tag.id,
-        onOpenChange = { open ->
-          openTagId =
-            when {
-              open -> tag.id
-              openTagId == tag.id -> null
-              else -> openTagId
-            }
-        },
-        onAction = onAction,
-      )
-    }
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      items(tags, key = { it.id.value }) { tag ->
+        TagItem(
+          modifier = Modifier.animateItem(),
+          tag = tag,
+          query = query,
+          isOpen = openTagId == tag.id,
+          onOpenChange = { open ->
+            openTagId =
+              when {
+                open -> tag.id
+                openTagId == tag.id -> null
+                else -> openTagId
+              }
+          },
+          onAction = onAction,
+        )
+      }
 
-    item {
-      // Room to scroll the last tag out from under the FABs
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
+      item {
+        // Room to scroll the last tag out from under the FABs
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
+      }
     }
   }
 }

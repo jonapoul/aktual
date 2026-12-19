@@ -33,6 +33,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureCard
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
@@ -199,16 +200,20 @@ internal fun LinkBankAccountScaffold(
           )
         }
         is Choosing -> {
-          LazyColumn(
-            modifier =
-              Modifier.hazedTopBarContent(hazeState, innerPadding)
-                .scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
-                .padding(horizontal = Dimens.ScreenPadding),
-            state = listState,
+          LimitedWidthBox(
+            modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
             contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-          ) {
-            choosing(state, bankQuery, { bankQuery = it }, onAction)
+          ) { padding ->
+            LazyColumn(
+              modifier =
+                Modifier.scrollbar(listState, hazedTopBarContentPadding(hazeState, innerPadding))
+                  .padding(horizontal = Dimens.ScreenPadding),
+              state = listState,
+              contentPadding = padding,
+              verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+            ) {
+              choosing(state, bankQuery, { bankQuery = it }, onAction)
+            }
           }
         }
       }

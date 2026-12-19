@@ -38,6 +38,7 @@ import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -155,25 +156,29 @@ private fun ChooseReportTypeContent(
   modifier: Modifier = Modifier,
 ) {
   Box(modifier = modifier.fillMaxSize()) {
-    LazyColumn(
-      modifier =
-        Modifier.fillMaxWidth()
-          .background(colors.backgroundPage)
-          .scrollbar(lazyListState, contentPadding)
-          .padding(horizontal = Dimens.ScreenPadding),
-      state = lazyListState,
-      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    LimitedWidthBox(
+      modifier = Modifier.fillMaxWidth().background(colors.backgroundPage),
       contentPadding = contentPadding,
-    ) {
-      items(types) { type ->
-        WidgetType(
-          modifier = Modifier.fillMaxWidth(),
-          type = type,
-          onAction = onAction,
-        )
-      }
+    ) { padding ->
+      LazyColumn(
+        modifier =
+          Modifier.fillMaxWidth()
+            .scrollbar(lazyListState, contentPadding)
+            .padding(horizontal = Dimens.ScreenPadding),
+        state = lazyListState,
+        verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+        contentPadding = padding,
+      ) {
+        items(types) { type ->
+          WidgetType(
+            modifier = Modifier.fillMaxWidth(),
+            type = type,
+            onAction = onAction,
+          )
+        }
 
-      item { BottomSpacing() }
+        item { BottomSpacing() }
+      }
     }
 
     ChooseReportTypeDialogs(dialog, onAction)

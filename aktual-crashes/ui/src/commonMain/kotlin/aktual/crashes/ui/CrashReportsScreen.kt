@@ -20,6 +20,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
@@ -198,52 +199,54 @@ private fun CrashReportsList(
   // Only one row may be swiped open at a time
   var openFile by remember { mutableStateOf<CrashFile?>(null) }
 
-  LazyColumn(
-    modifier =
-      Modifier.fillMaxSize()
-        .padding(horizontal = Dimens.Large)
-        .scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = spacedBy(Dimens.Medium),
-  ) {
-    item { CrashReportsSummary(state.reports.size, Modifier.padding(vertical = Dimens.Huge)) }
+  LimitedWidthBox(modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier =
+        Modifier.fillMaxSize()
+          .padding(horizontal = Dimens.Large)
+          .scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = spacedBy(Dimens.Medium),
+    ) {
+      item { CrashReportsSummary(state.reports.size, Modifier.padding(vertical = Dimens.Huge)) }
 
-    items(state.reports, key = { it.file.name }) { report ->
-      val deleteBackground = colors.errorText
-      RowActionsBox(
-        name = report.exceptionName,
-        modifier = Modifier.animateItem(),
-        actions =
-          persistentListOf(
-            RowAction(
-              text = Strings.commonDelete,
-              icon = AktualIcons.Trash,
-              background = deleteBackground,
-              foreground = deleteBackground.contrastingTextColor(),
-              isDestructive = true,
-              onClick = {
-                openFile = null
-                onDelete(report.file)
-              },
+      items(state.reports, key = { it.file.name }) { report ->
+        val deleteBackground = colors.errorText
+        RowActionsBox(
+          name = report.exceptionName,
+          modifier = Modifier.animateItem(),
+          actions =
+            persistentListOf(
+              RowAction(
+                text = Strings.commonDelete,
+                icon = AktualIcons.Trash,
+                background = deleteBackground,
+                foreground = deleteBackground.contrastingTextColor(),
+                isDestructive = true,
+                onClick = {
+                  openFile = null
+                  onDelete(report.file)
+                },
+              ),
             ),
-          ),
-        isOpen = openFile == report.file,
-        onOpenChange = { open ->
-          openFile =
-            when {
-              open -> report.file
-              openFile == report.file -> null
-              else -> openFile
-            }
-        },
-        shape = RowShape,
-      ) { menuButton ->
-        CrashReportItem(
-          report = report,
-          onClick = { onAction(Open(report.file)) },
-          menuButton = menuButton,
-        )
+          isOpen = openFile == report.file,
+          onOpenChange = { open ->
+            openFile =
+              when {
+                open -> report.file
+                openFile == report.file -> null
+                else -> openFile
+              }
+          },
+          shape = RowShape,
+        ) { menuButton ->
+          CrashReportItem(
+            report = report,
+            onClick = { onAction(Open(report.file)) },
+            menuButton = menuButton,
+          )
+        }
       }
     }
   }

@@ -56,6 +56,7 @@ import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HostedSheet
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
@@ -506,49 +507,51 @@ private fun LoadedContent(
   var addingActionToSplit by rememberSaveable { mutableStateOf<Int?>(null) }
   var openSplit by rememberSaveable { mutableStateOf<Long?>(null) }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize().scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-  ) {
-    if (rule.hasUnknownValues) {
-      item(key = "unknown-values") {
-        WarningBanner(
-          modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
-          text = Strings.editRuleUnknownValues,
-        )
+  LimitedWidthBox(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+    ) {
+      if (rule.hasUnknownValues) {
+        item(key = "unknown-values") {
+          WarningBanner(
+            modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
+            text = Strings.editRuleUnknownValues,
+          )
+        }
       }
-    }
 
-    stageNode(stage = rule.stage, isEnabled = isEnabled, onAction = onAction)
+      stageNode(stage = rule.stage, isEnabled = isEnabled, onAction = onAction)
 
-    conditionsNode(
-      conditions = rule.conditions,
-      conditionKeys = conditionKeys,
-      conditionsOp = rule.conditionsOp,
-      names = names,
-      isEnabled = isEnabled,
-      onOpen = { key: Long -> openCondition = key }.takeIf { conditionEntities != null },
-      onAdd = { isAddingCondition = true }.takeIf { conditionEntities != null },
-      onAction = onAction,
-    )
+      conditionsNode(
+        conditions = rule.conditions,
+        conditionKeys = conditionKeys,
+        conditionsOp = rule.conditionsOp,
+        names = names,
+        isEnabled = isEnabled,
+        onOpen = { key: Long -> openCondition = key }.takeIf { conditionEntities != null },
+        onAdd = { isAddingCondition = true }.takeIf { conditionEntities != null },
+        onAction = onAction,
+      )
 
-    actionsNode(
-      actions = rule.actions,
-      actionKeys = actionKeys,
-      names = names,
-      isEnabled = isEnabled,
-      onOpen = { key: Long -> openAction = key }.takeIf { conditionEntities != null },
-      onAdd = { split: Int -> addingActionToSplit = split }.takeIf { conditionEntities != null },
-      onOpenSplit = { key: Long -> openSplit = key },
-      onAction = onAction,
-      schedules = schedules,
-    )
+      actionsNode(
+        actions = rule.actions,
+        actionKeys = actionKeys,
+        names = names,
+        isEnabled = isEnabled,
+        onOpen = { key: Long -> openAction = key }.takeIf { conditionEntities != null },
+        onAdd = { split: Int -> addingActionToSplit = split }.takeIf { conditionEntities != null },
+        onOpenSplit = { key: Long -> openSplit = key },
+        onAction = onAction,
+        schedules = schedules,
+      )
 
-    item(key = "bottom") {
-      // Room to scroll the last card out from under the save button
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
+      item(key = "bottom") {
+        // Room to scroll the last card out from under the save button
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
+      }
     }
   }
 

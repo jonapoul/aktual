@@ -30,6 +30,7 @@ import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HazedPullToRefreshBox
+import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.NoticeBanner
@@ -255,53 +256,55 @@ private fun ContentSuccess(
   onAction: OnAction<BankSyncAction>,
   modifier: Modifier = Modifier,
 ) {
-  LazyColumn(
-    modifier = modifier.scrollbar(listState, contentPadding),
-    state = listState,
-    contentPadding = contentPadding,
-    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
-  ) {
-    item(key = "notice") {
-      NoticeBanner(text = Strings.bankSyncNotice, icon = AktualIcons.Library)
-    }
-
-    for ([source, status, accounts] in state.providers) {
-      item(key = "provider-${source.value}") {
-        ProviderHeader(source = source, status = status)
+  LimitedWidthBox(modifier = modifier, contentPadding = contentPadding) { padding ->
+    LazyColumn(
+      modifier = Modifier.scrollbar(listState, contentPadding),
+      state = listState,
+      contentPadding = padding,
+      verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing),
+    ) {
+      item(key = "notice") {
+        NoticeBanner(text = Strings.bankSyncNotice, icon = AktualIcons.Library)
       }
-      items(accounts, key = { it.id.value }) { account ->
-        BankSyncAccountItem(
-          account = account,
-          isLinked = true,
-          onClick = { onAction(OpenSettings(account.id)) },
-          sync =
-            if (state.canSync && status != NeedsPassword) {
-              AccountSync(
-                enabled = !state.isSyncing,
-                onClick = { onAction(SyncAccount(account.id)) },
-              )
-            } else {
-              null
-            },
-        )
-      }
-    }
 
-    if (state.unlinked.isNotEmpty()) {
-      item(key = "unlinked") { UnlinkedHeader(canLink = state.canLink) }
-      items(state.unlinked, key = { it.id.value }) { account ->
-        BankSyncAccountItem(
-          account = account,
-          isLinked = false,
-          onClick = { onAction(OpenLink(account.id)) }.takeIf { state.canLink },
-        )
+      for ([source, status, accounts] in state.providers) {
+        item(key = "provider-${source.value}") {
+          ProviderHeader(source = source, status = status)
+        }
+        items(accounts, key = { it.id.value }) { account ->
+          BankSyncAccountItem(
+            account = account,
+            isLinked = true,
+            onClick = { onAction(OpenSettings(account.id)) },
+            sync =
+              if (state.canSync && status != NeedsPassword) {
+                AccountSync(
+                  enabled = !state.isSyncing,
+                  onClick = { onAction(SyncAccount(account.id)) },
+                )
+              } else {
+                null
+              },
+          )
+        }
       }
-    }
 
-    item {
-      // Room to scroll the last account out from under the sync button
-      VerticalSpacer(FabClearance)
-      BottomSpacing()
+      if (state.unlinked.isNotEmpty()) {
+        item(key = "unlinked") { UnlinkedHeader(canLink = state.canLink) }
+        items(state.unlinked, key = { it.id.value }) { account ->
+          BankSyncAccountItem(
+            account = account,
+            isLinked = false,
+            onClick = { onAction(OpenLink(account.id)) }.takeIf { state.canLink },
+          )
+        }
+      }
+
+      item {
+        // Room to scroll the last account out from under the sync button
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
+      }
     }
   }
 }
