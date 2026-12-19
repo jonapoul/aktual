@@ -79,6 +79,8 @@ Use `AktualButton` and `AktualIconButton` (`AktualButtons.kt`), picking a `Butto
 
 Button colours take an `InteractionState` (`Idle`, `Hovered`, `Pressed`, from `InteractionSource.collectInteractionState()`), not a pressed flag. Like upstream, hover uses the theme's `*Hover` tokens, and pressed goes a step further (`buttonBareBackgroundActive` for bare, `highlighted(...)` of the hover colour otherwise), so touch still shows a clear press. The ripple's own hover layer is off (`ripple(enableHoverIndication = false)`) so it doesn't stack on top. When writing an `IconButtonColorProvider`, give each state its own colour with `state.pick(idle, hovered, pressed)`.
 
+Other clickables get hover from `hoverIndication(color)` (`HoverIndication.kt`): a fill under the content while hovered, plus the ripple for presses. `AktualTheme` provides it as `LocalIndication` with the translucent `buttonBareBackgroundHover`, so a plain `Modifier.clickable` / `selectable` needs nothing extra. Where the surface is known, pass the matching upstream token instead (`tableRowBackgroundHover` in `SettingRow`, `menuItemBackgroundHover` in `AktualDropdownMenuItem`, `sidebarItemBackgroundHover` for the sidebar). Don't pass `indication = ripple()`, which brings back Material's hover layer. An opaque hover colour hides any background drawn before the clickable, so put a translucent highlight like a selected state after it.
+
 In `AktualAlertDialog` button slots (and `AktualDatePickerDialog` confirm/dismiss slots), use `DialogTextButton` instead: tinted text with no background, picking a `DialogButtonKind` (`Normal` for cancel/dismiss, `Primary` for confirm, `Destructive` for delete/discard).
 
 ## Edit screens

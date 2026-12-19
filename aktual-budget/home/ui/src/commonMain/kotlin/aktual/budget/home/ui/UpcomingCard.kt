@@ -29,6 +29,7 @@ import aktual.core.ui.ShimmerLine
 import aktual.core.ui.stringLong
 import aktual.core.ui.tabular
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -183,7 +184,7 @@ private fun UpcomingRow(
       modifier
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
-        .hoverClickable(onClick = onClick)
+        .clickable(onClick = onClick)
         .padding(horizontal = CardPadding, vertical = Dimens.Medium),
     horizontalArrangement = spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,
@@ -278,7 +279,7 @@ private fun MoreRow(count: Int, onClick: () -> Unit, modifier: Modifier = Modifi
       modifier
         .fillMaxWidth()
         .heightIn(min = 48.dp)
-        .hoverClickable(onClick = onClick)
+        .clickable(onClick = onClick)
         .padding(horizontal = CardPadding),
     verticalAlignment = CenterVertically,
   ) {

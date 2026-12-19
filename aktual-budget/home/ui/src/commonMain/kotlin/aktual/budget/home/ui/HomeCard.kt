@@ -22,8 +22,6 @@ import aktual.core.ui.redacted
 import aktual.core.ui.tabular
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -34,15 +32,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -90,20 +84,6 @@ internal fun HiddenCard(message: String, modifier: Modifier = Modifier) {
   }
 }
 
-// Adds a hover highlight on top of the usual ripple, for desktop and other pointer devices
-@Composable
-internal fun Modifier.hoverClickable(role: Role? = null, onClick: () -> Unit): Modifier {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isHovered by interactionSource.collectIsHoveredAsState()
-  return background(if (isHovered) colors.backgroundHover else Transparent)
-    .clickable(
-      interactionSource = interactionSource,
-      indication = ripple(),
-      role = role,
-      onClick = onClick,
-    )
-}
-
 // A link with a chevron for card headers, small enough not to stretch them like a button would
 @Composable
 internal fun CardLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -113,7 +93,7 @@ internal fun CardLink(text: String, onClick: () -> Unit, modifier: Modifier = Mo
         .heightIn(min = 24.dp)
         .clip(ChipSize.Small.shape)
         .background(colors.buttonNormalBackgroundHover, ChipSize.Small.shape)
-        .hoverClickable(role = Button, onClick = onClick)
+        .clickable(role = Button, onClick = onClick)
         .padding(start = Dimens.Large, end = Dimens.Medium),
     horizontalArrangement = Arrangement.spacedBy(Dimens.Small),
     verticalAlignment = CenterVertically,

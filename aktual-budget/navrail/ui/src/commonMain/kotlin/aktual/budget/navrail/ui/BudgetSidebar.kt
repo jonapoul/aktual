@@ -78,6 +78,7 @@ import aktual.core.ui.bareIconButton
 import aktual.core.ui.disabled
 import aktual.core.ui.formattedText
 import aktual.core.ui.highlighted
+import aktual.core.ui.hoverIndication
 import aktual.core.ui.keyboardFocusRequester
 import aktual.core.ui.normalIconButton
 import aktual.core.ui.overlappingImePadding
@@ -93,6 +94,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -177,7 +179,11 @@ private val SidebarPadding = Dimens.Large
 @Composable
 internal fun ProvideSidebarColors(content: @Composable () -> Unit) {
   val sidebarColors = colors.sidebarColors()
-  CompositionLocalProvider(LocalColors provides sidebarColors, content = content)
+  CompositionLocalProvider(
+    LocalColors provides sidebarColors,
+    LocalIndication provides hoverIndication(sidebarColors.sidebarItemBackgroundHover),
+    content = content,
+  )
 }
 
 // transactionsRoot is what the transactions tab is showing, or null if another tab is selected.
@@ -817,10 +823,11 @@ private fun BalanceText(
     maxLines = 1,
   )
 
+// The selected background goes after selectable, so the hover fill draws under it
 private fun Modifier.sidebarRow(theme: Colors, selected: Boolean, onClick: () -> Unit): Modifier =
   clip(SelectedShape)
-    .background(if (selected) theme.sidebarItemBackgroundSelected else Transparent)
     .selectable(selected = selected, onClick = onClick)
+    .background(if (selected) theme.sidebarItemBackgroundSelected else Transparent)
 
 @Composable
 private fun AccountGroup.label(): String =

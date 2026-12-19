@@ -36,6 +36,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -144,7 +145,7 @@ private fun ExpandRow(text: String, onClick: () -> Unit, modifier: Modifier = Mo
       modifier
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
-        .hoverClickable(role = Button, onClick = onClick)
+        .clickable(role = Button, onClick = onClick)
         .padding(horizontal = CardPadding),
     verticalAlignment = CenterVertically,
   ) {
@@ -229,7 +230,7 @@ private fun AccountRow(
       modifier
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
-        .hoverClickable(onClick = onClick)
+        .clickable(onClick = onClick)
         .padding(end = RowEndPadding),
     verticalAlignment = CenterVertically,
   ) {

@@ -28,6 +28,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SheetPage
 import aktual.core.ui.ShimmerBlock
 import aktual.core.ui.ShimmerLine
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -192,7 +193,7 @@ private fun AttentionRow(
       modifier
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
-        .hoverClickable(role = Button, onClick = onClick)
+        .clickable(role = Button, onClick = onClick)
         .padding(horizontal = CardPadding),
     horizontalArrangement = Arrangement.spacedBy(Dimens.VeryLarge),
     verticalAlignment = CenterVertically,

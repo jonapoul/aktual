@@ -62,7 +62,17 @@ fun SettingRow(
       modifier
         .fillMaxWidth()
         .heightIn(min = 56.dp)
-        .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+        .then(
+          if (onClick == null) {
+            Modifier
+          } else {
+            Modifier.clickable(
+              interactionSource = null,
+              indication = hoverIndication(colors.tableRowBackgroundHover),
+              onClick = onClick,
+            )
+          },
+        )
         .padding(horizontal = Dimens.Huge, vertical = Dimens.Large),
     verticalAlignment = verticalAlignment,
   ) {
