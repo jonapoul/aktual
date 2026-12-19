@@ -86,6 +86,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -487,6 +488,14 @@ private fun ShimmerCard() =
     Text(text = "", style = typography.bodyLarge)
   }
 
+private fun LazyListScope.unknownValuesBanner() =
+  item(key = "unknown-values") {
+    WarningBanner(
+      modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
+      text = Strings.editRuleUnknownValues,
+    )
+  }
+
 /** Keep in sync with [LoadingContent] */
 @Composable
 private fun LoadedContent(
@@ -516,14 +525,7 @@ private fun LoadedContent(
       state = listState,
       contentPadding = padding,
     ) {
-      if (rule.hasUnknownValues) {
-        item(key = "unknown-values") {
-          WarningBanner(
-            modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
-            text = Strings.editRuleUnknownValues,
-          )
-        }
-      }
+      if (rule.hasUnknownValues) unknownValuesBanner()
 
       stageNode(stage = rule.stage, isEnabled = isEnabled, onAction = onAction)
 
