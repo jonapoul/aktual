@@ -63,7 +63,7 @@ internal class WrappedMaterialImport(config: Config) :
         "ExposedDropdownMenuBox" to "AktualExposedDropDownMenu",
         "ModalBottomSheet" to "AktualModalBottomSheet",
         "CircularProgressIndicator" to "AktualProgressIndicator",
-        "Snackbar" to "AktualSnackbar",
+        "Snackbar" to "AktualSnackbarHost",
         "SnackbarHost" to "AktualSnackbarHost",
         "OutlinedTextField" to "AktualTextField",
         "TextField" to "AktualTextField",

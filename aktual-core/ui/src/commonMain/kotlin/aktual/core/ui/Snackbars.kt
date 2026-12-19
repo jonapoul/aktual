@@ -53,18 +53,19 @@ internal constructor(
     job.invokeOnCompletion { if (keyed[key] === job) keyed.remove(key) }
   }
 
-  fun show(key: Any? = null, message: String) = show(key) { showSnackbar(message) }
+  fun show(key: Any? = null, message: String) = show(key) { showNoticeSnackbar(message) }
 }
 
-// Shown in success colours, for things that finished as asked
-suspend fun SnackbarHostState.showSuccessSnackbar(
+// Shown in notice colours, like upstream's message notifications: confirmations, undo prompts and
+// other neutral messages
+suspend fun SnackbarHostState.showNoticeSnackbar(
   message: String,
   actionLabel: String? = null,
   withDismissAction: Boolean = false,
   duration: SnackbarDuration = if (actionLabel == null) Short else Indefinite,
 ): SnackbarResult =
   showSnackbar(
-    SeveritySnackbarVisuals(message, Success, actionLabel, withDismissAction, duration),
+    SeveritySnackbarVisuals(message, Notice, actionLabel, withDismissAction, duration),
   )
 
 // Shown in error colours, as upstream's error notifications
@@ -90,7 +91,7 @@ suspend fun SnackbarHostState.showWarningSnackbar(
   )
 
 private enum class Severity {
-  Success,
+  Notice,
   Danger,
   Warning,
 }
@@ -122,7 +123,7 @@ fun SnackbarsHost(snackbars: Snackbars, modifier: Modifier = Modifier) =
 fun AktualSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) =
   SnackbarHost(hostState = hostState, modifier = modifier, snackbar = ::AktualSnackbar)
 
-// Renders snackbars from showSuccessSnackbar, showErrorSnackbar and showWarningSnackbar in their
+// Renders snackbars from showNoticeSnackbar, showErrorSnackbar and showWarningSnackbar in their
 // colours, and any others like a tooltip
 @Composable
 private fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
@@ -130,7 +131,7 @@ private fun AktualSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
   val [border, background, content] =
     with(colors) {
       when ((visuals as? SeveritySnackbarVisuals)?.severity) {
-        Success -> Triple(success, noticeBackground, legibleOn(noticeBackground, noticeTextDark))
+        Notice -> Triple(success, noticeBackground, legibleOn(noticeBackground, noticeTextDark))
         Danger -> Triple(error, errorBackground, errorTextDark)
         Warning -> Triple(warning, warningBackground, warningTextDark)
         null -> Triple(tooltipBorder, tooltipBackground, tooltipText)

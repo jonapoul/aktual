@@ -34,7 +34,7 @@ class AktualSnackbarTest {
   @Test
   fun `Clicking a severity snackbar's dismiss action dismisses it`() = runComposeUiTest {
     // given
-    show { showSuccessSnackbar("Synced", withDismissAction = true) }
+    show { showNoticeSnackbar("Synced", withDismissAction = true) }
 
     // when
     onNodeWithContentDescription("Close").performClick()

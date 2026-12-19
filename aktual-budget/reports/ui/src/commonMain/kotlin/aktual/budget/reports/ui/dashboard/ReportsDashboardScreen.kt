@@ -54,7 +54,7 @@ import aktual.core.ui.isCompactWidth
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.topBarHazeOffset
 import aktual.core.ui.verticalScrollWithBar
 import aktual.core.ui.wiggle
@@ -143,7 +143,7 @@ fun ReportsDashboardScreen(
 
   fun pin(id: WidgetId) {
     viewModel.pinReport(id)
-    snackbars.show(key = PINNED_SNACKBAR) { showSuccessSnackbar(pinnedMessage) }
+    snackbars.show(key = PINNED_SNACKBAR) { showNoticeSnackbar(pinnedMessage) }
   }
 
   ReportsDashboardScaffold(

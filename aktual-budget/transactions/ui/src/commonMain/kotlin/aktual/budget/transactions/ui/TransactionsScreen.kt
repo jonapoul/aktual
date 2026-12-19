@@ -58,6 +58,7 @@ import aktual.core.ui.TabletPreview
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -286,7 +287,7 @@ private suspend fun SnackbarHostState.showTransactionDeleted(
   onUndo: (TransactionUndo) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.transactions_delete_transaction_done),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

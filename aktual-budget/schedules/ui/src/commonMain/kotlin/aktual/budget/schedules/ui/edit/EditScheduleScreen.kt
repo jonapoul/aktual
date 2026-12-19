@@ -73,7 +73,7 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.redacted
 import aktual.core.ui.rememberHazedTopBarState
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.stringShort
 import aktual.core.ui.switch
 import aktual.core.ui.tabular
@@ -154,7 +154,7 @@ internal fun EditScheduleScreen(
       when (event) {
         Created,
         Deleted -> back()
-        Saved -> snackbarHostState.showSuccessSnackbar(getString(Res.string.edit_schedule_saved))
+        Saved -> snackbarHostState.showNoticeSnackbar(getString(Res.string.edit_schedule_saved))
       }
     }
   }

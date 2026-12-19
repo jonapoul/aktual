@@ -12,6 +12,9 @@ aktual:
     active: true
   StringPropName:
     active: true
+  UnthemedSnackbar:
+    active: true
+    excludes: [ "**/aktual-core/ui/src/commonMain/**" ]
   WrappedMaterialImport:
     active: true
     excludes: [ "**/aktual-core/ui/**", "**/test/**", "**/*Test/**" ]

@@ -18,7 +18,7 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.bottomNavBarPadding
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import aktual.prefs.components.PreferenceGroup
 import aktual.prefs.ui.PreviewSettingsScaffold
 import aktual.prefs.vm.BooleanPreference
@@ -73,9 +73,9 @@ fun ThemeSettingsScreen(
     viewModel.events.collect { event ->
       when (event) {
         CatalogRefreshed ->
-          snackbar.showSuccessSnackbar(getString(Res.string.settings_theme_refresh_success))
+          snackbar.showNoticeSnackbar(getString(Res.string.settings_theme_refresh_success))
         is ThemeDownloaded ->
-          snackbar.showSuccessSnackbar(getString(Res.string.settings_theme_downloaded, event.name))
+          snackbar.showNoticeSnackbar(getString(Res.string.settings_theme_downloaded, event.name))
         is DownloadFailed ->
           snackbar.showErrorSnackbar(
             getString(Res.string.settings_theme_download_failed_title, event.name),

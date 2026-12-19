@@ -8,6 +8,7 @@ import aktual.core.l10n.reports_dashboard_remove_failed
 import aktual.core.l10n.reports_dashboard_removed
 import aktual.core.l10n.reports_dashboard_restore_failed
 import aktual.core.ui.showErrorSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import org.jetbrains.compose.resources.getString
@@ -28,7 +29,7 @@ private suspend fun SnackbarHostState.showRemoved(
   onUndo: (WidgetId) -> Unit,
 ) {
   val result =
-    showSnackbar(
+    showNoticeSnackbar(
       message = getString(Res.string.reports_dashboard_removed),
       actionLabel = getString(Res.string.common_undo),
       duration = SnackbarDuration.Long,

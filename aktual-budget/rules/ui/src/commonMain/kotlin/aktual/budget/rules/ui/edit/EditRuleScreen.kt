@@ -72,7 +72,7 @@ import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.showErrorSnackbar
-import aktual.core.ui.showSuccessSnackbar
+import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -139,12 +139,12 @@ internal fun EditRuleScreen(
         Created,
         DeletedRule -> back()
         is AppliedActions ->
-          snackbarHostState.showSnackbar(
+          snackbarHostState.showNoticeSnackbar(
             getPluralString(Res.plurals.edit_rule_matches_applied, event.count, event.count),
           )
         ApplyFailed ->
           snackbarHostState.showErrorSnackbar(getString(Res.string.edit_rule_matches_apply_failed))
-        Saved -> snackbarHostState.showSuccessSnackbar(getString(Res.string.edit_rule_saved))
+        Saved -> snackbarHostState.showNoticeSnackbar(getString(Res.string.edit_rule_saved))
         is SaveFailed ->
           snackbarHostState.showErrorSnackbar(
             getString(Res.string.edit_rule_failed_saving, event.reason),
