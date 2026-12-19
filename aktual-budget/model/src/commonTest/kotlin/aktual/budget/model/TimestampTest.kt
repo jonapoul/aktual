@@ -19,7 +19,7 @@ class TimestampTest {
       assertThat(stringified).isEqualTo(case.string)
     }
 
-  data class TestCase(val string: String, val timestamp: Timestamp)
+  value class TestCase(val string: String, val timestamp: Timestamp)
 
   companion object {
     val TEST_CASE_1 =

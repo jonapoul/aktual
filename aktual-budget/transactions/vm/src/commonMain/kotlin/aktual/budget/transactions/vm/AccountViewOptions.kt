@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 
 // One account's list options, synced with upstream
 @Immutable
-data class AccountViewOptions(
+value class AccountViewOptions(
   val showRunningBalance: Boolean,
   val hideReconciled: Boolean,
   val showExtraBalances: Boolean,

@@ -5,10 +5,10 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface ApiKeysAction
 
-internal data object NavBack : ApiKeysAction
+internal value object NavBack : ApiKeysAction
 
-internal data object Retry : ApiKeysAction
+internal value object Retry : ApiKeysAction
 
-internal data object NewKey : ApiKeysAction
+internal value object NewKey : ApiKeysAction
 
 @JvmInline internal value class Revoke(val key: ApiKeyItem) : ApiKeysAction

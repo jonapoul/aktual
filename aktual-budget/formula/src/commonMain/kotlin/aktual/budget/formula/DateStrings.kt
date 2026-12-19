@@ -22,7 +22,7 @@ private val EPOCH = LocalDate(year = 1899, month = 12, day = 30)
 
 private data class DateParts(val year: Int, val month: Int, val day: Int)
 
-private data class TimeParts(val hours: Double, val minutes: Double, val seconds: Double)
+private value class TimeParts(val hours: Double, val minutes: Double, val seconds: Double)
 
 internal fun dateStringToNumber(text: String): Double? {
   for (dateFormat in DATE_FORMATS) {

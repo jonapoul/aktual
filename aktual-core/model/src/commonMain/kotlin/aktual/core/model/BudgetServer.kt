@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 sealed interface BudgetServer {
   data class Remote(val url: ServerUrl, val token: Token) : BudgetServer
 
-  data object None : BudgetServer
+  value object None : BudgetServer
 }
 
 val BudgetServer.isApiKeySession: Boolean

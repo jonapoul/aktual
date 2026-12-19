@@ -7,4 +7,4 @@ fun interface BudgetExporter {
   suspend fun export(): BudgetExport
 }
 
-data class BudgetExport(val path: Path, val fileName: String)
+value class BudgetExport(val path: Path, val fileName: String)

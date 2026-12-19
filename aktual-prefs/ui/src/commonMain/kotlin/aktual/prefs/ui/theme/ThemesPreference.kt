@@ -71,7 +71,7 @@ internal fun ThemesPreference(
   }
 }
 
-private data class BuiltInTheme(val id: ThemeId, val swatch: ThemeSwatch)
+private value class BuiltInTheme(val id: ThemeId, val swatch: ThemeSwatch)
 
 @Composable
 private fun BuiltInTheme.name(): String =

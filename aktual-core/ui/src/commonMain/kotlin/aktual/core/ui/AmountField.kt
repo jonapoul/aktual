@@ -437,19 +437,19 @@ fun keypadDisplayText(typed: String): String =
   typed.replace(DECIMAL_POINT, LocalNumberFormatConfig.current.format.decimalSeparator)
 
 internal sealed interface KeypadInput {
-  data class Append(val text: String) : KeypadInput
+  value class Append(val text: String) : KeypadInput
 
-  data object Backspace : KeypadInput
+  value object Backspace : KeypadInput
 
-  data object Done : KeypadInput
+  value object Done : KeypadInput
 
-  data object Evaluate : KeypadInput
+  value object Evaluate : KeypadInput
 
-  data object SelectAll : KeypadInput
+  value object SelectAll : KeypadInput
 
-  data object Copy : KeypadInput
+  value object Copy : KeypadInput
 
-  data object Paste : KeypadInput
+  value object Paste : KeypadInput
 }
 
 private fun KeyEvent.toKeypadInput(): KeypadInput? {

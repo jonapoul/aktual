@@ -14,10 +14,10 @@ private const val MAX_PADDING_FRACTION = 0.4f
 private const val BEZIER_SEARCH_STEPS = 24
 private const val CUBIC_COEFFICIENT = 3
 
-internal data class SankeyLayout(val nodes: List<Rect>, val links: List<LinkBand>)
+internal value class SankeyLayout(val nodes: List<Rect>, val links: List<LinkBand>)
 
 // A band between two nodes, where the y values are the band's centre at each end
-internal data class LinkBand(
+internal value class LinkBand(
   val x0: Float,
   val y0: Float,
   val x1: Float,

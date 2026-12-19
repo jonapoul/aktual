@@ -18,7 +18,7 @@ import kotlinx.serialization.json.Json
 // packages/loot-core/src/shared/schedules.test.ts getUpcomingDays
 @Burst
 class UpcomingLengthTest {
-  data class UpcomingDaysCase(val length: UpcomingLength, val today: LocalDate, val expected: Int)
+  value class UpcomingDaysCase(val length: UpcomingLength, val today: LocalDate, val expected: Int)
 
   @Test
   fun upcomingDays(
@@ -48,7 +48,7 @@ class UpcomingLengthTest {
     assertThat(case.length.upcomingDays(case.today)).isEqualTo(case.expected)
   }
 
-  data class SerializationCase(val length: UpcomingLength, val wire: String)
+  value class SerializationCase(val length: UpcomingLength, val wire: String)
 
   @Test
   fun serialize(

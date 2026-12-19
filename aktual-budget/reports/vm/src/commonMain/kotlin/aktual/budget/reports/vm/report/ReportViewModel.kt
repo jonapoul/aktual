@@ -187,12 +187,12 @@ internal constructor(
     fold(meta) { acc, edit -> edit(acc) }
 
   private sealed interface Saved {
-    data object Loading : Saved
+    value object Loading : Saved
 
-    data object NotFound : Saved
+    value object NotFound : Saved
 
     // The base is the saved meta with defaults filled in, which the edits apply to
-    data class Found(val type: WidgetType, val item: DashboardItem, val base: ReportMeta) : Saved
+    value class Found(val type: WidgetType, val item: DashboardItem, val base: ReportMeta) : Saved
   }
 
   private companion object {

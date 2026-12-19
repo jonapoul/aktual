@@ -232,7 +232,7 @@ internal class BudgetSheetTest {
       )
   }
 
-  private data class Totals(
+  private value class Totals(
     val id: String,
     val budgeted: Long,
     val spent: Long,

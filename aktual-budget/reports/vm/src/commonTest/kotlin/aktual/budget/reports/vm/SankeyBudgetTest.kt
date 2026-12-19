@@ -129,7 +129,7 @@ class SankeyBudgetTest {
       )
   }
 
-  private data class Flow(val from: String, val to: String, val value: Long)
+  private value class Flow(val from: String, val to: String, val value: Long)
 
   private fun SankeyData.flows() = links.map { link ->
     Flow(nodes[link.source].key, nodes[link.target].key, link.value.toLong())

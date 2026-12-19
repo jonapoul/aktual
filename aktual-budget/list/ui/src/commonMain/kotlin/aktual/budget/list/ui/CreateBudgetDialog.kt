@@ -195,7 +195,7 @@ private fun PreviewCreateBudgetDialog(
     )
   }
 
-private data class PreviewParams(
+private value class PreviewParams(
   val name: String,
   val state: CreateBudgetState,
   val syncWithServer: Boolean = false,

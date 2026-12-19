@@ -32,7 +32,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 
 @Immutable
-internal data class NetWorthBreakdown(
+internal value class NetWorthBreakdown(
   val period: LocalDate,
   // Top band first, like the chart reads. Empty in trend mode
   val rows: ImmutableList<NetWorthBreakdownRow>,
@@ -44,7 +44,7 @@ internal data class NetWorthBreakdown(
 )
 
 @Immutable
-internal data class NetWorthBreakdownRow(
+internal value class NetWorthBreakdownRow(
   val id: AccountId,
   val name: String,
   val index: Int,

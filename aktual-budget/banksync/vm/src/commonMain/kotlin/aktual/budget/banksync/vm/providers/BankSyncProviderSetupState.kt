@@ -20,5 +20,5 @@ data class BankSyncProviderSetupState(
 @Immutable data class SetupField(val credential: ProviderCredential, val value: String = "")
 
 sealed interface BankSyncProviderSetupEvent {
-  data object Saved : BankSyncProviderSetupEvent
+  value object Saved : BankSyncProviderSetupEvent
 }

@@ -119,7 +119,7 @@ internal constructor(
     }
   }
 
-  private data class SearchableLocation(
+  private value class SearchableLocation(
     val location: PayeeLocationItem,
     val payeeName: String,
     val address: String?,

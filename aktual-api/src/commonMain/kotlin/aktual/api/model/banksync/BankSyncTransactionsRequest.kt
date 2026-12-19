@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
  * i.e. `accounts.account_id`, not Actual's own account ID.
  */
 @Serializable
-data class BankSyncTransactionsRequest(
+value class BankSyncTransactionsRequest(
   @SerialName("accountId") val accountId: String,
   @SerialName("startDate") val startDate: LocalDate,
   // GoCardless only - `banks.bank_id` of the account's bank

@@ -63,7 +63,7 @@ private fun PreviewApiKeyLogin(
     )
   }
 
-private data class ApiKeyLoginParams(
+private value class ApiKeyLoginParams(
   val isLoading: Boolean,
   val apiKey: Token,
   val isInvalidKey: Boolean = false,

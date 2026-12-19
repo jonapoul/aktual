@@ -20,5 +20,5 @@ interface PayeeRenameRules {
 sealed interface PayeeRename {
   @JvmInline value class Created(val rule: RuleId) : PayeeRename
 
-  data class Extended(val rule: RuleId, val oldCondition: Condition) : PayeeRename
+  value class Extended(val rule: RuleId, val oldCondition: Condition) : PayeeRename
 }

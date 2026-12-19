@@ -193,16 +193,16 @@ internal constructor(
 
   private fun <T> patch(old: T, new: T): Patch<T> = if (old == new) Keep else To(new)
 
-  private data class Original(val name: String, val notes: String, val group: AccountGroupId?)
+  private value class Original(val name: String, val notes: String, val group: AccountGroupId?)
 
-  private data class Edits(
+  private value class Edits(
     val original: Original?,
     val name: String,
     val notes: String,
     val group: AccountGroupId?,
   )
 
-  private data class Source(
+  private value class Source(
     val account: GetManageList,
     val otherNames: Set<String>,
     val groups: ImmutableList<AccountGroupItem>,

@@ -131,7 +131,7 @@ enum class FailureTone {
 }
 
 @Stable
-data class FailureAction(
+value class FailureAction(
   val text: @Composable () -> String,
   val enabled: Boolean = true,
   val icon: ImageVector,
@@ -168,7 +168,7 @@ private fun PreviewFailureScreen(
     )
   }
 
-private data class FailureScreenParams(
+private value class FailureScreenParams(
   val reason: String? = null,
   val title: String = "Failed syncing the doodads",
   val action: FailureAction? =

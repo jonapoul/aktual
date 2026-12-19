@@ -163,7 +163,7 @@ class BudgetUploaderTest {
       contexts = TestCoroutineContexts(EmptyCoroutineContext),
     )
 
-  private data class Upload(
+  private value class Upload(
     val id: BudgetId,
     val name: String,
     val groupId: String?,
@@ -199,7 +199,7 @@ class BudgetUploaderTest {
       return GROUP_ID
     }
 
-    override suspend fun fetchKeyId(id: BudgetId): KeyId? = error("Unused")
+    override suspend fun fetchKeyId(id: BudgetId): KeyId = error("Unused")
 
     override suspend fun resetBudget(id: BudgetId) = error("Unused")
   }

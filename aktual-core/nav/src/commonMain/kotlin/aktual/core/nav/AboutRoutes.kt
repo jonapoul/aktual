@@ -5,16 +5,16 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
-@Serializable data object InfoNavRoute : NavKey
+@Serializable value object InfoNavRoute : NavKey
 
-@Serializable data object LicensesNavRoute : NavKey
+@Serializable value object LicensesNavRoute : NavKey
 
-@Serializable data object ManageStorageNavRoute : NavKey
+@Serializable value object ManageStorageNavRoute : NavKey
 
-@Serializable data object LogsNavRoute : NavKey
+@Serializable value object LogsNavRoute : NavKey
 
-@Serializable data class LogDayNavRoute(val date: LocalDate) : NavKey
+@Serializable value class LogDayNavRoute(val date: LocalDate) : NavKey
 
-@Serializable data object CrashReportsNavRoute : NavKey
+@Serializable value object CrashReportsNavRoute : NavKey
 
-@Serializable data class CrashReportNavRoute(val file: CrashFile) : NavKey
+@Serializable value class CrashReportNavRoute(val file: CrashFile) : NavKey

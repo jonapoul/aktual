@@ -9,10 +9,10 @@ import kotlinx.datetime.YearMonth
 
 @Immutable
 sealed interface BudgetCategoryState {
-  data object Loading : BudgetCategoryState
+  value object Loading : BudgetCategoryState
 
   // Deleted, or the budget failed to load
-  data object Failed : BudgetCategoryState
+  value object Failed : BudgetCategoryState
 
   data class Loaded(
     val type: BudgetType,
@@ -34,7 +34,7 @@ sealed interface BudgetCategoryState {
 
 // Amounts keep their transaction sign, so spending is negative
 @Immutable
-data class CategoryHistoryMonth(
+value class CategoryHistoryMonth(
   val month: YearMonth,
   val budgeted: Amount,
   val spent: Amount,

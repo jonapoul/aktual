@@ -22,7 +22,7 @@ interface FormulaDataSource {
   suspend fun budgetMonth(month: YearMonth): Map<String, CategoryBudget>
 }
 
-data class CategoryBudget(
+value class CategoryBudget(
   val budgeted: Long,
   val spent: Long,
   val goal: Long,
@@ -30,6 +30,6 @@ data class CategoryBudget(
   val carryover: Boolean,
 )
 
-data class UnknownQuery(val name: String) : FormulaWarning
+value class UnknownQuery(val name: String) : FormulaWarning
 
-data class UnknownAccount(val account: String) : FormulaWarning
+value class UnknownAccount(val account: String) : FormulaWarning

@@ -69,7 +69,7 @@ class FormulaFunctionTest {
     assertThat(result.warnings).containsExactly(TestWarning("a"), TestWarning("b"))
   }
 
-  private data class TestWarning(val text: String) : FormulaWarning
+  private value class TestWarning(val text: String) : FormulaWarning
 
   private suspend fun evaluate(formula: String): FormulaValue =
     FormulaEvaluator(FUNCTIONS).evaluate(formula).value

@@ -660,14 +660,14 @@ private fun RowScope.BalanceCell(
 }
 
 @Immutable
-private data class MonthColumn(
+private value class MonthColumn(
   val month: YearMonth,
   val budget: MonthBudget?,
   val groups: Map<CategoryGroupId, GroupRow>,
   val categories: Map<CategoryId, CategoryRow>,
 )
 
-@Immutable private data class ColumnsLayout(val monthWidth: Dp, val scroll: ScrollState)
+@Immutable private value class ColumnsLayout(val monthWidth: Dp, val scroll: ScrollState)
 
 // The current month when it's showing, otherwise the first one shown
 private val BudgetState.Loaded.openMonth: YearMonth

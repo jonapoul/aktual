@@ -89,7 +89,7 @@ class RowActionsUseCase(private val preferences: SystemUiPreferences) {
     preferences.rowActions.asStateFlow(scope)
 }
 
-data class FormatConfig(
+value class FormatConfig(
   val dateFormat: DateFormat,
   val numberFormat: NumberFormat,
   val hideFraction: Boolean,
@@ -217,7 +217,7 @@ class BottomBarStateUseCase(
   }
 }
 
-@Immutable data class SyncStatus(val state: SyncState, val history: SyncHistory)
+@Immutable value class SyncStatus(val state: SyncState, val history: SyncHistory)
 
 @Inject
 class SyncStatusUseCase(
@@ -238,7 +238,7 @@ class SyncStatusUseCase(
       .stateIn(scope = scope, started = Eagerly, initialValue = false)
 }
 
-private data class OpenBudget(val name: String?, val isLocalOnly: Boolean)
+private value class OpenBudget(val name: String?, val isLocalOnly: Boolean)
 
 @Inject
 class AppLifecycleManager(

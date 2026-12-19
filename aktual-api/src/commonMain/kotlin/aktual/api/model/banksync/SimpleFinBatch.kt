@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SimpleFinBatchRequest(
+value class SimpleFinBatchRequest(
   @SerialName("accountId") val accountIds: List<String>,
   @SerialName("startDate") val startDates: List<LocalDate>,
 ) {
@@ -16,8 +16,8 @@ data class SimpleFinBatchRequest(
 
 // downloadSimpleFinTransactions() in packages/loot-core/src/server/accounts/sync.ts
 sealed interface SimpleFinBatchResponse {
-  data class Success(val accounts: Map<String, BankSyncTransactionsResponse>) :
+  value class Success(val accounts: Map<String, BankSyncTransactionsResponse>) :
     SimpleFinBatchResponse
 
-  data class Failed(val error: BankSyncTransactionsResponse.Failure) : SimpleFinBatchResponse
+  value class Failed(val error: BankSyncTransactionsResponse.Failure) : SimpleFinBatchResponse
 }

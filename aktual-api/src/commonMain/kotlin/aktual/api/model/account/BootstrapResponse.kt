@@ -5,10 +5,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 sealed interface BootstrapResponse {
-  @Serializable data class Success(@SerialName("data") val data: Data) : BootstrapResponse
+  @Serializable value class Success(@SerialName("data") val data: Data) : BootstrapResponse
 
   @Serializable
-  data class Failure(@SerialName("reason") val reason: FailureReason) : BootstrapResponse
+  value class Failure(@SerialName("reason") val reason: FailureReason) : BootstrapResponse
 
-  @Serializable data class Data(@SerialName("token") val token: Token)
+  @Serializable value class Data(@SerialName("token") val token: Token)
 }

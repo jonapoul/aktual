@@ -3,7 +3,7 @@ package aktual.core.model
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class ServerUrl(val protocol: Protocol, val baseUrl: String) {
+value class ServerUrl(val protocol: Protocol, val baseUrl: String) {
   init {
     require(baseUrl.isNotBlank()) { "Base URL is blank" }
   }

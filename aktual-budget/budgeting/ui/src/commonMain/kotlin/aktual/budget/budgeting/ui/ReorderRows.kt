@@ -14,14 +14,16 @@ internal sealed interface ReorderRow {
   val group: ReorderGroup
 }
 
-internal data class HeaderRow(override val group: ReorderGroup, val isCollapsed: Boolean) :
+internal value class HeaderRow(override val group: ReorderGroup, val isCollapsed: Boolean) :
   ReorderRow {
-  override val key = "group-${group.id.value}"
+  override val key: String
+    get() = "group-${group.id.value}"
 }
 
-internal data class ItemRow(val category: ReorderCategory, override val group: ReorderGroup) :
+internal value class ItemRow(val category: ReorderCategory, override val group: ReorderGroup) :
   ReorderRow {
-  override val key = "category-${category.id.value}"
+  override val key: String
+    get() = "category-${category.id.value}"
 }
 
 // A collapsed group still shows the category being dragged out of it

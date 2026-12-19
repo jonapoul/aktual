@@ -14,12 +14,15 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 @Immutable
 sealed interface BottomBarState {
-  data object Hidden : BottomBarState
+  value object Hidden : BottomBarState
 
   /** [syncState] is null when the open budget is local-only, so there's nothing to sync. */
   @Immutable
-  data class Visible(val pingState: PingState, val syncState: SyncState?, val budgetName: String?) :
-    BottomBarState
+  value class Visible(
+    val pingState: PingState,
+    val syncState: SyncState?,
+    val budgetName: String?,
+  ) : BottomBarState
 }
 
 // Lets a layout that already shows the bar's details hide it while composed

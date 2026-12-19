@@ -5,13 +5,13 @@ import androidx.compose.runtime.Immutable
 // Shared by the reports that edit a draft of their settings, previewed by the chart until saved
 @Immutable
 internal sealed interface ReportEditorAction : CustomReportAction {
-  data object Back : ReportEditorAction
+  value object Back : ReportEditorAction
 
-  data object StartEditing : ReportEditorAction
+  value object StartEditing : ReportEditorAction
 
-  data object StopEditing : ReportEditorAction
+  value object StopEditing : ReportEditorAction
 
-  data object Revert : ReportEditorAction
+  value object Revert : ReportEditorAction
 
-  data object Save : ReportEditorAction
+  value object Save : ReportEditorAction
 }

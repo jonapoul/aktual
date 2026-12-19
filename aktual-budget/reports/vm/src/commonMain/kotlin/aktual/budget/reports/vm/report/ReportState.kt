@@ -8,18 +8,18 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface ReportState {
-  data object Loading : ReportState
+  value object Loading : ReportState
 
-  data object NotFound : ReportState
+  value object NotFound : ReportState
 
   // Monte Carlo reports have their own page, with its own view model
-  data object MonteCarlo : ReportState
+  value object MonteCarlo : ReportState
 
   // So do formula cards, which switch between viewing and editing in place
-  data object Formula : ReportState
+  value object Formula : ReportState
 
   // And custom reports, which have an editor
-  data object Custom : ReportState
+  value object Custom : ReportState
 
   // The chart shows the draft, which follows the saved report until it's edited
   data class Loaded(

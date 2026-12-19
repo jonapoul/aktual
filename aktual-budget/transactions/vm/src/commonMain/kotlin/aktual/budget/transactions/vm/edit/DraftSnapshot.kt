@@ -22,7 +22,7 @@ private const val TAG = "DraftSnapshot"
 
 // The editor's draft as it's kept in the saved state, so it outlives the process
 @Serializable
-internal data class EditorSnapshot(
+internal value class EditorSnapshot(
   // Null while there's no draft open
   val draft: DraftSnapshot? = null,
   // What the draft started from: what was saved when it was opened, or where a new transaction
@@ -35,10 +35,10 @@ internal data class EditorSnapshot(
   val hasUncommittedAmount: Boolean = false,
 )
 
-@Serializable internal data class NewPayeeSnapshot(val id: PayeeId, val name: String)
+@Serializable internal value class NewPayeeSnapshot(val id: PayeeId, val name: String)
 
 @Serializable
-internal data class DraftSnapshot(
+internal value class DraftSnapshot(
   val account: AccountId?,
   val date: LocalDate,
   val amount: Long,
@@ -52,7 +52,7 @@ internal data class DraftSnapshot(
 )
 
 @Serializable
-internal data class PartSnapshot(
+internal value class PartSnapshot(
   val id: TransactionId,
   val amount: Long,
   val payee: PayeeId?,

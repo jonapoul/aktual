@@ -193,20 +193,20 @@ internal constructor(
     )
   }
 
-  private data class Source(
+  private value class Source(
     val account: GetManageList,
     val extras: Extras,
     val targets: ImmutableList<TransferTarget>,
   )
 
-  private data class Choices(
+  private value class Choices(
     val transferTo: AccountId?,
     val category: CategoryId?,
     val isWorking: Boolean,
     val error: String?,
   )
 
-  private data class Extras(
+  private value class Extras(
     val transferCount: Int,
     val categories: ImmutableList<CategoryChoiceGroup>,
   )

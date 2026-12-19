@@ -11,7 +11,7 @@ import org.intellij.lang.annotations.Language
 
 @Burst
 class RuleActionTest {
-  data class TestCase(val expected: List<RuleAction>, @param:Language("JSON") val json: String)
+  value class TestCase(val expected: List<RuleAction>, @param:Language("JSON") val json: String)
 
   @Test
   fun `Parse action from JSON`(

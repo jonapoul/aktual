@@ -5,10 +5,10 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface ChooseReportTypeAction
 
-internal data object Back : ChooseReportTypeAction
+internal value object Back : ChooseReportTypeAction
 
 @JvmInline internal value class Create(val type: WidgetType) : ChooseReportTypeAction
 
-internal data object ShowDisabledDialog : ChooseReportTypeAction
+internal value object ShowDisabledDialog : ChooseReportTypeAction
 
-internal data object DismissDialog : ChooseReportTypeAction
+internal value object DismissDialog : ChooseReportTypeAction

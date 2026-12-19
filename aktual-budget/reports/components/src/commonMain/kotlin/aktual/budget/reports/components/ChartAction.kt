@@ -14,13 +14,13 @@ sealed interface ChartAction {
 
   @JvmInline value class SetAllTimeDivisor(val allTime: Boolean) : ChartAction
 
-  data class ClickCalendarDay(val data: CalendarData, val date: LocalDate) : ChartAction
+  value class ClickCalendarDay(val data: CalendarData, val date: LocalDate) : ChartAction
 
   @JvmInline value class EditSchedule(val id: ScheduleId) : ChartAction
 
   @JvmInline value class DrillDown(val drilldown: CustomDrilldown) : ChartAction
 
-  data class SaveText(val content: String, val align: TextAlign) : ChartAction
+  value class SaveText(val content: String, val align: TextAlign) : ChartAction
 
   @JvmInline value class SetUnsavedText(val hasUnsavedText: Boolean) : ChartAction
 }

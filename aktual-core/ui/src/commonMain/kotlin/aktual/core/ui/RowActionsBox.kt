@@ -261,7 +261,7 @@ private fun RowAction.toAccessibilityAction() =
   }
 
 @Immutable
-data class RowAction(
+value class RowAction(
   val text: String,
   val icon: ImageVector,
   val background: Color,

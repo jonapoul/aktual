@@ -11,7 +11,7 @@ import kotlinx.collections.immutable.toImmutableList
 // The settings a budget analysis report can edit, with upstream's defaults filled in. Upstream's
 // report is always monthly, so its interval isn't one of them
 @Immutable
-data class BudgetAnalysisSettings(
+value class BudgetAnalysisSettings(
   val timeFrame: TimeFrame,
   val conditions: ImmutableList<Condition>,
   val conditionsOp: ConditionOp,

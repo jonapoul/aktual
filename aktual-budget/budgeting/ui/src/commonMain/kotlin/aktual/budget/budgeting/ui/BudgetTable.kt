@@ -214,7 +214,7 @@ private fun SummaryCard(
   }
 }
 
-internal data class SummaryHeadline(val label: String, val amount: Amount, val color: Color)
+internal value class SummaryHeadline(val label: String, val amount: Amount, val color: Color)
 
 @Composable
 internal fun BudgetSummary.headline(): SummaryHeadline =
@@ -988,7 +988,7 @@ private fun RowScope.ShimmerCells(
   }
 }
 
-private data class ShimmerGroup(val name: Dp, val categories: ImmutableList<Dp>)
+private value class ShimmerGroup(val name: Dp, val categories: ImmutableList<Dp>)
 
 private val ShimmerGroupWidths =
   persistentListOf(

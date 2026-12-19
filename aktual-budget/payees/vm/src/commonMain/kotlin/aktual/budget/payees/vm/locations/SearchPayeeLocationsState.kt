@@ -5,14 +5,14 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface SearchPayeeLocationsState {
-  data object NoQuery : SearchPayeeLocationsState
+  value object NoQuery : SearchPayeeLocationsState
 
-  data object Loading : SearchPayeeLocationsState
+  value object Loading : SearchPayeeLocationsState
 
-  data object NoResults : SearchPayeeLocationsState
+  value object NoResults : SearchPayeeLocationsState
 
   @JvmInline value class Failure(val cause: String?) : SearchPayeeLocationsState
 
-  data class Results(val query: String, val locations: ImmutableList<PayeeLocationItem>) :
+  value class Results(val query: String, val locations: ImmutableList<PayeeLocationItem>) :
     SearchPayeeLocationsState
 }

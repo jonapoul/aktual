@@ -13,7 +13,7 @@ data class BooleanPreference(
 )
 
 @Immutable
-data class ListPreference<T : Any>(
+value class ListPreference<T : Any>(
   val value: T,
   val options: ImmutableList<T>,
   val enabled: Boolean = true,
@@ -36,7 +36,7 @@ inline fun <reified E : Enum<E>> ListPreference(
   )
 
 @Immutable
-data class SliderPreference(
+value class SliderPreference(
   val value: Float,
   val range: ClosedFloatingPointRange<Float>,
   val enabled: Boolean = true,

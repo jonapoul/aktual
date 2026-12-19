@@ -7,13 +7,13 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface ListSchedulesState
 
-data object Loading : ListSchedulesState
+value object Loading : ListSchedulesState
 
 @JvmInline value class Failure(val cause: String?) : ListSchedulesState
 
-data object Empty : ListSchedulesState
+value object Empty : ListSchedulesState
 
-data class Success(
+value class Success(
   val schedules: ImmutableList<Schedule>,
   val sort: ScheduleSort,
   val query: String = "",

@@ -4,15 +4,15 @@ import aktual.budget.model.RuleId
 
 internal sealed interface ListRulesAction
 
-internal data object Retry : ListRulesAction
+internal value object Retry : ListRulesAction
 
-internal data object CreateNew : ListRulesAction
+internal value object CreateNew : ListRulesAction
 
-internal data object OpenSearch : ListRulesAction
+internal value object OpenSearch : ListRulesAction
 
-internal data object CloseSearch : ListRulesAction
+internal value object CloseSearch : ListRulesAction
 
-internal data object ClearPayee : ListRulesAction
+internal value object ClearPayee : ListRulesAction
 
 @JvmInline internal value class SetQuery(val query: String) : ListRulesAction
 

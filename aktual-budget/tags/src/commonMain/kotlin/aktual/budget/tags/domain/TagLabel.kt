@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 // A null color shows in the theme's tag colors
-@Immutable data class TagLabel(val id: TagId, val name: String, val color: Color?)
+@Immutable value class TagLabel(val id: TagId, val name: String, val color: Color?)
 
 // The visible tags, by name
 fun List<GetTags>.toTagLabels(): ImmutableList<TagLabel> =

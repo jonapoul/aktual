@@ -5,7 +5,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 // packages/desktop-client/src/components/reports/reports/Sankey.tsx
-data class SankeyLayerRange(val from: SankeyLayer, val to: SankeyLayer)
+value class SankeyLayerRange(val from: SankeyLayer, val to: SankeyLayer)
 
 enum class SankeyLayerEnd {
   From,

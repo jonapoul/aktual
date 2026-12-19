@@ -6,18 +6,18 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface CrashReportsState {
-  data object Loading : CrashReportsState
+  value object Loading : CrashReportsState
 
-  data object Empty : CrashReportsState
+  value object Empty : CrashReportsState
 
-  data class Loaded(val reports: ImmutableList<CrashReport>) : CrashReportsState
+  value class Loaded(val reports: ImmutableList<CrashReport>) : CrashReportsState
 }
 
 @Immutable
 sealed interface CrashReportState {
-  data object Loading : CrashReportState
+  value object Loading : CrashReportState
 
-  data object Missing : CrashReportState
+  value object Missing : CrashReportState
 
-  data class Loaded(val report: CrashReport, val issueUrl: String) : CrashReportState
+  value class Loaded(val report: CrashReport, val issueUrl: String) : CrashReportState
 }

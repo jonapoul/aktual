@@ -32,7 +32,7 @@ import kotlinx.serialization.json.JsonNull
  * defined outside this class decode as their real type, and unknown keys are kept untouched.
  */
 @Serializable(DbMetadata.Serializer::class)
-data class DbMetadata(val data: PersistentMap<String, JsonElement> = persistentMapOf()) {
+value class DbMetadata(val data: PersistentMap<String, JsonElement> = persistentMapOf()) {
   constructor(
     vararg data: Pair<DbMetadataKey<*>, Any?>,
   ) : this(persistentMapOf<String, JsonElement>() + data)

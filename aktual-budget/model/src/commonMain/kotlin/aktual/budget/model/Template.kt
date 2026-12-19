@@ -31,7 +31,7 @@ sealed interface Template {
   // The category is an income category's name or ID, "all income" or "available funds"
   @Serializable
   @SerialName("percentage")
-  data class Percentage(
+  value class Percentage(
     @SerialName("percent") val percent: JsNumber,
     @SerialName("previous") val previous: Boolean,
     @SerialName("category") val category: String,
@@ -41,7 +41,7 @@ sealed interface Template {
 
   @Serializable
   @SerialName("periodic")
-  data class Periodic(
+  value class Periodic(
     @SerialName("amount") val amount: JsNumber,
     @SerialName("period") val period: Period,
     // Null starts from the month being budgeted
@@ -65,7 +65,7 @@ sealed interface Template {
 
   @Serializable
   @SerialName("spend")
-  data class Spend(
+  value class Spend(
     @SerialName("amount") val amount: JsNumber,
     @SerialName("month") val month: YearMonth,
     @SerialName("from") val from: YearMonth,
@@ -78,7 +78,7 @@ sealed interface Template {
   // Without a monthly amount, this fills the category up to its limit
   @Serializable
   @SerialName("simple")
-  data class Simple(
+  value class Simple(
     @SerialName("monthly") val monthly: JsNumber? = null,
     @SerialName("limit") val limit: Limit? = null,
     @SerialName("priority") override val priority: Int,
@@ -100,7 +100,7 @@ sealed interface Template {
 
   @Serializable
   @SerialName("average")
-  data class Average(
+  value class Average(
     @SerialName("numMonths") val numMonths: Int,
     @SerialName("adjustment") override val adjustment: JsNumber? = null,
     @SerialName("adjustmentType") override val adjustmentType: AdjustmentType? = null,
@@ -111,7 +111,7 @@ sealed interface Template {
   // The average of the weeks before the month, once for every [weekday] in the month
   @Serializable
   @SerialName("weeklyAverage")
-  data class WeeklyAverage(
+  value class WeeklyAverage(
     @SerialName("numWeeks") val numWeeks: Int,
     @SerialName("weekday") @Serializable(WeekdaySerializer::class) val weekday: DayOfWeek,
     @SerialName("adjustment") override val adjustment: JsNumber? = null,
@@ -122,7 +122,7 @@ sealed interface Template {
 
   @Serializable
   @SerialName("copy")
-  data class Copy(
+  value class Copy(
     @SerialName("lookBack") val lookBack: Int,
     // Notes can have one, but upstream doesn't apply it
     @SerialName("limit") val limit: Limit? = null,
@@ -133,7 +133,7 @@ sealed interface Template {
   // Shares out what's left after every priority, by weight
   @Serializable
   @SerialName("remainder")
-  data class Remainder(
+  value class Remainder(
     @SerialName("weight") val weight: JsNumber,
     @SerialName("limit") val limit: Limit? = null,
     @SerialName("description") val description: String? = null,
@@ -142,7 +142,7 @@ sealed interface Template {
   // Fills the category up to its [Cap]
   @Serializable
   @SerialName("refill")
-  data class Refill(
+  value class Refill(
     @SerialName("priority") override val priority: Int,
     @SerialName("description") val description: String? = null,
   ) : Prioritised
@@ -150,7 +150,7 @@ sealed interface Template {
   // A limit on the whole category
   @Serializable
   @SerialName("limit")
-  data class Cap(
+  value class Cap(
     @SerialName("amount") val amount: JsNumber,
     @SerialName("hold") val hold: Boolean = false,
     @SerialName("period") val period: LimitPeriod,
@@ -161,7 +161,7 @@ sealed interface Template {
   // A long-term goal for the balance, which doesn't budget anything itself
   @Serializable
   @SerialName("goal")
-  data class LongTermGoal(
+  value class LongTermGoal(
     @SerialName("amount") val amount: JsNumber,
     @SerialName("description") val description: String? = null,
   ) : Template
@@ -169,7 +169,7 @@ sealed interface Template {
   // A template line in the notes that couldn't be read
   @Serializable
   @SerialName("error")
-  data class Invalid(
+  value class Invalid(
     @SerialName("line") val line: String,
     @SerialName("error") val error: String,
     @SerialName("description") val description: String? = null,
@@ -178,11 +178,11 @@ sealed interface Template {
   // From a newer upstream version, kept as it was stored
   @Serializable
   @SerialName("unknown")
-  data class Unknown(@SerialName("json") val json: JsonElement) : Template
+  value class Unknown(@SerialName("json") val json: JsonElement) : Template
 
   // Unless [hold] is set, anything already over the limit goes back to To Budget
   @Serializable
-  data class Limit(
+  value class Limit(
     @SerialName("amount") val amount: JsNumber,
     @SerialName("hold") val hold: Boolean = false,
     @SerialName("period") val period: LimitPeriod,
@@ -191,7 +191,7 @@ sealed interface Template {
   )
 
   @Serializable
-  data class Period(
+  value class Period(
     @SerialName("period") val unit: PeriodUnit,
     @SerialName("amount") val amount: Int,
   )

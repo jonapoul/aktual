@@ -43,7 +43,7 @@ class TrustedCertificatesImplTest {
       val trusted = TrustedCertificate(HOME, INFO_1, trustedAt = now)
       assertThatNextEmissionIsEqualTo(listOf(trusted))
       assertThat(certificates[HOME]).isEqualTo(trusted)
-      assertThat(certificates[HOME.copy(port = 443)]).isNull()
+      assertThat(certificates[HOME_HTTPS]).isNull()
 
       certificates.remove(HOME)
       assertThatNextEmissionIsEqualTo(emptyList())
@@ -87,6 +87,7 @@ class TrustedCertificatesImplTest {
 
   private companion object {
     val HOME = HostAndPort("budget.home.lan", 5006)
+    val HOME_HTTPS = HostAndPort("budget.home.lan", 443)
     val OTHER = HostAndPort("192.168.1.20", 5006)
 
     val INFO_1 =

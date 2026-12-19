@@ -98,9 +98,9 @@ internal constructor(
 
 @Immutable
 sealed interface ExportBudgetState {
-  data object Idle : ExportBudgetState
+  value object Idle : ExportBudgetState
 
-  data object Exporting : ExportBudgetState
+  value object Exporting : ExportBudgetState
 
   @JvmInline value class Failed(val message: String) : ExportBudgetState
 }
@@ -115,7 +115,7 @@ enum class ExportBudgetTarget {
  * not it was written.
  */
 @Immutable
-data class ReadyBudgetExport(
+value class ReadyBudgetExport(
   val fileName: String,
   val target: ExportBudgetTarget,
   val write: (OutputStream) -> Unit,

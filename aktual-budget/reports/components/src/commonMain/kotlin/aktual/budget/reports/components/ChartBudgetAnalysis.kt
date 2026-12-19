@@ -173,7 +173,7 @@ private fun Series.color(): Color =
   }
 
 @Immutable
-private data class Layers(val columns: ImmutableList<Series>, val lines: ImmutableList<Series>)
+private value class Layers(val columns: ImmutableList<Series>, val lines: ImmutableList<Series>)
 
 // Like upstream, the bar chart still draws the balance as a line, and balance only is always a line
 private fun layers(data: BudgetAnalysisData): Layers {
@@ -357,7 +357,7 @@ private fun PreviewBudgetAnalysisChart(
     }
   }
 
-private data class BudgetAnalysisChartParams(val data: BudgetAnalysisData, val compact: Boolean)
+private value class BudgetAnalysisChartParams(val data: BudgetAnalysisData, val compact: Boolean)
 
 private class BudgetAnalysisChartProvider :
   ColorParamsProvider<BudgetAnalysisChartParams>(

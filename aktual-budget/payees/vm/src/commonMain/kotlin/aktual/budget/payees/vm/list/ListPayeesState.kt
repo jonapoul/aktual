@@ -7,11 +7,11 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Immutable sealed interface ListPayeesState
 
-data object Loading : ListPayeesState
+value object Loading : ListPayeesState
 
 @JvmInline value class Failure(val cause: String?) : ListPayeesState
 
-data object Empty : ListPayeesState
+value object Empty : ListPayeesState
 
 // payees holds every payee, so merging can pick any of them, and shown is what the list displays.
 // isLearningEnabled is the global learn-categories pref. query matches names ignoring case and

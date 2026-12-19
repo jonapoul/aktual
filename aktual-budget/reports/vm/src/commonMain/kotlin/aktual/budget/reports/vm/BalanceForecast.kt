@@ -25,12 +25,12 @@ internal const val POSTED_LOOKBACK_DAYS = 2
 private const val WEEKEND_MARGIN_DAYS = 3
 
 internal sealed interface ScheduleDate {
-  data class Single(val date: LocalDate) : ScheduleDate
+  value class Single(val date: LocalDate) : ScheduleDate
 
-  data class Recurring(val config: RecurConfig) : ScheduleDate
+  value class Recurring(val config: RecurConfig) : ScheduleDate
 }
 
-internal data class ForecastSchedule(
+internal value class ForecastSchedule(
   val id: ScheduleId,
   val name: String? = null,
   val nextDate: LocalDate?,
@@ -43,7 +43,7 @@ internal data class ForecastSchedule(
   val exactDate: Boolean,
 )
 
-internal data class ForecastOccurrence(
+internal value class ForecastOccurrence(
   val scheduleId: ScheduleId,
   val account: AccountId?,
   val date: LocalDate,
@@ -56,7 +56,7 @@ internal data class ForecastOccurrence(
   val isTransferSchedule: Boolean = false,
 )
 
-internal data class ForecastParams(
+internal value class ForecastParams(
   val title: String?,
   val start: YearMonth,
   val end: YearMonth,

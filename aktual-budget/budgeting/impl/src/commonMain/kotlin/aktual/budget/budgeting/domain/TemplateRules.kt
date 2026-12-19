@@ -120,7 +120,7 @@ internal fun List<Template.By>.centsFor(month: YearMonth, carried: Long): Long {
   return ((needed - carried).toDouble() / (shortest + 1)).roundToLong().coerceAtLeast(0)
 }
 
-private data class Target(val cents: Long, val monthsLeft: Int, val repeat: Int?) {
+private value class Target(val cents: Long, val monthsLeft: Int, val repeat: Int?) {
   fun neededWithin(months: Int): Long =
     when {
       monthsLeft <= months -> cents

@@ -536,7 +536,7 @@ private fun ScheduleSection(
 
 // Which rows differ from the saved schedule
 @Immutable
-private data class Changes(
+private value class Changes(
   val payee: Boolean = false,
   val account: Boolean = false,
   val amountType: Boolean = false,

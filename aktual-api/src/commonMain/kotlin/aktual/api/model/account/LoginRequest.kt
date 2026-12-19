@@ -7,18 +7,18 @@ import kotlinx.serialization.Serializable
 
 sealed interface LoginRequest {
   @Serializable
-  data class Header(@SerialName("loginMethod") val loginMethod: LoginMethod = LoginMethod.Header) :
+  value class Header(@SerialName("loginMethod") val loginMethod: LoginMethod = LoginMethod.Header) :
     LoginRequest
 
   @Serializable
-  data class OpenId(
+  value class OpenId(
     @SerialName("password") val password: PasswordModel,
     @SerialName("returnUrl") val returnUrl: String,
     @SerialName("loginMethod") val loginMethod: LoginMethod = LoginMethod.OpenId,
   ) : LoginRequest
 
   @Serializable
-  data class Password(
+  value class Password(
     @SerialName("password") val password: PasswordModel,
     @SerialName("loginMethod") val loginMethod: LoginMethod = LoginMethod.Password,
   ) : LoginRequest

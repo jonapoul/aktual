@@ -61,7 +61,7 @@ class MatchedNumberSizes {
   }
 }
 
-@Immutable internal data class MatchedNumber(val id: WidgetId, val sizes: MatchedNumberSizes)
+@Immutable internal value class MatchedNumber(val id: WidgetId, val sizes: MatchedNumberSizes)
 
 // Null outside a dashboard, where matched numbers fit their own card
 internal val LocalMatchedNumber = staticCompositionLocalOf<MatchedNumber?> { null }

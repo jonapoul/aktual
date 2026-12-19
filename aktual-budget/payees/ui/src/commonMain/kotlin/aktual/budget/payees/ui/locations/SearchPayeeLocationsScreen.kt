@@ -210,7 +210,7 @@ private fun PreviewSearchPayeeLocationsScaffold(
     SearchPayeeLocationsScaffold(query = query, state = state, onAction = {})
   }
 
-private data class SearchPayeeLocationsParams(
+private value class SearchPayeeLocationsParams(
   val query: String,
   val state: SearchPayeeLocationsState,
 )

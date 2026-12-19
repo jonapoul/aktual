@@ -313,7 +313,7 @@ private fun MenuHeader(
   }
 
 // Where a tap opened the drilldown menu, and the slice it was on
-private data class DonutMenu(val index: Int, val position: Offset)
+private value class DonutMenu(val index: Int, val position: Offset)
 
 @Composable
 private fun rememberSliceLabel(color: Color, size: TextUnit, weight: FontWeight) =

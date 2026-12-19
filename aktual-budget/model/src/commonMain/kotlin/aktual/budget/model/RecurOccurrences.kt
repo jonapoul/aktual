@@ -23,7 +23,7 @@ private val MONTHS_WITHOUT_31 = listOf(2, 4, 6, 9, 11)
 // years)
 private val SEARCH_HORIZON_YEARS = listOf(2, 100)
 
-data class RecurOccurrences(val dates: List<LocalDate>, val exhausted: Boolean)
+value class RecurOccurrences(val dates: List<LocalDate>, val exhausted: Boolean)
 
 // packages/loot-core/src/shared/schedules.ts recurConfigToRSchedule(), expanded the way rSchedule
 // does: occurrences on or after the start date, and the end date is inclusive. A day of the month

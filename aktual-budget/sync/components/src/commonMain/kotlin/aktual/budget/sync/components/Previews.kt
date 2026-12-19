@@ -21,7 +21,7 @@ import aktual.core.ui.ColorParamsProvider
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 
-internal data class SyncBudgetSheetParams(
+internal value class SyncBudgetSheetParams(
   val overallState: SyncOverallState,
   val passwordState: KeyPasswordState,
   val stepStates: ImmutableMap<SyncStep, SyncStepState>,

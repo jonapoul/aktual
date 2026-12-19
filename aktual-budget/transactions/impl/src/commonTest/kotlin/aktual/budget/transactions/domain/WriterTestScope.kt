@@ -24,7 +24,7 @@ import kotlinx.coroutines.test.runTest
 
 internal val NOW = Instant.parse("2026-10-03T12:34:56.789Z")
 
-internal data class Change(
+internal value class Change(
   val dataset: String,
   val row: String,
   val column: String,

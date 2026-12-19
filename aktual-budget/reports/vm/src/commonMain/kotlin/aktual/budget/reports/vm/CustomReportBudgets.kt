@@ -154,7 +154,7 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
   private fun JsonElement.ids(): List<String?>? =
     (this as? JsonArray)?.map { if (it is JsonNull) null else it.string() ?: return null }
 
-  private data class Target(
+  private value class Target(
     val category: CategoryId?,
     val categoryName: String?,
     val group: CategoryGroupId?,

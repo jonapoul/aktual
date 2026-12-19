@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 @Immutable
-data class TagItem(
+value class TagItem(
   val id: TagId,
   val tag: String,
   val color: Color?,

@@ -140,9 +140,9 @@ fun InspectThemeScreen(
 
 @Immutable
 private sealed interface InspectDialog {
-  data object Duplicate : InspectDialog
+  value object Duplicate : InspectDialog
 
-  data object Delete : InspectDialog
+  value object Delete : InspectDialog
 
   @JvmInline value class Edit(val property: ThemeProperty) : InspectDialog
 }

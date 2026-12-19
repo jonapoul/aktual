@@ -211,7 +211,7 @@ private fun ClearButton(tint: Color, onClick: () -> Unit, modifier: Modifier = M
 private val CLEAR_BUTTON_SIZE = 32.dp
 private val CLEAR_ICON_SIZE = 18.dp
 
-private data class TextInputPreviewParams(
+private value class TextInputPreviewParams(
   val initialText: String,
   val clearable: Boolean = false,
   val isError: Boolean = false,

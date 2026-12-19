@@ -5,11 +5,11 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface SearchSettingsState {
-  data object NoQuery : SearchSettingsState
+  value object NoQuery : SearchSettingsState
 
-  data object NoResults : SearchSettingsState
+  value object NoResults : SearchSettingsState
 
-  data class Results(val query: String, val settings: ImmutableList<SettingsSearchResult>) :
+  value class Results(val query: String, val settings: ImmutableList<SettingsSearchResult>) :
     SearchSettingsState
 }
 

@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 sealed interface PayeeLocationsEvent {
   @JvmInline value class Deleted(val id: PayeeLocationId) : PayeeLocationsEvent
 
-  data object DeleteFailed : PayeeLocationsEvent
+  value object DeleteFailed : PayeeLocationsEvent
 
-  data object RestoreFailed : PayeeLocationsEvent
+  value object RestoreFailed : PayeeLocationsEvent
 }

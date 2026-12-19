@@ -33,12 +33,12 @@ val Apache2 =
     url = "https://www.apache.org/licenses/LICENSE-2.0",
   )
 
-@Immutable @Serializable data class UnknownLicense(val name: String?, val url: String?)
+@Immutable @Serializable value class UnknownLicense(val name: String?, val url: String?)
 
-@Immutable @Serializable data class ArtifactScm(val url: String)
+@Immutable @Serializable value class ArtifactScm(val url: String)
 
 sealed interface LicensesLoadState {
-  data class Success(val libraries: List<ArtifactDetail>) : LicensesLoadState
+  value class Success(val libraries: List<ArtifactDetail>) : LicensesLoadState
 
-  data class Failure(val cause: String) : LicensesLoadState
+  value class Failure(val cause: String) : LicensesLoadState
 }

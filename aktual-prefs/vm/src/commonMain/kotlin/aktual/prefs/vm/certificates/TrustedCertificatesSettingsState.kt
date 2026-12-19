@@ -5,10 +5,12 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
-data class TrustedCertificatesSettingsState(val certificates: ImmutableList<TrustedCertificateItem>)
+value class TrustedCertificatesSettingsState(
+  val certificates: ImmutableList<TrustedCertificateItem>,
+)
 
 @Immutable
-data class TrustedCertificateItem(
+value class TrustedCertificateItem(
   val certificate: TrustedCertificate,
   val expiry: CertificateExpiry,
 )

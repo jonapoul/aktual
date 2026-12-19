@@ -10,4 +10,4 @@ import kotlin.time.Instant
 @Immutable
 data class SyncHistory(val lastSuccess: Instant? = null, val lastFailure: SyncFailure? = null)
 
-@Immutable data class SyncFailure(val reason: SyncState.Failure, val time: Instant)
+@Immutable value class SyncFailure(val reason: SyncState.Failure, val time: Instant)

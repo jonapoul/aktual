@@ -6,11 +6,11 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface ListRulesState {
-  data object Loading : ListRulesState
+  value object Loading : ListRulesState
 
   @JvmInline value class Failure(val cause: String?) : ListRulesState
 
-  data object Empty : ListRulesState
+  value object Empty : ListRulesState
 
-  data class Success(val rules: ImmutableList<Rule>, val query: String = "") : ListRulesState
+  value class Success(val rules: ImmutableList<Rule>, val query: String = "") : ListRulesState
 }

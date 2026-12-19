@@ -10,7 +10,7 @@ fun interface TransactionRepairer {
   suspend fun repair(): RepairResult
 }
 
-data class RepairResult(
+value class RepairResult(
   val blankPayees: Int,
   val cleared: Int,
   val deleted: Int,

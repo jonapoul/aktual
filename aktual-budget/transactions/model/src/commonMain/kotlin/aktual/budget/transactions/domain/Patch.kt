@@ -5,7 +5,7 @@ package aktual.budget.transactions.domain
  * overwrites it, with null if that's what it holds.
  */
 sealed interface Patch<out T> {
-  data object Keep : Patch<Nothing>
+  value object Keep : Patch<Nothing>
 
-  data class To<out T>(val value: T) : Patch<T>
+  value class To<out T>(val value: T) : Patch<T>
 }

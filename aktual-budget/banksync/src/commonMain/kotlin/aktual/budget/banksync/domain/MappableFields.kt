@@ -2,7 +2,7 @@ package aktual.budget.banksync.domain
 
 import aktual.budget.model.AccountId
 
-data class FieldExample(val field: String, val example: String)
+value class FieldExample(val field: String, val example: String)
 
 interface MappableFieldsLoader {
   suspend fun load(

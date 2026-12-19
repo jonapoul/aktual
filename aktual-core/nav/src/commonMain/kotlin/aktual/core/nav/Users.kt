@@ -9,4 +9,4 @@ class UsersNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.push(UsersNavRoute)
 }
 
-@Serializable data object UsersNavRoute : NavKey
+@Serializable value object UsersNavRoute : NavKey

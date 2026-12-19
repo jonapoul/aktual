@@ -6,7 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ResetUserFileRequest(
+value class ResetUserFileRequest(
   @SerialName("fileId") val id: BudgetId,
   @SerialName("token") val token: Token,
 )

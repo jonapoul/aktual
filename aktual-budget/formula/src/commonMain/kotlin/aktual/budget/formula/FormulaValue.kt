@@ -3,22 +3,22 @@ package aktual.budget.formula
 // Mirrors the cell values HyperFormula produces, so formulas evaluate the same as upstream
 sealed interface FormulaValue
 
-data class NumberValue(val value: Double) : FormulaValue
+value class NumberValue(val value: Double) : FormulaValue
 
-data class TextValue(val value: String) : FormulaValue
+value class TextValue(val value: String) : FormulaValue
 
-data class BooleanValue(val value: Boolean) : FormulaValue
+value class BooleanValue(val value: Boolean) : FormulaValue
 
-data object EmptyValue : FormulaValue
+value object EmptyValue : FormulaValue
 
-data class ErrorValue(
+value class ErrorValue(
   val type: FormulaErrorType,
   val reason: ErrorReason? = null,
   // What the reason refers to, e.g. the name of an unknown function
   val subject: String? = null,
 ) : FormulaValue
 
-data class ArrayValue(val rows: List<List<FormulaValue>>) : FormulaValue {
+value class ArrayValue(val rows: List<List<FormulaValue>>) : FormulaValue {
   init {
     require(rows.isNotEmpty() && rows.first().isNotEmpty()) { "Empty array" }
     require(rows.all { it.size == rows.first().size }) { "Ragged array $rows" }
@@ -97,4 +97,4 @@ enum class ErrorReason {
 // Something the formula did that isn't an error but may be a mistake, e.g. naming a missing query
 interface FormulaWarning
 
-data class FormulaResult(val value: FormulaValue, val warnings: List<FormulaWarning>)
+value class FormulaResult(val value: FormulaValue, val warnings: List<FormulaWarning>)

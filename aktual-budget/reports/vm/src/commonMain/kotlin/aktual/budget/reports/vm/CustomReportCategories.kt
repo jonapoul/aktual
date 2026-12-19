@@ -17,7 +17,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 @Immutable
-data class CategoryChoice(
+value class CategoryChoice(
   val id: CategoryId,
   val name: String,
   val isHidden: Boolean,
@@ -25,7 +25,7 @@ data class CategoryChoice(
 )
 
 @Immutable
-data class CategoryGroupChoice(
+value class CategoryGroupChoice(
   val id: CategoryGroupId,
   val name: String,
   val isHidden: Boolean,

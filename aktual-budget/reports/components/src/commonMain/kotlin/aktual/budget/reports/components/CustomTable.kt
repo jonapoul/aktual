@@ -144,7 +144,7 @@ internal fun CustomTable(
   }
 }
 
-@Immutable private data class TableWidths(val name: Dp, val amount: Dp)
+@Immutable private value class TableWidths(val name: Dp, val amount: Dp)
 
 @Composable
 private fun AmountsRow(
@@ -255,7 +255,7 @@ private fun TableCell(
 @Immutable
 internal sealed interface CustomTableRow {
   // [drilldowns] holds what each of [amounts] drills down to
-  data class Amounts(
+  value class Amounts(
     val name: String,
     val amounts: ImmutableList<Amount>,
     val isGroupHeader: Boolean = false,
@@ -263,7 +263,7 @@ internal sealed interface CustomTableRow {
   ) : CustomTableRow
 
   // The space upstream leaves after each category group's categories
-  data object Gap : CustomTableRow
+  value object Gap : CustomTableRow
 }
 
 // ReportTableHeader.tsx: the group by column, then a column per interval in time mode, or deposits
@@ -418,7 +418,7 @@ private fun PreviewCustomTable(
     }
   }
 
-private data class CustomTableParams(val data: CustomData, val compact: Boolean = false)
+private value class CustomTableParams(val data: CustomData, val compact: Boolean = false)
 
 private class CustomTableProvider :
   ColorParamsProvider<CustomTableParams>(

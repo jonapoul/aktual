@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Place(
+value class Place(
   @SerialName("name") val name: String? = null,
   @SerialName("display_name") val displayName: String? = null,
   @SerialName("address") val address: Address? = null,
@@ -13,7 +13,7 @@ data class Place(
 )
 
 @Serializable
-data class Address(
+value class Address(
   @SerialName("house_number") val houseNumber: String? = null,
   @SerialName("road") val road: String? = null,
   @SerialName("suburb") val suburb: String? = null,

@@ -676,7 +676,7 @@ private fun PreviewSummaryChart(
     }
   }
 
-private data class SummaryChartParams(
+private value class SummaryChartParams(
   val data: SummaryData,
   val compact: Boolean,
   val private: Boolean = false,

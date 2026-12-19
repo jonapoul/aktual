@@ -16,9 +16,9 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
 
 // How the category picker shows the categories
-internal data class CategoryView(val showHidden: Boolean, val balances: Map<CategoryId, Amount>)
+internal value class CategoryView(val showHidden: Boolean, val balances: Map<CategoryId, Amount>)
 
-internal data class MonthBalances(val month: YearMonth?, val balances: Map<CategoryId, Amount>)
+internal value class MonthBalances(val month: YearMonth?, val balances: Map<CategoryId, Amount>)
 
 // Left out once the transaction's moved to another month, until that one's worked out
 internal fun MonthBalances.of(month: YearMonth?): Map<CategoryId, Amount> =

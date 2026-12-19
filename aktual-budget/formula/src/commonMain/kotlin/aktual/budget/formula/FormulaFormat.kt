@@ -2,7 +2,7 @@ package aktual.budget.formula
 
 // The user's number format and currency, used by FORMATNUMBER and FORMATCURRENCY for the arguments
 // left out. The defaults are upstream's, for when it can't load the user's preferences
-data class FormulaFormat(
+value class FormulaFormat(
   val decimalPlaces: Int = 2,
   val thousandsSeparator: String = ",",
   val decimalSeparator: String = ".",

@@ -8,11 +8,11 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface SearchReportsState {
-  data object NoQuery : SearchReportsState
+  value object NoQuery : SearchReportsState
 
-  data object NoResults : SearchReportsState
+  value object NoResults : SearchReportsState
 
-  data class Results(val query: String, val groups: ImmutableList<SearchReportsGroup>) :
+  value class Results(val query: String, val groups: ImmutableList<SearchReportsGroup>) :
     SearchReportsState
 }
 

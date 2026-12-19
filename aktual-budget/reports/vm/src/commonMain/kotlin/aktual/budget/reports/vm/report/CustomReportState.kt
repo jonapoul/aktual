@@ -11,9 +11,9 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 sealed interface CustomReportState {
-  data object Loading : CustomReportState
+  value object Loading : CustomReportState
 
-  data object NotFound : CustomReportState
+  value object NotFound : CustomReportState
 
   // The draft is null when the saved report can't be read, so it can't be edited either. It keeps
   // its changes after the editor closes, until they're reverted. The preview is null until the
@@ -30,7 +30,7 @@ sealed interface CustomReportState {
 
 // What the editor picks categories, tags and filters from
 @Immutable
-data class CustomReportEditorData(
+value class CustomReportEditorData(
   val query: QueryEditorData,
   val categories: ImmutableList<CategoryGroupChoice>,
   // The visible tags a split by tag can be scoped to, by name

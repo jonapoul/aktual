@@ -519,7 +519,7 @@ private fun PreviewCalendarChart(
     }
   }
 
-private data class CalendarChartParams(val data: CalendarData, val compact: Boolean)
+private value class CalendarChartParams(val data: CalendarData, val compact: Boolean)
 
 private class CalendarChartProvider :
   ColorParamsProvider<CalendarChartParams>(
@@ -540,7 +540,7 @@ private fun PreviewMonthHeader(
     }
   }
 
-private data class MonthHeaderParams(val month: CalendarMonth, val compact: Boolean)
+private value class MonthHeaderParams(val month: CalendarMonth, val compact: Boolean)
 
 private class MonthHeaderProvider :
   ColorParamsProvider<MonthHeaderParams>(
@@ -559,7 +559,7 @@ private fun PreviewCalendarSummary(
     }
   }
 
-private data class CalendarSummaryParams(val data: CalendarData, val compact: Boolean)
+private value class CalendarSummaryParams(val data: CalendarData, val compact: Boolean)
 
 private class CalendarSummaryProvider :
   ColorParamsProvider<CalendarSummaryParams>(
@@ -585,7 +585,7 @@ private fun PreviewDayButton(
     }
   }
 
-private data class DayButtonParams(
+private value class DayButtonParams(
   val day: CalendarDay,
   val month: CalendarMonth,
   val size: Dp = 100.dp,
@@ -616,7 +616,7 @@ private fun PreviewCalendarMonth(
     }
   }
 
-private data class CalendarMonthParams(
+private value class CalendarMonthParams(
   val month: CalendarMonth,
   val compact: Boolean,
   val isPrivacyEnabled: Boolean = false,

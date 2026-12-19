@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
-data class PayeeLocationSort(val field: Field, val direction: SortDirection) {
+value class PayeeLocationSort(val field: Field, val direction: SortDirection) {
   companion object {
     val Default = PayeeLocationSort(Field.Default, SortDirection.Default)
   }

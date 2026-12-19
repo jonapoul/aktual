@@ -890,7 +890,7 @@ internal constructor(
     )
   }
 
-  private data class Saved(val details: TransactionDetails, val draft: TransactionDraft) {
+  private value class Saved(val details: TransactionDetails, val draft: TransactionDraft) {
     val fields: TransactionFields
       get() = draft.fields
 
@@ -901,13 +901,13 @@ internal constructor(
   }
 
   // Where a saved transaction would sit among its account's
-  private data class BalancePosition(
+  private value class BalancePosition(
     val id: TransactionId,
     val account: AccountId,
     val date: LocalDate,
   )
 
-  private data class BalanceBefore(val position: BalancePosition, val amount: Amount)
+  private value class BalanceBefore(val position: BalancePosition, val amount: Amount)
 
   private companion object {
     const val TAG = "EditTransactionViewModel"

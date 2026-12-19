@@ -52,9 +52,9 @@ internal fun PieChart(slices: ImmutableList<PieSlice>, modifier: Modifier = Modi
 }
 
 /** [key] matches slices across updates so the chart can animate between them */
-@Immutable internal data class PieSlice(val key: Any, val value: Float, val color: Color)
+@Immutable internal value class PieSlice(val key: Any, val value: Float, val color: Color)
 
-@Immutable private data class Arc(val key: Any, val fraction: Float, val color: Color)
+@Immutable private value class Arc(val key: Any, val fraction: Float, val color: Color)
 
 private fun List<PieSlice>.toArcs(): List<Arc> {
   val total = sumOf { it.value.toDouble() }.toFloat()

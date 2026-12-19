@@ -10,7 +10,7 @@ internal sealed interface PickerAction : ThemeSettingsAction
 
 internal sealed interface CatalogAction : ThemeSettingsAction
 
-internal data object NavBack : ThemeSettingsAction
+internal value object NavBack : ThemeSettingsAction
 
 @JvmInline internal value class InspectTheme(val id: ThemeId) : ThemeSettingsAction
 
@@ -20,25 +20,25 @@ internal data object NavBack : ThemeSettingsAction
 
 @JvmInline internal value class ShowPicker(val picker: PickerType) : PickerAction
 
-internal data object DismissPicker : PickerAction
+internal value object DismissPicker : PickerAction
 
 @JvmInline internal value class PickTheme(val id: ThemeId) : PickerAction
 
-internal data object RefreshCatalog : CatalogAction
+internal value object RefreshCatalog : CatalogAction
 
 @JvmInline internal value class SelectCatalogTheme(val summary: CustomThemeSummary) : CatalogAction
 
 @JvmInline internal value class InspectCatalogTheme(val summary: CustomThemeSummary) : CatalogAction
 
-internal data object ShowCatalogOptions : CatalogAction
+internal value object ShowCatalogOptions : CatalogAction
 
-internal data object DismissCatalogOptions : CatalogAction
+internal value object DismissCatalogOptions : CatalogAction
 
 @JvmInline internal value class SetCatalogOptions(val options: CatalogOptions) : CatalogAction
 
 @JvmInline internal value class ShowDownloadFailure(val failure: DownloadFailure) : CatalogAction
 
-internal data object DismissDownloadFailure : CatalogAction
+internal value object DismissDownloadFailure : CatalogAction
 
 internal enum class PickerType {
   LightTheme,

@@ -7,15 +7,15 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
 sealed interface LicensesState {
-  data object Loading : LicensesState
+  value object Loading : LicensesState
 
   /** [query] is the trimmed search the [artifacts] were filtered by, empty when not searching */
   data class Loaded(val artifacts: ImmutableList<ArtifactDetail>, val query: String = "") :
     LicensesState
 
-  data object NoneFound : LicensesState
+  value object NoneFound : LicensesState
 
-  data class Failure(val errorMessage: String) : LicensesState
+  value class Failure(val errorMessage: String) : LicensesState
 }
 
 enum class LicenseSorting {

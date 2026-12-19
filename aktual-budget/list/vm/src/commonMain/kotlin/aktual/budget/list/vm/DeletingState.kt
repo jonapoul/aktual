@@ -4,8 +4,8 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface DeletingState {
-  data object Inactive : DeletingState
+  value object Inactive : DeletingState
 
-  data class Active(val deletingLocal: Boolean = false, val deletingRemote: Boolean = false) :
+  value class Active(val deletingLocal: Boolean = false, val deletingRemote: Boolean = false) :
     DeletingState
 }

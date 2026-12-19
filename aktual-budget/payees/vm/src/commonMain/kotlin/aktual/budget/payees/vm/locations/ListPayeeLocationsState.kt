@@ -5,9 +5,9 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface ListPayeeLocationsState {
-  data object Loading : ListPayeeLocationsState
+  value object Loading : ListPayeeLocationsState
 
-  data object Empty : ListPayeeLocationsState
+  value object Empty : ListPayeeLocationsState
 
   @JvmInline value class Failure(val cause: String?) : ListPayeeLocationsState
 

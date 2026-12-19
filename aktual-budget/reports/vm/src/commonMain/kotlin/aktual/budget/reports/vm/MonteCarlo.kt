@@ -23,7 +23,7 @@ private const val TAX_ITERATIONS = 40
 private const val TAX_CONVERGENCE = 1e-7
 internal const val DEFAULT_SIMULATION_SEED = 1234
 
-internal data class McPercentileBand(
+internal value class McPercentileBand(
   // 0 = starting point, 1..horizonYears = end of that year
   val year: Int,
   val p5: Long,
@@ -144,7 +144,7 @@ internal fun rankSimulationsWorstFirst(
 @Suppress("UseDataClass")
 private class Schedule(val flatByYear: Array<DoubleArray>, val adjustedByYear: Array<DoubleArray>)
 
-private data class YearFlows(
+private value class YearFlows(
   val grossIncome: Double,
   val incomeTax: Double,
   val taxableIncomeBase: Double,

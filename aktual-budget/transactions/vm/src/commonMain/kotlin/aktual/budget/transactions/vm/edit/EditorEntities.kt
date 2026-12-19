@@ -14,7 +14,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
 // What the editor knows of the budget's accounts, payees and categories
-internal data class EditorEntities(
+internal value class EditorEntities(
   val options: TransactionOptions,
   val payeeNames: Map<PayeeId, String>,
   val categoryNames: Map<CategoryId, String>,

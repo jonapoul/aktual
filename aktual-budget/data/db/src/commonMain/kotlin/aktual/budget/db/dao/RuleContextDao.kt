@@ -64,7 +64,7 @@ class RuleContextDao(database: BudgetDatabase) {
   fun observeCompletedScheduleRuleChanges(): Flow<Unit> =
     queries.ruleCompletedScheduleRules().asFlow().map {}
 
-  data class PayeeRow(val id: PayeeId, val name: String?, val tombstone: Boolean)
+  value class PayeeRow(val id: PayeeId, val name: String?, val tombstone: Boolean)
 
-  data class AccountRow(val id: AccountId, val offBudget: Boolean, val group: AccountGroupId?)
+  value class AccountRow(val id: AccountId, val offBudget: Boolean, val group: AccountGroupId?)
 }

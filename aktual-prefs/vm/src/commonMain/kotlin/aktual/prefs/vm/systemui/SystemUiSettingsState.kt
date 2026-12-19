@@ -7,7 +7,7 @@ import aktual.prefs.vm.ListPreference
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class SystemUiSettingsState(
+value class SystemUiSettingsState(
   val showStatusBar: BooleanPreference,
   val startTab: ListPreference<BudgetTab>,
   val rowActions: ListPreference<RowActions>,

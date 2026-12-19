@@ -5,25 +5,25 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface TransactionsEvent {
-  data object AccountDeleted : TransactionsEvent
+  value object AccountDeleted : TransactionsEvent
 
   // Deleted, but its GoCardless bank login couldn't be removed from the server
-  data object AccountDeletedBankLoginKept : TransactionsEvent
+  value object AccountDeletedBankLoginKept : TransactionsEvent
 
-  data object DeleteAccountFailed : TransactionsEvent
+  value object DeleteAccountFailed : TransactionsEvent
 
   @JvmInline value class TransactionDeleted(val undo: TransactionUndo) : TransactionsEvent
 
-  data object DeleteTransactionFailed : TransactionsEvent
+  value object DeleteTransactionFailed : TransactionsEvent
 
-  data object RestoreTransactionFailed : TransactionsEvent
+  value object RestoreTransactionFailed : TransactionsEvent
 
-  data object ReconcileFailed : TransactionsEvent
+  value object ReconcileFailed : TransactionsEvent
 
   @JvmInline value class FilterNameTaken(val name: String) : TransactionsEvent
 
   // Another saved filter, named [name], already has the same conditions
   @JvmInline value class FilterConditionsTaken(val name: String) : TransactionsEvent
 
-  data object SaveFilterFailed : TransactionsEvent
+  value object SaveFilterFailed : TransactionsEvent
 }

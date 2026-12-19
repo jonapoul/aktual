@@ -179,7 +179,7 @@ private fun PreviewListPreferenceItem(
     )
   }
 
-private data class ListPreferenceItemParams(
+private value class ListPreferenceItemParams(
   val value: PreviewOption = OptionA,
   val options: ImmutableList<PreviewOption> = PreviewOption.entries.toImmutableList(),
   val title: String,

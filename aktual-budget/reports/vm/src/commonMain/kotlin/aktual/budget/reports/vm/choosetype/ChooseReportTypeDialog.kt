@@ -4,5 +4,5 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface ChooseReportTypeDialog {
-  data object UnsupportedType : ChooseReportTypeDialog
+  value object UnsupportedType : ChooseReportTypeDialog
 }

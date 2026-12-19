@@ -24,7 +24,6 @@ import app.cash.burst.InterceptTest
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
-import assertk.assertions.isDataClassEqualTo
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
@@ -223,7 +222,7 @@ class SyncApiTest {
 
     // then
     assertThat(response)
-      .isDataClassEqualTo(
+      .isEqualTo(
         GetUserKeyResponse.Failure(reason = Unauthorized, details = "token-not-found"),
       )
   }
@@ -238,7 +237,7 @@ class SyncApiTest {
 
     // then
     assertThat(response)
-      .isDataClassEqualTo(
+      .isEqualTo(
         GetUserFileInfoResponse.Success(
           data =
             UserFile(
@@ -275,7 +274,7 @@ class SyncApiTest {
       }
 
     // then
-    assertThat(response).isDataClassEqualTo(GetUserFileInfoResponse.Failure(FileNotFound))
+    assertThat(response).isEqualTo(GetUserFileInfoResponse.Failure(FileNotFound))
   }
 
   @Test
@@ -296,7 +295,7 @@ class SyncApiTest {
 
     // then
     assertThat(response)
-      .isDataClassEqualTo(
+      .isEqualTo(
         GetUserFileInfoResponse.Failure(Unauthorized, details = "token-not-found"),
       )
   }

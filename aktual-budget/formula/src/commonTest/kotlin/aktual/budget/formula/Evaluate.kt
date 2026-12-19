@@ -25,7 +25,7 @@ internal suspend fun evaluateWithWarnings(
 ): FormulaResult =
   FormulaEvaluator(TestCalendar(TODAY, NOW), data, format).evaluate(formula, variables)
 
-internal data class FakeQuery(
+internal value class FakeQuery(
   val sum: Long = 0,
   val count: Long = 0,
   val categories: List<String> = emptyList(),

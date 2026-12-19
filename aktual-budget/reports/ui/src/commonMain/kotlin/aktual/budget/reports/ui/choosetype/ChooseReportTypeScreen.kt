@@ -274,7 +274,7 @@ private fun PreviewChooseReportTypeScaffold(
     ChooseReportTypeScaffold(types = WidgetType.known, dialog = dialog, onAction = {})
   }
 
-private data class ChooseReportTypeScaffoldParams(val dialog: ChooseReportTypeDialog?)
+private value class ChooseReportTypeScaffoldParams(val dialog: ChooseReportTypeDialog?)
 
 private class ChooseReportTypeScaffoldParameters :
   ColorParamsProvider<ChooseReportTypeScaffoldParams>(

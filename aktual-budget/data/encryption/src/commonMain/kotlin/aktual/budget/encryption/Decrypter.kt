@@ -17,19 +17,19 @@ fun interface BufferDecrypter {
 sealed interface DecryptResult {
   sealed interface Success : DecryptResult
 
-  data class DecryptedBuffer(val buffer: Buffer) : Success
+  value class DecryptedBuffer(val buffer: Buffer) : Success
 
-  data class DecryptedFile(val path: Path) : Success
+  value class DecryptedFile(val path: Path) : Success
 
-  data class NotNeeded(val path: Path) : Success
+  value class NotNeeded(val path: Path) : Success
 
   sealed interface Failure : DecryptResult
 
-  data object FailedFetchingKey : Failure
+  value object FailedFetchingKey : Failure
 
-  data object MissingKey : Failure
+  value object MissingKey : Failure
 
-  data class UnknownAlgorithm(val algorithm: String) : Failure
+  value class UnknownAlgorithm(val algorithm: String) : Failure
 
-  data class OtherFailure(val message: String) : Failure
+  value class OtherFailure(val message: String) : Failure
 }

@@ -194,7 +194,7 @@ private fun calculateNetFlow(data: CashFlowData): Amount {
   return total
 }
 
-private data class SummaryData(
+private value class SummaryData(
   val income: Amount,
   val expenses: Amount,
   val transfers: Amount,
@@ -323,7 +323,7 @@ private fun PreviewCashFlowChart(
     }
   }
 
-private data class CashFlowChartParams(
+private value class CashFlowChartParams(
   val data: CashFlowData,
   val compact: Boolean,
   val isPrivacyEnabled: Boolean = false,

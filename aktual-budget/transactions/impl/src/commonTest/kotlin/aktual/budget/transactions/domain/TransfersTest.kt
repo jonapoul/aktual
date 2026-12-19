@@ -408,7 +408,7 @@ internal class TransfersTest {
     assertThat(ids.map { row(it) }).isEqualTo(before)
   }
 
-  private data class TransferPayees(val one: PayeeId, val two: PayeeId, val three: PayeeId)
+  private value class TransferPayees(val one: PayeeId, val two: PayeeId, val three: PayeeId)
 
   // Two on budget accounts and an off budget one, each with its transfer payee
   private suspend fun WriterTestScope.prepareDatabase(): TransferPayees {

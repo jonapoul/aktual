@@ -25,7 +25,7 @@ internal fun releasingOverscrollFactory(): OverscrollFactory? {
   return ReleasingOverscrollFactory(default)
 }
 
-private data class ReleasingOverscrollFactory(private val delegate: OverscrollFactory) :
+private value class ReleasingOverscrollFactory(private val delegate: OverscrollFactory) :
   OverscrollFactory {
   override fun createOverscrollEffect(): OverscrollEffect =
     ReleasingOverscrollEffect(delegate.createOverscrollEffect())

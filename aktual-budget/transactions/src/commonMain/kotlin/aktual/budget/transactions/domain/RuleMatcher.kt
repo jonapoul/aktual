@@ -22,7 +22,7 @@ interface RuleMatcher {
   suspend fun apply(rule: TransactionRule, selected: Set<TransactionId>): Int
 }
 
-data class RuleMatches(
+value class RuleMatches(
   // Newest first
   val matches: List<RuleMatch>,
   // The names of the payees, categories and accounts before and after, by id

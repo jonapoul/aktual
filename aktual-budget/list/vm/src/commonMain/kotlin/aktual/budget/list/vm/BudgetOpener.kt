@@ -77,10 +77,10 @@ internal class BudgetOpener(
 }
 
 internal sealed interface CreateResult {
-  data object Failed : CreateResult
+  value object Failed : CreateResult
 
   @JvmInline value class Created(val id: BudgetId) : CreateResult
 
   // It stays local-only, like upstream, but the user should know before it opens
-  data class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateResult
+  value class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateResult
 }

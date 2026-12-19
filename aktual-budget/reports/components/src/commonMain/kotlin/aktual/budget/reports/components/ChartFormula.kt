@@ -198,7 +198,7 @@ private fun PreviewFormulaChart(
     }
   }
 
-private data class FormulaChartParams(val data: FormulaData)
+private value class FormulaChartParams(val data: FormulaData)
 
 private class FormulaChartProvider :
   ColorParamsProvider<FormulaChartParams>(

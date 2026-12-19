@@ -58,11 +58,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
-private data class Chip(val start: Int, val end: Int, val background: Color, val tag: TagId?)
+private value class Chip(val start: Int, val end: Int, val background: Color, val tag: TagId?)
 
-@Immutable private data class TaggedText(val text: AnnotatedString, val chips: List<Chip>)
+@Immutable private value class TaggedText(val text: AnnotatedString, val chips: List<Chip>)
 
-@Immutable private data class MeasuredText(val layout: TextLayoutResult, val chips: List<Chip>)
+@Immutable private value class MeasuredText(val layout: TextLayoutResult, val chips: List<Chip>)
 
 // As upstream's NotesTagFormatter, each #tag shows as a chip in its tag's color
 @Composable

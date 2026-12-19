@@ -13,7 +13,7 @@ enum class TransferDirection {
 
 // On a transfer, payee is the name of the other account
 @Immutable
-data class RecentTransaction(
+value class RecentTransaction(
   val id: TransactionId,
   val date: LocalDate,
   val payee: String?,

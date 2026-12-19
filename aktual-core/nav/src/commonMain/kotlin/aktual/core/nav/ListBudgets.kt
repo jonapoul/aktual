@@ -9,4 +9,4 @@ class ListBudgetsNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.replaceAll(ListBudgetsNavRoute)
 }
 
-@Serializable data object ListBudgetsNavRoute : NavKey
+@Serializable value object ListBudgetsNavRoute : NavKey

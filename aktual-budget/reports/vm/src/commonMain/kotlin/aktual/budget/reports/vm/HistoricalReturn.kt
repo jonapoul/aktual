@@ -5,7 +5,7 @@ package aktual.budget.reports.vm
 // Historical annual nominal US returns, 1928-2025. stocks = S&P 500 total return, bonds = US
 // 10-year Treasury total return, cash = 3-month T-bill, inflation = CPI-U annual average. Sources:
 // Aswath Damodaran (NYU Stern) for returns, BLS CPI-U for inflation
-internal data class HistoricalReturn(
+internal value class HistoricalReturn(
   val year: Int,
   val stocks: Double,
   val bonds: Double,

@@ -19,9 +19,9 @@ import kotlin.math.sqrt
 // Ported from upstream's themes/source/derive.ts, with culori's colour maths, so custom themes get
 // the same accent and status colours upstream works out for them
 
-internal data class Surfaces(val surface: Color, val page: Color, val mobilePage: Color)
+internal value class Surfaces(val surface: Color, val page: Color, val mobilePage: Color)
 
-internal data class AccentSet(
+internal value class AccentSet(
   val accent: Color,
   val accentContrast: Color,
   val accentHover: Color,
@@ -31,7 +31,7 @@ internal data class AccentSet(
   val accentSubtleText: Color,
 )
 
-internal data class StatusSet(
+internal value class StatusSet(
   val fill: Color,
   val fillSubtle: Color,
   val text: Color,
@@ -118,7 +118,7 @@ internal fun pickContrast(fill: Color): Color {
   return if (onWhite >= contrast(Black, fill)) White else Black
 }
 
-private data class ContrastGoal(val backgrounds: List<Color>, val target: Double)
+private value class ContrastGoal(val backgrounds: List<Color>, val target: Double)
 
 private class Search(val target: Double, val luminances: List<Double>, start: Color) {
   var found: Color? = null
@@ -197,7 +197,7 @@ private fun mix(from: Color, to: Color, weight: Double): Color {
     .toColor()
 }
 
-private data class Rgb(val r: Double, val g: Double, val b: Double) {
+private value class Rgb(val r: Double, val g: Double, val b: Double) {
   val displayable: Boolean
     get() = r in 0.0..1.0 && g in 0.0..1.0 && b in 0.0..1.0
 

@@ -18,7 +18,7 @@ internal enum class ArgType {
   Range,
 }
 
-internal data class Param(
+internal value class Param(
   val type: ArgType,
   val optional: Boolean = false,
   val default: FormulaValue? = null,

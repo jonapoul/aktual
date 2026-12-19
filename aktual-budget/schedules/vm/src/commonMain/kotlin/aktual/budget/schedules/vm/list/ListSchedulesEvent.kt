@@ -18,7 +18,7 @@ sealed interface ListSchedulesEvent {
 
   @JvmInline value class RestartFailed(val schedule: Schedule) : ListSchedulesEvent
 
-  data class Posted(val schedule: Schedule, val posted: PostedSchedule) : ListSchedulesEvent
+  value class Posted(val schedule: Schedule, val posted: PostedSchedule) : ListSchedulesEvent
 
   @JvmInline value class PostFailed(val schedule: Schedule) : ListSchedulesEvent
 

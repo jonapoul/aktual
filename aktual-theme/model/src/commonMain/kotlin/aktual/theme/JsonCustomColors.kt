@@ -886,8 +886,9 @@ data class JsonCustomColors(
     get() = settings.settingsNavItemTextSelected
 }
 
+@Suppress("LongParameterList")
 @Serializable
-data class PageColors(
+value class PageColors(
   @SerialName("pageBackground") val pageBackground: Color,
   @SerialName("pageBackgroundTopLeft") val pageBackgroundTopLeft: Color,
   @SerialName("pageBackgroundBottomRight") val pageBackgroundBottomRight: Color,
@@ -909,8 +910,9 @@ data class PageColors(
   @SerialName("cardShadow") val cardShadow: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class TableColors(
+value class TableColors(
   @SerialName("tableBackground") val tableBackground: Color,
   @SerialName("tableRowBackgroundAlternate") val tableRowBackgroundAlternate: Color,
   @SerialName("tableRowBackgroundHover") val tableRowBackgroundHover: Color,
@@ -932,8 +934,9 @@ data class TableColors(
   @SerialName("tableRowHeaderText") val tableRowHeaderText: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class NavigationColors(
+value class NavigationColors(
   @SerialName("sidebarBackground") val sidebarBackground: Color,
   @SerialName("sidebarItemBackgroundPending") val sidebarItemBackgroundPending: Color,
   @SerialName("sidebarItemBackgroundPositive") val sidebarItemBackgroundPositive: Color,
@@ -987,8 +990,9 @@ data class NavigationColors(
   @SerialName("menuAutoCompleteItemText") val menuAutoCompleteItemText: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class ModalMobileColors(
+value class ModalMobileColors(
   @SerialName("modalBackground") val modalBackground: Color,
   @SerialName("modalBorder") val modalBorder: Color,
   @SerialName("mobileHeaderBackground") val mobileHeaderBackground: Color,
@@ -1008,8 +1012,9 @@ data class ModalMobileColors(
   @SerialName("markdownLight") val markdownLight: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class ButtonColors(
+value class ButtonColors(
   @SerialName("buttonMenuText") val buttonMenuText: Color,
   @SerialName("buttonMenuTextHover") val buttonMenuTextHover: Color,
   @SerialName("buttonMenuBackground") val buttonMenuBackground: Color,
@@ -1057,8 +1062,9 @@ data class ButtonColors(
   @SerialName("calendarSelectedText") val calendarSelectedText: Color = buttonPrimaryText,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class StatusColors(
+value class StatusColors(
   @SerialName("noticeBackground") val noticeBackground: Color,
   @SerialName("noticeBackgroundLight") val noticeBackgroundLight: Color,
   @SerialName("noticeText") val noticeText: Color,
@@ -1080,8 +1086,9 @@ data class StatusColors(
   @SerialName("upcomingText") val upcomingText: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class FormColors(
+value class FormColors(
   @SerialName("formLabelText") val formLabelText: Color,
   @SerialName("formLabelBackground") val formLabelBackground: Color,
   @SerialName("formInputBackground") val formInputBackground: Color,
@@ -1104,8 +1111,9 @@ data class FormColors(
   @SerialName("checkboxToggleDisabled") val checkboxToggleDisabled: Color,
 )
 
+@Suppress("LongParameterList")
 @Serializable
-data class MiscColors(
+value class MiscColors(
   @SerialName("pillBackground") val pillBackground: Color,
   @SerialName("pillBackgroundLight") val pillBackgroundLight: Color,
   @SerialName("pillText") val pillText: Color,
@@ -1151,7 +1159,7 @@ data class MiscColors(
 )
 
 @Serializable
-data class ChartQualColors(
+value class ChartQualColors(
   @SerialName("chartQual1") val chartQual1: Color,
   @SerialName("chartQual2") val chartQual2: Color,
   @SerialName("chartQual3") val chartQual3: Color,
@@ -1164,7 +1172,7 @@ data class ChartQualColors(
 )
 
 @Serializable
-data class SettingsColors(
+value class SettingsColors(
   @SerialName("settingsCardBackground") val settingsCardBackground: Color,
   @SerialName("settingsCardBorder") val settingsCardBorder: Color,
   @SerialName("settingsCardText") val settingsCardText: Color,
@@ -1177,7 +1185,7 @@ data class SettingsColors(
 )
 
 @Serializable
-data class AccentColors(
+value class AccentColors(
   @SerialName("accent") val accent: Color,
   @SerialName("accentContrast") val accentContrast: Color,
   @SerialName("accentHover") val accentHover: Color,
@@ -1188,7 +1196,7 @@ data class AccentColors(
 )
 
 @Serializable
-data class BaseColors(
+value class BaseColors(
   @SerialName("backgroundPage") val backgroundPage: Color,
   @SerialName("background") val background: Color,
   @SerialName("backgroundRaised") val backgroundRaised: Color,
@@ -1202,7 +1210,7 @@ data class BaseColors(
 )
 
 @Serializable
-data class StatusBaseColors(
+value class StatusBaseColors(
   @SerialName("success") val success: Color,
   @SerialName("warning") val warning: Color,
   @SerialName("error") val error: Color,

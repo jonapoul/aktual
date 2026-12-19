@@ -9,7 +9,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 
 @Immutable
-data class ThemeSettingsState(
+value class ThemeSettingsState(
   val useSystemDefault: BooleanPreference,
   val lightTheme: SystemThemePicker,
   val darkTheme: SystemThemePicker,
@@ -25,7 +25,7 @@ data class ThemeSettingsState(
 )
 
 @Immutable
-data class ThemePreview(
+value class ThemePreview(
   val id: ThemeId,
   val mode: ThemePreviewMode,
   // Null until the theme has been downloaded and read from disk
@@ -38,11 +38,11 @@ enum class ThemePreviewMode {
   Night,
 }
 
-@Immutable data class LocalTheme(val id: ThemeId, val name: String, val swatch: ThemeSwatch)
+@Immutable value class LocalTheme(val id: ThemeId, val name: String, val swatch: ThemeSwatch)
 
 // A few colours that tell themes apart at a glance
 @Immutable
-data class ThemeSwatch(
+value class ThemeSwatch(
   val background: Color,
   val text: Color,
   val surface: Color,

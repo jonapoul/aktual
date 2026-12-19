@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TransactionError(
+value class TransactionError(
   @SerialName("difference") val difference: Int,
   @SerialName("type") val type: Type = SplitTransactionError,
   @SerialName("version") val version: Int,

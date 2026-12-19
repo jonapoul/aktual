@@ -6,19 +6,19 @@ sealed interface BankSyncSummary {
   // What the snackbar links to, when the sync added anything that's still there
   val linked: LinkedTransactions?
 
-  data class Synced(
+  value class Synced(
     val name: String?,
     val added: Int,
     val updated: Int,
     override val linked: LinkedTransactions? = null,
   ) : BankSyncSummary
 
-  data class Failed(val name: String?) : BankSyncSummary {
+  value class Failed(val name: String?) : BankSyncSummary {
     override val linked: LinkedTransactions?
       get() = null
   }
 
-  data class Several(
+  value class Several(
     val synced: Int,
     val failed: Int,
     val added: Int,
@@ -66,4 +66,4 @@ sealed interface BankSyncSummary {
 }
 
 // The newest of a sync's added transactions, of total that are still there
-data class LinkedTransactions(val ids: List<TransactionId>, val total: Int)
+value class LinkedTransactions(val ids: List<TransactionId>, val total: Int)

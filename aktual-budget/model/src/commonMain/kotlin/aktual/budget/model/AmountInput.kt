@@ -105,9 +105,9 @@ fun parsePastedAmount(text: String): Amount? {
 fun Amount.toSignedInputText(): String = if (this < Zero) "-${toInputText()}" else toInputText()
 
 private sealed interface Token {
-  data class Number(val value: Double) : Token
+  value class Number(val value: Double) : Token
 
-  data class Operator(val symbol: Char) : Token
+  value class Operator(val symbol: Char) : Token
 }
 
 private fun tokenise(text: String, format: NumberFormat?): List<Token>? {

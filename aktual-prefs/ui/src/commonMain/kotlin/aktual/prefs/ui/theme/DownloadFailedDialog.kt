@@ -30,7 +30,7 @@ internal fun DownloadFailedDialog(
   )
 }
 
-@Immutable internal data class DownloadFailure(val name: String, val reason: String)
+@Immutable internal value class DownloadFailure(val name: String, val reason: String)
 
 @Composable
 private fun DownloadFailedDialogContent(

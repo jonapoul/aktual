@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
-data class ScheduleSort(val field: Field, val direction: SortDirection) {
+value class ScheduleSort(val field: Field, val direction: SortDirection) {
   companion object {
     val Default = ScheduleSort(Field.Default, SortDirection.Default)
   }

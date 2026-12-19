@@ -121,7 +121,7 @@ class IncrementalSyncerTest {
       syncDao = syncDao,
     )
 
-  private data class Request(val since: Timestamp, val messages: List<Message>)
+  private value class Request(val since: Timestamp, val messages: List<Message>)
 
   @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
   private class TestMetadata(initial: DbMetadata) :

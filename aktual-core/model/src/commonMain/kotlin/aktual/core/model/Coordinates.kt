@@ -7,7 +7,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 @Immutable
-data class Coordinates(val latitude: Double, val longitude: Double) {
+value class Coordinates(val latitude: Double, val longitude: Double) {
   init {
     require(latitude in -MAX_LATITUDE..MAX_LATITUDE) { "Invalid latitude $latitude" }
     require(longitude in -MAX_LONGITUDE..MAX_LONGITUDE) { "Invalid longitude $longitude" }

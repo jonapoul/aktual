@@ -32,7 +32,7 @@ internal class FakeApiKeysApi : ApiKeysApi {
     return revokeResponse
   }
 
-  data class Created(
+  value class Created(
     val name: String,
     val budgets: List<BudgetId>,
     val permissions: List<ApiKeyPermission>,

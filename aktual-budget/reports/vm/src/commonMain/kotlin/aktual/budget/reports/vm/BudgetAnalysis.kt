@@ -74,7 +74,7 @@ internal data class BudgetAnalysisParams(
 // ones only with rollover overspending on. Otherwise they're reset, and show as next month's
 // overspending adjustment. On tracking budgets any balance only carries over with carryover on,
 // otherwise it's reset with no adjustment. Follows upstream's unmerged actualbudget/actual#8751
-private data class MonthTotals(
+private value class MonthTotals(
   val budgeted: Amount,
   val spent: Amount,
   val carryover: Amount,

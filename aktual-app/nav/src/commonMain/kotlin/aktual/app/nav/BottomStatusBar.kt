@@ -252,7 +252,7 @@ private fun PreviewBottomBar(
     )
   }
 
-private data class BottomBarParams(
+private value class BottomBarParams(
   val state: PingState,
   val syncState: SyncState = Inactive,
   val budgetName: String? = null,
