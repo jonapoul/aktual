@@ -10,7 +10,7 @@ import aktual.test.TestCoroutineContexts
 import aktual.test.getResourceAsStream
 import aktual.test.standardDispatcher
 import assertk.assertThat
-import assertk.assertions.isDataClassEqualTo
+import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -70,7 +70,7 @@ class LicensesRepositoryTest {
       )
 
     assertThat(state)
-      .isDataClassEqualTo(
+      .isEqualTo(
         LicensesLoadState.Success(
           libraries =
             listOf(
