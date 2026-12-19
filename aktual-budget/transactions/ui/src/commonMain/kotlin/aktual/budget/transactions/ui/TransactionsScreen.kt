@@ -505,7 +505,12 @@ private fun AnimatedFilterChips(
     enter = expandVertically() + fadeIn(),
     exit = shrinkVertically() + fadeOut(),
   ) {
-    TransactionFilterChips(search.conditions, conditionEntities, savedFilters, onAction)
+    TransactionFilterChips(
+      conditions = search.conditions,
+      entities = conditionEntities,
+      saved = savedFilters,
+      onAction = onAction,
+    )
   }
 
 @Composable
