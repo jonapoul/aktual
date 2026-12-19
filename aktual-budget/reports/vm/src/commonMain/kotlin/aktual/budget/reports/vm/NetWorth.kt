@@ -19,7 +19,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
 // One account's change in a period, or its balance before the range when period is null
-internal data class NetWorthRow(
+internal value class NetWorthRow(
   val account: AccountId,
   val name: String?,
   val period: LocalDate?,

@@ -9,9 +9,9 @@ import kotlinx.serialization.Serializable
  */
 sealed interface LoginMethodsResponse {
   @Serializable
-  data class Success(@SerialName("methods") val methods: List<AvailableLoginMethod>) :
+  value class Success(@SerialName("methods") val methods: List<AvailableLoginMethod>) :
     LoginMethodsResponse
 
   @Serializable
-  data class Failure(@SerialName("reason") val reason: FailureReason) : LoginMethodsResponse
+  value class Failure(@SerialName("reason") val reason: FailureReason) : LoginMethodsResponse
 }

@@ -15,7 +15,7 @@ sealed interface ReportDate {
   }
 
   /** Like "2023-11-01" */
-  data class Date(override val date: LocalDate) : ReportDate {
+  value class Date(override val date: LocalDate) : ReportDate {
     override fun toString() = date.toString()
   }
 

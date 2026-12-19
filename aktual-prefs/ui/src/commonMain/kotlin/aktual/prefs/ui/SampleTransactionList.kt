@@ -206,14 +206,14 @@ private fun SamplePayee.label(): String =
     Supermarket -> Strings.settingsSamplePayeeSupermarket
   }
 
-private data class SampleTransaction(
+private value class SampleTransaction(
   val payee: SamplePayee,
   val date: LocalDate,
   val amount: Amount,
   val parts: List<SamplePart> = emptyList(),
 )
 
-private data class SamplePart(val category: SampleCategory, val amount: Amount)
+private value class SamplePart(val category: SampleCategory, val amount: Amount)
 
 private fun sample(payee: SamplePayee, day: Int, amount: Double, vararg parts: SamplePart) =
   SampleTransaction(

@@ -3,7 +3,7 @@ package aktual.budget.budgeting.domain
 import aktual.budget.model.Template
 
 // Line numbers are indices into the note
-internal data class ParsedTemplateNote(
+internal value class ParsedTemplateNote(
   val templates: List<Template>,
   val directiveLines: List<Int>,
   val descriptionLines: List<Int>,

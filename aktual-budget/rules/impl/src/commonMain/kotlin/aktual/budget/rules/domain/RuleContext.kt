@@ -28,13 +28,13 @@ interface RuleContext {
   fun resolvePayee(name: String): PayeeId
 }
 
-data class RuleAccount(
+value class RuleAccount(
   val id: AccountId,
   val offBudget: Boolean,
   val group: AccountGroupId? = null,
 )
 
-data class RulePayee(val id: PayeeId, val name: String?, val tombstone: Boolean = false)
+value class RulePayee(val id: PayeeId, val name: String?, val tombstone: Boolean = false)
 
 /**
  * A [RuleContext] over a snapshot of the budget. Payees that [resolvePayee] has to create aren't

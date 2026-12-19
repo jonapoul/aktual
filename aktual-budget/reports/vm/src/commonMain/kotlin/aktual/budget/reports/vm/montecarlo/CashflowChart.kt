@@ -22,7 +22,7 @@ enum class CashflowSeriesKind {
 }
 
 // One stacked bar series. Labels are left to the UI: a user-given name, else a numbered fallback
-data class CashflowSeries(
+value class CashflowSeries(
   val kind: CashflowSeriesKind,
   // The pot, income stream, phase or contribution it belongs to, in configured order
   val index: Int,
@@ -32,7 +32,7 @@ data class CashflowSeries(
 )
 
 @Immutable
-data class CashflowYear(
+value class CashflowYear(
   val year: Int,
   val age: Int,
   // A synthetic year after the plan ran out: spending with no funding
@@ -54,7 +54,7 @@ enum class CashflowGroupKind {
 }
 
 // A headed section of the tooltip. Single-series groups (tax, saved) show only the heading row
-data class CashflowGroup(
+value class CashflowGroup(
   val kind: CashflowGroupKind,
   // Indices into the chart's combined series list
   val series: ImmutableList<Int>,
@@ -62,7 +62,7 @@ data class CashflowGroup(
 )
 
 @Immutable
-data class CashflowChart(
+value class CashflowChart(
   // Stacked above zero: pot withdrawals, then income streams
   val inflows: ImmutableList<CashflowSeries>,
   // Stacked below zero: planned spending by phase, tax, contributions, surplus savings, then

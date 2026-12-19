@@ -35,7 +35,7 @@ private fun <T> Set<T>.joinIds(value: (T) -> String) =
   joinToString(separator = ",", prefix = ",", postfix = ",", transform = value)
 
 // What getFilterRows keeps, where a null set or date keeps everything
-data class RowBounds(
+value class RowBounds(
   val from: LocalDate? = null,
   val to: LocalDate? = null,
   val accounts: Set<AccountId>? = null,
@@ -43,9 +43,10 @@ data class RowBounds(
   val payees: Set<PayeeId>? = null,
 )
 
-data class TransactionNotes(val id: TransactionId, val notes: String?, val parent: TransactionId?)
+value class TransactionNotes(val id: TransactionId, val notes: String?, val parent: TransactionId?)
 
-data class TransactionRow(
+@Suppress("LongParameterList")
+value class TransactionRow(
   val id: TransactionId,
   val date: LocalDate,
   val accountName: String?,
@@ -68,7 +69,7 @@ data class TransactionRow(
 )
 
 // One transaction as its detail screen shows it. parent is set on split children only
-data class TransactionDetail(
+value class TransactionDetail(
   val row: TransactionRow,
   val cleared: Boolean,
   val reconciled: Boolean,
@@ -80,25 +81,25 @@ data class TransactionDetail(
 )
 
 // What a split child's editor needs on top of its row
-data class ChildFields(val payee: PayeeId?, val category: CategoryId?, val sortOrder: Long?)
+value class ChildFields(val payee: PayeeId?, val category: CategoryId?, val sortOrder: Long?)
 
 // One page of the list, with the balance after each of its rows. top is the balance after its first
 // row, or after the row it would start at if it's empty
-data class TransactionPage(val rows: List<TransactionRow>, val balances: List<Long>, val top: Long)
+value class TransactionPage(val rows: List<TransactionRow>, val balances: List<Long>, val top: Long)
 
 // A balance carried from a neighbouring page, so a page's needn't be summed from the table again
 @Immutable
 sealed interface KnownBalance {
   // After the page's first row, for the page below another
-  data class Top(val balance: Long) : KnownBalance
+  value class Top(val balance: Long) : KnownBalance
 
   // After the row just below the page, for the page above another
-  data class Below(val balance: Long) : KnownBalance
+  value class Below(val balance: Long) : KnownBalance
 }
 
 // An account's totals of its cleared and uncleared transactions
 // toLock counts the cleared transactions that aren't locked yet
-@Immutable data class ClearedBalances(val cleared: Long, val uncleared: Long, val toLock: Long)
+@Immutable value class ClearedBalances(val cleared: Long, val uncleared: Long, val toLock: Long)
 
 @Suppress("TooManyFunctions") // One per query the transaction screens and writer need
 @Inject

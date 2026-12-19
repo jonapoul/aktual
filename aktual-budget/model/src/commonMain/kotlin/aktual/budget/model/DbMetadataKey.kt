@@ -13,7 +13,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Keys are equal by [name] alone, so separately-created keys find the same value. */
-@Suppress("UseDataClass") // a data class would compare the lambdas too
+@Suppress("UseDataClass") // a value class would compare the lambdas too
 class DbMetadataKey<T : Any>(
   val name: String,
   val decode: (JsonElement) -> T,

@@ -72,7 +72,7 @@ private fun PreviewBooleanPreferenceItem(
     )
   }
 
-private data class BooleanPreferenceItemParams(
+private value class BooleanPreferenceItemParams(
   val value: Boolean,
   val title: String,
   val subtitle: String?,

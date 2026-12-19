@@ -7,7 +7,7 @@ import aktual.prefs.vm.SliderPreference
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class BarSettingsState(
+value class BarSettingsState(
   val barEffect: ListPreference<BarEffect>,
   val blurRadius: SliderPreference,
   val blurAlpha: SliderPreference,

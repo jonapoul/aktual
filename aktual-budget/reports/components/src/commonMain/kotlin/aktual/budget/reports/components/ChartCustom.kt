@@ -265,7 +265,7 @@ private fun PreviewCustomChart(
     }
   }
 
-private data class CustomChartParams(
+private value class CustomChartParams(
   val data: CustomData,
   val compact: Boolean,
   val isPrivacyEnabled: Boolean = false,

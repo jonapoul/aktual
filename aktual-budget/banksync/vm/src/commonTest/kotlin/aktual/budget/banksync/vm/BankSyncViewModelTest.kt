@@ -281,7 +281,7 @@ class BankSyncViewModelTest {
     assertThat(ago(40.days)).isEqualTo(DaysAgo(days = 40))
   }
 
-  private data class TestContext(
+  private value class TestContext(
     val scope: TestScope,
     val database: BudgetDatabase,
     val driver: SqlDriver,

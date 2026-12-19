@@ -131,7 +131,7 @@ private fun PreviewSliderPreferenceItem(
     )
   }
 
-private data class SliderPreferenceItemParams(
+private value class SliderPreferenceItemParams(
   val value: Float,
   val range: ClosedFloatingPointRange<Float>,
   val title: String,

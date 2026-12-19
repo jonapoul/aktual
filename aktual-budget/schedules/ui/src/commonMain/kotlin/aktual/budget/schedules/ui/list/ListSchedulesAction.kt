@@ -6,15 +6,15 @@ import aktual.budget.schedules.domain.Schedule
 
 internal sealed interface ListSchedulesAction
 
-internal data object Retry : ListSchedulesAction
+internal value object Retry : ListSchedulesAction
 
-internal data object CreateNew : ListSchedulesAction
+internal value object CreateNew : ListSchedulesAction
 
 @JvmInline internal value class Open(val id: ScheduleId) : ListSchedulesAction
 
-internal data object OpenSearch : ListSchedulesAction
+internal value object OpenSearch : ListSchedulesAction
 
-internal data object CloseSearch : ListSchedulesAction
+internal value object CloseSearch : ListSchedulesAction
 
 @JvmInline internal value class SetQuery(val query: String) : ListSchedulesAction
 

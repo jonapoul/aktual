@@ -9,13 +9,13 @@ import kotlinx.serialization.Serializable
  * https://github.com/actualbudget/actual/blob/master/packages/sync-server/src/app-account.js#L49-L63
  */
 sealed interface NeedsBootstrapResponse {
-  @Serializable data class Success(@SerialName("data") val data: Data) : NeedsBootstrapResponse
+  @Serializable value class Success(@SerialName("data") val data: Data) : NeedsBootstrapResponse
 
   @Serializable
-  data class Failure(@SerialName("reason") val reason: FailureReason) : NeedsBootstrapResponse
+  value class Failure(@SerialName("reason") val reason: FailureReason) : NeedsBootstrapResponse
 
   @Serializable
-  data class Data(
+  value class Data(
     @SerialName("bootstrapped") val bootstrapped: Boolean,
     @SerialName("loginMethod") val loginMethod: LoginMethod,
     @SerialName("availableLoginMethods") val availableLoginMethods: List<AvailableLoginMethod>,

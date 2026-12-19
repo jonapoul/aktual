@@ -6,22 +6,22 @@ import kotlin.math.roundToLong
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 
-@Immutable data class Address(val title: String, val subtitle: String?)
+@Immutable value class Address(val title: String, val subtitle: String?)
 
 @Immutable
 sealed interface AddressResult {
-  data object Loading : AddressResult
+  value object Loading : AddressResult
 
   @JvmInline value class Found(val address: Address) : AddressResult
 
-  data object NotFound : AddressResult
+  value object NotFound : AddressResult
 
-  data object Failed : AddressResult
+  value object Failed : AddressResult
 }
 
 // Lookups keyed by coordinates rounded to about a metre, so near-identical saves share one
 @Immutable
-data class AddressBook(
+value class AddressBook(
   private val results: ImmutableMap<Coordinates, AddressResult>,
   private val isEnabled: Boolean,
 ) {

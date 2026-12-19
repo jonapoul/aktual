@@ -125,7 +125,7 @@ class ChartZoomState {
     pinch = null
   }
 
-  private data class Pinch(val geometry: ZoomGeometry, val bounds: XRange, val centroid: Float)
+  private value class Pinch(val geometry: ZoomGeometry, val bounds: XRange, val centroid: Float)
 
   internal fun decoration(
     fill: Fill,

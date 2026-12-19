@@ -4,7 +4,7 @@ import aktual.budget.model.PayeeId
 
 // What a merge changed, so it can be undone. Each repointed payee_mapping row maps to its old
 // target
-data class PayeeMerge(
+value class PayeeMerge(
   val target: PayeeId,
   val merged: List<PayeeId>,
   val oldTargets: Map<PayeeId, PayeeId>,

@@ -455,30 +455,30 @@ private constructor(
 
 internal sealed interface ConditionValue {
   // An id or string. Strings are lowercased, except for tag conditions
-  data class Text(val value: String?) : ConditionValue
+  value class Text(val value: String?) : ConditionValue
 
-  data class TextList(val values: List<String?>) : ConditionValue
+  value class TextList(val values: List<String?>) : ConditionValue
 
-  data class Number(val value: Double) : ConditionValue
+  value class Number(val value: Double) : ConditionValue
 
-  data class Between(val num1: Double, val num2: Double) : ConditionValue
+  value class Between(val num1: Double, val num2: Double) : ConditionValue
 
-  data class Flag(val value: Boolean) : ConditionValue
+  value class Flag(val value: Boolean) : ConditionValue
 
-  data class DateMatch(val value: DateValue) : ConditionValue
+  value class DateMatch(val value: DateValue) : ConditionValue
 
   // Inclusive at both ends, with start never after end
-  data class DateRange(val start: LocalDate, val end: LocalDate) : ConditionValue
+  value class DateRange(val start: LocalDate, val end: LocalDate) : ConditionValue
 }
 
 internal sealed interface DateValue {
-  data class Day(val date: LocalDate) : DateValue
+  value class Day(val date: LocalDate) : DateValue
 
-  data class Month(val month: YearMonth) : DateValue
+  value class Month(val month: YearMonth) : DateValue
 
-  data class Year(val year: Int) : DateValue
+  value class Year(val year: Int) : DateValue
 
-  data class Recur(val config: RecurConfig) : DateValue
+  value class Recur(val config: RecurConfig) : DateValue
 }
 
 // rSchedule's occursOn, which ignores the weekend skipping that only affects the next date shown

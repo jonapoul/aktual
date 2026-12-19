@@ -8,12 +8,12 @@ import kotlin.jvm.JvmInline
 
 @Immutable
 internal sealed interface CategoryEditAction {
-  data object Dismiss : CategoryEditAction
+  value object Dismiss : CategoryEditAction
 
   // The input changed, clearing a duplicate or failure
-  data object Edited : CategoryEditAction
+  value object Edited : CategoryEditAction
 
-  data class CreateCategory(val group: CategoryGroupId, val name: String) : CategoryEditAction
+  value class CreateCategory(val group: CategoryGroupId, val name: String) : CategoryEditAction
 
   @JvmInline value class CreateGroup(val name: String) : CategoryEditAction
 

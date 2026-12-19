@@ -6,7 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class UpdateUserFileNameRequest(
+value class UpdateUserFileNameRequest(
   @SerialName("fileId") val id: BudgetId,
   @SerialName("name") val name: String,
   @SerialName("token") val token: Token,

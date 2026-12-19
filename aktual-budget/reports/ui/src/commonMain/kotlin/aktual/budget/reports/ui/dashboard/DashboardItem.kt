@@ -465,7 +465,7 @@ private fun PreviewReportDashboardItem(
     }
   }
 
-private data class DashboardItemParams(val item: DashboardItem, val chartData: ChartData?)
+private value class DashboardItemParams(val item: DashboardItem, val chartData: ChartData?)
 
 private class ReportDashboardItemProvider :
   ColorParamsProvider<DashboardItemParams>(

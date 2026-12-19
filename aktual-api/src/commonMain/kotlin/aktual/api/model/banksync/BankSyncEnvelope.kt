@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
  * See packages/loot-core/src/server/post.ts
  */
 @Serializable
-data class BankSyncEnvelope<T>(
+value class BankSyncEnvelope<T>(
   @SerialName("status") val status: String,
   @SerialName("data") val data: T? = null,
   @SerialName("reason") val reason: String? = null,

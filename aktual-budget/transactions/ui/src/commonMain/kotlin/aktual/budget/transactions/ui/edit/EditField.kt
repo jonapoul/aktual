@@ -24,7 +24,7 @@ internal enum class EditField {
 }
 
 // A field of the transaction, or of one of its split's parts
-internal data class ActiveField(val field: EditField, val part: TransactionId? = null)
+internal value class ActiveField(val field: EditField, val part: TransactionId? = null)
 
 // What's being edited, and the text typed for it if that's an amount. They're kept together so a
 // key can't land on the amount that was being typed before

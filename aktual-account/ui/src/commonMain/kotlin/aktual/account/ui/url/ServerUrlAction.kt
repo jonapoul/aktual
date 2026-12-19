@@ -5,20 +5,20 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface ServerUrlAction
 
-internal data object ConfirmUrl : ServerUrlAction
+internal value object ConfirmUrl : ServerUrlAction
 
-internal data object TryDemo : ServerUrlAction
+internal value object TryDemo : ServerUrlAction
 
-internal data object OpenAbout : ServerUrlAction
+internal value object OpenAbout : ServerUrlAction
 
-internal data object OpenSettings : ServerUrlAction
+internal value object OpenSettings : ServerUrlAction
 
-internal data object TrustCertificate : ServerUrlAction
+internal value object TrustCertificate : ServerUrlAction
 
-internal data object DismissCertificate : ServerUrlAction
+internal value object DismissCertificate : ServerUrlAction
 
-internal data object ViewCertificate : ServerUrlAction
+internal value object ViewCertificate : ServerUrlAction
 
-internal data class EnterUrl(val url: String) : ServerUrlAction
+internal value class EnterUrl(val url: String) : ServerUrlAction
 
-internal data class SelectProtocol(val protocol: Protocol) : ServerUrlAction
+internal value class SelectProtocol(val protocol: Protocol) : ServerUrlAction

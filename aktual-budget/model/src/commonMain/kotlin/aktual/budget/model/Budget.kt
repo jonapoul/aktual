@@ -17,7 +17,7 @@ sealed interface Budget {
     val groupId: String
   }
 
-  data class Local(
+  value class Local(
     val id: BudgetId,
     override val name: String,
     override val hasKey: Boolean,
@@ -27,7 +27,7 @@ sealed interface Budget {
       get() = BudgetState.Local
   }
 
-  data class Remote(
+  value class Remote(
     override val name: String,
     override val hasKey: Boolean,
     override val encryptKeyId: String?,
@@ -40,7 +40,7 @@ sealed interface Budget {
       get() = BudgetState.Remote
   }
 
-  data class Synced(
+  value class Synced(
     override val name: String,
     override val hasKey: Boolean,
     override val encryptKeyId: String?,
@@ -55,7 +55,7 @@ sealed interface Budget {
       get() = BudgetState.Synced
   }
 
-  data class Detached(
+  value class Detached(
     override val name: String,
     override val hasKey: Boolean,
     override val encryptKeyId: String?,
@@ -70,7 +70,7 @@ sealed interface Budget {
       get() = BudgetState.Detached
   }
 
-  data class Broken(
+  value class Broken(
     override val name: String,
     override val hasKey: Boolean,
     override val encryptKeyId: String?,
@@ -83,7 +83,7 @@ sealed interface Budget {
       get() = BudgetState.Broken
   }
 
-  data class Unknown(
+  value class Unknown(
     override val name: String,
     override val hasKey: Boolean,
     override val encryptKeyId: String?,

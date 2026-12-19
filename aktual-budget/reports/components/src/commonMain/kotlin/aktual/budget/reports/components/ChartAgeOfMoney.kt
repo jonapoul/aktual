@@ -348,7 +348,7 @@ private fun PreviewAgeOfMoneyChart(
     }
   }
 
-private data class AgeOfMoneyChartParams(val data: AgeOfMoneyData, val compact: Boolean)
+private value class AgeOfMoneyChartParams(val data: AgeOfMoneyData, val compact: Boolean)
 
 private class AgeOfMoneyChartProvider :
   ColorParamsProvider<AgeOfMoneyChartParams>(

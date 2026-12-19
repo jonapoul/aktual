@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.update
 
 @Immutable
-data class AktualVersions(val app: String, val server: String?) {
+value class AktualVersions(val app: String, val server: String?) {
   override fun toString() = "App: ${app.optionalPrefixed()} | Server: ${server.optionalPrefixed()}"
 
   companion object {

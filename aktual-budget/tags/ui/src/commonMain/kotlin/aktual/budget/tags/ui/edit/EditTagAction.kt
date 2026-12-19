@@ -5,13 +5,13 @@ import androidx.compose.ui.graphics.Color
 
 @Immutable internal sealed interface EditTagAction
 
-internal data object NavigateBack : EditTagAction
+internal value object NavigateBack : EditTagAction
 
-internal data object SaveTag : EditTagAction
+internal value object SaveTag : EditTagAction
 
-internal data object RevertTag : EditTagAction
+internal value object RevertTag : EditTagAction
 
-internal data object DismissSaveError : EditTagAction
+internal value object DismissSaveError : EditTagAction
 
 @JvmInline internal value class SetTag(val tag: String) : EditTagAction
 

@@ -4,9 +4,9 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface ImportBudgetState {
-  data object Idle : ImportBudgetState
+  value object Idle : ImportBudgetState
 
-  data object Importing : ImportBudgetState
+  value object Importing : ImportBudgetState
 
   @JvmInline value class Failed(val reason: ImportFailure) : ImportBudgetState
 }

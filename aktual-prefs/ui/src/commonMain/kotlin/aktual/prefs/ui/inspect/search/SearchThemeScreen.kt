@@ -136,7 +136,7 @@ private fun PreviewSearchThemeScaffold(
     SearchThemeScaffold(query = query, state = state, onAction = {})
   }
 
-private data class SearchThemeParams(val query: String, val state: SearchThemeState)
+private value class SearchThemeParams(val query: String, val state: SearchThemeState)
 
 private class SearchThemeScaffoldProvider :
   ColorParamsProvider<SearchThemeParams>(

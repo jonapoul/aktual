@@ -5,14 +5,14 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface UserAccessAction
 
-internal data object AccessNavBack : UserAccessAction
+internal value object AccessNavBack : UserAccessAction
 
-internal data object AccessRetry : UserAccessAction
+internal value object AccessRetry : UserAccessAction
 
-internal data object AccessLearnMore : UserAccessAction
+internal value object AccessLearnMore : UserAccessAction
 
-internal data object Grant : UserAccessAction
+internal value object Grant : UserAccessAction
 
-internal data object Transfer : UserAccessAction
+internal value object Transfer : UserAccessAction
 
 @JvmInline internal value class Revoke(val user: AccessItem) : UserAccessAction

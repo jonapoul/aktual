@@ -7,11 +7,11 @@ import kotlin.time.Instant
 
 @Immutable
 sealed interface AccountSyncState {
-  data object NotLinked : AccountSyncState
+  value object NotLinked : AccountSyncState
 
-  data class Ok(val lastSync: Instant?) : AccountSyncState
+  value class Ok(val lastSync: Instant?) : AccountSyncState
 
-  data class Failed(val status: BankSyncStatus) : AccountSyncState
+  value class Failed(val status: BankSyncStatus) : AccountSyncState
 }
 
 // Upstream treats an account as linked if it has a sync source, and unlinking clears both

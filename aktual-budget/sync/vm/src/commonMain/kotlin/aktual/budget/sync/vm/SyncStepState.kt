@@ -6,22 +6,22 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 sealed interface SyncStepState {
-  data object NotStarted : SyncStepState
+  value object NotStarted : SyncStepState
 
   sealed interface InProgress : SyncStepState
 
-  data object IndefiniteProgress : InProgress
+  value object IndefiniteProgress : InProgress
 
-  data class DefiniteProgress(val read: Bytes, val total: Bytes) : InProgress {
+  value class DefiniteProgress(val read: Bytes, val total: Bytes) : InProgress {
     val progress: Percent
       get() = Percent(read.numBytes, total.numBytes)
   }
 
   sealed interface Stopped : SyncStepState
 
-  data class Failed(val moreInfo: String) : Stopped
+  value class Failed(val moreInfo: String) : Stopped
 
-  data object NeedsPassword : Stopped
+  value object NeedsPassword : Stopped
 
-  data object Succeeded : Stopped
+  value object Succeeded : Stopped
 }

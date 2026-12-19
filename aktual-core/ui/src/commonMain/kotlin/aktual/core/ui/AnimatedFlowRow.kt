@@ -92,15 +92,15 @@ val AnimatedFlowRowSpacing = 4.dp
 
 private const val HIDDEN_SCALE = 0.8f
 
-private data class IndexKey(val index: Int)
+private value class IndexKey(val index: Int)
 
-private data class RepeatedKey(val key: Any, val occurrence: Int)
+private value class RepeatedKey(val key: Any, val occurrence: Int)
 
 private suspend fun PointerInputScope.consumeAll() = awaitPointerEventScope {
   while (true) awaitPointerEvent().changes.fastForEach { it.consume() }
 }
 
-private data class Entry(
+private value class Entry(
   val key: Any,
   val weight: Float?,
   val isRemoved: Boolean,

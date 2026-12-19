@@ -6,7 +6,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.serialization.Serializable
 
 @Immutable
-data class TransactionsSpec(
+value class TransactionsSpec(
   val accountSpec: AccountSpec = AllAccounts,
   val tagSpec: TagSpec = AllTags,
   val categorySpec: CategorySpec = AllCategories,
@@ -29,20 +29,20 @@ sealed interface FilteredSpec {
   val title: String
 
   // Drilled down to from a report
-  data class Conditions(override val title: String, val filter: ConditionsFilter) : FilteredSpec
+  value class Conditions(override val title: String, val filter: ConditionsFilter) : FilteredSpec
 
-  data class LinkedToSchedule(override val title: String, val id: ScheduleId) : FilteredSpec
+  value class LinkedToSchedule(override val title: String, val id: ScheduleId) : FilteredSpec
 
   // Opened from a bank sync's snackbar, to show what it added
-  data class SpecificIds(override val title: String, val ids: List<TransactionId>) : FilteredSpec
+  value class SpecificIds(override val title: String, val ids: List<TransactionId>) : FilteredSpec
 }
 
 sealed interface AccountSpec {
-  data object AllAccounts : AccountSpec
+  value object AllAccounts : AccountSpec
 
-  data class SpecificAccount(val id: AccountId) : AccountSpec
+  value class SpecificAccount(val id: AccountId) : AccountSpec
 
-  data class Group(val group: AccountGroup) : AccountSpec
+  value class Group(val group: AccountGroup) : AccountSpec
 }
 
 // The account lists of upstream's sidebar. Closed accounts are in neither budget group
@@ -54,18 +54,18 @@ enum class AccountGroup {
 }
 
 sealed interface TagSpec {
-  data object AllTags : TagSpec
+  value object AllTags : TagSpec
 
-  data class SpecificTag(val id: TagId) : TagSpec
+  value class SpecificTag(val id: TagId) : TagSpec
 }
 
 sealed interface CategorySpec {
-  data object AllCategories : CategorySpec
+  value object AllCategories : CategorySpec
 
-  data object Uncategorised : CategorySpec
+  value object Uncategorised : CategorySpec
 
   // A null month covers every month
-  data class SpecificCategory(val id: CategoryId, val month: YearMonth? = null) : CategorySpec {
+  value class SpecificCategory(val id: CategoryId, val month: YearMonth? = null) : CategorySpec {
     val dates: ClosedRange<LocalDate>
       get() = if (month == null) ALL_DATES else month.firstDay..month.lastDay
   }

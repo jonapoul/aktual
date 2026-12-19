@@ -4,18 +4,18 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface InfoAction
 
-internal data object NavBack : InfoAction
+internal value object NavBack : InfoAction
 
-internal data object ViewLicenses : InfoAction
+internal value object ViewLicenses : InfoAction
 
-internal data object CheckUpdates : InfoAction
+internal value object CheckUpdates : InfoAction
 
-internal data object ReportIssue : InfoAction
+internal value object ReportIssue : InfoAction
 
-internal data object ManageStorage : InfoAction
+internal value object ManageStorage : InfoAction
 
-internal data object AppLogs : InfoAction
+internal value object AppLogs : InfoAction
 
-internal data object ViewCrashReports : InfoAction
+internal value object ViewCrashReports : InfoAction
 
-internal data class OpenUrl(val url: String) : InfoAction
+internal value class OpenUrl(val url: String) : InfoAction

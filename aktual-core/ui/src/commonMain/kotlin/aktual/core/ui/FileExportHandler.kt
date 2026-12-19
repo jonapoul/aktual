@@ -18,7 +18,7 @@ interface FileExportHandler {
 /** [write] runs on an IO thread once the destination is known. */
 /** [onDone] runs once the handler is finished with the file, whether or not it was written. */
 @Immutable
-data class ExportFile(
+value class ExportFile(
   val fileName: String,
   val write: (OutputStream) -> Unit,
   val onDone: () -> Unit = {},

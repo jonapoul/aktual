@@ -319,7 +319,7 @@ private fun DeletableRow(
 
 // toggled holds the splits flipped away from expandByDefault
 @Immutable
-private data class SplitsState(
+private value class SplitsState(
   val toggled: ImmutableSet<TransactionId>,
   val expandByDefault: Boolean,
   val pinnedOpen: Boolean,
@@ -351,7 +351,7 @@ private fun PreviewTransactions(
     }
   }
 
-private data class TransactionsParams(
+private value class TransactionsParams(
   val density: TransactionsDensity,
   val pagingData: Flow<PagingData<Transaction>> = previewPagingData(PREVIEW_TRANSACTIONS),
   val isSearched: Boolean = false,

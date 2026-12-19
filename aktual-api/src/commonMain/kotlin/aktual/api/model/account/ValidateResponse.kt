@@ -7,13 +7,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 sealed interface ValidateResponse {
-  @Serializable data class Success(@SerialName("data") val data: Data) : ValidateResponse
+  @Serializable value class Success(@SerialName("data") val data: Data) : ValidateResponse
 
   @Serializable
-  data class Failure(@SerialName("reason") val reason: FailureReason) : ValidateResponse
+  value class Failure(@SerialName("reason") val reason: FailureReason) : ValidateResponse
 
   @Serializable
-  data class Data(
+  value class Data(
     @SerialName("loginMethod") val loginMethod: LoginMethod,
     @SerialName("userName") val userName: String? = null,
     @SerialName("permission") val permission: UserRole? = null,

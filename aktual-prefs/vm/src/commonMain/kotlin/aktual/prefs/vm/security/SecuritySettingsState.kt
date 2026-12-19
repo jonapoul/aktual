@@ -6,7 +6,7 @@ import aktual.prefs.vm.ListPreference
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class SecuritySettingsState(
+value class SecuritySettingsState(
   val appLockEnabled: BooleanPreference,
   val appLockTimeout: ListPreference<AppLockTimeout>,
   val hidePreviewInAppSwitcher: BooleanPreference,

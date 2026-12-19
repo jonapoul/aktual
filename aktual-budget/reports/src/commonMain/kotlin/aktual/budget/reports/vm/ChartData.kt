@@ -33,7 +33,7 @@ data class CashFlowData(
   val showBalance: Boolean = true,
 ) : ChartData
 
-data class CashFlowDatum(
+value class CashFlowDatum(
   val income: Amount,
   val expenses: Amount,
   val transfers: Amount,
@@ -82,7 +82,7 @@ data class BudgetAnalysisData(
 }
 
 // Spending is negative. overspendingAdjustment is positive, the amount reset from last month
-data class BudgetAnalysisDatum(
+value class BudgetAnalysisDatum(
   val budgeted: Amount,
   val spent: Amount,
   val overspendingAdjustment: Amount,
@@ -96,7 +96,7 @@ data class CrossoverData(
   val yearsToRetire: Double?,
 ) : ChartData
 
-data class CrossoverDatum(
+value class CrossoverDatum(
   val investmentIncome: Amount,
   val expenses: Amount,
   val nestEgg: Amount,
@@ -120,7 +120,7 @@ data class BalanceForecastData(
   val zeroBased: Boolean = false,
 ) : ChartData
 
-data class MonteCarloData(
+value class MonteCarloData(
   val title: String?,
   // Share of simulations that last until targetAge
   val successRate: Percent,
@@ -134,7 +134,7 @@ data class MonteCarloData(
   val simulationCount: Int,
 ) : ChartData
 
-data class MonteCarloBand(
+value class MonteCarloBand(
   val age: Int,
   val p10: Amount,
   val p25: Amount,
@@ -165,9 +165,9 @@ fun SankeyData.limitTo(maxNodes: Int): SankeyData {
     ?: this
 }
 
-data class SankeyGraph(val nodes: ImmutableList<SankeyNode>, val links: ImmutableList<SankeyLink>)
+value class SankeyGraph(val nodes: ImmutableList<SankeyNode>, val links: ImmutableList<SankeyLink>)
 
-data class SankeyNode(
+value class SankeyNode(
   val key: String,
   val label: SankeyLabel,
   val column: Int,
@@ -178,7 +178,7 @@ data class SankeyNode(
 
 // source and target are indices into SankeyData.nodes. grouped lists the nodes merged into an
 // "Other" node at either end, biggest first
-data class SankeyLink(
+value class SankeyLink(
   val source: Int,
   val target: Int,
   val value: Amount,
@@ -186,47 +186,47 @@ data class SankeyLink(
   val grouped: ImmutableList<SankeyGroupedItem> = persistentListOf(),
 )
 
-@Immutable data class SankeyGroupedItem(val label: SankeyLabel, val value: Amount)
+@Immutable value class SankeyGroupedItem(val label: SankeyLabel, val value: Amount)
 
 @Immutable
 sealed interface SankeyLabel {
-  data class Text(val value: String) : SankeyLabel
+  value class Text(val value: String) : SankeyLabel
 
-  data object Income : SankeyLabel
+  value object Income : SankeyLabel
 
-  data object Other : SankeyLabel
+  value object Other : SankeyLabel
 
-  data object NoPayee : SankeyLabel
+  value object NoPayee : SankeyLabel
 
   // Budgeted mode, see createBudgetGraph() in upstream's sankey-spreadsheet.ts
-  data object Budgeted : SankeyLabel
+  value object Budgeted : SankeyLabel
 
-  data object AvailableFunds : SankeyLabel
+  value object AvailableFunds : SankeyLabel
 
-  data object ToBudget : SankeyLabel
+  value object ToBudget : SankeyLabel
 
-  data object Overbudgeted : SankeyLabel
+  value object Overbudgeted : SankeyLabel
 
-  data object Overspent : SankeyLabel
+  value object Overspent : SankeyLabel
 
-  data class FromCategory(val category: String) : SankeyLabel
+  value class FromCategory(val category: String) : SankeyLabel
 
-  data class FromMonth(val month: YearMonth) : SankeyLabel
+  value class FromMonth(val month: YearMonth) : SankeyLabel
 
-  data class ForMonth(val month: YearMonth) : SankeyLabel
+  value class ForMonth(val month: YearMonth) : SankeyLabel
 }
 
 @Immutable
 sealed interface SankeyColor {
-  data class Palette(val index: Int) : SankeyColor
+  value class Palette(val index: Int) : SankeyColor
 
-  data object Primary : SankeyColor
+  value object Primary : SankeyColor
 
-  data object Negative : SankeyColor
+  value object Negative : SankeyColor
 
-  data object Positive : SankeyColor
+  value object Positive : SankeyColor
 
-  data object Neutral : SankeyColor
+  value object Neutral : SankeyColor
 }
 
 @Immutable
@@ -244,7 +244,7 @@ sealed interface SummaryData : ChartData, DateRange {
     override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
-  data class AveragePerMonth(
+  value class AveragePerMonth(
     override val title: String,
     override val start: LocalDate,
     override val end: LocalDate,
@@ -255,7 +255,7 @@ sealed interface SummaryData : ChartData, DateRange {
     override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
-  data class AveragePerYear(
+  value class AveragePerYear(
     override val title: String,
     override val start: LocalDate,
     override val end: LocalDate,
@@ -266,7 +266,7 @@ sealed interface SummaryData : ChartData, DateRange {
     override val numberSize: SummaryNumberSize = Dynamic,
   ) : SummaryData
 
-  data class AveragePerTransaction(
+  value class AveragePerTransaction(
     override val title: String,
     override val start: LocalDate,
     override val end: LocalDate,
@@ -295,10 +295,10 @@ sealed interface SummaryData : ChartData, DateRange {
 @Immutable
 sealed interface SummaryNumberSize {
   // As large as fits the card
-  data object Dynamic : SummaryNumberSize
+  value object Dynamic : SummaryNumberSize
 
   // The same as every other matched card on the dashboard
-  data object Matched : SummaryNumberSize
+  value object Matched : SummaryNumberSize
 
   // Shrinks if it wouldn't fit the card
   @JvmInline value class Static(val fontSize: Double) : SummaryNumberSize
@@ -317,7 +317,7 @@ data class SummaryFilter(
 
 @Immutable
 sealed interface PercentageDivisor : DateRange {
-  data class Specific(override val start: LocalDate, override val end: LocalDate) :
+  value class Specific(override val start: LocalDate, override val end: LocalDate) :
     PercentageDivisor
 
   data object AllTime : PercentageDivisor {
@@ -341,7 +341,7 @@ enum class SummaryChartType {
   @SerialName("percentage") Percentage,
 }
 
-data class CalendarData(
+value class CalendarData(
   val title: String,
   val start: YearMonth,
   val end: YearMonth,
@@ -361,7 +361,7 @@ data class CalendarMonth(
   val days: ImmutableList<CalendarDay>,
 )
 
-@Immutable data class CalendarDay(val day: Int, val income: Amount, val expenses: Amount)
+@Immutable value class CalendarDay(val day: Int, val income: Amount, val expenses: Amount)
 
 enum class DateRangeMode {
   Live,
@@ -376,7 +376,7 @@ data class ChartDateConfig(
   val range: YearMonthRange,
 )
 
-data class SpendingData(
+value class SpendingData(
   val title: String?,
   val mode: DateRangeMode,
   val targetMonth: YearMonth,
@@ -389,21 +389,21 @@ data class SpendingData(
 sealed interface SpendingDayNumber {
   @JvmInline value class Specific(val number: Int) : SpendingDayNumber
 
-  data object End : SpendingDayNumber
+  value object End : SpendingDayNumber
 }
 
-data class SpendingDay(val number: SpendingDayNumber, val target: Amount?, val comparison: Amount?)
+value class SpendingDay(val number: SpendingDayNumber, val target: Amount?, val comparison: Amount?)
 
 @Immutable
 sealed interface SpendingComparison {
-  data class SingleMonth(val value: YearMonth) : SpendingComparison
+  value class SingleMonth(val value: YearMonth) : SpendingComparison
 
-  data object Budgeted : SpendingComparison
+  value object Budgeted : SpendingComparison
 
-  data object Average : SpendingComparison
+  value object Average : SpendingComparison
 }
 
-data class TextData(val content: String, val align: TextAlign = Left) : ChartData
+value class TextData(val content: String, val align: TextAlign = Left) : ChartData
 
 /**
  * [color] is the colour formula's result, a CSS colour or a `theme_<name>` placeholder (see
@@ -421,14 +421,14 @@ data class FormulaData(
 
 @Immutable
 sealed interface FormulaOutput {
-  data class Money(val amount: Amount) : FormulaOutput
+  value class Money(val amount: Amount) : FormulaOutput
 
-  data class Text(val value: String) : FormulaOutput
+  value class Text(val value: String) : FormulaOutput
 
-  data class Failure(val error: ErrorValue) : FormulaOutput
+  value class Failure(val error: ErrorValue) : FormulaOutput
 }
 
-data class UnsupportedData(
+value class UnsupportedData(
   val reason: UnsupportedReason,
   val type: WidgetType,
   val name: String?,

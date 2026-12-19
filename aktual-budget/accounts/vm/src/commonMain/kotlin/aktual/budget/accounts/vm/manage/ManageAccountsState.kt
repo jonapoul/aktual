@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface ManageAccountsState
 
-data object Loading : ManageAccountsState
+value object Loading : ManageAccountsState
 
 @JvmInline value class Failure(val message: String) : ManageAccountsState
 
@@ -29,9 +29,9 @@ fun Success.isGroupNameTaken(name: String, except: AccountGroupId? = null): Bool
   it.id != except && it.name.equals(name.trim(), ignoreCase = true)
 }
 
-@Immutable data class AccountGroupItem(val id: AccountGroupId, val name: String)
+@Immutable value class AccountGroupItem(val id: AccountGroupId, val name: String)
 
-@Immutable data class AccountSection(val total: Amount, val groups: ImmutableList<ManagedGroup>)
+@Immutable value class AccountSection(val total: Amount, val groups: ImmutableList<ManagedGroup>)
 
 // A null id is Ungrouped, which has no name of its own
 @Immutable

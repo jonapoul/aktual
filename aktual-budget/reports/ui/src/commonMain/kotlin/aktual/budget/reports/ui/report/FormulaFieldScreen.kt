@@ -256,7 +256,7 @@ private fun PreviewFormulaFieldScaffold(
     )
   }
 
-private data class FormulaFieldParams(
+private value class FormulaFieldParams(
   val field: FormulaField,
   val text: String,
   val preview: FormulaData?,

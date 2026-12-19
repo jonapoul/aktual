@@ -37,7 +37,7 @@ private val Densities = TransactionsDensity.entries.toImmutableList()
 
 // The global options apply to every list, the account's to its own list only
 @Immutable
-internal data class ViewOptions(
+internal value class ViewOptions(
   val density: TransactionsDensity,
   val alternateRowColours: Boolean = false,
   val expandSplits: Boolean = false,

@@ -42,7 +42,7 @@ class ReadmeScreenshots {
   private companion object {
     const val LOAD_TIMEOUT_MS = 5_000L
 
-    private data class Row(
+    private value class Row(
       val daysAgo: Int,
       val account: String,
       val payee: String,

@@ -6,7 +6,7 @@ import kotlin.time.Instant
 
 // An account being reconciled against the bank's balance, as upstream's ReconcilingBanner shows it
 @Immutable
-data class Reconciling(
+value class Reconciling(
   val target: Amount,
   val cleared: Amount,
   // Cleared transactions not locked yet. With none, finishing only records the date
@@ -20,7 +20,7 @@ data class Reconciling(
 
 // What the reconcile dialog starts from, as upstream's AccountReconcileModal
 @Immutable
-data class ReconcileStart(
+value class ReconcileStart(
   val cleared: Amount,
   // The balance the bank last reported, for a linked account
   val lastSynced: Amount?,

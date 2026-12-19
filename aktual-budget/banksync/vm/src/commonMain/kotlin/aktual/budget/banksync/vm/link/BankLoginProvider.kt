@@ -31,13 +31,13 @@ internal interface BankLoginProvider {
 }
 
 internal sealed interface LoginResponse<out T> {
-  data class Success<T>(val value: T) : LoginResponse<T>
+  value class Success<T>(val value: T) : LoginResponse<T>
 
-  data class Failed(val error: Failure) : LoginResponse<Nothing>
+  value class Failed(val error: Failure) : LoginResponse<Nothing>
 }
 
 /** The user logs in at [link], after which [token] lists the accounts they shared. */
-internal data class LoginLink(val link: String, val token: String)
+internal value class LoginLink(val link: String, val token: String)
 
 internal class GoCardlessLoginProvider(
   private val api: BankSyncApi,

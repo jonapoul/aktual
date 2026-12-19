@@ -7,7 +7,7 @@ sealed interface CloseAccountEvent {
    * Closed, or deleted if it had no transactions. [unlinkFailed] when bank sync couldn't be fully
    * unlinked. Undo doesn't relink it.
    */
-  data class Closed(
+  value class Closed(
     val name: String,
     val deleted: Boolean,
     val unlinkFailed: Boolean,
@@ -15,5 +15,5 @@ sealed interface CloseAccountEvent {
   ) : CloseAccountEvent
 
   // Deleted with its transactions, which can't be undone
-  data class Deleted(val name: String, val unlinkFailed: Boolean) : CloseAccountEvent
+  value class Deleted(val name: String, val unlinkFailed: Boolean) : CloseAccountEvent
 }

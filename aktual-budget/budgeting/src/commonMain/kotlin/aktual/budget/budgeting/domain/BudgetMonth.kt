@@ -36,7 +36,7 @@ sealed interface BudgetMonth {
       get() = income + fromLastMonth
   }
 
-  data class Tracking(
+  value class Tracking(
     override val month: YearMonth,
     override val budgeted: Amount,
     override val spent: Amount,

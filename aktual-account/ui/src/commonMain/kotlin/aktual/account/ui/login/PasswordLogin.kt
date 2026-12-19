@@ -85,7 +85,7 @@ private fun PreviewPasswordLogin(
     )
   }
 
-private data class PasswordLoginParams(
+private value class PasswordLoginParams(
   val isLoading: Boolean,
   val password: Password,
   val isWrongPassword: Boolean = false,

@@ -217,7 +217,7 @@ private fun CustomReportConfig.withIntervalRange(option: Interval): CustomReport
 private fun CustomReportDates.Static.toWholeWeeks(firstDayOfWeek: FirstDayOfWeek) =
   CustomReportDates.Static(weekStart(start, firstDayOfWeek), weekEnd(end, firstDayOfWeek))
 
-private data class GraphRules(
+private value class GraphRules(
   val disabledGroupBys: Set<GroupBy>,
   val defaultGroupBy: GroupBy,
   val disabledBalanceTypes: Set<BalanceType>,

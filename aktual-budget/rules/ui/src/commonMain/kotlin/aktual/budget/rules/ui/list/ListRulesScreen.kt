@@ -361,7 +361,7 @@ private fun PreviewListRulesScaffold(
     ListRulesScaffold(state = state, onAction = {})
   }
 
-private data class ListRulesStateParams(val state: ListRulesState)
+private value class ListRulesStateParams(val state: ListRulesState)
 
 private class ListRulesStateProvider :
   ColorParamsProvider<ListRulesStateParams>(

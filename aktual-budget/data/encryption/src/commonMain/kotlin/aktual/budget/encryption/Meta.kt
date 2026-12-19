@@ -11,7 +11,7 @@ interface Meta {
   val authTag: ByteString
 }
 
-data class DefaultMeta(
+value class DefaultMeta(
   override val keyId: KeyId?,
   override val algorithm: String,
   @Redacted override val iv: ByteString,

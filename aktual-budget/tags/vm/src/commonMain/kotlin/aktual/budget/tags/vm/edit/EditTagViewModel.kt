@@ -270,7 +270,7 @@ internal constructor(
     )
   }
 
-  private data class Loaded(
+  private value class Loaded(
     val tag: String = "",
     val description: String = "",
     val color: Color? = null,

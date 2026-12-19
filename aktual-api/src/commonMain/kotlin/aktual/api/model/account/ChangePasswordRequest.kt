@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 // Servers before 26.11.0 ignore currentPassword
 @Serializable
-data class ChangePasswordRequest(
+value class ChangePasswordRequest(
   @SerialName("password") val password: Password,
   @SerialName("currentPassword") val currentPassword: Password,
 )

@@ -16,7 +16,7 @@ interface ScheduleTransactionPoster {
   suspend fun unpost(posted: PostedSchedule)
 }
 
-data class PostedSchedule(
+value class PostedSchedule(
   val id: ScheduleId,
   // Without split children, and empty if a rule deleted the transaction
   val transactions: List<TransactionId>,

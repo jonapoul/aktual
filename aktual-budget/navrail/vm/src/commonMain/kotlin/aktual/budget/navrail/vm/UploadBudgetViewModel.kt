@@ -51,11 +51,11 @@ internal constructor(
 
 @Immutable
 sealed interface UploadBudgetState {
-  data object Idle : UploadBudgetState
+  value object Idle : UploadBudgetState
 
-  data object Uploading : UploadBudgetState
+  value object Uploading : UploadBudgetState
 
-  data object Done : UploadBudgetState
+  value object Done : UploadBudgetState
 
   @JvmInline value class Failed(val failure: UploadResult.Failure) : UploadBudgetState
 }

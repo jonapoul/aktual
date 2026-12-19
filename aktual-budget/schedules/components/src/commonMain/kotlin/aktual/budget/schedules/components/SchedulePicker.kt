@@ -292,7 +292,7 @@ private fun PreviewSchedulePicker(
   }
 
 @Immutable
-private data class SchedulePickerPreview(
+private value class SchedulePickerPreview(
   val options: ImmutableList<Schedule>,
   val selected: ScheduleId? = null,
   val statuses: ImmutableSet<ScheduleStatus> = persistentSetOf(),

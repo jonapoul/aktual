@@ -289,7 +289,7 @@ private class TemplateParser(line: String, private val description: String?) {
     words.firstNotNullOfOrNull { [word, value] -> value.takeIf { optionalWord(word) } }
       ?: scanner.mismatch()
 
-  private data class Repeat(val annual: Boolean, val count: Int?)
+  private value class Repeat(val annual: Boolean, val count: Int?)
 
-  private data class Adjustment(val amount: Double, val type: AdjustmentType)
+  private value class Adjustment(val amount: Double, val type: AdjustmentType)
 }

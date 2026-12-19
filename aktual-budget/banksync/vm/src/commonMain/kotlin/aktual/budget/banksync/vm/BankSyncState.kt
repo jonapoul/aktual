@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface BankSyncState
 
-data object Loading : BankSyncState
+value object Loading : BankSyncState
 
 @JvmInline value class Failure(val cause: String?) : BankSyncState
 
@@ -65,9 +65,9 @@ enum class BankSyncAccountStatus {
 
 @Immutable
 sealed interface LastBankSync {
-  data object Never : LastBankSync
+  value object Never : LastBankSync
 
-  data object JustNow : LastBankSync
+  value object JustNow : LastBankSync
 
   @JvmInline value class MinutesAgo(val minutes: Int) : LastBankSync
 

@@ -354,7 +354,7 @@ internal constructor(
       // month out of range
       .onEach { window -> requested.update { it?.let { window.first } } }
 
-  private data class Window(
+  private value class Window(
     val first: YearMonth,
     val count: Int,
     val fitting: Int,
@@ -372,15 +372,15 @@ internal constructor(
   }
 
   private sealed interface Update {
-    data class Moved(val window: Window) : Update
+    value class Moved(val window: Window) : Update
 
-    data class Fetched(val data: Source.Data) : Update
+    value class Fetched(val data: Source.Data) : Update
   }
 
   private sealed interface Source {
-    data object Loading : Source
+    value object Loading : Source
 
-    data object Failed : Source
+    value object Failed : Source
 
     data class Data(
       val window: Window,

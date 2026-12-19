@@ -89,7 +89,7 @@ private fun PreviewConfirmPassword(
     )
   }
 
-private data class ConfirmPasswordParams(
+private value class ConfirmPasswordParams(
   val currentPassword: Password = Dummy,
   val password1: Password = Dummy,
   val password2: Password = Dummy,

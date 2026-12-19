@@ -15,12 +15,12 @@ sealed interface ResetSyncResult {
   sealed interface Failure : ResetSyncResult
 
   // The budget isn't on a server
-  data object NoServer : Failure
+  value object NoServer : Failure
 
-  data object Unreachable : Failure
+  value object Unreachable : Failure
 
   // The server's key differs from the one this device encrypts with
-  data object FileHasNewKey : Failure
+  value object FileHasNewKey : Failure
 
   @JvmInline value class Rejected(val reason: String) : Failure
 

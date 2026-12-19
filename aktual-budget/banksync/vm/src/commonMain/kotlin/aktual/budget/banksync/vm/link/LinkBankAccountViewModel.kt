@@ -313,7 +313,7 @@ internal constructor(
     .onFailure { e -> log.w(e) { "Failed checking bank sync status for $source" } }
     .getOrDefault(false)
 
-  private data class Listed(
+  private value class Listed(
     val state: ExternalAccounts,
     val accounts: List<ExternalBankAccount> = emptyList(),
   )

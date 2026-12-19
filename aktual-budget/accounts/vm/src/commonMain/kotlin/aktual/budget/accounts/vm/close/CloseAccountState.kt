@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface CloseAccountState
 
-data object Loading : CloseAccountState
+value object Loading : CloseAccountState
 
 @JvmInline value class Failure(val message: String) : CloseAccountState
 
@@ -42,12 +42,12 @@ enum class CloseCase {
   NoTransactions,
 }
 
-@Immutable data class TransferTarget(val id: AccountId, val name: String, val offBudget: Boolean)
+@Immutable value class TransferTarget(val id: AccountId, val name: String, val offBudget: Boolean)
 
 @Immutable
-data class CategoryChoiceGroup(
+value class CategoryChoiceGroup(
   val name: String,
   val categories: ImmutableList<CategoryChoice>,
 )
 
-@Immutable data class CategoryChoice(val id: CategoryId, val name: String)
+@Immutable value class CategoryChoice(val id: CategoryId, val name: String)

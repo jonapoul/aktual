@@ -279,7 +279,7 @@ private fun PreviewListRulesItem(
     }
   }
 
-private data class ListRulesItemParams(
+private value class ListRulesItemParams(
   val item: Rule,
   val isOpen: Boolean = false,
   val isLoadingNames: Boolean = false,

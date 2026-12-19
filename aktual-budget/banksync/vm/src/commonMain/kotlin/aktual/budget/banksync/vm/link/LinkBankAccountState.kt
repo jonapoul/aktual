@@ -7,14 +7,14 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 sealed interface LinkBankAccountState {
-  data object Loading : LinkBankAccountState
+  value object Loading : LinkBankAccountState
 
   @JvmInline value class Failure(val cause: String?) : LinkBankAccountState
 
   @JvmInline value class NoProviders(val hasServer: Boolean) : LinkBankAccountState
 
   @Immutable
-  data class Choosing(
+  value class Choosing(
     val target: LinkTarget,
     val providers: ImmutableList<AccountSyncSource>,
     val selected: AccountSyncSource,
@@ -32,7 +32,7 @@ sealed interface LinkTarget {
 
 @Immutable
 sealed interface ExternalAccounts {
-  data object Loading : ExternalAccounts
+  value object Loading : ExternalAccounts
 
   @JvmInline value class Failure(val cause: String?) : ExternalAccounts
 
@@ -52,14 +52,14 @@ data class BankLogin(
 
 @Immutable
 sealed interface LoginBanks {
-  data object Loading : LoginBanks
+  value object Loading : LoginBanks
 
   @JvmInline value class Failure(val cause: String?) : LoginBanks
 
   @JvmInline value class Loaded(val items: ImmutableList<LoginBankItem>) : LoginBanks
 }
 
-@Immutable data class LoginBankItem(val id: String, val name: String, val isBeta: Boolean = false)
+@Immutable value class LoginBankItem(val id: String, val name: String, val isBeta: Boolean = false)
 
 enum class LoginAccountType {
   Personal,
@@ -68,15 +68,15 @@ enum class LoginAccountType {
 
 @Immutable
 sealed interface BankLoginStatus {
-  data object Idle : BankLoginStatus
+  value object Idle : BankLoginStatus
 
-  data class Waiting(val bank: String, val link: String? = null) : BankLoginStatus
+  value class Waiting(val bank: String, val link: String? = null) : BankLoginStatus
 
-  data class Failed(val cause: String?, val isTimeout: Boolean = false) : BankLoginStatus
+  value class Failed(val cause: String?, val isTimeout: Boolean = false) : BankLoginStatus
 }
 
 @Immutable
-data class ExternalAccountItem(
+value class ExternalAccountItem(
   val accountId: String,
   val name: String,
   val institution: String?,

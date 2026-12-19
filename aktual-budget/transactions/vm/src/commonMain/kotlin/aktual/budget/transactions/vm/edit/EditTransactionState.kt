@@ -24,9 +24,9 @@ import kotlinx.collections.immutable.toImmutableList
 // the list it was added from
 @Immutable
 sealed interface EditTransactionTarget {
-  data class Existing(val id: TransactionId) : EditTransactionTarget
+  value class Existing(val id: TransactionId) : EditTransactionTarget
 
-  data class New(val account: AccountId? = null, val category: CategoryId? = null) :
+  value class New(val account: AccountId? = null, val category: CategoryId? = null) :
     EditTransactionTarget
 }
 
@@ -35,9 +35,9 @@ sealed interface EditTransactionTarget {
 sealed interface TransactionEditMode {
   val form: TransactionForm
 
-  data class Edit(override val form: TransactionForm) : TransactionEditMode
+  value class Edit(override val form: TransactionForm) : TransactionEditMode
 
-  data class Create(override val form: TransactionForm) : TransactionEditMode
+  value class Create(override val form: TransactionForm) : TransactionEditMode
 }
 
 @Immutable
@@ -73,7 +73,7 @@ data class TransactionForm(
 }
 
 @Immutable
-data class SplitPartForm(
+value class SplitPartForm(
   val part: SplitPart,
   val payeeName: String?,
   val categoryName: String?,
@@ -83,7 +83,7 @@ data class SplitPartForm(
 
 // A transaction as its detail screen shows it, with a split's parts as its children
 @Immutable
-data class TransactionDetails(
+value class TransactionDetails(
   val transaction: Transaction,
   val cleared: Boolean,
   val reconciled: Boolean,
@@ -91,7 +91,7 @@ data class TransactionDetails(
   val hasReconciledTransfer: Boolean = false,
 )
 
-@Immutable data class EntityOption<T : Any>(val id: T, val name: String)
+@Immutable value class EntityOption<T : Any>(val id: T, val name: String)
 
 @Immutable
 data class CategoryOption(
@@ -166,7 +166,7 @@ data class TransactionOptions(
   val nearbyPayees: ImmutableList<NearbyPayeeOption> = persistentListOf(),
 )
 
-@Immutable data class NearbyPayeeOption(val id: PayeeId, val name: String, val distance: Distance)
+@Immutable value class NearbyPayeeOption(val id: PayeeId, val name: String, val distance: Distance)
 
 enum class LocationAction {
   // With no payee, looks for the ones saved near here
@@ -177,20 +177,20 @@ enum class LocationAction {
 
 @Immutable
 sealed interface EditTransactionState {
-  data object Loading : EditTransactionState
+  value object Loading : EditTransactionState
 
   sealed interface Failure : EditTransactionState
 
-  data object NotFound : Failure
+  value object NotFound : Failure
 
   @JvmInline value class OtherFailure(val reason: String) : Failure
 
   // A new transaction needs an account to go in and, as upstream has it, a category to pick
   sealed interface Empty : EditTransactionState
 
-  data object NoCategories : Empty
+  value object NoCategories : Empty
 
-  data object NoAccounts : Empty
+  value object NoAccounts : Empty
 
   data class Loaded(
     // Null for a new transaction
@@ -234,40 +234,40 @@ sealed interface EditTransactionError {
 // Payees that a saved edit left without transactions, offered to merge into the one they were
 // changed to. As upstream's merge-unused-payees modal
 @Immutable
-data class UnusedPayees(
+value class UnusedPayees(
   val payees: ImmutableList<EntityOption<PayeeId>>,
   val target: EntityOption<PayeeId>,
 )
 
 // Each of these closes the screen
 sealed interface EditTransactionEvent {
-  data object Deleted : EditTransactionEvent
+  value object Deleted : EditTransactionEvent
 
-  data object Saved : EditTransactionEvent
+  value object Saved : EditTransactionEvent
 
   // Saved, after merging the payees it left unused. Holds what undoMerge() needs
-  data class MergedPayees(
+  value class MergedPayees(
     val payees: UnusedPayees,
     val merge: PayeeMerge,
     val rename: PayeeRename?,
   ) : EditTransactionEvent
 
   // Saved, but merging the payees it left unused failed
-  data object MergePayeesFailed : EditTransactionEvent
+  value object MergePayeesFailed : EditTransactionEvent
 
-  data object Discarded : EditTransactionEvent
+  value object Discarded : EditTransactionEvent
 
   sealed interface LocationEvent : EditTransactionEvent
 
-  data object NearbyPayeesFound : LocationEvent
+  value object NearbyPayeesFound : LocationEvent
 
-  data object NoNearbyPayees : LocationEvent
+  value object NoNearbyPayees : LocationEvent
 
-  data object LocationUnavailable : LocationEvent
+  value object LocationUnavailable : LocationEvent
 
   @JvmInline value class LocationSaved(val payee: String) : LocationEvent
 
   @JvmInline value class LocationAlreadySaved(val payee: String) : LocationEvent
 
-  data object LocationSaveFailed : LocationEvent
+  value object LocationSaveFailed : LocationEvent
 }

@@ -11,7 +11,7 @@ internal enum class MarkdownFormat {
   Link,
 }
 
-internal data class FormattedText(val text: String, val selection: TextRange)
+internal value class FormattedText(val text: String, val selection: TextRange)
 
 internal fun TextFieldState.applyFormat(format: MarkdownFormat) {
   val formatted = format(text.toString(), selection, format)

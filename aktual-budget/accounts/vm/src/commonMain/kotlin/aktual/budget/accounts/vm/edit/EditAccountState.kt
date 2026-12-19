@@ -8,12 +8,13 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface EditAccountState
 
-data object Loading : EditAccountState
+value object Loading : EditAccountState
 
 @JvmInline value class Failure(val message: String) : EditAccountState
 
 // The working edits, seeded from the account when it first loads
-data class Editing(
+@Suppress("LongParameterList")
+value class Editing(
   val name: String,
   val notes: String,
   val group: AccountGroupId?,

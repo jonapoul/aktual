@@ -116,7 +116,7 @@ internal constructor(
       else -> JsonObject.Empty
     }
 
-  data class ShouldNavigateEvent(val id: WidgetId)
+  value class ShouldNavigateEvent(val id: WidgetId)
 
   @AssistedFactory
   @ManualViewModelAssistedFactoryKey

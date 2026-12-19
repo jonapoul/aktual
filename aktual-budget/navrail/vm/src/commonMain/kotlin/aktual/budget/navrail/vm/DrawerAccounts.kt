@@ -14,7 +14,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
-data class DrawerAccounts(
+value class DrawerAccounts(
   val onBudget: DrawerAccountSection = DrawerAccountSection(),
   val offBudget: DrawerAccountSection = DrawerAccountSection(),
   val closed: DrawerAccountSection = DrawerAccountSection(),
@@ -54,10 +54,10 @@ data class DrawerAccountBucket(
   val failedCount: Int = accounts.count { it.syncState is Failed },
 )
 
-@Immutable data class DrawerAccountGroup(val id: AccountGroupId, val name: String)
+@Immutable value class DrawerAccountGroup(val id: AccountGroupId, val name: String)
 
 @Immutable
-data class DrawerAccount(
+value class DrawerAccount(
   val id: AccountId,
   val name: String,
   val balance: Amount,

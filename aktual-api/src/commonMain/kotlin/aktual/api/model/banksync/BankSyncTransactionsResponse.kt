@@ -10,14 +10,14 @@ import kotlinx.serialization.json.jsonObject
 @Serializable(BankSyncTransactionsResponseSerializer::class)
 sealed interface BankSyncTransactionsResponse {
   @Serializable
-  data class Success(
+  value class Success(
     @SerialName("transactions") val transactions: Transactions,
     @SerialName("balances") val balances: List<BankSyncBalance> = emptyList(),
     // The account's current balance in cents, despite the name
     @SerialName("startingBalance") val startingBalance: Long? = null,
   ) : BankSyncTransactionsResponse {
     @Serializable
-    data class Transactions(
+    value class Transactions(
       @SerialName("all") val all: List<BankSyncTransaction> = emptyList(),
       @SerialName("booked") val booked: List<BankSyncTransaction> = emptyList(),
       @SerialName("pending") val pending: List<BankSyncTransaction> = emptyList(),
@@ -27,7 +27,7 @@ sealed interface BankSyncTransactionsResponse {
   sealed interface Failure : BankSyncTransactionsResponse
 
   @Serializable
-  data class ProviderError(
+  value class ProviderError(
     @SerialName("error_type") val errorType: String,
     @SerialName("error_code") val errorCode: String,
     @SerialName("reason") val reason: String? = null,
@@ -40,18 +40,18 @@ sealed interface BankSyncTransactionsResponse {
     }
   }
 
-  data class Rejected(val reason: String?, val details: String?) : Failure
+  value class Rejected(val reason: String?, val details: String?) : Failure
 }
 
 @Serializable
-data class BankSyncBalance(
+value class BankSyncBalance(
   @SerialName("balanceAmount") val balanceAmount: BankSyncAmount,
   @SerialName("balanceType") val balanceType: String,
   @SerialName("referenceDate") val referenceDate: String? = null,
 )
 
 @Serializable
-data class BankSyncAmount(
+value class BankSyncAmount(
   // Usually a decimal string like "-12.34", but Pluggy.ai sends a number
   @SerialName("amount") @Serializable(LenientStringSerializer::class) val amount: String,
   @SerialName("currency") val currency: String? = null,

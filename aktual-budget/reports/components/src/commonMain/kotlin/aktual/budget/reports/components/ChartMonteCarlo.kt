@@ -357,7 +357,7 @@ private fun PreviewMonteCarloChart(
     }
   }
 
-private data class MonteCarloChartParams(val data: MonteCarloData, val compact: Boolean)
+private value class MonteCarloChartParams(val data: MonteCarloData, val compact: Boolean)
 
 private class MonteCarloChartProvider :
   ColorParamsProvider<MonteCarloChartParams>(

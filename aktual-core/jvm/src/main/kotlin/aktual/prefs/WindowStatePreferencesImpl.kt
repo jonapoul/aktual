@@ -88,9 +88,9 @@ class WindowStatePreferencesImpl internal constructor(dataStore: DataStore<Prefe
       }
   }
 
-  @Serializable private data class Position(val x: Float, val y: Float)
+  @Serializable private value class Position(val x: Float, val y: Float)
 
-  @Serializable private data class Size(val width: Float, val height: Float)
+  @Serializable private value class Size(val width: Float, val height: Float)
 
   private companion object {
     val DefaultSize = DpSize(width = 800.dp, height = 600.dp)

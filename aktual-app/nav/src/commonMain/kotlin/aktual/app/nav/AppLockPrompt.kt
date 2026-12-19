@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 
-@Immutable data class AppLockPrompt(val title: String, val subtitle: String)
+@Immutable value class AppLockPrompt(val title: String, val subtitle: String)
 
 @Composable
 fun rememberAppLockPrompt(): AppLockPrompt {

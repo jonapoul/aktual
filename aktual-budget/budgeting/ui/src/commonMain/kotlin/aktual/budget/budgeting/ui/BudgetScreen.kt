@@ -317,18 +317,19 @@ internal fun BudgetScaffold(
           ),
         navigationIcon = { NavDrawerIconButton() },
         title = {
-          if (state is Loaded) {
-            MonthSelector(
-              modifier = Modifier.fillMaxWidth(),
-              state = state,
-              pagerState = pagerState,
-              onAction = handler,
-              onPickMonth = { showMonthPicker = true },
-            )
-          } else if (state == Loading) {
-            ShimmerMonthSelector(modifier = Modifier.fillMaxWidth())
-          } else {
-            Text(text = Strings.commonBudget, maxLines = 1, overflow = Ellipsis)
+          when (state) {
+            is Loaded ->
+              MonthSelector(
+                modifier = Modifier.fillMaxWidth(),
+                state = state,
+                pagerState = pagerState,
+                onAction = handler,
+                onPickMonth = { showMonthPicker = true },
+              )
+
+            Loading -> ShimmerMonthSelector(modifier = Modifier.fillMaxWidth())
+
+            Failed -> Text(text = Strings.commonBudget, maxLines = 1, overflow = Ellipsis)
           }
         },
         actions = { TopBarActions(state, isCompact, handler) },

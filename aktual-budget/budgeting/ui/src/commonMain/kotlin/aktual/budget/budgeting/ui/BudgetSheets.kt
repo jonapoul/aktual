@@ -65,35 +65,35 @@ import kotlinx.datetime.YearMonth
 internal sealed interface SheetRequest {
   val month: YearMonth
 
-  data class EditSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
+  value class EditSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
 
   // The balance actions on compact widths. Expanded widths use a popup menu instead
-  data class BalanceSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
+  value class BalanceSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
 
-  data class TransferSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
+  value class TransferSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
 
-  data class CoverSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
+  value class CoverSheet(override val month: YearMonth, val category: CategoryId) : SheetRequest
 
-  data class SummarySheet(override val month: YearMonth) : SheetRequest
+  value class SummarySheet(override val month: YearMonth) : SheetRequest
 
-  data class HoldSheet(override val month: YearMonth) : SheetRequest
+  value class HoldSheet(override val month: YearMonth) : SheetRequest
 
-  data class TransferAvailableSheet(override val month: YearMonth) : SheetRequest
+  value class TransferAvailableSheet(override val month: YearMonth) : SheetRequest
 
-  data class CoverOverbudgetedSheet(override val month: YearMonth) : SheetRequest
+  value class CoverOverbudgetedSheet(override val month: YearMonth) : SheetRequest
 
   // A group's menu on compact widths. Expanded widths use a popup menu instead
-  data class GroupSheet(
+  value class GroupSheet(
     override val month: YearMonth,
     val group: CategoryGroupId,
     val menu: GroupMenu = Options,
   ) : SheetRequest
 
   // Picks which overspent category to cover, from the overspending banner
-  data class OverspentSheet(override val month: YearMonth) : SheetRequest
+  value class OverspentSheet(override val month: YearMonth) : SheetRequest
 
   // A dialog rather than a sheet, as the action changes every category
-  data class ConfirmMonthSheet(override val month: YearMonth, val action: MonthAction) :
+  value class ConfirmMonthSheet(override val month: YearMonth, val action: MonthAction) :
     SheetRequest
 }
 
@@ -375,7 +375,7 @@ private fun OverspentMenuSheet(
 
 // An item that [opensSheet] shows it on top of the menu, rather than closing the menu first
 @Immutable
-internal data class MenuItem(
+internal value class MenuItem(
   val label: String,
   val onClick: () -> Unit,
   val trailing: String? = null,
@@ -539,7 +539,7 @@ private fun MenuSheet(
 
 // A category to move money to or from, or To Budget when it has no id
 @Immutable
-internal data class PickOption(val id: CategoryId?, val name: String, val balance: Amount)
+internal value class PickOption(val id: CategoryId?, val name: String, val balance: Amount)
 
 // To Budget is listed first when [toBudgetIf] accepts what's left to budget
 @Composable

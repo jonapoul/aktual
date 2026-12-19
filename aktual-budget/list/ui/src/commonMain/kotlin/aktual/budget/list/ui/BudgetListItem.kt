@@ -195,7 +195,7 @@ private fun PreviewBudgetListItem(
     )
   }
 
-private data class BudgetListItemParams(
+private value class BudgetListItemParams(
   val budget: Budget,
   val width: Dp? = null,
   val owner: BudgetOwner? = null,

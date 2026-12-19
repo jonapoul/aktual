@@ -175,7 +175,7 @@ class FormulaReportViewModelTest {
     }
   }
 
-  private data class Harness(
+  private value class Harness(
     val viewModel: FormulaReportViewModel,
     val dao: DashboardDao,
     val sync: DashboardSync,

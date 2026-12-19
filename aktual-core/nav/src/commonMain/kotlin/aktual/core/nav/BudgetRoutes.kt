@@ -18,110 +18,110 @@ import kotlinx.serialization.Serializable
 // sealed BudgetNavKey type, and a value class serializes as its bare value with no type
 // discriminator, so restoring it (e.g. after rotation) crashes
 
-@Serializable data object HomeNavRoute : BudgetNavKey.Home
+@Serializable value object HomeNavRoute : BudgetNavKey.Home
 
 // Opened from the budget menu, so it goes on whichever tab is showing
-@Serializable data object ApiKeysNavRoute : BudgetNavKey.Home
+@Serializable value object ApiKeysNavRoute : BudgetNavKey.Home
 
 // Opened from the budget menu, so it goes on whichever tab is showing
-@Serializable data object UserAccessNavRoute : BudgetNavKey.Home
+@Serializable value object UserAccessNavRoute : BudgetNavKey.Home
 
 // A null month shows the current one
-@Serializable data class BudgetNavRoute(val month: YearMonth? = null) : BudgetNavKey.Budget
+@Serializable value class BudgetNavRoute(val month: YearMonth? = null) : BudgetNavKey.Budget
 
 // One category's history, with its transactions in the selected month
 @Serializable
-data class BudgetCategoryNavRoute(val category: CategoryId, val month: YearMonth) :
+value class BudgetCategoryNavRoute(val category: CategoryId, val month: YearMonth) :
   BudgetNavKey.Budget
 
 // Dragging categories and groups into a new order on the budget page
-@Serializable data object ReorderCategoriesNavRoute : BudgetNavKey.Budget
+@Serializable value object ReorderCategoriesNavRoute : BudgetNavKey.Budget
 
-@Serializable data object TransactionsNavRoute : BudgetNavKey.Transactions
+@Serializable value object TransactionsNavRoute : BudgetNavKey.Transactions
 
-@Serializable data class TransactionsWithTagNavRoute(val id: TagId) : BudgetNavKey.Transactions
+@Serializable value class TransactionsWithTagNavRoute(val id: TagId) : BudgetNavKey.Transactions
 
-@Serializable data class AccountTransactionsNavRoute(val id: AccountId) : BudgetNavKey.Transactions
+@Serializable value class AccountTransactionsNavRoute(val id: AccountId) : BudgetNavKey.Transactions
 
-@Serializable data object CreateAccountNavRoute : BudgetNavKey.Transactions
+@Serializable value object CreateAccountNavRoute : BudgetNavKey.Transactions
 
-@Serializable data object ManageAccountsNavRoute : BudgetNavKey.Transactions
-
-@Serializable
-data class AccountGroupTransactionsNavRoute(val group: AccountGroup) : BudgetNavKey.Transactions
-
-@Serializable data object UncategorisedTransactionsNavRoute : BudgetNavKey.Transactions
+@Serializable value object ManageAccountsNavRoute : BudgetNavKey.Transactions
 
 @Serializable
-data class CategoryTransactionsNavRoute(val category: CategoryId, val month: YearMonth) :
+value class AccountGroupTransactionsNavRoute(val group: AccountGroup) : BudgetNavKey.Transactions
+
+@Serializable value object UncategorisedTransactionsNavRoute : BudgetNavKey.Transactions
+
+@Serializable
+value class CategoryTransactionsNavRoute(val category: CategoryId, val month: YearMonth) :
   BudgetNavKey.Transactions
 
 // A report's group or interval, drilled down to
 @Serializable
-data class FilteredTransactionsNavRoute(val title: String, val filter: ConditionsFilter) :
+value class FilteredTransactionsNavRoute(val title: String, val filter: ConditionsFilter) :
   BudgetNavKey.Transactions
 
 @Serializable
-data class ScheduleTransactionsNavRoute(val title: String, val id: ScheduleId) :
+value class ScheduleTransactionsNavRoute(val title: String, val id: ScheduleId) :
   BudgetNavKey.Transactions
 
 // The newest transactions a bank sync added, of total. Capped by the caller, since the IDs are
 // saved with the nav stack
 @Serializable
-data class SyncedTransactionsNavRoute(val ids: List<TransactionId>, val total: Int) :
+value class SyncedTransactionsNavRoute(val ids: List<TransactionId>, val total: Int) :
   BudgetNavKey.Transactions
 
-@Serializable data class TransactionNavRoute(val id: TransactionId) : BudgetNavKey.Transactions
+@Serializable value class TransactionNavRoute(val id: TransactionId) : BudgetNavKey.Transactions
 
 // Starts the new transaction in the account or category of the list it was added from
 @Serializable
-data class CreateTransactionNavRoute(
+value class CreateTransactionNavRoute(
   val account: AccountId? = null,
   val category: CategoryId? = null,
 ) : BudgetNavKey.Transactions
 
-@Serializable data object ReportsListNavRoute : BudgetNavKey.Reports
+@Serializable value object ReportsListNavRoute : BudgetNavKey.Reports
 
-@Serializable data class ReportNavRoute(val id: WidgetId) : BudgetNavKey.Reports
+@Serializable value class ReportNavRoute(val id: WidgetId) : BudgetNavKey.Reports
 
-@Serializable data class CreateReportNavRoute(val page: DashboardPageId) : BudgetNavKey.Reports
+@Serializable value class CreateReportNavRoute(val page: DashboardPageId) : BudgetNavKey.Reports
 
-@Serializable data class NewCustomReportNavRoute(val page: DashboardPageId) : BudgetNavKey.Reports
+@Serializable value class NewCustomReportNavRoute(val page: DashboardPageId) : BudgetNavKey.Reports
 
 // Filtered to the rules referring to payee, when set
-@Serializable data class ListRulesNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
+@Serializable value class ListRulesNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
 
-@Serializable data class EditRuleNavRoute(val id: RuleId) : BudgetNavKey.Rules
+@Serializable value class EditRuleNavRoute(val id: RuleId) : BudgetNavKey.Rules
 
 // Starts from `payee is X` and an empty `set category`, when payee is set
-@Serializable data class CreateRuleNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
+@Serializable value class CreateRuleNavRoute(val payee: PayeeId? = null) : BudgetNavKey.Rules
 
-@Serializable data object ListSchedulesNavRoute : BudgetNavKey.Schedules
+@Serializable value object ListSchedulesNavRoute : BudgetNavKey.Schedules
 
-@Serializable data object CreateScheduleNavRoute : BudgetNavKey.Schedules
+@Serializable value object CreateScheduleNavRoute : BudgetNavKey.Schedules
 
-@Serializable data class EditScheduleNavRoute(val id: ScheduleId) : BudgetNavKey.Schedules
+@Serializable value class EditScheduleNavRoute(val id: ScheduleId) : BudgetNavKey.Schedules
 
-@Serializable data object ListTagsNavRoute : BudgetNavKey.Tags
+@Serializable value object ListTagsNavRoute : BudgetNavKey.Tags
 
-@Serializable data object CreateTagNavRoute : BudgetNavKey.Tags
+@Serializable value object CreateTagNavRoute : BudgetNavKey.Tags
 
-@Serializable data class EditTagNavRoute(val id: TagId) : BudgetNavKey.Tags
+@Serializable value class EditTagNavRoute(val id: TagId) : BudgetNavKey.Tags
 
-@Serializable data object ListPayeesNavRoute : BudgetNavKey.Payees
+@Serializable value object ListPayeesNavRoute : BudgetNavKey.Payees
 
-@Serializable data class EditPayeeNavRoute(val id: PayeeId) : BudgetNavKey.Payees
+@Serializable value class EditPayeeNavRoute(val id: PayeeId) : BudgetNavKey.Payees
 
-@Serializable data object ListPayeeLocationsNavRoute : BudgetNavKey.Payees
+@Serializable value object ListPayeeLocationsNavRoute : BudgetNavKey.Payees
 
-@Serializable data object SearchPayeeLocationsNavRoute : BudgetNavKey.Payees
+@Serializable value object SearchPayeeLocationsNavRoute : BudgetNavKey.Payees
 
-@Serializable data object BankSyncNavRoute : BudgetNavKey.BankSync
+@Serializable value object BankSyncNavRoute : BudgetNavKey.BankSync
 
-@Serializable data class BankSyncSettingsNavRoute(val id: AccountId) : BudgetNavKey.BankSync
+@Serializable value class BankSyncSettingsNavRoute(val id: AccountId) : BudgetNavKey.BankSync
 
-@Serializable data class LinkBankAccountNavRoute(val id: AccountId?) : BudgetNavKey.BankSync
+@Serializable value class LinkBankAccountNavRoute(val id: AccountId?) : BudgetNavKey.BankSync
 
-@Serializable data object BankSyncProvidersNavRoute : BudgetNavKey.BankSync
+@Serializable value object BankSyncProvidersNavRoute : BudgetNavKey.BankSync
 
-@Serializable data class BankSyncProviderSetupNavRoute(val source: String) : BudgetNavKey.BankSync
+@Serializable value class BankSyncProviderSetupNavRoute(val source: String) : BudgetNavKey.BankSync

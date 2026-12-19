@@ -9,7 +9,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import dev.zacsweers.metro.Inject
 import kotlinx.datetime.LocalDate
 
-data class LearningChange(val id: TransactionId, val payee: PayeeId?, val date: LocalDate)
+value class LearningChange(val id: TransactionId, val payee: PayeeId?, val date: LocalDate)
 
 data class LearningTransaction(
   val id: TransactionId,

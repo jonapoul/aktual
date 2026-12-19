@@ -178,7 +178,7 @@ private fun PreviewBootstrap(
     )
   }
 
-private data class BootstrapParams(
+private value class BootstrapParams(
   val password1: Password = Dummy,
   val password2: Password = Dummy,
   val canSubmit: Boolean = true,

@@ -16,7 +16,7 @@ data class ExternalBankAccount(
 )
 
 sealed interface BankSyncAccountsResponse {
-  data class Success(val accounts: List<ExternalBankAccount>) : BankSyncAccountsResponse
+  value class Success(val accounts: List<ExternalBankAccount>) : BankSyncAccountsResponse
 
-  data class Failed(val error: BankSyncTransactionsResponse.Failure) : BankSyncAccountsResponse
+  value class Failed(val error: BankSyncTransactionsResponse.Failure) : BankSyncAccountsResponse
 }

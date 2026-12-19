@@ -5,11 +5,11 @@ import kotlin.math.pow
 import kotlin.math.round
 
 // A category's goal for one month, as last worked out from its templates
-@Immutable data class Goal(val amount: Amount, val isLongTerm: Boolean)
+@Immutable value class Goal(val amount: Amount, val isLongTerm: Boolean)
 
 // How far a goal has been met. The difference is negative while underfunded
 @Immutable
-data class GoalStatus(val goal: Goal, val funded: Amount, val difference: Amount) {
+value class GoalStatus(val goal: Goal, val funded: Amount, val difference: Amount) {
   val isFunded: Boolean
     get() = difference >= Zero
 

@@ -35,7 +35,7 @@ import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
-@Immutable data class ChartInfo(val title: String, val text: String)
+@Immutable value class ChartInfo(val title: String, val text: String)
 
 // Empty if the chart has nothing to explain
 @Composable

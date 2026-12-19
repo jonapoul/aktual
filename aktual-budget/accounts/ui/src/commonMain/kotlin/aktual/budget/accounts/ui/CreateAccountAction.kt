@@ -5,11 +5,11 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface CreateAccountAction
 
-internal data object NavigateBack : CreateAccountAction
+internal value object NavigateBack : CreateAccountAction
 
-internal data object Create : CreateAccountAction
+internal value object Create : CreateAccountAction
 
-internal data object DismissSaveError : CreateAccountAction
+internal value object DismissSaveError : CreateAccountAction
 
 @JvmInline internal value class SetName(val name: String) : CreateAccountAction
 

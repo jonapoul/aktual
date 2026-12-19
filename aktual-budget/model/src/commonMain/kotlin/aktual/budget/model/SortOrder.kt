@@ -10,7 +10,7 @@ const val SORT_INCREMENT = 16384L
 // rounds down first, which still puts it after a fractional order
 fun sortOrderAfter(max: Double?): Long = (max?.let(::floor)?.toLong() ?: 0L) + SORT_INCREMENT
 
-data class ShovedSortOrders<T>(val sortOrder: Double, val updates: Map<T, Double>)
+value class ShovedSortOrders<T>(val sortOrder: Double, val updates: Map<T, Double>)
 
 /**
  * shoveSortOrders() in packages/loot-core/src/server/db/sort.ts: the sort order that puts an item

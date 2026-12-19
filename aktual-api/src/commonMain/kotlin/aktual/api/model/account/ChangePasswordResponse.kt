@@ -7,12 +7,12 @@ import kotlinx.serialization.json.JsonObject
 
 sealed interface ChangePasswordResponse {
   @Serializable
-  data class Success(
+  value class Success(
     @SerialName("data") val data: JsonObject = JsonObject.Empty,
   ) : ChangePasswordResponse
 
   @Serializable
-  data class Failure(
+  value class Failure(
     @SerialName("reason") val reason: FailureReason = InvalidPassword,
     @SerialName("details") val details: String? = null,
   ) : ChangePasswordResponse

@@ -775,7 +775,7 @@ private fun textStyle(fontSize: TextUnit, fontWeight: FontWeight? = null): TextS
   LocalTextStyle.current.merge(fontSize = fontSize, fontWeight = fontWeight)
 
 @Immutable
-private data class ShimmerRowWidths(val payee: Float, val category: Float, val amount: Float)
+private value class ShimmerRowWidths(val payee: Float, val category: Float, val amount: Float)
 
 private val ShimmerWidths =
   listOf(
@@ -830,7 +830,7 @@ private fun PreviewLedgerShimmerRow(
     WithLedgerDimens(this) { LedgerShimmerRow(index = 0) }
   }
 
-private data class LedgerRowParams(
+private value class LedgerRowParams(
   val density: TransactionsDensity,
   val transaction: Transaction,
   val showDate: Boolean = true,

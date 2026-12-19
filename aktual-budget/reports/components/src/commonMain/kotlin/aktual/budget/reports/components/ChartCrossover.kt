@@ -230,7 +230,7 @@ private fun PreviewCrossoverChart(
     }
   }
 
-private data class CrossoverChartParams(val data: CrossoverData, val compact: Boolean)
+private value class CrossoverChartParams(val data: CrossoverData, val compact: Boolean)
 
 private class CrossoverChartProvider :
   ColorParamsProvider<CrossoverChartParams>(

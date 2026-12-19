@@ -39,6 +39,6 @@ fun AnimatedIcon(
   }
 }
 
-private data class IconState(val imageVector: ImageVector, val contentDescription: String?)
+private value class IconState(val imageVector: ImageVector, val contentDescription: String?)
 
 private const val HIDDEN_SCALE = 0.6f

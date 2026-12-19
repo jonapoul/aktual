@@ -28,9 +28,9 @@ data class LogFilters(
 
 @Immutable
 sealed interface LogEntriesState {
-  data object Loading : LogEntriesState
+  value object Loading : LogEntriesState
 
-  data class Loaded(
+  value class Loaded(
     val date: LocalDate,
     val today: LocalDate,
     val lines: ImmutableList<LogLine>,
@@ -42,9 +42,9 @@ sealed interface LogEntriesState {
 @Immutable
 sealed interface LiveState {
   // An older file, which won't change
-  data object None : LiveState
+  value object None : LiveState
 
-  data object Following : LiveState
+  value object Following : LiveState
 
-  data class Paused(val pending: Int) : LiveState
+  value class Paused(val pending: Int) : LiveState
 }

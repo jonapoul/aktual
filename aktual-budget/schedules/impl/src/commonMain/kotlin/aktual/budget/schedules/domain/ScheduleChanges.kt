@@ -44,9 +44,9 @@ internal fun completedChange(id: ScheduleId, completed: Boolean): LocalChange =
   localChange(SCHEDULES, id.toString(), "completed", completed)
 
 internal sealed interface ScheduleDate {
-  data class Once(val date: LocalDate) : ScheduleDate
+  value class Once(val date: LocalDate) : ScheduleDate
 
-  data class Recurring(val config: RecurConfig) : ScheduleDate
+  value class Recurring(val config: RecurConfig) : ScheduleDate
 }
 
 // _date is either a plain "YYYY-MM-DD" or a RecurConfig JSON object. A corrupted one gives null, as

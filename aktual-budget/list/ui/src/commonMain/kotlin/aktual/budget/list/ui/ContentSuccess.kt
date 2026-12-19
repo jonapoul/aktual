@@ -117,7 +117,7 @@ internal fun ContentSuccess(
   }
 }
 
-private data class SectionArgs(
+private value class SectionArgs(
   val query: String,
   val currentUserId: UserId?,
   val openBudgetId: BudgetId?,

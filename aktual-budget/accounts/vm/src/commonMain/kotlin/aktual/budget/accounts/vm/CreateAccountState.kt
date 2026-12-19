@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
-data class CreateAccountState(
+value class CreateAccountState(
   val offBudget: Boolean = false,
   // Null is Ungrouped
   val group: AccountGroupId? = null,

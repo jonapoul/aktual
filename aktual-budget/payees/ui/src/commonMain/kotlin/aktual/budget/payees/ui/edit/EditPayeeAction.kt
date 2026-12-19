@@ -7,13 +7,13 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface EditPayeeAction
 
-internal data object NavigateBack : EditPayeeAction
+internal value object NavigateBack : EditPayeeAction
 
-internal data object SavePayee : EditPayeeAction
+internal value object SavePayee : EditPayeeAction
 
-internal data object RevertPayee : EditPayeeAction
+internal value object RevertPayee : EditPayeeAction
 
-internal data object DismissSaveError : EditPayeeAction
+internal value object DismissSaveError : EditPayeeAction
 
 @JvmInline internal value class SetName(val name: String) : EditPayeeAction
 

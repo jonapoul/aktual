@@ -16,12 +16,12 @@ import kotlinx.datetime.LocalDate
 // The transactions the draft rule matches, and what its actions would do to them
 @Immutable
 sealed interface RuleMatchesState {
-  data object Loading : RuleMatchesState
+  value object Loading : RuleMatchesState
 
   // An action can't run, so nothing would change
-  data object Invalid : RuleMatchesState
+  value object Invalid : RuleMatchesState
 
-  data object Failed : RuleMatchesState
+  value object Failed : RuleMatchesState
 
   data class Loaded(
     val total: Int,
@@ -35,7 +35,7 @@ sealed interface RuleMatchesState {
 }
 
 @Immutable
-data class MatchRow(
+value class MatchRow(
   val id: TransactionId,
   val date: LocalDate,
   val amount: Amount,
@@ -49,17 +49,17 @@ data class MatchRow(
 @Immutable
 sealed interface MatchChange {
   // A payee, category, account or notes, by name
-  data class Named(val field: Field, val from: String?, val to: String?) : MatchChange
+  value class Named(val field: Field, val from: String?, val to: String?) : MatchChange
 
-  data class Moved(val from: LocalDate, val to: LocalDate) : MatchChange
+  value class Moved(val from: LocalDate, val to: LocalDate) : MatchChange
 
-  data class Amounted(val from: Amount, val to: Amount) : MatchChange
+  value class Amounted(val from: Amount, val to: Amount) : MatchChange
 
   @JvmInline value class Cleared(val isCleared: Boolean) : MatchChange
 
   @JvmInline value class SplitInto(val parts: Int) : MatchChange
 
-  data object Deleted : MatchChange
+  value object Deleted : MatchChange
 }
 
 // Only counts rows with a change to show, since only they can be ticked

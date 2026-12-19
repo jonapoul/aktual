@@ -21,7 +21,7 @@ data class ForecastContributors(
 )
 
 @Immutable
-data class ForecastContributor(
+value class ForecastContributor(
   val id: ScheduleId,
   val name: String?,
   val amount: Amount,

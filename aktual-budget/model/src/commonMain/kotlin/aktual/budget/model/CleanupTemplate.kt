@@ -16,20 +16,20 @@ sealed interface CleanupTemplate {
   val role: Role
 
   @Serializable
-  data class Source(
+  value class Source(
     @SerialName("groupId") val groupId: CleanupGroupId?,
     @SerialName("role") override val role: Role = Role.Source,
   ) : CleanupTemplate
 
   @Serializable
-  data class Sink(
+  value class Sink(
     @SerialName("groupId") val groupId: CleanupGroupId?,
     @SerialName("weight") val weight: Int,
     @SerialName("role") override val role: Role = Role.Sink,
   ) : CleanupTemplate
 
   @Serializable
-  data class Overspend(
+  value class Overspend(
     @SerialName("groupId") val groupId: CleanupGroupId,
     @SerialName("role") override val role: Role = Role.Overspend,
   ) : CleanupTemplate

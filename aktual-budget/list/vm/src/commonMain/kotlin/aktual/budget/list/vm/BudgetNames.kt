@@ -9,9 +9,9 @@ const val MAX_BUDGET_NAME_LENGTH = 100
 
 @Immutable
 sealed interface BudgetNameError {
-  data object Blank : BudgetNameError
+  value object Blank : BudgetNameError
 
-  data object TooLong : BudgetNameError
+  value object TooLong : BudgetNameError
 
   @JvmInline value class Taken(val name: String) : BudgetNameError
 }

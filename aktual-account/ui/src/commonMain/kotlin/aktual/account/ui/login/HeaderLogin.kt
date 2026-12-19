@@ -104,7 +104,7 @@ private fun PreviewHeaderLogin(
     HeaderLogin(isLoading = isLoading, hasFailure = hasFailure, onAction = {})
   }
 
-private data class HeaderLoginParams(
+private value class HeaderLoginParams(
   val isLoading: Boolean = false,
   val hasFailure: Boolean = false,
 )

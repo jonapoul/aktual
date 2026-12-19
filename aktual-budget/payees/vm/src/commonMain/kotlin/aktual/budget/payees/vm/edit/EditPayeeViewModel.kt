@@ -213,7 +213,7 @@ internal constructor(
     mutableEvents.tryEmit(FinishedSaving)
   }
 
-  private data class Loaded(
+  private value class Loaded(
     val name: String,
     val isFavorite: Boolean,
     val learnsCategories: Boolean,

@@ -39,22 +39,25 @@ internal sealed interface ManageLine {
   val group: ManagedGroup
 }
 
-internal data class GroupLine(override val side: Side, override val group: ManagedGroup) :
+internal value class GroupLine(override val side: Side, override val group: ManagedGroup) :
   ManageLine {
-  override val key = groupKey(side, group.id)
+  override val key: String
+    get() = groupKey(side, group.id)
 }
 
-internal data class EmptyLine(override val side: Side, override val group: ManagedGroup) :
+internal value class EmptyLine(override val side: Side, override val group: ManagedGroup) :
   ManageLine {
-  override val key = groupKey(side, group.id) + "-empty"
+  override val key: String
+    get() = groupKey(side, group.id) + "-empty"
 }
 
-internal data class AccountLine(
+internal value class AccountLine(
   override val side: Side,
   val account: ManagedAccount,
   override val group: ManagedGroup,
 ) : ManageLine {
-  override val key = "${side.key}-account-${account.id.value}"
+  override val key: String
+    get() = "${side.key}-account-${account.id.value}"
 }
 
 private fun groupKey(side: Side, id: AccountGroupId?) = "${side.key}-group-${id?.value}"

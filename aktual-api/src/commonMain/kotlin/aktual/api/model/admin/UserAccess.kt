@@ -12,7 +12,7 @@ import kotlinx.serialization.encoding.Encoder
 
 /** A user who can open a budget. */
 @Serializable
-data class UserAccess(
+value class UserAccess(
   @SerialName("userId") val userId: UserId,
   @SerialName("userName") val userName: String,
   @SerialName("displayName") val displayName: String? = null,
@@ -33,13 +33,13 @@ data class AccessUser(
 )
 
 @Serializable
-data class GrantAccessRequest(
+value class GrantAccessRequest(
   @SerialName("fileId") val fileId: BudgetId,
   @SerialName("userId") val userId: UserId,
 )
 
 @Serializable
-data class TransferOwnershipRequest(
+value class TransferOwnershipRequest(
   @SerialName("fileId") val fileId: BudgetId,
   @SerialName("newUserId") val newUserId: UserId,
 )

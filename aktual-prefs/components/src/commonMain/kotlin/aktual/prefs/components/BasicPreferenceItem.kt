@@ -217,7 +217,7 @@ private fun PreviewBasicPreferenceItem(
     )
   }
 
-private data class BasicPreferenceItemParams(
+private value class BasicPreferenceItemParams(
   val title: String,
   val subtitle: String?,
   val icon: ImageVector?,

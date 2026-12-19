@@ -316,7 +316,7 @@ private fun PreviewCatalogPreference(
     )
   }
 
-private data class CatalogPreferenceParams(val catalog: CatalogState, val isSelectable: Boolean)
+private value class CatalogPreferenceParams(val catalog: CatalogState, val isSelectable: Boolean)
 
 private class CatalogPreferenceProvider :
   ColorParamsProvider<CatalogPreferenceParams>(

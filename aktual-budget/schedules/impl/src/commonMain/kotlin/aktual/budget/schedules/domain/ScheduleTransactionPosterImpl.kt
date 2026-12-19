@@ -67,7 +67,7 @@ class ScheduleTransactionPosterImpl(
     }
   }
 
-  private data class MoveOn(
+  private value class MoveOn(
     val changes: List<LocalChange> = emptyList(),
     val movedFrom: LocalDate? = null,
     val completed: Boolean = false,

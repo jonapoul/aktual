@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 
 /** [previous] is the certificate trusted before for this host and port, if it has changed. */
 @Immutable
-data class CertificatePrompt(
+value class CertificatePrompt(
   val hostAndPort: HostAndPort,
   val certificate: CertificateInfo,
   val previous: TrustedCertificate?,

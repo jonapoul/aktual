@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.SpanStyle
 
-internal data class RuleSpanStyles(val default: SpanStyle, val highlighted: SpanStyle)
+internal value class RuleSpanStyles(val default: SpanStyle, val highlighted: SpanStyle)
 
 @Composable
 internal fun rememberRuleSpanStyles(

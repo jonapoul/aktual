@@ -92,7 +92,7 @@ private fun PreviewInputFields(
     InputFields(url = url, protocol = protocol, onAction = {})
   }
 
-private data class InputFieldsParams(val url: String, val protocol: Protocol)
+private value class InputFieldsParams(val url: String, val protocol: Protocol)
 
 private class InputFieldsProvider :
   ColorParamsProvider<InputFieldsParams>(

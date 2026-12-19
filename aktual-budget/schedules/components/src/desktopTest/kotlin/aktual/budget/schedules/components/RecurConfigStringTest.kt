@@ -18,7 +18,7 @@ import kotlinx.datetime.Month.SEPTEMBER
 // From packages/loot-core/src/shared/schedules.test.ts
 @Burst
 class RecurConfigStringTest {
-  data class TestCase(val expected: String, val config: RecurConfig)
+  value class TestCase(val expected: String, val config: RecurConfig)
 
   @Test
   fun `Encode recur config to string`(

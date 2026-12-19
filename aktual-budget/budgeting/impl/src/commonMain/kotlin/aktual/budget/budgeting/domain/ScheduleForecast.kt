@@ -40,9 +40,9 @@ private val EARLIEST = LocalDate(1, 1, 1)
 private val LATEST = LocalDate(9999, 12, 31)
 
 internal sealed interface ScheduleDate {
-  data class Once(val date: LocalDate) : ScheduleDate
+  value class Once(val date: LocalDate) : ScheduleDate
 
-  data class Recurring(val config: RecurConfig) : ScheduleDate
+  value class Recurring(val config: RecurConfig) : ScheduleDate
 }
 
 internal data class TemplateSchedule(
@@ -58,7 +58,7 @@ internal data class TemplateSchedule(
   val actions: List<RuleAction>,
 )
 
-internal data class ScheduleTransaction(
+internal value class ScheduleTransaction(
   val date: LocalDate,
   val schedule: ScheduleId?,
   val amount: Long = 0,

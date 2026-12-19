@@ -26,7 +26,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 // A budget row of one month, with the flags of the category it's for
-data class MonthBudget(
+value class MonthBudget(
   val category: CategoryId,
   val amount: Amount,
   val isIncome: Boolean,
@@ -43,7 +43,7 @@ data class CategoryBudget(
 )
 
 // The stored values of one budget row
-data class BudgetRow(
+value class BudgetRow(
   val id: String,
   val amount: Amount,
   val carryover: Boolean,
@@ -51,7 +51,7 @@ data class BudgetRow(
   val longGoal: Long? = null,
 )
 
-data class CategoryMonthAmount(val id: String, val month: YearMonth, val amount: Amount)
+value class CategoryMonthAmount(val id: String, val month: YearMonth, val amount: Amount)
 
 private const val YEAR_MONTH_FACTOR = 100
 

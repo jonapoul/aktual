@@ -7,11 +7,11 @@ import kotlinx.datetime.YearMonth
 
 @Immutable
 sealed interface LoadedAccount {
-  data object Loading : LoadedAccount
+  value object Loading : LoadedAccount
 
-  data object AllAccounts : LoadedAccount
+  value object AllAccounts : LoadedAccount
 
-  data object Uncategorised : LoadedAccount
+  value object Uncategorised : LoadedAccount
 
   @JvmInline value class SpecificAccount(val account: Accounts) : LoadedAccount
 
@@ -23,5 +23,5 @@ sealed interface LoadedAccount {
   @JvmInline value class Filtered(val title: String) : LoadedAccount
 
   // A null month covers every month
-  data class SpecificCategory(val name: String, val month: YearMonth?) : LoadedAccount
+  value class SpecificCategory(val name: String, val month: YearMonth?) : LoadedAccount
 }

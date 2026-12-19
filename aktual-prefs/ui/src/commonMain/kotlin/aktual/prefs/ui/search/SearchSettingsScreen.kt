@@ -299,7 +299,7 @@ private fun PreviewResultItem(
     ResultItem(setting = this, query = "", onClick = {})
   }
 
-private data class SearchSettingsParams(val query: String, val state: SearchSettingsState)
+private value class SearchSettingsParams(val query: String, val state: SearchSettingsState)
 
 private class SearchSettingsScaffoldProvider :
   ColorParamsProvider<SearchSettingsParams>(

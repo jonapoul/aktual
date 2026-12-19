@@ -7,12 +7,12 @@ import kotlin.time.Instant
 
 @Immutable
 sealed interface MetricsState {
-  data object Loading : MetricsState
+  value object Loading : MetricsState
 
-  data object Disconnected : MetricsState
+  value object Disconnected : MetricsState
 
-  data class Failure(val cause: String) : MetricsState
+  value class Failure(val cause: String) : MetricsState
 
-  data class Success(val memory: Memory, val uptime: Duration, val lastUpdate: Instant) :
+  value class Success(val memory: Memory, val uptime: Duration, val lastUpdate: Instant) :
     MetricsState
 }

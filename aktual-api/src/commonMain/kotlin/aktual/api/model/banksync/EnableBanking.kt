@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class EnableBankingBank(
+value class EnableBankingBank(
   @SerialName("name") val name: String,
   @SerialName("country") val country: String,
   @SerialName("logo") val logo: String? = null,
@@ -18,23 +18,24 @@ enum class EnableBankingAccountType(val value: String) {
 }
 
 sealed interface EnableBankingBanksResponse {
-  data class Success(val banks: List<EnableBankingBank>) : EnableBankingBanksResponse
+  value class Success(val banks: List<EnableBankingBank>) : EnableBankingBanksResponse
 
-  data class Failed(val error: BankSyncTransactionsResponse.Failure) : EnableBankingBanksResponse
+  value class Failed(val error: BankSyncTransactionsResponse.Failure) : EnableBankingBanksResponse
 }
 
 sealed interface EnableBankingLoginResponse {
   @Serializable
-  data class Success(
+  value class Success(
     @SerialName("url") val url: String,
     @SerialName("state") val state: String,
   ) : EnableBankingLoginResponse
 
-  data class Failed(val error: BankSyncTransactionsResponse.Failure) : EnableBankingLoginResponse
+  value class Failed(val error: BankSyncTransactionsResponse.Failure) : EnableBankingLoginResponse
 }
 
 sealed interface EnableBankingAccountsResponse {
-  data class Success(val accounts: List<ExternalBankAccount>) : EnableBankingAccountsResponse
+  value class Success(val accounts: List<ExternalBankAccount>) : EnableBankingAccountsResponse
 
-  data class Failed(val error: BankSyncTransactionsResponse.Failure) : EnableBankingAccountsResponse
+  value class Failed(val error: BankSyncTransactionsResponse.Failure) :
+    EnableBankingAccountsResponse
 }

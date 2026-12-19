@@ -13,7 +13,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.YearMonthRange
 import kotlinx.datetime.isoDayNumber
 
-internal data class CalendarTransaction(val date: LocalDate, val amount: Long)
+internal value class CalendarTransaction(val date: LocalDate, val amount: Long)
 
 // packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts
 // recalculate()

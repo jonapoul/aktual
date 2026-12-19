@@ -377,7 +377,7 @@ private fun PreviewLoginScaffold(
     )
   }
 
-private data class LoginScaffoldParams(
+private value class LoginScaffoldParams(
   val versions: AktualVersions = Dummy,
   val password: Password = Dummy,
   val apiKey: Token = Token(""),

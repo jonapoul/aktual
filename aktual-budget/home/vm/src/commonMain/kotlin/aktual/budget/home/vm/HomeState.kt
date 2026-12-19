@@ -15,7 +15,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 @Immutable
-data class HomeState(
+value class HomeState(
   val budgetName: String?,
   val thisMonth: ThisMonthCardState = Loading,
   val attention: AttentionCardState = Loading,
@@ -40,9 +40,9 @@ data class HomeState(
 
 @Immutable
 sealed interface ThisMonthCardState {
-  data object Loading : ThisMonthCardState
+  value object Loading : ThisMonthCardState
 
-  data object Failed : ThisMonthCardState
+  value object Failed : ThisMonthCardState
 
   sealed interface Loaded : ThisMonthCardState {
     val month: YearMonth
@@ -61,7 +61,7 @@ sealed interface ThisMonthCardState {
     val toBudget: Amount,
   ) : Loaded
 
-  data class Tracking(
+  value class Tracking(
     override val month: YearMonth,
     override val daysLeft: Int,
     override val spent: Amount,
@@ -76,37 +76,37 @@ sealed interface ThisMonthCardState {
 
 @Immutable
 sealed interface AttentionCardState {
-  data object Loading : AttentionCardState
+  value object Loading : AttentionCardState
 
-  data object Empty : AttentionCardState
+  value object Empty : AttentionCardState
 
-  data object Failed : AttentionCardState
+  value object Failed : AttentionCardState
 
-  data class Loaded(val items: ImmutableList<AttentionItem>) : AttentionCardState
+  value class Loaded(val items: ImmutableList<AttentionItem>) : AttentionCardState
 }
 
 @Immutable
 sealed interface AttentionItem {
-  data class SyncFailed(val account: AccountId, val name: String, val status: BankSyncStatus) :
+  value class SyncFailed(val account: AccountId, val name: String, val status: BankSyncStatus) :
     AttentionItem
 
   // Stands in for the individual rows when too many accounts are failing
-  data class SyncFailedMany(val count: Int) : AttentionItem
+  value class SyncFailedMany(val count: Int) : AttentionItem
 
-  data class Uncategorised(val count: Int) : AttentionItem
+  value class Uncategorised(val count: Int) : AttentionItem
 
-  data class Overspent(val categories: ImmutableList<OverspentCategory>) : AttentionItem
+  value class Overspent(val categories: ImmutableList<OverspentCategory>) : AttentionItem
 
-  data class OverdueSchedules(val count: Int) : AttentionItem
+  value class OverdueSchedules(val count: Int) : AttentionItem
 }
 
 @Immutable
 sealed interface UpcomingCardState {
-  data object Loading : UpcomingCardState
+  value object Loading : UpcomingCardState
 
-  data object Empty : UpcomingCardState
+  value object Empty : UpcomingCardState
 
-  data object Failed : UpcomingCardState
+  value object Failed : UpcomingCardState
 
   // total covers the hidden schedules too
   data class Loaded(
@@ -120,37 +120,37 @@ sealed interface UpcomingCardState {
 
 @Immutable
 sealed interface RecentCardState {
-  data object Loading : RecentCardState
+  value object Loading : RecentCardState
 
-  data object Empty : RecentCardState
+  value object Empty : RecentCardState
 
-  data object Failed : RecentCardState
+  value object Failed : RecentCardState
 
-  data class Loaded(val transactions: ImmutableList<RecentTransaction>) : RecentCardState
+  value class Loaded(val transactions: ImmutableList<RecentTransaction>) : RecentCardState
 }
 
 @Immutable
 sealed interface AccountsCardState {
-  data object Loading : AccountsCardState
+  value object Loading : AccountsCardState
 
-  data object Empty : AccountsCardState
+  value object Empty : AccountsCardState
 
-  data object Failed : AccountsCardState
+  value object Failed : AccountsCardState
 
   // recent is the cut-down summary shown until the card is expanded, null if there's nothing to
   // hide
-  data class Loaded(val summary: AccountsSummary, val recent: AccountsSummary? = null) :
+  value class Loaded(val summary: AccountsSummary, val recent: AccountsSummary? = null) :
     AccountsCardState
 }
 
 @Immutable
 sealed interface ReportsCardState {
-  data object Loading : ReportsCardState
+  value object Loading : ReportsCardState
 
-  data object Empty : ReportsCardState
+  value object Empty : ReportsCardState
 
-  data object Failed : ReportsCardState
+  value object Failed : ReportsCardState
 
-  data class Loaded(val reports: ImmutableList<PinnedReport>, val canPinMore: Boolean) :
+  value class Loaded(val reports: ImmutableList<PinnedReport>, val canPinMore: Boolean) :
     ReportsCardState
 }

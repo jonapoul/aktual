@@ -67,9 +67,9 @@ data class CustomReportConfig(
 // CustomReportTagScope: which tags a report split by tag buckets transactions by
 @Immutable
 sealed interface CustomTagScope {
-  data object All : CustomTagScope
+  value object All : CustomTagScope
 
-  data class Selected(val tagIds: ImmutableList<TagId>) : CustomTagScope
+  value class Selected(val tagIds: ImmutableList<TagId>) : CustomTagScope
 }
 
 @Immutable
@@ -77,5 +77,5 @@ sealed interface CustomReportDates {
   // Moves with the current date, see resolveCustomReportRange in reports:vm
   data class Live(val type: DateRangeType, val includeCurrent: Boolean) : CustomReportDates
 
-  data class Static(val start: LocalDate, val end: LocalDate) : CustomReportDates
+  value class Static(val start: LocalDate, val end: LocalDate) : CustomReportDates
 }

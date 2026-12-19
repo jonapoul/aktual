@@ -36,7 +36,7 @@ data class MonteCarloReportMeta(
 ) : ReportMeta
 
 @Serializable
-data class MonteCarloPot(
+value class MonteCarloPot(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String? = null,
   @SerialName("startingBalance") val startingBalance: Long? = null,
@@ -60,7 +60,7 @@ data class MonteCarloPot(
 // MonteCarloInvestmentPhaseMeta: what a pot is invested in from a given age. Missing fields fall
 // back to the pot's own
 @Serializable
-data class InvestmentPhase(
+value class InvestmentPhase(
   @SerialName("id") val id: String,
   @SerialName("fromAge") val fromAge: Int? = null,
   @SerialName("transition") val transition: InvestmentTransition? = null,
@@ -76,7 +76,7 @@ data class InvestmentPhase(
 )
 
 @Serializable
-data class WithdrawalRule(
+value class WithdrawalRule(
   @SerialName("type") val type: WithdrawalRuleType,
   @SerialName("prosperityTriggerPct") val prosperityTriggerPct: Double? = null,
   @SerialName("prosperityIncreasePct") val prosperityIncreasePct: Double? = null,
@@ -94,7 +94,7 @@ data class WithdrawalRule(
 )
 
 @Serializable
-data class SpendingPhase(
+value class SpendingPhase(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String? = null,
   @SerialName("fromAge") val fromAge: Int? = null,
@@ -102,7 +102,7 @@ data class SpendingPhase(
 )
 
 @Serializable
-data class Contribution(
+value class Contribution(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String? = null,
   @SerialName("potId") val potId: String? = null,
@@ -115,7 +115,7 @@ data class Contribution(
 )
 
 @Serializable
-data class IncomeStream(
+value class IncomeStream(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String? = null,
   @SerialName("fromAge") val fromAge: Int? = null,
@@ -128,7 +128,7 @@ data class IncomeStream(
 
 // MonteCarloLumpSumMeta: a single withdrawal at an age on top of that year's spending
 @Serializable
-data class LumpSum(
+value class LumpSum(
   @SerialName("id") val id: String,
   @SerialName("name") val name: String? = null,
   @SerialName("age") val age: Int? = null,
@@ -140,7 +140,7 @@ data class LumpSum(
 )
 
 @Serializable
-data class TaxBand(
+value class TaxBand(
   @SerialName("id") val id: String,
   @SerialName("from") val from: Long? = null,
   @SerialName("rate") val rate: Double? = null,

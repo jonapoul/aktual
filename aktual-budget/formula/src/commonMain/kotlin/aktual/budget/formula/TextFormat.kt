@@ -13,7 +13,7 @@ internal fun formatNumber(value: Double, format: String): String =
     ?: parseFormat(format, NUMBER_FORMAT, firstOnly = true)?.let { numberFormat(it, value) }
     ?: format
 
-private data class FormatToken(val value: String, val isFormat: Boolean)
+private value class FormatToken(val value: String, val isFormat: Boolean)
 
 private val DATE_FORMAT =
   Regex(

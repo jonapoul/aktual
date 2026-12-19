@@ -40,7 +40,7 @@ interface CategoryWriter {
 sealed interface NameResult<out T> {
   @JvmInline value class Saved<T>(val value: T) : NameResult<T>
 
-  data object Blank : NameResult<Nothing>
+  value object Blank : NameResult<Nothing>
 
-  data object Duplicate : NameResult<Nothing>
+  value object Duplicate : NameResult<Nothing>
 }

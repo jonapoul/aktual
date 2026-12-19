@@ -6,9 +6,9 @@ import androidx.compose.runtime.Immutable
 
 @Immutable internal sealed interface LinkBankAccountAction
 
-internal data object CloseLink : LinkBankAccountAction
+internal value object CloseLink : LinkBankAccountAction
 
-internal data object RetryListing : LinkBankAccountAction
+internal value object RetryListing : LinkBankAccountAction
 
 @JvmInline
 internal value class SelectProvider(val source: AccountSyncSource) : LinkBankAccountAction
@@ -24,6 +24,6 @@ internal value class SelectAccountType(val type: LoginAccountType) : LinkBankAcc
 
 @JvmInline internal value class LogIn(val bankId: String) : LinkBankAccountAction
 
-internal data object ReopenLogin : LinkBankAccountAction
+internal value object ReopenLogin : LinkBankAccountAction
 
-internal data object CancelLogin : LinkBankAccountAction
+internal value object CancelLogin : LinkBankAccountAction

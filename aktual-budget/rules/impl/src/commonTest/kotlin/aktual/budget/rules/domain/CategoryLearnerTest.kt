@@ -191,7 +191,7 @@ class CategoryLearnerTest {
   private fun setCategory(category: CategoryId) =
     RuleAction(value = JsonPrimitive(category.value), op = Set, field = Category, type = Id)
 
-  private data class SentRule(val conditions: List<Condition>?, val actions: List<RuleAction>?)
+  private value class SentRule(val conditions: List<Condition>?, val actions: List<RuleAction>?)
 
   private class LearnerScope(val database: BudgetDatabase, scope: TestScope) {
     val sync = TestBudgetSync()

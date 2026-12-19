@@ -21,7 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 // SummaryWidget.meta.content, stored as a JSON string
 @Serializable
-internal data class SummaryContent(
+internal value class SummaryContent(
   @SerialName("type") val type: SummaryChartType = Sum,
   @SerialName("divisorConditions") val divisorConditions: List<Condition>? = null,
   @SerialName("divisorConditionsOp") val divisorConditionsOp: ConditionOp? = null,

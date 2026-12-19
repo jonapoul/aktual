@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDate
 
 @Immutable
-data class DateSettingsState(
+value class DateSettingsState(
   val budgetName: String,
   val dateFormat: ListPreference<DateFormat>,
   val firstDayOfWeek: ListPreference<FirstDayOfWeek>,

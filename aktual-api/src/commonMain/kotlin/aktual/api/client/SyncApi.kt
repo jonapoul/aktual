@@ -24,7 +24,7 @@ interface SyncApi {
 }
 
 sealed interface SyncDownloadState {
-  data class InProgress(val bytesSentTotal: Long, val contentLength: Long) : SyncDownloadState
+  value class InProgress(val bytesSentTotal: Long, val contentLength: Long) : SyncDownloadState
 
-  data class Done(val path: Path, val contentLength: Long) : SyncDownloadState
+  value class Done(val path: Path, val contentLength: Long) : SyncDownloadState
 }

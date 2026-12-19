@@ -268,7 +268,7 @@ private fun PreviewNetWorthChart(
     }
   }
 
-private data class NetWorthChartParams(
+private value class NetWorthChartParams(
   val data: NetWorthData,
   val compact: Boolean,
   val private: Boolean,

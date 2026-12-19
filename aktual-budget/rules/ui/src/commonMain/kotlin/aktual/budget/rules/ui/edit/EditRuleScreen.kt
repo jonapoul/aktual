@@ -629,7 +629,7 @@ private fun PreviewEditRuleScaffold(
   }
 }
 
-private data class EditRuleStateParams(val state: EditRuleState, val mode: Mode = Edit)
+private value class EditRuleStateParams(val state: EditRuleState, val mode: Mode = Edit)
 
 private class EditRuleStateProvider :
   ColorParamsProvider<EditRuleStateParams>(

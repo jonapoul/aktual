@@ -1,7 +1,7 @@
 package aktual.budget.transactions.domain
 
 /** A draft moved onto a newer version of its transaction, by [rebase]. */
-data class RebasedDraft(
+value class RebasedDraft(
   val draft: TransactionDraft,
   // Whether the newer version changed something the draft changed too, which the draft's value
   // overwrites when it's saved

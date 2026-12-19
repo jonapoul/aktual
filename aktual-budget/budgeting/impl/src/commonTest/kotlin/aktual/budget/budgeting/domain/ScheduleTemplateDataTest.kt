@@ -277,7 +277,7 @@ internal class ScheduleTemplateDataTest {
     assertThat(forecast(SEP, rent.template, adjusted)).isEqualTo(10_000)
   }
 
-  private data class Bill(
+  private value class Bill(
     val id: ScheduleId,
     val amount: Long,
     val template: Template.Schedule,

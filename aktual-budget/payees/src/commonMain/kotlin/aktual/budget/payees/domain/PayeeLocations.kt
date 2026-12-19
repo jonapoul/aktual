@@ -8,13 +8,13 @@ import aktual.core.model.meters
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 
-data class PayeeLocation(
+value class PayeeLocation(
   val id: PayeeLocationId,
   val coordinates: Coordinates,
   val createdAt: Instant?,
 )
 
-data class NamedPayeeLocation(
+value class NamedPayeeLocation(
   val id: PayeeLocationId,
   val payee: PayeeId,
   val payeeName: String,
@@ -22,7 +22,7 @@ data class NamedPayeeLocation(
   val createdAt: Instant?,
 )
 
-data class NearbyPayee(val payee: PayeeId, val location: PayeeLocationId, val distance: Distance)
+value class NearbyPayee(val payee: PayeeId, val location: PayeeLocationId, val distance: Distance)
 
 // As upstream's payee-location-create, payee-locations-get, payee-location-delete and
 // payees-get-nearby

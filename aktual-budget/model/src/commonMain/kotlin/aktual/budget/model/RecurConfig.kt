@@ -30,7 +30,7 @@ enum class RecurFrequency {
 }
 
 @Serializable
-data class RecurPattern(
+value class RecurPattern(
   @SerialName("value") val value: Int,
   @SerialName("type") val type: RecurType,
 )

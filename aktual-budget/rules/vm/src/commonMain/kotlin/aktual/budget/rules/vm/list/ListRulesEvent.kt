@@ -7,9 +7,9 @@ import androidx.compose.runtime.Immutable
 sealed interface ListRulesEvent {
   @JvmInline value class Deleted(val id: RuleId) : ListRulesEvent
 
-  data object DeleteFailed : ListRulesEvent
+  value object DeleteFailed : ListRulesEvent
 
-  data object LinkedToSchedule : ListRulesEvent
+  value object LinkedToSchedule : ListRulesEvent
 
-  data object RestoreFailed : ListRulesEvent
+  value object RestoreFailed : ListRulesEvent
 }

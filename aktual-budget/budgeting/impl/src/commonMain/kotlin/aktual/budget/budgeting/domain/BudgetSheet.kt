@@ -25,7 +25,7 @@ internal data class BudgetCategory(
   val isGroupHidden: Boolean,
 )
 
-internal data class BudgetGroup(
+internal value class BudgetGroup(
   val id: CategoryGroupId,
   val name: String,
   val isIncome: Boolean,
@@ -33,7 +33,7 @@ internal data class BudgetGroup(
   val sortOrder: Double?,
 )
 
-internal data class MonthCategory(val month: YearMonth, val category: CategoryId)
+internal value class MonthCategory(val month: YearMonth, val category: CategoryId)
 
 // Categories must be ordered by group, with the first income group's categories ahead of any other
 // income group's
