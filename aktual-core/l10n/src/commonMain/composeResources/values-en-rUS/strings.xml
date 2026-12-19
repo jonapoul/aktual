@@ -22,7 +22,7 @@
   <string name="transactions_view_alternate_rows">Alternate row colors</string>
   <string name="transactions_view_alternate_rows_unsupported">Your theme has no alternate row color.</string>
   <string name="settings_theme_inspect_sort_by_color">Sort by color</string>
-  <string name="settings_theme_inspect_search_prompt">Enter some text to search property names and colors</string>
+  <string name="settings_theme_inspect_search_prompt">Search by property name or color</string>
   <string name="reports_custom_uncategorised_and_off_budget">Uncategorized &amp; Off budget</string>
   <string name="reports_formula_viewer_color_rule">Color rule</string>
   <string name="reports_formula_editor_color_formula_help">Returns a color for the result. RESULT is the formula's value, and theme_ names like theme_numberPositive are theme colors.</string>
