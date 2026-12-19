@@ -329,7 +329,7 @@ private fun transactionsGraph(
         graph.addNode(negativeKey, GraphNode(IncomeCategory, categoryLabel))
         addAccount(entry.accountId, entry.accountName)
         graph.addLink(negativeKey, account, value)
-        val payeeKey = entry.payeeId ?: (entry.categoryId + NO_PAYEE_SUFFIX)
+        val payeeKey = entry.payeeId ?: entry.categoryId + NO_PAYEE_SUFFIX
         val payeeLabel: SankeyLabel =
           if (entry.payeeId == null) NoPayee else SankeyLabel.Text(entry.payeeName.orEmpty())
         graph.addNode(payeeKey, GraphNode(IncomePayee, payeeLabel))
