@@ -67,6 +67,12 @@ private class HoverFillNode(
     }
   }
 
+  // The collector is cancelled before it sees the Exit, e.g. when a hovered row scrolls out of a
+  // lazy list, so start clean when it comes back
+  override fun onDetach() {
+    isHovered = false
+  }
+
   override fun ContentDrawScope.draw() {
     if (isHovered) drawRect(hoverColor)
     drawContent()
