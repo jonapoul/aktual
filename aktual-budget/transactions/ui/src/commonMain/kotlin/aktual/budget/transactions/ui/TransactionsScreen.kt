@@ -438,7 +438,12 @@ internal fun TransactionsScaffold(
             }
             reconciling?.let { ReconcilingBanner(it, onAction) }
             if (density == Dense) LedgerHeader()
-            year?.let { YearDivider(it) }
+            // Holds the year's place while loading, so the bar doesn't grow and push the rows down
+            val visibleYear = year
+            when {
+              visibleYear != null -> YearDivider(visibleYear)
+              pagingItems.loadState.refresh is Loading -> YearDividerShimmer()
+            }
           }
         },
       ) { innerPadding ->
