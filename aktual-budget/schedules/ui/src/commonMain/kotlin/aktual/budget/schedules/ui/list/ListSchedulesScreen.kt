@@ -48,7 +48,7 @@ import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
 import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LocalSnackbars
-import aktual.core.ui.NavDrawerIconButton
+import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PreviewWithColorParams
@@ -212,7 +212,7 @@ internal fun ListSchedulesScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
-        navigationIcon = { NavDrawerIconButton() },
+        navigationIcon = { NavDrawerOrBackIconButton() },
         title = { Text(text = Strings.commonSchedules) },
         actions = {
           ListSchedulesMenu(

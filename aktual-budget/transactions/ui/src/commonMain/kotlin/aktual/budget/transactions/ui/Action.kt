@@ -13,8 +13,6 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal sealed interface Action {
-  data object NavBack : Action
-
   @JvmInline value class EditAccount(val id: AccountId) : Action
 
   @JvmInline value class SwitchAccount(val id: AccountId) : Action

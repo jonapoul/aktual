@@ -29,6 +29,8 @@ Spacing uses `Dimens` (dp), not `AktualTheme`.
 
 Use `AktualTopAppBar` (`AktualTopAppBar.kt`), not Material's `TopAppBar`. It's transparent, and shrinks to 48dp when the window is short, like a phone in landscape. Custom toolbars use `topAppBarHeight()` to match.
 
+Budget screens that can be the root of a tab's stack (list screens opened from the sidebar) use `NavDrawerOrBackIconButton()` as their navigation icon. It shows a back button when the screen was pushed onto the stack, and the drawer button at the root (nothing when the sidebar is pinned). `BudgetNavRail` provides the back action through `LocalNavBack`, so these screens don't take a `BackNavigator` for it.
+
 ## Labels
 
 Section labels, card titles and table headers are sentence case. Don't `uppercase()` them or add letter spacing.

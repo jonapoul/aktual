@@ -11,19 +11,25 @@ import aktual.core.nav.HomeNavRoute
 import aktual.core.nav.NavStack
 import aktual.core.nav.NavStackImpl
 import aktual.core.nav.ReportsListNavRoute
+import aktual.core.ui.LocalNavBack
 import aktual.test.runTest
 import aktual.test.setAndroidThemedContent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -93,6 +99,31 @@ class BudgetNavDisplayTest {
     onNodeWithText(HOME_SCREEN).assertIsDisplayed()
   }
 
+  @Test
+  fun `Only entries pushed onto a stack get a back action`() = composeRule.runTest {
+    // given
+    val stack =
+      NavStackImpl<BudgetNavKey>(appCloser = null, stack = mutableStateListOf(HomeNavRoute))
+    setAndroidThemedContent {
+      BudgetNavDisplay(
+        contributors = persistentSetOf(TestContributor()),
+        appStack = NavStackImpl(appCloser = null, stack = remember { mutableStateListOf() }),
+        activeStack = stack,
+        selectedTab = Home,
+      )
+    }
+
+    // then the root has none
+    onNodeWithTag(HOME_BACK_TAG).assertTextEquals(NO_BACK)
+
+    // when another entry is pushed
+    runOnIdle { stack.push(AccountTransactionsNavRoute(AccountId("account"))) }
+
+    // then it has one, which pops it
+    onNodeWithTag(ACCOUNT_BACK_TAG).assertTextEquals(BACK).performClick()
+    onNodeWithText(HOME_SCREEN).assertIsDisplayed()
+  }
+
   private class TestContributor : BudgetNavEntryContributor {
     override fun BudgetEntryScope.contribute(
       stack: NavStack<BudgetNavKey>,
@@ -106,9 +137,28 @@ class BudgetNavDisplayTest {
 
       budgetEntry<CreateReportNavRoute> { Text(OTHER_SCREEN) }
 
-      budgetEntry<HomeNavRoute> { Text(HOME_SCREEN) }
+      budgetEntry<HomeNavRoute> {
+        Column {
+          Text(HOME_SCREEN)
+          BackMarker(HOME_BACK_TAG)
+        }
+      }
 
-      budgetEntry<AccountTransactionsNavRoute> { Text(ACCOUNT_SCREEN) }
+      budgetEntry<AccountTransactionsNavRoute> {
+        Column {
+          Text(ACCOUNT_SCREEN)
+          BackMarker(ACCOUNT_BACK_TAG)
+        }
+      }
+    }
+
+    @Composable
+    private fun BackMarker(tag: String) {
+      val back = LocalNavBack.current
+      Text(
+        text = if (back == null) NO_BACK else BACK,
+        modifier = Modifier.testTag(tag).clickable(enabled = back != null) { back?.invoke() },
+      )
     }
   }
 
@@ -117,6 +167,10 @@ class BudgetNavDisplayTest {
     const val OTHER_SCREEN = "Other screen"
     const val HOME_SCREEN = "Home screen"
     const val ACCOUNT_SCREEN = "Account screen"
+    const val HOME_BACK_TAG = "homeBack"
+    const val ACCOUNT_BACK_TAG = "accountBack"
+    const val BACK = "Back"
+    const val NO_BACK = "No back"
     const val SCROLLED_INDEX = 80
     const val SCROLLED_ITEM = "Item $SCROLLED_INDEX"
   }

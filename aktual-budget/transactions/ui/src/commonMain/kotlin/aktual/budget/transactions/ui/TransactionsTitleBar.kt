@@ -21,9 +21,7 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.HazedTopBarState
-import aktual.core.ui.LocalNavDrawerOpener
-import aktual.core.ui.NavBackIconButton
-import aktual.core.ui.NavDrawerIconButton
+import aktual.core.ui.NavDrawerOrBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.hazedTopBar
@@ -50,7 +48,6 @@ internal fun TransactionsTitleBar(
   hazeState: HazedTopBarState,
   listState: LazyListState,
   loadedAccount: LoadedAccount,
-  isRoot: Boolean,
   onAction: OnAction<Action>,
   onOpenViewOptions: () -> Unit,
   reconcileStart: ReconcileStart? = null,
@@ -60,13 +57,7 @@ internal fun TransactionsTitleBar(
 
   AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, listState),
-    navigationIcon = {
-      if (isRoot && LocalNavDrawerOpener.current != null) {
-        NavDrawerIconButton()
-      } else {
-        NavBackIconButton { onAction(NavBack) }
-      }
-    },
+    navigationIcon = { NavDrawerOrBackIconButton() },
     title = {
       if (
         (loadedAccount is SpecificAccount || loadedAccount == AllAccounts) &&
@@ -233,7 +224,6 @@ private fun PreviewTransactionsTitleBar(
       hazeState = rememberHazedTopBarState(),
       listState = rememberLazyListState(),
       loadedAccount = this,
-      isRoot = true,
       onAction = {},
       onOpenViewOptions = {},
     )

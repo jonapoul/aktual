@@ -563,6 +563,17 @@ fun NavDrawerIconButton(modifier: Modifier = Modifier) {
   )
 }
 
+// Back when the screen was pushed onto its stack, otherwise the nav drawer button
+@Composable
+fun NavDrawerOrBackIconButton(modifier: Modifier = Modifier) {
+  val back = LocalNavBack.current
+  if (back == null) {
+    NavDrawerIconButton(modifier)
+  } else {
+    NavBackIconButton(modifier, onClick = back)
+  }
+}
+
 @Preview
 @Composable
 private fun PreviewButtons(@PreviewParameter(ColorParameters::class) colors: Colors) =
