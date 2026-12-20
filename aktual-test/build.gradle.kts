@@ -17,6 +17,7 @@ kotlin {
     api(libs.logcat)
     api(libs.okio)
     api(libs.turbine)
+    api(project(":aktual-apilog"))
     api(project(":aktual-budget:data:db"))
     api(project(":aktual-budget:utils"))
     api(project(":aktual-prefs"))

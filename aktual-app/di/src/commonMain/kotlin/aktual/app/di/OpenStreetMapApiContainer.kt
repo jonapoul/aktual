@@ -1,6 +1,7 @@
 package aktual.app.di
 
 import aktual.api.buildKtorClient
+import aktual.apilog.ApiCallRecorder
 import aktual.core.model.BuildConfig
 import aktual.di.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -11,6 +12,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.HttpHeaders
+import kotlin.time.Clock
 import openstreetmap.api.OpenStreetMapClient
 import openstreetmap.api.client.OpenStreetMapJson
 
@@ -20,8 +22,20 @@ object OpenStreetMapApiContainer {
   @Provides
   @OpenStreetMapClient
   @SingleIn(AppScope::class)
-  fun client(buildConfig: BuildConfig, engine: HttpClientEngine): HttpClient =
-    buildKtorClient(OpenStreetMapJson, tag = "OPENSTREETMAP", engine, buildConfig.isDebug) {
+  fun client(
+    buildConfig: BuildConfig,
+    engine: HttpClientEngine,
+    recorder: ApiCallRecorder,
+    clock: Clock,
+  ): HttpClient =
+    buildKtorClient(
+      OpenStreetMapJson,
+      OpenStreetMap,
+      engine,
+      recorder,
+      clock,
+      buildConfig.isDebug,
+    ) {
       // Nominatim's usage policy asks for an identifying user agent
       defaultRequest {
         headers.append(

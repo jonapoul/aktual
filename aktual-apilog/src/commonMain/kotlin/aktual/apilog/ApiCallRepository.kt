@@ -4,9 +4,20 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 
-fun interface ApiCallRecorder {
+interface ApiCallRecorder {
+  suspend fun isEnabled(): Boolean
+
   // Never blocks or throws, so it's safe to call from the request path
   fun record(call: ApiCall)
+
+  companion object {
+    val Disabled: ApiCallRecorder =
+      object : ApiCallRecorder {
+        override suspend fun isEnabled() = false
+
+        override fun record(call: ApiCall) = Unit
+      }
+  }
 }
 
 interface ApiCallRepository {

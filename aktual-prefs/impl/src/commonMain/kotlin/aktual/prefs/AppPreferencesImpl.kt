@@ -62,4 +62,7 @@ class AppPreferencesImpl(dataStore: DataStore<Preferences>) : AppPreferences {
 
   override val pinSidebar: NullablePreference<Boolean> =
     dataStore.boolean(key = booleanPreferencesKey("pinSidebar"), default = null)
+
+  override val recordApiCalls: Preference<Boolean> =
+    dataStore.boolean(key = booleanPreferencesKey("recordApiCalls"), default = false).required()
 }
