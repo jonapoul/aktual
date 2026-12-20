@@ -1,5 +1,6 @@
 package aktual.account.vm
 
+import aktual.apilog.ApiCallRecorder
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.tls.CertificateFingerprint
@@ -12,6 +13,7 @@ import aktual.di.AppGraph
 import aktual.di.AppScope
 import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
+import aktual.test.FakeApiCallRecorder
 import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContainer
 import aktual.test.TestCoroutineContexts
@@ -75,6 +77,7 @@ class ServerUrlViewModelTest {
         TestCoroutineContainer(backgroundScope, contexts),
         TestHttpContainer(mockEngine),
         FakeLocalNetworkContainer(localNetworkPermission),
+        FakeApiCallRecorderContainer(),
       )
 
     appGraph.preferences.serverUrl.set(EXAMPLE_URL)
@@ -486,6 +489,11 @@ class ServerUrlViewModelTest {
   @BindingContainer
   private class FakeLocalNetworkContainer(private val permission: LocalNetworkPermission) {
     @Provides fun permission(): LocalNetworkPermission = permission
+  }
+
+  @BindingContainer
+  private class FakeApiCallRecorderContainer {
+    @Provides fun recorder(): ApiCallRecorder = FakeApiCallRecorder(enabled = false)
   }
 
   private companion object {
