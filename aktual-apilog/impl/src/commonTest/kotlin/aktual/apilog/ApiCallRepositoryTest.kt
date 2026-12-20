@@ -3,10 +3,14 @@ package aktual.apilog
 import aktual.apilog.db.ApiLogDatabase
 import aktual.apilog.db.buildApiLogDatabase
 import aktual.di.AppCoroutineScope
+import aktual.prefs.AppPreferences
+import aktual.prefs.AppPreferencesImpl
 import aktual.test.TestClock
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.buildPreferences
 import aktual.test.isEqualToList
+import aktual.test.unconfinedDispatcher
 import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
@@ -15,7 +19,9 @@ import assertk.all
 import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.AfterTest
@@ -33,6 +39,7 @@ import okio.ByteString.Companion.encodeUtf8
 class ApiCallRepositoryTest {
   private lateinit var driver: SqlDriver
   private var now = NOW
+  private lateinit var preferences: AppPreferences
 
   @BeforeTest
   fun before() {
@@ -206,13 +213,27 @@ class ApiCallRepositoryTest {
       .isEqualToList("GET /a")
   }
 
-  private fun TestScope.repository() =
-    ApiCallRepositoryImpl(
+  @Test
+  fun `Enabled follows the preference`() = runTest {
+    val repository = repository()
+    assertThat(repository.isEnabled()).isFalse()
+
+    preferences.recordApiCalls.set(true)
+    assertThat(repository.isEnabled()).isTrue()
+  }
+
+  private fun TestScope.repository(): ApiCallRepositoryImpl {
+    if (!::preferences.isInitialized) {
+      preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
+    }
+    return ApiCallRepositoryImpl(
       database = buildApiLogDatabase(driver),
       scope = AppCoroutineScope(backgroundScope),
       contexts = TestCoroutineContexts(EmptyCoroutineContext),
       clock = TestClock { now },
+      preferences = preferences,
     )
+  }
 
   private fun apiCall(
     client: ApiClient = Actual,

@@ -174,6 +174,7 @@ include(
   ":aktual-api",
   ":aktual-api:impl",
   ":aktual-apilog",
+  ":aktual-apilog:capture",
   ":aktual-apilog:impl",
   ":aktual-app:android",
   ":aktual-app:desktop",

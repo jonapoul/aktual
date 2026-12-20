@@ -4,6 +4,7 @@ import aktual.api.buildKtorClient
 import aktual.api.client.AktualClient
 import aktual.api.client.ThemeClient
 import aktual.api.model.account.FailureReason
+import aktual.apilog.ApiCallRecorder
 import aktual.core.l10n.StringLookup
 import aktual.core.model.AktualJson
 import aktual.core.model.BuildConfig
@@ -22,6 +23,7 @@ import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.ResponseException
+import kotlin.time.Clock
 import kotlinx.serialization.Serializable
 
 @BindingContainer
@@ -33,13 +35,15 @@ object ActualApiContainer {
   fun aktualClient(
     buildConfig: BuildConfig,
     engine: HttpClientEngine,
+    recorder: ApiCallRecorder,
+    clock: Clock,
     notifyTokenExpired: TokenExpiredNotifier,
     preferences: AppPreferences,
     localNetworkPermission: LocalNetworkPermission,
     localNetworkPrompt: LocalNetworkPrompt,
     strings: StringLookup,
   ): HttpClient =
-    buildKtorClient(AktualJson, tag = "ACTUAL", engine, buildConfig.isDebug) {
+    buildKtorClient(AktualJson, Actual, engine, recorder, clock, buildConfig.isDebug) {
       install(localNetworkPlugin(localNetworkPermission, localNetworkPrompt, strings))
 
       HttpResponseValidator {
@@ -64,8 +68,12 @@ object ActualApiContainer {
 
   @Provides
   @ThemeClient
-  fun themeClient(buildConfig: BuildConfig, engine: HttpClientEngine): HttpClient =
-    buildKtorClient(AktualJson, tag = "THEME", engine, buildConfig.isDebug)
+  fun themeClient(
+    buildConfig: BuildConfig,
+    engine: HttpClientEngine,
+    recorder: ApiCallRecorder,
+    clock: Clock,
+  ): HttpClient = buildKtorClient(AktualJson, Theme, engine, recorder, clock, buildConfig.isDebug)
 }
 
 // See validateSession() in packages/sync-server/src/util/validate-user.ts upstream

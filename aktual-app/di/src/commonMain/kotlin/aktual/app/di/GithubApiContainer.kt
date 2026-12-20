@@ -1,6 +1,7 @@
 package aktual.app.di
 
 import aktual.api.buildKtorClient
+import aktual.apilog.ApiCallRecorder
 import aktual.core.model.BuildConfig
 import aktual.di.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -11,6 +12,7 @@ import github.api.GithubClient
 import github.api.client.GithubJson
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import kotlin.time.Clock
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -18,6 +20,10 @@ object GithubApiContainer {
   @Provides
   @GithubClient
   @SingleIn(AppScope::class)
-  fun client(buildConfig: BuildConfig, engine: HttpClientEngine): HttpClient =
-    buildKtorClient(GithubJson, tag = "GITHUB", engine, buildConfig.isDebug)
+  fun client(
+    buildConfig: BuildConfig,
+    engine: HttpClientEngine,
+    recorder: ApiCallRecorder,
+    clock: Clock,
+  ): HttpClient = buildKtorClient(GithubJson, GitHub, engine, recorder, clock, buildConfig.isDebug)
 }

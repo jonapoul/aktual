@@ -11,6 +11,7 @@ import aktual.core.utils.runSuspendCatching
 import aktual.di.AppCoroutineScope
 import aktual.di.AppScope
 import aktual.log
+import aktual.prefs.AppPreferences
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow
@@ -39,6 +40,7 @@ internal constructor(
   scope: AppCoroutineScope,
   private val contexts: CoroutineContexts,
   private val clock: Clock,
+  private val preferences: AppPreferences,
 ) : ApiCallRecorder, ApiCallRepository {
   private val queries = database.apiCallsQueries
 
@@ -48,6 +50,8 @@ internal constructor(
   init {
     scope.launch(contexts.io) { writePending() }
   }
+
+  override suspend fun isEnabled(): Boolean = preferences.recordApiCalls.get()
 
   override fun record(call: ApiCall) {
     pending.trySend(call)

@@ -36,10 +36,12 @@ kotlin {
     implementation(libs.sqldelight.driver.androidx)
     implementation(project(":aktual-di:core"))
     implementation(project(":aktual-logging"))
+    implementation(project(":aktual-prefs"))
   }
 
   commonTestDependencies {
     implementation(libs.sqldelight.driver.sqlite)
+    implementation(project(":aktual-prefs:impl"))
     implementation(project(":aktual-test"))
   }
 }
