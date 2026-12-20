@@ -2528,6 +2528,10 @@
   <string name="settings_updates_nightly_desc">Checks GitHub at launch and shows new builds in the side menu.</string>
   <string name="settings_updates_obtainium">Or use Obtainium to install and update nightly builds. Tap to see how.</string>
   <string name="settings_updates_obtainium_badge">Get it on Obtainium</string>
+  <string name="settings_diagnostics">Diagnostics</string>
+  <string name="settings_diagnostics_desc">Tools for working out what went wrong when something doesn't work.</string>
+  <string name="settings_diagnostics_record_api_calls">Record API calls</string>
+  <string name="settings_diagnostics_record_api_calls_desc">Saves each request the app makes and its response on this device, without passwords or tokens. View them from About.</string>
   <string name="settings_transactions_desc">Choose how transaction lists look. These also show in the view options on the transactions screen.</string>
   <string name="settings_dialogs_desc">Choose whether the screen behind a dialog is blurred, and by how much.</string>
   <string name="settings_dialogs_blurred">Blurred background</string>

@@ -91,6 +91,12 @@ class UpdateSettingsNavigator(private val stack: NavStack<NavKey>) {
 }
 
 @Immutable
+class DiagnosticsSettingsNavigator(private val stack: NavStack<NavKey>) {
+  operator fun invoke(highlight: SettingsHighlight? = null) =
+    stack.push(DiagnosticsSettingsNavRoute(highlight))
+}
+
+@Immutable
 class AdvancedSettingsNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.push(AdvancedSettingsNavRoute())
 }

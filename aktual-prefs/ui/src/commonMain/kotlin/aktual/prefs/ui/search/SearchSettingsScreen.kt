@@ -17,6 +17,7 @@ import aktual.core.icons.material.ReceiptLong
 import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.Security
 import aktual.core.icons.material.Speed125
+import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.SettingsHighlight
@@ -256,6 +257,7 @@ private fun SettingsPage.icon(): ImageVector =
     SettingsPage.Dialogs -> MaterialIcons.Dialogs
     LauncherIcon -> MaterialIcons.Apps
     Updates -> AktualIcons.CloudDownload
+    Diagnostics -> MaterialIcons.SwapHoriz
     Advanced -> AktualIcons.SettingsSliderAlternate
     Experimental -> AktualIcons.Pylon
   }

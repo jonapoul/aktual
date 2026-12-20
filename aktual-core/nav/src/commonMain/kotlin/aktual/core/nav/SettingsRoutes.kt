@@ -31,6 +31,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class UpdateSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
+@Serializable
+data class DiagnosticsSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
+
 @Serializable data class DateSettingsNavRoute(val highlight: SettingsHighlight? = null) : NavKey
 
 @Serializable

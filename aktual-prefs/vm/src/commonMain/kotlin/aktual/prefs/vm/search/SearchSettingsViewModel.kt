@@ -93,6 +93,7 @@ internal constructor(
       Transactions,
       LauncherIcon,
       TrustedCertificates,
+      Diagnostics,
       Advanced,
       Experimental -> true
     }

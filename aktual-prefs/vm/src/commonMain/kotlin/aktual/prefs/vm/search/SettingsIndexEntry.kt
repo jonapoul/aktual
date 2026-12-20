@@ -18,6 +18,8 @@ import aktual.core.l10n.settings_currency_add_space
 import aktual.core.l10n.settings_currency_default
 import aktual.core.l10n.settings_currency_symbol_position
 import aktual.core.l10n.settings_dark_theme
+import aktual.core.l10n.settings_diagnostics
+import aktual.core.l10n.settings_diagnostics_record_api_calls
 import aktual.core.l10n.settings_experimental
 import aktual.core.l10n.settings_experimental_action_templating
 import aktual.core.l10n.settings_experimental_balance_forecast_report
@@ -180,6 +182,11 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
     SettingsPage.LauncherIcon to entry(Res.string.settings_app_icon),
     SettingsPage.Updates to
       entry(Res.string.settings_updates, entry(Res.string.settings_updates_nightly)),
+    SettingsPage.Diagnostics to
+      entry(
+        Res.string.settings_diagnostics,
+        entry(Res.string.settings_diagnostics_record_api_calls),
+      ),
     SettingsPage.Advanced to
       entry(
         Res.string.settings_advanced,

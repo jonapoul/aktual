@@ -26,6 +26,7 @@ enum class SettingsPage {
   Transactions,
   LauncherIcon,
   Updates,
+  Diagnostics,
   Advanced,
   Experimental,
 }
