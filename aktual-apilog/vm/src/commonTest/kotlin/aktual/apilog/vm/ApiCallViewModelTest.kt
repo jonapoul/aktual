@@ -65,6 +65,7 @@ class ApiCallViewModelTest {
       repository = repository,
       timeZones = TimeZoneProvider { TimeZone.UTC },
       contexts = TestCoroutineContexts(standardDispatcher),
+      syncDecoder = FakeSyncBodyDecoder(),
       viewModelContext = viewModelContext,
     )
 }

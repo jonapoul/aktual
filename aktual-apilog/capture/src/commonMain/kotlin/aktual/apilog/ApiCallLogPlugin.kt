@@ -136,7 +136,12 @@ private class ApiCallCapture(
   private fun body(bytes: ByteArray, contentType: ContentType?, path: String): ApiBody? {
     if (bytes.isEmpty()) return null
     if (!contentType.isText()) {
-      return ApiBody(bytes = null, size = bytes.size.toLong(), truncated = false)
+      // Sync bodies are protobuf, kept so the detail screen can decode them
+      return if (isSyncPath(path)) {
+        capped(bytes, bytes.size.toLong())
+      } else {
+        ApiBody(bytes = null, size = bytes.size.toLong(), truncated = false)
+      }
     }
     val text = bytes.decodeToString()
     val redacted =
@@ -145,14 +150,15 @@ private class ApiCallCapture(
         contentType.isForm() -> ApiLogRedactor.form(text, path)
         else -> text
       }
-    val stored = redacted.encodeToByteArray()
-    val truncated = stored.size > MAX_BODY_BYTES
-    return ApiBody(
-      bytes = stored.copyOf(minOf(stored.size, MAX_BODY_BYTES.toInt())).toByteString(),
-      size = bytes.size.toLong(),
-      truncated = truncated,
-    )
+    return capped(redacted.encodeToByteArray(), bytes.size.toLong())
   }
+
+  private fun capped(stored: ByteArray, size: Long) =
+    ApiBody(
+      bytes = stored.copyOf(minOf(stored.size, MAX_BODY_BYTES.toInt())).toByteString(),
+      size = size,
+      truncated = stored.size > MAX_BODY_BYTES,
+    )
 
   private fun Headers.toApiHeaders(): List<ApiHeader> =
     entries().flatMap { (name, values) -> values.map { ApiHeader(name, it) } }

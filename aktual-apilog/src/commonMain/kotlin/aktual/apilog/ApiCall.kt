@@ -46,3 +46,9 @@ data class ApiHeader(val name: String, val value: String)
  * when known, even if [bytes] holds less of it.
  */
 data class ApiBody(val bytes: ByteString?, val size: Long?, val truncated: Boolean)
+
+/**
+ * Whether [path] is the Actual server's `/sync/sync` endpoint, whose protobuf bodies are stored and
+ * decoded for display. Matches the end so servers hosted under a sub-path count too.
+ */
+fun isSyncPath(path: String): Boolean = path.trimEnd('/').endsWith("/sync/sync")

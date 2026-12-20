@@ -40,6 +40,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
+import okio.ByteString.Companion.toByteString
 import okio.IOException
 
 class ApiCallLogPluginTest {
@@ -214,6 +215,24 @@ class ApiCallLogPluginTest {
       prop(ApiBody::bytes).isNull()
       prop(ApiBody::truncated).isFalse()
     }
+  }
+
+  @Test
+  fun `Stores sync bodies so they can be decoded`() = runTest {
+    val bytes = ByteArray(100) { it.toByte() }
+    val client = client {
+      respond(bytes, headers = headersOf(HttpHeaders.ContentType, "application/actual-sync"))
+    }
+
+    client.post("https://server.com/actual/sync/sync") {
+      contentType(ContentType("application", "actual-sync"))
+      setBody(bytes)
+    }
+
+    val call = recorder.calls.single()
+    val expected = ApiBody(bytes = bytes.toByteString(), size = 100, truncated = false)
+    assertThat(call.request.body).isEqualTo(expected)
+    assertThat(call.response?.body).isEqualTo(expected)
   }
 
   @Test

@@ -3,6 +3,7 @@ package aktual.apilog.vm
 import aktual.apilog.ApiCallId
 import aktual.apilog.ApiCallRepository
 import aktual.apilog.RecordedApiCall
+import aktual.budget.proto.SyncBodyDecoder
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.TimeZoneProvider
 import aktual.core.utils.runSuspendCatching
@@ -35,6 +36,7 @@ internal constructor(
   private val repository: ApiCallRepository,
   private val timeZones: TimeZoneProvider,
   private val contexts: CoroutineContexts,
+  private val syncDecoder: SyncBodyDecoder,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableState = MutableStateFlow<ApiCallState>(Loading)
@@ -58,9 +60,10 @@ internal constructor(
       if (call == null) Missing else ApiCallState.Loaded(call.toDetails())
     }
 
-  private fun RecordedApiCall.toDetails(): ApiCallDetails {
-    val request = ApiCallFormatter.message(call.request)
-    val response = call.response?.let(ApiCallFormatter::message)
+  private suspend fun RecordedApiCall.toDetails(): ApiCallDetails {
+    val sync = syncDecoder.texts(call)
+    val request = ApiCallFormatter.message(call.request, sync.request)
+    val response = call.response?.let { ApiCallFormatter.message(it, sync.response) }
     return ApiCallDetails(
       id = id,
       client = call.client,
