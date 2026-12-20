@@ -28,11 +28,11 @@ internal constructor(
   private val fileSystem: FileSystem,
   private val contexts: CoroutineContexts,
 ) : CustomThemeCache {
-  private val themesDir = appDirectory.get() / "themes"
+  private val themesDir = appDirectory / "themes"
   private val summariesFile = themesDir / "summaries.json"
 
   // Kept outside themesDir so clearing the cache doesn't wipe them
-  private val localThemesDir = appDirectory.get() / "local-themes"
+  private val localThemesDir = appDirectory / "local-themes"
   private val localThemesVersion = MutableStateFlow(0)
   private val downloadedThemesVersion = MutableStateFlow(0)
 

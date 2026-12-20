@@ -173,6 +173,8 @@ include(
   ":aktual-account:vm",
   ":aktual-api",
   ":aktual-api:impl",
+  ":aktual-apilog",
+  ":aktual-apilog:impl",
   ":aktual-app:android",
   ":aktual-app:desktop",
   ":aktual-app:di",
