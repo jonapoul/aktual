@@ -1,0 +1,245 @@
+package aktual.apilog
+
+import aktual.apilog.db.ApiLogDatabase
+import aktual.apilog.db.buildApiLogDatabase
+import aktual.di.AppCoroutineScope
+import aktual.test.TestClock
+import aktual.test.TestCoroutineContexts
+import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.isEqualToList
+import app.cash.sqldelight.async.coroutines.synchronous
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import app.cash.turbine.test
+import assertk.all
+import assertk.assertThat
+import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
+import assertk.assertions.prop
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import okio.ByteString.Companion.encodeUtf8
+
+class ApiCallRepositoryTest {
+  private lateinit var driver: SqlDriver
+  private var now = NOW
+
+  @BeforeTest
+  fun before() {
+    driver =
+      JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = ApiLogDatabase.Schema.synchronous())
+  }
+
+  @AfterTest
+  fun after() {
+    driver.close()
+  }
+
+  @Test
+  fun `Recorded call reads back in full`() = runTest {
+    val repository = repository()
+    val call =
+      apiCall(
+        request =
+          ApiMessage(
+            headers = listOf(ApiHeader("Accept", "application/json"), ApiHeader("X-Empty", "")),
+            contentType = "application/json",
+            body = ApiBody("""{"a":1}""".encodeUtf8(), size = 7, truncated = false),
+          ),
+        response =
+          ApiMessage(
+            headers = listOf(ApiHeader("Content-Type", "application/octet-stream")),
+            contentType = "application/octet-stream",
+            body = ApiBody(bytes = null, size = 1_000_000, truncated = false),
+          ),
+      )
+
+    repository.record(call)
+    runCurrent()
+
+    assertThat(repository.call(ApiCallId(1))).isEqualTo(RecordedApiCall(ApiCallId(1), call))
+  }
+
+  @Test
+  fun `Failed call without response reads back`() = runTest {
+    val repository = repository()
+    val call =
+      apiCall(
+        outcome = Failure,
+        statusCode = null,
+        error = ApiCallError("java.io.IOException", "Connection reset"),
+        response = null,
+      )
+
+    repository.record(call)
+    runCurrent()
+
+    assertThat(repository.call(ApiCallId(1))?.call).isEqualTo(call)
+  }
+
+  @Test
+  fun `Missing call is null`() = runTest {
+    assertThat(repository().call(ApiCallId(123))).isNull()
+  }
+
+  @Test
+  fun `Summaries are newest first and filtered`() = runTest {
+    val repository = repository()
+    repository.record(apiCall(endpoint = "GET /a"))
+    repository.record(apiCall(client = GitHub, endpoint = "GET /b"))
+    repository.record(apiCall(endpoint = "POST /c", outcome = HttpError))
+    runCurrent()
+
+    repository.observeCalls().test {
+      assertThat(awaitItem().map { it.endpoint }).isEqualToList("POST /c", "GET /b", "GET /a")
+    }
+
+    repository.observeCalls(ApiCallFilter(clients = setOf(Actual))).test {
+      assertThat(awaitItem().map { it.endpoint }).isEqualToList("POST /c", "GET /a")
+    }
+
+    repository.observeCalls(ApiCallFilter(outcomes = setOf(HttpError))).test {
+      assertThat(awaitItem().map { it.endpoint }).isEqualToList("POST /c")
+    }
+
+    repository.observeCalls(ApiCallFilter(query = "/B")).test {
+      assertThat(awaitItem().map { it.endpoint }).isEqualToList("GET /b")
+    }
+  }
+
+  @Test
+  fun `Observed calls update on insert and clear`() = runTest {
+    val repository = repository()
+
+    repository.observeCalls().test {
+      assertThat(awaitItem()).isEmpty()
+
+      repository.record(apiCall())
+      runCurrent()
+      assertThat(awaitItem().map { it.id }).isEqualToList(ApiCallId(1))
+
+      repository.clear()
+      assertThatNextEmissionIsEqualTo(emptyList())
+    }
+  }
+
+  @Test
+  fun `Calls past the max age are pruned`() = runTest {
+    val repository = repository()
+    repository.record(apiCall(endpoint = "old", startedAt = NOW - 8.days))
+    repository.record(apiCall(endpoint = "new", startedAt = NOW - 6.days))
+    runCurrent()
+
+    repository.observeCalls().test {
+      assertThat(awaitItem().map { it.endpoint }).isEqualToList("new")
+    }
+  }
+
+  @Test
+  fun `Old calls are pruned at startup`() = runTest {
+    repository().record(apiCall(startedAt = NOW - 1.days))
+    runCurrent()
+
+    now = NOW + 7.days
+    val repository = repository()
+    runCurrent()
+
+    repository.observeCalls().test { assertThat(awaitItem()).isEmpty() }
+  }
+
+  @Test
+  fun `Only the newest calls are kept`() = runTest {
+    val repository = repository()
+    // Let each one write, since the pending queue holds fewer than MAX_CALLS
+    repeat(ApiLogLimits.MAX_CALLS.toInt() + 5) {
+      repository.record(apiCall())
+      runCurrent()
+    }
+
+    repository.observeCalls().test {
+      val ids = awaitItem().map { it.id.value }
+      assertThat(ids.size).isEqualTo(ApiLogLimits.MAX_CALLS.toInt())
+      assertThat(ids.last()).isEqualTo(6L)
+    }
+  }
+
+  @Test
+  fun `Endpoint stats`() = runTest {
+    val repository = repository()
+    listOf(100, 300, 200, 400, 1000).forEachIndexed { i, ms ->
+      repository.record(
+        apiCall(
+          endpoint = "GET /a",
+          duration = ms.milliseconds,
+          startedAt = NOW - (10 - i).milliseconds,
+          outcome = if (i == 0) HttpError else Success,
+          request = ApiMessage(emptyList(), null, ApiBody(null, size = 10, truncated = false)),
+        ),
+      )
+    }
+    repository.record(apiCall(endpoint = "GET /b", startedAt = NOW - 2.days))
+    runCurrent()
+
+    val stats = repository.endpointStats()
+    assertThat(stats.map { it.endpoint }).isEqualToList("GET /a", "GET /b")
+    assertThat(stats.first()).all {
+      prop(EndpointStats::count).isEqualTo(5)
+      prop(EndpointStats::failures).isEqualTo(1)
+      prop(EndpointStats::medianDuration).isEqualTo(300.milliseconds)
+      prop(EndpointStats::p95Duration).isEqualTo(1000.milliseconds)
+      prop(EndpointStats::maxDuration).isEqualTo(1000.milliseconds)
+      prop(EndpointStats::lastCalledAt).isEqualTo(NOW - 6.milliseconds)
+      prop(EndpointStats::totalBytes).isEqualTo(50L)
+    }
+
+    assertThat(repository.endpointStats(since = NOW - 1.days).map { it.endpoint })
+      .isEqualToList("GET /a")
+  }
+
+  private fun TestScope.repository() =
+    ApiCallRepositoryImpl(
+      database = buildApiLogDatabase(driver),
+      scope = AppCoroutineScope(backgroundScope),
+      contexts = TestCoroutineContexts(EmptyCoroutineContext),
+      clock = TestClock { now },
+    )
+
+  private fun apiCall(
+    client: ApiClient = Actual,
+    endpoint: String = "GET /info",
+    startedAt: Instant = NOW,
+    duration: Duration = 123.milliseconds,
+    outcome: ApiCallOutcome = Success,
+    statusCode: Int? = 200,
+    error: ApiCallError? = null,
+    request: ApiMessage = ApiMessage(emptyList(), contentType = null, body = null),
+    response: ApiMessage? = ApiMessage(emptyList(), contentType = null, body = null),
+  ) =
+    ApiCall(
+      client = client,
+      method = endpoint.substringBefore(" "),
+      url = "https://example.com/${endpoint.substringAfter(" ")}",
+      endpoint = endpoint,
+      startedAt = startedAt,
+      duration = duration,
+      outcome = outcome,
+      statusCode = statusCode,
+      error = error,
+      request = request,
+      response = response,
+    )
+
+  private companion object {
+    val NOW: Instant = Instant.parse("2026-12-20T12:00:00Z")
+  }
+}

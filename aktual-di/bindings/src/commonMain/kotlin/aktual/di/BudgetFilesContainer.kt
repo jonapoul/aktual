@@ -14,5 +14,5 @@ object BudgetFilesContainer {
   @Provides
   @SingleIn(AppScope::class)
   fun budgetFiles(appDirectory: AppDirectory, fileSystem: FileSystem): BudgetFiles =
-    BudgetFiles(fileSystem = fileSystem, directoryPath = appDirectory.get() / "budgets")
+    BudgetFiles(fileSystem = fileSystem, directoryPath = appDirectory / "budgets")
 }

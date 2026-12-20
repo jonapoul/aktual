@@ -1,0 +1,65 @@
+import aktual.apilog.ApiCallId;
+import aktual.apilog.ApiCallOutcome;
+import aktual.apilog.ApiClient;
+import kotlin.Boolean;
+import kotlin.Int;
+import kotlin.time.Duration;
+import kotlin.time.Instant;
+import okio.ByteString;
+
+CREATE TABLE api_calls(
+  id INTEGER AS ApiCallId PRIMARY KEY AUTOINCREMENT,
+  client TEXT AS ApiClient NOT NULL,
+  method TEXT NOT NULL,
+  url TEXT NOT NULL,
+  endpoint TEXT NOT NULL,
+  started_at INTEGER AS Instant NOT NULL,
+  duration INTEGER AS Duration NOT NULL,
+  outcome TEXT AS ApiCallOutcome NOT NULL,
+  status_code INTEGER AS Int,
+  error_type TEXT,
+  error_message TEXT,
+  request_headers TEXT NOT NULL,
+  request_content_type TEXT,
+  request_body BLOB AS ByteString,
+  request_size INTEGER,
+  request_truncated INTEGER AS Boolean NOT NULL DEFAULT 0,
+  -- NULL when the call failed before any response arrived
+  response_headers TEXT,
+  response_content_type TEXT,
+  response_body BLOB AS ByteString,
+  response_size INTEGER,
+  response_truncated INTEGER AS Boolean NOT NULL DEFAULT 0
+);
+
+CREATE INDEX api_calls_started_at ON api_calls(started_at);
+
+insert:
+  INSERT INTO api_calls(
+    client, method, url, endpoint, started_at, duration, outcome, status_code, error_type,
+    error_message, request_headers, request_content_type, request_body, request_size,
+    request_truncated, response_headers, response_content_type, response_body, response_size,
+    response_truncated
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+summaries:
+  SELECT id, client, method, url, endpoint, started_at, duration, outcome, status_code
+  FROM api_calls
+  ORDER BY id DESC;
+
+getById:
+  SELECT * FROM api_calls WHERE id = ?;
+
+statsRows:
+  SELECT client, method, endpoint, started_at, duration, outcome, request_size, response_size
+  FROM api_calls
+  WHERE started_at >= :since;
+
+deleteOlderThan:
+  DELETE FROM api_calls WHERE started_at < ?;
+
+deleteAllButNewest:
+  DELETE FROM api_calls WHERE id NOT IN (SELECT id FROM api_calls ORDER BY id DESC LIMIT ?);
+
+deleteAll:
+  DELETE FROM api_calls;
