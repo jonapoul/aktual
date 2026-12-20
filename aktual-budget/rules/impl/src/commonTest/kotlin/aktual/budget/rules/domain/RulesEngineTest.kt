@@ -9,6 +9,7 @@ import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.test.isEqualToList
 import assertk.assertThat
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -385,7 +386,9 @@ class RulesEngineTest {
     assertThat(result.notes).isEqualTo("split")
     assertThat(result.payee).isNull()
     assertThat(result.subtransactions.map { it.amount.toLong() }).isEqualToList(-500L, -501L)
-    assertThat(result.subtransactions.map { it.payee }).isEqualToList(PayeeId("p"), PayeeId("p"))
+    assertThat(result.subtransactions)
+      .extracting(RuleTransaction::payee)
+      .isEqualToList(PayeeId("p"), PayeeId("p"))
   }
 
   private fun accountGroupContext() =

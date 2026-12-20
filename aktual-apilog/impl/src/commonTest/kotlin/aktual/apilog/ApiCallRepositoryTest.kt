@@ -17,6 +17,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -198,7 +199,7 @@ class ApiCallRepositoryTest {
     runCurrent()
 
     val stats = repository.endpointStats()
-    assertThat(stats.map { it.endpoint }).isEqualToList("GET /a", "GET /b")
+    assertThat(stats).extracting(EndpointStats::endpoint).isEqualToList("GET /a", "GET /b")
     assertThat(stats.first()).all {
       prop(EndpointStats::count).isEqualTo(5)
       prop(EndpointStats::failures).isEqualTo(1)

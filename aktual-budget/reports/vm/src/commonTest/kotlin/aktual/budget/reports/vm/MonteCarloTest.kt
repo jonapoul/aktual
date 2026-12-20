@@ -3,6 +3,7 @@ package aktual.budget.reports.vm
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.index
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -527,7 +528,8 @@ class MonteCarloTest {
         targetAge = 65,
       )
     val rows = runMonteCarlo(config, captureRunDetail = 0).runDetail.orEmpty()
-    assertThat(rows.map(McRunDetailRow::plannedSpending))
+    assertThat(rows)
+      .extracting(McRunDetailRow::plannedSpending)
       .containsExactly(1_000_000L, 1_000_000L, 1_000_000L, 10_000_000L, 10_000_000L)
     assertThat(rows.none(McRunDetailRow::minimumApplied)).isTrue()
   }
@@ -568,7 +570,7 @@ class MonteCarloTest {
   @Test
   fun `Investment phases without a start age are dropped`() {
     val pot = decode(INVESTMENT_PHASES_HISTORICAL).toConfig().pots[1]
-    assertThat(pot.investmentPhases.map(McInvestmentPhase::id)).containsExactly("b1", "b2")
+    assertThat(pot.investmentPhases).extracting(McInvestmentPhase::id).containsExactly("b1", "b2")
   }
 
   @Test

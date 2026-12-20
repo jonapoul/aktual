@@ -31,6 +31,7 @@ import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -347,7 +348,9 @@ class ListPayeesViewModelTest {
     viewModel.state.test {
       var state = awaitItem()
       while (state !is Success || state.query != "cafe") state = awaitItem()
-      assertThat(state.shown.map { it.name }).containsExactlyInAnyOrder("Café Nero", "CAFES R US")
+      assertThat(state.shown)
+        .extracting(PayeeItem::name)
+        .containsExactlyInAnyOrder("Café Nero", "CAFES R US")
       assertThat(state.payees.size).isEqualTo(3)
       cancelAndIgnoreRemainingEvents()
     }

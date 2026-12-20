@@ -7,6 +7,7 @@ import androidx.compose.ui.text.AnnotatedString
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -21,10 +22,13 @@ class CustomBarChartsTest {
     val data = previewCustomData(BarGraph, Category, Payment)
     val bars = customBars(data, data.names(), theme)
 
-    assertThat(bars.map { it.name })
+    assertThat(bars)
+      .extracting(CustomBar::name)
       .containsExactly("Rent", "Holiday", "Groceries", "Eating out", "Transport")
-    assertThat(bars.map { it.amount }).isEqualTo(amounts(-7250, -3050, -2525, -820, -585))
-    assertThat(bars.map { it.color }).isEqualTo((0..4).map { theme.qualitative(it) })
+    assertThat(bars)
+      .extracting(CustomBar::amount)
+      .isEqualTo(amounts(-7250, -3050, -2525, -820, -585))
+    assertThat(bars).extracting(CustomBar::color).isEqualTo((0..4).map { theme.qualitative(it) })
   }
 
   @Test
@@ -73,9 +77,9 @@ class CustomBarChartsTest {
 
     assertThat(stacks).hasSize(6)
     val march = stacks[2]
-    assertThat(march.map { it.name }).isEqualTo(legend.map { it.name })
-    assertThat(march.map { it.color }).isEqualTo(legend.map { it.color })
-    assertThat(march.map { it.amount }).isEqualTo(amounts(1200, 650, 455, 210, 110))
+    assertThat(march).extracting(CustomBar::name).isEqualTo(legend.map { it.name })
+    assertThat(march).extracting(CustomBar::color).isEqualTo(legend.map { it.color })
+    assertThat(march).extracting(CustomBar::amount).isEqualTo(amounts(1200, 650, 455, 210, 110))
   }
 
   @Test

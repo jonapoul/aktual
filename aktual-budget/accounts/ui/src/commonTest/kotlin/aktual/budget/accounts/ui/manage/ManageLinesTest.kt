@@ -9,6 +9,7 @@ import aktual.budget.model.Amount.Companion.Zero
 import aktual.test.isEqualToList
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
@@ -75,8 +76,9 @@ class ManageLinesTest {
       .isNotNull()
       .transform { it.accountIds() }
       .containsExactly(listOf(WALLET.id), listOf(CURRENT.id), listOf(CREDIT.id))
-    assertThat(moved?.map { it.total })
+    assertThat(moved)
       .isNotNull()
+      .extracting(ManagedGroup::total)
       .containsExactly(Amount(20.0), Amount(100.0), Amount(-50.0))
   }
 
@@ -94,7 +96,10 @@ class ManageLinesTest {
   fun `A group moves among the headers`() {
     val moved = movedGroup(OnBudget, GROUPS, "on-group-savings", to = 1)
 
-    assertThat(moved?.map { it.id }).isNotNull().isEqualTo(listOf(null, SAVINGS, EVERYDAY))
+    assertThat(moved)
+      .isNotNull()
+      .extracting(ManagedGroup::id)
+      .isEqualTo(listOf(null, SAVINGS, EVERYDAY))
   }
 
   @Test

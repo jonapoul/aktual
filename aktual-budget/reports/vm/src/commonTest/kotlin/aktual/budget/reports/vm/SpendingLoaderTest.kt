@@ -15,6 +15,7 @@ import aktual.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import kotlin.test.Test
@@ -63,7 +64,8 @@ class SpendingLoaderTest {
 
     loader.spending(SpendingReportMeta()).test {
       val data = awaitItem() as SpendingData
-      assertThat(data.days.map { it.number })
+      assertThat(data.days)
+        .extracting(SpendingDay::number)
         .containsExactly(
           *(1..27).map(SpendingDayNumber::Specific).toTypedArray(),
           SpendingDayNumber.End,

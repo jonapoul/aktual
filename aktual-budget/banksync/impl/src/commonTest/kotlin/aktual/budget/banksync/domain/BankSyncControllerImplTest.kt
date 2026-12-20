@@ -20,6 +20,7 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.containsOnly
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -47,7 +48,7 @@ internal class BankSyncControllerImplTest {
 
       val results = controller(api).sync()
 
-      assertThat(results.map { it.account }).containsExactly(B, A)
+      assertThat(results).extracting(BankSyncResult::account).containsExactly(B, A)
     }
 
   @Test
@@ -58,7 +59,7 @@ internal class BankSyncControllerImplTest {
 
     val results = controller(api).sync(setOf(B))
 
-    assertThat(results.map { it.account }).containsExactly(B)
+    assertThat(results).extracting(BankSyncResult::account).containsExactly(B)
   }
 
   @Test
@@ -70,7 +71,7 @@ internal class BankSyncControllerImplTest {
 
     val results = controller(api, SERVER.copy(token = Token("actual_abc123"))).sync()
 
-    assertThat(results.map { it.account }).containsExactly(B)
+    assertThat(results).extracting(BankSyncResult::account).containsExactly(B)
   }
 
   @Test
@@ -127,7 +128,8 @@ internal class BankSyncControllerImplTest {
     api.requests.clear()
     controller.sync()
 
-    assertThat(api.requests.map { it.second })
+    assertThat(api.requests)
+      .extracting { it.second }
       .containsExactlyInAnyOrder(
         BankSyncTransactionsRequest(
           accountId = "provider-a",
@@ -312,7 +314,7 @@ internal class BankSyncControllerImplTest {
 
     val results = controller(api).sync()
 
-    assertThat(results.map { it.account }).containsExactlyInAnyOrder(A, B)
+    assertThat(results).extracting(BankSyncResult::account).containsExactlyInAnyOrder(A, B)
     assertThat(account(A).bank_sync_status).isEqualTo(ReauthRequired)
     assertThat(account(B).bank_sync_status).isEqualTo(ReauthRequired)
   }
@@ -349,7 +351,7 @@ internal class BankSyncControllerImplTest {
       while (progress.isRunning) progress = awaitItem()
 
       assertThat(progress.pending).isEmpty()
-      assertThat(progress.results.map { it.account }).containsExactly(A, B)
+      assertThat(progress.results).extracting(BankSyncResult::account).containsExactly(A, B)
     }
     assertThat(controller.start()).isTrue()
   }

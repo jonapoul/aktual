@@ -6,6 +6,7 @@ import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.prop
@@ -17,7 +18,8 @@ class ReorderRowsTest {
   fun `Collapsed groups hide their categories but the dragged one`() {
     val rows = reorderRows(GROUPS, collapsed = setOf(USUAL.id), dragged = FUN.id)
 
-    assertThat(rows.map { it.key })
+    assertThat(rows)
+      .extracting(ReorderRow::key)
       .containsExactly(
         "group-usual",
         "category-fun",

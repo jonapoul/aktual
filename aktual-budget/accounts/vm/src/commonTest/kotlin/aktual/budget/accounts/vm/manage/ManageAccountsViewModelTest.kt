@@ -12,6 +12,7 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
@@ -63,7 +64,7 @@ class ManageAccountsViewModelTest {
 
     viewModel.state.test {
       val state = awaitSuccess()
-      assertThat(state.closed.map { it.id }).containsExactly(closed)
+      assertThat(state.closed).extracting(ManagedAccount::id).containsExactly(closed)
       assertThat(state.onBudget.groups.flatMap { it.accounts }.map { it.id }).containsExactly(open)
       assertThat(state.closedExpanded).isFalse()
 

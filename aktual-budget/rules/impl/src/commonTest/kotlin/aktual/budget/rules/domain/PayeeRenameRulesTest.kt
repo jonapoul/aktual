@@ -7,6 +7,7 @@ import aktual.budget.db.Rules
 import aktual.budget.db.dao.RulesDao
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionType
+import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
@@ -17,6 +18,7 @@ import aktual.test.TestBudgetSync
 import aktual.test.isEqualToList
 import aktual.test.runDatabaseTest
 import assertk.assertThat
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
@@ -50,7 +52,9 @@ class PayeeRenameRulesTest {
     renames.add(listOf("Kroger #1", "Kroger #2"), to = KROGER)
 
     // then
-    assertThat(sync.changes.map { it.row to it.column }).isEqualToList("existing" to "conditions")
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::column)
+      .isEqualToList("existing" to "conditions")
     assertThat(sync.conditions())
       .isNotNull()
       .isEqualToList(importedOneOf("Kroger", "Kroger #1", "Kroger #2"))
@@ -66,7 +70,9 @@ class PayeeRenameRulesTest {
     renames.undo(assertNotNull(rename))
 
     // then
-    assertThat(sync.changes.map { it.row to it.column }).isEqualToList("new-rule" to "tombstone")
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::column)
+      .isEqualToList("new-rule" to "tombstone")
   }
 
   @Test

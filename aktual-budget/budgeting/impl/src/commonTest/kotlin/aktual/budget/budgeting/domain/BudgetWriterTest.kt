@@ -29,6 +29,7 @@ import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsOnly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -85,7 +86,7 @@ internal class BudgetWriterTest {
     writer.setCarryover(YearMonth(2025, 1), CAT1, enabled = true)
 
     val changes = syncCalls.single().filter { it.column == "carryover" }
-    assertThat(changes.map { it.row }).containsExactly("202501-cat1", "202502-cat1")
+    assertThat(changes).extracting(LocalChange::row).containsExactly("202501-cat1", "202502-cat1")
     assertThat(changes.map { it.value }.toSet()).containsOnly(MessageValue.Number(1))
   }
 

@@ -17,6 +17,7 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
@@ -44,7 +45,8 @@ class BudgetCategoryViewModelTest {
       assertThat(state.current).isEqualTo(APRIL)
 
       // Bounds start three months before the earliest transaction
-      assertThat(state.history.map { it.month })
+      assertThat(state.history)
+        .extracting(CategoryHistoryMonth::month)
         .containsExactly(
           YearMonth(2025, 12),
           YearMonth(2026, 1),

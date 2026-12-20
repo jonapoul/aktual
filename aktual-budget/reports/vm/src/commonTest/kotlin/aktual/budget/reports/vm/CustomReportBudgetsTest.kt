@@ -1,5 +1,6 @@
 package aktual.budget.reports.vm
 
+import aktual.budget.db.CustomReportAmounts
 import aktual.budget.db.CustomReportBudgets
 import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
@@ -8,6 +9,7 @@ import aktual.budget.model.Field
 import aktual.budget.model.Operator
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
@@ -21,7 +23,9 @@ class CustomReportBudgetsTest {
   @Test
   fun `Positive budgets are assets and negative ones debts`() {
     val amounts = budgetAmounts(listOf(row("food", 500), row("fuel", -200)), emptyList(), And)
-    assertThat(amounts.map { it.assets to it.debts }).containsExactly(500L to 0L, 0L to -200L)
+    assertThat(amounts)
+      .extracting(CustomReportAmounts::assets, CustomReportAmounts::debts)
+      .containsExactly(500L to 0L, 0L to -200L)
   }
 
   @Test

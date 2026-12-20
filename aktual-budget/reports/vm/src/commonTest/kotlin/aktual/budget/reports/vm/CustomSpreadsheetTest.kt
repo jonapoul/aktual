@@ -24,6 +24,7 @@ import aktual.budget.rules.domain.CompiledTransactionFilter
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -50,7 +51,9 @@ class CustomSpreadsheetTest {
           ),
       )
 
-    assertThat(sheet.groups.map { it.group }).containsExactly(FUEL_GROUP, FOOD_GROUP)
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(FUEL_GROUP, FOOD_GROUP)
     assertThat(sheet.groups.map { it.totals.debts }).containsExactly(Amount(-2000), Amount(-1500))
     assertThat(sheet.intervals.map { it.interval.start }).containsExactly(date(JAN), date(FEB))
     assertThat(sheet.intervals[0].stacked[FOOD_GROUP]).isEqualTo(Amount(1500))
@@ -64,7 +67,8 @@ class CustomSpreadsheetTest {
   @Test
   fun `Monthly intervals are cut to the report's dates`() {
     val sheet = spreadsheet(range = date("2026-01-15")..date("2026-03-10"))
-    assertThat(sheet.intervals.map { it.interval })
+    assertThat(sheet.intervals)
+      .extracting(CustomIntervalTotals::interval)
       .containsExactly(
         CustomInterval(date(JAN), date("2026-01-15")..date("2026-01-31")),
         CustomInterval(date(FEB), date("2026-02-01")..date("2026-02-28")),
@@ -138,11 +142,13 @@ class CustomSpreadsheetTest {
     val amounts = listOf(row(JAN, category = FOOD, debts = -100))
 
     val showing = spreadsheet(config = config.copy(showEmpty = true), amounts = amounts)
-    assertThat(showing.groups.map { it.group }).containsExactly(FOOD_GROUP, FUEL_GROUP)
+    assertThat(showing.groups)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(FOOD_GROUP, FUEL_GROUP)
     assertThat(showing.totals.debts).isEqualTo(Amount(-100))
 
     val hiding = spreadsheet(config = config, amounts = amounts)
-    assertThat(hiding.groups.map { it.group }).containsExactly(FOOD_GROUP)
+    assertThat(hiding.groups).extracting(CustomGroupTotals::group).containsExactly(FOOD_GROUP)
   }
 
   @Test
@@ -158,7 +164,8 @@ class CustomSpreadsheetTest {
           ),
         categories = CATEGORIES + HIDDEN_CATEGORY,
       )
-    assertThat(sheet.groups.map { it.group })
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
       .containsExactlyInAnyOrder(FOOD_GROUP, FUEL_GROUP, SALARY_GROUP)
   }
 
@@ -175,7 +182,8 @@ class CustomSpreadsheetTest {
           ),
         categories = CATEGORIES + HIDDEN_CATEGORY,
       )
-    assertThat(sheet.groups.map { it.group })
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
       .containsExactlyInAnyOrder(
         FOOD_GROUP,
         FUEL_GROUP,
@@ -198,7 +206,9 @@ class CustomSpreadsheetTest {
             conditions = persistentListOf(condition(Category, Is, JsonPrimitive("food"))),
           ),
       )
-    assertThat(sheet.groups.map { it.group }).containsExactlyInAnyOrder(FOOD_GROUP, OffBudget)
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
+      .containsExactlyInAnyOrder(FOOD_GROUP, OffBudget)
   }
 
   @Test
@@ -216,9 +226,13 @@ class CustomSpreadsheetTest {
               ),
           ),
       )
-    assertThat(sheet.groups.map { it.group }).containsExactly(SPENDING_GROUP)
-    assertThat(sheet.categoryGroups.map { it.group }).containsExactly(SPENDING_GROUP)
-    assertThat(sheet.categoryGroups[0].categories.map { it.group }).containsExactly(FOOD_GROUP)
+    assertThat(sheet.groups).extracting(CustomGroupTotals::group).containsExactly(SPENDING_GROUP)
+    assertThat(sheet.categoryGroups)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(SPENDING_GROUP)
+    assertThat(sheet.categoryGroups[0].categories)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(FOOD_GROUP)
   }
 
   @Test
@@ -249,7 +263,7 @@ class CustomSpreadsheetTest {
             conditions = persistentListOf(condition(Category, Is, JsonNull)),
           ),
       )
-    assertThat(sheet.groups.map { it.group }).containsExactly(Uncategorized)
+    assertThat(sheet.groups).extracting(CustomGroupTotals::group).containsExactly(Uncategorized)
   }
 
   @Test
@@ -264,7 +278,9 @@ class CustomSpreadsheetTest {
           ),
       )
 
-    assertThat(sheet.groups.map { it.group }).containsExactly(FUEL_GROUP, FOOD_GROUP)
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(FUEL_GROUP, FOOD_GROUP)
     assertThat(sheet.groups.map { it.totals.total }).containsExactly(Amount(300), Amount.Zero)
   }
 
@@ -389,7 +405,8 @@ class CustomSpreadsheetTest {
           ),
       )
 
-    assertThat(sheet.intervals.map { it.interval })
+    assertThat(sheet.intervals)
+      .extracting(CustomIntervalTotals::interval)
       .containsExactly(
         CustomInterval(date("2025-12-28"), date("2026-01-01")..date("2026-01-03")),
         CustomInterval(date("2026-01-04"), date("2026-01-04")..date("2026-01-10")),
@@ -435,7 +452,8 @@ class CustomSpreadsheetTest {
           ),
       )
 
-    assertThat(sheet.intervals.map { it.interval })
+    assertThat(sheet.intervals)
+      .extracting(CustomIntervalTotals::interval)
       .containsExactly(
         CustomInterval(date("2025-10-01"), date("2025-11-15")..date("2025-12-31")),
         CustomInterval(date(JAN), date(JAN)..date("2026-03-31")),
@@ -458,12 +476,17 @@ class CustomSpreadsheetTest {
           ),
       )
 
-    assertThat(sheet.groups.map { it.group })
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
       .containsExactly(UncategorizedAndOffBudget, SPENDING_GROUP)
-    assertThat(sheet.categoryGroups.map { it.group })
+    assertThat(sheet.categoryGroups)
+      .extracting(CustomGroupTotals::group)
       .containsExactly(UncategorizedAndOffBudget, SPENDING_GROUP)
-    assertThat(sheet.categoryGroups[0].categories.map { it.group }).containsExactly(Uncategorized)
-    assertThat(sheet.categoryGroups[1].categories.map { it.group })
+    assertThat(sheet.categoryGroups[0].categories)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(Uncategorized)
+    assertThat(sheet.categoryGroups[1].categories)
+      .extracting(CustomGroupTotals::group)
       .containsExactly(FUEL_GROUP, FOOD_GROUP)
   }
 
@@ -479,7 +502,9 @@ class CustomSpreadsheetTest {
           ),
       )
 
-    assertThat(sheet.groups.map { it.group }).containsExactly(CustomGroup.Payee(SHOP, "Shop"))
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
+      .containsExactly(CustomGroup.Payee(SHOP, "Shop"))
   }
 
   @Test
@@ -490,7 +515,8 @@ class CustomSpreadsheetTest {
         amounts = listOf(row(JAN, category = FOOD, debts = -100, account = SAVINGS)),
       )
 
-    assertThat(sheet.groups.map { it.group })
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
       .containsExactly(CustomGroup.Account(SAVINGS, "Savings"))
   }
 
@@ -559,7 +585,8 @@ class CustomSpreadsheetTest {
   fun `Splitting by tag with empty rows lists every tag and the untagged bucket`() {
     val sheet = spreadsheet(config = CONFIG.copy(groupBy = Tag, showEmpty = true))
 
-    assertThat(sheet.groups.map { it.group })
+    assertThat(sheet.groups)
+      .extracting(CustomGroupTotals::group)
       .containsExactly(
         WORK_BUCKET,
         CustomGroup.TagSet(persistentListOf(TRIP), persistentListOf("trip")),

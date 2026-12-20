@@ -16,6 +16,7 @@ import aktual.budget.db.withoutResult
 import aktual.budget.model.AccountId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
+import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
@@ -30,6 +31,7 @@ import aktual.test.isEqualToMap
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
@@ -111,7 +113,8 @@ class CategoryLearnerTest {
     learner.learn(ids("t3"))
 
     // then
-    assertThat(sync.changes.map { it.row to it.column })
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::column)
       .containsExactlyInAnyOrder("r1" to "actions", "r2" to "actions")
     assertThat(sentRules().mapValues { it.value.actions })
       .isEqualToMap("r1" to listOf(setCategory(FOOD)), "r2" to listOf(setCategory(FOOD)))

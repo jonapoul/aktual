@@ -17,6 +17,7 @@ import aktual.budget.proto.SyncRequestEncoder
 import aktual.budget.utils.BudgetLocalPreferences
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import io.mockk.coEvery
@@ -67,7 +68,9 @@ class IncrementalSyncerTest {
 
     assertThat(result).isInstanceOf<SyncResult.Success>()
     assertThat(requests.map { it.messages.size }).containsExactly(2, 2, 2)
-    assertThat(requests.map { it.since }).containsExactly(SINCE, CLOCK, CLOCK)
+    assertThat(requests)
+      .extracting(IncrementalSyncerTest.Request::since)
+      .containsExactly(SINCE, CLOCK, CLOCK)
     assertThat(requests.flatMap { it.messages }).isEqualTo(local)
     assertThat(applied.captured.map { it.content.row }).containsExactly("other", "later")
     coVerify(exactly = 1) { syncDao.applyMessages(any(), any()) }
@@ -105,7 +108,7 @@ class IncrementalSyncerTest {
     val batches = splitIntoSyncBatches(messages, maxBytes = 10_000)
 
     // Each message is ~1.1KB once the overhead is added, so 8 fit under the limit
-    assertThat(batches.map { it.size }).isEqualTo(List(12) { 8 } + 4)
+    assertThat(batches).extracting { it.size }.isEqualTo(List(12) { 8 } + 4)
     assertThat(batches.flatten()).isEqualTo(messages)
   }
 

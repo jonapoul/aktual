@@ -6,6 +6,7 @@ import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
 import aktual.test.isEqualToList
 import assertk.assertThat
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
@@ -33,7 +34,9 @@ class SplitActionsTest {
         listOf(splitAmount(1, FixedAmount, 100), set(Payee, "456", splitIndex = 1)),
       )
     val result = rule.exec(tx(payee = "123", amount = 100))
-    assertThat(result.subtransactions.map { it.payee }).isEqualToList(PayeeId("456"))
+    assertThat(result.subtransactions)
+      .extracting(RuleTransaction::payee)
+      .isEqualToList(PayeeId("456"))
   }
 
   @Test
@@ -167,7 +170,8 @@ class SplitActionsTest {
         splitAmount(2, Remainder),
       )
     val result = rule.exec(tx(importedPayee = "James", payee = "123", amount = 30))
-    assertThat(result.subtransactions.map { it.payee })
+    assertThat(result.subtransactions)
+      .extracting(RuleTransaction::payee)
       .isEqualToList(PayeeId("456"), PayeeId("456"))
   }
 

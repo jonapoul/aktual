@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -35,6 +36,7 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.containsExactly
 import assertk.assertions.doesNotContain
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
@@ -79,7 +81,9 @@ class RowActionsBoxTest {
           .getOrNull(SemanticsActions.CustomActions)
           .orEmpty()
 
-      assertThat(actions.map { it.label }).containsExactly("Rename", "Delete")
+      assertThat(actions)
+        .extracting(CustomAccessibilityAction::label)
+        .containsExactly("Rename", "Delete")
       assertThat(actions.last().action()).isEqualTo(true)
       assertThat(events).containsExactly("delete")
     }
