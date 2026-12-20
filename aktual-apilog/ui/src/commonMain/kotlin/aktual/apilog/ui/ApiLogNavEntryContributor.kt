@@ -1,5 +1,7 @@
 package aktual.apilog.ui
 
+import aktual.core.nav.ApiCallNavRoute
+import aktual.core.nav.ApiCallNavigator
 import aktual.core.nav.ApiCallsNavRoute
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.DiagnosticsSettingsNavigator
@@ -17,7 +19,10 @@ class ApiLogNavEntryContributor : NavEntryContributor {
       ApiCallsScreen(
         back = BackNavigator(stack),
         toSettings = DiagnosticsSettingsNavigator(stack),
+        toCall = ApiCallNavigator(stack),
       )
     }
+
+    entry<ApiCallNavRoute> { route -> ApiCallScreen(id = route.id, back = BackNavigator(stack)) }
   }
 }

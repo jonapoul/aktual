@@ -4,6 +4,8 @@ kotlin {
   commonMainDependencies {
     api(libs.kotlinx.datetime)
     api(project(":aktual-apilog"))
+    api(project(":aktual-core:model"))
+    implementation(libs.kotlinx.serialization.json)
     implementation(project(":aktual-prefs"))
   }
 
