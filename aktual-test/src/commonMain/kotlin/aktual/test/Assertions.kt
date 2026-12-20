@@ -34,6 +34,8 @@ fun <L : List<T>, T> Assert<L>.atIndex(index: Int, subAssertion: Assert<T>.() ->
 
 fun <T> Assert<List<T>>.isEqualToList(vararg expected: T) = isEqualTo(expected.toList())
 
+fun <T> Assert<Set<T>>.isEqualToSet(vararg expected: T) = isEqualTo(expected.toSet())
+
 fun <K, V> Assert<Map<K, V>>.isEqualToMap(vararg expected: Pair<K, V>) = isEqualTo(expected.toMap())
 
 inline fun <reified T : Throwable> assertFailsWith(f: () -> Unit) =

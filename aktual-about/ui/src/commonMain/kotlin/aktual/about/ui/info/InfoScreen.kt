@@ -11,6 +11,7 @@ import aktual.core.icons.material.MaterialIcons
 import aktual.core.l10n.Drawables
 import aktual.core.l10n.Strings
 import aktual.core.model.AktualVersions
+import aktual.core.nav.ApiCallsNavigator
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.CrashReportsNavigator
 import aktual.core.nav.LicensesNavigator
@@ -75,6 +76,7 @@ fun InfoScreen(
   toManageStorage: ManageStorageNavigator,
   toLogs: LogsNavigator,
   toCrashReports: CrashReportsNavigator,
+  toApiCalls: ApiCallsNavigator,
   viewModel: AboutViewModel = metroViewModel(),
 ) {
   val uriHandler = LocalUriHandler.current
@@ -108,6 +110,7 @@ fun InfoScreen(
         ManageStorage -> toManageStorage()
         AppLogs -> toLogs()
         ViewCrashReports -> toCrashReports()
+        ViewApiCalls -> toApiCalls()
         is OpenUrl -> uriHandler.openUri(action.url)
       }
     },

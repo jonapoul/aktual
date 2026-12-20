@@ -176,6 +176,8 @@ include(
   ":aktual-apilog",
   ":aktual-apilog:capture",
   ":aktual-apilog:impl",
+  ":aktual-apilog:ui",
+  ":aktual-apilog:vm",
   ":aktual-app:android",
   ":aktual-app:desktop",
   ":aktual-app:di",

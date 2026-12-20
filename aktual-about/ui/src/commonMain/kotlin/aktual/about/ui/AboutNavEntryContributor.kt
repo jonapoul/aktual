@@ -6,6 +6,7 @@ import aktual.about.ui.logs.LogDayScreen
 import aktual.about.ui.logs.LogsScreen
 import aktual.about.ui.storage.ManageStorageScreen
 import aktual.about.vm.StorageNavEvent
+import aktual.core.nav.ApiCallsNavigator
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.BudgetNavRailNavRoute
 import aktual.core.nav.CrashReportsNavigator
@@ -35,6 +36,7 @@ class AboutNavEntryContributor : NavEntryContributor {
         toManageStorage = ManageStorageNavigator(stack),
         toLogs = LogsNavigator(stack),
         toCrashReports = CrashReportsNavigator(stack),
+        toApiCalls = ApiCallsNavigator(stack),
       )
     }
 

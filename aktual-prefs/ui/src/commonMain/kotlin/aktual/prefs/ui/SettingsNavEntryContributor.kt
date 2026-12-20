@@ -4,6 +4,7 @@ import aktual.core.nav.AdvancedSettingsNavRoute
 import aktual.core.nav.AdvancedSettingsNavigator
 import aktual.core.nav.AmountSettingsNavRoute
 import aktual.core.nav.AmountSettingsNavigator
+import aktual.core.nav.ApiCallsNavigator
 import aktual.core.nav.AppIconSettingsNavRoute
 import aktual.core.nav.AppIconSettingsNavigator
 import aktual.core.nav.BackNavigator
@@ -138,7 +139,7 @@ class SettingsNavEntryContributor : NavEntryContributor {
     }
 
     entry<DiagnosticsSettingsNavRoute> { route ->
-      DiagnosticsSettingsScreen(BackNavigator(stack), route.highlight)
+      DiagnosticsSettingsScreen(BackNavigator(stack), ApiCallsNavigator(stack), route.highlight)
     }
 
     entry<AdvancedSettingsNavRoute> { route ->

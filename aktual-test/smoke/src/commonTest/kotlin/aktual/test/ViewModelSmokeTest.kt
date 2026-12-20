@@ -6,6 +6,7 @@ import aktual.account.vm.BootstrapViewModel
 import aktual.account.vm.ChangePasswordViewModel
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.ServerUrlViewModel
+import aktual.apilog.vm.ApiCallsViewModel
 import aktual.budget.accounts.vm.CreateAccountViewModel
 import aktual.budget.apikeys.vm.ApiKeysViewModel
 import aktual.budget.banksync.vm.BankSyncViewModel
@@ -143,6 +144,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @Test fun about() = testSavedStateVM<AboutViewModel>()
 
   @Test fun crashPrompt() = testVm<CrashPromptViewModel>()
+
+  @Test fun apiCalls() = testVm<ApiCallsViewModel>()
 
   @Test fun crashReports() = testVm<CrashReportsViewModel>()
 
