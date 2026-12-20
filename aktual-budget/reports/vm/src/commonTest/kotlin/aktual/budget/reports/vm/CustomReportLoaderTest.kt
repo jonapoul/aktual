@@ -96,7 +96,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.total })
+        .extracting(CustomGroupTotals::group) { it.totals.total }
         .containsExactly(
           CustomGroup.Category(CategoryId("food"), "Food") to Amount(5000),
           CustomGroup.Category(CategoryId("fuel"), "Fuel") to Amount(-3000),
@@ -116,7 +116,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.total })
+        .extracting(CustomGroupTotals::group) { it.totals.total }
         .containsExactly(CustomGroup.Category(CategoryId("food"), "Food") to Amount(1111))
     }
   }
@@ -149,7 +149,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.total })
+        .extracting(CustomGroupTotals::group) { it.totals.total }
         .containsExactly(CustomGroup.Category(CategoryId("fuel"), "Fuel") to Amount(-3000))
     }
   }
@@ -200,7 +200,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.debts })
+        .extracting(CustomGroupTotals::group) { it.totals.debts }
         .containsExactly(
           CustomGroup.Category(CategoryId("food"), "Food") to Amount(-2500),
           CustomGroup.Category(CategoryId("fuel"), "Fuel") to Amount(-2000),
@@ -224,7 +224,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.debts })
+        .extracting(CustomGroupTotals::group) { it.totals.debts }
         .containsExactly(CustomGroup.Category(CategoryId("food"), "Food") to Amount(-2500))
       assertThat(data.totals.assets).isEqualTo(Zero)
     }
@@ -243,7 +243,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.debts })
+        .extracting(CustomGroupTotals::group) { it.totals.debts }
         .containsExactly(
           CustomGroup.Category(CategoryId("food"), "Food") to Amount(-1000),
           CustomGroup.Transfers to Amount(-700),
@@ -260,7 +260,7 @@ class CustomReportLoaderTest {
     loader.custom(CustomReportMeta(ID)).test {
       val data = awaitItem() as CustomData
       assertThat(data.groups)
-        .extracting(CustomGroupTotals::group, { it.totals.debts })
+        .extracting(CustomGroupTotals::group) { it.totals.debts }
         .containsExactly(
           CustomGroup.Category(CategoryId("food"), "Food") to Amount(-2500),
           CustomGroup.Category(CategoryId("fuel"), "Fuel") to Amount(-2000),
