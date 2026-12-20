@@ -9,6 +9,7 @@ import aktual.core.icons.material.Description
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.OpenInNew
 import aktual.core.icons.material.ReceiptLong
+import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -72,6 +73,12 @@ internal fun InfoButtons(onAction: OnAction<InfoAction>, modifier: Modifier = Mo
         icon = AktualIcons.AlertTriangle,
         title = Strings.infoCrashes,
         onClick = { onAction(ViewCrashReports) },
+      )
+      SettingDivider()
+      InfoRow(
+        icon = MaterialIcons.SwapHoriz,
+        title = Strings.infoApiCalls,
+        onClick = { onAction(ViewApiCalls) },
       )
       SettingDivider()
       InfoRow(

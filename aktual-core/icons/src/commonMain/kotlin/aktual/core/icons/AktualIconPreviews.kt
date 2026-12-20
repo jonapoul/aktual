@@ -30,6 +30,7 @@ private val aktualIcons =
       Badge,
       Bolt,
       Bookmark,
+      Bug,
       Calendar3,
       Check,
       CheckCircle1,

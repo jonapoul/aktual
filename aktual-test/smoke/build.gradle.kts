@@ -10,6 +10,8 @@ kotlin {
     implementation(project(":aktual-about:vm"))
     implementation(project(":aktual-account:ui"))
     implementation(project(":aktual-account:vm"))
+    implementation(project(":aktual-apilog:ui"))
+    implementation(project(":aktual-apilog:vm"))
     implementation(project(":aktual-app:di"))
     implementation(project(":aktual-app:nav"))
     implementation(project(":aktual-budget:accounts:ui"))

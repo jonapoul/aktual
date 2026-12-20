@@ -1,0 +1,111 @@
+package aktual.apilog.vm
+
+import aktual.apilog.ApiCallFilter
+import aktual.apilog.ApiCallOutcome
+import aktual.apilog.ApiCallRepository
+import aktual.apilog.ApiCallSummary
+import aktual.apilog.ApiClient
+import aktual.core.utils.TimeZoneProvider
+import aktual.di.AppScope
+import aktual.di.ViewModelContext
+import aktual.di.newScope
+import aktual.log
+import aktual.prefs.AppPreferences
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.cash.molecule.launchMolecule
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
+
+@Stable
+@ViewModelKey
+@ContributesIntoMap(AppScope::class)
+class ApiCallsViewModel
+internal constructor(
+  private val repository: ApiCallRepository,
+  preferences: AppPreferences,
+  private val timeZones: TimeZoneProvider,
+  viewModelContext: ViewModelContext,
+) : ViewModel(viewModelContext.newScope()) {
+  private val filters = MutableStateFlow(ApiCallFilters())
+
+  // Pairs each list with the filters that made it, so the two never disagree in the state
+  private val filteredCalls = filters.flatMapLatest { f ->
+    repository.observeCalls(f.toFilter()).map { f to it }
+  }
+
+  val state: StateFlow<ApiCallsState> =
+    viewModelScope.launchMolecule(Immediate) {
+      val allCalls by remember { repository.observeCalls() }.collectAsState(initial = null)
+      val calls by remember { filteredCalls }.collectAsState(initial = null)
+      val isRecording by remember {
+        preferences.recordApiCalls.asFlow()
+      }
+        .collectAsState(initial = null)
+
+      val all = allCalls
+      val filtered = calls
+      val recording = isRecording
+      if (all == null || filtered == null || recording == null) {
+        ApiCallsState.Loading
+      } else {
+        ApiCallsState.Loaded(
+          calls = filtered.second.map { it.toItem() }.toImmutableList(),
+          totalCount = all.size,
+          isRecording = recording,
+          filters = filtered.first,
+        )
+      }
+    }
+
+  fun search(query: String) = filters.update { it.copy(query = query) }
+
+  fun toggle(client: ApiClient) = filters.update {
+    it.copy(clients = it.clients.toggled(client).toImmutableSet())
+  }
+
+  fun toggle(outcome: ApiCallOutcome) = filters.update {
+    it.copy(outcomes = it.outcomes.toggled(outcome).toImmutableSet())
+  }
+
+  fun deleteAll() {
+    viewModelScope.launch {
+      log.i(TAG) { "Deleting all API calls" }
+      repository.clear()
+    }
+  }
+
+  private fun <T> Set<T>.toggled(value: T): Set<T> =
+    if (value in this) this - value else this + value
+
+  private fun ApiCallFilters.toFilter() = ApiCallFilter(clients, outcomes, query)
+
+  private fun ApiCallSummary.toItem() =
+    ApiCallItem(
+      id = id,
+      client = client,
+      method = method,
+      endpoint = endpoint,
+      time = startedAt.toLocalDateTime(timeZones.get()),
+      duration = duration,
+      outcome = outcome,
+      statusCode = statusCode,
+    )
+
+  private companion object {
+    const val TAG = "ApiCallsViewModel"
+  }
+}
