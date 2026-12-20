@@ -1,6 +1,8 @@
 package aktual.budget.db.dao
 
 import aktual.budget.db.BudgetDatabase
+import aktual.budget.db.GetAllWithBalances
+import aktual.budget.db.GetManageList
 import aktual.budget.db.test.buildAccount
 import aktual.budget.db.test.insertAccounts
 import aktual.budget.db.test.run
@@ -15,6 +17,7 @@ import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
+import assertk.assertions.extracting
 import kotlin.test.Test
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
@@ -66,11 +69,18 @@ internal class AccountDaoTest {
       // then
       accounts.observeAllWithBalances().test {
         val rows = awaitItem()
-        assertThat(rows.map { it.id.value to it.balance })
+        assertThat(rows)
+          .extracting({ it.id.value }, GetAllWithBalances::balance)
           .containsExactly("a" to 1_000L, "b" to -2_000L, "c" to 3_000L, "d" to 0L)
-        assertThat(rows.map { it.offbudget }).containsExactly(false, true, false, false)
-        assertThat(rows.map { it.closed }).containsExactly(false, false, true, false)
-        assertThat(rows.map { it.last_activity }).containsExactly(DATE, DATE, DATE, null)
+        assertThat(rows)
+          .extracting(GetAllWithBalances::offbudget)
+          .containsExactly(false, true, false, false)
+        assertThat(rows)
+          .extracting(GetAllWithBalances::closed)
+          .containsExactly(false, false, true, false)
+        assertThat(rows)
+          .extracting(GetAllWithBalances::last_activity)
+          .containsExactly(DATE, DATE, DATE, null)
       }
     }
 
@@ -139,8 +149,8 @@ internal class AccountDaoTest {
       // then
       accounts.observeAllWithBalances().test {
         val rows = awaitItem()
-        assertThat(rows.map { it.last_activity }).containsExactly(DATE)
-        assertThat(rows.map { it.balance }).containsExactly(1_000L)
+        assertThat(rows).extracting(GetAllWithBalances::last_activity).containsExactly(DATE)
+        assertThat(rows).extracting(GetAllWithBalances::balance).containsExactly(1_000L)
       }
     }
 
@@ -158,7 +168,8 @@ internal class AccountDaoTest {
       // then
       accounts.observeManageList().test {
         val rows = awaitItem()
-        assertThat(rows.map { Triple(it.id.value, it.balance, it.transaction_count) })
+        assertThat(rows)
+          .extracting({ it.id.value }, GetManageList::balance, GetManageList::transaction_count)
           .containsExactly(Triple("a", 11_000L, 4L), Triple("b", 0L, 0L))
       }
     }

@@ -8,6 +8,7 @@ import aktual.budget.model.TransactionId
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -46,7 +47,7 @@ class SplitOpsTest {
   fun `Splitting into empty parts assigns distinct descending sort orders`() {
     val split = draft(amount = 5000).split(newId, count = 2)
 
-    assertThat(split.parts.map { it.sortOrder }).containsExactly(-1L, -2L)
+    assertThat(split.parts).extracting(SplitPart::sortOrder).containsExactly(-1L, -2L)
   }
 
   @Test
@@ -124,7 +125,8 @@ class SplitOpsTest {
 
     val updated = split.withFields(split.fields.copy(payee = PayeeId("new")))
 
-    assertThat(updated.parts.map { it.payee })
+    assertThat(updated.parts)
+      .extracting(SplitPart::payee)
       .containsExactly(PayeeId("new"), other, PayeeId("new"))
   }
 

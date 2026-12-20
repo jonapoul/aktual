@@ -7,6 +7,7 @@ import aktual.budget.reports.vm.surplusPot
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
@@ -27,7 +28,8 @@ class PotBalancesChartTest {
         CashflowSeries(Pot, index = 1, name = "Pension", colorIndex = 1),
         CashflowSeries(Pot, index = 2, name = "", colorIndex = 0),
       )
-    assertThat(chart.series.map { it.colorIndex })
+    assertThat(chart.series)
+      .extracting(CashflowSeries::colorIndex)
       .isEqualTo(cashflow.inflows.filter { it.kind == Pot }.map { it.colorIndex })
   }
 

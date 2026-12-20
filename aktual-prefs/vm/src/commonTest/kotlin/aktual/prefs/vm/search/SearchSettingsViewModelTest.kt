@@ -14,6 +14,7 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -173,7 +174,7 @@ class SearchSettingsViewModelTest {
 
     viewModel.state.test {
       val results = awaitResults()
-      assertThat(results.map { it.page }).containsExactly(SettingsPage.Dates)
+      assertThat(results).extracting(SettingsSearchResult::page).containsExactly(SettingsPage.Dates)
       assertThat(results.single().isEnabled).isFalse()
     }
   }
@@ -260,7 +261,9 @@ class SearchSettingsViewModelTest {
 
     viewModel.state.test {
       val results = awaitResults()
-      assertThat(results.map { it.page }).containsExactly(SettingsPage.Advanced)
+      assertThat(results)
+        .extracting(SettingsSearchResult::page)
+        .containsExactly(SettingsPage.Advanced)
       assertThat(results.single().isEnabled).isFalse()
     }
   }

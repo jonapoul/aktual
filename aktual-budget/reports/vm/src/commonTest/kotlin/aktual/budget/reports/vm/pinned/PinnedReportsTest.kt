@@ -28,6 +28,7 @@ import aktual.test.isEqualToList
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import kotlin.test.Test
@@ -125,7 +126,8 @@ class PinnedReportsTest {
     pinned.observe().test {
       var reports = awaitItem()
       while (reports.any { it.data == null }) reports = awaitItem()
-      assertThat(reports.map { it.summary.id to it.data })
+      assertThat(reports)
+        .extracting({ it.summary.id }, PinnedReport::data)
         .containsExactly(B to TextData("b"), A to TextData("a"))
     }
   }
@@ -157,7 +159,8 @@ class PinnedReportsTest {
       pinned.observe().test {
         var reports = awaitItem()
         while (reports.size < 2 || reports[1].data == null) reports = awaitItem()
-        assertThat(reports.map { it.summary.id to it.data })
+        assertThat(reports)
+          .extracting({ it.summary.id }, PinnedReport::data)
           .containsExactly(FORMULA to null, A to TextData("a"))
         expectNoEvents()
       }

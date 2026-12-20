@@ -2,6 +2,7 @@ package aktual.budget.transactions.domain
 
 import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.model.AccountId
+import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.SyncedPrefKey.PerAccount.HideReconciled
@@ -14,6 +15,7 @@ import aktual.test.runDatabaseTest
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -57,7 +59,8 @@ class AccountViewPrefsTest {
     prefs.set(HideReconciled(ACCOUNT), enabled = true)
 
     // then
-    assertThat(sync.changes.map { Triple(it.row, it.column, it.value) })
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::column, LocalChange::value)
       .containsExactly(Triple("hide-reconciled-a", "value", MessageValue.String("true")))
   }
 
@@ -103,7 +106,8 @@ class AccountViewPrefsTest {
   fun `Setting the running balance with no columns saved sets show-balances`() = runPrefsTest {
     prefs.setRunningBalance(ACCOUNT, enabled = true)
 
-    assertThat(sync.changes.map { Triple(it.row, it.column, it.value) })
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::column, LocalChange::value)
       .containsExactly(Triple("show-balances-a", "value", MessageValue.String("true")))
   }
 

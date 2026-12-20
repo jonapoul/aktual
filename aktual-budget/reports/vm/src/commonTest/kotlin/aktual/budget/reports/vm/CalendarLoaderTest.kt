@@ -13,6 +13,7 @@ import aktual.test.TestCoroutineContexts
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -82,7 +83,8 @@ class CalendarLoaderTest {
   fun `One month per month in the range`() = runLoaderTest { loader, _ ->
     loader.calendar(meta(start = YearMonth(2026, 3))).test {
       val data = awaitItem() as CalendarData
-      assertThat(data.months.map { it.month })
+      assertThat(data.months)
+        .extracting(CalendarMonth::month)
         .containsExactly(YearMonth(2026, 3), YearMonth(2026, 4), MAY)
     }
   }
@@ -91,7 +93,7 @@ class CalendarLoaderTest {
   fun `Missing time frame shows the current month`() = runLoaderTest { loader, _ ->
     loader.calendar(CalendarReportMeta(name = TITLE)).test {
       val data = awaitItem() as CalendarData
-      assertThat(data.months.map { it.month }).containsExactly(YearMonth(2026, 6))
+      assertThat(data.months).extracting(CalendarMonth::month).containsExactly(YearMonth(2026, 6))
     }
   }
 

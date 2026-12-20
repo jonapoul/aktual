@@ -1,6 +1,7 @@
 package aktual.budget.accounts.domain
 
 import aktual.budget.db.BudgetDatabase
+import aktual.budget.db.accountGroups.GetAllActive
 import aktual.budget.db.buildDatabase
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.AccountGroupDao
@@ -27,6 +28,7 @@ import aktual.test.isEqualToMap
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -272,8 +274,9 @@ internal class AccountWriterTest {
     val second = writer.createGroup("Second")
 
     val groups = groupDao.getAllActive()
-    assertThat(groups.map { it.id }).containsExactly(first, second)
-    assertThat(groups.map { it.sort_order })
+    assertThat(groups).extracting(GetAllActive::id).containsExactly(first, second)
+    assertThat(groups)
+      .extracting(GetAllActive::sort_order)
       .containsExactly(SORT_INCREMENT.toDouble(), SORT_INCREMENT * 2.0)
   }
 

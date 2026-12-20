@@ -25,6 +25,7 @@ import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
@@ -420,7 +421,7 @@ internal class TransactionDaoTest {
     // then
     assertThat(rows.associate { it.id.toString() to it.splitDifference })
       .isEqualToMap("p" to 500L, "q" to null, "r" to null, "s" to null)
-    assertThat(children.map { it.splitDifference }).containsExactly(null)
+    assertThat(children).extracting(TransactionRow::splitDifference).containsExactly(null)
   }
 
   @Test

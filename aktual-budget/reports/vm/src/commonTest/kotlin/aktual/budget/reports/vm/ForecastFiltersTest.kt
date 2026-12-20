@@ -11,6 +11,7 @@ import aktual.budget.rules.domain.TransactionFilterCompilerImpl
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsOnly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
@@ -110,7 +111,12 @@ class ForecastFiltersTest {
         transferPayees = mapOf(CHECKING to CHECKING_PAYEE),
       )
 
-    assertThat(occurrences.map { Triple(it.account, it.payee, it.isTransfer) })
+    assertThat(occurrences)
+      .extracting(
+        ForecastOccurrence::account,
+        ForecastOccurrence::payee,
+        ForecastOccurrence::isTransfer,
+      )
       .containsExactly(
         Triple(CHECKING, SAVINGS_PAYEE, false),
         Triple(SAVINGS, CHECKING_PAYEE, true),

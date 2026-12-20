@@ -15,6 +15,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
@@ -55,7 +56,7 @@ class BudgetCreatorTest {
       assertThat(driver.count("category_mapping")).isEqualTo(7L)
 
       val pages = db.dashboardPagesQueries.getAll().awaitAsList()
-      assertThat(pages.map { it.name }).containsExactly("Main")
+      assertThat(pages).extracting(Dashboard_pages::name).containsExactly("Main")
       assertThat(db.dashboardQueries.getByPage(pages.single().id).awaitAsList()).hasSize(12)
 
       val migrations = db.migrationsQueries.getAll().awaitAsList()

@@ -12,6 +12,7 @@ import aktual.theme.LightColors
 import aktual.theme.ThemeResolver
 import app.cash.turbine.test
 import assertk.assertThat
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEmpty
 import kotlin.test.Test
@@ -66,7 +67,8 @@ class SearchThemeViewModelTest {
     viewModel.state.filterIsInstance<Results>().test {
       val results = awaitItem()
       assertThat(results.query).isEqualTo("PAGETEXT")
-      assertThat(results.properties.map { it.name })
+      assertThat(results.properties)
+        .extracting(ThemeProperty::name)
         .isEqualTo(properties.map { it.name }.filter { it.contains("pagetext", ignoreCase = true) })
       cancelAndIgnoreRemainingEvents()
     }

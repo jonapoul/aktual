@@ -1,6 +1,7 @@
 package aktual.budget.rules.domain
 
 import aktual.budget.db.dao.PreferencesDao
+import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.SyncedPrefKey.Global.LearnCategories
 import aktual.test.TestBudgetSync
@@ -10,6 +11,7 @@ import aktual.test.runDatabaseTest
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import kotlin.test.Test
 import kotlinx.coroutines.test.StandardTestDispatcher
 
@@ -51,7 +53,8 @@ class CategoryLearningPrefTest {
     pref.set(enabled = false)
 
     // then
-    assertThat(sync.changes.map { Triple(it.row, it.column, it.value) })
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::column, LocalChange::value)
       .containsExactly(Triple("learn-categories", "value", MessageValue.String("false")))
   }
 }

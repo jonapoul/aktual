@@ -4,6 +4,7 @@ import aktual.budget.model.AccountId
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -170,9 +171,13 @@ class MonteCarloEditsTest {
     val two = one.addSpendingPhase("p3")
     val three = two.addSpendingPhase("p4")
 
-    assertThat(one.spendingPhases.map { it.fromAge }).containsExactly(null, 70)
-    assertThat(two.spendingPhases.map { it.fromAge }).containsExactly(null, 70, 80)
-    assertThat(three.spendingPhases.map { it.fromAge }).containsExactly(null, 70, 80, 89)
+    assertThat(one.spendingPhases).extracting(McSpendingPhase::fromAge).containsExactly(null, 70)
+    assertThat(two.spendingPhases)
+      .extracting(McSpendingPhase::fromAge)
+      .containsExactly(null, 70, 80)
+    assertThat(three.spendingPhases)
+      .extracting(McSpendingPhase::fromAge)
+      .containsExactly(null, 70, 80, 89)
   }
 
   @Test
@@ -189,7 +194,9 @@ class MonteCarloEditsTest {
 
     val edited = config.updateSpendingPhase("p3") { it.copy(fromAge = 65) }
 
-    assertThat(edited.spendingPhases.map { it.id }).containsExactly("p1", "p3", "p2")
+    assertThat(edited.spendingPhases)
+      .extracting(McSpendingPhase::id)
+      .containsExactly("p1", "p3", "p2")
   }
 
   @Test
@@ -208,13 +215,15 @@ class MonteCarloEditsTest {
   @Test
   fun `Tax bands stay sorted, with the first starting at zero`() {
     val config = McConfig().addTaxBand("b2").addTaxBand("b3")
-    assertThat(config.taxBands.map { it.from }).containsExactly(0.0, 2_500_000.0, 5_000_000.0)
+    assertThat(config.taxBands)
+      .extracting(McTaxBand::from)
+      .containsExactly(0.0, 2_500_000.0, 5_000_000.0)
 
     val reordered = config.updateTaxBand("b3") { it.copy(from = 1_000_000.0) }
-    assertThat(reordered.taxBands.map { it.id }).containsExactly("band-1", "b3", "b2")
+    assertThat(reordered.taxBands).extracting(McTaxBand::id).containsExactly("band-1", "b3", "b2")
 
     val removed = reordered.removeTaxBand("band-1")
-    assertThat(removed.taxBands.map { it.from }).containsExactly(0.0, 2_500_000.0)
+    assertThat(removed.taxBands).extracting(McTaxBand::from).containsExactly(0.0, 2_500_000.0)
   }
 
   @Test

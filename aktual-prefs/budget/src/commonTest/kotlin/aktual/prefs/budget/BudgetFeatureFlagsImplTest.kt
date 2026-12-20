@@ -1,6 +1,7 @@
 package aktual.prefs.budget
 
 import aktual.budget.db.dao.PreferencesDao
+import aktual.budget.model.LocalChange
 import aktual.budget.model.MessageValue
 import aktual.budget.model.SyncedPrefKey.FeatureFlag
 import aktual.budget.model.SyncedPrefKey.FeatureFlag.BalanceForecastReport
@@ -12,6 +13,7 @@ import aktual.test.runDatabaseTest
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import kotlin.test.Test
@@ -42,7 +44,8 @@ class BudgetFeatureFlagsImplTest {
   fun `Setting a flag syncs it in upstream's format`() = runFlagsTest { flags, _, sync ->
     flags[CurrencySupport].set(true)
 
-    assertThat(sync.changes.map { it.row to it.value })
+    assertThat(sync.changes)
+      .extracting(LocalChange::row, LocalChange::value)
       .containsExactly("flags.currency" to MessageValue.String("true"))
   }
 

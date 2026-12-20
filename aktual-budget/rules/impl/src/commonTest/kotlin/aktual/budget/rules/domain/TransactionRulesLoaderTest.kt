@@ -19,6 +19,7 @@ import aktual.test.isEqualToMap
 import aktual.test.runDatabaseTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import kotlin.test.Test
@@ -85,7 +86,8 @@ class TransactionRulesLoaderTest {
 
     val loaded = loader(this).load()
 
-    assertThat(loaded.engine.rankedRules.map(RuleId::value))
+    assertThat(loaded.engine.rankedRules)
+      .extracting(RuleId::value)
       .containsExactly("rename", "categorise", "group")
     assertThat(loaded.engine.invalidRules).containsExactly(RuleId("invalid"))
 

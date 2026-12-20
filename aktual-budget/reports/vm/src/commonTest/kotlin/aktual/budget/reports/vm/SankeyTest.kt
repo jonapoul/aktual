@@ -6,6 +6,7 @@ import assertk.assertions.contains
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.each
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -23,7 +24,8 @@ class SankeyTest {
         expense(total = -300, categoryId = "food", category = "Food"),
       )
 
-    assertThat(data.nodes.map { it.key to it.column })
+    assertThat(data.nodes)
+      .extracting(SankeyNode::key, SankeyNode::column)
       .containsExactlyInAnyOrder(
         "employer" to 0,
         "salary" to 1,
@@ -160,7 +162,8 @@ class SankeyTest {
         ),
       )
 
-    assertThat(entries.map { Triple(it.payeeId, it.accountId, it.total) })
+    assertThat(entries)
+      .extracting(SankeyEntry::payeeId, SankeyEntry::accountId, SankeyEntry::total)
       .containsExactly(Triple("one", "all_income", 75L), Triple("two", "all_income", 50L))
   }
 
@@ -344,7 +347,8 @@ class SankeyTest {
         params = SankeyParams(layerFrom = Account, layerTo = CategoryGroup),
       )
 
-    assertThat(data.nodes.map { it.key to it.column })
+    assertThat(data.nodes)
+      .extracting(SankeyNode::key, SankeyNode::column)
       .containsExactlyInAnyOrder("checking" to 0, "bills" to 1)
   }
 

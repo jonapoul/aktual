@@ -13,6 +13,7 @@ import aktual.theme.LightColors
 import aktual.theme.toCustomColors
 import app.cash.turbine.test
 import assertk.assertThat
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
@@ -58,7 +59,8 @@ class ThemeCatalogTest {
     catalog.state.test {
       val state = awaitItem()
       assertThat(state.status).isEqualTo(Failed)
-      assertThat(state.items.map { it.id to it.download })
+      assertThat(state.items)
+        .extracting(CatalogItem::id, CatalogItem::download)
         .isEqualToList(ThemeId(Downloaded1.repo.id) to DownloadState.Downloaded)
       cancelAndIgnoreRemainingEvents()
     }

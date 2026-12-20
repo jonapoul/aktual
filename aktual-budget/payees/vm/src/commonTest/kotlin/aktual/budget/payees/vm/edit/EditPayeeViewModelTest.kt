@@ -33,6 +33,7 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
@@ -164,7 +165,8 @@ class EditPayeeViewModelTest {
         prop(Payees::favorite).isNotNull().isTrue()
         prop(Payees::learn_categories).isEqualTo(0L)
       }
-      assertThat(sync.changes.map { it.column to it.value })
+      assertThat(sync.changes)
+        .extracting(LocalChange::column, LocalChange::value)
         .containsExactly(
           "name" to MessageValue.String("Tesco Extra"),
           "favorite" to MessageValue.Number(1),

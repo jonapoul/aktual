@@ -451,12 +451,12 @@ class EditTransactionViewModelTest {
     viewModel.state.test {
       assertThat(awaitEdit().options).all {
         prop(TransactionOptions::payees)
-          .extracting { it.name }
+          .extracting(EntityOption<PayeeId>::name)
           .containsExactly("Argos", "B&Q", "Co-op")
         prop(TransactionOptions::transfers)
           .containsExactly(EntityOption(PayeeId("transfer"), "Barclays"))
         prop(TransactionOptions::accounts)
-          .extracting { it.name }
+          .extracting(EntityOption<AccountId>::name)
           .containsExactlyInAnyOrder("Amex", "Barclays", "Chase", "Mortgage")
         prop(TransactionOptions::categoryGroups)
           .extracting { group -> group.categories.map { it.name } }
@@ -488,9 +488,11 @@ class EditTransactionViewModelTest {
       viewModel.state.test {
         assertThat(awaitEdit().options).all {
           prop(TransactionOptions::suggestedPayees)
-            .extracting { it.name }
+            .extracting(EntityOption<PayeeId>::name)
             .containsExactly("Dunelm", "B&Q", "Co-op")
-          prop(TransactionOptions::payees).extracting { it.name }.containsExactly("Argos", "Esso")
+          prop(TransactionOptions::payees)
+            .extracting(EntityOption<PayeeId>::name)
+            .containsExactly("Argos", "Esso")
         }
         cancelAndIgnoreRemainingEvents()
       }
@@ -1045,7 +1047,9 @@ class EditTransactionViewModelTest {
           .map { it.value }
           .filterIsInstance<Loaded>()
           .toList()
-      assertThat(states.map { it.changedElsewhere }).each { it.isNull() }
+      assertThat(states).extracting(EditTransactionState.Loaded::changedElsewhere).each {
+        it.isNull()
+      }
       assertThat(states.last().mode.form.draft.payee).isEqualTo(PayeeId("saved"))
     }
   }
@@ -1153,7 +1157,7 @@ class EditTransactionViewModelTest {
         prop(TransactionForm::payeeName).isEqualTo("Argos")
         prop(TransactionForm::splitRemaining).isEqualTo(Amount(123.45))
         prop(TransactionForm::parts)
-          .extracting { it.part }
+          .extracting(SplitPartForm::part)
           .containsExactly(
             SplitPart(TransactionId("part-1"), Zero, PayeeId("a"), CategoryId("a"), null, -1),
             SplitPart(TransactionId("part-2"), Zero, PayeeId("a"), CategoryId("a"), null, -2),
@@ -1822,7 +1826,7 @@ class EditTransactionViewModelTest {
       viewModel.createTag("food")
       var tags = awaitEdit().options.tags
       while (tags.isEmpty()) tags = awaitEdit().options.tags
-      assertThat(tags.map { it.name to it.color }).containsExactly("food" to null)
+      assertThat(tags).extracting(TagLabel::name, TagLabel::color).containsExactly("food" to null)
       assertThat(sync.calls)
         .containsExactly(
           listOf(

@@ -10,6 +10,7 @@ import assertk.Assert
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
@@ -61,7 +62,7 @@ internal class AccountsSummaryTest {
         .toAccountsSummary(mapOf(AccountId("a") to 3, AccountId("c") to 1))
 
     val accounts = summary.onBudget.accounts + summary.offBudget.accounts
-    assertThat(accounts.map { it.newTransactions }).containsExactly(3, 0, 1)
+    assertThat(accounts).extracting(AccountBalance::newTransactions).containsExactly(3, 0, 1)
   }
 
   @Test

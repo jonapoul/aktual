@@ -8,6 +8,7 @@ import aktual.test.unconfinedDispatcher
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
@@ -33,7 +34,7 @@ class CrashesRepositoryTest {
 
     val reports = repository().reports()
 
-    assertThat(reports.map(CrashReport::file)).containsExactly(NEWER, OLDER)
+    assertThat(reports).extracting(CrashReport::file).containsExactly(NEWER, OLDER)
     assertThat(reports.first().summary).isEqualTo("java.lang.Error: New")
   }
 

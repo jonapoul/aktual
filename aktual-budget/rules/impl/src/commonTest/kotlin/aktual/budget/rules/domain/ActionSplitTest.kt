@@ -5,6 +5,7 @@ import aktual.test.isEqualToList
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -25,7 +26,7 @@ class ActionSplitTest {
   @Test
   fun `Actions group by split with their positions`() {
     val splits = actions.splits()
-    assertThat(splits.map { it.index }).containsExactly(0, 1, 2)
+    assertThat(splits).extracting(ActionSplit::index).containsExactly(0, 1, 2)
     assertThat(splits[0]).all {
       prop(ActionSplit::amount).isNull()
       prop(ActionSplit::actions).containsExactly(IndexedValue(0, payee))
@@ -43,7 +44,7 @@ class ActionSplitTest {
   @Test
   fun `The whole transaction is always a split`() {
     val splits = emptyList<RuleAction>().splits()
-    assertThat(splits.map { it.index }).containsExactly(0)
+    assertThat(splits).extracting(ActionSplit::index).containsExactly(0)
     assertThat(splits[0].actions).isEmpty()
   }
 
@@ -70,7 +71,9 @@ class ActionSplitTest {
     val split = added.splits()[3]
     assertThat(split.amount?.value?.options)
       .isEqualTo(RuleAction.Options(method = Remainder, splitIndex = 3))
-    assertThat(split.actions.map { it.value }).containsExactly(newAction(Category, splitIndex = 3))
+    assertThat(split.actions)
+      .extracting { it.value }
+      .containsExactly(newAction(Category, splitIndex = 3))
   }
 
   @Test

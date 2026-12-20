@@ -31,6 +31,7 @@ import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -74,7 +75,9 @@ class BudgetViewModelTest {
             held = Zero,
           ),
         )
-      assertThat(state.shown.groups.map { it.id }).containsExactly(CategoryGroupId("usual"))
+      assertThat(state.shown.groups)
+        .extracting(GroupRow::id)
+        .containsExactly(CategoryGroupId("usual"))
       assertThat(state.shown.groups.single().categories)
         .containsExactly(
           CategoryRow(
@@ -96,8 +99,9 @@ class BudgetViewModelTest {
             carryover = false,
           ),
         )
-      assertThat(state.shown.income?.categories?.map { it.spent })
+      assertThat(state.shown.income?.categories)
         .isNotNull()
+        .extracting(CategoryRow::spent)
         .isEqualToList(Amount(300_000L))
       assertThat(state.showSpent).isFalse()
       assertThat(state.showHidden).isFalse()
@@ -163,7 +167,7 @@ class BudgetViewModelTest {
     runBudgetTest(extra = HIDDEN) { viewModel, _ ->
       viewModel.state.test {
         val hidden = awaitLoaded().shown
-        assertThat(hidden.groups.map { it.id }).containsExactly(CategoryGroupId("usual"))
+        assertThat(hidden.groups).extracting(GroupRow::id).containsExactly(CategoryGroupId("usual"))
         assertThat(hidden.groups.single().categories.map { it.id })
           .containsExactly(CategoryId("food"), CategoryId("rent"))
 
@@ -171,16 +175,20 @@ class BudgetViewModelTest {
         val state = awaitLoaded()
         assertThat(state.showHidden).isTrue()
         val shown = state.shown
-        assertThat(shown.groups.map { it.id })
+        assertThat(shown.groups)
+          .extracting(GroupRow::id)
           .containsExactly(CategoryGroupId("usual"), CategoryGroupId("old"))
-        assertThat(shown.groups[0].categories.map { it.id to it.isHidden })
+        assertThat(shown.groups[0].categories)
+          .extracting(CategoryRow::id, CategoryRow::isHidden)
           .containsExactly(
             CategoryId("food") to false,
             CategoryId("rent") to false,
             CategoryId("gym") to true,
           )
         // Categories in a hidden group are shown as hidden too
-        assertThat(shown.groups[1].categories.map { it.isHidden }).containsExactly(true)
+        assertThat(shown.groups[1].categories)
+          .extracting(CategoryRow::isHidden)
+          .containsExactly(true)
         cancelAndIgnoreRemainingEvents()
       }
     }
@@ -335,7 +343,8 @@ class BudgetViewModelTest {
       while (three.months.size < 5) three = awaitLoaded()
       assertThat(three.monthCount).isEqualTo(3)
       assertThat(three.maxMonthCount).isEqualTo(4)
-      assertThat(three.months.map { it.month })
+      assertThat(three.months)
+        .extracting(MonthBudget::month)
         .containsExactly(
           YearMonth(2026, 3),
           YearMonth(2026, 4),

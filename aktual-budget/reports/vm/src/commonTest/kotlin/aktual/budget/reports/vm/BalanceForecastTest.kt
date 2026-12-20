@@ -12,6 +12,7 @@ import aktual.budget.model.WeekendSolveMode
 import aktual.budget.model.occurrences
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.extracting
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -118,7 +119,8 @@ class BalanceForecastTest {
         postedDates = mapOf(SCHEDULE to listOf(LocalDate(2026, 2, 13))),
       )
 
-    assertThat(occurrences.map { it.date })
+    assertThat(occurrences)
+      .extracting(ForecastOccurrence::date)
       .containsExactly(LocalDate(2026, 1, 15), LocalDate(2026, 3, 15))
   }
 
@@ -134,7 +136,8 @@ class BalanceForecastTest {
         postedDates = mapOf(SCHEDULE to listOf(LocalDate(2026, 2, 13))),
       )
 
-    assertThat(occurrences.map { it.date })
+    assertThat(occurrences)
+      .extracting(ForecastOccurrence::date)
       .containsExactly(LocalDate(2026, 1, 15), LocalDate(2026, 2, 15))
   }
 
@@ -151,7 +154,8 @@ class BalanceForecastTest {
         postedDates = emptyMap(),
       )
 
-    assertThat(occurrences.map { it.account to it.amount })
+    assertThat(occurrences)
+      .extracting(ForecastOccurrence::account, ForecastOccurrence::amount)
       .containsExactly(CHECKING to -500L, SAVINGS to 500L)
   }
 

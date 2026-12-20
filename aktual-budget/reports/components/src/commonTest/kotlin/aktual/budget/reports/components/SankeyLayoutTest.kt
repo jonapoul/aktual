@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Rect
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.each
+import assertk.assertions.extracting
 import assertk.assertions.isCloseTo
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -45,15 +46,15 @@ class SankeyLayoutTest {
   fun `Columns are spread evenly from the left edge to the right edge`() {
     val layout = layout(SIMPLE)
 
-    assertThat(layout.nodes.map { it.left }).isEqualToList(0f, 496f, 496f, 992f)
-    assertThat(layout.nodes.map { it.width }).each { it.isEqualTo(NODE_WIDTH) }
+    assertThat(layout.nodes).extracting(Rect::left).isEqualToList(0f, 496f, 496f, 992f)
+    assertThat(layout.nodes).extracting(Rect::width).each { it.isEqualTo(NODE_WIDTH) }
   }
 
   @Test
   fun `A single column sits at the left edge`() {
     val layout = layout(data(nodes = listOf(node(0, 100), node(0, 50)), links = emptyList()))
 
-    assertThat(layout.nodes.map { it.left }).isEqualToList(0f, 0f)
+    assertThat(layout.nodes).extracting(Rect::left).isEqualToList(0f, 0f)
   }
 
   @Test
