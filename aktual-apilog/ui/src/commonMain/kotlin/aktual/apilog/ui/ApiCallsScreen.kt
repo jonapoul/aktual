@@ -12,6 +12,7 @@ import aktual.core.icons.CheckCircle1
 import aktual.core.icons.InformationOutline
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
+import aktual.core.nav.ApiCallNavigator
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.DiagnosticsSettingsNavigator
 import aktual.core.ui.AktualButton
@@ -22,7 +23,6 @@ import aktual.core.ui.AnimatedFlowRow
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
 import aktual.core.ui.Chip
-import aktual.core.ui.ChipColors
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -46,6 +46,7 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,6 +82,7 @@ import kotlinx.datetime.LocalDateTime
 fun ApiCallsScreen(
   back: BackNavigator,
   toSettings: DiagnosticsSettingsNavigator,
+  toCall: ApiCallNavigator,
   viewModel: ApiCallsViewModel = metroViewModel(),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
@@ -92,6 +93,7 @@ fun ApiCallsScreen(
         NavBack -> back()
         OpenSettings -> toSettings()
         DeleteAll -> viewModel.deleteAll()
+        is Open -> toCall(action.id.value)
         is Search -> viewModel.search(action.query)
         is ToggleClient -> viewModel.toggle(action.client)
         is ToggleOutcome -> viewModel.toggle(action.outcome)
@@ -230,7 +232,7 @@ private fun ApiCallsList(
       }
 
       items(state.calls, key = { it.id.value }) { call ->
-        ApiCallRow(call, Modifier.animateItem())
+        ApiCallRow(call, onClick = { onAction(Open(call.id)) }, Modifier.animateItem())
       }
     }
   }
@@ -279,13 +281,14 @@ private fun ApiCallFilterChips(filters: ApiCallFilters, onAction: OnAction<ApiCa
   }
 
 @Composable
-private fun ApiCallRow(call: ApiCallItem, modifier: Modifier = Modifier) =
+private fun ApiCallRow(call: ApiCallItem, onClick: () -> Unit, modifier: Modifier = Modifier) =
   Row(
     modifier =
       modifier
         .fillMaxWidth()
         .heightIn(min = 56.dp)
         .normalButton(colors, RowShape)
+        .clickable(onClick = onClick)
         .padding(horizontal = Dimens.VeryLarge, vertical = Dimens.Large),
     verticalAlignment = CenterVertically,
     horizontalArrangement = spacedBy(Dimens.Large),
@@ -323,17 +326,6 @@ private fun ApiCallRow(call: ApiCallItem, modifier: Modifier = Modifier) =
         )
       }
     }
-  }
-
-@Composable
-@ReadOnlyComposable
-private fun ApiCallOutcome.chipColors(): ChipColors =
-  when (this) {
-    Success ->
-      ChipDefaults.colors(background = colors.noticeBackground, content = colors.noticeText)
-    HttpError ->
-      ChipDefaults.colors(background = colors.warningBackground, content = colors.warningText)
-    Failure -> ChipDefaults.colors(background = colors.errorBackground, content = colors.errorText)
   }
 
 @PortraitPreview

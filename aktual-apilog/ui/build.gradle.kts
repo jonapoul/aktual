@@ -1,5 +1,7 @@
 plugins { id("aktual.module.compose") }
 
+optIn(EXPERIMENTAL_MATERIAL_3)
+
 kotlin {
   commonMainDependencies {
     api(libs.androidx.navigation3.runtime)

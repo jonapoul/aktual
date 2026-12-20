@@ -7,3 +7,8 @@ import androidx.navigation3.runtime.NavKey
 class ApiCallsNavigator(private val stack: NavStack<NavKey>) {
   operator fun invoke() = stack.push(ApiCallsNavRoute)
 }
+
+@Immutable
+class ApiCallNavigator(private val stack: NavStack<NavKey>) {
+  operator fun invoke(id: Long) = stack.push(ApiCallNavRoute(id))
+}

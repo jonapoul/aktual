@@ -3,7 +3,11 @@ package aktual.apilog.ui
 import aktual.apilog.ApiCallOutcome
 import aktual.apilog.ApiClient
 import aktual.core.l10n.Strings
+import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.ChipColors
+import aktual.core.ui.ChipDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import kotlin.time.Duration
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
@@ -36,6 +40,17 @@ internal fun Duration.label(): String {
     Strings.apiCallsDurationS("${tenths / TENTHS}.${tenths % TENTHS}")
   }
 }
+
+@Composable
+@ReadOnlyComposable
+internal fun ApiCallOutcome.chipColors(): ChipColors =
+  when (this) {
+    Success ->
+      ChipDefaults.colors(background = colors.noticeBackground, content = colors.noticeText)
+    HttpError ->
+      ChipDefaults.colors(background = colors.warningBackground, content = colors.warningText)
+    Failure -> ChipDefaults.colors(background = colors.errorBackground, content = colors.errorText)
+  }
 
 internal fun LocalDateTime.label(): String = TimeFormat.format(this)
 
