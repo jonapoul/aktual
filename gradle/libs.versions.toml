@@ -81,7 +81,7 @@ detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 detekt-testJunit = { module = "dev.detekt:detekt-test-junit", version.ref = "detekt" }
 detekt-testUtils = { module = "dev.detekt:detekt-test-utils", version.ref = "detekt" }
 detektCompose = { module = "io.nlopez.compose.rules:detekt", version = "0.7.0" }
-detektGradle = { module = "dev.jonpoulton.blueprint:detekt-rules", version.ref = "blueprint" }
+detektGradle = { module = "dev.jonpoulton.detekt:gradle-detekt-rules", version = "0.2.0" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 haze-core = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-glass = { module = "dev.chrisbanes.haze:haze-glass", version.ref = "haze" }
