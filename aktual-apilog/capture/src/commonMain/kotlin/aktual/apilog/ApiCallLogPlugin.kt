@@ -139,7 +139,12 @@ private class ApiCallCapture(
       return ApiBody(bytes = null, size = bytes.size.toLong(), truncated = false)
     }
     val text = bytes.decodeToString()
-    val redacted = if (contentType.isJson()) ApiLogRedactor.json(text, path) else text
+    val redacted =
+      when {
+        contentType.isJson() -> ApiLogRedactor.json(text, path)
+        contentType.isForm() -> ApiLogRedactor.form(text, path)
+        else -> text
+      }
     val stored = redacted.encodeToByteArray()
     val truncated = stored.size > MAX_BODY_BYTES
     return ApiBody(
@@ -157,13 +162,16 @@ private class ApiCallCapture(
   private fun ContentType?.isJson(): Boolean =
     this != null && (match(ContentType.Application.Json) || contentSubtype.endsWith("+json"))
 
+  private fun ContentType?.isForm(): Boolean =
+    this != null && match(ContentType.Application.FormUrlEncoded)
+
   private fun ContentType?.isText(): Boolean =
     this != null &&
       (match(ContentType.Text.Any) ||
         isJson() ||
         match(ContentType.Application.Xml) ||
         contentSubtype.endsWith("+xml") ||
-        match(ContentType.Application.FormUrlEncoded) ||
+        isForm() ||
         match(ContentType.Application.JavaScript))
 
   private companion object {

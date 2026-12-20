@@ -1,7 +1,10 @@
 package aktual.apilog
 
+import io.ktor.http.Parameters
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
+import io.ktor.http.formUrlEncode
+import io.ktor.http.parseQueryString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -36,9 +39,22 @@ internal object ApiLogRedactor {
   // Returns the text unchanged if it isn't valid JSON
   fun json(text: String, path: String): String {
     val element = runCatching { json.parseToJsonElement(text) }.getOrNull() ?: return text
-    val fields = SensitiveFields + SensitiveFieldsByPath[path].orEmpty()
-    return element.redact(fields).toString()
+    return element.redact(fields(path)).toString()
   }
+
+  fun form(text: String, path: String): String {
+    val fields = fields(path)
+    val params = parseQueryString(text)
+    if (params.names().none { it.lowercase() in fields }) return text
+    return Parameters.build {
+        params.forEach { name, values ->
+          appendAll(name, if (name.lowercase() in fields) values.map { REDACTED } else values)
+        }
+      }
+      .formUrlEncode()
+  }
+
+  private fun fields(path: String) = SensitiveFields + SensitiveFieldsByPath[path].orEmpty()
 
   private fun JsonElement.redact(fields: Set<String>): JsonElement =
     when (this) {

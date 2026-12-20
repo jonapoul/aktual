@@ -155,6 +155,19 @@ class ApiCallLogPluginTest {
   }
 
   @Test
+  fun `Redacts secrets in form bodies`() = runTest {
+    val client = client { respondJson("{}") }
+
+    client.post("https://server.com/account/login") {
+      contentType(ContentType.Application.FormUrlEncoded)
+      setBody("loginMethod=password&password=hunter2")
+    }
+
+    assertThat(recorder.calls.single().request.body?.bytes?.utf8())
+      .isEqualTo("loginMethod=password&password=$REDACTED")
+  }
+
+  @Test
   fun `Value is only redacted for the secrets endpoint`() = runTest {
     val client = client { respondJson("""{"value":"encrypted"}""") }
 
