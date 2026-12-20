@@ -22,6 +22,7 @@ flowchart TD
   dialogSettings["Dialog Settings"]
   appIconSettings["App Icon Settings"]
   updateSettings["Update Settings"]
+  diagnosticsSettings["Diagnostics Settings"]
   advancedSettings["Advanced Settings"]
   experimentalSettings["Experimental Settings"]
   themeSettings["Theme Settings"]
@@ -109,6 +110,8 @@ flowchart TD
   searchSettings --tap result--> appIconSettings
   settings --tap updates, android release--> updateSettings
   searchSettings --tap result--> updateSettings
+  settings --tap diagnostics--> diagnosticsSettings
+  searchSettings --tap result--> diagnosticsSettings
   settings --tap advanced, budget open--> advancedSettings
   settings --tap experimental, budget open--> experimentalSettings
   themeSettings --tap inspect--> inspectTheme

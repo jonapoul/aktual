@@ -11,6 +11,8 @@ import aktual.core.nav.BarSettingsNavRoute
 import aktual.core.nav.BarSettingsNavigator
 import aktual.core.nav.DateSettingsNavRoute
 import aktual.core.nav.DateSettingsNavigator
+import aktual.core.nav.DiagnosticsSettingsNavRoute
+import aktual.core.nav.DiagnosticsSettingsNavigator
 import aktual.core.nav.DialogSettingsNavRoute
 import aktual.core.nav.DialogSettingsNavigator
 import aktual.core.nav.ExperimentalSettingsNavRoute
@@ -45,6 +47,7 @@ import aktual.prefs.ui.appicon.AppIconSettingsScreen
 import aktual.prefs.ui.bars.BarSettingsScreen
 import aktual.prefs.ui.certificates.TrustedCertificatesSettingsScreen
 import aktual.prefs.ui.dates.DateSettingsScreen
+import aktual.prefs.ui.diagnostics.DiagnosticsSettingsScreen
 import aktual.prefs.ui.dialogs.DialogSettingsScreen
 import aktual.prefs.ui.experimental.ExperimentalSettingsScreen
 import aktual.prefs.ui.format.FormatSettingsScreen
@@ -79,6 +82,7 @@ class SettingsNavEntryContributor : NavEntryContributor {
         toAmountSettings = AmountSettingsNavigator(stack),
         toDateSettings = DateSettingsNavigator(stack),
         toUpdateSettings = UpdateSettingsNavigator(stack),
+        toDiagnosticsSettings = DiagnosticsSettingsNavigator(stack),
         toAdvancedSettings = AdvancedSettingsNavigator(stack),
         toExperimentalSettings = ExperimentalSettingsNavigator(stack),
       )
@@ -131,6 +135,10 @@ class SettingsNavEntryContributor : NavEntryContributor {
 
     entry<UpdateSettingsNavRoute> { route ->
       UpdateSettingsScreen(BackNavigator(stack), route.highlight)
+    }
+
+    entry<DiagnosticsSettingsNavRoute> { route ->
+      DiagnosticsSettingsScreen(BackNavigator(stack), route.highlight)
     }
 
     entry<AdvancedSettingsNavRoute> { route ->

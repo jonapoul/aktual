@@ -16,12 +16,14 @@ import aktual.core.icons.material.Palette
 import aktual.core.icons.material.ReceiptLong
 import aktual.core.icons.material.Security
 import aktual.core.icons.material.Speed125
+import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.nav.AdvancedSettingsNavigator
 import aktual.core.nav.AmountSettingsNavigator
 import aktual.core.nav.AppIconSettingsNavigator
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.DateSettingsNavigator
+import aktual.core.nav.DiagnosticsSettingsNavigator
 import aktual.core.nav.ExperimentalSettingsNavigator
 import aktual.core.nav.FormatSettingsNavigator
 import aktual.core.nav.SearchSettingsNavigator
@@ -65,6 +67,7 @@ fun SettingsScreen(
   toAmountSettings: AmountSettingsNavigator,
   toDateSettings: DateSettingsNavigator,
   toUpdateSettings: UpdateSettingsNavigator,
+  toDiagnosticsSettings: DiagnosticsSettingsNavigator,
   toAdvancedSettings: AdvancedSettingsNavigator,
   toExperimentalSettings: ExperimentalSettingsNavigator,
   viewModel: SettingsViewModel = metroViewModel<SettingsViewModel>(),
@@ -87,6 +90,7 @@ fun SettingsScreen(
         NavToAmountSettings -> toAmountSettings()
         NavToDateSettings -> toDateSettings()
         NavToUpdateSettings -> toUpdateSettings()
+        NavToDiagnosticsSettings -> toDiagnosticsSettings()
         NavToAdvancedSettings -> toAdvancedSettings()
         NavToExperimentalSettings -> toExperimentalSettings()
       }
@@ -164,6 +168,11 @@ internal fun SettingsScaffold(
             onClick = { onAction(NavToUpdateSettings) },
           )
         }
+        SubSettingsItem(
+          title = Strings.settingsDiagnostics,
+          icon = MaterialIcons.SwapHoriz,
+          onClick = { onAction(NavToDiagnosticsSettings) },
+        )
       }
     }
   }
