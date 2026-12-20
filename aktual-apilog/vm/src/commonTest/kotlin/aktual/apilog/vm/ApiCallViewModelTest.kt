@@ -3,6 +3,8 @@ package aktual.apilog.vm
 import aktual.apilog.ApiCallId
 import aktual.apilog.RecordedApiCall
 import aktual.core.utils.TimeZoneProvider
+import aktual.test.TestCoroutineContexts
+import aktual.test.standardDispatcher
 import aktual.test.viewModelContext
 import app.cash.turbine.test
 import assertk.assertThat
@@ -62,6 +64,7 @@ class ApiCallViewModelTest {
       id = id,
       repository = repository,
       timeZones = TimeZoneProvider { TimeZone.UTC },
+      contexts = TestCoroutineContexts(standardDispatcher),
       viewModelContext = viewModelContext,
     )
 }

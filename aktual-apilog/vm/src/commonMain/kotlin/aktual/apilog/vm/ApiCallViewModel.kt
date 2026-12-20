@@ -3,10 +3,13 @@ package aktual.apilog.vm
 import aktual.apilog.ApiCallId
 import aktual.apilog.ApiCallRepository
 import aktual.apilog.RecordedApiCall
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.TimeZoneProvider
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
+import aktual.log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
 
 @Stable
@@ -30,6 +34,7 @@ internal constructor(
   @Assisted private val id: ApiCallId,
   private val repository: ApiCallRepository,
   private val timeZones: TimeZoneProvider,
+  private val contexts: CoroutineContexts,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val mutableState = MutableStateFlow<ApiCallState>(Loading)
@@ -37,10 +42,21 @@ internal constructor(
 
   init {
     viewModelScope.launch {
-      val call = repository.call(id)
-      mutableState.update { if (call == null) Missing else ApiCallState.Loaded(call.toDetails()) }
+      val state =
+        runSuspendCatching(::load).getOrElse { e ->
+          log.e(TAG, e) { "Failed loading API call $id" }
+          Missing
+        }
+      mutableState.update { state }
     }
   }
+
+  // Pretty-printing large bodies is slow, so keep it off the main thread
+  private suspend fun load(): ApiCallState =
+    withContext(contexts.default) {
+      val call = repository.call(id)
+      if (call == null) Missing else ApiCallState.Loaded(call.toDetails())
+    }
 
   private fun RecordedApiCall.toDetails(): ApiCallDetails {
     val request = ApiCallFormatter.message(call.request)
@@ -68,5 +84,9 @@ internal constructor(
   @ContributesIntoMap(AppScope::class)
   fun interface Factory : ManualViewModelAssistedFactory {
     fun create(@Assisted id: ApiCallId): ApiCallViewModel
+  }
+
+  private companion object {
+    const val TAG = "ApiCallViewModel"
   }
 }
