@@ -104,6 +104,28 @@ class ApiCallFormatterTest {
   }
 
   @Test
+  fun `cURL command leaves out truncated bodies and headers curl sets`() {
+    val call =
+      apiCall(
+        request =
+          ApiMessage(
+            headers =
+              listOf(ApiHeader("Content-Length", "100000"), ApiHeader("Host", "example.com")),
+            contentType = "application/json",
+            body = textBody("""{"a":""", size = 100_000, truncated = true),
+          ),
+      )
+    assertThat(ApiCallFormatter.curl(call))
+      .isEqualTo(
+        """
+        # Request body was truncated, so it's left out
+        curl -X POST 'https://example.com/account/login'
+        """
+          .trimIndent(),
+      )
+  }
+
+  @Test
   fun `Text export holds both messages`() {
     val call = apiCall()
     val text =

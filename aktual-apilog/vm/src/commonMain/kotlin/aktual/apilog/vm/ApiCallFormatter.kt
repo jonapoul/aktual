@@ -15,6 +15,9 @@ internal object ApiCallFormatter {
     prettyPrintIndent = "  "
   }
 
+  // curl sets these itself, and a recorded length won't match a changed body
+  private val CurlSetHeaders = setOf("content-length", "host")
+
   fun message(message: ApiMessage): ApiMessageDetails =
     ApiMessageDetails(
       headers = message.headers.toImmutableList(),
@@ -43,15 +46,19 @@ internal object ApiCallFormatter {
   }
 
   fun curl(call: ApiCall): String = buildString {
+    val body = call.request.body
+    val truncated = body?.truncated == true
+    val bytes = body?.bytes?.takeIf { it.size > 0 && call.request.contentType.isText() }
+    // A cut-short body would send a partial payload, so leave it out and say so
+    if (bytes != null && truncated) appendLine("# Request body was truncated, so it's left out")
     append("curl")
     if (call.method != "GET") append(" -X ").append(call.method)
     append(' ').append(call.url.shellQuoted())
-    for (header in call.request.headers) {
+    for (header in call.request.headers.filterNot { it.name.lowercase() in CurlSetHeaders }) {
       append(" \\\n  -H ").append("${header.name}: ${header.value}".shellQuoted())
     }
-    val body = call.request.body?.bytes
-    if (body != null && body.size > 0 && call.request.contentType.isText()) {
-      append(" \\\n  --data-raw ").append(body.utf8().shellQuoted())
+    if (bytes != null && !truncated) {
+      append(" \\\n  --data-raw ").append(bytes.utf8().shellQuoted())
     }
   }
 
