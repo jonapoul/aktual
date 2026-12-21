@@ -30,6 +30,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import java.io.OutputStream
+import kotlin.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -102,7 +103,8 @@ internal constructor(
   // Every stored call as a HAR file, whatever the filters. Null when it couldn't be written
   suspend fun exportHar(): HarExport? =
     withContext(contexts.io) {
-      runSuspendCatching { writeHar(directory / HAR_FILE) }
+      // A name of its own, so a second export can't overwrite or delete this one's file
+      runSuspendCatching { writeHar(directory / "api-calls-${Uuid.random()}.har") }
         .onFailure { e -> log.e(TAG, e) { "Failed exporting API calls" } }
         .getOrNull()
     }

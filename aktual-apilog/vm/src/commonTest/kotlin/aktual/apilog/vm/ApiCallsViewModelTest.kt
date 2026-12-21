@@ -132,10 +132,22 @@ class ApiCallsViewModelTest {
     val har = Json.parseToJsonElement(output.toString(Charsets.UTF_8)).jsonObject
     assertThat(har["log"]!!.jsonObject["entries"]!!.jsonArray).hasSize(2)
 
-    val file = temporaryFolder.root / export.fileName
-    assertThat(SYSTEM.exists(file)).isTrue()
+    assertThat(export.fileName).isEqualTo("aktual-api-calls.har")
+    assertThat(SYSTEM.list(temporaryFolder.root)).hasSize(1)
     export.onDone()
-    assertThat(SYSTEM.exists(file)).isFalse()
+    assertThat(SYSTEM.list(temporaryFolder.root)).isEmpty()
+  }
+
+  @Test
+  fun `Each export writes its own file`() = runTest {
+    repository.recorded[ApiCallId(1)] = RecordedApiCall(ApiCallId(1), apiCall())
+    val viewModel = viewModel()
+
+    val first = assertNotNull(viewModel.exportHar())
+    val second = assertNotNull(viewModel.exportHar())
+    assertThat(SYSTEM.list(temporaryFolder.root)).hasSize(2)
+    second.onDone()
+    first.write(ByteArrayOutputStream())
   }
 
   @Test
