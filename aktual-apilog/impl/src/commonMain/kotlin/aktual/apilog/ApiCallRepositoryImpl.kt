@@ -100,9 +100,13 @@ internal constructor(
     withContext(contexts.io) {
       queries.deleteAll()
       // The calls are already gone, so a busy database only leaves the file its old size
-      runSuspendCatching { queries.vacuum() }
-        .onFailure { log.w(TAG, it) { "Failed shrinking the API log" } }
+      runSuspendCatching(::shrink).onFailure { log.w(TAG, it) { "Failed shrinking the API log" } }
     }
+  }
+
+  private suspend fun shrink() {
+    queries.vacuum()
+    queries.checkpoint()
   }
 
   private suspend fun writePending() {
