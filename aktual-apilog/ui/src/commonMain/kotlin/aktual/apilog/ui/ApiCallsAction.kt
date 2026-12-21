@@ -16,6 +16,10 @@ internal data object OpenSettings : ApiCallsAction
 
 internal data object OpenStats : ApiCallsAction
 
+internal data object ShareAll : ApiCallsAction
+
+internal data object SaveAll : ApiCallsAction
+
 internal data object DeleteAll : ApiCallsAction
 
 @JvmInline internal value class Open(val id: ApiCallId) : ApiCallsAction

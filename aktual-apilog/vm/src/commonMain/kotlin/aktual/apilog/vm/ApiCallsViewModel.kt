@@ -5,12 +5,17 @@ import aktual.apilog.ApiCallOutcome
 import aktual.apilog.ApiCallRepository
 import aktual.apilog.ApiCallSummary
 import aktual.apilog.ApiClient
+import aktual.core.model.BuildConfig
+import aktual.core.utils.AppDirectory
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.TimeZoneProvider
+import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
 import aktual.log
 import aktual.prefs.AppPreferences
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,6 +29,8 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import java.io.OutputStream
+import kotlin.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +39,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
+import okio.FileSystem
+import okio.Path
+import okio.buffer
 
 @Stable
 @AssistedInject
@@ -42,6 +53,10 @@ internal constructor(
   private val repository: ApiCallRepository,
   preferences: AppPreferences,
   private val timeZones: TimeZoneProvider,
+  private val contexts: CoroutineContexts,
+  private val buildConfig: BuildConfig,
+  private val directory: AppDirectory,
+  private val fileSystem: FileSystem,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val filters = MutableStateFlow(initialFilters)
@@ -85,6 +100,38 @@ internal constructor(
     it.copy(outcomes = it.outcomes.toggled(outcome).toImmutableSet())
   }
 
+  // Every stored call as a HAR file, whatever the filters. Null when it couldn't be written
+  suspend fun exportHar(): HarExport? =
+    withContext(contexts.io) {
+      // A name of its own, so a second export can't overwrite or delete this one's file
+      runSuspendCatching { writeHar(directory / "api-calls-${Uuid.random()}.har") }
+        .onFailure { e -> log.e(TAG, e) { "Failed exporting API calls" } }
+        .getOrNull()
+    }
+
+  // Written to a file a page at a time, so a full log with its bodies never sits in memory
+  private suspend fun writeHar(path: Path): HarExport {
+    var written = false
+    // A real finally, so a cancelled or failed export doesn't leave a partial file behind
+    try {
+      fileSystem.sink(path).buffer().use { sink ->
+        ApiCallHar.write(sink, buildConfig.versionName) { after ->
+          repository.callsAfter(after, HAR_PAGE_SIZE)
+        }
+      }
+      written = true
+    } finally {
+      if (!written) fileSystem.delete(path, mustExist = false)
+    }
+    return HarExport(
+      fileName = HAR_FILE,
+      write = { output ->
+        fileSystem.source(path).buffer().inputStream().use { it.copyTo(output) }
+      },
+      onDone = { fileSystem.delete(path, mustExist = false) },
+    )
+  }
+
   fun deleteAll() {
     viewModelScope.launch {
       log.i(TAG) { "Deleting all API calls" }
@@ -118,5 +165,15 @@ internal constructor(
 
   private companion object {
     const val TAG = "ApiCallsViewModel"
+    const val HAR_FILE = "aktual-api-calls.har"
+    const val HAR_PAGE_SIZE = 50
   }
 }
+
+/** [write] copies the file into a destination the platform picked. [onDone] deletes it. */
+@Immutable
+data class HarExport(
+  val fileName: String,
+  val write: (OutputStream) -> Unit,
+  val onDone: () -> Unit,
+)

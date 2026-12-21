@@ -194,6 +194,8 @@ class ManageStorageViewModelTest {
 
     override suspend fun call(id: ApiCallId): RecordedApiCall? = null
 
+    override suspend fun callsAfter(id: ApiCallId?, limit: Int): List<RecordedApiCall> = emptyList()
+
     override suspend fun endpointStats(since: Instant?): List<EndpointStats> = emptyList()
 
     override suspend fun storageSize(): Long = size

@@ -384,6 +384,8 @@
   <string name="api_calls_search">Search URLs</string>
   <string name="api_calls_delete_all_title">Delete All API Calls?</string>
   <string name="api_calls_delete_all_message">This will delete every recorded API call on this device. This is not reversible.</string>
+  <string name="api_calls_export_title">Export API Calls</string>
+  <string name="api_calls_export_message">Saves every recorded call as a HAR file, which browser developer tools can open. Sync data is left out.</string>
   <string name="api_calls_duration_ms">%1$d ms</string>
   <string name="api_calls_duration_s">%1$s s</string>
   <string name="api_calls_outcome_success">Succeeded</string>

@@ -3,22 +3,33 @@ package aktual.apilog.vm
 import aktual.apilog.ApiCallId
 import aktual.apilog.ApiCallSummary
 import aktual.apilog.ApiClient
+import aktual.apilog.RecordedApiCall
+import aktual.core.utils.AppDirectory
 import aktual.core.utils.TimeZoneProvider
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.CoTemporaryFolder
+import aktual.test.TestBuildConfig
+import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.isEqualToSet
+import aktual.test.standardDispatcher
 import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
+import app.cash.burst.InterceptTest
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.extracting
 import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import java.io.ByteArrayOutputStream
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentSetOf
@@ -27,8 +38,13 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import okio.FileSystem.Companion.SYSTEM
 
 class ApiCallsViewModelTest {
+  @InterceptTest val temporaryFolder = CoTemporaryFolder()
   private val repository = FakeApiCallRepository()
 
   @Test
@@ -105,6 +121,46 @@ class ApiCallsViewModelTest {
   }
 
   @Test
+  fun `Exports every call whatever the filters`() = runTest {
+    repository.recorded[ApiCallId(1)] = RecordedApiCall(ApiCallId(1), apiCall())
+    repository.recorded[ApiCallId(2)] = RecordedApiCall(ApiCallId(2), apiCall(method = "GET"))
+    val viewModel = viewModel(initialFilters = ApiCallFilters(query = "nothing matches"))
+
+    val export = assertNotNull(viewModel.exportHar())
+    val output = ByteArrayOutputStream()
+    export.write(output)
+    val har = Json.parseToJsonElement(output.toString(Charsets.UTF_8)).jsonObject
+    assertThat(har["log"]!!.jsonObject["entries"]!!.jsonArray).hasSize(2)
+
+    assertThat(export.fileName).isEqualTo("aktual-api-calls.har")
+    assertThat(SYSTEM.list(temporaryFolder.root)).hasSize(1)
+    export.onDone()
+    assertThat(SYSTEM.list(temporaryFolder.root)).isEmpty()
+  }
+
+  @Test
+  fun `Each export writes its own file`() = runTest {
+    repository.recorded[ApiCallId(1)] = RecordedApiCall(ApiCallId(1), apiCall())
+    val viewModel = viewModel()
+
+    val first = assertNotNull(viewModel.exportHar())
+    val second = assertNotNull(viewModel.exportHar())
+    assertThat(SYSTEM.list(temporaryFolder.root)).hasSize(2)
+    second.onDone()
+    first.write(ByteArrayOutputStream())
+  }
+
+  @Test
+  fun `A failed export leaves no file behind`() = runTest {
+    repository.recorded[ApiCallId(1)] = RecordedApiCall(ApiCallId(1), apiCall())
+    repository.failPages = true
+    val viewModel = viewModel()
+
+    assertThat(viewModel.exportHar()).isNull()
+    assertThat(SYSTEM.list(temporaryFolder.root)).isEmpty()
+  }
+
+  @Test
   fun `Shows whether recording is on`() = runTest {
     val preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
     val viewModel = viewModel(preferences)
@@ -139,6 +195,10 @@ class ApiCallsViewModelTest {
       repository = repository,
       preferences = preferences,
       timeZones = TimeZoneProvider { TimeZone.UTC },
+      contexts = TestCoroutineContexts(standardDispatcher),
+      buildConfig = TestBuildConfig,
+      directory = AppDirectory { temporaryFolder.root },
+      fileSystem = SYSTEM,
       viewModelContext = viewModelContext,
     )
 
