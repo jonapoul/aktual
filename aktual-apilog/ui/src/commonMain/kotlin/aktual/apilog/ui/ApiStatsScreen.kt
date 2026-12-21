@@ -18,6 +18,7 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.AnimatedFlowRow
+import aktual.core.ui.BottomSpacing
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
 import aktual.core.ui.ColorParams
@@ -168,6 +169,8 @@ private fun ApiStatsList(
           modifier = Modifier.animateItem(),
         )
       }
+
+      item { BottomSpacing(Modifier.padding(bottom = Dimens.Huge)) }
     }
   }
 }
