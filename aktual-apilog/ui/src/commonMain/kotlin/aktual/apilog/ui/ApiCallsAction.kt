@@ -29,3 +29,5 @@ internal data object DeleteAll : ApiCallsAction
 internal data object ShareCall : ApiCallAction
 
 internal data object SaveCall : ApiCallAction
+
+internal data object RevealValues : ApiCallAction

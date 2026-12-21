@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.encodeUtf8
 
-class SyncBodyTextsTest {
+class DecodedSyncTest {
   private val request =
     SyncRequestBody(
       fileId = "file",
@@ -28,8 +28,32 @@ class SyncBodyTextsTest {
   private val response = SyncResponseBody(merkle = "{}", messages = emptyList())
 
   @Test
-  fun `Request text`() {
+  fun `Request text hides IDs and values`() {
     assertThat(request.toText())
+      .isEqualTo(
+        """
+        File ID: [hidden]
+        Group ID: [hidden]
+        Key ID: [hidden]
+        Since: 2026-12-20T12:00:00.000Z-0000-0000000000000000
+        Messages: 2
+
+        t1
+          dataset: transactions
+          row: row-1
+          column: amount
+          value: [hidden]
+
+        t2
+          encrypted, 120 B
+        """
+          .trimIndent(),
+      )
+  }
+
+  @Test
+  fun `Revealed request text`() {
+    assertThat(request.toText(reveal = true))
       .isEqualTo(
         """
         File ID: file
@@ -59,20 +83,19 @@ class SyncBodyTextsTest {
   @Test
   fun `Decodes sync calls and passes the request key to the response`() = runTest {
     val decoder = FakeSyncBodyDecoder(request, response)
-    val texts = decoder.texts(syncCall())
-    assertThat(texts).isEqualTo(SyncBodyTexts(request.toText(), response.toText()))
+    assertThat(decoder.decode(syncCall())).isEqualTo(DecodedSync(request, response))
     assertThat(decoder.responseKeyId).isEqualTo("key")
   }
 
   @Test
   fun `Skips other endpoints, truncated bodies and bodies that don't decode`() = runTest {
     val decoder = FakeSyncBodyDecoder(request, response)
-    assertThat(decoder.texts(apiCall())).isEqualTo(SyncBodyTexts(null, null))
+    assertThat(decoder.decode(apiCall())).isEqualTo(DecodedSync(null, null))
 
     val truncated = syncCall(truncated = true)
-    assertThat(decoder.texts(truncated)).isEqualTo(SyncBodyTexts(null, null))
+    assertThat(decoder.decode(truncated)).isEqualTo(DecodedSync(null, null))
 
-    assertThat(FakeSyncBodyDecoder().texts(syncCall())).isEqualTo(SyncBodyTexts(null, null))
+    assertThat(FakeSyncBodyDecoder().decode(syncCall())).isEqualTo(DecodedSync(null, null))
   }
 
   private fun syncCall(truncated: Boolean = false) =

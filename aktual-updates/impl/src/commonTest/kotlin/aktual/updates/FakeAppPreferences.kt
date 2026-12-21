@@ -24,4 +24,5 @@ internal class FakeAppPreferences(checkForNightlyUpdates: Boolean) : AppPreferen
     InMemoryPreference(emptyList())
   override val pinSidebar: NullablePreference<Boolean> = InMemoryNullablePreference()
   override val recordApiCalls: Preference<Boolean> = InMemoryPreference(false)
+  override val recordSyncData: Preference<Boolean> = InMemoryPreference(false)
 }

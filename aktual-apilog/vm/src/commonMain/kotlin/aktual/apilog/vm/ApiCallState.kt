@@ -17,7 +17,12 @@ sealed interface ApiCallState {
 
   data object Missing : ApiCallState
 
-  data class Loaded(val call: ApiCallDetails) : ApiCallState
+  // canReveal when the call holds hidden sync values, which revealed then shows
+  data class Loaded(
+    val call: ApiCallDetails,
+    val canReveal: Boolean = false,
+    val revealed: Boolean = false,
+  ) : ApiCallState
 }
 
 @Immutable
@@ -50,8 +55,14 @@ data class ApiMessageDetails(
 sealed interface ApiBodyContent {
   data object Empty : ApiBodyContent
 
-  // size is the full body size, which is more than text holds when truncated
-  data class Text(val text: String, val size: Bytes, val truncated: Boolean) : ApiBodyContent
+  // size is the full body size, which is more than text holds when truncated. Revealed budget data
+  // isn't copyable, so it can't leave the app
+  data class Text(
+    val text: String,
+    val size: Bytes,
+    val truncated: Boolean,
+    val copyable: Boolean = true,
+  ) : ApiBodyContent
 
   // Kept but not shown as text, e.g. protobuf
   data class Binary(val size: Bytes) : ApiBodyContent

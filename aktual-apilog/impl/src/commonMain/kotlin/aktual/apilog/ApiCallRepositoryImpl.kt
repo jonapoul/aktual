@@ -53,6 +53,8 @@ internal constructor(
 
   override suspend fun isEnabled(): Boolean = preferences.recordApiCalls.get()
 
+  override suspend fun recordsSyncData(): Boolean = preferences.recordSyncData.get()
+
   override fun record(call: ApiCall) {
     pending.trySend(call)
   }

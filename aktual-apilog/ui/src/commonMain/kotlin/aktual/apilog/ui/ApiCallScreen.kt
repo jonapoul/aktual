@@ -12,6 +12,7 @@ import aktual.apilog.vm.ApiMessageDetails
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.Code
 import aktual.core.icons.Copy
+import aktual.core.icons.ViewShow
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.Save
 import aktual.core.icons.material.SearchOff
@@ -114,6 +115,7 @@ fun ApiCallScreen(
         is CopyText -> scope.launch { clipboard.setClipEntry(plainTextClipEntry(action.text)) }
         ShareCall -> call?.let { handler.share(it.toExportFile()) }
         SaveCall -> call?.let { handler.save(it.toExportFile()) }
+        RevealValues -> viewModel.reveal()
       }
     },
   )
@@ -142,6 +144,13 @@ internal fun ApiCallScaffold(
         title = { Text(text = Strings.apiCallToolbar, maxLines = 1, overflow = Ellipsis) },
         actions = {
           if (state is Loaded) {
+            if (state.canReveal && !state.revealed) {
+              AktualIconButton(
+                imageVector = AktualIcons.ViewShow,
+                contentDescription = Strings.apiCallShowValues,
+                onClick = { onAction(RevealValues) },
+              )
+            }
             AktualIconButton(
               imageVector = MaterialIcons.Share,
               contentDescription = Strings.commonExport,
@@ -313,7 +322,7 @@ private fun ApiMessageSection(message: ApiMessageDetails, onAction: OnAction<Api
   val body = message.body
   CopyableSection(
     label = Strings.apiCallBody,
-    copyText = (body as? ApiBodyContent.Text)?.text,
+    copyText = (body as? ApiBodyContent.Text)?.takeIf { it.copyable }?.text,
     onAction = onAction,
   ) {
     ApiBodyText(body)
@@ -337,20 +346,23 @@ private fun ApiBodyText(body: ApiBodyContent) {
           text = Strings.apiCallBodyTruncated(MaxBodySize.toString(), body.size.toString()),
         )
       }
-      SelectionContainer {
-        // Raw payload, like a log message, so it keeps its indentation lined up
-        Text(
-          modifier =
-            Modifier.horizontalScrollWithBar(rememberScrollState()).padding(bottom = Dimens.Large),
-          text = body.text,
-          style = typography.labelSmall,
-          fontFamily = Monospace,
-          softWrap = false,
-        )
-      }
+      // Revealed budget data can't be selected, so it can't be copied out
+      if (body.copyable) SelectionContainer { BodyText(body.text) } else BodyText(body.text)
     }
   }
 }
+
+// Raw payload, like a log message, so it keeps its indentation lined up
+@Composable
+private fun BodyText(text: String) =
+  Text(
+    modifier =
+      Modifier.horizontalScrollWithBar(rememberScrollState()).padding(bottom = Dimens.Large),
+    text = text,
+    style = typography.labelSmall,
+    fontFamily = Monospace,
+    softWrap = false,
+  )
 
 @Composable
 private fun CopyableSection(

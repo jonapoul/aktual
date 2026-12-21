@@ -1,5 +1,7 @@
 package aktual.prefs.ui.diagnostics
 
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.ArrowsSynchronize
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.ReceiptLong
 import aktual.core.icons.material.SwapHoriz
@@ -62,6 +64,15 @@ private fun DiagnosticsSettingsScaffold(
     }
 
     item {
+      BooleanPreferenceItem(
+        preference = state.recordSyncData,
+        title = Strings.settingsDiagnosticsRecordSyncData,
+        subtitle = Strings.settingsDiagnosticsRecordSyncDataDesc,
+        icon = AktualIcons.ArrowsSynchronize,
+      )
+    }
+
+    item {
       SubSettingsItem(
         title = Strings.settingsDiagnosticsViewApiCalls,
         icon = MaterialIcons.ReceiptLong,
@@ -78,7 +89,11 @@ private fun PreviewDiagnosticsSettingsScaffold(
 ) =
   PreviewWithColors(colors) {
     DiagnosticsSettingsScaffold(
-      state = DiagnosticsSettingsState(recordApiCalls = BooleanPreference(false)),
+      state =
+        DiagnosticsSettingsState(
+          recordApiCalls = BooleanPreference(true),
+          recordSyncData = BooleanPreference(false),
+        ),
       onBack = {},
       onViewApiCalls = {},
     )

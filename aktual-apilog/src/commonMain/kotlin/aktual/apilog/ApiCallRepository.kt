@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.Flow
 interface ApiCallRecorder {
   suspend fun isEnabled(): Boolean
 
+  // Whether to keep /sync/sync bodies, which hold budget data, rather than just their size
+  suspend fun recordsSyncData(): Boolean = false
+
   // Never blocks or throws, so it's safe to call from the request path
   fun record(call: ApiCall)
 

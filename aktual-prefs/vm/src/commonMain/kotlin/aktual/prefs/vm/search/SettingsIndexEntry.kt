@@ -20,6 +20,7 @@ import aktual.core.l10n.settings_currency_symbol_position
 import aktual.core.l10n.settings_dark_theme
 import aktual.core.l10n.settings_diagnostics
 import aktual.core.l10n.settings_diagnostics_record_api_calls
+import aktual.core.l10n.settings_diagnostics_record_sync_data
 import aktual.core.l10n.settings_experimental
 import aktual.core.l10n.settings_experimental_action_templating
 import aktual.core.l10n.settings_experimental_balance_forecast_report
@@ -186,6 +187,7 @@ internal val SettingsIndex: Map<SettingsPage, SettingsIndexEntry> =
       entry(
         Res.string.settings_diagnostics,
         entry(Res.string.settings_diagnostics_record_api_calls),
+        entry(Res.string.settings_diagnostics_record_sync_data),
       ),
     SettingsPage.Advanced to
       entry(

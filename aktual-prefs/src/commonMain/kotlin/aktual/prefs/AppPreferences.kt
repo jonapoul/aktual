@@ -17,4 +17,5 @@ interface AppPreferences {
   val trustedCertificates: Preference<List<TrustedCertificate>>
   val pinSidebar: NullablePreference<Boolean>
   val recordApiCalls: Preference<Boolean>
+  val recordSyncData: Preference<Boolean>
 }

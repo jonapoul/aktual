@@ -218,21 +218,34 @@ class ApiCallLogPluginTest {
   }
 
   @Test
-  fun `Stores sync bodies so they can be decoded`() = runTest {
-    val bytes = ByteArray(100) { it.toByte() }
-    val client = client {
-      respond(bytes, headers = headersOf(HttpHeaders.ContentType, "application/actual-sync"))
-    }
-
-    client.post("https://server.com/actual/sync/sync") {
-      contentType(ContentType("application", "actual-sync"))
-      setBody(bytes)
-    }
+  fun `Stores sync bodies when sync data is switched on`() = runTest {
+    recorder.syncData = true
+    postSync()
 
     val call = recorder.calls.single()
-    val expected = ApiBody(bytes = bytes.toByteString(), size = 100, truncated = false)
+    val expected = ApiBody(bytes = SyncBytes.toByteString(), size = 100, truncated = false)
     assertThat(call.request.body).isEqualTo(expected)
     assertThat(call.response?.body).isEqualTo(expected)
+  }
+
+  @Test
+  fun `Stores only the size of sync bodies by default`() = runTest {
+    postSync()
+
+    val call = recorder.calls.single()
+    val expected = ApiBody(bytes = null, size = 100, truncated = false)
+    assertThat(call.request.body).isEqualTo(expected)
+    assertThat(call.response?.body).isEqualTo(expected)
+  }
+
+  private suspend fun postSync() {
+    val client = client {
+      respond(SyncBytes, headers = headersOf(HttpHeaders.ContentType, "application/actual-sync"))
+    }
+    client.post("https://server.com/actual/sync/sync") {
+      contentType(ContentType("application", "actual-sync"))
+      setBody(SyncBytes)
+    }
   }
 
   @Test
@@ -277,3 +290,5 @@ class ApiCallLogPluginTest {
     val START: Instant = Instant.parse("2026-12-20T12:00:00Z")
   }
 }
+
+private val SyncBytes = ByteArray(100) { it.toByte() }

@@ -19,18 +19,23 @@ internal object ApiCallFormatter {
   private val CurlSetHeaders = setOf("content-length", "host")
 
   // decoded replaces a binary body that's been turned into readable text, like sync protobuf
-  fun message(message: ApiMessage, decoded: String? = null): ApiMessageDetails =
+  fun message(
+    message: ApiMessage,
+    decoded: String? = null,
+    copyable: Boolean = true,
+  ): ApiMessageDetails =
     ApiMessageDetails(
       headers = message.headers.toImmutableList(),
       contentType = message.contentType,
       body =
-        decoded?.let { decodedBody(message.body, it) } ?: body(message.body, message.contentType),
+        decoded?.let { decodedBody(message.body, it, copyable) }
+          ?: body(message.body, message.contentType),
     )
 
-  private fun decodedBody(body: ApiBody?, text: String): ApiBodyContent? {
+  private fun decodedBody(body: ApiBody?, text: String, copyable: Boolean): ApiBodyContent? {
     val bytes = body?.bytes ?: return null
     val size = (body.size ?: bytes.size.toLong()).bytes
-    return ApiBodyContent.Text(text, size, truncated = false)
+    return ApiBodyContent.Text(text, size, truncated = false, copyable = copyable)
   }
 
   fun body(body: ApiBody?, contentType: String?): ApiBodyContent {
