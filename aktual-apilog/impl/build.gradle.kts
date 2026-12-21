@@ -26,20 +26,21 @@ tasks.named("prepareKotlinIdeaImport") {
 kotlin {
   commonMainDependencies {
     api(libs.kotlinx.coroutines.core)
+    api(libs.okio)
     api(libs.sqldelight.runtime)
     api(project(":aktual-apilog"))
     api(project(":aktual-core:utils"))
+    api(project(":aktual-prefs"))
     implementation(libs.androidx.sqliteBundled)
-    implementation(libs.okio)
     implementation(libs.sqldelight.async)
     implementation(libs.sqldelight.coroutines)
     implementation(libs.sqldelight.driver.androidx)
     implementation(project(":aktual-di:core"))
     implementation(project(":aktual-logging"))
-    implementation(project(":aktual-prefs"))
   }
 
   commonTestDependencies {
+    implementation(libs.androidx.datastore.core)
     implementation(libs.sqldelight.driver.sqlite)
     implementation(project(":aktual-prefs:impl"))
     implementation(project(":aktual-test"))
