@@ -24,6 +24,7 @@ import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isLessThan
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
@@ -39,6 +40,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.encodeUtf8
+import okio.ByteString.Companion.toByteString
 import okio.FileSystem.Companion.SYSTEM
 
 class ApiCallRepositoryTest {
@@ -232,6 +234,24 @@ class ApiCallRepositoryTest {
   }
 
   @Test
+  fun `Clear shrinks the database file`() = runTest {
+    driver.close()
+    val file = temporaryFolder.root / "api-log.db"
+    driver = JdbcSqliteDriver("jdbc:sqlite:$file", schema = ApiLogDatabase.Schema.synchronous())
+    val repository = repository()
+    val body =
+      ApiBody(ByteArray(BIG_BODY).toByteString(), size = BIG_BODY.toLong(), truncated = false)
+    repeat(BIG_CALLS) {
+      repository.record(apiCall(request = ApiMessage(emptyList(), "text/plain", body)))
+    }
+    runCurrent()
+    val before = repository.storageSize()
+
+    repository.clear()
+    assertThat(repository.storageSize()).isLessThan(before / 2)
+  }
+
+  @Test
   fun `Clear deletes every call and vacuums`() = runTest {
     val repository = repository()
     repository.record(apiCall())
@@ -306,5 +326,7 @@ class ApiCallRepositoryTest {
 
   private companion object {
     val NOW: Instant = Instant.parse("2026-12-20T12:00:00Z")
+    const val BIG_BODY = 64 * 1024
+    const val BIG_CALLS = 30
   }
 }

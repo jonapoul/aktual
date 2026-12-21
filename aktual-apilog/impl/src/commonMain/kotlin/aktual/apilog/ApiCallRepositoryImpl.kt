@@ -99,7 +99,9 @@ internal constructor(
   override suspend fun clear() {
     withContext(contexts.io) {
       queries.deleteAll()
-      queries.vacuum()
+      // The calls are already gone, so a busy database only leaves the file its old size
+      runSuspendCatching { queries.vacuum() }
+        .onFailure { log.w(TAG, it) { "Failed shrinking the API log" } }
     }
   }
 
