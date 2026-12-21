@@ -14,6 +14,8 @@ import aktual.core.ui.rememberLocalNetworkPermissionRequest
 import aktual.di.AppScope
 import android.app.Activity
 import android.content.Intent
+import android.os.Build.VERSION.SDK_INT
+import android.os.Build.VERSION_CODES.TIRAMISU
 import android.os.Bundle
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import androidx.activity.ComponentActivity
@@ -122,6 +124,7 @@ class AktualActivity(
       repeatOnLifecycle(STARTED) {
         viewModel.secureWindow.collect { secure ->
           if (secure) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
+          if (SDK_INT >= TIRAMISU) setRecentsScreenshotEnabled(!secure)
         }
       }
     }
