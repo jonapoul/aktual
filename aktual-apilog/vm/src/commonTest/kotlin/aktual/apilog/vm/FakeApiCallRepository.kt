@@ -33,6 +33,10 @@ internal class FakeApiCallRepository : ApiCallRepository {
     return stats
   }
 
+  override suspend fun storageSize(): Long = 0L
+
+  override fun ownsFile(name: String): Boolean = false
+
   override suspend fun clear() {
     calls.update { emptyList() }
     recorded.clear()

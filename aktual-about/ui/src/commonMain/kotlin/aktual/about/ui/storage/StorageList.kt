@@ -10,6 +10,7 @@ import aktual.core.icons.Trash
 import aktual.core.icons.Wallet
 import aktual.core.icons.material.Description
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.model.Bytes
 import aktual.core.model.Percent
@@ -180,7 +181,11 @@ private fun LazyListScope.appDataItems(
   item {
     val total =
       with(state) {
-          logsSize.numBytes + cacheSize.numBytes + preferencesSize.numBytes + otherSize.numBytes
+          logsSize.numBytes +
+            apiLogSize.numBytes +
+            cacheSize.numBytes +
+            preferencesSize.numBytes +
+            otherSize.numBytes
         }
         .bytes
     SectionHeader(Strings.storageAppData, total, Modifier.padding(top = Dimens.Huge))
@@ -202,6 +207,25 @@ private fun LazyListScope.appDataItems(
         size = state.logsSize,
         total = state.totalSize,
         onClick = openLogs.takeIf { canOpenLogs },
+        menuButton = menuButton,
+      )
+    }
+  }
+
+  item(key = KEY_API_LOG) {
+    SwipeableStorageRow(
+      name = Strings.storageApiCalls,
+      actionText = Strings.commonClear,
+      isOpen = swipe.isOpen(KEY_API_LOG),
+      onOpenChange = swipe.onOpenChange(KEY_API_LOG),
+      onSwipeAction = { onAction(RequestClearApiLog) },
+    ) { menuButton ->
+      StorageRow(
+        icon = MaterialIcons.SwapHoriz,
+        color = storageColors.apiLog,
+        name = Strings.storageApiCalls,
+        size = state.apiLogSize,
+        total = state.totalSize,
         menuButton = menuButton,
       )
     }
@@ -437,7 +461,7 @@ private fun ShimmerStorageRow(shimmer: Shimmer) =
 
 private const val TILE_ALPHA = 0.15f
 private const val SHIMMER_BUDGET_ROWS = 2
-private const val APP_DATA_ROWS = 4
+private const val APP_DATA_ROWS = 5
 private val RowMinHeight = 64.dp
 private val TileSize = 40.dp
 private val TileShape = RowShape
@@ -445,6 +469,7 @@ private val TrailingIconSize = 24.dp
 private val ShimmerTitleWidth = 96.dp
 private val ShimmerSizeWidth = 56.dp
 private const val KEY_LOGS = "logs"
+private const val KEY_API_LOG = "apiLog"
 private const val KEY_CACHE = "cache"
 private const val KEY_PREFERENCES = "preferences"
 private const val KEY_OTHER = "other"

@@ -2,6 +2,7 @@ package aktual.about.vm
 
 import aktual.about.vm.ManageStorageState.Loaded
 import aktual.about.vm.StorageNavEvent.ActiveBudgetCleared
+import aktual.apilog.ApiCallRepository
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.utils.BudgetFiles
@@ -51,6 +52,7 @@ internal constructor(
   private val files: BudgetFiles,
   private val appDirectory: AppDirectory,
   private val logStorage: LogStorage,
+  private val apiCalls: ApiCallRepository,
   private val contexts: CoroutineContexts,
   private val customThemeCache: CustomThemeCache,
   private val runLevelState: RunLevelState,
@@ -89,9 +91,13 @@ internal constructor(
     viewModelScope.launch {
       dismissSheet()
       runLevelController.onServerCleared()
+      // The API log stays open, so empty it rather than pulling the file out from under it
+      apiCalls.clear()
       withContext(contexts.io) {
         val root = appDirectory.get()
-        with(files.fileSystem) { list(root).forEach { deleteRecursively(it) } }
+        with(files.fileSystem) {
+          list(root).filterNot { apiCalls.ownsFile(it.name) }.forEach { deleteRecursively(it) }
+        }
       }
       log.d(TAG) { "Cleared all files" }
       navEventChannel.send(AllFilesCleared)
@@ -153,6 +159,15 @@ internal constructor(
     }
   }
 
+  fun clearApiLog() {
+    viewModelScope.launch {
+      dismissSheet()
+      apiCalls.clear()
+      log.d(TAG) { "Cleared API calls" }
+      loadStorageInfo()
+    }
+  }
+
   fun clearPreferences() {
     viewModelScope.launch {
       dismissSheet()
@@ -173,7 +188,7 @@ internal constructor(
     }
   }
 
-  private fun computeStorageInfo(): Loaded {
+  private suspend fun computeStorageInfo(): Loaded {
     val root = appDirectory.get()
     val themesDir = root / "themes"
     val tmpDir = files.tmp()
@@ -202,6 +217,7 @@ internal constructor(
     // On Windows the logs sit in APPDATA, outside the app directory
     val logsOutsideRoot = !logsDir.startsWith(root.normalized())
     val preferencesSize = fileSize(appDirectory.preferencesFile())
+    val apiLogSize = apiCalls.storageSize().bytes
     val rootSize = directorySize(root)
     val totalSize = if (logsOutsideRoot) (rootSize.numBytes + logsSize.numBytes).bytes else rootSize
     val otherSize =
@@ -209,6 +225,7 @@ internal constructor(
           budgetsTotal.numBytes -
           cacheSize.numBytes -
           logsSize.numBytes -
+          apiLogSize.numBytes -
           preferencesSize.numBytes)
         .coerceAtLeast(0L)
         .bytes
@@ -221,6 +238,7 @@ internal constructor(
       budgets = budgetItems,
       cacheSize = cacheSize,
       logsSize = logsSize,
+      apiLogSize = apiLogSize,
       preferencesSize = preferencesSize,
       otherSize = otherSize,
     )

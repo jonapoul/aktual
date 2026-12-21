@@ -1,11 +1,19 @@
 package aktual.about.vm
 
 import aktual.about.vm.ManageStorageState.Loaded
+import aktual.apilog.ApiCallFilter
+import aktual.apilog.ApiCallId
+import aktual.apilog.ApiCallRepository
+import aktual.apilog.ApiCallSummary
+import aktual.apilog.EndpointStats
+import aktual.apilog.RecordedApiCall
 import aktual.core.model.bytes
 import aktual.core.utils.AppDirectory
+import aktual.di.RunLevelController
 import aktual.logging.LogStorage
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestCoroutineContexts
+import aktual.test.isEqualToList
 import aktual.test.testBudgetFiles
 import aktual.test.unconfinedDispatcher
 import aktual.test.unconfinedViewModelContext
@@ -19,6 +27,9 @@ import assertk.assertions.isTrue
 import assertk.assertions.prop
 import io.mockk.mockk
 import kotlin.test.Test
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -26,17 +37,23 @@ import okio.Path
 
 class ManageStorageViewModelTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
+  private val apiCalls = FakeApiCallRepository()
 
   // The screen calls reload on resume
-  private fun TestScope.buildViewModel(root: Path, logsDir: Path): ManageStorageViewModel =
+  private fun TestScope.buildViewModel(
+    root: Path,
+    logsDir: Path,
+    runLevelController: RunLevelController = mockk(),
+  ): ManageStorageViewModel =
     ManageStorageViewModel(
         files = testBudgetFiles(SYSTEM, root / "budgets"),
         appDirectory = AppDirectory { root },
         logStorage = LogStorage { logsDir },
+        apiCalls = apiCalls,
         contexts = TestCoroutineContexts(unconfinedDispatcher),
         customThemeCache = mockk(),
         runLevelState = mockk(),
-        runLevelController = mockk(),
+        runLevelController = runLevelController,
         dataStore = mockk(),
         viewModelContext = unconfinedViewModelContext,
       )
@@ -113,6 +130,82 @@ class ManageStorageViewModelTest {
     }
   }
 
+  @Test
+  fun `API calls are counted apart from other files`() = runTest {
+    val root = temporaryFolder.newFolder("app")
+    write(root / "api-log.db", size = API_LOG_SIZE)
+    write(root / "other.txt", size = OTHER_SIZE)
+    apiCalls.size = API_LOG_SIZE
+    val viewModel = buildViewModel(root, logsDir = root / "logs")
+    val rootSize = sizeOnDisk(root)
+
+    viewModel.state.test {
+      assertThat(awaitItem() as Loaded).all {
+        prop(Loaded::apiLogSize).isEqualTo(API_LOG_SIZE.bytes)
+        prop(Loaded::otherSize).isEqualTo((rootSize - API_LOG_SIZE).bytes)
+      }
+    }
+  }
+
+  @Test
+  fun `Clearing API calls goes through the repository and reloads`() = runTest {
+    val root = temporaryFolder.newFolder("app")
+    apiCalls.size = API_LOG_SIZE
+    val viewModel = buildViewModel(root, logsDir = root / "logs")
+
+    viewModel.state.test {
+      assertThat((awaitItem() as Loaded).apiLogSize).isEqualTo(API_LOG_SIZE.bytes)
+
+      viewModel.showSheet(ConfirmClearApiLog)
+      assertThat((awaitItem() as Loaded).sheet).isEqualTo(ConfirmClearApiLog)
+
+      viewModel.clearApiLog()
+      assertThat(apiCalls.clears).isEqualTo(1)
+      assertThat(expectMostRecentItem() as Loaded).all {
+        prop(Loaded::apiLogSize).isEqualTo(0L.bytes)
+        prop(Loaded::sheet).isEqualTo(None)
+      }
+    }
+  }
+
+  @Test
+  fun `Clearing all files empties the API log and keeps its open files`() = runTest {
+    val root = temporaryFolder.newFolder("app")
+    write(root / "api-log.db", size = API_LOG_SIZE)
+    write(root / "api-log.db-wal", size = API_LOG_SIZE)
+    write(root / "other.txt", size = OTHER_SIZE)
+    write(root / "budgets" / "abc" / "db.sqlite", size = BUDGET_SIZE)
+    val runLevelController = mockk<RunLevelController>(relaxed = true)
+    val viewModel = buildViewModel(root, logsDir = root / "logs", runLevelController)
+
+    viewModel.clearAllFiles()
+
+    assertThat(apiCalls.clears).isEqualTo(1)
+    assertThat(FileSystem.SYSTEM.list(root).map { it.name }.sorted())
+      .isEqualToList("api-log.db", "api-log.db-wal")
+  }
+
+  private class FakeApiCallRepository : ApiCallRepository {
+    var size = 0L
+    var clears = 0
+
+    override fun observeCalls(filter: ApiCallFilter): Flow<List<ApiCallSummary>> =
+      flowOf(emptyList())
+
+    override suspend fun call(id: ApiCallId): RecordedApiCall? = null
+
+    override suspend fun endpointStats(since: Instant?): List<EndpointStats> = emptyList()
+
+    override suspend fun storageSize(): Long = size
+
+    override fun ownsFile(name: String): Boolean = name.startsWith("api-log.db")
+
+    override suspend fun clear() {
+      clears++
+      size = 0L
+    }
+  }
+
   private fun write(path: Path, size: Long) {
     path.parent?.let(FileSystem.SYSTEM::createDirectories)
     FileSystem.SYSTEM.write(path) { write(ByteArray(size.toInt())) }
@@ -127,5 +220,6 @@ class ManageStorageViewModelTest {
     const val LOGS_SIZE = 200L
     const val OTHER_SIZE = 30L
     const val PREFS_SIZE = 50L
+    const val API_LOG_SIZE = 400L
   }
 }

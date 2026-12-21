@@ -63,3 +63,7 @@ deleteAllButNewest:
 
 deleteAll:
   DELETE FROM api_calls;
+
+-- Shrinks the file after a delete. Can't run inside a transaction
+vacuum:
+  VACUUM;

@@ -19,6 +19,8 @@ internal data object RequestClearCache : ManageStorageAction
 
 internal data object RequestClearLogs : ManageStorageAction
 
+internal data object RequestClearApiLog : ManageStorageAction
+
 internal data object RequestClearPreferences : ManageStorageAction
 
 internal data object ConfirmClearAllFiles : ManageStorageAction
@@ -28,6 +30,8 @@ internal data object ConfirmClearAllFiles : ManageStorageAction
 internal data object ConfirmClearCache : ManageStorageAction
 
 internal data object ConfirmClearLogs : ManageStorageAction
+
+internal data object ConfirmClearApiLog : ManageStorageAction
 
 internal data object ConfirmClearPreferences : ManageStorageAction
 
