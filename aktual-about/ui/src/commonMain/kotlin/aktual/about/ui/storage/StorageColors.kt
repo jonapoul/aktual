@@ -12,6 +12,7 @@ import kotlinx.collections.immutable.toImmutableList
 internal data class StorageColors(
   val budgets: ImmutableList<Color>,
   val logs: Color,
+  val apiLog: Color,
   val cache: Color,
   val preferences: Color,
   val other: Color,
@@ -21,14 +22,15 @@ internal data class StorageColors(
 internal fun rememberStorageColors(budgetCount: Int): StorageColors {
   val budgets = rememberDistinctColors(count = budgetCount.coerceAtLeast(1))
   // Muted, so app data reads as secondary to budgets in the donut
-  val appData = rememberDistinctColors(count = 4, saturation = 0.25f)
+  val appData = rememberDistinctColors(count = 5, saturation = 0.25f)
   return remember(budgets, appData) {
     StorageColors(
       budgets = budgets,
       logs = appData[0],
-      cache = appData[1],
-      preferences = appData[2],
-      other = appData[3],
+      apiLog = appData[1],
+      cache = appData[2],
+      preferences = appData[3],
+      other = appData[4],
     )
   }
 }
@@ -44,6 +46,7 @@ internal fun rememberSlices(
         add(PieSlice(budget.id, budget.size.numBytes.toFloat(), storageColors.budgets[index]))
       }
       add(PieSlice("logs", state.logsSize.numBytes.toFloat(), storageColors.logs))
+      add(PieSlice("apiLog", state.apiLogSize.numBytes.toFloat(), storageColors.apiLog))
       add(PieSlice("cache", state.cacheSize.numBytes.toFloat(), storageColors.cache))
       add(
         PieSlice(

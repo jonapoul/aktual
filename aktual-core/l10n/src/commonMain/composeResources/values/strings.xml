@@ -311,6 +311,9 @@
   <string name="storage_clear_all_files">Delete all files</string>
   <string name="storage_clear_logs_title">Clear logs?</string>
   <string name="storage_clear_logs_message">This will delete all log files.</string>
+  <string name="storage_api_calls">API calls</string>
+  <string name="storage_clear_api_calls_title">Clear API calls?</string>
+  <string name="storage_clear_api_calls_message">This will delete every recorded API call.</string>
   <string name="storage_clear_all_files_title">Delete all files?</string>
   <string name="storage_clear_all_files_message">This will delete all budgets, cache, and app data files. This action cannot be undone.</string>
   <string name="storage_clear_budget_message">This will permanently remove the local budget data.</string>

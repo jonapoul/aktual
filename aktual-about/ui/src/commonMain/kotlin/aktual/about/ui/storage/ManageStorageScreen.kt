@@ -99,11 +99,13 @@ fun ManageStorageScreen(
           viewModel.showSheet(StorageSheet.ConfirmClearBudget(action.id, action.name))
         RequestClearCache -> viewModel.showSheet(StorageSheet.ConfirmClearCache)
         RequestClearLogs -> viewModel.showSheet(StorageSheet.ConfirmClearLogs)
+        RequestClearApiLog -> viewModel.showSheet(StorageSheet.ConfirmClearApiLog)
         RequestClearPreferences -> viewModel.showSheet(StorageSheet.ConfirmClearPreferences)
         ConfirmClearAllFiles -> viewModel.clearAllFiles()
         is ConfirmClearBudget -> viewModel.clearBudget(action.id)
         ConfirmClearCache -> viewModel.clearCache()
         ConfirmClearLogs -> viewModel.clearLogs()
+        ConfirmClearApiLog -> viewModel.clearApiLog()
         ConfirmClearPreferences -> viewModel.clearPreferences()
         DismissSheet -> viewModel.dismissSheet()
       }
@@ -341,6 +343,15 @@ private fun StorageSheets(sheet: StorageSheet, onAction: OnAction<ManageStorageA
         onDismiss = { onAction(DismissSheet) },
       )
 
+    StorageSheet.ConfirmClearApiLog ->
+      ConfirmSheet(
+        title = Strings.storageClearApiCallsTitle,
+        message = Strings.storageClearApiCallsMessage,
+        confirmText = Strings.commonClear,
+        onConfirm = { onAction(ConfirmClearApiLog) },
+        onDismiss = { onAction(DismissSheet) },
+      )
+
     StorageSheet.ConfirmClearPreferences ->
       ConfirmSheet(
         title = Strings.storageClearPrefsTitle,
@@ -364,6 +375,7 @@ private val PreviewLoadedState =
       ),
     cacheSize = 3_145_728L.bytes,
     logsSize = 1_048_576L.bytes,
+    apiLogSize = 2_621_440L.bytes,
     preferencesSize = 4_096L.bytes,
     otherSize = 2_093_056L.bytes,
   )

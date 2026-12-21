@@ -13,5 +13,6 @@ kotlin {
     api(project(":aktual-di:runlevel"))
     api(project(":aktual-theme"))
     implementation(libs.okio)
+    implementation(project(":aktual-apilog"))
   }
 }

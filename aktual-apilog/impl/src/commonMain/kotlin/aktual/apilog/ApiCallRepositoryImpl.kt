@@ -3,9 +3,11 @@ package aktual.apilog
 import aktual.apilog.ApiLogLimits.MAX_CALLS
 import aktual.apilog.ApiLogLimits.MaxAge
 import aktual.apilog.db.ApiLogDatabase
+import aktual.apilog.db.ApiLogDatabaseContainer.FILE_NAME
 import aktual.apilog.db.Api_calls
 import aktual.apilog.db.StatsRows
 import aktual.apilog.db.Summaries
+import aktual.core.utils.AppDirectory
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.runSuspendCatching
 import aktual.di.AppCoroutineScope
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.ByteString
+import okio.FileSystem
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class, binding<ApiCallRecorder>())
@@ -41,6 +44,8 @@ internal constructor(
   private val contexts: CoroutineContexts,
   private val clock: Clock,
   private val preferences: AppPreferences,
+  private val directory: AppDirectory,
+  private val fileSystem: FileSystem,
 ) : ApiCallRecorder, ApiCallRepository {
   private val queries = database.apiCallsQueries
 
@@ -80,8 +85,28 @@ internal constructor(
         .sortedByDescending { it.count }
     }
 
+  override suspend fun storageSize(): Long =
+    withContext(contexts.io) {
+      DatabaseFileSuffixes.sumOf { suffix ->
+        fileSystem.metadataOrNull(directory / "$FILE_NAME$suffix")?.size ?: 0L
+      }
+    }
+
+  override fun ownsFile(name: String): Boolean = DatabaseFileSuffixes.any {
+    name == "$FILE_NAME$it"
+  }
+
   override suspend fun clear() {
-    withContext(contexts.io) { queries.deleteAll() }
+    withContext(contexts.io) {
+      queries.deleteAll()
+      // The calls are already gone, so a busy database only leaves the file its old size
+      runSuspendCatching(::shrink).onFailure { log.w(TAG, it) { "Failed shrinking the API log" } }
+    }
+  }
+
+  private suspend fun shrink() {
+    queries.vacuum()
+    queries.checkpoint()
   }
 
   private suspend fun writePending() {
@@ -229,5 +254,8 @@ internal constructor(
     const val MAX_BATCH = 50
     const val MEDIAN = 0.5
     const val P95 = 0.95
+
+    // SQLite keeps WAL mode's log and shared memory beside the database
+    val DatabaseFileSuffixes = listOf("", "-wal", "-shm")
   }
 }

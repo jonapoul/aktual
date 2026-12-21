@@ -2,15 +2,18 @@ package aktual.apilog
 
 import aktual.apilog.db.ApiLogDatabase
 import aktual.apilog.db.buildApiLogDatabase
+import aktual.core.utils.AppDirectory
 import aktual.di.AppCoroutineScope
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.CoTemporaryFolder
 import aktual.test.TestClock
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
 import aktual.test.isEqualToList
 import aktual.test.unconfinedDispatcher
+import app.cash.burst.InterceptTest
 import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
@@ -21,6 +24,7 @@ import assertk.assertions.extracting
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isLessThan
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
@@ -36,8 +40,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.encodeUtf8
+import okio.ByteString.Companion.toByteString
+import okio.FileSystem.Companion.SYSTEM
 
 class ApiCallRepositoryTest {
+  @InterceptTest val temporaryFolder = CoTemporaryFolder()
   private lateinit var driver: SqlDriver
   private var now = NOW
   private lateinit var preferences: AppPreferences
@@ -215,6 +222,60 @@ class ApiCallRepositoryTest {
   }
 
   @Test
+  fun `Storage size sums the database and its WAL files`() = runTest {
+    val repository = repository()
+    assertThat(repository.storageSize()).isEqualTo(0L)
+
+    write("api-log.db", size = 100)
+    write("api-log.db-wal", size = 20)
+    write("api-log.db-shm", size = 3)
+    write("other.db", size = 1000)
+    assertThat(repository.storageSize()).isEqualTo(123L)
+  }
+
+  @Test
+  fun `Clear shrinks the database file`() = runTest {
+    driver.close()
+    val file = temporaryFolder.root / "api-log.db"
+    driver = JdbcSqliteDriver("jdbc:sqlite:$file", schema = ApiLogDatabase.Schema.synchronous())
+    val repository = repository()
+    val body =
+      ApiBody(ByteArray(BIG_BODY).toByteString(), size = BIG_BODY.toLong(), truncated = false)
+    repeat(BIG_CALLS) {
+      repository.record(apiCall(request = ApiMessage(emptyList(), "text/plain", body)))
+    }
+    runCurrent()
+    val before = repository.storageSize()
+
+    repository.clear()
+    assertThat(repository.storageSize()).isLessThan(before / 2)
+  }
+
+  @Test
+  fun `Clear deletes every call and vacuums`() = runTest {
+    val repository = repository()
+    repository.record(apiCall())
+    runCurrent()
+    assertThat(repository.endpointStats().size).isEqualTo(1)
+
+    repository.clear()
+    assertThat(repository.endpointStats().size).isEqualTo(0)
+  }
+
+  @Test
+  fun `Owns only the database files`() = runTest {
+    val repository = repository()
+    assertThat(repository.ownsFile("api-log.db")).isTrue()
+    assertThat(repository.ownsFile("api-log.db-wal")).isTrue()
+    assertThat(repository.ownsFile("api-log.db-shm")).isTrue()
+    assertThat(repository.ownsFile("api-log.db.bak")).isFalse()
+    assertThat(repository.ownsFile("budgets")).isFalse()
+  }
+
+  private fun write(name: String, size: Int) =
+    SYSTEM.write(temporaryFolder.root / name) { write(ByteArray(size)) }
+
+  @Test
   fun `Enabled follows the preference`() = runTest {
     val repository = repository()
     assertThat(repository.isEnabled()).isFalse()
@@ -233,6 +294,8 @@ class ApiCallRepositoryTest {
       contexts = TestCoroutineContexts(EmptyCoroutineContext),
       clock = TestClock { now },
       preferences = preferences,
+      directory = AppDirectory { temporaryFolder.root },
+      fileSystem = SYSTEM,
     )
   }
 
@@ -263,5 +326,7 @@ class ApiCallRepositoryTest {
 
   private companion object {
     val NOW: Instant = Instant.parse("2026-12-20T12:00:00Z")
+    const val BIG_BODY = 64 * 1024
+    const val BIG_CALLS = 30
   }
 }

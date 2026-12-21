@@ -16,6 +16,7 @@ sealed interface ManageStorageState {
     val budgets: ImmutableList<BudgetStorageItem>,
     val cacheSize: Bytes,
     val logsSize: Bytes,
+    val apiLogSize: Bytes,
     val preferencesSize: Bytes,
     val otherSize: Bytes,
     val sheet: StorageSheet = None,
@@ -35,6 +36,8 @@ sealed interface StorageSheet {
   data object ConfirmClearCache : StorageSheet
 
   data object ConfirmClearLogs : StorageSheet
+
+  data object ConfirmClearApiLog : StorageSheet
 
   data object ConfirmClearPreferences : StorageSheet
 }

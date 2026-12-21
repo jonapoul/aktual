@@ -63,3 +63,11 @@ deleteAllButNewest:
 
 deleteAll:
   DELETE FROM api_calls;
+
+-- Shrinks the file after a delete. Can't run inside a transaction
+vacuum:
+  VACUUM;
+
+-- In WAL mode VACUUM writes into the -wal file, so fold that back in and truncate it
+checkpoint:
+  PRAGMA wal_checkpoint(TRUNCATE);

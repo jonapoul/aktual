@@ -30,6 +30,13 @@ interface ApiCallRepository {
 
   suspend fun endpointStats(since: Instant? = null): List<EndpointStats>
 
+  // Bytes on disk, the database file plus its WAL and shared memory files
+  suspend fun storageSize(): Long
+
+  // Whether a file in the app directory is one of those, which mustn't be deleted while it's open
+  fun ownsFile(name: String): Boolean
+
+  // Deletes every call and shrinks the file, so storageSize drops straight away
   suspend fun clear()
 }
 
