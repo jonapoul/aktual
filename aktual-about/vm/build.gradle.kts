@@ -10,9 +10,9 @@ kotlin {
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.serialization.core)
     api(project(":aktual-about:data"))
+    api(project(":aktual-apilog"))
     api(project(":aktual-di:runlevel"))
     api(project(":aktual-theme"))
     implementation(libs.okio)
-    implementation(project(":aktual-apilog"))
   }
 }
