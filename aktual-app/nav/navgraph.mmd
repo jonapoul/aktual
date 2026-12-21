@@ -25,6 +25,7 @@ flowchart TD
   diagnosticsSettings["Diagnostics Settings"]
   apiCalls["API Calls"]
   apiCall["API Call"]
+  apiStats["API Statistics"]
   advancedSettings["Advanced Settings"]
   experimentalSettings["Experimental Settings"]
   themeSettings["Theme Settings"]
@@ -118,6 +119,8 @@ flowchart TD
   info --tap api calls--> apiCalls
   apiCalls --tap open settings--> diagnosticsSettings
   apiCalls --tap call--> apiCall
+  apiCalls --tap statistics--> apiStats
+  apiStats --tap endpoint--> apiCalls
   settings --tap advanced, budget open--> advancedSettings
   settings --tap experimental, budget open--> experimentalSettings
   themeSettings --tap inspect--> inspectTheme

@@ -18,8 +18,12 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.molecule.launchMolecule
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,16 +35,16 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toLocalDateTime
 
 @Stable
-@ViewModelKey
-@ContributesIntoMap(AppScope::class)
+@AssistedInject
 class ApiCallsViewModel
 internal constructor(
+  @Assisted initialFilters: ApiCallFilters,
   private val repository: ApiCallRepository,
   preferences: AppPreferences,
   private val timeZones: TimeZoneProvider,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
-  private val filters = MutableStateFlow(ApiCallFilters())
+  private val filters = MutableStateFlow(initialFilters)
 
   // Pairs each list with the filters that made it, so the two never disagree in the state
   private val filteredCalls = filters.flatMapLatest { f ->
@@ -104,6 +108,13 @@ internal constructor(
       outcome = outcome,
       statusCode = statusCode,
     )
+
+  @AssistedFactory
+  @ManualViewModelAssistedFactoryKey
+  @ContributesIntoMap(AppScope::class)
+  fun interface Factory : ManualViewModelAssistedFactory {
+    fun create(@Assisted initialFilters: ApiCallFilters): ApiCallsViewModel
+  }
 
   private companion object {
     const val TAG = "ApiCallsViewModel"

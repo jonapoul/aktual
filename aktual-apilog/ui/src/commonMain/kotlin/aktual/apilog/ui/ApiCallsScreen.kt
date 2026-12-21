@@ -10,12 +10,15 @@ import aktual.apilog.vm.ApiCallsViewModel
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheckCircle1
 import aktual.core.icons.InformationOutline
+import aktual.core.icons.Reports
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.ApiCallNavigator
+import aktual.core.nav.ApiStatsNavigator
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.DiagnosticsSettingsNavigator
 import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -72,7 +75,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
@@ -83,7 +86,13 @@ fun ApiCallsScreen(
   back: BackNavigator,
   toSettings: DiagnosticsSettingsNavigator,
   toCall: ApiCallNavigator,
-  viewModel: ApiCallsViewModel = metroViewModel(),
+  toStats: ApiStatsNavigator,
+  initialFilters: ApiCallFilters = ApiCallFilters(),
+  viewModel: ApiCallsViewModel =
+    assistedMetroViewModel<ApiCallsViewModel, ApiCallsViewModel.Factory>(
+      key = initialFilters.toString(),
+      createViewModel = { create(initialFilters) },
+    ),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   ApiCallsScaffold(
@@ -92,6 +101,7 @@ fun ApiCallsScreen(
       when (action) {
         NavBack -> back()
         OpenSettings -> toSettings()
+        OpenStats -> toStats()
         DeleteAll -> viewModel.deleteAll()
         is Open -> toCall(action.id.value)
         is Search -> viewModel.search(action.query)
@@ -119,6 +129,15 @@ internal fun ApiCallsScaffold(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(text = Strings.apiCallsToolbar, maxLines = 1, overflow = Ellipsis) },
+        actions = {
+          if (state is Loaded && state.totalCount > 0) {
+            AktualIconButton(
+              imageVector = AktualIcons.Reports,
+              contentDescription = Strings.apiStatsOpen,
+              onClick = { onAction(OpenStats) },
+            )
+          }
+        },
       )
     },
     bottomBar = {
