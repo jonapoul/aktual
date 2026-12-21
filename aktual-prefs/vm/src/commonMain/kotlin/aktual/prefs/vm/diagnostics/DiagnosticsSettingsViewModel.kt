@@ -25,11 +25,18 @@ internal constructor(preferences: AppPreferences, viewModelContext: ViewModelCon
   val state: StateFlow<DiagnosticsSettingsState> =
     viewModelScope.launchMolecule(Immediate) {
       val recordApiCalls by collectAsState(preferences.recordApiCalls)
+      val recordSyncData by collectAsState(preferences.recordSyncData)
       DiagnosticsSettingsState(
         recordApiCalls =
           BooleanPreference(
             value = recordApiCalls,
             onChange = { launchAndSet(preferences.recordApiCalls, it) },
+          ),
+        recordSyncData =
+          BooleanPreference(
+            value = recordSyncData,
+            enabled = recordApiCalls,
+            onChange = { launchAndSet(preferences.recordSyncData, it) },
           ),
       )
     }

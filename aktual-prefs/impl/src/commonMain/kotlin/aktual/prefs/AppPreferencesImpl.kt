@@ -65,4 +65,7 @@ class AppPreferencesImpl(dataStore: DataStore<Preferences>) : AppPreferences {
 
   override val recordApiCalls: Preference<Boolean> =
     dataStore.boolean(key = booleanPreferencesKey("recordApiCalls"), default = false).required()
+
+  override val recordSyncData: Preference<Boolean> =
+    dataStore.boolean(key = booleanPreferencesKey("recordSyncData"), default = false).required()
 }

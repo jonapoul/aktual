@@ -6,6 +6,7 @@ kotlin {
     api(project(":aktual-apilog"))
     api(project(":aktual-core:model"))
     implementation(libs.kotlinx.serialization.json)
+    implementation(project(":aktual-budget:data:proto"))
     implementation(project(":aktual-prefs"))
   }
 

@@ -32,15 +32,18 @@ fun apiCallLogPlugin(client: ApiClient, recorder: ApiCallRecorder, clock: Clock)
       if (!recorder.isEnabled()) return@on proceed(request)
 
       val startedAt = clock.now()
+      val keepSync = recorder.recordsSyncData()
       try {
-        proceed(request).also { call -> capture.response(request, startedAt, call.response) }
+        proceed(request).also { call ->
+          capture.response(request, startedAt, call.response, keepSync)
+        }
       } catch (e: CancellationException) {
         throw e
       } catch (e: ResponseException) {
-        capture.response(request, startedAt, e.response)
+        capture.response(request, startedAt, e.response, keepSync)
         throw e
       } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-        capture.failure(request, startedAt, e)
+        capture.failure(request, startedAt, e, keepSync)
         throw e
       }
     }
@@ -51,31 +54,41 @@ private class ApiCallCapture(
   private val recorder: ApiCallRecorder,
   private val clock: Clock,
 ) {
-  suspend fun response(request: HttpRequestBuilder, startedAt: Instant, response: HttpResponse) {
+  suspend fun response(
+    request: HttpRequestBuilder,
+    startedAt: Instant,
+    response: HttpResponse,
+    keepSync: Boolean,
+  ) {
     // Logging must never break the request it's logging
     runSuspendCatching {
       val status = response.status
       recorder.record(
-        call(request, startedAt)
+        call(request, startedAt, keepSync)
           .copy(
             outcome = if (status.isError()) HttpError else Success,
             statusCode = status.value,
-            response = message(response, request.url.build().encodedPath),
+            response = message(response, request.url.build().encodedPath, keepSync),
           ),
       )
     }
   }
 
-  fun failure(request: HttpRequestBuilder, startedAt: Instant, error: Exception) {
+  fun failure(
+    request: HttpRequestBuilder,
+    startedAt: Instant,
+    error: Exception,
+    keepSync: Boolean,
+  ) {
     runCatching {
       recorder.record(
-        call(request, startedAt)
+        call(request, startedAt, keepSync)
           .copy(error = ApiCallError(error::class.qualifiedName ?: "Unknown", error.message)),
       )
     }
   }
 
-  private fun call(request: HttpRequestBuilder, startedAt: Instant): ApiCall {
+  private fun call(request: HttpRequestBuilder, startedAt: Instant, keepSync: Boolean): ApiCall {
     val url = request.url.build()
     return ApiCall(
       client = client,
@@ -87,12 +100,12 @@ private class ApiCallCapture(
       outcome = Failure,
       statusCode = null,
       error = null,
-      request = request.toMessage(url.encodedPath),
+      request = request.toMessage(url.encodedPath, keepSync),
       response = null,
     )
   }
 
-  private fun HttpRequestBuilder.toMessage(path: String): ApiMessage {
+  private fun HttpRequestBuilder.toMessage(path: String, keepSync: Boolean): ApiMessage {
     val content = body as? OutgoingContent
     val contentType = content?.contentType
     val contentHeaders =
@@ -103,26 +116,30 @@ private class ApiCallCapture(
     return ApiMessage(
       headers = ApiLogRedactor.headers(headers.build().toApiHeaders() + contentHeaders),
       contentType = contentType?.toString(),
-      body = content?.toBody(contentType, path),
+      body = content?.toBody(contentType, path, keepSync),
     )
   }
 
-  private fun OutgoingContent.toBody(contentType: ContentType?, path: String): ApiBody? =
+  private fun OutgoingContent.toBody(
+    contentType: ContentType?,
+    path: String,
+    keepSync: Boolean,
+  ): ApiBody? =
     when (this) {
-      is ContentWrapper -> delegate().toBody(contentType, path)
+      is ContentWrapper -> delegate().toBody(contentType, path, keepSync)
       is NoContent,
       is ProtocolUpgrade -> null
-      is ByteArrayContent -> body(bytes(), contentType, path)
+      is ByteArrayContent -> body(bytes(), contentType, path, keepSync)
       // Streamed: reading it here would consume it before it's sent
       is ReadChannelContent,
       is WriteChannelContent -> ApiBody(bytes = null, size = contentLength, truncated = false)
     }
 
-  private suspend fun message(response: HttpResponse, path: String): ApiMessage {
+  private suspend fun message(response: HttpResponse, path: String, keepSync: Boolean): ApiMessage {
     val contentType = response.contentType()
     val body =
       if (response.isSaved) {
-        body(response.readRawBytes(), contentType, path)
+        body(response.readRawBytes(), contentType, path, keepSync)
       } else {
         response.contentLength()?.let { ApiBody(bytes = null, size = it, truncated = false) }
       }
@@ -133,10 +150,20 @@ private class ApiCallCapture(
     )
   }
 
-  private fun body(bytes: ByteArray, contentType: ContentType?, path: String): ApiBody? {
+  private fun body(
+    bytes: ByteArray,
+    contentType: ContentType?,
+    path: String,
+    keepSync: Boolean,
+  ): ApiBody? {
     if (bytes.isEmpty()) return null
     if (!contentType.isText()) {
-      return ApiBody(bytes = null, size = bytes.size.toLong(), truncated = false)
+      // Sync bodies are protobuf holding budget data, kept only when that's switched on
+      return if (keepSync && isSyncPath(path)) {
+        capped(bytes, bytes.size.toLong())
+      } else {
+        ApiBody(bytes = null, size = bytes.size.toLong(), truncated = false)
+      }
     }
     val text = bytes.decodeToString()
     val redacted =
@@ -145,14 +172,15 @@ private class ApiCallCapture(
         contentType.isForm() -> ApiLogRedactor.form(text, path)
         else -> text
       }
-    val stored = redacted.encodeToByteArray()
-    val truncated = stored.size > MAX_BODY_BYTES
-    return ApiBody(
-      bytes = stored.copyOf(minOf(stored.size, MAX_BODY_BYTES.toInt())).toByteString(),
-      size = bytes.size.toLong(),
-      truncated = truncated,
-    )
+    return capped(redacted.encodeToByteArray(), bytes.size.toLong())
   }
+
+  private fun capped(stored: ByteArray, size: Long) =
+    ApiBody(
+      bytes = stored.copyOf(minOf(stored.size, MAX_BODY_BYTES.toInt())).toByteString(),
+      size = size,
+      truncated = stored.size > MAX_BODY_BYTES,
+    )
 
   private fun Headers.toApiHeaders(): List<ApiHeader> =
     entries().flatMap { (name, values) -> values.map { ApiHeader(name, it) } }

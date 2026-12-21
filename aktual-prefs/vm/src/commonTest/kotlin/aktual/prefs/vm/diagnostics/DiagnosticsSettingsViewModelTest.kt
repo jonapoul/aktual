@@ -28,4 +28,26 @@ class DiagnosticsSettingsViewModelTest {
       cancelAndIgnoreRemainingEvents()
     }
   }
+
+  @Test
+  fun `Recording sync data is off and disabled until API calls are recorded`() = runTest {
+    val preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
+    val viewModel = DiagnosticsSettingsViewModel(preferences, viewModelContext = viewModelContext)
+
+    viewModel.state.test {
+      val initial = awaitItem()
+      assertThat(initial.recordSyncData.value).isFalse()
+      assertThat(initial.recordSyncData.enabled).isFalse()
+
+      initial.recordApiCalls.onChange(true)
+      val recording = awaitItem()
+      assertThat(recording.recordSyncData.enabled).isTrue()
+
+      recording.recordSyncData.onChange(true)
+      assertThat(awaitItem().recordSyncData.value).isTrue()
+      assertThat(preferences.recordSyncData.get()).isTrue()
+
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
 }

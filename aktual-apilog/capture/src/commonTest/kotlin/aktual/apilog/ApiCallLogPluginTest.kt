@@ -40,6 +40,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
+import okio.ByteString.Companion.toByteString
 import okio.IOException
 
 class ApiCallLogPluginTest {
@@ -217,6 +218,37 @@ class ApiCallLogPluginTest {
   }
 
   @Test
+  fun `Stores sync bodies when sync data is switched on`() = runTest {
+    recorder.syncData = true
+    postSync()
+
+    val call = recorder.calls.single()
+    val expected = ApiBody(bytes = SyncBytes.toByteString(), size = 100, truncated = false)
+    assertThat(call.request.body).isEqualTo(expected)
+    assertThat(call.response?.body).isEqualTo(expected)
+  }
+
+  @Test
+  fun `Stores only the size of sync bodies by default`() = runTest {
+    postSync()
+
+    val call = recorder.calls.single()
+    val expected = ApiBody(bytes = null, size = 100, truncated = false)
+    assertThat(call.request.body).isEqualTo(expected)
+    assertThat(call.response?.body).isEqualTo(expected)
+  }
+
+  private suspend fun postSync() {
+    val client = client {
+      respond(SyncBytes, headers = headersOf(HttpHeaders.ContentType, "application/actual-sync"))
+    }
+    client.post("https://server.com/actual/sync/sync") {
+      contentType(ContentType("application", "actual-sync"))
+      setBody(SyncBytes)
+    }
+  }
+
+  @Test
   fun `Normalises IDs in endpoints`() {
     assertThat(normaliseEndpoint("/repos/owner/repo/releases/12345"))
       .isEqualTo("/repos/owner/repo/releases/{id}")
@@ -258,3 +290,5 @@ class ApiCallLogPluginTest {
     val START: Instant = Instant.parse("2026-12-20T12:00:00Z")
   }
 }
+
+private val SyncBytes = ByteArray(100) { it.toByte() }
