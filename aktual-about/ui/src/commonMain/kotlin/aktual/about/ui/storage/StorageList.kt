@@ -9,8 +9,8 @@ import aktual.core.icons.FileDouble
 import aktual.core.icons.Trash
 import aktual.core.icons.Wallet
 import aktual.core.icons.material.Description
+import aktual.core.icons.material.Lan
 import aktual.core.icons.material.MaterialIcons
-import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.model.Bytes
 import aktual.core.model.Percent
@@ -221,7 +221,7 @@ private fun LazyListScope.appDataItems(
       onSwipeAction = { onAction(RequestClearApiLog) },
     ) { menuButton ->
       StorageRow(
-        icon = MaterialIcons.SwapHoriz,
+        icon = MaterialIcons.Lan,
         color = storageColors.apiLog,
         name = Strings.storageApiCalls,
         size = state.apiLogSize,

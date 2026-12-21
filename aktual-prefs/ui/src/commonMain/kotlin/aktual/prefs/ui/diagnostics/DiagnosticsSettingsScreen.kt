@@ -2,9 +2,9 @@ package aktual.prefs.ui.diagnostics
 
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.ArrowsSynchronize
+import aktual.core.icons.material.Lan
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.ReceiptLong
-import aktual.core.icons.material.SwapHoriz
 import aktual.core.l10n.Strings
 import aktual.core.nav.ApiCallsNavigator
 import aktual.core.nav.BackNavigator
@@ -59,7 +59,7 @@ private fun DiagnosticsSettingsScaffold(
         preference = state.recordApiCalls,
         title = Strings.settingsDiagnosticsRecordApiCalls,
         subtitle = Strings.settingsDiagnosticsRecordApiCallsDesc,
-        icon = MaterialIcons.SwapHoriz,
+        icon = MaterialIcons.Lan,
       )
     }
 
