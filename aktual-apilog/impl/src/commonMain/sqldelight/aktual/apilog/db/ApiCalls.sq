@@ -50,8 +50,8 @@ summaries:
 getById:
   SELECT * FROM api_calls WHERE id = ?;
 
-allCalls:
-  SELECT * FROM api_calls ORDER BY id;
+callsAfter:
+  SELECT * FROM api_calls WHERE id > :after ORDER BY id LIMIT :limit;
 
 statsRows:
   SELECT client, method, endpoint, started_at, duration, outcome, request_size, response_size

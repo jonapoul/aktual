@@ -110,13 +110,9 @@ fun ApiCallsScreen(
     rememberFileExportHandler(mimeType = "application/json", saveTitle = Strings.commonSaveToFile)
   val export = { send: (ExportFile) -> Unit ->
     scope.launch {
-      val har = viewModel.exportHar()
-      send(
-        ExportFile(
-          fileName = "aktual-api-calls.har",
-          write = { output -> output.write(har.encodeToByteArray()) },
-        ),
-      )
+      // Null means it failed, which the view model has logged
+      val har = viewModel.exportHar() ?: return@launch
+      send(ExportFile(har.fileName, har.write, har.onDone))
     }
   }
 

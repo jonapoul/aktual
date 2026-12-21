@@ -7,22 +7,26 @@ import aktual.apilog.ApiCallId
 import aktual.apilog.ApiHeader
 import aktual.apilog.ApiMessage
 import aktual.apilog.RecordedApiCall
+import aktual.test.isEqualToList
 import assertk.assertThat
 import assertk.assertions.doesNotContain
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import kotlin.test.Test
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okio.Buffer
 import okio.ByteString.Companion.toByteString
 
 class ApiCallHarTest {
   @Test
-  fun `Encodes a call as a HAR entry`() {
+  fun `Encodes a call as a HAR entry`() = runTest {
     val har = encode(apiCall(url = "https://example.com/account/login?a=1&b=two#frag"))
     val log = har["log"]!!.jsonObject
     assertThat(log.string("version")).isEqualTo("1.2")
@@ -50,7 +54,7 @@ class ApiCallHarTest {
   }
 
   @Test
-  fun `Binary responses are base64 and failures keep their error`() {
+  fun `Binary responses are base64 and failures keep their error`() = runTest {
     val binary =
       ApiMessage(
         headers = emptyList(),
@@ -74,7 +78,7 @@ class ApiCallHarTest {
   }
 
   @Test
-  fun `Sync bodies are left out`() {
+  fun `Sync bodies are left out`() = runTest {
     val proto =
       ApiMessage(
         headers = listOf(ApiHeader("Content-Type", "application/actual-sync")),
@@ -93,7 +97,7 @@ class ApiCallHarTest {
   }
 
   @Test
-  fun `Truncated bodies are noted`() {
+  fun `Truncated bodies are noted`() = runTest {
     val request =
       ApiMessage(
         headers = emptyList(),
@@ -105,12 +109,41 @@ class ApiCallHarTest {
     assertThat(entry["request"]!!.jsonObject["bodySize"]!!.jsonPrimitive.int).isEqualTo(100_000)
   }
 
-  private fun encode(call: ApiCall): JsonObject =
-    Json.parseToJsonElement(ApiCallHar.encode(listOf(RecordedApiCall(ApiCallId(1), call)), "1.2.3"))
-      .jsonObject
+  @Test
+  fun `Writes every page of calls`() = runTest {
+    val calls = (1L..5L).map { RecordedApiCall(ApiCallId(it), apiCall(url = "https://x.com/$it")) }
+    val pages = mutableListOf<ApiCallId?>()
+    val har = write { after ->
+      pages += after
+      val from = after?.value ?: 0
+      calls.filter { it.id.value > from }.take(2)
+    }
 
-  private fun entry(call: ApiCall): JsonObject =
-    encode(call)["log"]!!.jsonObject["entries"]!!.jsonArray.single().jsonObject
+    val urls = har.entries().map { it["request"]!!.jsonObject.string("url") }
+    assertThat(urls).isEqualTo((1..5).map { "https://x.com/$it" })
+    assertThat(pages).isEqualToList(null, ApiCallId(2), ApiCallId(4), ApiCallId(5))
+  }
+
+  @Test
+  fun `Writes an empty log`() = runTest {
+    val har = write { emptyList() }
+    assertThat(har.entries()).isEmpty()
+  }
+
+  private suspend fun write(page: suspend (ApiCallId?) -> List<RecordedApiCall>): JsonObject {
+    val buffer = Buffer()
+    ApiCallHar.write(buffer, "1.2.3", page)
+    return Json.parseToJsonElement(buffer.readUtf8()).jsonObject
+  }
+
+  private suspend fun encode(call: ApiCall): JsonObject = write { after ->
+    if (after == null) listOf(RecordedApiCall(ApiCallId(1), call)) else emptyList()
+  }
+
+  private fun JsonObject.entries(): List<JsonObject> =
+    get("log")!!.jsonObject["entries"]!!.jsonArray.map { it.jsonObject }
+
+  private suspend fun entry(call: ApiCall): JsonObject = encode(call).entries().single()
 
   private fun JsonObject.string(key: String): String = get(key)!!.jsonPrimitive.content
 }

@@ -28,8 +28,8 @@ interface ApiCallRepository {
 
   suspend fun call(id: ApiCallId): RecordedApiCall?
 
-  // Every stored call in full, oldest first
-  suspend fun allCalls(): List<RecordedApiCall>
+  // Up to [limit] calls in full after [id], or from the oldest when null, oldest first
+  suspend fun callsAfter(id: ApiCallId?, limit: Int): List<RecordedApiCall>
 
   suspend fun endpointStats(since: Instant? = null): List<EndpointStats>
 

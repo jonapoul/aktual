@@ -4,8 +4,10 @@ import aktual.apilog.ApiCallId
 import aktual.apilog.ApiCallSummary
 import aktual.apilog.ApiClient
 import aktual.apilog.RecordedApiCall
+import aktual.core.utils.AppDirectory
 import aktual.core.utils.TimeZoneProvider
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.CoTemporaryFolder
 import aktual.test.TestBuildConfig
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
@@ -13,16 +15,21 @@ import aktual.test.isEqualToSet
 import aktual.test.standardDispatcher
 import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
+import app.cash.burst.InterceptTest
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.extracting
 import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import java.io.ByteArrayOutputStream
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentSetOf
@@ -34,8 +41,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import okio.FileSystem.Companion.SYSTEM
 
 class ApiCallsViewModelTest {
+  @InterceptTest val temporaryFolder = CoTemporaryFolder()
   private val repository = FakeApiCallRepository()
 
   @Test
@@ -117,8 +126,26 @@ class ApiCallsViewModelTest {
     repository.recorded[ApiCallId(2)] = RecordedApiCall(ApiCallId(2), apiCall(method = "GET"))
     val viewModel = viewModel(initialFilters = ApiCallFilters(query = "nothing matches"))
 
-    val har = Json.parseToJsonElement(viewModel.exportHar()).jsonObject
+    val export = assertNotNull(viewModel.exportHar())
+    val output = ByteArrayOutputStream()
+    export.write(output)
+    val har = Json.parseToJsonElement(output.toString(Charsets.UTF_8)).jsonObject
     assertThat(har["log"]!!.jsonObject["entries"]!!.jsonArray).hasSize(2)
+
+    val file = temporaryFolder.root / export.fileName
+    assertThat(SYSTEM.exists(file)).isTrue()
+    export.onDone()
+    assertThat(SYSTEM.exists(file)).isFalse()
+  }
+
+  @Test
+  fun `A failed export leaves no file behind`() = runTest {
+    repository.recorded[ApiCallId(1)] = RecordedApiCall(ApiCallId(1), apiCall())
+    repository.failPages = true
+    val viewModel = viewModel()
+
+    assertThat(viewModel.exportHar()).isNull()
+    assertThat(SYSTEM.list(temporaryFolder.root)).isEmpty()
   }
 
   @Test
@@ -158,6 +185,8 @@ class ApiCallsViewModelTest {
       timeZones = TimeZoneProvider { TimeZone.UTC },
       contexts = TestCoroutineContexts(standardDispatcher),
       buildConfig = TestBuildConfig,
+      directory = AppDirectory { temporaryFolder.root },
+      fileSystem = SYSTEM,
       viewModelContext = viewModelContext,
     )
 

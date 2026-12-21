@@ -2,6 +2,7 @@ package aktual.apilog.vm
 
 import aktual.apilog.ApiBody
 import aktual.apilog.ApiCall
+import aktual.apilog.ApiCallId
 import aktual.apilog.ApiHeader
 import aktual.apilog.ApiMessage
 import aktual.apilog.RecordedApiCall
@@ -15,8 +16,8 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import okio.BufferedSink
 
 /**
  * Recorded calls as a HAR 1.2 file, which browser dev tools and HAR viewers open. Sync bodies hold
@@ -24,22 +25,38 @@ import kotlinx.serialization.json.putJsonObject
  */
 internal object ApiCallHar {
   private const val HTTP_VERSION = "HTTP/1.1"
-  private val json = Json { prettyPrint = true }
 
-  fun encode(calls: List<RecordedApiCall>, version: String): String =
-    json.encodeToString(
-      JsonObject.serializer(),
-      buildJsonObject {
-        putJsonObject("log") {
-          put("version", "1.2")
-          putJsonObject("creator") {
-            put("name", "Aktual")
-            put("version", version)
-          }
-          putJsonArray("entries") { calls.forEach { add(entry(it.call)) } }
-        }
-      },
-    )
+  /**
+   * Writes the file one entry at a time, fetching calls through [page] after the last one written,
+   * so a full log with its bodies never sits in memory at once.
+   */
+  suspend fun write(
+    sink: BufferedSink,
+    version: String,
+    page: suspend (after: ApiCallId?) -> List<RecordedApiCall>,
+  ) {
+    val creator = buildJsonObject {
+      put("name", "Aktual")
+      put("version", version)
+    }
+    sink.writeUtf8("""{"log":{"version":"1.2","creator":""")
+    sink.writeUtf8(encode(creator))
+    sink.writeUtf8(""","entries":[""")
+    var after: ApiCallId? = null
+    while (true) {
+      val calls = page(after)
+      if (calls.isEmpty()) break
+      calls.forEach { recorded ->
+        if (after != null) sink.writeUtf8(",")
+        sink.writeUtf8(encode(entry(recorded.call)))
+        after = recorded.id
+      }
+    }
+    sink.writeUtf8("]}}")
+  }
+
+  private fun encode(element: JsonObject): String =
+    Json.encodeToString(JsonObject.serializer(), element)
 
   private fun entry(call: ApiCall): JsonObject = buildJsonObject {
     val time = call.duration.inWholeMilliseconds
