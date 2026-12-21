@@ -11,6 +11,9 @@ import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheckCircle1
 import aktual.core.icons.InformationOutline
 import aktual.core.icons.Reports
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.Save
+import aktual.core.icons.material.Share
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.ApiCallNavigator
@@ -19,6 +22,7 @@ import aktual.core.nav.BackNavigator
 import aktual.core.nav.DiagnosticsSettingsNavigator
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualIconButton
+import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
@@ -31,6 +35,8 @@ import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
+import aktual.core.ui.ExportFile
+import aktual.core.ui.ExportTargetRow
 import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.NoticeBanner
@@ -40,11 +46,13 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RowShape
 import aktual.core.ui.SearchField
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.SheetPage
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.normalButton
+import aktual.core.ui.rememberFileExportHandler
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
@@ -68,6 +76,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -79,6 +88,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 
 @Composable
@@ -95,13 +105,31 @@ fun ApiCallsScreen(
     ),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val scope = rememberCoroutineScope()
+  val handler =
+    rememberFileExportHandler(mimeType = "application/json", saveTitle = Strings.commonSaveToFile)
+  val export = { send: (ExportFile) -> Unit ->
+    scope.launch {
+      val har = viewModel.exportHar()
+      send(
+        ExportFile(
+          fileName = "aktual-api-calls.har",
+          write = { output -> output.write(har.encodeToByteArray()) },
+        ),
+      )
+    }
+  }
+
   ApiCallsScaffold(
     state = state,
+    canShare = handler.canShare,
     onAction = { action ->
       when (action) {
         NavBack -> back()
         OpenSettings -> toSettings()
         OpenStats -> toStats()
+        ShareAll -> export(handler::share)
+        SaveAll -> export(handler::save)
         DeleteAll -> viewModel.deleteAll()
         is Open -> toCall(action.id.value)
         is Search -> viewModel.search(action.query)
@@ -115,10 +143,12 @@ fun ApiCallsScreen(
 @Composable
 internal fun ApiCallsScaffold(
   state: ApiCallsState,
+  canShare: Boolean,
   onAction: OnAction<ApiCallsAction>,
   modifier: Modifier = Modifier,
 ) {
   var showDeleteAll by remember { mutableStateOf(false) }
+  var showExport by remember { mutableStateOf(false) }
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
 
@@ -135,6 +165,11 @@ internal fun ApiCallsScaffold(
               imageVector = AktualIcons.Reports,
               contentDescription = Strings.apiStatsOpen,
               onClick = { onAction(OpenStats) },
+            )
+            AktualIconButton(
+              imageVector = MaterialIcons.Share,
+              contentDescription = Strings.commonExport,
+              onClick = { showExport = true },
             )
           }
         },
@@ -177,6 +212,17 @@ internal fun ApiCallsScaffold(
     }
   }
 
+  if (showExport) {
+    ApiCallsExportSheet(
+      canShare = canShare,
+      onAction = { action ->
+        onAction(action)
+        showExport = false
+      },
+      onDismiss = { showExport = false },
+    )
+  }
+
   if (showDeleteAll) {
     ConfirmSheet(
       title = Strings.apiCallsDeleteAllTitle,
@@ -185,6 +231,37 @@ internal fun ApiCallsScaffold(
       onConfirm = { onAction(DeleteAll) },
       onDismiss = { showDeleteAll = false },
     )
+  }
+}
+
+@Composable
+private fun ApiCallsExportSheet(
+  canShare: Boolean,
+  onAction: OnAction<ApiCallsAction>,
+  onDismiss: () -> Unit,
+) {
+  AktualModalBottomSheet(onDismissRequest = onDismiss) {
+    SheetPage(title = Strings.apiCallsExportTitle) {
+      Column(verticalArrangement = spacedBy(Dimens.Medium)) {
+        Text(
+          text = Strings.apiCallsExportMessage,
+          style = typography.bodyMedium,
+          color = colors.textSecondary,
+        )
+        if (canShare) {
+          ExportTargetRow(
+            icon = MaterialIcons.Share,
+            text = Strings.commonShare,
+            onClick = { onAction(ShareAll) },
+          )
+        }
+        ExportTargetRow(
+          icon = MaterialIcons.Save,
+          text = Strings.commonSaveToFile,
+          onClick = { onAction(SaveAll) },
+        )
+      }
+    }
   }
 }
 
@@ -351,7 +428,8 @@ private fun ApiCallRow(call: ApiCallItem, onClick: () -> Unit, modifier: Modifie
 @Composable
 private fun PreviewApiCalls(
   @PreviewParameter(ApiCallsProvider::class) params: ColorParams<ApiCallsState>,
-) = PreviewWithColorParams(params) { ApiCallsScaffold(state = this, onAction = {}) }
+) =
+  PreviewWithColorParams(params) { ApiCallsScaffold(state = this, canShare = true, onAction = {}) }
 
 private val PreviewCall =
   ApiCallItem(

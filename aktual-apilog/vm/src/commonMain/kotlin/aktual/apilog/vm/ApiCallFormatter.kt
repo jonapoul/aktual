@@ -123,7 +123,7 @@ internal object ApiCallFormatter {
     return type == "application/json" || type.endsWith("+json")
   }
 
-  private fun String?.isText(): Boolean {
+  fun String?.isText(): Boolean {
     val type = mediaType() ?: return false
     return type.startsWith("text/") ||
       isJson() ||

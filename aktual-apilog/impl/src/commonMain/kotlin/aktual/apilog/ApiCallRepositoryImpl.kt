@@ -75,6 +75,9 @@ internal constructor(
   override suspend fun call(id: ApiCallId): RecordedApiCall? =
     withContext(contexts.io) { queries.getById(id).awaitAsOneOrNull()?.toRecorded() }
 
+  override suspend fun allCalls(): List<RecordedApiCall> =
+    withContext(contexts.io) { queries.allCalls().awaitAsList().map { it.toRecorded() } }
+
   override suspend fun endpointStats(since: Instant?): List<EndpointStats> =
     withContext(contexts.io) {
       queries

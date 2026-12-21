@@ -86,6 +86,16 @@ class ApiCallRepositoryTest {
   }
 
   @Test
+  fun `All calls read back oldest first`() = runTest {
+    val repository = repository()
+    repository.record(apiCall(endpoint = "GET /a"))
+    repository.record(apiCall(endpoint = "GET /b"))
+    runCurrent()
+
+    assertThat(repository.allCalls().map { it.call.endpoint }).isEqualToList("GET /a", "GET /b")
+  }
+
+  @Test
   fun `Failed call without response reads back`() = runTest {
     val repository = repository()
     val call =

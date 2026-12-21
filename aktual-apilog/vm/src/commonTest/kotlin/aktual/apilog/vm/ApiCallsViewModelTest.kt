@@ -3,10 +3,14 @@ package aktual.apilog.vm
 import aktual.apilog.ApiCallId
 import aktual.apilog.ApiCallSummary
 import aktual.apilog.ApiClient
+import aktual.apilog.RecordedApiCall
 import aktual.core.utils.TimeZoneProvider
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.TestBuildConfig
+import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.isEqualToSet
+import aktual.test.standardDispatcher
 import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
 import app.cash.turbine.ReceiveTurbine
@@ -27,6 +31,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 
 class ApiCallsViewModelTest {
   private val repository = FakeApiCallRepository()
@@ -105,6 +112,16 @@ class ApiCallsViewModelTest {
   }
 
   @Test
+  fun `Exports every call whatever the filters`() = runTest {
+    repository.recorded[ApiCallId(1)] = RecordedApiCall(ApiCallId(1), apiCall())
+    repository.recorded[ApiCallId(2)] = RecordedApiCall(ApiCallId(2), apiCall(method = "GET"))
+    val viewModel = viewModel(initialFilters = ApiCallFilters(query = "nothing matches"))
+
+    val har = Json.parseToJsonElement(viewModel.exportHar()).jsonObject
+    assertThat(har["log"]!!.jsonObject["entries"]!!.jsonArray).hasSize(2)
+  }
+
+  @Test
   fun `Shows whether recording is on`() = runTest {
     val preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
     val viewModel = viewModel(preferences)
@@ -139,6 +156,8 @@ class ApiCallsViewModelTest {
       repository = repository,
       preferences = preferences,
       timeZones = TimeZoneProvider { TimeZone.UTC },
+      contexts = TestCoroutineContexts(standardDispatcher),
+      buildConfig = TestBuildConfig,
       viewModelContext = viewModelContext,
     )
 

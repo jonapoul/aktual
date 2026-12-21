@@ -28,6 +28,8 @@ internal class FakeApiCallRepository : ApiCallRepository {
 
   override suspend fun call(id: ApiCallId): RecordedApiCall? = recorded[id]
 
+  override suspend fun allCalls(): List<RecordedApiCall> = recorded.values.sortedBy { it.id.value }
+
   override suspend fun endpointStats(since: Instant?): List<EndpointStats> {
     statsSince += since
     return stats

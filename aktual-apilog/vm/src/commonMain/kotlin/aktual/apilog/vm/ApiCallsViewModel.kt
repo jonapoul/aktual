@@ -5,6 +5,8 @@ import aktual.apilog.ApiCallOutcome
 import aktual.apilog.ApiCallRepository
 import aktual.apilog.ApiCallSummary
 import aktual.apilog.ApiClient
+import aktual.core.model.BuildConfig
+import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.TimeZoneProvider
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
 
 @Stable
@@ -42,6 +45,8 @@ internal constructor(
   private val repository: ApiCallRepository,
   preferences: AppPreferences,
   private val timeZones: TimeZoneProvider,
+  private val contexts: CoroutineContexts,
+  private val buildConfig: BuildConfig,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val filters = MutableStateFlow(initialFilters)
@@ -84,6 +89,12 @@ internal constructor(
   fun toggle(outcome: ApiCallOutcome) = filters.update {
     it.copy(outcomes = it.outcomes.toggled(outcome).toImmutableSet())
   }
+
+  // Every stored call as a HAR file, whatever the filters
+  suspend fun exportHar(): String =
+    withContext(contexts.default) {
+      ApiCallHar.encode(repository.allCalls(), buildConfig.versionName)
+    }
 
   fun deleteAll() {
     viewModelScope.launch {

@@ -28,6 +28,9 @@ interface ApiCallRepository {
 
   suspend fun call(id: ApiCallId): RecordedApiCall?
 
+  // Every stored call in full, oldest first
+  suspend fun allCalls(): List<RecordedApiCall>
+
   suspend fun endpointStats(since: Instant? = null): List<EndpointStats>
 
   // Bytes on disk, the database file plus its WAL and shared memory files

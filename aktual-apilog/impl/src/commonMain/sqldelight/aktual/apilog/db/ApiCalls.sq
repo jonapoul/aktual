@@ -50,6 +50,9 @@ summaries:
 getById:
   SELECT * FROM api_calls WHERE id = ?;
 
+allCalls:
+  SELECT * FROM api_calls ORDER BY id;
+
 statsRows:
   SELECT client, method, endpoint, started_at, duration, outcome, request_size, response_size
   FROM api_calls
