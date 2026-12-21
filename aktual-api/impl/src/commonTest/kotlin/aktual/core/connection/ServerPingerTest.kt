@@ -56,7 +56,7 @@ class ServerPingerTest {
     build()
     pinger.initialize()
 
-    advanceTimeBy(13.seconds)
+    advanceTimeBy(2.minutes + 3.seconds)
     runCurrent()
 
     coVerify(exactly = 3) { healthApi.getHealth() }
