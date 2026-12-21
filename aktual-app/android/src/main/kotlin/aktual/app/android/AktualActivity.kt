@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -65,9 +64,21 @@ class AktualActivity(
     foregroundState.update { true }
   }
 
+  // The cover stays up until we're resumed, in case the system takes its snapshot late
   override fun onResume() {
     super.onResume()
     appSwitcherCover.hide(isSecure = viewModel.secureWindow.value)
+  }
+
+  // Called shortly before onPause, which gives the cover a head start
+  override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+    super.onTopResumedActivityChanged(isTopResumedActivity)
+    val isSecure = viewModel.secureWindow.value
+    if (isTopResumedActivity) {
+      appSwitcherCover.hide(isSecure)
+    } else if (isSecure) {
+      appSwitcherCover.show()
+    }
   }
 
   override fun onPause() {
@@ -77,8 +88,6 @@ class AktualActivity(
 
   override fun onStop() {
     super.onStop()
-    // The app switcher has its snapshot by now
-    appSwitcherCover.hide(isSecure = viewModel.secureWindow.value)
     if (!isChangingConfigurations) {
       appLockManager.onBackground()
       foregroundState.update { false }
@@ -124,11 +133,11 @@ class AktualActivity(
         appLockAuthenticator = appLockAuthenticator,
         onUnlock = ::unlock,
       )
+    }
 
-      if (appSwitcherCover.isVisible) {
-        HiddenContent(viewModel)
-        SideEffect(Unit) { appSwitcherCover.onComposed() }
-      }
+    appSwitcherCover.attach {
+      val isSecure by viewModel.secureWindow.collectAsStateWithLifecycle()
+      if (isSecure) HiddenContent(viewModel)
     }
   }
 
