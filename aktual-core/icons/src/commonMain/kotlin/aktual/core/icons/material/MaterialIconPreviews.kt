@@ -48,6 +48,7 @@ private val materialIcons =
       FormatItalic,
       FormatListBulleted,
       Home,
+      Lan,
       Link,
       Logout,
       LineEndArrowNotch,

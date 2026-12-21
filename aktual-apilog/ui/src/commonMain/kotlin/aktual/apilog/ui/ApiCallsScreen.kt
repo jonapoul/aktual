@@ -9,10 +9,13 @@ import aktual.apilog.vm.ApiCallsState
 import aktual.apilog.vm.ApiCallsViewModel
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheckCircle1
+import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.InformationOutline
 import aktual.core.icons.Reports
+import aktual.core.icons.Trash
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.Save
+import aktual.core.icons.material.SearchOff
 import aktual.core.icons.material.Share
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
@@ -21,12 +24,14 @@ import aktual.core.nav.ApiStatsNavigator
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.DiagnosticsSettingsNavigator
 import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualDropdownMenu
+import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualModalBottomSheet
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
-import aktual.core.ui.AnimatedFlowRow
+import aktual.core.ui.AnimatedFlowRowSpacing
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
 import aktual.core.ui.Chip
@@ -37,6 +42,8 @@ import aktual.core.ui.ConfirmSheet
 import aktual.core.ui.Dimens
 import aktual.core.ui.ExportFile
 import aktual.core.ui.ExportTargetRow
+import aktual.core.ui.FabClearance
+import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LimitedWidthBox
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.NoticeBanner
@@ -44,27 +51,33 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RowShape
-import aktual.core.ui.SearchField
+import aktual.core.ui.ScrollToTopOnNewQuery
+import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.SearchMessage
 import aktual.core.ui.SheetPage
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.WavyBackground
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.isScrollingUp
 import aktual.core.ui.normalButton
 import aktual.core.ui.rememberFileExportHandler
 import aktual.core.ui.rememberHazedTopBarState
+import aktual.core.ui.rememberHighlighted
 import aktual.core.ui.scrollbar
 import aktual.core.ui.tabular
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -77,12 +90,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEach
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlin.time.Duration.Companion.milliseconds
@@ -105,6 +120,8 @@ fun ApiCallsScreen(
     ),
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val query by viewModel.query.collectAsStateWithLifecycle()
+  var isSearching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
   val scope = rememberCoroutineScope()
   val handler =
     rememberFileExportHandler(mimeType = "application/json", saveTitle = Strings.commonSaveToFile)
@@ -119,6 +136,8 @@ fun ApiCallsScreen(
   ApiCallsScaffold(
     state = state,
     canShare = handler.canShare,
+    isSearching = isSearching,
+    query = query,
     onAction = { action ->
       when (action) {
         NavBack -> back()
@@ -128,6 +147,11 @@ fun ApiCallsScreen(
         SaveAll -> export(handler::save)
         DeleteAll -> viewModel.deleteAll()
         is Open -> toCall(action.id.value)
+        OpenSearch -> isSearching = true
+        CloseSearch -> {
+          isSearching = false
+          viewModel.search("")
+        }
         is Search -> viewModel.search(action.query)
         is ToggleClient -> viewModel.toggle(action.client)
         is ToggleOutcome -> viewModel.toggle(action.outcome)
@@ -142,21 +166,27 @@ internal fun ApiCallsScaffold(
   canShare: Boolean,
   onAction: OnAction<ApiCallsAction>,
   modifier: Modifier = Modifier,
+  isSearching: Boolean = false,
+  query: String = "",
 ) {
   var showDeleteAll by remember { mutableStateOf(false) }
   var showExport by remember { mutableStateOf(false) }
   val hazeState = rememberHazedTopBarState()
   val listState = rememberLazyListState()
+  val hasCalls = state is Loaded && state.totalCount > 0
+
+  if (isSearching) HideKeyboardOnScroll(listState)
+  ScrollToTopOnNewQuery(listState, (state as? Loaded)?.filters?.query)
 
   Scaffold(
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier.fillMaxSize().imePadding(),
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(text = Strings.apiCallsToolbar, maxLines = 1, overflow = Ellipsis) },
         actions = {
-          if (state is Loaded && state.totalCount > 0) {
+          if (hasCalls) {
             AktualIconButton(
               imageVector = AktualIcons.Reports,
               contentDescription = Strings.apiStatsOpen,
@@ -167,24 +197,10 @@ internal fun ApiCallsScaffold(
               contentDescription = Strings.commonExport,
               onClick = { showExport = true },
             )
+            ApiCallsMenu(onDeleteAll = { showDeleteAll = true })
           }
         },
       )
-    },
-    bottomBar = {
-      if (state is Loaded && state.totalCount > 0) {
-        Column(modifier = Modifier.fillMaxWidth().background(colors.cardBackground)) {
-          AktualButton(
-            modifier =
-              Modifier.fillMaxWidth()
-                .padding(horizontal = Dimens.Large, vertical = Dimens.VeryLarge),
-            text = Strings.commonDeleteAll,
-            kind = Destructive,
-            onClick = { showDeleteAll = true },
-          )
-          BottomSpacing()
-        }
-      }
     },
   ) { innerPadding ->
     Box(modifier = Modifier.fillMaxSize()) {
@@ -198,6 +214,7 @@ internal fun ApiCallsScaffold(
             } else {
               ApiCallsList(
                 state = state,
+                query = query,
                 listState = listState,
                 contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
                 onAction = onAction,
@@ -205,6 +222,18 @@ internal fun ApiCallsScaffold(
             }
         }
       }
+
+      SearchCornerFabs(
+        isSearching = isSearching,
+        query = query,
+        contentDescription = Strings.commonSearch,
+        placeholder = Strings.apiCallsSearch,
+        onOpenSearch = { onAction(OpenSearch) },
+        onCloseSearch = { onAction(CloseSearch) },
+        onQueryChange = { onAction(Search(it)) },
+        isSearchVisible = hasCalls,
+        isFaded = !listState.isScrollingUp(),
+      )
     }
   }
 
@@ -227,6 +256,31 @@ internal fun ApiCallsScaffold(
       onConfirm = { onAction(DeleteAll) },
       onDismiss = { showDeleteAll = false },
     )
+  }
+}
+
+@Composable
+private fun ApiCallsMenu(onDeleteAll: () -> Unit, modifier: Modifier = Modifier) {
+  var expanded by remember { mutableStateOf(false) }
+
+  Box(modifier = modifier) {
+    AktualIconButton(
+      imageVector = AktualIcons.DotsHorizontalTriple,
+      contentDescription = Strings.commonMenu,
+      onClick = { expanded = true },
+    )
+
+    AktualDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      AktualDropdownMenuItem(
+        text = Strings.commonDeleteAll,
+        leadingIcon = AktualIcons.Trash,
+        color = colors.errorText,
+        onClick = {
+          expanded = false
+          onDeleteAll()
+        },
+      )
+    }
   }
 }
 
@@ -283,8 +337,9 @@ private fun EmptyApiCalls(isRecording: Boolean, onAction: OnAction<ApiCallsActio
 @Composable
 private fun ApiCallsList(
   state: ApiCallsState.Loaded,
+  query: String,
   listState: LazyListState,
-  contentPadding: androidx.compose.foundation.layout.PaddingValues,
+  contentPadding: PaddingValues,
   onAction: OnAction<ApiCallsAction>,
 ) {
   LimitedWidthBox(modifier = Modifier.fillMaxSize(), contentPadding = contentPadding) { padding ->
@@ -308,23 +363,20 @@ private fun ApiCallsList(
         }
       }
 
-      item {
-        SearchField(
-          initialQuery = state.filters.query,
-          placeholder = Strings.apiCallsSearch,
-          onQueryChange = { onAction(Search(it)) },
-          focusOnOpen = false,
-        )
-      }
-
       item { ApiCallFilterChips(state.filters, onAction) }
 
       if (state.calls.isEmpty()) {
-        item { SearchMessage(text = Strings.apiCallsNoMatches) }
+        item { SearchMessage(text = Strings.apiCallsNoMatches, icon = MaterialIcons.SearchOff) }
       }
 
       items(state.calls, key = { it.id.value }) { call ->
-        ApiCallRow(call, onClick = { onAction(Open(call.id)) }, Modifier.animateItem())
+        ApiCallRow(call, query, onClick = { onAction(Open(call.id)) }, Modifier.animateItem())
+      }
+
+      item {
+        // Room to scroll the last call out from under the FABs
+        VerticalSpacer(FabClearance)
+        BottomSpacing()
       }
     }
   }
@@ -351,29 +403,35 @@ private fun ApiCallsSummary(count: Int, modifier: Modifier = Modifier) =
 
 @Composable
 private fun ApiCallFilterChips(filters: ApiCallFilters, onAction: OnAction<ApiCallsAction>) =
-  AnimatedFlowRow(modifier = Modifier.fillMaxWidth()) {
-    for (client in ApiClient.entries) {
-      item(key = client) {
-        Chip(
-          text = client.label(),
-          colors = ChipDefaults.selectableColors(isSelected = client in filters.clients),
-          onClick = { onAction(ToggleClient(client)) },
-        )
-      }
+  // Not AnimatedFlowRow: its bounds animation replays whenever the item scrolls back into view
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = spacedBy(AnimatedFlowRowSpacing),
+    verticalArrangement = spacedBy(AnimatedFlowRowSpacing),
+  ) {
+    ApiClient.entries.fastForEach { client ->
+      Chip(
+        text = client.label(),
+        colors = ChipDefaults.selectableColors(isSelected = client in filters.clients),
+        onClick = { onAction(ToggleClient(client)) },
+      )
     }
-    for (outcome in ApiCallOutcome.entries) {
-      item(key = outcome) {
-        Chip(
-          text = outcome.label(),
-          colors = ChipDefaults.selectableColors(isSelected = outcome in filters.outcomes),
-          onClick = { onAction(ToggleOutcome(outcome)) },
-        )
-      }
+    ApiCallOutcome.entries.fastForEach { outcome ->
+      Chip(
+        text = outcome.label(),
+        colors = ChipDefaults.selectableColors(isSelected = outcome in filters.outcomes),
+        onClick = { onAction(ToggleOutcome(outcome)) },
+      )
     }
   }
 
 @Composable
-private fun ApiCallRow(call: ApiCallItem, onClick: () -> Unit, modifier: Modifier = Modifier) =
+private fun ApiCallRow(
+  call: ApiCallItem,
+  query: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) =
   Row(
     modifier =
       modifier
@@ -394,7 +452,7 @@ private fun ApiCallRow(call: ApiCallItem, onClick: () -> Unit, modifier: Modifie
 
     Column(modifier = Modifier.weight(1f), verticalArrangement = spacedBy(2.dp)) {
       Text(
-        text = "${call.method} ${call.endpoint}",
+        text = rememberHighlighted("${call.method} ${call.endpoint}", query),
         style = typography.bodyMedium,
         color = colors.tableText,
         maxLines = 2,
@@ -426,6 +484,21 @@ private fun PreviewApiCalls(
   @PreviewParameter(ApiCallsProvider::class) params: ColorParams<ApiCallsState>,
 ) =
   PreviewWithColorParams(params) { ApiCallsScaffold(state = this, canShare = true, onAction = {}) }
+
+@PortraitPreview
+@Composable
+private fun PreviewApiCallsSearching(
+  @PreviewParameter(ApiCallsProvider::class) params: ColorParams<ApiCallsState>,
+) =
+  PreviewWithColorParams(params) {
+    ApiCallsScaffold(
+      state = this,
+      canShare = true,
+      onAction = {},
+      isSearching = true,
+      query = "sync",
+    )
+  }
 
 private val PreviewCall =
   ApiCallItem(

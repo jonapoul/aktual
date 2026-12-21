@@ -72,7 +72,7 @@ internal constructor(
 
   // Shows the hidden sync values on this screen only, after the app lock prompt if that's on
   fun reveal() {
-    val (call, sync) = loaded ?: return
+    val [call, sync] = loaded ?: return
     viewModelScope.launch {
       if (!unlocked()) return@launch
       val details = withContext(contexts.default) { call.toDetails(sync, reveal = true) }
