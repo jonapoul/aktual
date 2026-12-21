@@ -4,7 +4,6 @@ import aktual.app.nav.AktualAppContent
 import aktual.app.nav.AppLockContent
 import aktual.app.nav.AppLockManager
 import aktual.app.nav.AppLockPrompt
-import aktual.app.nav.HiddenContent
 import aktual.app.nav.rememberAppLockPrompt
 import aktual.app.nav.rememberBackStack
 import aktual.core.model.ForegroundStateHolder
@@ -56,34 +55,10 @@ class AktualActivity(
 
   private val authenticator = BiometricAuthenticator(activity = this, onResult = ::onAuthResult)
 
-  private val appSwitcherCover = AppSwitcherCover(activity = this)
-
   override fun onStart() {
     super.onStart()
     appLockManager.onForeground()
     foregroundState.update { true }
-  }
-
-  // The cover stays up until we're resumed, in case the system takes its snapshot late
-  override fun onResume() {
-    super.onResume()
-    appSwitcherCover.hide(isSecure = viewModel.secureWindow.value)
-  }
-
-  // Called shortly before onPause, which gives the cover a head start
-  override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
-    super.onTopResumedActivityChanged(isTopResumedActivity)
-    val isSecure = viewModel.secureWindow.value
-    if (isTopResumedActivity) {
-      appSwitcherCover.hide(isSecure)
-    } else if (isSecure) {
-      appSwitcherCover.show()
-    }
-  }
-
-  override fun onPause() {
-    super.onPause()
-    if (viewModel.secureWindow.value) appSwitcherCover.show()
   }
 
   override fun onStop() {
@@ -133,11 +108,6 @@ class AktualActivity(
         appLockAuthenticator = appLockAuthenticator,
         onUnlock = ::unlock,
       )
-    }
-
-    appSwitcherCover.attach {
-      val isSecure by viewModel.secureWindow.collectAsStateWithLifecycle()
-      if (isSecure) HiddenContent(viewModel)
     }
   }
 

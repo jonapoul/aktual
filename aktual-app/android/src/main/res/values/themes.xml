@@ -7,6 +7,9 @@
   </style>
 
   <style name="Theme.Aktual.SplashScreen" parent="Theme.SplashScreen">
+    <!-- Needed here too, since the switch to Theme.Aktual only replaces bar colours that aren't transparent -->
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
     <item name="windowSplashScreenBackground">#ff7b2ff7</item>
     <item name="windowSplashScreenIconBackgroundColor">#ff7b2ff7</item>
     <item name="windowSplashScreenAnimatedIcon">@mipmap/splash_icon</item>
