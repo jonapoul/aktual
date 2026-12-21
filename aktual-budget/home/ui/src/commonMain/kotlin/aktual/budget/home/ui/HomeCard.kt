@@ -8,6 +8,8 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
+import aktual.core.ui.BasicIconButton
+import aktual.core.ui.ButtonShape
 import aktual.core.ui.ChipSize
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -16,13 +18,16 @@ import aktual.core.ui.LocalPrivacyEnabled
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RounderCardShape
+import aktual.core.ui.bareIconButton
 import aktual.core.ui.card
 import aktual.core.ui.formattedString
 import aktual.core.ui.redacted
 import aktual.core.ui.tabular
+import aktual.core.ui.tonalIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -30,13 +35,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +54,15 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 
 internal val CardPadding = Dimens.Huge
+
+private val DotSlot = 8.dp
+private val DotGap = Dimens.VeryLarge
+
+// How far a row's text sits past the card padding, to make room for its sync dot
+internal val DotIndent = DotSlot + DotGap
+
+private val TonalButtonSize = 28.dp
+private val TonalIconSize = 18.dp
 
 @Composable
 internal fun HomeCard(
@@ -173,5 +190,53 @@ internal fun CardError(
     )
 
     AktualButton(kind = Bare, text = Strings.commonRetry, onClick = { onAction(Retry) })
+  }
+}
+
+// A row's sync dot, inside the card padding and level with the titles, with room after it. Takes
+// the same space when there's no dot, so every row's text lines up
+@Composable
+internal fun RowDot(modifier: Modifier = Modifier, dot: @Composable () -> Unit) =
+  Box(
+    modifier = modifier.padding(start = CardPadding, end = DotGap).width(DotSlot),
+    contentAlignment = Center,
+  ) {
+    dot()
+  }
+
+// A small tonal button in a full-size touch target, for an action on one row
+@Composable
+internal fun TonalRowButton(
+  imageVector: ImageVector,
+  contentDescription: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  isEnabled: Boolean = true,
+) {
+  BasicIconButton(
+    modifier = modifier,
+    imageVector = imageVector,
+    contentDescription = contentDescription,
+    onClick = onClick,
+    isEnabled = isEnabled,
+    colors = { theme, state -> theme.bareIconButton(state) },
+  ) {
+    val tonal = colors.tonalIconButton(Idle)
+    Box(
+      modifier =
+        Modifier.size(TonalButtonSize)
+          .background(
+            if (isEnabled) tonal.containerColor else tonal.disabledContainerColor,
+            ButtonShape,
+          ),
+      contentAlignment = Center,
+    ) {
+      Icon(
+        modifier = Modifier.size(TonalIconSize),
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        tint = if (isEnabled) tonal.contentColor else tonal.disabledContentColor,
+      )
+    }
   }
 }

@@ -1,5 +1,6 @@
 package aktual.budget.banksync.vm
 
+import aktual.budget.banksync.domain.LastBankSync
 import aktual.budget.model.AccountId
 import aktual.budget.model.AccountSyncSource
 import androidx.compose.runtime.Immutable
@@ -61,17 +62,4 @@ enum class BankSyncAccountStatus {
   TimedOut,
   AccountMissing,
   Unknown,
-}
-
-@Immutable
-sealed interface LastBankSync {
-  data object Never : LastBankSync
-
-  data object JustNow : LastBankSync
-
-  @JvmInline value class MinutesAgo(val minutes: Int) : LastBankSync
-
-  @JvmInline value class HoursAgo(val hours: Int) : LastBankSync
-
-  @JvmInline value class DaysAgo(val days: Int) : LastBankSync
 }

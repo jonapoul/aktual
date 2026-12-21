@@ -330,6 +330,7 @@ private fun HomeCardType.label(): String =
   when (this) {
     ThisMonth -> Strings.commonThisMonth
     Attention -> Strings.homeAttentionTitle
+    BankSync -> Strings.bankSyncTitle
     Upcoming -> Strings.commonUpcoming
     Recent -> Strings.homeRecentTitle
     Accounts -> Strings.commonAccounts

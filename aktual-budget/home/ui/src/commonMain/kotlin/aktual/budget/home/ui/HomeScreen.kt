@@ -67,6 +67,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.toImmutableList
 
+// One branch per action, which is as simple as it gets
+@Suppress("CyclomaticComplexMethod")
 @Composable
 internal fun HomeScreen(
   transactions: TransactionsNavigator,
@@ -91,6 +93,8 @@ internal fun HomeScreen(
         is OpenAccount -> transactions(action.id)
         is NewTransaction -> editTransaction.create(account = action.account)
         OpenBankSync -> bankSync()
+        is SyncAccount -> viewModel.syncAccount(action.id)
+        is ViewSynced -> transactions.synced(action.linked.ids, action.linked.total)
         AddAccount ->
           addAccount(
             canBankSync = viewModel.canBankSync,
@@ -162,6 +166,13 @@ private fun HomeCardFor(
     ThisMonth -> ThisMonthCard(state = state.thisMonth, onAction = onAction)
 
     Attention -> AttentionCard(state = state.attention, onAction = onAction)
+
+    BankSync ->
+      if (isEditing && state.bankSync == Empty) {
+        HiddenCard(message = Strings.homeBankSyncHidden)
+      } else {
+        BankSyncCard(state = state.bankSync, onAction = onAction)
+      }
 
     Upcoming ->
       if (isEditing && state.upcoming.isHidden) {
@@ -303,6 +314,7 @@ private val PREVIEW_HOME =
     recent = PREVIEW_RECENT,
     accounts = AccountsCardState.Loaded(PREVIEW_ACCOUNTS),
     reports = PREVIEW_REPORTS,
+    bankSync = PREVIEW_BANK_SYNC,
     reportChoices = PREVIEW_REPORT_CHOICES,
   )
 
@@ -319,6 +331,7 @@ private class HomeStateProvider :
         recent = Empty,
         accounts = Empty,
         reports = Empty,
+        bankSync = Empty,
       ),
     "Failed" to
       HomeState(
@@ -329,6 +342,7 @@ private class HomeStateProvider :
         recent = Failed,
         accounts = Failed,
         reports = Failed,
+        bankSync = Failed,
       ),
   )
 

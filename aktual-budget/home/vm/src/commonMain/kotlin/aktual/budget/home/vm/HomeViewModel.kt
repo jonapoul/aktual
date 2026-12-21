@@ -1,5 +1,6 @@
 package aktual.budget.home.vm
 
+import aktual.budget.model.AccountId
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.HomeCardOrder
 import aktual.budget.model.WidgetId
@@ -30,6 +31,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -48,11 +50,14 @@ internal constructor(
   upcomingSchedulesLoader: UpcomingSchedulesLoader,
   recentTransactionsLoader: RecentTransactionsLoader,
   private val pinnedReports: PinnedReports,
+  private val bankSync: HomeBankSync,
   server: BudgetServer,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   // Bank sync goes through the server, so without one there's nothing to choose between
   val canBankSync: Boolean = server is Remote
+
+  private val lastSyncResult = MutableStateFlow<SyncResult?>(null)
 
   private var retries by mutableIntStateOf(0)
 
@@ -103,6 +108,14 @@ internal constructor(
         }
       val reports by reportsFlow.collectAsState(initial = Loading)
 
+      val bankSyncFlow =
+        remember(retries) {
+          bankSync.observe().map { it.toCardState() }.orFailed("bank sync", Failed)
+        }
+      val bankSyncLoaded by bankSyncFlow.collectAsState(initial = Loading)
+      val syncResult by lastSyncResult.collectAsState()
+      val bankSync = bankSyncLoaded.withResult(syncResult)
+
       val reportChoicesFlow = remember(retries) { pinnedReports.observeChoices().orNoChoices() }
       val reportChoices by reportChoicesFlow.collectAsState(initial = persistentListOf())
 
@@ -114,7 +127,8 @@ internal constructor(
           upcoming == Loading ||
           recent == Loading ||
           accounts == Loading ||
-          reports == Loading
+          reports == Loading ||
+          bankSync == Loading
 
       HomeState(
         budgetName = budgetName,
@@ -124,14 +138,26 @@ internal constructor(
         recent = if (isLoading) Loading else recent,
         accounts = if (isLoading) Loading else accounts,
         reports = if (isLoading) Loading else reports,
+        bankSync = if (isLoading) Loading else bankSync,
         reportChoices = reportChoices,
         cards = remember(cardOrder) { homeCardOrder(cardOrder) },
       )
     }
 
+  init {
+    viewModelScope.launch {
+      bankSync.results().collect { result -> lastSyncResult.update { result } }
+    }
+  }
+
   // Restarts every source. Cards that were fine keep showing what they had
   fun retry() {
     retries++
+  }
+
+  // Syncs one linked account, unless a sync is already running
+  fun syncAccount(id: AccountId) {
+    bankSync.start(id)
   }
 
   fun swap(card: HomeCardType, other: HomeCardType) {
@@ -240,6 +266,24 @@ internal constructor(
       AccountsCardState.Loaded(this, recent = mostRecentlyActive(MAX_COLLAPSED_ACCOUNTS))
     }
 
+  private fun BankSyncOverview.toCardState(): BankSyncCardState =
+    if (accounts.isEmpty()) {
+      Empty
+    } else {
+      BankSyncCardState.Loaded(
+        accounts = accounts.take(MAX_BANK_SYNC_ROWS).toImmutableList(),
+        hiddenCount = (accounts.size - MAX_BANK_SYNC_ROWS).coerceAtLeast(0),
+        summary = headline(),
+        syncing = progress,
+        result = null,
+        canSync = bankSync.canSync,
+      )
+    }
+
+  // A running sync replaces the last one's result
+  private fun BankSyncCardState.withResult(result: SyncResult?): BankSyncCardState =
+    if (this is Loaded && syncing == null) copy(result = result) else this
+
   private companion object {
     const val TAG = "HomeViewModel"
   }
@@ -249,3 +293,4 @@ private const val MAX_UPCOMING_ROWS = 5
 private const val MAX_RECENT_ROWS = 5
 private const val MAX_SYNC_FAILURE_ROWS = 3
 private const val MAX_COLLAPSED_ACCOUNTS = 5
+private const val MAX_BANK_SYNC_ROWS = 4

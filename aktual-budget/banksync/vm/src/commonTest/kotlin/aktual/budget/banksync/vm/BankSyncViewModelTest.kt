@@ -4,10 +4,12 @@ import aktual.api.client.BankSyncApi
 import aktual.api.model.banksync.BankSyncStatusResponse
 import aktual.budget.banksync.domain.BankSyncResult.Synced
 import aktual.budget.banksync.domain.BankSyncSummary
+import aktual.budget.banksync.domain.LastBankSync
+import aktual.budget.banksync.domain.LastBankSync.DaysAgo
+import aktual.budget.banksync.domain.LastBankSync.HoursAgo
+import aktual.budget.banksync.domain.LastBankSync.MinutesAgo
+import aktual.budget.banksync.domain.lastBankSync
 import aktual.budget.banksync.vm.BankSyncEvent.Finished
-import aktual.budget.banksync.vm.LastBankSync.DaysAgo
-import aktual.budget.banksync.vm.LastBankSync.HoursAgo
-import aktual.budget.banksync.vm.LastBankSync.MinutesAgo
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.buildDatabase
 import aktual.budget.db.dao.AccountDao
