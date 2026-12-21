@@ -96,8 +96,21 @@ class ApiCallsViewModelTest {
       assertThat(awaitLoaded().calls).hasSize(2)
 
       viewModel.search("/A")
-      assertThat(awaitLoaded().calls).extracting(ApiCallItem::endpoint).containsExactly("/a")
+      val searched = awaitLoaded()
+      assertThat(searched.calls).extracting(ApiCallItem::endpoint).containsExactly("/a")
+      assertThat(searched.filters.query).isEqualTo("/A")
       cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Search query starts from the initial filters`() = runTest {
+    val viewModel = viewModel(initialFilters = ApiCallFilters(query = "/info"))
+
+    viewModel.query.test {
+      assertThat(awaitItem()).isEqualTo("/info")
+      viewModel.search("/sync")
+      assertThat(awaitItem()).isEqualTo("/sync")
     }
   }
 

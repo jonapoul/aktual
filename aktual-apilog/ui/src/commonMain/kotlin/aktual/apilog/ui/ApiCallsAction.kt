@@ -24,6 +24,10 @@ internal data object DeleteAll : ApiCallsAction
 
 @JvmInline internal value class Open(val id: ApiCallId) : ApiCallsAction
 
+internal data object OpenSearch : ApiCallsAction
+
+internal data object CloseSearch : ApiCallsAction
+
 @JvmInline internal value class Search(val query: String) : ApiCallsAction
 
 @JvmInline internal value class ToggleClient(val client: ApiClient) : ApiCallsAction

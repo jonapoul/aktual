@@ -35,6 +35,8 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -60,11 +62,15 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private val filters = MutableStateFlow(initialFilters)
+  private val mutableQuery = MutableStateFlow(initialFilters.query)
+
+  // Separate from the filters so the search field updates without waiting for the database
+  val query: StateFlow<String> = mutableQuery.asStateFlow()
 
   // Pairs each list with the filters that made it, so the two never disagree in the state
-  private val filteredCalls = filters.flatMapLatest { f ->
-    repository.observeCalls(f.toFilter()).map { f to it }
-  }
+  private val filteredCalls =
+    combine(filters, mutableQuery) { f, q -> f.copy(query = q) }
+      .flatMapLatest { f -> repository.observeCalls(f.toFilter()).map { f to it } }
 
   val state: StateFlow<ApiCallsState> =
     viewModelScope.launchMolecule(Immediate) {
@@ -90,7 +96,7 @@ internal constructor(
       }
     }
 
-  fun search(query: String) = filters.update { it.copy(query = query) }
+  fun search(query: String) = mutableQuery.update { query }
 
   fun toggle(client: ApiClient) = filters.update {
     it.copy(clients = it.clients.toggled(client).toImmutableSet())
