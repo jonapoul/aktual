@@ -4,7 +4,6 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.Q
-import android.os.Build.VERSION_CODES.TIRAMISU
 import android.view.View
 import android.view.ViewGroup.LayoutParams
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -41,8 +40,6 @@ internal class AppSwitcherCover(private val activity: Activity) {
   }
 
   fun show() {
-    // With recents screenshots disabled, the snapshot never includes the cover
-    if (SDK_INT >= TIRAMISU) return
     // Older versions can't tell us when the cover has been drawn. In split screen the app can be
     // paused while still in use
     if (SDK_INT < Q || activity.isInMultiWindowMode || activity.isChangingConfigurations) return
