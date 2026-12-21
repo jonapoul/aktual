@@ -4,6 +4,7 @@ import aktual.app.nav.AktualAppContent
 import aktual.app.nav.AppLockContent
 import aktual.app.nav.AppLockManager
 import aktual.app.nav.AppLockPrompt
+import aktual.app.nav.HiddenContent
 import aktual.app.nav.rememberAppLockPrompt
 import aktual.app.nav.rememberBackStack
 import aktual.core.model.ForegroundStateHolder
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -55,14 +57,28 @@ class AktualActivity(
 
   private val authenticator = BiometricAuthenticator(activity = this, onResult = ::onAuthResult)
 
+  private val appSwitcherCover = AppSwitcherCover(activity = this)
+
   override fun onStart() {
     super.onStart()
     appLockManager.onForeground()
     foregroundState.update { true }
   }
 
+  override fun onResume() {
+    super.onResume()
+    appSwitcherCover.hide(isSecure = viewModel.secureWindow.value)
+  }
+
+  override fun onPause() {
+    super.onPause()
+    if (viewModel.secureWindow.value) appSwitcherCover.show()
+  }
+
   override fun onStop() {
     super.onStop()
+    // The app switcher has its snapshot by now
+    appSwitcherCover.hide(isSecure = viewModel.secureWindow.value)
     if (!isChangingConfigurations) {
       appLockManager.onBackground()
       foregroundState.update { false }
@@ -108,6 +124,11 @@ class AktualActivity(
         appLockAuthenticator = appLockAuthenticator,
         onUnlock = ::unlock,
       )
+
+      if (appSwitcherCover.isVisible) {
+        HiddenContent(viewModel)
+        SideEffect(Unit) { appSwitcherCover.onComposed() }
+      }
     }
   }
 
