@@ -21,6 +21,7 @@ import assertk.assertions.isTrue
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -85,6 +86,25 @@ class ApiCallsViewModelTest {
   }
 
   @Test
+  fun `Starts with the given filters`() = runTest {
+    repository.calls.update {
+      listOf(
+        summary(id = 3, endpoint = "/sync/sync", client = GitHub),
+        summary(id = 2, endpoint = "/sync/sync"),
+        summary(id = 1, endpoint = "/info"),
+      )
+    }
+    val filters = ApiCallFilters(clients = persistentSetOf(Actual), query = "/sync/sync")
+
+    viewModel(initialFilters = filters).state.test {
+      val loaded = awaitLoaded()
+      assertThat(loaded.calls).extracting(ApiCallItem::id).containsExactly(ApiCallId(2))
+      assertThat(loaded.filters).isEqualTo(filters)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun `Shows whether recording is on`() = runTest {
     val preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
     val viewModel = viewModel(preferences)
@@ -112,8 +132,10 @@ class ApiCallsViewModelTest {
 
   private fun TestScope.viewModel(
     preferences: AppPreferencesImpl = AppPreferencesImpl(buildPreferences(unconfinedDispatcher)),
+    initialFilters: ApiCallFilters = ApiCallFilters(),
   ) =
     ApiCallsViewModel(
+      initialFilters = initialFilters,
       repository = repository,
       preferences = preferences,
       timeZones = TimeZoneProvider { TimeZone.UTC },

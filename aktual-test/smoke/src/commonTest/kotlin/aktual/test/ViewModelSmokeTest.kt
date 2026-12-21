@@ -7,8 +7,10 @@ import aktual.account.vm.ChangePasswordViewModel
 import aktual.account.vm.LoginViewModel
 import aktual.account.vm.ServerUrlViewModel
 import aktual.apilog.ApiCallId
+import aktual.apilog.vm.ApiCallFilters
 import aktual.apilog.vm.ApiCallViewModel
 import aktual.apilog.vm.ApiCallsViewModel
+import aktual.apilog.vm.ApiStatsViewModel
 import aktual.budget.accounts.vm.CreateAccountViewModel
 import aktual.budget.apikeys.vm.ApiKeysViewModel
 import aktual.budget.banksync.vm.BankSyncViewModel
@@ -147,7 +149,11 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
 
   @Test fun crashPrompt() = testVm<CrashPromptViewModel>()
 
-  @Test fun apiCalls() = testVm<ApiCallsViewModel>()
+  @Test
+  fun apiCalls() =
+    testAssistedVM<ApiCallsViewModel, ApiCallsViewModel.Factory> { create(ApiCallFilters()) }
+
+  @Test fun apiStats() = testVm<ApiStatsViewModel>()
 
   @Test
   fun apiCall() =

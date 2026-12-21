@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.update
 internal class FakeApiCallRepository : ApiCallRepository {
   val calls = MutableStateFlow(emptyList<ApiCallSummary>())
   val recorded = mutableMapOf<ApiCallId, RecordedApiCall>()
+  var stats = emptyList<EndpointStats>()
+  val statsSince = mutableListOf<Instant?>()
 
   override fun observeCalls(filter: ApiCallFilter): Flow<List<ApiCallSummary>> = calls.map { list ->
     list.filter { call ->
@@ -26,7 +28,10 @@ internal class FakeApiCallRepository : ApiCallRepository {
 
   override suspend fun call(id: ApiCallId): RecordedApiCall? = recorded[id]
 
-  override suspend fun endpointStats(since: Instant?): List<EndpointStats> = emptyList()
+  override suspend fun endpointStats(since: Instant?): List<EndpointStats> {
+    statsSince += since
+    return stats
+  }
 
   override suspend fun clear() {
     calls.update { emptyList() }
