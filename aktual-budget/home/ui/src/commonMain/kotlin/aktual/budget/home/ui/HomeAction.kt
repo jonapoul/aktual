@@ -1,5 +1,6 @@
 package aktual.budget.home.ui
 
+import aktual.budget.banksync.domain.LinkedTransactions
 import aktual.budget.home.vm.HomeCardType
 import aktual.budget.model.AccountId
 import aktual.budget.model.ScheduleId
@@ -14,6 +15,10 @@ internal sealed interface HomeAction
 @JvmInline internal value class NewTransaction(val account: AccountId) : HomeAction
 
 internal data object OpenBankSync : HomeAction
+
+internal data object SyncBanks : HomeAction
+
+@JvmInline internal value class ViewSynced(val linked: LinkedTransactions) : HomeAction
 
 internal data object AddAccount : HomeAction
 

@@ -102,6 +102,22 @@
     <item quantity="one">In %1$d day</item>
     <item quantity="other">In %1$d days</item>
   </plurals>
+  <plurals name="home_bank_sync_needs_attention">
+    <item quantity="one">%1$d account needs attention</item>
+    <item quantity="other">%1$d accounts need attention</item>
+  </plurals>
+  <plurals name="home_bank_sync_stale">
+    <item quantity="one">%1$d account hasn't synced in %2$d days</item>
+    <item quantity="other">%1$d accounts haven't synced in %2$d days</item>
+  </plurals>
+  <plurals name="home_bank_sync_syncing">
+    <item quantity="one">Syncing %1$d of %2$d account</item>
+    <item quantity="other">Syncing %1$d of %2$d accounts</item>
+  </plurals>
+  <plurals name="home_bank_sync_more">
+    <item quantity="one">%1$d more account</item>
+    <item quantity="other">%1$d more accounts</item>
+  </plurals>
 
   <!-- budget-payees -->
   <plurals name="payees_num_rules">

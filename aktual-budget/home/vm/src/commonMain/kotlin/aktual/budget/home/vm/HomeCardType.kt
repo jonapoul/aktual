@@ -6,6 +6,7 @@ import kotlinx.collections.immutable.toImmutableList
 enum class HomeCardType {
   ThisMonth,
   Attention,
+  BankSync,
   Upcoming,
   Recent,
   Accounts,

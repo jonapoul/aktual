@@ -1,5 +1,7 @@
 package aktual.budget.home.vm
 
+import aktual.budget.banksync.domain.LastBankSync
+import aktual.budget.banksync.domain.LinkedTransactions
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.BankSyncStatus
@@ -23,6 +25,7 @@ data class HomeState(
   val recent: RecentCardState = Loading,
   val accounts: AccountsCardState = Loading,
   val reports: ReportsCardState = Loading,
+  val bankSync: BankSyncCardState = Loading,
   // Every report that could be pinned, for picking one
   val reportChoices: ImmutableList<ReportPage> = persistentListOf(),
   val cards: ImmutableList<HomeCardType> = HomeCardType.entries.toImmutableList(),
@@ -35,7 +38,8 @@ data class HomeState(
         upcoming == Empty &&
         recent == Empty &&
         accounts == Empty &&
-        reports == Empty
+        reports == Empty &&
+        bankSync == Empty
 }
 
 @Immutable
@@ -154,3 +158,65 @@ sealed interface ReportsCardState {
   data class Loaded(val reports: ImmutableList<PinnedReport>, val canPinMore: Boolean) :
     ReportsCardState
 }
+
+@Immutable
+sealed interface BankSyncCardState {
+  data object Loading : BankSyncCardState
+
+  // No open account is linked to a bank
+  data object Empty : BankSyncCardState
+
+  data object Failed : BankSyncCardState
+
+  /**
+   * [accounts] is cut down to the first few, [hiddenCount] covers the rest. [syncing] is null
+   * unless a sync is running, and [result] is what the last one started here did. [canSync] is
+   * false without a server to sync through.
+   */
+  data class Loaded(
+    val accounts: ImmutableList<SyncedAccount>,
+    val hiddenCount: Int,
+    val summary: BankSyncHeadline,
+    val syncing: SyncingProgress?,
+    val result: SyncResult?,
+    val canSync: Boolean,
+  ) : BankSyncCardState
+}
+
+@Immutable data class SyncedAccount(val id: AccountId, val name: String, val status: SyncStatus)
+
+@Immutable
+sealed interface SyncStatus {
+  // isStale when it's gone long enough without syncing to be worth a look
+  data class Synced(val lastSync: LastBankSync) : SyncStatus {
+    val isStale: Boolean
+      get() = lastSync is DaysAgo && lastSync.days >= STALE_DAYS
+  }
+
+  data class Failed(val status: BankSyncStatus) : SyncStatus
+
+  data object Syncing : SyncStatus
+
+  data object Waiting : SyncStatus
+}
+
+// The line under the card's title, covering every linked account, hidden ones too
+@Immutable
+sealed interface BankSyncHeadline {
+  data class Syncing(val progress: SyncingProgress) : BankSyncHeadline
+
+  data class NeedsAttention(val count: Int) : BankSyncHeadline
+
+  data class Stale(val count: Int) : BankSyncHeadline
+
+  // The most recent sync of any account
+  data class LastSynced(val lastSync: LastBankSync) : BankSyncHeadline
+}
+
+// How many of the accounts being synced are done
+@Immutable data class SyncingProgress(val done: Int, val total: Int)
+
+// linked is null when the sync added nothing that's still there
+@Immutable data class SyncResult(val added: Int, val updated: Int, val linked: LinkedTransactions?)
+
+const val STALE_DAYS = 3

@@ -1,10 +1,10 @@
 package aktual.budget.banksync.ui
 
+import aktual.budget.banksync.domain.LastBankSync
+import aktual.budget.banksync.domain.LastBankSync.DaysAgo
+import aktual.budget.banksync.domain.LastBankSync.MinutesAgo
 import aktual.budget.banksync.vm.BankSyncAccount
 import aktual.budget.banksync.vm.BankSyncProvider
-import aktual.budget.banksync.vm.LastBankSync
-import aktual.budget.banksync.vm.LastBankSync.DaysAgo
-import aktual.budget.banksync.vm.LastBankSync.MinutesAgo
 import aktual.budget.banksync.vm.Success
 import aktual.budget.model.AccountId
 import kotlinx.collections.immutable.persistentListOf

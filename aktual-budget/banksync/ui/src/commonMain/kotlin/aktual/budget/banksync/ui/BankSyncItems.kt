@@ -1,9 +1,9 @@
 package aktual.budget.banksync.ui
 
+import aktual.budget.banksync.domain.LastBankSync
 import aktual.budget.banksync.vm.BankSyncAccount
 import aktual.budget.banksync.vm.BankSyncAccountStatus
 import aktual.budget.banksync.vm.BankSyncProviderStatus
-import aktual.budget.banksync.vm.LastBankSync
 import aktual.budget.model.AccountSyncSource
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.ArrowsSynchronize

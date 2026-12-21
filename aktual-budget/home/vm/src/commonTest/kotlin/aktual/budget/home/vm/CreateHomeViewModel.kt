@@ -21,6 +21,8 @@ import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import aktual.test.viewModelContext
 import app.cash.turbine.ReceiveTurbine
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 
@@ -32,6 +34,9 @@ internal fun BudgetDatabase.createHomeViewModel(
   pinnedReports: PinnedReports = FakePinnedReports(),
   newTransactions: NewTransactions = FakeNewTransactions(),
   server: BudgetServer = None,
+  budgetId: BudgetId = BudgetId("budget"),
+  bankSync: FakeBankSyncController = FakeBankSyncController(),
+  ticker: MinuteTicker = MinuteTicker { flowOf(NOW) },
 ): HomeViewModel {
   val contexts = TestCoroutineContexts(StandardTestDispatcher(scope.testScheduler))
   val calculator =
@@ -65,6 +70,15 @@ internal fun BudgetDatabase.createHomeViewModel(
     upcomingSchedulesLoader = UpcomingSchedulesLoader(schedulesLoader, calendar),
     recentTransactionsLoader = RecentTransactionsLoader(TransactionDao(this)),
     pinnedReports = pinnedReports,
+    bankSync =
+      HomeBankSync(
+        accountsSummaryLoader = accountsSummaryLoader,
+        controller = bankSync,
+        ticker = ticker,
+        transactionDao = TransactionDao(this),
+        server = server,
+        budgetId = budgetId,
+      ),
     server = server,
     viewModelContext = scope.viewModelContext,
   )
@@ -94,4 +108,7 @@ private val HomeState.isSettled: Boolean
       accounts != Loading &&
       upcoming != Loading &&
       recent != Loading &&
-      reports != Loading
+      reports != Loading &&
+      bankSync != Loading
+
+internal val NOW = Instant.parse("2026-04-01T12:00:00Z")

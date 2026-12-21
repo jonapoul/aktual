@@ -922,6 +922,15 @@
   <string name="home_recent_hidden">Hidden while there are no transactions</string>
   <string name="home_recent_row_detail">%1$s, %2$s</string>
   <string name="home_recent_failed">Couldn't load recent transactions</string>
+  <string name="home_bank_sync_last_synced">Last synced %1$s</string>
+  <string name="home_bank_sync_just_now">Just now</string>
+  <string name="home_bank_sync_waiting">Waiting</string>
+  <string name="home_bank_sync_sync_now">Sync now</string>
+  <string name="home_bank_sync_result">%1$s, %2$d updated</string>
+  <string name="home_bank_sync_result_nothing">No new transactions</string>
+  <string name="home_bank_sync_no_server">This budget isn't open from a server, so it can't sync with your bank</string>
+  <string name="home_bank_sync_hidden">Hidden while no accounts are linked to a bank</string>
+  <string name="home_bank_sync_failed">Couldn't load bank sync</string>
 
   <!-- password-warning -->
   <string name="password_warning_title">Outdated password protection</string>

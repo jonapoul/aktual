@@ -3,10 +3,10 @@ plugins { id("aktual.module.viewmodel") }
 kotlin {
   commonMainDependencies {
     api(libs.kotlinx.datetime)
+    api(project(":aktual-budget:banksync"))
     api(project(":aktual-budget:reports"))
     api(project(":aktual-budget:schedules"))
     api(project(":aktual-budget:utils"))
-    implementation(project(":aktual-budget:banksync"))
     implementation(project(":aktual-budget:budgeting"))
     implementation(project(":aktual-budget:data:db"))
   }
