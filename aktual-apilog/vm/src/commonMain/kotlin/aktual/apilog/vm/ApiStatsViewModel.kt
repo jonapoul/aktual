@@ -50,7 +50,7 @@ internal constructor(
     viewModelScope.launchMolecule(Immediate) {
       val loaded by remember { stats }.collectAsState(initial = null)
       val sorting by sorting.collectAsState()
-      val (range, stats) = loaded ?: return@launchMolecule Loading
+      val [range, stats] = loaded ?: return@launchMolecule Loading
       ApiStatsState.Loaded(
         endpoints = stats.map { it.toItem() }.sortedWith(sorting.comparator()).toImmutableList(),
         range = range,
