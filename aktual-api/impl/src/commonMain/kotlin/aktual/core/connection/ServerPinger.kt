@@ -104,9 +104,9 @@ class ServerPinger(
     const val TAG = "ServerPinger"
     const val MAX_CAUSES = 5
 
-    // after the first call, effectively a minimum 5sec delay between calls
+    // after the first call, effectively a minimum 1min delay between calls
     val BEFORE_DELAY = 2.seconds
-    val AFTER_DELAY = 3.seconds
+    val AFTER_DELAY = 58.seconds
   }
 
   @ContributesTo(ServerChosenScope::class)
