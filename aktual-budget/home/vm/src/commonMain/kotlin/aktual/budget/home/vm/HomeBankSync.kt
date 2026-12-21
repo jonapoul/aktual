@@ -40,9 +40,9 @@ internal class HomeBankSync(
   // The demo budget fakes the bank, so it can sync without a server even though it can't link
   val canSync: Boolean = server.canBankSync(budgetId)
 
-  // Every account, unless a sync is already running
-  fun start() {
-    if (!controller.start()) log.d { "Bank sync already running" }
+  // One account, unless a sync is already running
+  fun start(account: AccountId) {
+    if (!controller.start(setOf(account))) log.d { "Bank sync already running" }
   }
 
   // What each finished sync did, wherever it was started

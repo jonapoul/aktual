@@ -16,7 +16,7 @@ internal sealed interface HomeAction
 
 internal data object OpenBankSync : HomeAction
 
-internal data object SyncBanks : HomeAction
+@JvmInline internal value class SyncAccount(val id: AccountId) : HomeAction
 
 @JvmInline internal value class ViewSynced(val linked: LinkedTransactions) : HomeAction
 

@@ -93,7 +93,7 @@ internal fun HomeScreen(
         is OpenAccount -> transactions(action.id)
         is NewTransaction -> editTransaction.create(account = action.account)
         OpenBankSync -> bankSync()
-        SyncBanks -> viewModel.syncBanks()
+        is SyncAccount -> viewModel.syncAccount(action.id)
         is ViewSynced -> transactions.synced(action.linked.ids, action.linked.total)
         AddAccount ->
           addAccount(

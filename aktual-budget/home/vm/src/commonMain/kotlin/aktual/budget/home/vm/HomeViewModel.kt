@@ -1,5 +1,6 @@
 package aktual.budget.home.vm
 
+import aktual.budget.model.AccountId
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.HomeCardOrder
 import aktual.budget.model.WidgetId
@@ -154,9 +155,9 @@ internal constructor(
     retries++
   }
 
-  // Syncs every linked account, unless a sync is already running
-  fun syncBanks() {
-    bankSync.start()
+  // Syncs one linked account, unless a sync is already running
+  fun syncAccount(id: AccountId) {
+    bankSync.start(id)
   }
 
   fun swap(card: HomeCardType, other: HomeCardType) {

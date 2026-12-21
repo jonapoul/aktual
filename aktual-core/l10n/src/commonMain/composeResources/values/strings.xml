@@ -925,7 +925,6 @@
   <string name="home_bank_sync_last_synced">Last synced %1$s</string>
   <string name="home_bank_sync_just_now">Just now</string>
   <string name="home_bank_sync_waiting">Waiting</string>
-  <string name="home_bank_sync_sync_now">Sync now</string>
   <string name="home_bank_sync_result">%1$s, %2$d updated</string>
   <string name="home_bank_sync_result_nothing">No new transactions</string>
   <string name="home_bank_sync_no_server">This budget isn't open from a server, so it can't sync with your bank</string>

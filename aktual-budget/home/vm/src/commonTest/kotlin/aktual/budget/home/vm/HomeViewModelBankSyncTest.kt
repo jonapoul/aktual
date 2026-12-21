@@ -75,13 +75,13 @@ class HomeViewModelBankSyncTest {
   }
 
   @Test
-  fun `Syncing starts every account`() = runDatabaseTest { scope ->
+  fun `Syncing an account starts only that account`() = runDatabaseTest { scope ->
     val bankSync = FakeBankSyncController()
     val viewModel = createHomeViewModel(scope, CALENDAR, server = SERVER, bankSync = bankSync)
 
-    viewModel.syncBanks()
+    viewModel.syncAccount(AccountId("a"))
 
-    assertThat(bankSync.started).containsExactly(emptySet<AccountId>())
+    assertThat(bankSync.started).containsExactly(setOf(AccountId("a")))
   }
 
   @Test

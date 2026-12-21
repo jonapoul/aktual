@@ -14,9 +14,9 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.BankSyncStatus
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.CheckCircle1
+import aktual.core.icons.Refresh
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -49,7 +49,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,10 +66,15 @@ import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.persistentListOf
 
 private val RowMinHeight = 48.dp
+private val RowEndPadding = Dimens.Medium
+private val SyncButtonGap = Dimens.Medium
 private val DotSize = 8.dp
 private val StatusIconSize = 16.dp
 private val ProgressBarHeight = 4.dp
 private const val SHIMMER_ROWS = 3
+
+// Where the tonal button's visible square sits inside its 40dp touch target
+private val ShimmerButtonInset = 6.dp
 
 // Shows nothing when no account is linked to a bank
 @Composable
@@ -119,7 +123,13 @@ private fun BankSyncContent(
     Spacer(Modifier.height(Dimens.Large))
 
     state.accounts.fastForEach { account ->
-      SyncedAccountRow(account = account, onClick = { onAction(OpenAccount(account.id)) })
+      SyncedAccountRow(
+        account = account,
+        canSync = state.canSync,
+        isSyncing = state.syncing != null,
+        onClick = { onAction(OpenAccount(account.id)) },
+        onSync = { onAction(SyncAccount(account.id)) },
+      )
     }
 
     if (state.hiddenCount > 0) {
@@ -144,25 +154,13 @@ private fun BankSyncContent(
       )
     }
 
-    Box(
-      modifier =
-        Modifier.fillMaxWidth().padding(horizontal = CardPadding).padding(top = Dimens.VeryLarge),
-    ) {
-      if (state.canSync) {
-        AktualButton(
-          modifier = Modifier.fillMaxWidth(),
-          kind = Primary,
-          text = Strings.homeBankSyncSyncNow,
-          isLoading = state.syncing != null,
-          onClick = { onAction(SyncBanks) },
-        )
-      } else {
-        Text(
-          text = Strings.homeBankSyncNoServer,
-          style = typography.bodyMedium,
-          color = colors.textTertiary,
-        )
-      }
+    if (!state.canSync) {
+      Text(
+        modifier = Modifier.padding(horizontal = CardPadding).padding(top = Dimens.Large),
+        text = Strings.homeBankSyncNoServer,
+        style = typography.bodyMedium,
+        color = colors.textTertiary,
+      )
     }
   }
 }
@@ -218,7 +216,10 @@ private fun SyncingBar(progress: SyncingProgress, modifier: Modifier = Modifier)
 @Composable
 private fun SyncedAccountRow(
   account: SyncedAccount,
+  canSync: Boolean,
+  isSyncing: Boolean,
   onClick: () -> Unit,
+  onSync: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Row(
@@ -227,13 +228,10 @@ private fun SyncedAccountRow(
         .fillMaxWidth()
         .heightIn(min = RowMinHeight)
         .clickable(onClick = onClick)
-        .padding(end = CardPadding),
+        .padding(end = if (canSync) RowEndPadding else CardPadding),
     verticalAlignment = CenterVertically,
   ) {
-    // Hangs in the card's padding, as on the accounts card
-    Box(modifier = Modifier.width(CardPadding), contentAlignment = Center) {
-      StatusDot(account.status)
-    }
+    RowDot { StatusDot(account.status) }
 
     Text(
       modifier = Modifier.weight(1f).padding(end = Dimens.VeryLarge),
@@ -244,6 +242,16 @@ private fun SyncedAccountRow(
     )
 
     RowStatus(account.status)
+
+    if (canSync) {
+      TonalRowButton(
+        modifier = Modifier.padding(start = SyncButtonGap),
+        imageVector = AktualIcons.Refresh,
+        contentDescription = Strings.bankSyncSyncAccount(account.name),
+        isEnabled = !isSyncing,
+        onClick = onSync,
+      )
+    }
   }
 }
 
@@ -416,24 +424,22 @@ private fun ShimmerBankSync(modifier: Modifier = Modifier) {
 
     repeat(SHIMMER_ROWS) {
       Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(end = CardPadding),
+        modifier =
+          Modifier.fillMaxWidth()
+            .heightIn(min = RowMinHeight)
+            .padding(end = RowEndPadding + ShimmerButtonInset),
         verticalAlignment = CenterVertically,
       ) {
-        Box(modifier = Modifier.width(CardPadding), contentAlignment = Center) {
-          ShimmerBlock(Modifier.size(DotSize), CircleShape)
-        }
+        RowDot { ShimmerBlock(Modifier.size(DotSize), CircleShape) }
         ShimmerLine(typography.bodyLarge, Modifier.width(140.dp))
         Spacer(Modifier.weight(1f))
         ShimmerLine(typography.bodyMedium, Modifier.width(72.dp))
+        ShimmerBlock(
+          Modifier.padding(start = SyncButtonGap + ShimmerButtonInset).size(28.dp),
+          ChipSize.Small.shape,
+        )
       }
     }
-
-    ShimmerBlock(
-      Modifier.fillMaxWidth()
-        .padding(horizontal = CardPadding)
-        .padding(top = Dimens.VeryLarge)
-        .height(40.dp),
-    )
   }
 }
 
