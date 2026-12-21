@@ -41,8 +41,12 @@ internal class AppSwitcherCover(private val activity: Activity) {
     if (SDK_INT < Q || !isVisible) return
     cancelPendingCommit()
     val decorView = activity.window.decorView
-    lateinit var commit: Runnable
-    commit = Runnable { decorView.post { if (pendingCommit === commit) onDrawn() } }
+    val commit =
+      object : Runnable {
+        override fun run() {
+          decorView.post { if (pendingCommit === this) onDrawn() }
+        }
+      }
     pendingCommit = commit
     decorView.viewTreeObserver.registerFrameCommitCallback(commit)
   }
