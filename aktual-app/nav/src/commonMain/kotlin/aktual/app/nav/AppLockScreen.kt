@@ -23,8 +23,6 @@ import aktual.core.ui.WithCompositionLocals
 import aktual.core.ui.isCompactHeight
 import aktual.core.ui.verticalScrollWithBar
 import aktual.theme.Colors
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,10 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -133,20 +128,7 @@ private fun LockedMessage(modifier: Modifier = Modifier) {
   ) {
     VerticalSpacer(if (isCompactHeight()) Dimens.Huge else TopGap)
 
-    Box(
-      modifier =
-        Modifier.size(88.dp)
-          .background(colors.cardBackground, CircleShape)
-          .border(1.dp, colors.cardShadow, CircleShape),
-      contentAlignment = Center,
-    ) {
-      Icon(
-        modifier = Modifier.size(40.dp),
-        imageVector = AktualIcons.LockClosed,
-        contentDescription = null,
-        tint = colors.accentText,
-      )
-    }
+    CircledIcon(AktualIcons.LockClosed)
 
     VerticalSpacer(Dimens.VeryHuge)
 

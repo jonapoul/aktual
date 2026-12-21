@@ -6,19 +6,20 @@ import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
+import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.ColorParameters
 import aktual.core.ui.Dimens
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.VerticalSpacer
+import aktual.core.ui.WavyBackground
 import aktual.core.ui.WithCompositionLocals
 import aktual.theme.Colors
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,31 +39,42 @@ fun HiddenContent(viewModel: RootViewModel, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun HiddenContentScreen(modifier: Modifier = Modifier) {
+  Box(
+    // Opaque even if a custom theme's background isn't, so the content never shows through
+    modifier = modifier.fillMaxSize().background(colors.backgroundPage.copy(alpha = 1f)),
+    contentAlignment = Center,
+  ) {
+    WavyBackground()
+    HiddenMessage()
+  }
+}
+
+// Bigger than the app's usual sizes, since the app switcher shrinks it
+@Composable
+private fun HiddenMessage(modifier: Modifier = Modifier) {
   Column(
-    // Custom themes can have a translucent background, which would show the content underneath
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(colors.backgroundPage.copy(alpha = 1f))
-        .padding(Dimens.Huge),
-    verticalArrangement = Arrangement.Center,
+    modifier = modifier.safeDrawingPadding().padding(Dimens.Huge),
     horizontalAlignment = CenterHorizontally,
   ) {
-    Icon(
-      modifier = Modifier.size(64.dp),
-      imageVector = AktualIcons.ViewHide,
-      contentDescription = null,
-      tint = colors.textSecondary,
+    CircledIcon(AktualIcons.ViewHide, size = 128.dp, iconSize = 72.dp)
+
+    VerticalSpacer(Dimens.VeryHuge)
+
+    Text(
+      text = Strings.appContentHiddenTitle,
+      style = typography.headlineLarge,
+      fontWeight = W600,
+      textAlign = Center,
+      color = colors.text,
     )
 
     VerticalSpacer(Dimens.VeryLarge)
 
     Text(
-      text = Strings.appContentHidden,
+      text = Strings.appContentHiddenMessage,
       fontSize = textSizes.large,
-      fontWeight = W500,
       textAlign = Center,
-      color = colors.textSecondary,
+      color = colors.text,
     )
   }
 }
