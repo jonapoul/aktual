@@ -41,6 +41,16 @@ internal class TransactionsLoader(
       is Group -> transactionDao.observeBalance(spec.group)
     }.map(::Amount)
 
+  // The sum of a narrowed list's transactions, or null for a whole account's list
+  suspend fun total(
+    spec: TransactionsSpec,
+    hideReconciled: Boolean,
+    search: TransactionSearch?,
+  ): Amount? =
+    TransactionListMatches(transactionDao, tagsDao, matcher, spec)
+      .counted(search, hideReconciled)
+      ?.let { ids -> Amount(transactionDao.sumAmounts(ids)) }
+
   fun observeClearedBalances(account: AccountId): Flow<ClearedBalances> =
     transactionDao.observeClearedBalances(account)
 

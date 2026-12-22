@@ -114,6 +114,7 @@ fun TransactionsScreen(
   val loadedAccount by viewModel.loadedAccount.collectAsStateWithLifecycle()
   val density by viewModel.density.collectAsStateWithLifecycle()
   val balance by viewModel.balance.collectAsStateWithLifecycle()
+  val total by viewModel.total.collectAsStateWithLifecycle()
   val showBalance by viewModel.showBalance.collectAsStateWithLifecycle()
   val canBankSync by viewModel.canBankSync.collectAsStateWithLifecycle()
   val isBankSyncing by viewModel.isBankSyncing.collectAsStateWithLifecycle()
@@ -152,6 +153,7 @@ fun TransactionsScreen(
     loadedAccount = loadedAccount,
     density = density,
     balance = balance,
+    total = total,
     showBalance = showBalance,
     showRunningBalance = showRunningBalance,
     clearedBalances = clearedBalances,
@@ -374,6 +376,8 @@ internal fun TransactionsScaffold(
   density: TransactionsDensity,
   balance: Amount?,
   onAction: OnAction<Action>,
+  // Of the listed transactions, shown when showBalance isn't set
+  total: Amount? = null,
   showBalance: Boolean = true,
   showRunningBalance: Boolean = true,
   clearedBalances: ClearedBalances? = null,
@@ -433,7 +437,9 @@ internal fun TransactionsScaffold(
             }
 
             // Dense rows have their own balance column, so the strip only shows for the totals
-            if (showBalance && (density != Dense || clearedBalances != null)) {
+            if (!showBalance) {
+              BalanceStrip(total, label = Strings.commonTotal)
+            } else if (density != Dense || clearedBalances != null) {
               BalanceStrip(balance, clearedBalances = clearedBalances)
             }
             reconciling?.let { ReconcilingBanner(it, onAction) }

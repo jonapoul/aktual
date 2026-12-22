@@ -3,14 +3,10 @@ package aktual.budget.transactions.vm
 import aktual.budget.db.dao.KnownBalance
 import aktual.budget.db.dao.TagsDao
 import aktual.budget.db.dao.TransactionDao
-import aktual.budget.db.dao.TransactionNotes
 import aktual.budget.db.dao.TransactionRow
-import aktual.budget.model.FilteredSpec
-import aktual.budget.model.TagId
 import aktual.budget.model.TransactionId
 import aktual.budget.model.TransactionSearch
 import aktual.budget.model.TransactionsSpec
-import aktual.budget.model.notesContainTag
 import aktual.budget.transactions.domain.SearchMatches
 import aktual.budget.transactions.domain.TransactionMatcher
 import aktual.core.utils.runSuspendCatching
@@ -19,8 +15,8 @@ import androidx.paging.PagingState
 
 internal class TransactionsPagingSource(
   private val transactionDao: TransactionDao,
-  private val tagsDao: TagsDao,
-  private val matcher: TransactionMatcher,
+  tagsDao: TagsDao,
+  matcher: TransactionMatcher,
   private val spec: TransactionsSpec,
   // Only applies to a single account's list
   private val hideReconciled: Boolean = false,
@@ -38,6 +34,8 @@ internal class TransactionsPagingSource(
 
   // And for a searched account list, matched in memory too
   private var searchIds: SearchMatches? = null
+
+  private val matches = TransactionListMatches(transactionDao, tagsDao, matcher, spec)
 
   private val accountId = (spec.accountSpec as? SpecificAccount)?.id
 
@@ -68,7 +66,7 @@ internal class TransactionsPagingSource(
       when {
         // As category lists, a report's drilled down list has no balance and shows split parts
         filtered != null -> {
-          val ids = filterIds ?: loadFilterIds(filtered).also { filterIds = it }
+          val ids = filterIds ?: matches.filtered(filtered).also { filterIds = it }
           transactionDao.getByIds(ids.page(offset, limit)).map {
             it.toTransaction(balance = null)
           }
@@ -76,32 +74,28 @@ internal class TransactionsPagingSource(
 
         // As tag lists, a search has no balance and shows splits with their matching parts
         search != null -> {
-          val found =
-            searchIds
-              ?: matcher.search(spec.accountSpec, search, hideReconciled).also {
-                searchIds = it
-              }
+          val found = searchIds ?: matches.searched(search, hideReconciled).also { searchIds = it }
           val rows = transactionDao.getByIds(found.ids.page(offset, limit))
           val children = childrenOf(rows)
           rows.map { row ->
             row.toTransaction(
               balance = null,
               children = children[row.id].orEmpty(),
-              shownChildren = found.children,
+              shownChildren = found.children.keys,
             )
           }
         }
 
         // A running balance means little over a subset of the account, so tag lists have none
         tagSpec is SpecificTag -> {
-          val tagged = filteredIds ?: loadFilteredIds(tagSpec.id).also { filteredIds = it }
+          val tagged = filteredIds ?: matches.tagged(tagSpec.id).also { filteredIds = it }
           val rows = transactionDao.getByIds(tagged.ids.page(offset, limit))
           val children = childrenOf(rows)
           rows.map { row ->
             row.toTransaction(
               balance = null,
               children = children[row.id].orEmpty(),
-              shownChildren = tagged.children,
+              shownChildren = tagged.children.keys,
             )
           }
         }
@@ -175,61 +169,10 @@ internal class TransactionsPagingSource(
     return if (parents.isEmpty()) emptyMap() else transactionDao.childrenOf(parents)
   }
 
-  private suspend fun loadFilteredIds(id: TagId): SearchMatches {
-    val tagName = tagsDao.getTag(id)?.tag ?: return SearchMatches()
-    val matches = { row: TransactionNotes ->
-      val notes = row.notes
-      notes != null && notesContainTag(notes, tagName)
-    }
-    return when (val categorySpec = spec.categorySpec) {
-      AllCategories -> {
-        val rows =
-          when (val accountSpec = spec.accountSpec) {
-            AllAccounts -> transactionDao.getIdsAndNotes()
-            is SpecificAccount -> transactionDao.getIdsAndNotesByAccount(accountSpec.id)
-            is Group -> transactionDao.getIdsAndNotesByGroup(accountSpec.group)
-          }
-        groupSplits(rows, rows.filter(matches))
-      }
-
-      Uncategorised -> {
-        val rows = transactionDao.getUncategorisedIdsAndNotes(accountId)
-        SearchMatches(ids = rows.filter(matches).map { it.id })
-      }
-
-      is SpecificCategory -> {
-        val rows =
-          transactionDao.getIdsAndNotesByCategory(categorySpec.id, categorySpec.dates, accountId)
-        SearchMatches(ids = rows.filter(matches).map { it.id })
-      }
-    }
-  }
-
-  private suspend fun loadFilterIds(filtered: FilteredSpec): List<TransactionId> =
-    when (filtered) {
-      is Conditions -> matcher.matching(filtered.filter)
-      is LinkedToSchedule -> transactionDao.getIdsBySchedule(filtered.id)
-      is SpecificIds -> transactionDao.sortIds(filtered.ids)
-    }
-
   private fun List<TransactionId>.page(offset: Long, limit: Long): List<TransactionId> {
     val from = offset.toInt().coerceIn(0, size)
     val to = (from + limit.toInt()).coerceAtMost(size)
     return subList(from, to)
-  }
-
-  // A split takes one slot, as its parent, if the parent or any of its children match
-  private fun groupSplits(
-    rows: List<TransactionNotes>,
-    matching: List<TransactionNotes>,
-  ): SearchMatches {
-    val [topLevel, children] = matching.partition { it.parent == null }
-    val ids = topLevel.mapTo(mutableSetOf()) { it.id }
-    children.mapNotNullTo(ids) { it.parent }
-    return SearchMatches(
-      ids = rows.filter { it.parent == null && it.id in ids }.map { it.id },
-      children = children.mapTo(mutableSetOf()) { it.id },
-    )
   }
 
   // Reload from the page nearest the scroll position, so a refresh keeps the user roughly in place

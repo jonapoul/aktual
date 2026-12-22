@@ -326,6 +326,17 @@ class TransactionDao(database: BudgetDatabase) {
       .map { it.id }
   }
 
+  // The sum of these transactions. A split part listed along with its parent isn't counted twice
+  suspend fun sumAmounts(ids: Collection<TransactionId>): Long = queries.withResult {
+    val unique = ids.toSet()
+    unique.chunked(MAX_BIND_ARGS).sumOf { chunk ->
+      getAmounts(chunk)
+        .awaitAsList()
+        .filterNot { it.isChild == true && it.parentId in unique }
+        .sumOf { it.amount }
+    }
+  }
+
   suspend fun getIdsAndNotesByCategory(
     category: CategoryId,
     dates: ClosedRange<LocalDate>,

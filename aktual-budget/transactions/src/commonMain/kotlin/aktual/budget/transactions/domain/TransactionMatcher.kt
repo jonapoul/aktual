@@ -18,8 +18,18 @@ interface TransactionMatcher {
   ): SearchMatches
 }
 
-// The ids to page over, in list order, with the split children to show under them
+// The ids to page over, in list order, with the split children to show under them, each mapped to
+// its parent
 data class SearchMatches(
   val ids: List<TransactionId> = emptyList(),
-  val children: Set<TransactionId> = emptySet(),
-)
+  val children: Map<TransactionId, TransactionId> = emptyMap(),
+) {
+  // What to add up for the list's total: only the matching parts of a split, or all of it if none
+  // of its parts match by themselves
+  val counted: Set<TransactionId>
+    get() {
+      val listed = ids.toSet()
+      val parts = children.filterValues { parent -> parent in listed }
+      return listed - parts.values.toSet() + parts.keys
+    }
+}
