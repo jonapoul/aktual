@@ -78,7 +78,9 @@ internal class ReconcileTest : TransactionsViewModelTestBase() {
     viewModel.startReconciling(Amount(123.45))
     viewModel.reconciling.first { it?.cleared == Amount(123.45) }
     viewModel.finishReconciling()
-    awaitUntil { transactions.row(TransactionId("a"))?.reconciled == true }
+    // The target clears after the row locks, so starting again before then would be undone
+    awaitUntil { viewModel.reconciling.value == null }
+    assertThat(transactions.row(TransactionId("a"))?.reconciled).isNotNull().isTrue()
 
     // when
     viewModel.startReconciling(Amount(123.45))
