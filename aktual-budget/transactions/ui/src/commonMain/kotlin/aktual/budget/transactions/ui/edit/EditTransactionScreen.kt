@@ -10,7 +10,6 @@ import aktual.budget.transactions.ui.TRANSACTION_1
 import aktual.budget.transactions.ui.TRANSACTION_OFF_BUDGET
 import aktual.budget.transactions.ui.TRANSACTION_SPLIT_UNBALANCED
 import aktual.budget.transactions.ui.TRANSACTION_TRANSFER
-import aktual.budget.transactions.ui.color
 import aktual.budget.transactions.vm.Transaction
 import aktual.budget.transactions.vm.edit.EditTransactionError
 import aktual.budget.transactions.vm.edit.EditTransactionEvent
@@ -19,6 +18,7 @@ import aktual.budget.transactions.vm.edit.EditTransactionState
 import aktual.budget.transactions.vm.edit.EditTransactionTarget
 import aktual.budget.transactions.vm.edit.EditTransactionViewModel
 import aktual.budget.transactions.vm.edit.SplitPartForm
+import aktual.budget.transactions.vm.edit.TransactionBalances
 import aktual.budget.transactions.vm.edit.TransactionDetails
 import aktual.budget.transactions.vm.edit.TransactionEditMode
 import aktual.budget.transactions.vm.edit.TransactionForm
@@ -50,7 +50,6 @@ import aktual.core.nav.ListPayeeLocationsNavigator
 import aktual.core.ui.AktualDropdownMenu
 import aktual.core.ui.AktualDropdownMenuItem
 import aktual.core.ui.AktualIconButton
-import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.letterSpacings
 import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.AktualTopAppBar
@@ -58,10 +57,8 @@ import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
-import aktual.core.ui.CardRow
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
@@ -72,7 +69,6 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RounderCardShape
 import aktual.core.ui.Snackbars
-import aktual.core.ui.formattedText
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
@@ -81,9 +77,7 @@ import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showNoticeSnackbar
 import aktual.core.ui.showWarningSnackbar
-import aktual.core.ui.tabular
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -93,7 +87,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -105,7 +98,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -568,35 +560,11 @@ internal fun DetailCard(content: @Composable ColumnScope.() -> Unit) =
     content = content,
   )
 
-@Composable
-internal fun BalanceAfter(balance: Amount, modifier: Modifier = Modifier) =
-  CardRow(
-    modifier = modifier.fillMaxWidth(),
-    shape = RounderCardShape,
-    contentPadding = BalancePadding,
-    verticalAlignment = CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Text(
-      text = Strings.transactionBalanceAfter,
-      fontSize = FieldLabelSize,
-      color = colors.textTertiary,
-    )
-    Text(
-      text = balance.formattedText(),
-      fontSize = ValueSize,
-      fontWeight = SemiBold,
-      color = balance.color(),
-      style = LocalTextStyle.current.tabular(),
-    )
-  }
-
 internal val CardInset = 16.dp
 internal val CardSpacing = 12.dp
 internal val HeroAmountSize = textSizes.hero
 internal val HeroAmountTracking = letterSpacings.tight
 internal val ValueSize = textSizes.mediumPlus
-private val BalancePadding = PaddingValues(horizontal = Dimens.Huge, vertical = Dimens.VeryLarge)
 internal val SplitHeaderPadding = PaddingValues(start = 4.dp, bottom = 8.dp)
 internal val SplitHeaderSize = textSizes.smallPlus
 
@@ -672,6 +640,9 @@ private val PREVIEW_SPLIT_FORM =
       splitRemaining = TRANSACTION_SPLIT_UNBALANCED.splitRemaining,
     )
 
+private val PREVIEW_BALANCES =
+  TransactionBalances(before = Amount(795.09), after = Amount(-94.91), today = Amount(405.09))
+
 private val PREVIEW_NEW =
   TransactionForm(
     draft =
@@ -717,7 +688,10 @@ private class EditTransactionStateProvider :
         previewForm(TRANSACTION_TRANSFER.copy(notes = null), reconciled = true),
       ),
     "Off budget" to
-      previewLoaded(TRANSACTION_OFF_BUDGET, previewForm(TRANSACTION_OFF_BUDGET, cleared = false)),
+      previewLoaded(
+        TRANSACTION_OFF_BUDGET,
+        previewForm(TRANSACTION_OFF_BUDGET, cleared = false).copy(balances = PREVIEW_BALANCES),
+      ),
     "Unbalanced split" to previewLoaded(TRANSACTION_SPLIT_UNBALANCED, PREVIEW_SPLIT_FORM),
     "Create" to
       EditTransactionState.Loaded(

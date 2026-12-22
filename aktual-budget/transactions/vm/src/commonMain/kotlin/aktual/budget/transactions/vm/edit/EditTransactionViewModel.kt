@@ -12,6 +12,7 @@ import aktual.budget.rules.domain.RuleTransaction
 import aktual.budget.schedules.domain.Schedule
 import aktual.budget.tags.domain.TagLabel
 import aktual.budget.transactions.domain.LoadedTransaction
+import aktual.budget.transactions.domain.OtherBalances
 import aktual.budget.transactions.domain.SplitPart
 import aktual.budget.transactions.domain.TransactionDraft
 import aktual.budget.transactions.domain.TransactionField
@@ -144,20 +145,22 @@ internal constructor(
       }
       .stateIn(viewModelScope, Eagerly, MonthBalances(month = null, balances = emptyMap()))
 
-  // The account's balance before a saved transaction, where its draft puts it. Worked out again
-  // when the draft moves to another account or date
-  private val balanceBefore: StateFlow<BalanceBefore?> =
-    combine(mutableDraft, mutableSaved) { draft, saved -> saved?.position(draft ?: saved.draft) }
+  // The account's balances without the transaction, where its draft puts it. Worked out again when
+  // the draft moves to another account or date
+  private val otherBalances: StateFlow<BalancesAt?> =
+    combine(mutableDraft, mutableSaved) { draft, saved ->
+        (draft ?: saved?.draft)?.let { position(it, saved) }
+      }
       .distinctUntilChanged()
       .flatMapLatest { position ->
         position?.let { pos ->
-          loader.observeBalanceBefore(pos.id, pos.account, pos.date).map { amount ->
-            BalanceBefore(pos, amount)
+          loader.observeBalances(pos.id, pos.account, pos.date).map { balances ->
+            BalancesAt(pos, balances)
           }
         } ?: flowOf(null)
       }
       .stateInCatching(viewModelScope, null) { e ->
-        log.w(e) { "Failed loading balance of $target" }
+        log.w(e) { "Failed loading balances of $target" }
       }
 
   // Followed, so a tag created from the notes is offered straight away
@@ -224,7 +227,7 @@ internal constructor(
       val scheduleOptions by schedules.collectAsState()
       val location by mutableLocation.collectAsState()
       val syncDates by syncTransferDate.collectAsState()
-      val before by balanceBefore.collectAsState()
+      val others by otherBalances.collectAsState()
       val changedElsewhere =
         when {
           isGone -> ChangedElsewhere.Deleted
@@ -244,7 +247,7 @@ internal constructor(
         changedElsewhere = changedElsewhere,
         location = location,
         syncTransferDate = syncDates,
-        balanceBefore = before,
+        otherBalances = others,
       )
     }
 
@@ -277,7 +280,7 @@ internal constructor(
     changedElsewhere: ChangedElsewhere?,
     location: LocationSearch,
     syncTransferDate: Boolean,
-    balanceBefore: BalanceBefore?,
+    otherBalances: BalancesAt?,
   ): EditTransactionState {
     if (failure != null) return failure
     // A draft stays open when its transaction's deleted elsewhere, so it isn't lost
@@ -295,7 +298,7 @@ internal constructor(
           saved = saved,
           location = location,
           syncTransferDate = syncTransferDate,
-          balanceBefore = balanceBefore,
+          otherBalances = otherBalances,
         )
       }
     return when (target) {
@@ -348,7 +351,7 @@ internal constructor(
     saved: Saved?,
     location: LocationSearch,
     syncTransferDate: Boolean,
-    balanceBefore: BalanceBefore?,
+    otherBalances: BalancesAt?,
   ): TransactionForm {
     val fields = draft.fields
     val transaction = saved?.details?.transaction
@@ -389,21 +392,38 @@ internal constructor(
       locationAction = locationAction(fields.payee, entities),
       isLocating = location.isWorking,
       syncTransferDate = syncTransferDate.takeIf { saved != null && draft.hasTransfer(entities) },
-      balanceAfter = saved?.balanceAfter(draft, balanceBefore),
+      balances = balances(draft, saved, otherBalances),
+      amountChange = saved?.let { fields.amount - it.fields.amount },
     )
   }
 
   // Falls back to the saved balance while the draft's account and date are the saved ones, so it
   // shows before the first query's back
-  private fun Saved.balanceAfter(draft: TransactionDraft, before: BalanceBefore?): Amount? {
-    val drafted = position(draft) ?: return null
+  private fun balances(
+    draft: TransactionDraft,
+    saved: Saved?,
+    others: BalancesAt?,
+  ): TransactionBalances? {
+    val position = position(draft, saved) ?: return null
     val amount = draft.fields.amount
-    return when {
-      before != null && before.position == drafted -> before.amount + amount
-      drafted == position(this.draft) ->
-        details.transaction.balance?.let { it - fields.amount + amount }
-      else -> null
+    if (others != null && others.position == position) {
+      val [before, today] = others.balances
+      return TransactionBalances(
+        before = before,
+        after = before + amount,
+        today = today?.takeIf { it != before }?.plus(amount),
+      )
     }
+    if (saved == null || position != position(saved.draft, saved)) return null
+    val before = saved.details.transaction.balance?.minus(saved.fields.amount) ?: return null
+    return TransactionBalances(before = before, after = before + amount)
+  }
+
+  // Null until a saved transaction's loaded, even if its draft's been restored
+  private fun position(draft: TransactionDraft, saved: Saved?): BalancePosition? {
+    if (target is Existing && saved == null) return null
+    val account = draft.fields.account ?: return null
+    return BalancePosition(saved?.details?.transaction?.id, account, draft.fields.date)
   }
 
   private fun TransactionDraft.hasTransfer(entities: EditorEntities): Boolean =
@@ -893,21 +913,16 @@ internal constructor(
   private data class Saved(val details: TransactionDetails, val draft: TransactionDraft) {
     val fields: TransactionFields
       get() = draft.fields
-
-    fun position(draft: TransactionDraft): BalancePosition? {
-      val account = draft.fields.account ?: return null
-      return BalancePosition(details.transaction.id, account, draft.fields.date)
-    }
   }
 
-  // Where a saved transaction would sit among its account's
+  // Where a transaction would sit among its account's. A new one has no ID
   private data class BalancePosition(
-    val id: TransactionId,
+    val id: TransactionId?,
     val account: AccountId,
     val date: LocalDate,
   )
 
-  private data class BalanceBefore(val position: BalancePosition, val amount: Amount)
+  private data class BalancesAt(val position: BalancePosition, val balances: OtherBalances)
 
   private companion object {
     const val TAG = "EditTransactionViewModel"

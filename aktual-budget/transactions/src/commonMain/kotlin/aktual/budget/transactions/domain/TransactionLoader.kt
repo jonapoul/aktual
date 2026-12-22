@@ -36,6 +36,10 @@ data class LoadedTransaction(
     get() = TransactionDraft(fields, parts)
 }
 
+// What an account's other transactions add up to: the ones before a transaction, and all of them up
+// to today. There's no balance today for a transaction that's dated after it
+data class OtherBalances(val before: Amount, val today: Amount?)
+
 /**
  * Loads one transaction for its detail screen. As upstream's TransactionEdit, which loads it with
  * splits: 'grouped', a split child loads as its whole split.
@@ -47,7 +51,8 @@ interface TransactionLoader {
   // Reloads whenever a table behind the transactions view changes, starting with the current state
   fun observe(id: TransactionId): Flow<LoadedTransaction?>
 
-  // The account's balance before the transaction, as if it were moved to this account and date,
-  // following changes to the transactions
-  fun observeBalanceBefore(id: TransactionId, account: AccountId, date: LocalDate): Flow<Amount>
+  // The account's balances without the transaction, as if it were moved to this account and date,
+  // following changes to the transactions. A new transaction has no ID, and goes after the others
+  // on its date
+  fun observeBalances(id: TransactionId?, account: AccountId, date: LocalDate): Flow<OtherBalances>
 }

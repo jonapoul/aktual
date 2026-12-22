@@ -64,13 +64,24 @@ data class TransactionForm(
   // Whether a date edit also moves the other side of its transfers. Null unless it's a saved
   // transfer, or has a part that is
   val syncTransferDate: Boolean? = null,
-  // The account's balance after the transaction as it's drafted. Null for a new transaction, or
-  // while it's worked out for a different account or date
-  val balanceAfter: Amount? = null,
+  // The account's balances around the transaction as it's drafted. Null without an account, or
+  // while they're worked out for a different account or date
+  val balances: TransactionBalances? = null,
+  // How far the draft's amount is from what's saved. Null for a new transaction
+  val amountChange: Amount? = null,
 ) {
   val isSplit: Boolean
     get() = parts.isNotEmpty()
 }
+
+@Immutable
+data class TransactionBalances(
+  val before: Amount,
+  val after: Amount,
+  // Counts any later transactions up to today. Null if that's the same as after, or the transaction
+  // is dated after today
+  val today: Amount? = null,
+)
 
 @Immutable
 data class SplitPartForm(

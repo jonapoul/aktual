@@ -36,6 +36,7 @@ import aktual.core.ui.limitContentWidth
 import aktual.core.ui.stringLong
 import aktual.core.ui.switch
 import aktual.core.ui.tabular
+import aktual.core.ui.toggleSign
 import aktual.core.ui.verticalScrollWithBar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -93,6 +94,7 @@ import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.collectLatest
 
 // Keeps the rows from stretching across a wide window
 private fun Modifier.centredForm(): Modifier =
@@ -128,7 +130,8 @@ internal fun EditTransactionForm(
   val draft = form.draft
   val amountText = fieldState.amountText
   val isTyping = fieldState.isTypingAmount
-  val isTypingTotal = isTyping && fieldState.active?.part == null
+  val isTypingTotal = fieldState.active == ActiveField(EditField.Amount)
+  val isTypingBalance = fieldState.balanceField != null
 
   // Typed amounts are unsigned, and pick up their sign from the expense/income toggle. Zero has no
   // sign of its own, so the toggle is remembered for it
@@ -137,11 +140,14 @@ internal fun EditTransactionForm(
 
   TypedAmountEffect(fieldState = fieldState, isIncome = isIncome, onAction = onAction)
   RetypeAmountEffect(form = form, fieldState = fieldState, isIncome = isIncome)
-  if (isTypingTotal) {
+  TypedBalanceEffect(form = form, fieldState = fieldState, onAction = onAction)
+  RetypeBalanceEffect(form = form, fieldState = fieldState)
+  if (isTypingTotal || isTypingBalance) {
     DisposableEffect(Unit) { onDispose { onAction(CommitAmount) } }
   }
 
   var keypadHeight by remember { mutableStateOf(0.dp) }
+  if (isTypingBalance) ScrollToEndEffect(scrollState)
   val typeTotal = { fieldState.selectAmount(draft.amount.toInputText()) }
 
   Column(modifier = modifier.fillMaxSize()) {
@@ -217,7 +223,14 @@ internal fun EditTransactionForm(
           )
         }
 
-        form.balanceAfter?.let { BalanceAfter(it) }
+        form.balances?.let { balances ->
+          BalancesCard(
+            balances = balances,
+            form = form,
+            fieldState = fieldState,
+            isIncome = isIncome,
+          )
+        }
       }
 
       // Leaves room to scroll the fields clear of the keypad, or of the FABs
@@ -234,11 +247,19 @@ internal fun EditTransactionForm(
       state = amountText,
       canFinish = amountText.isValidAmount(),
       onDone = { fieldState.close() },
-      onPaste = { fieldState.pasteAmount(it, fieldState.active?.part) },
+      onToggleSign = if (isTypingBalance) amountText::toggleSign else null,
+      onPaste = fieldState::paste,
       onHeightChange = { keypadHeight = it },
     )
   }
 }
+
+// The balances are the last thing in the form, so this keeps them just above the keypad
+@Composable
+private fun ScrollToEndEffect(scrollState: ScrollState) =
+  LaunchedEffect(scrollState) {
+    snapshotFlow { scrollState.maxValue }.collectLatest { scrollState.animateScrollTo(it) }
+  }
 
 // Sends each amount typed to whichever amount is being edited, the transaction's or a part's
 @Composable
@@ -715,7 +736,7 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
     Switch(checked = checked, onCheckedChange = null, colors = colors.switch())
   }
 
-private fun DrawScope.underline(color: Color, width: Float) =
+internal fun DrawScope.underline(color: Color, width: Float) =
   drawLine(
     color = color,
     start = Offset(x = 0f, y = size.height),
@@ -723,7 +744,7 @@ private fun DrawScope.underline(color: Color, width: Float) =
     strokeWidth = width,
   )
 
-private fun Amount.abs(): Amount = if (this < Zero) -this else this
+internal fun Amount.abs(): Amount = if (this < Zero) -this else this
 
 private fun Amount.signed(isIncome: Boolean): Amount = if (isIncome) abs() else -abs()
 
@@ -734,12 +755,12 @@ private val AmountPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, 
 private val AmountSpacing = 12.dp
 private val ToggleWidth = 200.dp
 private val ToggleTextSize = textSizes.smallPlus
-private val UnderlineWidth = 2.dp
+internal val UnderlineWidth = 2.dp
 private val UnderlinePadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 4.dp)
 internal val CursorGap = 2.dp
 internal val CursorWidth = 2.dp
 private val CursorHeight = 40.dp
-private val FieldRowHeight = 48.dp
+internal val FieldRowHeight = 48.dp
 private val FieldRowPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 private val LocationButtonSize = 32.dp
 private val LocationIconSize = 20.dp

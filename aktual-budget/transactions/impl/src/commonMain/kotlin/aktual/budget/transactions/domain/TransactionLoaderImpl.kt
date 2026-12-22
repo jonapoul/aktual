@@ -5,6 +5,7 @@ import aktual.budget.db.dao.TransactionRow
 import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.TransactionId
+import aktual.core.utils.Calendar
 import aktual.di.BudgetScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -15,7 +16,10 @@ import kotlinx.datetime.LocalDate
 
 @Inject
 @ContributesBinding(BudgetScope::class)
-class TransactionLoaderImpl(private val transactionDao: TransactionDao) : TransactionLoader {
+class TransactionLoaderImpl(
+  private val transactionDao: TransactionDao,
+  private val calendar: Calendar,
+) : TransactionLoader {
   override suspend fun load(id: TransactionId): LoadedTransaction? {
     val opened = transactionDao.detail(id) ?: return null
     val detail = opened.parent?.let { transactionDao.detail(it) } ?: opened
@@ -53,13 +57,29 @@ class TransactionLoaderImpl(private val transactionDao: TransactionDao) : Transa
   override fun observe(id: TransactionId): Flow<LoadedTransaction?> =
     transactionDao.observeChanges().map { load(id) }.distinctUntilChanged()
 
-  override fun observeBalanceBefore(
-    id: TransactionId,
+  override fun observeBalances(
+    id: TransactionId?,
     account: AccountId,
     date: LocalDate,
-  ): Flow<Amount> =
-    transactionDao
-      .observeChanges()
-      .map { Amount(transactionDao.balanceBeforeAt(id, account, date)) }
-      .distinctUntilChanged()
+  ): Flow<OtherBalances> =
+    transactionDao.observeChanges().map { balances(id, account, date) }.distinctUntilChanged()
+
+  private suspend fun balances(
+    id: TransactionId?,
+    account: AccountId,
+    date: LocalDate,
+  ): OtherBalances {
+    val before =
+      if (id == null) {
+        transactionDao.balanceUpTo(account, date, except = null)
+      } else {
+        transactionDao.balanceBeforeAt(id, account, date)
+      }
+    val today = calendar.today()
+    return OtherBalances(
+      before = Amount(before),
+      today =
+        if (date > today) null else Amount(transactionDao.balanceUpTo(account, today, except = id)),
+    )
+  }
 }

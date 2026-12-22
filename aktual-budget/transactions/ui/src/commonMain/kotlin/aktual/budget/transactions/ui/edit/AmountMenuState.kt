@@ -57,7 +57,12 @@ internal fun Modifier.selectionHighlight(show: Boolean, color: Color): Modifier 
 
 // Anchored to the amount it's placed in
 @Composable
-internal fun AmountMenu(menu: AmountMenuState, copyText: String, onPaste: (String) -> Unit) {
+internal fun AmountMenu(
+  menu: AmountMenuState,
+  copyText: String,
+  // Null for one that can't be changed
+  onPaste: ((String) -> Unit)?,
+) {
   val clipboard = LocalClipboard.current
   val scope = rememberCoroutineScope()
   AktualDropdownMenu(expanded = menu.isExpanded, onDismissRequest = { menu.isExpanded = false }) {
@@ -69,12 +74,14 @@ internal fun AmountMenu(menu: AmountMenuState, copyText: String, onPaste: (Strin
         scope.launch { clipboard.setClipEntry(plainTextClipEntry(copyText)) }
       },
     )
-    AktualDropdownMenuItem(
-      text = Strings.inputPaste,
-      onClick = {
-        menu.isExpanded = false
-        scope.launch { clipboard.getClipEntry()?.plainText()?.let(onPaste) }
-      },
-    )
+    if (onPaste != null) {
+      AktualDropdownMenuItem(
+        text = Strings.inputPaste,
+        onClick = {
+          menu.isExpanded = false
+          scope.launch { clipboard.getClipEntry()?.plainText()?.let(onPaste) }
+        },
+      )
+    }
   }
 }
