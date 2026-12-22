@@ -1,8 +1,15 @@
 <resources>
 
-  <style name="Theme.Aktual" parent="Theme.Material3.DayNight.NoActionBar" />
+  <style name="Theme.Aktual" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Android draws these on the blank app switcher card, and they default to the primary colour -->
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
 
   <style name="Theme.Aktual.SplashScreen" parent="Theme.SplashScreen">
+    <!-- Needed here too, since the switch to Theme.Aktual only replaces bar colours that aren't transparent -->
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
     <item name="windowSplashScreenBackground">#ff7b2ff7</item>
     <item name="windowSplashScreenIconBackgroundColor">#ff7b2ff7</item>
     <item name="windowSplashScreenAnimatedIcon">@mipmap/splash_icon</item>

@@ -1,6 +1,9 @@
 <resources>
 
   <style name="Theme.Aktual" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Android draws these on the blank app switcher card, and they default to the primary colour -->
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
     <!-- Requires API 29 -->
     <item name="android:enforceNavigationBarContrast">false</item>
   </style>
