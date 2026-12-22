@@ -6,6 +6,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
 import aktual.budget.model.TransactionId
+import aktual.test.TestCalendar
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
@@ -165,7 +166,7 @@ internal class TransactionLoaderTest {
     writer.write { insert(NewTransaction(account = OTHER, date = DATE, amount = Amount(4000))) }
 
     suspend fun before(id: TransactionId, account: AccountId, date: LocalDate) =
-      loader().observeBalanceBefore(id, account, date).first()
+      loader().observeBalances(id, account, date).first().before
 
     assertThat(before(middle, ACCOUNT, DATE)).isEqualTo(Amount(100))
     assertThat(before(newer, ACCOUNT, DATE)).isEqualTo(Amount(120))
@@ -173,6 +174,28 @@ internal class TransactionLoaderTest {
     assertThat(before(newer, ACCOUNT, LocalDate(2026, 9, 1))).isEqualTo(Amount(0))
     assertThat(before(older, ACCOUNT, LocalDate(2026, 12, 1))).isEqualTo(Amount(23))
     assertThat(before(older, OTHER, LocalDate(2026, 12, 1))).isEqualTo(Amount(4000))
+  }
+
+  @Test
+  fun `Balance today counts later transactions, but not future ones`() = runWriterTest {
+    insertAccount(ACCOUNT)
+    val growth = writer.write {
+      insert(NewTransaction(account = ACCOUNT, date = LocalDate(2026, 9, 1), amount = Amount(500)))
+      val id = insert(NewTransaction(account = ACCOUNT, date = DATE, amount = Amount(50)))
+      insert(NewTransaction(account = ACCOUNT, date = TODAY, amount = Amount(20)))
+      insert(NewTransaction(account = ACCOUNT, date = TOMORROW, amount = Amount(3)))
+      id
+    }
+
+    suspend fun balances(id: TransactionId?, date: LocalDate) =
+      loader().observeBalances(id, ACCOUNT, date).first()
+
+    assertThat(balances(growth, DATE)).isEqualTo(OtherBalances(Amount(500), today = Amount(520)))
+    assertThat(balances(growth, TODAY).today).isEqualTo(Amount(520))
+    assertThat(balances(growth, TOMORROW).today).isNull()
+    // A new transaction goes after the ones already on its date
+    assertThat(balances(null, DATE)).isEqualTo(OtherBalances(Amount(550), today = Amount(570)))
+    assertThat(balances(null, TOMORROW)).isEqualTo(OtherBalances(Amount(573), today = null))
   }
 
   @Test
@@ -201,7 +224,7 @@ internal class TransactionLoaderTest {
     }
   }
 
-  private fun WriterTestScope.loader() = TransactionLoaderImpl(transactionDao)
+  private fun WriterTestScope.loader() = TransactionLoaderImpl(transactionDao, TestCalendar(TODAY))
 
   // A parent and its two parts, newest part first as childrenOf() orders them
   private suspend fun WriterTestScope.insertSplit(): Pair<TransactionId, List<TransactionId>> {
@@ -245,5 +268,7 @@ internal class TransactionLoaderTest {
     val GROCERIES = CategoryId("groceries")
     val HOUSEHOLD = CategoryId("household")
     val DATE = LocalDate(2026, 9, 15)
+    val TODAY = LocalDate(2026, 9, 20)
+    val TOMORROW = LocalDate(2026, 9, 21)
   }
 }

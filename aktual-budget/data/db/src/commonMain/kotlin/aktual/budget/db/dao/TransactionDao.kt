@@ -254,6 +254,12 @@ class TransactionDao(database: BudgetDatabase) {
       balanceBeforeAt(id, account, date).awaitAsOne()
     }
 
+  // The account's balance at the end of this date, without one of its transactions
+  suspend fun balanceUpTo(account: AccountId, date: LocalDate, except: TransactionId?): Long =
+    queries.withResult {
+      balanceUpTo(account, except, date).awaitAsOne()
+    }
+
   suspend fun getIdsAndNotes(): List<TransactionNotes> = queries.withResult {
     getIdsAndNotes(::transactionNotes).awaitAsList()
   }

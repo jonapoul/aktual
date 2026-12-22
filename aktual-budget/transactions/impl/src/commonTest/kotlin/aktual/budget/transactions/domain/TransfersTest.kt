@@ -6,6 +6,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
 import aktual.budget.model.PayeeId
 import aktual.budget.model.TransactionId
+import aktual.test.TestCalendar
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.hasSize
@@ -295,7 +296,7 @@ internal class TransfersTest {
   @Test
   fun `A reconciled other side is reported when loading`() = runWriterTest {
     val payees = prepareDatabase()
-    val loader = TransactionLoaderImpl(transactionDao)
+    val loader = TransactionLoaderImpl(transactionDao, TestCalendar(DATE))
     val id =
       insert(NewTransaction(account = ONE, date = DATE, amount = Amount(5000), payee = payees.two))
     assertThat(loader.load(id)).isNotNull().prop(LoadedTransaction::hasReconciledTransfer).isFalse()
@@ -309,7 +310,7 @@ internal class TransfersTest {
   @Test
   fun `A reconciled other side of a split's part is reported on the split`() = runWriterTest {
     val payees = prepareDatabase()
-    val loader = TransactionLoaderImpl(transactionDao)
+    val loader = TransactionLoaderImpl(transactionDao, TestCalendar(DATE))
     val parent = insert(NewTransaction(account = ONE, date = DATE, isParent = true))
     val child =
       insert(NewTransaction(account = ONE, date = DATE, payee = payees.two, parentId = parent))

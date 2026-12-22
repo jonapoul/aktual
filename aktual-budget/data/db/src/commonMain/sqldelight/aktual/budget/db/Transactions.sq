@@ -521,6 +521,16 @@ SELECT IFNULL(SUM(vt.amount), 0)
       ))
     );
 
+-- The account's balance at the end of :date without the transaction :except, if there is one. Split
+-- children are skipped, as in balanceFromOffset
+balanceUpTo:
+SELECT IFNULL(SUM(vt.amount), 0)
+  FROM v_transactions_internal_alive AS vt
+  WHERE vt.account = :account AND
+    vt.id IS NOT :except AND
+    IFNULL(vt.is_child, 0) = 0 AND
+    vt.date <= :date;
+
 -- The live children of these split parents, in the order they were entered. As with getChildIds,
 -- parent_id comes from the table since SQLDelight can't type the view's
 getChildrenOf:

@@ -2265,7 +2265,13 @@
   <string name="transaction_split_choose_category">Choose category</string>
   <string name="transaction_split_add_payee">Add payee</string>
   <string name="transaction_split_add_note">Add note</string>
+  <string name="transaction_balance_before">Balance before</string>
   <string name="transaction_balance_after">Balance after</string>
+  <string name="transaction_balance_after_copy">Copy balance after</string>
+  <string name="transaction_balance_today">Balance today</string>
+  <string name="transaction_balance_today_copy">Copy balance today</string>
+  <string name="transaction_balance_sets_income">Sets income to</string>
+  <string name="transaction_balance_sets_expense">Sets expense to</string>
   <string name="transaction_more">More</string>
   <string name="transaction_revert">Undo changes</string>
   <string name="transaction_notes_placeholder">Add a note (optional)</string>

@@ -165,6 +165,8 @@ internal fun EditTransactionSheet(
       }
 
     EditField.Amount,
+    BalanceAfter,
+    BalanceToday,
     null -> Unit
   }
 }
@@ -212,7 +214,9 @@ private fun PartSheet(
     EditField.Amount,
     Account,
     Date,
-    ScheduleLink -> Unit
+    ScheduleLink,
+    BalanceAfter,
+    BalanceToday -> Unit
   }
 
 // As upstream's payee picker: "None" is only offered when there's a payee to remove, typing a

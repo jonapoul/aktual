@@ -119,7 +119,10 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit.Companion.DAY
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -540,27 +543,76 @@ class EditTransactionViewModelTest {
       val viewModel = createViewModel(scope, id = "t")
 
       viewModel.state.test {
-        assertThat(awaitEdit().balanceAfter).isEqualTo(Amount(110.0))
+        assertThat(awaitEdit().balances?.after).isEqualTo(Amount(110.0))
 
         viewModel.setAmount(Amount(50.0))
-        assertThat(awaitEditUntil { it.draft.amount == Amount(50.0) }.balanceAfter)
+        assertThat(awaitEditUntil { it.draft.amount == Amount(50.0) }.balances?.after)
           .isEqualTo(Amount(60.0))
 
         viewModel.setDate(LocalDate(2024, 12, 1))
-        assertThat(awaitEditUntil { it.balanceAfter == Amount(50.0) }.draft.date)
+        assertThat(awaitEditUntil { it.balances?.after == Amount(50.0) }.draft.date)
           .isEqualTo(LocalDate(2024, 12, 1))
 
         viewModel.setAccount(AccountId("b"))
-        assertThat(awaitEditUntil { it.draft.account == AccountId("b") && it.balanceAfter != null })
-          .prop(TransactionForm::balanceAfter)
+        assertThat(awaitEditUntil { it.draft.account == AccountId("b") && it.balances != null })
+          .transform { it.balances?.after }
           .isEqualTo(Amount(50.0))
 
         viewModel.setDate(DATE_1)
-        assertThat(awaitEditUntil { it.balanceAfter == Amount(1050.0) }.draft.date)
+        assertThat(awaitEditUntil { it.balances?.after == Amount(1050.0) }.draft.date)
           .isEqualTo(DATE_1)
         cancelAndIgnoreRemainingEvents()
       }
     }
+
+  @Test
+  fun `The balance today counts later transactions`() = runDatabaseTest { scope ->
+    insertEntities()
+    val dao = TransactionDao(this)
+    val today = TODAY
+    dao.insertTransaction("old", "a", "a", "a", date = today.minus(2, DAY), amount = 5000.0)
+    dao.insertTransaction("t", "a", "a", "a", date = today.minus(1, DAY), amount = 50.0)
+    dao.insertTransaction("new", "a", "a", "a", date = today, amount = 200.0)
+    dao.insertTransaction("future", "a", "a", "a", date = today.plus(1, DAY), amount = 9.0)
+    val viewModel = createViewModel(scope, id = "t")
+
+    viewModel.state.test {
+      val edit = awaitEditUntil { it.balances?.today != null }
+      assertThat(edit.balances)
+        .isEqualTo(TransactionBalances(Amount(5000.0), Amount(5050.0), Amount(5250.0)))
+      assertThat(edit.amountChange).isEqualTo(Zero)
+
+      viewModel.setAmount(Amount(110.0))
+      val changed = awaitEditUntil { it.draft.amount == Amount(110.0) }
+      assertThat(changed.balances)
+        .isEqualTo(TransactionBalances(Amount(5000.0), Amount(5110.0), Amount(5310.0)))
+      assertThat(changed.amountChange).isEqualTo(Amount(60.0))
+
+      // Dated after today, it isn't part of today's balance
+      val tomorrow = today.plus(1, DAY)
+      viewModel.setDate(tomorrow)
+      assertThat(awaitEditUntil { it.draft.date == tomorrow && it.balances != null })
+        .transform { it.balances?.today }
+        .isNull()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `A new transaction shows the balances of its account`() = runDatabaseTest { scope ->
+    insertEntities()
+    TransactionDao(this)
+      .insertTransaction("t", "a", "a", "a", date = LocalDate(2025, 1, 1), amount = 100.0)
+    val viewModel = createViewModel(scope, target = NEW_TARGET)
+
+    viewModel.state.test {
+      var form = awaitCreate()
+      while (form.balances == null) form = awaitCreate()
+      assertThat(form.balances).isEqualTo(TransactionBalances(Amount(100.0), Amount(100.0)))
+      assertThat(form.amountChange).isNull()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
 
   @Test
   fun `Saving writes the changed fields and leaves nothing unsaved`() = runDatabaseTest { scope ->
@@ -2211,7 +2263,7 @@ class EditTransactionViewModelTest {
     return EditTransactionViewModel(
       target = target,
       savedState = savedState,
-      loader = TransactionLoaderImpl(transactionDao),
+      loader = TransactionLoaderImpl(transactionDao, TestCalendar(TODAY)),
       entitiesLoader =
         EditorEntitiesLoader(
           accountDao = accountDao,
