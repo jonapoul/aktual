@@ -63,7 +63,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -237,6 +239,14 @@ internal constructor(
     } else {
       MutableStateFlow(null)
     }
+
+  // Shown in place of the balance on a filtered or searched list. Null on any other
+  val total: StateFlow<Amount?> =
+    combine(activeSearch, hideReconciled, ::Pair)
+      .flatMapLatest { [search, hideReconciled] ->
+        if (hasBalance(search)) flowOf(null) else observeTotal(search, hideReconciled)
+      }
+      .stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), initialValue = null)
 
   // A tag list shows the matching parts of each split, with nothing to toggle
   val splitsPinnedOpen: Boolean = spec.tagSpec is SpecificTag
@@ -470,6 +480,13 @@ internal constructor(
   }
 
   private fun hasBalance(search: TransactionSearch?) = spec.isAccountList && search == null
+
+  private fun observeTotal(search: TransactionSearch?, hideReconciled: Boolean): Flow<Amount?> =
+    loader.observeChanges().mapLatest {
+      runSuspendCatching { loader.total(spec, hideReconciled, search) }
+        .onFailure { e -> log.w(TAG, e) { "Failed loading total" } }
+        .getOrNull()
+    }
 
   private fun buildPagingSource(search: TransactionSearch?) =
     loader.pagingSource(spec, hideReconciled.value, search).also { currentPagingSource = it }

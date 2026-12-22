@@ -57,11 +57,11 @@ class TransactionMatcherImpl(private val transactionDao: TransactionDao) : Trans
       !(hideReconciled && row.reconciled == true) && matcher.matches(row.toFilterRow())
     }
     val [children, topLevel] = matching.partition { it.is_child == true }
-    val ids = topLevel.mapTo(mutableSetOf()) { it.id }
-    children.mapNotNullTo(ids) { it.parent_id }
+    val parents = buildMap { children.forEach { row -> row.parent_id?.let { put(row.id, it) } } }
+    val ids = topLevel.mapTo(mutableSetOf()) { it.id } + parents.values
     return SearchMatches(
       ids = rows.filter { it.is_child != true && it.id in ids }.map { it.id },
-      children = children.mapTo(mutableSetOf()) { it.id },
+      children = parents,
     )
   }
 

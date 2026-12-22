@@ -37,6 +37,7 @@ private val ExtraHeight = 28.dp
 internal fun BalanceStrip(
   balance: Amount?,
   modifier: Modifier = Modifier,
+  label: String = Strings.commonBalance,
   clearedBalances: ClearedBalances? = null,
 ) =
   Column(modifier = modifier.fillMaxWidth().background(colors.background)) {
@@ -49,7 +50,7 @@ internal fun BalanceStrip(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Text(
-        text = Strings.commonBalance,
+        text = label,
         fontSize = textSizes.smallPlus,
         color = colors.textSecondary,
       )
@@ -103,6 +104,11 @@ private fun ExtraBalance(label: String, amount: Amount) =
 @Composable
 private fun PreviewBalanceStrip(@PreviewParameter(ColorParameters::class) colors: Colors) =
   PreviewWithColors(colors) { BalanceStrip(PREVIEW_BALANCE) }
+
+@Preview
+@Composable
+private fun PreviewBalanceStripTotal(@PreviewParameter(ColorParameters::class) colors: Colors) =
+  PreviewWithColors(colors) { BalanceStrip(PREVIEW_BALANCE, label = Strings.commonTotal) }
 
 @Preview
 @Composable
