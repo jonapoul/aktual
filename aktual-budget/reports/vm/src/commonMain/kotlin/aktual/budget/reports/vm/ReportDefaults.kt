@@ -62,12 +62,20 @@ internal fun ReportMeta.withDefaults(current: YearMonth): ReportMeta =
         timeFrame = timeFrame ?: defaultTimeFrame(current),
         granularity = granularity?.takeIf { it != Unknown } ?: Monthly,
       )
+    is SpendingReportMeta ->
+      copy(
+          conditions = conditions.orEmpty(),
+          conditionsOp = conditionsOp ?: And,
+          isLive = isLive != false,
+          mode = spendingMode,
+          averageRange = averageRange ?: Default,
+        )
+        .withResolvedMonths(current)
 
     is CustomReportMeta,
     is FormulaReportMeta,
     is MarkdownReportMeta,
     is MonteCarloReportMeta,
-    is SpendingReportMeta,
     is SummaryReportMeta,
     is UnsupportedReportMeta -> this
   }

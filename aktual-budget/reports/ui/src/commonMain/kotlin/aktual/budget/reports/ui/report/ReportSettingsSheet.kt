@@ -16,6 +16,7 @@ import aktual.budget.reports.vm.NetWorthReportMeta
 import aktual.budget.reports.vm.QueryEditorData
 import aktual.budget.reports.vm.ReportMeta
 import aktual.budget.reports.vm.SankeyReportMeta
+import aktual.budget.reports.vm.SpendingReportMeta
 import aktual.budget.reports.vm.SummaryChartType
 import aktual.budget.reports.vm.SummaryReportMeta
 import aktual.budget.reports.vm.allTimeDivisor
@@ -78,6 +79,9 @@ internal fun ReportMeta.settingsSheet(): SettingsSheet? =
     }
     is BalanceForecastReportMeta -> { data, onEdit, onDismiss ->
       BalanceForecastSettings(this, data, onEdit.typed(), onDismiss)
+    }
+    is SpendingReportMeta -> { data, onEdit, onDismiss ->
+      SpendingSettings(this, data, onEdit.typed(), onDismiss)
     }
     else -> null
   }

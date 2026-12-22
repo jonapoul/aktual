@@ -76,6 +76,29 @@ class ReportDefaultsTest {
   }
 
   @Test
+  fun `Spending defaults to this month against last month, live`() {
+    assertThat(SpendingReportMeta(mode = Unknown).withDefaults(CURRENT))
+      .isEqualTo(
+        SpendingReportMeta(
+          conditions = emptyList(),
+          conditionsOp = And,
+          compare = "2026-01",
+          compareTo = "2025-12",
+          isLive = true,
+          mode = SingleMonth,
+          averageRange = SpendingAverageRange.LastMonths(3),
+        ),
+      )
+  }
+
+  @Test
+  fun `Live spending average keeps the gap for single month mode`() {
+    val meta = SpendingReportMeta(mode = Average, compare = "2025-06", compareTo = "2025-03")
+    val defaults = meta.withDefaults(CURRENT) as SpendingReportMeta
+    assertThat(defaults.compare to defaults.compareTo).isEqualTo("2026-01" to "2025-10")
+  }
+
+  @Test
   fun `Saved settings are kept`() {
     val meta =
       CashFlowReportMeta(

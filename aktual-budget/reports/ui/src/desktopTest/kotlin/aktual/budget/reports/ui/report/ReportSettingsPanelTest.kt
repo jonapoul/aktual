@@ -2,6 +2,7 @@ package aktual.budget.reports.ui.report
 
 import aktual.budget.model.WidgetId
 import aktual.budget.reports.components.ChartTags
+import aktual.budget.reports.components.JUL_2025
 import aktual.budget.reports.components.PREVIEW_BUDGET_ANALYSIS_DATA
 import aktual.budget.reports.components.PREVIEW_NET_WORTH_DATA
 import aktual.budget.reports.ui.Action
@@ -9,11 +10,16 @@ import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.vm.BudgetAnalysisReportMeta
 import aktual.budget.reports.vm.NetWorthReportMeta
 import aktual.budget.reports.vm.ReportMeta
+import aktual.budget.reports.vm.SpendingAverageRange.LastMonths
+import aktual.budget.reports.vm.SpendingReportMeta
 import aktual.budget.reports.vm.TimeFrame
 import aktual.budget.reports.vm.dashboard.DashboardItem
 import aktual.budget.reports.vm.report.ReportState
 import aktual.core.ui.Tags as CoreTags
 import aktual.test.setPreviewContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -97,6 +103,36 @@ class ReportSettingsPanelTest {
     back().assertDoesNotExist()
   }
 
+  @Test
+  fun `Average spending picks its range instead of a month to compare to`() = runComposeUiTest {
+    // given
+    var state by mutableStateOf(SPENDING)
+    setPreviewContent {
+      ReportScaffold(
+        isWide = true,
+        state = state,
+        editorData = PREVIEW_QUERY_DATA,
+        onAction = { action ->
+          if (action is EditSettings) {
+            state = state.copy(draft = action.transform(state.draft))
+          }
+        },
+      )
+    }
+    onNodeWithTag(ChartTags.ChartSettings).performClick()
+    onNodeWithText("Compare to").assertExists()
+    onNodeWithText("Average range").assertDoesNotExist()
+
+    // when
+    onNodeWithText("Average").performClick()
+    onNodeWithText("Average range").performClick()
+    onNodeWithText("Last 6 months").performClick()
+
+    // then
+    assertThat(state.draft)
+      .isEqualTo(SpendingReportMeta(mode = Average, averageRange = LastMonths(6)))
+  }
+
   private fun ComposeUiTest.back() = onNodeWithTag(CoreTags.SheetBack)
 
   // Applies each edit the scaffold sent to the draft
@@ -109,6 +145,13 @@ class ReportSettingsPanelTest {
         type = NetWorth,
         item = DashboardItem(id = WidgetId("test"), x = 0, y = 0, meta = NetWorthReportMeta()),
         data = PREVIEW_NET_WORTH_DATA,
+      )
+
+    val SPENDING =
+      ReportState.Loaded(
+        type = Spending,
+        item = DashboardItem(id = WidgetId("spending"), x = 0, y = 0, meta = SpendingReportMeta()),
+        data = JUL_2025,
       )
 
     val ANALYSIS =

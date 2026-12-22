@@ -1,10 +1,12 @@
 package aktual.budget.reports.components
 
 import aktual.budget.model.Amount
+import aktual.budget.reports.vm.SpendingAverageRange
 import aktual.budget.reports.vm.SpendingComparison
 import aktual.budget.reports.vm.SpendingData
 import aktual.budget.reports.vm.SpendingDay
 import aktual.budget.reports.vm.SpendingDayNumber
+import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -209,7 +211,7 @@ private fun RegularLegend(
             mtdSpending.target.formattedString(),
           ),
           persistentListOf(
-            Strings.reportsSpendingMtd(data.comparison.string()),
+            Strings.reportsSpendingMtd(data.comparison.spentString()),
             mtdSpending.comparison.formattedString(),
           ),
         ),
@@ -230,9 +232,23 @@ private fun calculateMtdSpending(data: SpendingData): MtdSpending {
 @Composable
 private fun SpendingComparison.string() =
   when (this) {
-    Average -> Strings.reportsSpendingAverage
+    is Average -> range.label()
     Budgeted -> Strings.reportsSpendingBudgeted
     is SingleMonth -> value.stringShort()
+  }
+
+@Composable
+private fun SpendingComparison.spentString() =
+  if (this is Average) Strings.reportsSpendingAverage(range.label()) else string()
+
+// packages/desktop-client/src/components/reports/spendingAverageRange.ts
+// getSpendingAverageRangeLabel()
+@Composable
+fun SpendingAverageRange.label(): String =
+  when (this) {
+    is LastMonths -> Plurals.reportsSpendingLastMonths(months, months)
+    YearToDate -> Strings.reportsDateTypeYearToDate
+    AllTime -> Strings.reportsDateTypeAllTime
   }
 
 private const val END_DAY = 28
@@ -303,7 +319,7 @@ val JUL_2025 =
     title = "Monthly Spending",
     mode = Live,
     targetMonth = YearMonth(2025, Month.JULY),
-    comparison = Average,
+    comparison = SpendingComparison.Average(Default),
     difference = Amount(534.88),
     days =
       persistentListOf(

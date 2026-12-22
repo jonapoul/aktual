@@ -280,10 +280,7 @@ internal fun customTableHeaders(data: CustomData): ImmutableList<String> {
         listOf(Strings.reportsCustomTableDeposits, Strings.reportsCustomTablePayments)
       else -> emptyList()
     }
-  return (listOf(first) +
-      middle +
-      Strings.reportsCustomTableTotals +
-      Strings.reportsCustomTableAverage)
+  return (listOf(first) + middle + Strings.reportsCustomTableTotals + Strings.commonAverage)
     .toImmutableList()
 }
 
