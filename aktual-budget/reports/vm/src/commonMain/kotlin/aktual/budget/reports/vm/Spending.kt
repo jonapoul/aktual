@@ -14,17 +14,16 @@ import kotlinx.datetime.yearMonth
 
 // packages/desktop-client/src/components/reports/spreadsheets/spending-spreadsheet.ts
 
-internal data class SpendingMonths(val compare: YearMonth, val compareTo: YearMonth)
+data class SpendingMonths(val compare: YearMonth, val compareTo: YearMonth)
 
-internal val SpendingReportMeta.spendingMode: SpendingMode
+val SpendingReportMeta.spendingMode: SpendingMode
   get() = mode?.takeIf { it != Unknown } ?: SingleMonth
 
-internal val SpendingReportMeta.dateRangeMode: DateRangeMode
+val SpendingReportMeta.dateRangeMode: DateRangeMode
   get() = if (isLive == false) Static else Live
 
 // packages/desktop-client/src/components/reports/reportRanges.ts calculateSpendingReportTimeRange()
-internal fun SpendingReportMeta.resolveMonths(today: LocalDate): SpendingMonths {
-  val current = today.yearMonth
+fun SpendingReportMeta.resolveMonths(current: YearMonth): SpendingMonths {
   // Budget and average chart a single month, so a live report is always the current month
   if (spendingMode != SingleMonth && dateRangeMode == Live) return SpendingMonths(current, current)
 
@@ -36,8 +35,39 @@ internal fun SpendingReportMeta.resolveMonths(today: LocalDate): SpendingMonths 
       end = compareTo ?: (compare ?: current).minusMonth(),
       mode = if (dateRangeMode == Live) SlidingWindow else Static,
     )
-  val range = resolveTimeRange(timeFrame, default = null, today, latestTransaction = null)
+  val range =
+    resolveTimeRange(timeFrame, default = null, current.firstDay, latestTransaction = null)
   return SpendingMonths(range.start, range.endInclusive)
+}
+
+// Always the two months single month mode compares. Live budget and average reports only chart this
+// month, so resolving those would lose the month to compare to when switching back
+internal fun SpendingReportMeta.withResolvedMonths(current: YearMonth): SpendingReportMeta {
+  val months = copy(mode = SingleMonth).resolveMonths(current)
+  return copy(compare = months.compare.toString(), compareTo = months.compareTo.toString())
+}
+
+// Spending.tsx onToggleIsLive(). Going static keeps the month that's charted
+fun SpendingReportMeta.withDateRangeMode(
+  mode: DateRangeMode,
+  current: YearMonth,
+): SpendingReportMeta =
+  when (mode) {
+    dateRangeMode -> this
+    Live -> copy(isLive = true).withResolvedMonths(current)
+    Static -> copy(isLive = false, compare = resolveMonths(current).compare.toString())
+  }
+
+// Spending.tsx onCompareChange(): picking the month pins the report to it
+fun SpendingReportMeta.withCompare(month: YearMonth): SpendingReportMeta =
+  copy(compare = month.toString(), isLive = false)
+
+// A live report stays live, since it's the gap between the months that slides. A gap that would
+// slide the picked months somewhere else, like comparing to a future month, pins them instead
+fun SpendingReportMeta.withCompareTo(month: YearMonth, current: YearMonth): SpendingReportMeta {
+  val picked = SpendingMonths(resolveMonths(current).compare, month)
+  val edited = copy(compare = picked.compare.toString(), compareTo = month.toString())
+  return if (edited.resolveMonths(current) == picked) edited else edited.copy(isLive = false)
 }
 
 // packages/desktop-client/src/components/reports/spendingAverageRange.ts
@@ -68,6 +98,7 @@ internal data class SpendingParams(
   val dateRangeMode: DateRangeMode,
   val months: SpendingMonths,
   val mode: SpendingMode,
+  val averageRange: SpendingAverageRange,
   val averageMonths: List<YearMonth>,
   val today: LocalDate,
 )
@@ -111,7 +142,7 @@ internal fun calculateSpending(
     comparison =
       when (params.mode) {
         Budget -> SpendingComparison.Budgeted
-        Average -> SpendingComparison.Average
+        Average -> SpendingComparison.Average(params.averageRange)
         SingleMonth,
         Unknown -> SpendingComparison.SingleMonth(compareTo)
       },

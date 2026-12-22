@@ -400,7 +400,7 @@ sealed interface SpendingComparison {
 
   data object Budgeted : SpendingComparison
 
-  data object Average : SpendingComparison
+  data class Average(val range: SpendingAverageRange) : SpendingComparison
 }
 
 data class TextData(val content: String, val align: TextAlign = Left) : ChartData

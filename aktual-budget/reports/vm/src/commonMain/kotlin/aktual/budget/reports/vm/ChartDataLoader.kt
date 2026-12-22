@@ -530,7 +530,7 @@ internal class ChartDataLoader(
       .observeTransactionDateBounds()
       .flatMapLatest { bounds ->
         val today = calendar.today()
-        val months = meta.resolveMonths(today)
+        val months = meta.resolveMonths(today.yearMonth)
         val averageMonths =
           if (mode == Average) {
             meta.averageRange.resolve(months.compare, bounds.earliest?.yearMonth)
@@ -553,6 +553,7 @@ internal class ChartDataLoader(
             dateRangeMode = meta.dateRangeMode,
             months = months,
             mode = mode,
+            averageRange = meta.averageRange ?: Default,
             averageMonths = averageMonths,
             today = today,
           )

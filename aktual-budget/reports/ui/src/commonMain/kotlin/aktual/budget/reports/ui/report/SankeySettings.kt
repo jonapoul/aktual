@@ -93,7 +93,7 @@ internal fun SankeySettings(
     onDismiss = onDismiss,
   ) {
     Column {
-      SectionLabelWithHelp(Strings.reportsSankeyMode, Strings.reportsSankeyModeHelp)
+      SectionLabelWithHelp(Strings.commonMode, Strings.reportsSankeyModeHelp)
       AktualSlidingToggleButton(
         modifier = Modifier.fillMaxWidth(),
         selected = if (meta.mode == Budgeted) Budgeted else Spent,

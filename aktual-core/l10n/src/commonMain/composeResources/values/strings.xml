@@ -28,7 +28,9 @@
   <string name="common_about">About</string>
   <string name="common_settings">Settings</string>
   <string name="common_group">Group</string>
+  <string name="common_average">Average</string>
   <string name="common_budgeted">Budgeted</string>
+  <string name="common_mode">Mode</string>
   <string name="common_spent">Spent</string>
   <string name="common_amount">Amount</string>
   <string name="common_clear">Clear</string>
@@ -1602,7 +1604,6 @@
   <string name="reports_sankey_no_payee">(No payee)</string>
   <string name="reports_sankey_from">From %1$s</string>
   <string name="reports_sankey_for">For %1$s</string>
-  <string name="reports_sankey_mode">Mode</string>
   <string name="reports_sankey_mode_help">Spent shows where your money went, from the transactions in the range.\n\nBudgeted shows how you planned it, from the amounts budgeted to each category.</string>
   <string name="reports_sankey_grouping">Grouping threshold</string>
   <string name="reports_sankey_grouping_below">Group below %1$s</string>
@@ -1701,11 +1702,15 @@
 
   <string name="reports_spending_title">Monthly Spending</string>
   <string name="reports_spending_date_range">Compare %1$s to %2$s</string>
-  <string name="reports_spending_average">average</string>
+  <string name="reports_spending_average">average (%1$s)</string>
   <string name="reports_spending_budgeted">budgeted</string>
   <string name="reports_spending_mtd">Spent %1$s MTD:</string>
+  <string name="reports_spending_mode_single_month">Single month</string>
+  <string name="reports_spending_compare">Compare</string>
+  <string name="reports_spending_compare_to">Compare to</string>
+  <string name="reports_spending_average_range">Average range</string>
   <string name="reports_spending_footer_title">How are "Average" and "Spent Average MTD" calculated?</string>
-  <string name="reports_spending_footer">They are both the average cumulative spending by day for the three months before the selected "compare" month.</string>
+  <string name="reports_spending_footer">They are both the average cumulative spending by day for the selected average range before the selected "compare" month.</string>
 
   <string name="reports_text_edit">Edit text</string>
   <string name="reports_text_placeholder">Write some markdown</string>
@@ -1737,7 +1742,6 @@
   <string name="reports_custom_table_deposits">Deposits</string>
   <string name="reports_custom_table_payments">Payments</string>
   <string name="reports_custom_table_totals">Totals</string>
-  <string name="reports_custom_table_average">Average</string>
   <string name="reports_custom_table_day">Day</string>
   <string name="reports_custom_table_week">Week</string>
   <string name="reports_custom_table_month">Month</string>

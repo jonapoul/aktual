@@ -5,7 +5,6 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 class SpendingTest {
@@ -35,28 +34,28 @@ class SpendingTest {
 
   @Test
   fun `Missing months compare this month with last month`() {
-    assertThat(SpendingReportMeta().resolveMonths(TODAY))
+    assertThat(SpendingReportMeta().resolveMonths(JUNE))
       .isEqualTo(SpendingMonths(JUNE, YearMonth(2026, 5)))
   }
 
   @Test
   fun `Missing compare to defaults to the month before compare`() {
     val meta = SpendingReportMeta(compare = "2026-02", isLive = false)
-    assertThat(meta.resolveMonths(TODAY))
+    assertThat(meta.resolveMonths(JUNE))
       .isEqualTo(SpendingMonths(YearMonth(2026, 2), YearMonth(2026, 1)))
   }
 
   @Test
   fun `Live single month keeps the gap between the months`() {
     val meta = SpendingReportMeta(compare = "2025-12", compareTo = "2025-09")
-    assertThat(meta.resolveMonths(TODAY)).isEqualTo(SpendingMonths(JUNE, YearMonth(2026, 3)))
+    assertThat(meta.resolveMonths(JUNE)).isEqualTo(SpendingMonths(JUNE, YearMonth(2026, 3)))
   }
 
   @Test
   fun `Static budget and average modes keep the saved month`() {
     for (mode in listOf<SpendingMode>(Budget, Average)) {
       val meta = SpendingReportMeta(mode = mode, compare = "2026-02", isLive = false)
-      assertThat(meta.resolveMonths(TODAY).compare).isEqualTo(YearMonth(2026, 2))
+      assertThat(meta.resolveMonths(JUNE).compare).isEqualTo(YearMonth(2026, 2))
     }
   }
 
@@ -64,12 +63,47 @@ class SpendingTest {
   fun `Live budget and average modes chart this month`() {
     for (mode in listOf<SpendingMode>(Budget, Average)) {
       val meta = SpendingReportMeta(mode = mode, compare = "2026-02", compareTo = "2025-01")
-      assertThat(meta.resolveMonths(TODAY)).isEqualTo(SpendingMonths(JUNE, JUNE))
+      assertThat(meta.resolveMonths(JUNE)).isEqualTo(SpendingMonths(JUNE, JUNE))
     }
   }
 
+  @Test
+  fun `Going static keeps the charted month`() {
+    val meta = SpendingReportMeta(mode = Average, compare = "2026-02", compareTo = "2026-01")
+    assertThat(meta.withDateRangeMode(Static, JUNE))
+      .isEqualTo(meta.copy(compare = "2026-06", isLive = false))
+  }
+
+  @Test
+  fun `Going live slides the months to this month`() {
+    val meta = SpendingReportMeta(compare = "2026-02", compareTo = "2025-12", isLive = false)
+    assertThat(meta.withDateRangeMode(Live, JUNE))
+      .isEqualTo(SpendingReportMeta(compare = "2026-06", compareTo = "2026-04", isLive = true))
+  }
+
+  @Test
+  fun `Picking the compared month pins the report`() {
+    val meta = SpendingReportMeta(compare = "2026-06", compareTo = "2026-05", isLive = true)
+    assertThat(meta.withCompare(YearMonth(2026, 2)))
+      .isEqualTo(meta.copy(compare = "2026-02", isLive = false))
+  }
+
+  @Test
+  fun `Picking the month to compare to stays live`() {
+    val meta = SpendingReportMeta(compare = "2026-06", compareTo = "2026-05", isLive = true)
+    assertThat(meta.withCompareTo(YearMonth(2025, 6), JUNE))
+      .isEqualTo(meta.copy(compareTo = "2025-06"))
+  }
+
+  @Test
+  fun `Picking a future month to compare to pins the report`() {
+    val meta = SpendingReportMeta(compare = "2026-06", compareTo = "2026-05", isLive = true)
+    val edited = meta.withCompareTo(YearMonth(2026, 8), JUNE)
+    assertThat(edited).isEqualTo(meta.copy(compareTo = "2026-08", isLive = false))
+    assertThat(edited.resolveMonths(JUNE)).isEqualTo(SpendingMonths(JUNE, YearMonth(2026, 8)))
+  }
+
   private companion object {
-    val TODAY = LocalDate(2026, 6, 15)
     val JUNE = YearMonth(2026, 6)
   }
 }
