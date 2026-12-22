@@ -201,7 +201,7 @@ private val DATE_RANGE_MODES = persistentListOf<DateRangeMode>(Live, Static)
 
 private val AVERAGE_RANGES =
   (SpendingAverageRange.SupportedMonths.map(SpendingAverageRange::LastMonths) +
-      listOf(SpendingAverageRange.YearToDate, SpendingAverageRange.AllTime))
+      listOf<SpendingAverageRange>(YearToDate, AllTime))
     .toImmutableList()
 
 @Preview

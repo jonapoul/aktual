@@ -113,8 +113,9 @@ class ReportSettingsPanelTest {
         state = state,
         editorData = PREVIEW_QUERY_DATA,
         onAction = { action ->
-          if (action is Action.EditSettings)
+          if (action is EditSettings) {
             state = state.copy(draft = action.transform(state.draft))
+          }
         },
       )
     }

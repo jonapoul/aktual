@@ -319,7 +319,7 @@ val JUL_2025 =
     title = "Monthly Spending",
     mode = Live,
     targetMonth = YearMonth(2025, Month.JULY),
-    comparison = SpendingComparison.Average(SpendingAverageRange.Default),
+    comparison = SpendingComparison.Average(Default),
     difference = Amount(534.88),
     days =
       persistentListOf(

@@ -161,8 +161,7 @@ class SpendingLoaderTest {
     loader.spending(SpendingReportMeta(mode = Average)).test {
       // March, April and May
       val data = awaitItem() as SpendingData
-      assertThat(data.comparison)
-        .isEqualTo(SpendingComparison.Average(SpendingAverageRange.Default))
+      assertThat(data.comparison).isEqualTo(SpendingComparison.Average(Default))
       assertThat(data.comparisonOn(1)).isEqualTo(0L)
       assertThat(data.comparisonOn(5)).isEqualTo(417L)
       assertThat(data.comparisonOn(15)).isEqualTo(783L)
