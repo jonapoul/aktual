@@ -79,7 +79,7 @@ internal class BankSyncImporterTest {
   }
 
   @Test
-  fun `Rules run before saving, and payees nothing uses aren't created`() = runBankSyncTest {
+  fun `Rules run before saving and payees nothing uses aren't created`() = runBankSyncTest {
     insertCategory(GROCERIES)
     insertRule(
       "tesco",
@@ -166,7 +166,7 @@ internal class BankSyncImporterTest {
   }
 
   @Test
-  fun `Without a transaction id, the internal one is used with the account`() = runBankSyncTest {
+  fun `Without a transaction id the internal one is used with the account`() = runBankSyncTest {
     val later = import(bankTx("-1.00", internalTransactionId = "i1")).added.single()
     val first =
       import(bankTx("-2.00", internalTransactionId = "i2"), initialSync = true).added.last()
@@ -202,7 +202,7 @@ internal class BankSyncImporterTest {
   }
 
   @Test
-  fun `With a sync source, an unlinked transaction is preferred`() = runBankSyncTest {
+  fun `With a sync source an unlinked transaction is preferred`() = runBankSyncTest {
     val linked = import(bankTx("-12.34", transactionId = "t1")).added.single()
     val payee = row(linked).description
     val unlinked = writer.write {
@@ -323,7 +323,7 @@ internal class BankSyncImporterTest {
   }
 
   @Test
-  fun `Field mappings pick the date, payee and notes`() = runBankSyncTest {
+  fun `Field mappings pick the date payee and notes`() = runBankSyncTest {
     preferences[CustomSyncMappings(ACCOUNT)] =
       """{"payment":{"date":"bookingDate","payee":"creditorName","notes":"remittance"}}"""
 

@@ -14,16 +14,13 @@ import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
 import app.cash.turbine.test
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,17 +34,17 @@ internal class LoginViewModelTest {
   private lateinit var viewModel: LoginViewModel
   private lateinit var versionsStateHolder: AktualVersionsStateHolder
 
-  // mock
-  private lateinit var loginRequester: LoginRequester
+  // fake
+  private lateinit var loginRequester: FakeLoginRequester
 
   private fun runLoginTest(
-    configure: LoginRequester.() -> Unit = {},
+    configure: FakeLoginRequester.() -> Unit = {},
     action: suspend TestScope.() -> Unit,
   ) = runTest {
     val prefs = buildPreferences(unconfinedDispatcher)
     preferences = AppPreferencesImpl(prefs)
     versionsStateHolder = AktualVersionsStateHolder(TestBuildConfig)
-    loginRequester = mockk<LoginRequester>(relaxed = true).apply(configure)
+    loginRequester = FakeLoginRequester().apply(configure)
     viewModel =
       LoginViewModel(
         versionsStateHolder = versionsStateHolder,
@@ -79,15 +76,15 @@ internal class LoginViewModelTest {
   fun `Shows a failure when the OpenID token is rejected`() =
     runLoginTest(
       configure = {
-        every { openIdTokens } returns flowOf(OPENID_TOKEN)
-        coEvery { logIn(OPENID_TOKEN) } returns TokenExpired
+        openIdTokens = flowOf(OPENID_TOKEN)
+        onLogIn = { TokenExpired }
       },
     ) {
       viewModel.loginFailure.test {
         assertThat(awaitItem()).isNull()
         assertThat(awaitItem()).isEqualTo(TokenExpired)
       }
-      coVerify { loginRequester.logIn(OPENID_TOKEN) }
+      assertThat(loginRequester.tokenLogins).containsExactly(OPENID_TOKEN)
     }
 
   @Test
@@ -99,7 +96,7 @@ internal class LoginViewModelTest {
       assertThat(loading1).isFalse()
 
       // When we make the failing request
-      coEvery { loginRequester.logIn(any(), any()) } returns InvalidPassword
+      loginRequester.onLogIn = { InvalidPassword }
       viewModel.onEnterPassword("password")
       viewModel.onClickSignIn()
 
@@ -132,7 +129,7 @@ internal class LoginViewModelTest {
       assertThat(loading1).isFalse()
 
       // When we make the failing request
-      coEvery { loginRequester.logIn(any(), any()) } returns TokenExpired
+      loginRequester.onLogIn = { TokenExpired }
       viewModel.onEnterPassword("password")
       viewModel.onClickSignIn()
 
@@ -158,7 +155,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Unknown login methods are filtered out`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns
+    loginRequester.loginMethods =
       listOf(
         AvailableLoginMethod(method = Unknown, displayName = "SAML", isActive = true),
         AvailableLoginMethod(method = Header, displayName = "Header", isActive = true),
@@ -178,7 +175,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `API key is offered alongside password when the server lists no methods`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+    loginRequester.loginMethods = emptyList()
 
     viewModel.loginMethods.test {
       assertThat(awaitItem()).isEmpty()
@@ -189,7 +186,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Server is connected when login methods load`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+    loginRequester.loginMethods = emptyList()
 
     viewModel.serverStatus.test {
       assertThat(awaitItem()).isEqualTo(Checking)
@@ -199,14 +196,14 @@ internal class LoginViewModelTest {
   }
 
   @Test
-  fun `Server is unreachable when login methods fail, and retrying connects`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns null
+  fun `Server is unreachable when login methods fail and retrying connects`() = runLoginTest {
+    loginRequester.loginMethods = null
 
     viewModel.serverStatus.test {
       assertThat(awaitItem()).isEqualTo(Checking)
       assertThat(awaitItem()).isEqualTo(Unreachable)
 
-      coEvery { loginRequester.fetchLoginMethods() } returns emptyList()
+      loginRequester.loginMethods = emptyList()
       viewModel.retryConnection()
       assertThat(awaitItem()).isEqualTo(Checking)
       assertThat(awaitItem()).isEqualTo(Connected)
@@ -221,14 +218,14 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Retrying keeps the method the user picked`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns null
+    loginRequester.loginMethods = null
 
     viewModel.serverStatus.test {
       assertThat(awaitItem()).isEqualTo(Checking)
       assertThat(awaitItem()).isEqualTo(Unreachable)
 
       viewModel.onSelectLoginMethod(ApiKey)
-      coEvery { loginRequester.fetchLoginMethods() } returns
+      loginRequester.loginMethods =
         listOf(AvailableLoginMethod(method = Password, displayName = "Password", isActive = true))
       viewModel.retryConnection()
       assertThat(awaitItem()).isEqualTo(Checking)
@@ -243,10 +240,10 @@ internal class LoginViewModelTest {
   }
 
   @Test
-  fun `Waits for the browser after an OpenID redirect, until cancelled`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns listOf(OPENID_METHOD)
-    coEvery { loginRequester.openIdFirstLogin() } returns NotFirst
-    coEvery { loginRequester.logIn(any(), OpenId) } returns LoginResult.Redirect(REDIRECT_URL)
+  fun `Waits for the browser after an OpenID redirect until cancelled`() = runLoginTest {
+    loginRequester.loginMethods = listOf(OPENID_METHOD)
+    loginRequester.firstLogin = NotFirst
+    loginRequester.onLogIn = { LoginResult.Redirect(REDIRECT_URL) }
 
     viewModel.openIdFirstLogin.test {
       assertThatNextEmissionIsEqualTo(Checking)
@@ -269,9 +266,10 @@ internal class LoginViewModelTest {
   // Ported from upstream's packages/desktop-client/src/components/manager/subscribe/Login.tsx
   // (actualbudget/actual#9875)
   @Test
-  fun `OpenID sign-in waits for the first login check, which can be retried`() = runLoginTest {
-    coEvery { loginRequester.fetchLoginMethods() } returns listOf(OPENID_METHOD)
-    coEvery { loginRequester.openIdFirstLogin() } returns CheckFailed
+  fun `OpenID sign-in waits for the first login check which can be retried`() = runLoginTest {
+    loginRequester.loginMethods = listOf(OPENID_METHOD)
+    loginRequester.firstLogin = CheckFailed
+    loginRequester.onLogIn = { LoginResult.Redirect(REDIRECT_URL) }
 
     viewModel.openIdFirstLogin.test {
       assertThatNextEmissionIsEqualTo(Checking)
@@ -279,7 +277,7 @@ internal class LoginViewModelTest {
       assertThatNextEmissionIsEqualTo(CheckFailed)
       viewModel.onClickSignIn(OpenId)
 
-      coEvery { loginRequester.openIdFirstLogin() } returns FirstWithPassword
+      loginRequester.firstLogin = FirstWithPassword
       viewModel.retryOpenIdCheck()
       assertThatNextEmissionIsEqualTo(Checking)
       assertThatNextEmissionIsEqualTo(FirstWithPassword)
@@ -288,7 +286,7 @@ internal class LoginViewModelTest {
 
     // Still no password entered
     viewModel.isLoading.test { assertThatNextEmissionIsEqualTo(false) }
-    coVerify(exactly = 0) { loginRequester.logIn(any(), any()) }
+    assertThat(loginRequester.passwordLogins).isEmpty()
 
     viewModel.isLoading.test {
       assertThatNextEmissionIsEqualTo(false)
@@ -301,7 +299,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Needs bootstrapping if the server has no login methods`() =
-    runLoginTest(configure = { coEvery { fetchLoginMethods() } returns emptyList() }) {
+    runLoginTest(configure = { loginMethods = emptyList() }) {
       viewModel.needsBootstrap.test {
         assertThatNextEmissionIsEqualTo(false)
         assertThatNextEmissionIsEqualTo(true)
@@ -310,7 +308,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Doesn't need bootstrapping if the server can't be reached`() =
-    runLoginTest(configure = { coEvery { fetchLoginMethods() } returns null }) {
+    runLoginTest(configure = { loginMethods = null }) {
       viewModel.serverStatus.test {
         assertThatNextEmissionIsEqualTo(Checking)
         assertThatNextEmissionIsEqualTo(Unreachable)
@@ -323,7 +321,7 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Signing in with an API key`() = runLoginTest {
-    coEvery { loginRequester.logIn(any<Token>()) } returns InvalidApiKey
+    loginRequester.onLogIn = { InvalidApiKey }
 
     viewModel.loginFailure.test {
       assertThat(awaitItem()).isNull()
@@ -333,7 +331,7 @@ internal class LoginViewModelTest {
       viewModel.onClickSignIn()
 
       assertThat(awaitItem()).isEqualTo(InvalidApiKey)
-      coVerify { loginRequester.logIn(Token("actual_abc123")) }
+      assertThat(loginRequester.tokenLogins).containsExactly(Token("actual_abc123"))
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -342,7 +340,7 @@ internal class LoginViewModelTest {
   fun `Signing in with an empty API key does nothing`() = runLoginTest {
     viewModel.onSelectLoginMethod(ApiKey)
     viewModel.onClickSignIn()
-    coVerify(exactly = 0) { loginRequester.logIn(any<Token>()) }
+    assertThat(loginRequester.tokenLogins).isEmpty()
   }
 
   @Test

@@ -6,16 +6,22 @@ import aktual.core.utils.Assets
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
-import dev.zacsweers.metro.Inject
+import aktual.di.AppScope
+import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import okio.buffer
 import okio.use
 
-@Inject
-class LicensesRepository
-internal constructor(private val assets: Assets, private val contexts: CoroutineContexts) {
-  suspend fun loadLicenses(): LicensesLoadState =
+fun interface LicensesRepository {
+  suspend fun loadLicenses(): LicensesLoadState
+}
+
+@ContributesBinding(AppScope::class)
+class LicensesRepositoryImpl
+internal constructor(private val assets: Assets, private val contexts: CoroutineContexts) :
+  LicensesRepository {
+  override suspend fun loadLicenses(): LicensesLoadState =
     runSuspendCatching(::load).getOrElse { e -> LicensesLoadState.Failure(e.requireMessage()) }
 
   private suspend fun load(): LicensesLoadState {

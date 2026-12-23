@@ -23,7 +23,7 @@ import kotlinx.datetime.LocalDate
 // The first three are packages/loot-core/src/server/transactions/transfer.test.ts
 internal class TransfersTest {
   @Test
-  fun `Transfers are properly inserted, updated and deleted`() = runWriterTest {
+  fun `Transfers are properly inserted updated and deleted`() = runWriterTest {
     val payees = prepareDatabase()
     val ordinary = writer.write { insertPayee("Non-transfer") }
     insert(NewTransaction(account = ONE, date = DATE, amount = Amount(5000), payee = ordinary))

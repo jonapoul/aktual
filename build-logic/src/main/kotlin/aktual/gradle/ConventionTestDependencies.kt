@@ -1,6 +1,7 @@
 package aktual.gradle
 
 import aktual.gradle.dsl.androidTestLibraries
+import aktual.gradle.dsl.jvmTestLibraries
 import aktual.gradle.dsl.testLibraries
 import blueprint.core.get
 import blueprint.core.libs
@@ -13,7 +14,7 @@ class ConventionTestDependencies : ProjectPlugin {
   override fun Project.applyTo() {
     pluginManager.withAnyId("org.jetbrains.kotlin.jvm", "org.jetbrains.kotlin.android") {
       dependencies {
-        testLibraries.forEach { lib -> "testImplementation"(lib) }
+        (testLibraries + jvmTestLibraries).forEach { lib -> "testImplementation"(lib) }
       }
     }
 

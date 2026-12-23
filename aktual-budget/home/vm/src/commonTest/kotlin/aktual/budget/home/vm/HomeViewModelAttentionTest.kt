@@ -15,6 +15,7 @@ import aktual.test.TestCalendar
 import aktual.test.inMemoryDriverFactory
 import aktual.test.insertSchedule
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat

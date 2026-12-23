@@ -12,7 +12,10 @@ import aktual.core.utils.AppDirectory
 import aktual.di.RunLevelController
 import aktual.logging.LogStorage
 import aktual.test.CoTemporaryFolder
+import aktual.test.FakeRunLevelController
+import aktual.test.FakeRunLevelState
 import aktual.test.TestCoroutineContexts
+import aktual.test.buildPreferences
 import aktual.test.isEqualToList
 import aktual.test.testBudgetFiles
 import aktual.test.unconfinedDispatcher
@@ -25,7 +28,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isGreaterThan
 import assertk.assertions.isTrue
 import assertk.assertions.prop
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +45,7 @@ class ManageStorageViewModelTest {
   private fun TestScope.buildViewModel(
     root: Path,
     logsDir: Path,
-    runLevelController: RunLevelController = mockk(),
+    runLevelController: RunLevelController = FakeRunLevelController(),
   ): ManageStorageViewModel =
     ManageStorageViewModel(
         files = testBudgetFiles(SYSTEM, root / "budgets"),
@@ -51,10 +53,10 @@ class ManageStorageViewModelTest {
         logStorage = LogStorage { logsDir },
         apiCalls = apiCalls,
         contexts = TestCoroutineContexts(unconfinedDispatcher),
-        customThemeCache = mockk(),
-        runLevelState = mockk(),
+        customThemeCache = UnusedCustomThemeCache,
+        runLevelState = FakeRunLevelState(),
         runLevelController = runLevelController,
-        dataStore = mockk(),
+        dataStore = buildPreferences(),
         viewModelContext = unconfinedViewModelContext,
       )
       .apply { reload() }
@@ -175,11 +177,12 @@ class ManageStorageViewModelTest {
     write(root / "api-log.db-wal", size = API_LOG_SIZE)
     write(root / "other.txt", size = OTHER_SIZE)
     write(root / "budgets" / "abc" / "db.sqlite", size = BUDGET_SIZE)
-    val runLevelController = mockk<RunLevelController>(relaxed = true)
+    val runLevelController = FakeRunLevelController()
     val viewModel = buildViewModel(root, logsDir = root / "logs", runLevelController)
 
     viewModel.clearAllFiles()
 
+    assertThat(runLevelController.serverClears).isEqualTo(1)
     assertThat(apiCalls.clears).isEqualTo(1)
     assertThat(FileSystem.SYSTEM.list(root).map { it.name }.sorted())
       .isEqualToList("api-log.db", "api-log.db-wal")

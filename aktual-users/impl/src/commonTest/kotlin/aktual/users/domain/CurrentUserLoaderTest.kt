@@ -1,6 +1,5 @@
 package aktual.users.domain
 
-import aktual.api.client.AccountApi
 import aktual.api.model.account.NeedsBootstrapResponse
 import aktual.api.model.account.ValidateResponse
 import aktual.core.model.PingStateHolder
@@ -8,23 +7,23 @@ import aktual.core.model.Token
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import aktual.di.LoggedInCoroutineScope
+import aktual.test.FakeAccountApi
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import app.cash.turbine.test
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
-import java.io.IOException
+import assertk.assertThat
+import assertk.assertions.isEmpty
 import kotlin.test.Test
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 internal class CurrentUserLoaderTest {
   private val holder = CurrentUserHolder()
   private val pingState = PingStateHolder()
-  private val accountApi = mockk<AccountApi>()
+  private val accountApi = FakeAccountApi()
 
   private fun TestScope.loader(token: Token = SESSION_TOKEN) =
     CurrentUserLoader(
@@ -53,7 +52,7 @@ internal class CurrentUserLoaderTest {
   @Test
   fun `Retry when the server comes back`() =
     runTest(UnconfinedTestDispatcher()) {
-      coEvery { accountApi.validate(SESSION_TOKEN) } throws IOException("offline")
+      accountApi.validate = { throw IOException("offline") }
       loader().initialize()
 
       holder.test {
@@ -101,7 +100,7 @@ internal class CurrentUserLoaderTest {
       loader(token = Token("actual_key")).initialize()
 
       holder.test { assertThatNextEmissionIsEqualTo(null) }
-      coVerify(exactly = 0) { accountApi.validate(any()) }
+      assertThat(accountApi.validated).isEmpty()
     }
 
   @Test
@@ -148,8 +147,8 @@ internal class CurrentUserLoaderTest {
     }
 
   private fun givenServer(validate: ValidateResponse, isMultiUser: Boolean) {
-    coEvery { accountApi.validate(SESSION_TOKEN) } returns validate
-    coEvery { accountApi.needsBootstrap() } returns
+    accountApi.validate = { validate }
+    accountApi.needsBootstrap = {
       NeedsBootstrapResponse.Success(
         NeedsBootstrapResponse.Data(
           bootstrapped = true,
@@ -158,6 +157,7 @@ internal class CurrentUserLoaderTest {
           isMultiUser = isMultiUser,
         ),
       )
+    }
   }
 
   private fun validUser(permission: UserRole? = Admin, passwordNeedsUpgrade: Boolean = false) =

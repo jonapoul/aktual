@@ -67,7 +67,7 @@ class ApiCallFormatterTest {
   }
 
   @Test
-  fun `cURL command quotes the URL, headers and body`() {
+  fun `cURL command quotes the URL headers and body`() {
     val call =
       apiCall(
         request =

@@ -10,12 +10,9 @@ import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
 import app.cash.turbine.test
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
-import java.io.IOException
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -26,15 +23,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
+import okio.IOException
 
 class MetricsViewModelTest {
-  private lateinit var metricsApi: MetricsApi
-  private lateinit var viewModel: MetricsViewModel
-
-  @BeforeTest
-  fun before() {
-    metricsApi = mockk()
+  private var requests = 0
+  private var onRequest: suspend () -> GetMetricsResponse = { error("Unused") }
+  private val metricsApi = MetricsApi {
+    requests++
+    onRequest()
   }
+  private lateinit var viewModel: MetricsViewModel
 
   private fun TestScope.buildViewModel() {
     viewModel =
@@ -49,11 +47,10 @@ class MetricsViewModelTest {
   @Test
   fun `Fetch data on load and refresh`() = runTest {
     // given
-    coEvery { metricsApi.getMetrics() } coAnswers
-      {
-        delay(200.milliseconds)
-        GetMetricsResponse(EXAMPLE_MEMORY, EXAMPLE_UPTIME)
-      }
+    onRequest = {
+      delay(200.milliseconds)
+      GetMetricsResponse(EXAMPLE_MEMORY, EXAMPLE_UPTIME)
+    }
 
     // when
     buildViewModel()
@@ -61,7 +58,7 @@ class MetricsViewModelTest {
       // then
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Success(EXAMPLE_MEMORY, EXAMPLE_UPTIME, EXAMPLE_INSTANT))
-      coVerify(exactly = 1) { metricsApi.getMetrics() }
+      assertThat(requests).isEqualTo(1)
       ensureAllEventsConsumed()
 
       // when
@@ -70,7 +67,7 @@ class MetricsViewModelTest {
       // then
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Success(EXAMPLE_MEMORY, EXAMPLE_UPTIME, EXAMPLE_INSTANT))
-      coVerify(exactly = 2) { metricsApi.getMetrics() }
+      assertThat(requests).isEqualTo(2)
       ensureAllEventsConsumed()
 
       cancelAndIgnoreRemainingEvents()
@@ -80,11 +77,10 @@ class MetricsViewModelTest {
   @Test
   fun `Disconnected on IO error`() = runTest {
     // given
-    coEvery { metricsApi.getMetrics() } coAnswers
-      {
-        delay(200.milliseconds)
-        throw IOException("Connection error")
-      }
+    onRequest = {
+      delay(200.milliseconds)
+      throw IOException("Connection error")
+    }
 
     // when
     buildViewModel()
@@ -96,13 +92,13 @@ class MetricsViewModelTest {
       cancelAndIgnoreRemainingEvents()
     }
 
-    coVerify(exactly = 1) { metricsApi.getMetrics() }
+    assertThat(requests).isEqualTo(1)
   }
 
   @Test
   fun `Handle serialization exception`() = runTest {
     // given
-    coEvery { metricsApi.getMetrics() } throws SerializationException("Failed lol")
+    onRequest = { throw SerializationException("Failed lol") }
 
     // when
     buildViewModel()
@@ -110,17 +106,17 @@ class MetricsViewModelTest {
       // then
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Failure(cause = "Failed lol"))
-      coVerify(exactly = 1) { metricsApi.getMetrics() }
+      assertThat(requests).isEqualTo(1)
       ensureAllEventsConsumed()
 
       // when
-      coEvery { metricsApi.getMetrics() } throws IOException("Connection problem")
+      onRequest = { throw IOException("Connection problem") }
       viewModel.refresh()
 
       // then
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(Disconnected)
-      coVerify(exactly = 2) { metricsApi.getMetrics() }
+      assertThat(requests).isEqualTo(2)
       ensureAllEventsConsumed()
 
       cancelAndIgnoreRemainingEvents()

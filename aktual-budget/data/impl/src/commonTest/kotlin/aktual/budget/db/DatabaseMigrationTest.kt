@@ -8,10 +8,11 @@ import aktual.budget.model.CustomReportId
 import aktual.budget.model.SORT_INCREMENT
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.TagId
+import aktual.budget.resourcePath
 import aktual.budget.utils.BudgetFiles
 import aktual.test.CoTemporaryFolder
 import aktual.test.contains
-import aktual.test.getResourceAsStream
+import aktual.test.existsOn
 import aktual.test.testBudgetFiles
 import app.cash.burst.InterceptTest
 import app.cash.sqldelight.async.coroutines.awaitAsList
@@ -19,15 +20,14 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import assertk.assertThat
-import assertk.assertions.exists
 import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
-import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
+import okio.Path
 
 class DatabaseMigrationTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
@@ -71,7 +71,7 @@ class DatabaseMigrationTest {
     val db = buildDatabase(driver)
     migrateDatabase(driver, db)
 
-    assertThat(file).exists()
+    assertThat(file).existsOn(budgetFiles.fileSystem)
 
     assertViewHash(db)
     checkMigration1769000000000(db)
@@ -184,11 +184,9 @@ class DatabaseMigrationTest {
       .await()
   }
 
-  private fun loadDatabaseIntoFile(): File {
-    val databaseFile = budgetFiles.database(BUDGET_ID, server = null, mkdirs = true).toFile()
-    getResourceAsStream("test-db.sqlite").use { input ->
-      databaseFile.outputStream().use { output -> input.copyTo(output) }
-    }
+  private fun loadDatabaseIntoFile(): Path {
+    val databaseFile = budgetFiles.database(BUDGET_ID, server = null, mkdirs = true)
+    budgetFiles.fileSystem.copy(resourcePath("test-db.sqlite"), databaseFile)
     return databaseFile
   }
 

@@ -92,7 +92,6 @@ import assertk.assertThat
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
-import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -102,7 +101,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.Path
-import okio.Path.Companion.toOkioPath
 
 /** To be implemented for each target - makes sure VMs are bound as expected to DI graph */
 abstract class ViewModelSmokeTest<G : TestAppGraph> {
@@ -113,7 +111,7 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
   @BeforeTest
   fun before() {
     optionallySkip()
-    rootDir = createTempDirectory().toOkioPath()
+    rootDir = createTempDirectory()
     appGraph = buildGraph()
     with(appGraph.runLevelController) {
       init(listOf(appGraph))

@@ -9,8 +9,8 @@ import aktual.budget.utils.BudgetFiles
 import aktual.core.model.KeyId
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
-import aktual.di.BudgetGraph
-import aktual.prefs.KeyPreferences
+import aktual.test.FakeBudgetGraph
+import aktual.test.FakeRunLevelState
 import aktual.test.MockEngineInterceptor
 import aktual.test.SyncResponses
 import aktual.test.TemporaryFolder
@@ -28,9 +28,6 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode.Companion.BadRequest
 import io.ktor.http.HttpStatusCode.Companion.Forbidden
 import io.ktor.http.HttpStatusCode.Companion.InternalServerError
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -43,19 +40,17 @@ class BudgetReconcilerTest {
 
   private lateinit var reconciler: BudgetReconciler
   private lateinit var files: BudgetFiles
-  private lateinit var keyPreferences: KeyPreferences
-  private var openBudget: BudgetGraph? = null
+  private val runLevelState = FakeRunLevelState()
 
   private fun runReconcilerTest(hasKeys: Boolean = false, action: suspend TestScope.() -> Unit) =
     runTest {
       files = testBudgetFiles(temporaryFolder)
       val contexts = TestCoroutineContexts(standardDispatcher)
-      keyPreferences = mockk { coEvery { contains(any()) } returns hasKeys }
       reconciler =
         BudgetReconciler(
           server = SERVER_URL,
           files = files,
-          keyPreferences = keyPreferences,
+          keyPreferences = FakeKeyPreferences(hasKeys),
           contexts = contexts,
           accessChecker =
             BudgetAccessChecker(
@@ -63,7 +58,7 @@ class BudgetReconcilerTest {
               syncApi = SyncApiImpl(testHttpClient(mockEngine), SYSTEM, SERVER_URL),
               contexts = contexts,
             ),
-          runLevelState = mockk { every { get(BudgetGraph::class) } answers { openBudget } },
+          runLevelState = runLevelState,
         )
       action()
     }
@@ -207,7 +202,7 @@ class BudgetReconcilerTest {
   @Test
   fun `Open shared budget isn't moved`() = runReconcilerTest {
     seedLocal(BudgetId("a"), groupId = "g1", name = "Main")
-    openBudget = mockk { every { id } returns BudgetId("a") }
+    runLevelState.budgetGraph = FakeBudgetGraph(id = BudgetId("a"))
 
     reconciler.reconcile(remote = listOf(userFile(id = "a", groupId = "g1", name = "Main")))
 

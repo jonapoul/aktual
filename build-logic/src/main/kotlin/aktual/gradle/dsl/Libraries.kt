@@ -12,11 +12,15 @@ val Project.testLibraries: List<Provider<MinimalExternalModuleDependency>>
         "assertk",
         "burst",
         "burstCoroutines",
+        "jetbrains.annotations",
         "kotlinx.coroutines.test",
-        "mockk",
         "turbine",
       )
       .map(libs::get)
+
+// No iOS artifacts, so tests using these go in jvmSharedTest
+val Project.jvmTestLibraries: List<Provider<MinimalExternalModuleDependency>>
+  get() = listOf("mockk").map(libs::get)
 
 val Project.androidTestLibraries: List<Provider<MinimalExternalModuleDependency>>
   get() =

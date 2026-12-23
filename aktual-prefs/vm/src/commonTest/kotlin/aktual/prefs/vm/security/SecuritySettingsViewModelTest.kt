@@ -209,36 +209,35 @@ class SecuritySettingsViewModelTest {
   }
 
   @Test
-  fun `Auto-saving locations is only enabled with permission, checked again on refresh`() =
-    runTest {
-      val preferences = SecurityPreferencesImpl(buildPreferences(unconfinedDispatcher))
-      val viewModel =
-        SecuritySettingsViewModel(
-          preferences,
-          authenticator,
-          location,
-          viewModelContext = unconfinedViewModelContext,
-        )
+  fun `Auto-saving locations is only enabled with permission checked again on refresh`() = runTest {
+    val preferences = SecurityPreferencesImpl(buildPreferences(unconfinedDispatcher))
+    val viewModel =
+      SecuritySettingsViewModel(
+        preferences,
+        authenticator,
+        location,
+        viewModelContext = unconfinedViewModelContext,
+      )
 
-      viewModel.state.test {
-        assertThat(awaitItem()).all {
-          prop(SecuritySettingsState::hasLocationPermission).isFalse()
-          prop(SecuritySettingsState::autoSavePayeeLocations)
-            .prop(BooleanPreference::enabled)
-            .isFalse()
-        }
-
-        location.hasPermission = true
-        viewModel.refreshAvailability()
-        assertThat(awaitItem()).all {
-          prop(SecuritySettingsState::hasLocationPermission).isTrue()
-          prop(SecuritySettingsState::autoSavePayeeLocations)
-            .prop(BooleanPreference::enabled)
-            .isTrue()
-        }
-        cancelAndIgnoreRemainingEvents()
+    viewModel.state.test {
+      assertThat(awaitItem()).all {
+        prop(SecuritySettingsState::hasLocationPermission).isFalse()
+        prop(SecuritySettingsState::autoSavePayeeLocations)
+          .prop(BooleanPreference::enabled)
+          .isFalse()
       }
+
+      location.hasPermission = true
+      viewModel.refreshAvailability()
+      assertThat(awaitItem()).all {
+        prop(SecuritySettingsState::hasLocationPermission).isTrue()
+        prop(SecuritySettingsState::autoSavePayeeLocations)
+          .prop(BooleanPreference::enabled)
+          .isTrue()
+      }
+      cancelAndIgnoreRemainingEvents()
     }
+  }
 
   private class FakeLocationProvider : LocationProvider {
     var hasPermission = false

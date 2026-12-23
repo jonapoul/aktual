@@ -27,6 +27,7 @@ import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsOnly

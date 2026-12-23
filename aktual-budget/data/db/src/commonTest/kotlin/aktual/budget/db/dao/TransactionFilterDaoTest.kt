@@ -12,7 +12,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 internal class TransactionFilterDaoTest {
   @Test
-  fun `Live filters are listed by name, ignoring case`() = runDatabaseTest {
+  fun `Live filters are listed by name ignoring case`() = runDatabaseTest {
     // given
     val dao = TransactionFilterDao(this)
     dao.insert(filter("b", "beta"))

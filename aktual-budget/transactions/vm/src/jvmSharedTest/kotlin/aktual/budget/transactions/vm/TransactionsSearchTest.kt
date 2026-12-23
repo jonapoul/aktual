@@ -423,7 +423,7 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
   }
 
   @Test
-  fun `Conditions edit, change op and clear`() = runTest {
+  fun `Conditions edit change op and clear`() = runTest {
     // given
     buildViewModel(AllAccounts)
     val payee = Condition(Payee, Is, JsonPrimitive("a"))

@@ -109,7 +109,7 @@ class PayeeLocationsTest {
   }
 
   @Test
-  fun `Observing lists the payee's live locations, newest first`() = runDatabaseTest {
+  fun `Observing lists the payee's live locations newest first`() = runDatabaseTest {
     insertPayee(SHOP)
     insertPayee(CAFE)
     insertLocation("old", SHOP, HERE, createdAt = NOW_MILLIS - 1)
@@ -126,7 +126,7 @@ class PayeeLocationsTest {
   }
 
   @Test
-  fun `Observing all lists live locations by payee name, newest first`() = runDatabaseTest {
+  fun `Observing all lists live locations by payee name newest first`() = runDatabaseTest {
     insertPayee(SHOP)
     insertPayee(CAFE)
     insertPayee(BAKERY, tombstone = true)

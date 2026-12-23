@@ -4,7 +4,6 @@ import aktual.test.ThemeResponses
 import androidx.compose.ui.graphics.Color
 import assertk.all
 import assertk.assertThat
-import assertk.assertions.isDataClassEqualTo
 import assertk.assertions.isEqualTo
 import assertk.assertions.prop
 import kotlin.test.Test
@@ -13,7 +12,7 @@ class ParseColorsTest {
   @Test
   fun `Parse CSS as theme`() {
     assertThat(parseColors(ShadesOfCoffeeThemeSummary, ThemeResponses.CUSTOM_THEME_200))
-      .isDataClassEqualTo(ShadesOfCoffeeTheme)
+      .isEqualTo(ShadesOfCoffeeTheme)
   }
 
   @Test

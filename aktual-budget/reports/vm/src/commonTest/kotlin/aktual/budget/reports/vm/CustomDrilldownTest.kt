@@ -110,7 +110,7 @@ class CustomDrilldownTest {
   }
 
   @Test
-  fun `Net reports match both ways, unless a column picks one`() {
+  fun `Net reports match both ways unless a column picks one`() {
     val config = CONFIG.copy(balanceType = Net)
     val deposit = row(amount = 500)
 

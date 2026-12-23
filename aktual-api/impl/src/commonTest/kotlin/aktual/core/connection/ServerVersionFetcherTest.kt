@@ -18,10 +18,6 @@ import aktual.test.unconfinedDispatcher
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
-import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Ignore
@@ -30,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 class ServerVersionFetcherTest {
   // real
@@ -38,12 +35,16 @@ class ServerVersionFetcherTest {
   private lateinit var pingStateHolder: PingStateHolder
   private lateinit var foregroundState: ForegroundStateHolder
 
-  // mock
-  private lateinit var baseApi: BaseApi
+  // fake
+  private var fetches = 0
+  private var response: () -> InfoResponse = { error("Unused") }
+  private val baseApi = BaseApi {
+    fetches++
+    response()
+  }
 
   @BeforeTest
   fun before() {
-    baseApi = mockk()
     versionsStateHolder = AktualVersionsStateHolder(TestBuildConfig)
     pingStateHolder = PingStateHolder()
     foregroundState = ForegroundStateHolder()
@@ -88,8 +89,7 @@ class ServerVersionFetcherTest {
   fun `Valid fetch response`() = runTest {
     // Given
     build()
-    coEvery { baseApi.fetchInfo() } returns
-      InfoResponse(build = Build(name = "ABC", description = "XYZ", version = "1.2.3"))
+    response = { VALID_RESPONSE }
 
     // When
     versionsStateHolder.test {
@@ -109,8 +109,7 @@ class ServerVersionFetcherTest {
   fun `Fetched again when the app comes back to the foreground`() = runTest {
     // Given
     build(FiniteLoopController(maxLoops = 2))
-    coEvery { baseApi.fetchInfo() } returns
-      InfoResponse(build = Build(name = "ABC", description = "XYZ", version = "1.2.3"))
+    response = { VALID_RESPONSE }
     fetcher.initialize()
     pingStateHolder.update { Success }
     advanceUntilIdle()
@@ -122,23 +121,18 @@ class ServerVersionFetcherTest {
     advanceUntilIdle()
 
     // Then
-    coVerify(exactly = 2) { baseApi.fetchInfo() }
+    assertThat(fetches).isEqualTo(2)
     assertThat(versionsStateHolder.value.server).isEqualTo("1.2.3")
     fetcher.close()
   }
 
+  // Fails if you run the full test suite, passes otherwise
   @Test
-  @Ignore("Fails if you run the full test suite, passes otherwise")
+  @Ignore
   fun `Failed then successful fetch response`() = runTest {
     // Given
-    val validResponse =
-      InfoResponse(build = Build(name = "ABC", description = "XYZ", version = "1.2.3"))
     val failureReason = "SOMETHING BROKE"
-    coEvery { baseApi.fetchInfo() } answers
-      {
-        coEvery { baseApi.fetchInfo() } returns validResponse
-        throw IOException(failureReason)
-      }
+    response = { if (fetches == 1) throw IOException(failureReason) else VALID_RESPONSE }
 
     val loopController = FiniteLoopController(maxLoops = 2)
     build(loopController)
@@ -158,4 +152,9 @@ class ServerVersionFetcherTest {
   }
 
   private fun emptyState() = AktualVersions(TestBuildConfig.versionName, server = null)
+
+  private companion object {
+    val VALID_RESPONSE =
+      InfoResponse(build = Build(name = "ABC", description = "XYZ", version = "1.2.3"))
+  }
 }

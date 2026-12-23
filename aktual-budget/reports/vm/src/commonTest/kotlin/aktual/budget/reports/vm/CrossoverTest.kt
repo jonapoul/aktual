@@ -99,7 +99,7 @@ class CrossoverTest {
   }
 
   @Test
-  fun `Historical growth is spread over leading zero months, like upstream`() {
+  fun `Historical growth is spread over leading zero months like upstream`() {
     val data =
       calculate(
         months = listOf(JAN, FEB, MAR),

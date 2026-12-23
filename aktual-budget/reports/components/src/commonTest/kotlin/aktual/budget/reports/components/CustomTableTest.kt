@@ -90,7 +90,7 @@ class CustomTableTest {
   }
 
   @Test
-  fun `Average is over every interval in the dates, including trimmed ones`() {
+  fun `Average is over every interval in the dates including trimmed ones`() {
     val data = previewCustomData(TableGraph, Payee, Payment).copy(intervalCount = 12)
     val rent = rows(data).first() as Amounts
     assertThat(rent.amounts.last()).isEqualTo(Amount(-60417))

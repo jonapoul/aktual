@@ -30,12 +30,12 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import kotlin.test.Test
 import kotlin.time.Clock
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class CreateAccountViewModelTest {
   @Test
@@ -54,7 +54,7 @@ class CreateAccountViewModelTest {
   }
 
   @Test
-  fun `A name another account has is a duplicate, even a closed one`() = runDatabaseTest { scope ->
+  fun `A name another account has is a duplicate even a closed one`() = runDatabaseTest { scope ->
     insertAccount("a", name = "Savings")
     insertAccount("b", name = "Old card")
     accountsQueries.withoutResult { closeAccount(AccountId("b")) }
@@ -127,7 +127,7 @@ class CreateAccountViewModelTest {
   }
 
   @Test
-  fun `Created waits for the screen, and creating again does nothing`() = runDatabaseTest { scope ->
+  fun `Created waits for the screen and creating again does nothing`() = runDatabaseTest { scope ->
     val sync = TestBudgetSync()
     val viewModel = createViewModel(scope, sync)
     viewModel.setName("Savings")

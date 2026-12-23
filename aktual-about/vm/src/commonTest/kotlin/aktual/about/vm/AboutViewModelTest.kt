@@ -1,6 +1,6 @@
 package aktual.about.vm
 
-import aktual.about.data.GithubRepository
+import aktual.about.data.LatestReleaseState
 import aktual.about.data.LatestReleaseState.UpdateAvailable
 import aktual.about.vm.CheckUpdatesState.UpdateFound
 import aktual.core.model.AktualVersionsStateHolder
@@ -11,8 +11,6 @@ import aktual.test.viewModelContext
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import github.api.model.GithubRelease
-import io.mockk.coEvery
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -22,18 +20,17 @@ class AboutViewModelTest {
   private lateinit var viewModel: AboutViewModel
   private lateinit var aktualVersionsStateHolder: AktualVersionsStateHolder
 
-  // mock
-  private lateinit var repository: GithubRepository
+  // fake
+  private var latestRelease: LatestReleaseState = NoNewUpdate
 
   private fun runAboutTest(action: suspend TestScope.() -> Unit) = runTest {
-    repository = mockk()
     aktualVersionsStateHolder = AktualVersionsStateHolder(TestBuildConfig)
 
     viewModel =
       AboutViewModel(
         savedState = SavedStateHandle(),
         buildConfig = TestBuildConfig,
-        githubRepository = repository,
+        githubRepository = { latestRelease },
         timeZones = Default,
         aktualVersionsStateHolder = aktualVersionsStateHolder,
         viewModelContext = viewModelContext,
@@ -53,7 +50,7 @@ class AboutViewModelTest {
         htmlUrl = url,
         tagName = "v1.2.3",
       )
-    coEvery { repository.fetchLatestRelease() } returns UpdateAvailable(model)
+    latestRelease = UpdateAvailable(model)
 
     viewModel.checkUpdatesState.test {
       assertThatNextEmissionIsEqualTo(Inactive)

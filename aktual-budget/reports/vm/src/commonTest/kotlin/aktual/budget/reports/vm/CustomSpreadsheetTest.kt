@@ -101,7 +101,7 @@ class CustomSpreadsheetTest {
   }
 
   @Test
-  fun `Hidden, off budget and uncategorised amounts are left out unless asked for`() {
+  fun `Hidden off budget and uncategorised amounts are left out unless asked for`() {
     val amounts =
       listOf(
         row(JAN, category = FOOD, debts = -100),
@@ -285,7 +285,7 @@ class CustomSpreadsheetTest {
   }
 
   @Test
-  fun `Payments sort by the most spent, deposits by the most received`() {
+  fun `Payments sort by the most spent deposits by the most received`() {
     val amounts =
       listOf(
         row(JAN, category = FOOD, debts = -100, assets = 900),
@@ -464,7 +464,7 @@ class CustomSpreadsheetTest {
   }
 
   @Test
-  fun `By category group, with each group's categories`() {
+  fun `By category group with each group's categories`() {
     val sheet =
       spreadsheet(
         config = CONFIG.copy(groupBy = Group),
@@ -559,7 +559,7 @@ class CustomSpreadsheetTest {
   }
 
   @Test
-  fun `A tag scope ignores the other tags, and hidden tags are never in scope`() {
+  fun `A tag scope ignores the other tags and hidden tags are never in scope`() {
     val sheet =
       spreadsheet(
         config =
@@ -595,7 +595,7 @@ class CustomSpreadsheetTest {
   }
 
   @Test
-  fun `Tags in a bucket are ordered by name, numbers by value`() {
+  fun `Tags in a bucket are ordered by name numbers by value`() {
     val tags =
       listOf(
         CustomReportTags(TagId("b10"), "b10", false),

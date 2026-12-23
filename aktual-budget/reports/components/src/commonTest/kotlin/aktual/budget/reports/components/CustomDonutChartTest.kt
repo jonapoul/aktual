@@ -22,7 +22,7 @@ class CustomDonutChartTest {
   }
 
   @Test
-  fun `Debts are kept, since they're drawn positive`() {
+  fun `Debts are kept since they're drawn positive`() {
     val slices = listOf(bar("A", -10), bar("B", -5)).donutSlices(Debts)
     assertThat(slices).extracting(CustomBar::name).containsExactly("A", "B")
   }

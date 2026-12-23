@@ -2,17 +2,17 @@ package aktual.account.vm
 
 import aktual.api.client.AccountApi
 import aktual.api.client.AccountApiImpl
-import aktual.api.model.account.LoginRequest
 import aktual.api.model.account.NeedsBootstrapResponse
 import aktual.core.model.AvailableLoginMethod
 import aktual.core.model.LoginMethod
 import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
-import aktual.core.utils.OpenIdRedirects
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.test.AccountResponses
+import aktual.test.FakeAccountApi
+import aktual.test.FakeRunLevelController
 import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
@@ -29,13 +29,10 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.prop
 import io.ktor.http.content.TextContent
-import io.mockk.coEvery
-import io.mockk.mockk
-import java.io.IOException
 import kotlin.test.Test
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 internal class LoginRequesterTest {
   @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
@@ -55,11 +52,11 @@ internal class LoginRequesterTest {
     preferences = AppPreferencesImpl(dataStore)
 
     loginRequester =
-      LoginRequester(
+      LoginRequesterImpl(
         accountApi = accountApi,
         contexts = TestCoroutineContexts(dispatcher),
         preferences = preferences,
-        runLevelController = mockk(relaxed = true),
+        runLevelController = FakeRunLevelController(),
         openIdRedirects = FakeOpenIdRedirects,
       )
     action()
@@ -89,9 +86,8 @@ internal class LoginRequesterTest {
   @Test
   fun `Network error`() =
     runRequesterTest(
-      // Given a mock API throws a network error when called
-      accountApi =
-        mockk { coEvery { login(any<LoginRequest.Password>()) } throws IOException(ERROR_MESSAGE) },
+      // Given the API throws a network error when called
+      accountApi = FakeAccountApi(login = { throw IOException(ERROR_MESSAGE) }),
     ) {
       // When we log in
       val result = loginRequester.logIn(EXAMPLE_PASSWORD)
@@ -317,7 +313,7 @@ internal class LoginRequesterTest {
   @Test
   fun `Owner check fails`() =
     runRequesterTest(
-      accountApi = mockk { coEvery { ownerCreated() } throws IOException(ERROR_MESSAGE) },
+      accountApi = FakeAccountApi(ownerCreated = { throw IOException(ERROR_MESSAGE) }),
     ) {
       assertThat(loginRequester.openIdFirstLogin()).isEqualTo(CheckFailed)
     }
@@ -326,10 +322,10 @@ internal class LoginRequesterTest {
   fun `Password check fails`() =
     runRequesterTest(
       accountApi =
-        mockk {
-          coEvery { ownerCreated() } returns false
-          coEvery { needsBootstrap() } throws IOException(ERROR_MESSAGE)
-        },
+        FakeAccountApi(
+          ownerCreated = { false },
+          needsBootstrap = { throw IOException(ERROR_MESSAGE) },
+        ),
     ) {
       assertThat(loginRequester.openIdFirstLogin()).isEqualTo(CheckFailed)
     }
@@ -337,7 +333,7 @@ internal class LoginRequesterTest {
   @Test
   fun `API key network error`() =
     runRequesterTest(
-      accountApi = mockk { coEvery { validate(any()) } throws IOException(ERROR_MESSAGE) },
+      accountApi = FakeAccountApi(validate = { throw IOException(ERROR_MESSAGE) }),
     ) {
       val result = loginRequester.logIn(EXAMPLE_API_KEY)
 
@@ -347,24 +343,20 @@ internal class LoginRequesterTest {
   private fun firstLoginApi(
     needsPassword: Boolean?,
     vararg methods: AvailableLoginMethod,
-  ): AccountApi = mockk {
-    coEvery { ownerCreated() } returns false
-    coEvery { needsBootstrap() } returns
-      NeedsBootstrapResponse.Success(
-        NeedsBootstrapResponse.Data(
-          bootstrapped = true,
-          loginMethod = OpenId,
-          availableLoginMethods = methods.toList(),
-          firstOpenIdLoginNeedsPassword = needsPassword,
-        ),
-      )
-  }
-
-  private object FakeOpenIdRedirects : OpenIdRedirects {
-    override val tokens = emptyFlow<Token>()
-
-    override suspend fun returnUrl() = "aktual.test://localhost"
-  }
+  ): AccountApi =
+    FakeAccountApi(
+      ownerCreated = { false },
+      needsBootstrap = {
+        NeedsBootstrapResponse.Success(
+          NeedsBootstrapResponse.Data(
+            bootstrapped = true,
+            loginMethod = OpenId,
+            availableLoginMethods = methods.toList(),
+            firstOpenIdLoginNeedsPassword = needsPassword,
+          ),
+        )
+      },
+    )
 
   private companion object {
     const val ERROR_MESSAGE = "something broke"

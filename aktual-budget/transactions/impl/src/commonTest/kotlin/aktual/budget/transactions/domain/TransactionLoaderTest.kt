@@ -143,7 +143,7 @@ internal class TransactionLoaderTest {
   }
 
   @Test
-  fun `Balance before leaves the transaction out, wherever it's moved`() = runWriterTest {
+  fun `Balance before leaves the transaction out wherever it's moved`() = runWriterTest {
     insertAccount(ACCOUNT)
     insertAccount(OTHER)
     val [older, middle, newer] =
@@ -177,7 +177,7 @@ internal class TransactionLoaderTest {
   }
 
   @Test
-  fun `Balance today counts later transactions, but not future ones`() = runWriterTest {
+  fun `Balance today counts later transactions but not future ones`() = runWriterTest {
     insertAccount(ACCOUNT)
     val growth = writer.write {
       insert(NewTransaction(account = ACCOUNT, date = LocalDate(2026, 9, 1), amount = Amount(500)))

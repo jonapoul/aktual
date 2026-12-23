@@ -52,7 +52,7 @@ internal class AccountDaoTest {
   }
 
   @Test
-  fun `Balances cover closed, off budget and empty accounts`() =
+  fun `Balances cover closed off budget and empty accounts`() =
     runDaoTest { accounts, transactions ->
       // given
       insertAccounts(

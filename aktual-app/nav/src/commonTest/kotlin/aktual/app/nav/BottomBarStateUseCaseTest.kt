@@ -7,17 +7,15 @@ import aktual.core.model.PingStateHolder
 import aktual.core.ui.BottomBarState.Hidden
 import aktual.core.ui.BottomBarState.Visible
 import aktual.di.BudgetGraph
-import aktual.di.RunLevelState
 import aktual.prefs.SystemUiPreferences
 import aktual.prefs.SystemUiPreferencesImpl
+import aktual.test.FakeBudgetGraph
+import aktual.test.FakeRunLevelState
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
 import app.cash.turbine.test
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.test.Test
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
@@ -37,12 +35,10 @@ class BottomBarStateUseCaseTest {
     pingStateHolder = PingStateHolder()
     syncStateHolder = SyncStateHolder()
 
-    val runLevelState = mockk<RunLevelState> { every { budget() } returns flowOf(budgetGraph) }
-
     useCase =
       BottomBarStateUseCase(
         preferences = preferences,
-        runLevelState = runLevelState,
+        runLevelState = FakeRunLevelState(budgetGraph),
         pingStateHolder = pingStateHolder,
         syncStateHolder = syncStateHolder,
       )
@@ -81,9 +77,8 @@ class BottomBarStateUseCaseTest {
       }
     }
 
-  private fun budgetGraph(metadata: DbMetadata): BudgetGraph = mockk {
-    every { localPreferences } returns TestBudgetLocalPreferences(metadata)
-  }
+  private fun budgetGraph(metadata: DbMetadata): BudgetGraph =
+    FakeBudgetGraph(localPreferences = TestBudgetLocalPreferences(metadata))
 
   @Test
   fun `Hidden when showBottomBar is set to false`() = runUseCaseTest {

@@ -47,7 +47,7 @@ class MatchedNumberSizesTest {
   }
 
   @Test
-  fun `Keeps showing while a new card loads, and grows when one leaves`() = runTest {
+  fun `Keeps showing while a new card loads and grows when one leaves`() = runTest {
     sizes.updateMembers(persistentSetOf(A))
     sizes.report(A, 90.sp)
     sizes.settle()

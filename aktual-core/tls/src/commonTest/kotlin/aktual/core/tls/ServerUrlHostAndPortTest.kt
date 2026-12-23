@@ -24,7 +24,7 @@ class ServerUrlHostAndPortTest {
   }
 
   @Test
-  fun `Strips user info, path, query and fragment, and lowercases the host`() {
+  fun `Strips user info path query and fragment and lowercases the host`() {
     assertThat(ServerUrl(Https, "user@Budget.Home.lan:5006/a?b=1#c").hostAndPort)
       .isEqualTo(HostAndPort("budget.home.lan", 5006))
     assertThat(ServerUrl(Https, "nas?x=1").hostAndPort).isEqualTo(HostAndPort("nas", 443))

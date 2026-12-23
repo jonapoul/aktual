@@ -51,7 +51,7 @@ class CloseAccountViewModelTest {
   }
 
   @Test
-  fun `A balance needs a target, and a category when it leaves the budget`() = runAccountsTest {
+  fun `A balance needs a target and a category when it leaves the budget`() = runAccountsTest {
     val closing = createAccount("Closing", balance = Amount(100))
     val onBudget = createAccount("On")
     val offBudget = createAccount("Off", offBudget = true)

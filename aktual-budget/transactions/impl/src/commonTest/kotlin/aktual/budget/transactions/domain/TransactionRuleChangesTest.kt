@@ -74,7 +74,7 @@ class TransactionRuleChangesTest {
   }
 
   @Test
-  fun `Zero, unticked and missing values are empty`() {
+  fun `Zero unticked and missing values are empty`() {
     val filled = DRAFT.copy(amount = Amount(-1L), category = CategoryId("fuel"), cleared = true)
 
     assertThat(TransactionField.entries.filter(DRAFT::isEmpty))

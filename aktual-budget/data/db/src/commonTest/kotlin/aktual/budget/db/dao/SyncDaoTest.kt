@@ -23,6 +23,7 @@ import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat

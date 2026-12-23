@@ -4,14 +4,13 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.Timestamp
+import aktual.budget.resourcePath
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.ImportResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.base64
 import aktual.test.CoTemporaryFolder
-import aktual.test.RESOURCES_DIR
 import aktual.test.TestCoroutineContexts
-import aktual.test.copyTo
 import aktual.test.doesNotExistOn
 import aktual.test.existsOn
 import aktual.test.testBudgetFiles
@@ -19,19 +18,19 @@ import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
+import okio.Buffer
 import okio.FileSystem
 import okio.Path
 import okio.buffer
-import okio.source
+import okio.use
 
 class BudgetImporterTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
@@ -155,18 +154,15 @@ class BudgetImporterTest {
 
   private fun resource(name: String): Path {
     val path = root / name
-    RESOURCES_DIR.resolve(name).source().copyTo(path, fileSystem)
+    fileSystem.copy(resourcePath(name), path)
     return path
   }
 
   private fun writeZip(path: Path, vararg entries: Pair<String, String>) {
-    fileSystem.sink(path).buffer().outputStream().use { output ->
-      ZipOutputStream(output).use { zos ->
-        for ([name, contents] in entries) {
-          zos.putNextEntry(ZipEntry(name))
-          zos.write(contents.encodeToByteArray())
-          zos.closeEntry()
-        }
+    fileSystem.write(path) {
+      with(ZipWriter(sink = this, modified = LocalDateTime(2026, 1, 2, 3, 4, 6))) {
+        for ([name, contents] in entries) write(name, Buffer().writeUtf8(contents))
+        finish()
       }
     }
   }

@@ -17,6 +17,7 @@ import aktual.budget.rules.domain.TransactionRulesLoaderImpl
 import aktual.budget.rules.domain.toRecurConfigOrNull
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test

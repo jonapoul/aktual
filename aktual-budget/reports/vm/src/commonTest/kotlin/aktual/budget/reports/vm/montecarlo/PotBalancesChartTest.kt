@@ -18,7 +18,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 class PotBalancesChartTest {
   @Test
-  fun `Every pot gets a series in pot order, coloured like the cashflow chart`() {
+  fun `Every pot gets a series in pot order coloured like the cashflow chart`() {
     val chart = buildPotBalancesChart(ROWS, CONFIG, paletteSize = 2)
     val cashflow = buildCashflowChart(ROWS, CONFIG, paletteSize = 2)
 

@@ -1,6 +1,5 @@
 package aktual.about.vm
 
-import aktual.about.data.LicensesRepository
 import aktual.about.model.Apache2
 import aktual.about.model.ArtifactDetail
 import aktual.about.model.LicensesLoadState.Success
@@ -8,8 +7,6 @@ import aktual.about.vm.LicensesState.Loaded
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.unconfinedViewModelContext
 import app.cash.turbine.test
-import io.mockk.coEvery
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -18,14 +15,13 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 class LicensesSearchTest {
-  private val repository = mockk<LicensesRepository>()
-
   private fun TestScope.buildViewModel(
     artifacts: List<ArtifactDetail> = ALL,
-  ): LicensesViewModel {
-    coEvery { repository.loadLicenses() } returns Success(artifacts)
-    return LicensesViewModel(repository, viewModelContext = unconfinedViewModelContext)
-  }
+  ): LicensesViewModel =
+    LicensesViewModel(
+      licensesRepository = { Success(artifacts) },
+      viewModelContext = unconfinedViewModelContext,
+    )
 
   @Test
   fun `Blank query shows everything`() = runTest {
@@ -64,7 +60,7 @@ class LicensesSearchTest {
   }
 
   @Test
-  fun `Matches artifact, version and license`() = runTest {
+  fun `Matches artifact version and license`() = runTest {
     val viewModel = buildViewModel()
 
     viewModel.licensesState.test {

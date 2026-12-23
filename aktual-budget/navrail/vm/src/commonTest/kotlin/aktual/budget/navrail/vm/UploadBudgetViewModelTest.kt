@@ -19,7 +19,7 @@ class UploadBudgetViewModelTest {
   private val result = CompletableDeferred<UploadResult>()
 
   @Test
-  fun `Shows progress, then success`() = runTest {
+  fun `Shows progress then success`() = runTest {
     val viewModel = viewModel()
 
     viewModel.state.test {

@@ -11,7 +11,7 @@ class SnippetTest {
   }
 
   @Test
-  fun `Starts shortly before a later match, on a word boundary`() {
+  fun `Starts shortly before a later match on a word boundary`() {
     val text = "This is quite a long piece of text that eventually mentions a holiday somewhere"
     assertThat(snippet(text, "HOLIDAY")).isEqualTo("…eventually mentions a holiday somewhere")
   }

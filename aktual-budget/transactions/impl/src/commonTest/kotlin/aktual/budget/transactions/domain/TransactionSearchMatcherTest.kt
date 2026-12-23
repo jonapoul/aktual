@@ -22,7 +22,7 @@ class TransactionSearchMatcherTest {
   }
 
   @Test
-  fun `Text is found in names and notes, ignoring case`() {
+  fun `Text is found in names and notes ignoring case`() {
     assertThat(matches("tesco", row(payeeName = "Tesco Express"))).isTrue()
     assertThat(matches("SAVINGS", row(transferAccountName = "Savings"))).isTrue()
     assertThat(matches("hol", row(notes = "Holiday #travel"))).isTrue()

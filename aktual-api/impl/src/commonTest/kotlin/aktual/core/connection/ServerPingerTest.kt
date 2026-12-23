@@ -6,9 +6,8 @@ import aktual.core.model.ForegroundStateHolder
 import aktual.core.model.PingStateHolder
 import aktual.core.utils.InfiniteLoopController
 import aktual.di.ServerChosenCoroutineScope
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -24,12 +23,11 @@ class ServerPingerTest {
   private lateinit var pinger: ServerPinger
   private lateinit var pingStateHolder: PingStateHolder
   private lateinit var foregroundState: ForegroundStateHolder
-  private lateinit var healthApi: HealthApi
+  private var pings = 0
+  private val healthApi = HealthApi { GetHealthResponse().also { pings++ } }
 
   @BeforeTest
   fun before() {
-    healthApi = mockk()
-    coEvery { healthApi.getHealth() } returns GetHealthResponse()
     pingStateHolder = PingStateHolder()
     foregroundState = ForegroundStateHolder()
   }
@@ -59,7 +57,7 @@ class ServerPingerTest {
     advanceTimeBy(2.minutes + 3.seconds)
     runCurrent()
 
-    coVerify(exactly = 3) { healthApi.getHealth() }
+    assertThat(pings).isEqualTo(3)
   }
 
   @Test
@@ -71,7 +69,7 @@ class ServerPingerTest {
     advanceTimeBy(1.minutes)
     runCurrent()
 
-    coVerify(exactly = 0) { healthApi.getHealth() }
+    assertThat(pings).isEqualTo(0)
   }
 
   @Test
@@ -80,16 +78,16 @@ class ServerPingerTest {
     pinger.initialize()
     advanceTimeBy(3.seconds)
     runCurrent()
-    coVerify(exactly = 1) { healthApi.getHealth() }
+    assertThat(pings).isEqualTo(1)
 
     foregroundState.update { false }
     advanceTimeBy(1.minutes)
     runCurrent()
-    coVerify(exactly = 1) { healthApi.getHealth() }
+    assertThat(pings).isEqualTo(1)
 
     foregroundState.update { true }
     advanceTimeBy(3.seconds)
     runCurrent()
-    coVerify(exactly = 2) { healthApi.getHealth() }
+    assertThat(pings).isEqualTo(2)
   }
 }

@@ -88,7 +88,7 @@ class DecodedSyncTest {
   }
 
   @Test
-  fun `Skips other endpoints, truncated bodies and bodies that don't decode`() = runTest {
+  fun `Skips other endpoints truncated bodies and bodies that don't decode`() = runTest {
     val decoder = FakeSyncBodyDecoder(request, response)
     assertThat(decoder.decode(apiCall())).isEqualTo(DecodedSync(null, null))
 

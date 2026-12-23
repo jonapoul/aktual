@@ -29,10 +29,10 @@ import aktual.test.TestAppDirectoryContainer
 import aktual.test.TestBudgetFilesContainer
 import aktual.test.TestCoroutineContainer
 import aktual.test.TestCoroutineContexts
+import aktual.test.createTempDirectory
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.createDynamicGraph
-import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +45,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
-import okio.Path.Companion.toOkioPath
 
 @Suppress("AbstractClassCanBeConcreteClass")
 internal abstract class TransactionsViewModelTestBase {
@@ -88,7 +87,7 @@ internal abstract class TransactionsViewModelTestBase {
   }
 
   protected suspend fun TestScope.buildViewModel(spec: AccountSpec) {
-    rootDir = createTempDirectory().toOkioPath()
+    rootDir = createTempDirectory()
     contexts = TestCoroutineContexts(StandardTestDispatcher(testScheduler))
     appGraph =
       createDynamicGraph<TestAppGraph>(

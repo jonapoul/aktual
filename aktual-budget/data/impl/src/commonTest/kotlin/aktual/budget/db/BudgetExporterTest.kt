@@ -14,10 +14,10 @@ import aktual.test.testBudgetFiles
 import app.cash.burst.InterceptTest
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
-import java.util.zip.ZipInputStream
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -25,7 +25,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import okio.Path
-import okio.buffer
+import okio.Path.Companion.toPath
+import okio.openZip
 
 class BudgetExporterTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
@@ -73,7 +74,7 @@ class BudgetExporterTest {
 
       val dbFile = temporaryFolder.root / "exported.sqlite"
       files.fileSystem.write(dbFile) { write(entries.getValue(DB_ENTRY)) }
-      fileDriverFactory(dbFile.toFile()).create(ID, server = null).use { exported ->
+      fileDriverFactory(dbFile).create(ID, server = null).use { exported ->
         assertThat(exported.count("tags")).isEqualTo(1L)
       }
     }
@@ -90,15 +91,8 @@ class BudgetExporterTest {
     )
 
   private fun unzip(path: Path): Map<String, ByteArray> = buildMap {
-    files.fileSystem.source(path).buffer().inputStream().use { input ->
-      ZipInputStream(input).use { zis ->
-        var entry = zis.nextEntry
-        while (entry != null) {
-          put(entry.name, zis.readBytes())
-          entry = zis.nextEntry
-        }
-      }
-    }
+    val zip = files.fileSystem.openZip(path)
+    zip.listRecursively("/".toPath()).forEach { put(it.name, zip.read(it) { readByteArray() }) }
   }
 
   private fun SqlDriver.count(table: String): Long =

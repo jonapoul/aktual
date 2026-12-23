@@ -75,7 +75,7 @@ class ApiCallViewModelTest {
   }
 
   @Test
-  fun `Sync values stay hidden until revealed, and exports keep them hidden`() = runTest {
+  fun `Sync values stay hidden until revealed and exports keep them hidden`() = runTest {
     syncDecoder = FakeSyncBodyDecoder(SyncRequest, SyncResponse)
     repository.recorded[ApiCallId(3)] = RecordedApiCall(ApiCallId(3), syncCall())
 

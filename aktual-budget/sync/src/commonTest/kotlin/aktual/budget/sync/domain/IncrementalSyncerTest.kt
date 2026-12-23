@@ -1,8 +1,6 @@
 package aktual.budget.sync.domain
 
-import aktual.api.client.BudgetSyncApi
 import aktual.api.client.SyncRejectedException
-import aktual.budget.db.dao.ApplyResult
 import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
@@ -18,25 +16,18 @@ import aktual.budget.utils.BudgetLocalPreferences
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.extracting
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
-import assertk.assertions.isInstanceOf
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
-import io.mockk.slot
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.runTest
-import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 
 class IncrementalSyncerTest {
   private val requests = mutableListOf<Request>()
   private val responses = ArrayDeque<List<MessageEnvelope>>()
-  private val syncDao = mockk<SyncDao>()
-  private val syncApi = mockk<BudgetSyncApi>()
+  private val syncApi = TestBudgetSyncApi()
 
   private val encoder = SyncRequestEncoder { _, _, since, messages ->
     requests += Request(since, messages)
@@ -44,7 +35,7 @@ class IncrementalSyncerTest {
   }
 
   @Test
-  fun `Sends a large backlog to the server in batches`() = runTest {
+  fun `Sends a large backlog to the server in batches`() = runSyncDaoTest { dao, _ ->
     val bigValue = MessageValue.String("x".repeat(BIG_MESSAGE_BYTES))
     val local = List(6) { i -> message("note-$i", bigValue, timestamp(minute = 20 + i)) }
     val other = message("other", MessageValue.Number(100), timestamp(minute = 0))
@@ -53,36 +44,35 @@ class IncrementalSyncerTest {
       listOf(listOf(envelope(other)), emptyList(), listOf(envelope(later), envelope(other))),
     )
 
-    val applied = slot<List<MessageEnvelope>>()
-    coEvery { syncDao.getClockTimestamp() } returns CLOCK
-    coEvery { syncDao.getMessagesSince(SINCE) } returns local
-    coEvery { syncDao.getCurrentMerkle() } returns MerkleOperations.emptyTrie()
-    coEvery { syncDao.applyMessages(capture(applied), any()) } returns
-      ApplyResult(MerkleOperations.emptyTrie(), affectedTables = emptySet())
-    coEvery { syncApi.syncBudget(any<ByteString>()) } answers
-      {
-        SyncResponse(responses.removeFirst(), Merkle(EMPTY_MERKLE))
+    // Matches the local one once every message is applied, so the sync doesn't retry
+    val merkle =
+      (local + other + later).fold(MerkleOperations.emptyTrie()) { trie, message ->
+        MerkleOperations.insert(trie, message.timestamp)
       }
+    syncApi.onSync = { SyncResponse(responses.removeFirst(), Merkle(merkle.toString())) }
+    dao.applyMessages(
+      envelopes = local.map(::envelope),
+      currentMerkle = dao.getCurrentMerkle(),
+      updatedClockTimestamp = CLOCK,
+    )
 
-    val result = syncer().sync()
+    val result = syncer(dao).sync()
 
-    assertThat(result).isInstanceOf<SyncResult.Success>()
     assertThat(requests.map { it.messages.size }).containsExactly(2, 2, 2)
     assertThat(requests)
       .extracting(IncrementalSyncerTest.Request::since)
       .containsExactly(SINCE, CLOCK, CLOCK)
     assertThat(requests.flatMap { it.messages }).isEqualTo(local)
-    assertThat(applied.captured.map { it.content.row }).containsExactly("other", "later")
-    coVerify(exactly = 1) { syncDao.applyMessages(any(), any()) }
+    assertThat(responses).isEmpty()
+    assertThat(dao.getMessagesSince(EPOCH)).isEqualTo(listOf(other) + local + later)
+    assertThat(result).isEqualTo(SyncResult.Success(affectedTables = setOf("notes")))
   }
 
   @Test
-  fun `Budget deleted from the server`() = runTest {
-    coEvery { syncDao.getClockTimestamp() } returns CLOCK
-    coEvery { syncDao.getMessagesSince(SINCE) } returns emptyList()
-    coEvery { syncApi.syncBudget(any<ByteString>()) } throws SyncRejectedException(FileNotFound)
+  fun `Budget deleted from the server`() = runSyncDaoTest { dao, _ ->
+    syncApi.onSync = { throw SyncRejectedException(FileNotFound) }
 
-    assertThat(syncer().sync()).isEqualTo(FileNotFoundError)
+    assertThat(syncer(dao).sync()).isEqualTo(FileNotFoundError)
   }
 
   @Test
@@ -112,8 +102,8 @@ class IncrementalSyncerTest {
     assertThat(batches.flatten()).isEqualTo(messages)
   }
 
-  private fun syncer() =
-    IncrementalSyncer(
+  private fun syncer(syncDao: SyncDao) =
+    IncrementalSyncerImpl(
       syncApi = syncApi,
       encoder = encoder,
       budgetMetadata =
@@ -132,7 +122,7 @@ class IncrementalSyncerTest {
 
   private companion object {
     const val BIG_MESSAGE_BYTES = 1_572_864 // 1.5MB, so two fit in a 4MB batch but three don't
-    const val EMPTY_MERKLE = """{"hash":0}"""
+    val EPOCH = Timestamp.fromMilliseconds(0)
     val SINCE = timestamp(minute = 10)
     val CLOCK = timestamp(minute = 26)
 

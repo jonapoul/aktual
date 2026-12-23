@@ -1,23 +1,22 @@
 package aktual.budget.list.vm
 
-import aktual.api.client.SyncApi
-import aktual.api.model.sync.ListUserFilesResponse
 import aktual.api.model.sync.UserFile
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.utils.BudgetCreator
 import aktual.budget.utils.BudgetFiles
+import aktual.budget.utils.BudgetImporter
 import aktual.budget.utils.BudgetSetup
 import aktual.budget.utils.BudgetUploader
 import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.utils.UuidGenerator
-import aktual.di.AktualGraph
-import aktual.di.BudgetGraph
-import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.FakeBudgetGraph
+import aktual.test.FakeRunLevelController
+import aktual.test.FakeRunLevelState
 import aktual.test.TemporaryFolder
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
@@ -33,63 +32,33 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
-import java.io.IOException
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 class CreateBudgetViewModelTest {
   @InterceptTest val temporaryFolder = TemporaryFolder()
 
   private lateinit var files: BudgetFiles
   private lateinit var preferences: AppPreferences
-  private val syncApi = mockk<SyncApi>()
+  private val syncApi = FakeSyncApi()
   private var uploadResult: UploadResult = Success
   private var uploads = 0
   private val created = mutableListOf<BudgetSetup>()
-  private val opened = mutableListOf<BudgetId>()
   private var creator = BudgetCreator { _, setup ->
     created += setup
     DbMetadata(budgetName = setup.name)
   }
 
-  private val graph =
-    mockk<BudgetGraph> {
-      every { uploader } returns BudgetUploader { uploadResult.also { uploads++ } }
-    }
+  private val graph = FakeBudgetGraph(uploader = BudgetUploader { uploadResult.also { uploads++ } })
 
-  private val runLevels =
-    object : RunLevelController {
-      override fun onBudget(id: BudgetId, metadata: DbMetadata): BudgetGraph {
-        opened += id
-        return graph
-      }
-
-      override fun init(graphs: List<AktualGraph>) = error("Unused")
-
-      override fun onServerChosen(url: ServerUrl) = error("Unused")
-
-      override fun onLoggedIn(token: Token) = error("Unused")
-
-      override fun onOfflineBudget(id: BudgetId, metadata: DbMetadata) = error("Unused")
-
-      override fun onBudgetClosed() = error("Unused")
-
-      override fun onLoggedOut() = error("Unused")
-
-      override fun onServerCleared() = error("Unused")
-
-      override fun close() = error("Unused")
-    }
+  private val runLevels = FakeRunLevelController(graph)
 
   private fun runVmTest(action: suspend TestScope.(CreateBudgetViewModel) -> Unit) = runTest {
     files = testBudgetFiles(temporaryFolder)
     preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
-    coEvery { syncApi.fetchUserFiles(any()) } returns ListUserFilesResponse.Success(emptyList())
     action(viewModel())
   }
 
@@ -104,7 +73,7 @@ class CreateBudgetViewModelTest {
 
     assertThat(uploads).isEqualTo(0)
     assertThat(created).containsExactly(SETUP.copy(isLocalOnly = true))
-    assertThat(opened).containsExactly(NEW_ID)
+    assertThat(runLevels.openedBudgets).containsExactly(NEW_ID)
   }
 
   @Test
@@ -120,7 +89,7 @@ class CreateBudgetViewModelTest {
 
     assertThat(uploads).isEqualTo(1)
     assertThat(created).containsExactly(SETUP)
-    assertThat(opened).containsExactly(NEW_ID)
+    assertThat(runLevels.openedBudgets).containsExactly(NEW_ID)
     assertThat(preferences.lastOpenedBudgetId.get()).isEqualTo(NEW_ID)
   }
 
@@ -170,7 +139,7 @@ class CreateBudgetViewModelTest {
   fun `Names on this device don't wait for the server's`() = runVmTest { viewModel ->
     files.writeMetadata(BudgetId("local"), server = null, DbMetadata(budgetName = "Holiday"))
     val file = UserFile(deleted = 0, fileId = BudgetId("cloud"), groupId = "group", name = "Home")
-    coEvery { syncApi.fetchUserFiles(any()) } returns ListUserFilesResponse.Success(listOf(file))
+    syncApi.userFiles = { listOf(file) }
 
     viewModel.existingNames.test {
       assertThat(awaitItem()).isNull()
@@ -181,7 +150,7 @@ class CreateBudgetViewModelTest {
 
   @Test
   fun `Names on this device are enough without the server`() = runVmTest { viewModel ->
-    coEvery { syncApi.fetchUserFiles(any()) } throws IOException("offline")
+    syncApi.userFiles = { throw IOException("offline") }
 
     viewModel.existingNames.test {
       assertThat(awaitItem()).isNull()
@@ -202,10 +171,10 @@ class CreateBudgetViewModelTest {
         BudgetReconciler(
           server = SERVER_URL,
           files = files,
-          keyPreferences = mockk { coEvery { contains(any()) } returns false },
+          keyPreferences = FakeKeyPreferences(),
           contexts = contexts,
           accessChecker = BudgetAccessChecker(TOKEN, syncApi, contexts),
-          runLevelState = mockk { every { get(BudgetGraph::class) } returns null },
+          runLevelState = FakeRunLevelState(),
         ),
       opener =
         BudgetOpener(
@@ -213,7 +182,7 @@ class CreateBudgetViewModelTest {
           files = files,
           contexts = contexts,
           runLevels = runLevels,
-          zipImporter = ZipBudgetImporter(mockk(), files, uuids, contexts),
+          zipImporter = ZipBudgetImporter(UNUSED_IMPORTER, files, uuids, contexts),
           budgetCreator = { id, setup -> creator(id, setup) },
           uuids = uuids,
         ),
@@ -222,6 +191,8 @@ class CreateBudgetViewModelTest {
   }
 
   private companion object {
+    val UNUSED_IMPORTER = BudgetImporter { _, _, _, _ -> error("Unused") }
+
     val TOKEN = Token("token")
     val SERVER_URL = ServerUrl(Https, "test.server.com")
     val NEW_ID = BudgetId("Household-0123456")

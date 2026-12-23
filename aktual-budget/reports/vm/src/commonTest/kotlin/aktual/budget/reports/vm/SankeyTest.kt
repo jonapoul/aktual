@@ -275,7 +275,7 @@ class SankeyTest {
   }
 
   @Test
-  fun `Links into Other nodes list the grouped categories, biggest first`() {
+  fun `Links into Other nodes list the grouped categories biggest first`() {
     val data =
       calculate(
         expense(total = -500, categoryId = "big", category = "Big"),

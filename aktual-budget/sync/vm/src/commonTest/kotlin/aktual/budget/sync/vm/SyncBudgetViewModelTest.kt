@@ -15,8 +15,8 @@ import aktual.core.model.AktualJson
 import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
-import aktual.di.RunLevelController
 import aktual.prefs.KeyPreferencesImpl
+import aktual.test.FakeRunLevelController
 import aktual.test.TemporaryFolder
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
@@ -33,7 +33,6 @@ import assertk.assertions.isEqualTo
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.headersOf
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
@@ -79,7 +78,7 @@ class SyncBudgetViewModelTest {
       ImportResult.OtherFailure("Stopped by test")
     }
 
-    val runLevelController = mockk<RunLevelController>()
+    val runLevelController = FakeRunLevelController()
     val viewModel =
       SyncBudgetViewModel(
         budgetId = BUDGET_ID,

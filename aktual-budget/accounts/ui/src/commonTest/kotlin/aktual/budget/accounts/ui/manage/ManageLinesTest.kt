@@ -19,7 +19,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 class ManageLinesTest {
   @Test
-  fun `Empty groups show an empty line, and collapsed groups only headers`() {
+  fun `Empty groups show an empty line and collapsed groups only headers`() {
     assertThat(keys(GROUPS))
       .containsExactly(
         "on-group-null",
@@ -69,7 +69,7 @@ class ManageLinesTest {
   }
 
   @Test
-  fun `An account dropped on an empty group joins it, updating the totals`() {
+  fun `An account dropped on an empty group joins it updating the totals`() {
     val moved = movedAccount(OnBudget, GROUPS, "on-account-credit", to = 6)
 
     assertThat(moved)

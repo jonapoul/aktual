@@ -6,15 +6,21 @@ import aktual.test.TestBuildConfig
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.viewModelContext
 import app.cash.turbine.test
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
+import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 internal class BootstrapViewModelTest {
-  private val bootstrapper = mockk<ServerBootstrapper>()
+  private var result: BootstrapState.Failure? = null
+  private val submitted = mutableListOf<Password>()
+
+  private val bootstrapper = ServerBootstrapper { password ->
+    submitted += password
+    result
+  }
 
   @Test
   fun `Can only submit once both passwords are entered`() = runTest {
@@ -32,7 +38,6 @@ internal class BootstrapViewModelTest {
 
   @Test
   fun `Logs in once the password is set`() = runTest {
-    coEvery { bootstrapper.submit(PASSWORD) } returns null
     val viewModel = buildViewModel()
     viewModel.enterPasswords()
 
@@ -41,11 +46,12 @@ internal class BootstrapViewModelTest {
       assertThatNextEmissionIsEqualTo(Unit)
     }
     viewModel.state.test { assertThatNextEmissionIsEqualTo(Loading) }
+    assertThat(submitted).containsExactly(PASSWORD)
   }
 
   @Test
   fun `Editing a password clears the failure`() = runTest {
-    coEvery { bootstrapper.submit(PASSWORD) } returns NetworkFailure
+    result = NetworkFailure
     val viewModel = buildViewModel()
     viewModel.enterPasswords()
 
@@ -90,7 +96,7 @@ internal class BootstrapViewModelTest {
       viewModel.submit()
       assertThatNextEmissionIsEqualTo(PasswordsDontMatch)
     }
-    coVerify(exactly = 0) { bootstrapper.submit(any()) }
+    assertThat(submitted).isEmpty()
   }
 
   private fun TestScope.buildViewModel() =

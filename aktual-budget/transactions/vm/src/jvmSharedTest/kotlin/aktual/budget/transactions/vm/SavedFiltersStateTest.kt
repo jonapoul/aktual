@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 internal class SavedFiltersStateTest : TransactionsViewModelTestBase() {
   @Test
-  fun `Saved filters are saved, modified, updated and deleted`() = runTest {
+  fun `Saved filters are saved modified updated and deleted`() = runTest {
     // given
     buildViewModel(AllAccounts)
     viewModel.addCondition(PAYEE)

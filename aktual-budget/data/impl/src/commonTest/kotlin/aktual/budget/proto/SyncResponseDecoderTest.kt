@@ -8,9 +8,9 @@ import aktual.budget.model.MessageValue.Number as MsgNum
 import aktual.budget.model.MessageValue.String as MsgStr
 import aktual.budget.model.SyncResponse
 import aktual.budget.model.Timestamp
+import aktual.budget.readResource
 import aktual.core.model.base64
 import aktual.core.utils.EncryptionKeys
-import aktual.test.RESOURCES_DIR
 import aktual.test.TestCoroutineContexts
 import aktual.test.isEqualToList
 import assertk.assertThat
@@ -23,8 +23,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.decodeBase64
-import okio.buffer
-import okio.source
 
 class SyncResponseDecoderTest {
   private lateinit var metadata: DbMetadata
@@ -151,9 +149,7 @@ class SyncResponseDecoderTest {
   }
 
   private suspend fun readResponse(name: String): SyncResponse {
-    val bytes =
-      RESOURCES_DIR.resolve(name).source().buffer().use { it.readUtf8().decodeBase64() }
-        ?: error("No resource at $name")
+    val bytes = readResource(name).decodeBase64() ?: error("No resource at $name")
 
     val keys = EncryptionKeys { KEY }
     val contexts = TestCoroutineContexts(EmptyCoroutineContext)

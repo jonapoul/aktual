@@ -50,7 +50,7 @@ internal class TransactionsTotalTest : TransactionsViewModelTestBase() {
   }
 
   @Test
-  fun `Splits count their matching parts, or all of them if only the parent matches`() = runTest {
+  fun `Splits count their matching parts or all of them if only the parent matches`() = runTest {
     // given
     buildViewModel(AllAccounts)
     tags.insert(id = TagId("food"), tag = "food", color = null, description = null)

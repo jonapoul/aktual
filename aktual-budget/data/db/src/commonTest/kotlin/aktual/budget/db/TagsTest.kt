@@ -7,6 +7,7 @@ import aktual.test.runDatabaseTest
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty

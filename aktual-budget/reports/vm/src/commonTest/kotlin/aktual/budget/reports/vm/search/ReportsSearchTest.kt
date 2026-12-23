@@ -44,7 +44,7 @@ class ReportsSearchTest {
   }
 
   @Test
-  fun `Matches names case-insensitively, grouped by page`() = runSearchTest { viewModel, sync ->
+  fun `Matches names case-insensitively grouped by page`() = runSearchTest { viewModel, sync ->
     sync.insertWidget(
       id = NET_WORTH,
       page = PAGE_1.id,

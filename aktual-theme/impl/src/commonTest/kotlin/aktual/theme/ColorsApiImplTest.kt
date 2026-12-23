@@ -9,7 +9,6 @@ import aktual.test.testHttpClient
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.contains
-import assertk.assertions.isDataClassEqualTo
 import assertk.assertions.isEqualTo
 import io.ktor.client.engine.mock.respond
 import kotlin.test.Test
@@ -30,7 +29,7 @@ class ColorsApiImplTest {
     val response = themeApi.fetchTheme(ShadesOfCoffeeThemeSummary)
 
     // then
-    assertThat(response).isDataClassEqualTo(ShadesOfCoffeeTheme)
+    assertThat(response).isEqualTo(ShadesOfCoffeeTheme)
     with(mockEngine.latestRequest()) {
       assertThat(method).isEqualTo(Get)
       assertThat(url.toString())

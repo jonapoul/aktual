@@ -1,24 +1,21 @@
 package aktual.budget.list.vm
 
-import aktual.api.client.SyncApi
 import aktual.api.model.sync.DeleteUserFileRequest
-import aktual.api.model.sync.DeleteUserFileResponse
-import aktual.api.model.sync.ListUserFilesResponse
 import aktual.api.model.sync.UserFile
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.directoryId
 import aktual.budget.utils.BudgetFiles
+import aktual.budget.utils.BudgetImporter
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
 import aktual.core.utils.UuidGenerator
-import aktual.di.AktualGraph
-import aktual.di.BudgetGraph
-import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.FakeRunLevelController
+import aktual.test.FakeRunLevelState
 import aktual.test.TemporaryFolder
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
@@ -39,61 +36,28 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import java.io.IOException
 import kotlin.test.Test
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 class ListBudgetsViewModelTest {
   @InterceptTest val temporaryFolder = TemporaryFolder()
 
   private lateinit var files: BudgetFiles
   private lateinit var preferences: AppPreferences
-  private val syncApi = mockk<SyncApi>()
   private var userFiles = emptyList<UserFile>()
-  private val opened = mutableListOf<BudgetId>()
+  private val syncApi = FakeSyncApi { userFiles }
   private val currentUser = CurrentUserHolder()
 
-  private var loggedOut = false
-
-  private val runLevels =
-    object : RunLevelController {
-      override fun onBudget(id: BudgetId, metadata: DbMetadata): BudgetGraph {
-        opened += id
-        return mockk()
-      }
-
-      override fun init(graphs: List<AktualGraph>) = error("Unused")
-
-      override fun onServerChosen(url: ServerUrl) = error("Unused")
-
-      override fun onLoggedIn(token: Token) = error("Unused")
-
-      override fun onOfflineBudget(id: BudgetId, metadata: DbMetadata) = error("Unused")
-
-      override fun onBudgetClosed() = error("Unused")
-
-      override fun onLoggedOut() {
-        loggedOut = true
-      }
-
-      override fun onServerCleared() = error("Unused")
-
-      override fun close() = error("Unused")
-    }
+  private val runLevels = FakeRunLevelController()
 
   private fun runVmTest(action: suspend TestScope.(ListBudgetsViewModel) -> Unit) = runTest {
     files = testBudgetFiles(temporaryFolder)
     preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
-    coEvery { syncApi.fetchUserFiles(any()) } answers { ListUserFilesResponse.Success(userFiles) }
-    coEvery { syncApi.delete(any()) } returns DeleteUserFileResponse.Success("ok")
 
     val viewModel = viewModel()
     try {
@@ -169,7 +133,7 @@ class ListBudgetsViewModelTest {
     }
 
     assertThat(preferences.token.get()).isNull()
-    assertThat(loggedOut).isTrue()
+    assertThat(runLevels.logOuts).isEqualTo(1)
   }
 
   @Test
@@ -182,7 +146,7 @@ class ListBudgetsViewModelTest {
       assertThat(awaitItem()).isEqualTo(NavToBudget)
     }
 
-    assertThat(opened).containsExactly(LOCAL_ID)
+    assertThat(runLevels.openedBudgets).containsExactly(LOCAL_ID)
   }
 
   @Test
@@ -195,7 +159,7 @@ class ListBudgetsViewModelTest {
       assertThat(awaitItem()).isEqualTo(ListBudgetsEvent.ShowSyncSheet(CLOUD_ID, "Household"))
     }
 
-    assertThat(opened).isEmpty()
+    assertThat(runLevels.openedBudgets).isEmpty()
   }
 
   @Test
@@ -220,7 +184,7 @@ class ListBudgetsViewModelTest {
     runCurrent()
 
     assertThat(files.listAllDirectories()).isEmpty()
-    coVerify { syncApi.delete(DeleteUserFileRequest(CLOUD_ID, TOKEN)) }
+    assertThat(syncApi.deletes).containsExactly(DeleteUserFileRequest(CLOUD_ID, TOKEN))
   }
 
   @Test
@@ -240,7 +204,7 @@ class ListBudgetsViewModelTest {
 
   @Test
   fun `Show local budgets as offline when the server can't be reached`() = runVmTest { viewModel ->
-    coEvery { syncApi.fetchUserFiles(any()) } throws IOException("offline")
+    syncApi.userFiles = { throw IOException("offline") }
     seedLocal()
     viewModel.retry()
 
@@ -339,10 +303,10 @@ class ListBudgetsViewModelTest {
         BudgetReconciler(
           server = SERVER_URL,
           files = files,
-          keyPreferences = mockk { coEvery { contains(any()) } returns false },
+          keyPreferences = FakeKeyPreferences(),
           contexts = contexts,
           accessChecker = BudgetAccessChecker(TOKEN, syncApi, contexts),
-          runLevelState = mockk { every { get(BudgetGraph::class) } returns null },
+          runLevelState = FakeRunLevelState(),
         ),
       runLevels = runLevels,
       opener =
@@ -351,7 +315,7 @@ class ListBudgetsViewModelTest {
           files = files,
           contexts = contexts,
           runLevels = runLevels,
-          zipImporter = ZipBudgetImporter(mockk(), files, uuids, contexts),
+          zipImporter = ZipBudgetImporter(UNUSED_IMPORTER, files, uuids, contexts),
           budgetCreator = { _, setup -> DbMetadata(budgetName = setup.name) },
           uuids = uuids,
         ),
@@ -362,6 +326,8 @@ class ListBudgetsViewModelTest {
   }
 
   private companion object {
+    val UNUSED_IMPORTER = BudgetImporter { _, _, _, _ -> error("Unused") }
+
     val TOKEN = Token("token")
     val SERVER_URL = ServerUrl(Https, "test.server.com")
     val ADMIN =

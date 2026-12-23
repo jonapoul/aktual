@@ -55,13 +55,13 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
+import kotlin.test.Test
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class ListSchedulesViewModelTest {
   @Test
@@ -487,7 +487,7 @@ class ListSchedulesViewModelTest {
   }
 
   @Test
-  fun `Query matches name, payee and account case-insensitively`() = runDatabaseTest { scope ->
+  fun `Query matches name payee and account case-insensitively`() = runDatabaseTest { scope ->
     insertSchedule(id = "a", name = "Monthly RENT", payee = "Landlord", account = "Checking")
     insertSchedule(id = "b", name = "Power", payee = "Rentokil", account = "Checking")
     insertSchedule(id = "c", name = null, payee = "Gym", account = "Rent account")

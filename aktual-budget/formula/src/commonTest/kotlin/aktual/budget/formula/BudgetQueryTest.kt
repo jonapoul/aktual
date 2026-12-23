@@ -8,7 +8,7 @@ import kotlinx.datetime.YearMonth
 
 class BudgetQueryTest {
   @Test
-  fun `Budgeted, spent and goal are summed over the months`() = runTest {
+  fun `Budgeted spent and goal are summed over the months`() = runTest {
     assertThat(evaluate("""=BUDGET_QUERY("budgeted", CATEGORIES, "2024-01", "2024-02")"""))
       .isEqualTo(NumberValue(130.0))
     assertThat(evaluate("""=BUDGET_QUERY("spent", CATEGORIES, "2024-01", "2024-02")"""))

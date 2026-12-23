@@ -5,11 +5,12 @@ import aktual.api.client.AccountApiImpl
 import aktual.core.model.Password
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
-import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.test.AccountResponses
 import aktual.test.CoMockEngineInterceptor
+import aktual.test.FakeAccountApi
+import aktual.test.FakeRunLevelController
 import aktual.test.TestCoroutineContexts
 import aktual.test.buildPreferences
 import aktual.test.respondJson
@@ -17,6 +18,8 @@ import aktual.test.testHttpClient
 import aktual.test.unconfinedDispatcher
 import app.cash.burst.InterceptTest
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
@@ -24,19 +27,16 @@ import assertk.assertions.prop
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
-import io.mockk.coEvery
-import io.mockk.mockk
-import io.mockk.verify
-import java.io.IOException
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 internal class ServerBootstrapperTest {
   @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()
   private val mockEngine = mockEngineInterceptor.engine
 
-  private val runLevelController = mockk<RunLevelController>(relaxed = true)
+  private val runLevelController = FakeRunLevelController()
   private lateinit var preferences: AppPreferences
 
   @Test
@@ -53,7 +53,7 @@ internal class ServerBootstrapperTest {
 
     assertThat(submit()).isNull()
     assertThat(preferences.token.get()).isEqualTo(TOKEN)
-    verify { runLevelController.onLoggedIn(TOKEN) }
+    assertThat(runLevelController.logins).containsExactly(TOKEN)
   }
 
   @Test
@@ -62,7 +62,7 @@ internal class ServerBootstrapperTest {
 
     assertThat(submit()).isEqualTo(AlreadyBootstrapped)
     assertThat(preferences.token.get()).isNull()
-    verify(exactly = 0) { runLevelController.onLoggedIn(any()) }
+    assertThat(runLevelController.logins).isEmpty()
   }
 
   @Test
@@ -95,7 +95,7 @@ internal class ServerBootstrapperTest {
 
   @Test
   fun `Network failure`() = runTest {
-    val accountApi = mockk<AccountApi> { coEvery { bootstrap(any()) } throws IOException("broken") }
+    val accountApi = FakeAccountApi(bootstrap = { throw IOException("broken") })
 
     assertThat(submit(accountApi)).isEqualTo(NetworkFailure)
   }
@@ -114,14 +114,14 @@ internal class ServerBootstrapperTest {
     val contexts = TestCoroutineContexts(unconfinedDispatcher)
     preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
     val loginRequester =
-      LoginRequester(
+      LoginRequesterImpl(
         accountApi = accountApi,
         contexts = contexts,
         preferences = preferences,
         runLevelController = runLevelController,
-        openIdRedirects = mockk(),
+        openIdRedirects = FakeOpenIdRedirects,
       )
-    return ServerBootstrapper(accountApi, loginRequester, contexts).submit(Password("new"))
+    return ServerBootstrapperImpl(accountApi, loginRequester, contexts).submit(Password("new"))
   }
 
   private companion object {

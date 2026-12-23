@@ -126,7 +126,7 @@ class AdvancedSettingsViewModelTest {
   }
 
   @Test
-  fun `Resetting sync asks first, then shows its progress and result`() = runTest {
+  fun `Resetting sync asks first then shows its progress and result`() = runTest {
     val result = CompletableDeferred<ResetSyncResult>()
     val viewModel = viewModel(resetter = { result.await() })
 

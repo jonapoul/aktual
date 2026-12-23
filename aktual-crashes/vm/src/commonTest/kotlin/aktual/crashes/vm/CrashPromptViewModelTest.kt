@@ -12,8 +12,6 @@ import aktual.test.unconfinedViewModelContext
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.mockk.coEvery
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -28,7 +26,7 @@ class CrashPromptViewModelTest {
     action: suspend TestScope.() -> Unit,
   ) = runTest {
     preferences = AppPreferencesImpl(buildPreferences(unconfinedDispatcher))
-    repository = mockk { coEvery { reports() } returns reports.toList() }
+    repository = FakeCrashesRepository(reports.toList())
     action()
   }
 
@@ -71,6 +69,18 @@ class CrashPromptViewModelTest {
       preferences.lastSeenCrash.set(OLDER.file)
       viewModel().unseen.test { assertThatNextEmissionIsEqualTo(NEWER) }
     }
+
+  private class FakeCrashesRepository(private val reports: List<CrashReport>) : CrashesRepository {
+    override suspend fun reports(): List<CrashReport> = reports
+
+    override suspend fun report(file: CrashFile): CrashReport? = error("Unused")
+
+    override suspend fun read(file: CrashFile): String? = error("Unused")
+
+    override suspend fun delete(file: CrashFile) = error("Unused")
+
+    override suspend fun deleteAll() = error("Unused")
+  }
 
   private companion object {
     val OLDER = report("crash-20261017-120000-000.txt", day = 17)

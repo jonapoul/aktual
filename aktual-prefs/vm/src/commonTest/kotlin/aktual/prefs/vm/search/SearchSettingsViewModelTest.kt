@@ -52,7 +52,7 @@ class SearchSettingsViewModelTest {
   }
 
   @Test
-  fun `Matches a group and the preferences in it, with their paths`() = runTest {
+  fun `Matches a group and the preferences in it with their paths`() = runTest {
     val viewModel = buildViewModel()
 
     viewModel.setQuery("system")

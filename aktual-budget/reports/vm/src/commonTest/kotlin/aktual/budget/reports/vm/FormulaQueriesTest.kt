@@ -94,7 +94,7 @@ class FormulaQueriesTest {
   }
 
   @Test
-  fun `Without category conditions, categories are the visible expense ones`() = runQueriesTest {
+  fun `Without category conditions categories are the visible expense ones`() = runQueriesTest {
     val queries =
       queries(
         "none" to query(),
@@ -144,7 +144,7 @@ class FormulaQueriesTest {
   }
 
   @Test
-  fun `Months come from the time frame, or are the current month`() = runQueriesTest {
+  fun `Months come from the time frame or are the current month`() = runQueriesTest {
     val queries =
       queries(
         "may" to query(timeFrame = may()),
@@ -158,7 +158,7 @@ class FormulaQueriesTest {
   }
 
   @Test
-  fun `Account balances are found by id, then name`() = runQueriesTest {
+  fun `Account balances are found by id then name`() = runQueriesTest {
     val queries = queries()
     assertThat(queries.accountBalance("checking")).isEqualTo(-3650L)
     assertThat(queries.accountBalance("Savings")).isEqualTo(20000L)

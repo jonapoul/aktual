@@ -9,6 +9,7 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.localChange
 import aktual.budget.utils.BudgetSync
 import aktual.test.inMemoryDriverFactory
+import app.cash.sqldelight.db.use
 import kotlin.time.Clock
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest

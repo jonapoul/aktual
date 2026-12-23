@@ -42,7 +42,7 @@ internal class PayeeDaoTest {
   }
 
   @Test
-  fun `Equally used common payees are in name order, up to the limit`() =
+  fun `Equally used common payees are in name order up to the limit`() =
     runDaoTest { payees, transactions ->
       // given
       transactions.insert("t1", ACCOUNT, null, "c", RECENT)
@@ -54,7 +54,7 @@ internal class PayeeDaoTest {
     }
 
   @Test
-  fun `Common payees leave out deleted transactions and payees, and transfers`() =
+  fun `Common payees leave out deleted transactions and payees and transfers`() =
     runDaoTest { payees, transactions ->
       // given
       transactions.insert("t0", ACCOUNT, null, "a", OLD)
@@ -93,7 +93,7 @@ internal class PayeeDaoTest {
   }
 
   @Test
-  fun `List counts alive transactions through the payee mapping, with each split once`() =
+  fun `List counts alive transactions through the payee mapping with each split once`() =
     runDaoTest { payees, transactions ->
       // given
       transactions.insert("t1", ACCOUNT, null, "a", RECENT)
@@ -181,7 +181,7 @@ internal class PayeeDaoTest {
   }
 
   @Test
-  fun `Update sets the name, favourite and learning`() = runDaoTest { payees, _ ->
+  fun `Update sets the name favourite and learning`() = runDaoTest { payees, _ ->
     // when
     payees.update(PayeeId("a"), name = "Argos Extra", favorite = true, learnCategories = false)
 

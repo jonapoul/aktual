@@ -93,6 +93,6 @@ class LicensesRepositoryTest {
   private fun TestScope.buildRepo(assetResource: String) {
     assets = Assets { getResourceAsStream(assetResource).source() }
     licensesRepository =
-      LicensesRepository(assets = assets, contexts = TestCoroutineContexts(standardDispatcher))
+      LicensesRepositoryImpl(assets = assets, contexts = TestCoroutineContexts(standardDispatcher))
   }
 }

@@ -15,6 +15,7 @@ import aktual.budget.utils.BudgetSync
 import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsOnly

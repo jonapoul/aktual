@@ -90,7 +90,7 @@ class MissingBudgetViewModelTest {
   }
 
   @Test
-  fun `Shows a failed upload, then keeps it local`() = runTest {
+  fun `Shows a failed upload then keeps it local`() = runTest {
     syncStateHolder.update { FileNotFound }
     val viewModel = viewModel()
 

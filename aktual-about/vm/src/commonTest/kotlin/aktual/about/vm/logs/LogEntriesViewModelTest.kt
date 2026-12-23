@@ -1,6 +1,5 @@
 package aktual.about.vm.logs
 
-import aktual.about.data.LogsRepository
 import aktual.about.model.LogExport
 import aktual.about.vm.logs.LogEntriesState.Loaded
 import aktual.logging.LogLine
@@ -14,9 +13,6 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,11 +24,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 class LogEntriesViewModelTest {
-  private val repository = mockk<LogsRepository>()
+  private val repository = FakeLogsRepository(TODAY)
 
-  private fun TestScope.buildViewModel(date: LocalDate): LogEntriesViewModel {
-    every { repository.today() } returns TODAY
-    return LogEntriesViewModel(
+  private fun TestScope.buildViewModel(date: LocalDate): LogEntriesViewModel =
+    LogEntriesViewModel(
       date = date,
       initialFilters = Default,
       repository = repository,
@@ -40,11 +35,10 @@ class LogEntriesViewModelTest {
       contexts = TestCoroutineContexts(standardDispatcher),
       viewModelContext = viewModelContext,
     )
-  }
 
   @Test
   fun `Verbose is hidden by default`() = runTest {
-    every { repository.watch(YESTERDAY) } returns flowOf(listOf(VERBOSE_LINE, INFO_LINE))
+    repository.lines[YESTERDAY] = flowOf(listOf(VERBOSE_LINE, INFO_LINE))
     val viewModel = buildViewModel(YESTERDAY)
 
     viewModel.state.test {
@@ -54,7 +48,7 @@ class LogEntriesViewModelTest {
 
   @Test
   fun `Filter by query and tag`() = runTest {
-    every { repository.watch(YESTERDAY) } returns flowOf(listOf(INFO_LINE, ERROR_LINE))
+    repository.lines[YESTERDAY] = flowOf(listOf(INFO_LINE, ERROR_LINE))
     val viewModel = buildViewModel(YESTERDAY)
 
     viewModel.state.test {
@@ -70,7 +64,7 @@ class LogEntriesViewModelTest {
   @Test
   fun `Pausing today counts pending lines`() = runTest {
     val lines = MutableStateFlow(listOf(INFO_LINE))
-    every { repository.watch(TODAY) } returns lines
+    repository.lines[TODAY] = lines
     val viewModel = buildViewModel(TODAY)
 
     viewModel.state.test {
@@ -92,8 +86,7 @@ class LogEntriesViewModelTest {
 
   @Test
   fun `Export shown lines`() = runTest {
-    every { repository.watch(YESTERDAY) } returns flowOf(listOf(INFO_LINE, ERROR_LINE))
-    coEvery { repository.dates() } returns emptyList()
+    repository.lines[YESTERDAY] = flowOf(listOf(INFO_LINE, ERROR_LINE))
     val viewModel = buildViewModel(YESTERDAY)
 
     viewModel.state.test {

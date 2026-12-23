@@ -27,7 +27,7 @@ class UserAccessViewModelTest {
   private val ownershipChanges = OwnershipChanges()
 
   @Test
-  fun `Owner first, then users with access, the rest available`() = runTest {
+  fun `Owner first then users with access the rest available`() = runTest {
     api.usersResponse = AdminResponse.Success(listOf(CAROL, BOB, ALICE, DAVE))
     currentUser.update { ME }
 

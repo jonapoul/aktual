@@ -1,9 +1,9 @@
 package aktual.about.vm
 
-import aktual.about.data.LicensesRepository
 import aktual.about.model.Apache2
 import aktual.about.model.ArtifactDetail
 import aktual.about.model.ArtifactScm
+import aktual.about.model.LicensesLoadState
 import aktual.about.model.LicensesLoadState.Failure
 import aktual.about.model.LicensesLoadState.Success
 import aktual.about.vm.LicensesState.Loaded
@@ -11,9 +11,6 @@ import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.unconfinedViewModelContext
 import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test
-import io.mockk.coEvery
-import io.mockk.mockk
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.test.TestScope
@@ -23,19 +20,14 @@ class LicensesViewModelTest {
   // real
   private lateinit var viewModel: LicensesViewModel
 
-  // mock
-  private lateinit var repository: LicensesRepository
-
-  @BeforeTest
-  fun before() {
-    repository = mockk(relaxed = true)
-  }
+  // fake
+  private var loadState: LicensesLoadState = Success(emptyList())
 
   @Test
   fun `Reload data after failure`() = runTest {
     // Given the repository data access fails
     val message = "something broke"
-    coEvery { repository.loadLicenses() } returns Failure(message)
+    loadState = Failure(message)
 
     // When
     buildViewModel()
@@ -45,7 +37,7 @@ class LicensesViewModelTest {
       assertThatNextEmissionIsEqualTo(LicensesState.Failure(message))
 
       // Given the repo now fetches successfully
-      coEvery { repository.loadLicenses() } returns Success(listOf(EXAMPLE_MODEL))
+      loadState = Success(listOf(EXAMPLE_MODEL))
 
       // When
       viewModel.load()
@@ -61,7 +53,7 @@ class LicensesViewModelTest {
   @Test
   fun `Handle empty licenses list`() = runTest {
     // Given the repo now fetches successfully, but nothing is in the list
-    coEvery { repository.loadLicenses() } returns Success(emptyList())
+    loadState = Success(emptyList())
 
     // When
     buildViewModel()
@@ -81,7 +73,7 @@ class LicensesViewModelTest {
     val zebra = EXAMPLE_MODEL.copy(artifactId = "b", name = "Zebra")
     val unnamed = EXAMPLE_MODEL.copy(artifactId = "mango", name = null, spdxLicenses = emptySet())
     val models = listOf(apple, zebra, unnamed)
-    coEvery { repository.loadLicenses() } returns Success(models)
+    loadState = Success(models)
 
     buildViewModel()
 
@@ -105,7 +97,7 @@ class LicensesViewModelTest {
   private fun TestScope.buildViewModel() {
     viewModel =
       LicensesViewModel(
-        licensesRepository = repository,
+        licensesRepository = { loadState },
         viewModelContext = unconfinedViewModelContext,
       )
   }

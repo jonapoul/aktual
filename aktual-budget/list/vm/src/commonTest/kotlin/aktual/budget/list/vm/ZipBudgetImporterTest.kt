@@ -14,11 +14,11 @@ import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import java.io.IOException
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import okio.Buffer
+import okio.IOException
 
 class ZipBudgetImporterTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()

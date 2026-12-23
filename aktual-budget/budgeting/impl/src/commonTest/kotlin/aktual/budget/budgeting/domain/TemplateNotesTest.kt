@@ -122,7 +122,7 @@ class TemplateNotesTest {
   }
 
   @Test
-  fun `Remainders, averages and copies`() {
+  fun `Remainders averages and copies`() {
     assertParses("#template remainder", Template.Remainder(1.0))
     assertParses(
       "#template remainder 3 up to 10",

@@ -25,6 +25,7 @@ import aktual.test.FakeBudgetFormatPreferences
 import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -48,7 +49,7 @@ import kotlinx.datetime.YearMonth
 // Ports packages/loot-core/src/server/budget/actions.test.ts
 internal class BudgetWriterTest {
   @Test
-  fun `New budget sends the month, category and amount`() = runWriterTest {
+  fun `New budget sends the month category and amount`() = runWriterTest {
     writer.setBudget(JAN, CAT1, Amount(5000))
 
     assertThat(syncCalls.single())

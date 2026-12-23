@@ -17,13 +17,11 @@ import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import io.mockk.coEvery
-import io.mockk.mockk
-import java.net.NoRouteToHostException
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 class BudgetListFetcherTest {
   @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
@@ -91,7 +89,7 @@ class BudgetListFetcherTest {
   fun `Handle network failure`() =
     runFetcherTest(
       // given
-      syncApi = mockk { coEvery { fetchUserFiles(TOKEN) } throws NoRouteToHostException() },
+      syncApi = FakeSyncApi(userFiles = { throw IOException("No route to host") }),
     ) {
       // when
       val result = budgetListFetcher.fetchBudgets(TOKEN)

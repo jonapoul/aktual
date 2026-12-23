@@ -10,7 +10,6 @@ kotlin {
     api(libs.assertk)
     api(libs.burst)
     api(libs.burstCoroutines)
-    api(libs.junit)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.coroutines.test)
     api(libs.kotlinx.datetime)
@@ -18,14 +17,28 @@ kotlin {
     api(libs.turbine)
     api(project(":aktual-apilog"))
     api(project(":aktual-budget:data:db"))
-    api(project(":aktual-budget:utils"))
+    api(project(":aktual-di:runlevel"))
     api(project(":aktual-logging"))
     api(project(":aktual-prefs"))
+    implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.kotlinx.immutable)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sqldelight.async)
-    implementation(libs.sqldelight.driver.sqlite)
     implementation(libs.sqldelight.runtime)
+  }
+
+  sourceSets.named("jvmSharedMain") {
+    dependencies {
+      api(libs.junit)
+      implementation(libs.sqldelight.driver.sqlite)
+    }
+  }
+
+  sourceSets.named("iosMain") {
+    dependencies {
+      implementation(libs.androidx.sqliteBundled)
+      implementation(libs.sqldelight.driver.androidx)
+    }
   }
 }

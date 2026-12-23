@@ -2,6 +2,6 @@ package aktual.api.client
 
 import aktual.api.model.health.GetHealthResponse
 
-interface HealthApi {
+fun interface HealthApi {
   suspend fun getHealth(): GetHealthResponse
 }

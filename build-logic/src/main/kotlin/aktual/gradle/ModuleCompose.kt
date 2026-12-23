@@ -22,7 +22,7 @@ class ModuleCompose : ProjectPlugin {
 
     kotlin {
       sourceSets.configureEach { ss ->
-        if (ss.name.endsWith("Test")) {
+        if (ss.name in UI_TEST_SOURCE_SETS) {
           ss.languageSettings.optIn("androidx.compose.ui.test.ExperimentalTestApi")
         }
       }
@@ -35,11 +35,15 @@ class ModuleCompose : ProjectPlugin {
       }
 
       commonTestDependencies {
-        implementation(libs["compose.uiTest"])
         implementation(project(":aktual-test"))
+      }
 
-        if (project.path != ":aktual-test:compose") {
-          implementation(project(":aktual-test:compose"))
+      sourceSets.named("jvmSharedTest") { ss ->
+        ss.dependencies {
+          implementation(libs["compose.uiTest"])
+          if (project.path != ":aktual-test:compose") {
+            implementation(project(":aktual-test:compose"))
+          }
         }
       }
 
@@ -77,5 +81,10 @@ class ModuleCompose : ProjectPlugin {
       t.systemProperty("aktual.readme.dir", outputDir)
       t.outputs.upToDateWhen { false }
     }
+  }
+
+  private companion object {
+    // The compose test library has no iOS setup here, so commonTest can't see it
+    val UI_TEST_SOURCE_SETS = setOf("jvmSharedTest", "desktopTest", "androidHostTest")
   }
 }

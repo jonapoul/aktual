@@ -1,11 +1,12 @@
 package aktual.account.vm
 
 import aktual.core.model.AktualVersionsStateHolder
+import aktual.core.model.LoginMethod
 import aktual.core.model.Password
 import aktual.core.model.Token
-import aktual.di.RunLevelController
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.FakeRunLevelController
 import aktual.test.TestBuildConfig
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.buildPreferences
@@ -13,10 +14,10 @@ import aktual.test.unconfinedDispatcher
 import aktual.test.viewModelContext
 import app.cash.turbine.test
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -24,9 +25,14 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 internal class ChangePasswordViewModelTest {
-  private val passwordChanger = mockk<PasswordChanger>()
-  private val loginRequester = mockk<LoginRequester>()
-  private val runLevels = mockk<RunLevelController>(relaxed = true)
+  private var changeResult: ChangePasswordResult = Success
+  private val changes = mutableListOf<Pair<Password, Password>>()
+  private val passwordChanger = PasswordChanger { password, currentPassword ->
+    changes += password to currentPassword
+    changeResult
+  }
+  private val loginRequester = FakeLoginRequester()
+  private val runLevels = FakeRunLevelController()
   private lateinit var preferences: AppPreferences
 
   @Test
@@ -49,8 +55,8 @@ internal class ChangePasswordViewModelTest {
 
   @Test
   fun `Signs back in with the new password`() = runTest {
-    coEvery { passwordChanger.submit(NEW, CURRENT) } returns Success
-    coEvery { loginRequester.logIn(NEW) } returns LoginResult.Success(TOKEN)
+    changeResult = Success
+    loginRequester.onLogIn = { LoginResult.Success(TOKEN) }
     val viewModel = buildViewModel()
     viewModel.enterPasswords()
 
@@ -58,11 +64,13 @@ internal class ChangePasswordViewModelTest {
       viewModel.submit()
       assertThatNextEmissionIsEqualTo(TOKEN)
     }
+    assertThat(changes).containsExactly(NEW to CURRENT)
+    assertThat(loginRequester.passwordLogins).containsExactly(NEW to LoginMethod.Password)
   }
 
   @Test
   fun `Shows a wrong current password`() = runTest {
-    coEvery { passwordChanger.submit(NEW, CURRENT) } returns InvalidCurrentPassword
+    changeResult = InvalidCurrentPassword
     val viewModel = buildViewModel()
     viewModel.enterPasswords()
 
@@ -72,17 +80,16 @@ internal class ChangePasswordViewModelTest {
       assertThatNextEmissionIsEqualTo(Loading)
       assertThatNextEmissionIsEqualTo(InvalidCurrentPassword)
     }
-    coVerify(exactly = 0) { loginRequester.logIn(any(), any()) }
+    assertThat(loginRequester.passwordLogins).isEmpty()
   }
 
   @Test
   fun `Shows when signing back in fails`() = runTest {
-    coEvery { passwordChanger.submit(NEW, CURRENT) } returns Success
-    coEvery { loginRequester.logIn(NEW) } coAnswers
-      {
-        delay(1.seconds)
-        LoginResult.NetworkFailure("offline")
-      }
+    changeResult = Success
+    loginRequester.onLogIn = {
+      delay(1.seconds)
+      LoginResult.NetworkFailure("offline")
+    }
     val viewModel = buildViewModel()
     viewModel.enterPasswords()
 
@@ -122,12 +129,12 @@ internal class ChangePasswordViewModelTest {
       viewModel.submit()
       assertThatNextEmissionIsEqualTo(PasswordsDontMatch)
     }
-    coVerify(exactly = 0) { passwordChanger.submit(any(), any()) }
+    assertThat(changes).isEmpty()
   }
 
   @Test
   fun `Editing a password clears the failure`() = runTest {
-    coEvery { passwordChanger.submit(NEW, CURRENT) } returns InvalidCurrentPassword
+    changeResult = InvalidCurrentPassword
     val viewModel = buildViewModel()
     viewModel.enterPasswords()
 
@@ -156,7 +163,7 @@ internal class ChangePasswordViewModelTest {
     }
 
     assertThat(preferences.token.get()).isNull()
-    coVerify { runLevels.onLoggedOut() }
+    assertThat(runLevels.logOuts).isEqualTo(1)
   }
 
   private fun TestScope.buildViewModel(): ChangePasswordViewModel {

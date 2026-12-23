@@ -4,10 +4,8 @@ import app.cash.burst.TestFunction
 import app.cash.burst.TestInterceptor
 import app.cash.burst.coroutines.CoroutineTestFunction
 import app.cash.burst.coroutines.CoroutineTestInterceptor
-import kotlin.io.path.createTempDirectory
 import okio.FileSystem
 import okio.Path
-import okio.Path.Companion.toOkioPath
 import okio.Sink
 import okio.Source
 
@@ -19,7 +17,7 @@ class TemporaryFolder(override val fileSystem: FileSystem = SYSTEM) :
 
   override fun intercept(testFunction: TestFunction) =
     try {
-      mutableRoot = createTempDirectory().toOkioPath()
+      mutableRoot = createTempDirectory()
       testFunction()
     } finally {
       runCatching { fileSystem.deleteRecursively(root) }
@@ -34,7 +32,7 @@ class CoTemporaryFolder(override val fileSystem: FileSystem = SYSTEM) :
 
   override suspend fun intercept(testFunction: CoroutineTestFunction) =
     try {
-      mutableRoot = createTempDirectory().toOkioPath()
+      mutableRoot = createTempDirectory()
       testFunction()
     } finally {
       runCatching { fileSystem.deleteRecursively(root) }

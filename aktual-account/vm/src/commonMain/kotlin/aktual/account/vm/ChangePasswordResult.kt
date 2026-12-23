@@ -1,6 +1,6 @@
 package aktual.account.vm
 
-internal sealed interface ChangePasswordResult {
+sealed interface ChangePasswordResult {
   data object Success : ChangePasswordResult
 
   sealed interface Failure : ChangePasswordResult

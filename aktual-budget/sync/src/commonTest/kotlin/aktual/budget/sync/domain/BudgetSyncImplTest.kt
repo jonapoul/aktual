@@ -1,5 +1,7 @@
 package aktual.budget.sync.domain
 
+import aktual.budget.db.buildDatabase
+import aktual.budget.db.dao.SyncDao
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.SyncFailure
@@ -12,15 +14,14 @@ import aktual.budget.utils.SyncStateHolder
 import aktual.core.model.ForegroundStateHolder
 import aktual.core.model.Token
 import aktual.di.BudgetCoroutineScope
-import aktual.prefs.AppPreferences
+import aktual.prefs.AppPreferencesImpl
 import aktual.test.assertThatNextEmissionIsEqualTo
+import aktual.test.buildPreferences
+import aktual.test.inMemoryDriverFactory
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -29,6 +30,7 @@ import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -39,7 +41,7 @@ class BudgetSyncImplTest {
   private val foregroundState = ForegroundStateHolder()
   private val syncStateHolder = SyncStateHolder()
   private val syncHistoryHolder = SyncHistoryHolder(FixedClock)
-  private val syncer = mockk<IncrementalSyncer>()
+  private var onSync: suspend () -> SyncResult = { error("Unused") }
 
   @Test
   fun `Syncs again when the app comes back to the foreground`() = runTest {
@@ -62,7 +64,7 @@ class BudgetSyncImplTest {
 
   @Test
   fun `Records the time of a successful sync`() = runTest {
-    coEvery { syncer.sync() } returns SyncResult.Success(affectedTables = emptySet())
+    onSync = { SyncResult.Success(affectedTables = emptySet()) }
     val controller = controller(SYNCED)
 
     syncHistoryHolder.test {
@@ -75,7 +77,7 @@ class BudgetSyncImplTest {
 
   @Test
   fun `Keeps a failure after the state goes back to inactive`() = runTest {
-    coEvery { syncer.sync() } returns OutOfSyncError
+    onSync = { OutOfSyncError }
     val controller = controller(SYNCED)
 
     val failed = SyncState.SyncFailed(SyncResult.OutOfSyncError.toString())
@@ -98,11 +100,10 @@ class BudgetSyncImplTest {
   @Test
   fun `Ignores the result of a cancelled sync`() = runTest {
     lateinit var controller: BudgetSyncImpl
-    coEvery { syncer.sync() } answers
-      {
-        controller.cancel()
-        OutOfSyncError
-      }
+    onSync = {
+      controller.cancel()
+      OutOfSyncError
+    }
     controller = controller(SYNCED)
 
     syncStateHolder.test {
@@ -121,12 +122,11 @@ class BudgetSyncImplTest {
   fun `A replaced sync doesn't hide the new one`() = runTest {
     lateinit var controller: BudgetSyncImpl
     var syncs = 0
-    coEvery { syncer.sync() } coAnswers
-      {
-        if (syncs++ > 0) awaitCancellation()
-        controller.schedule()
-        OutOfSyncError
-      }
+    onSync = {
+      if (syncs++ > 0) awaitCancellation()
+      controller.schedule()
+      OutOfSyncError
+    }
     controller = controller(SYNCED)
 
     syncStateHolder.test {
@@ -142,7 +142,7 @@ class BudgetSyncImplTest {
 
   @Test
   fun `Clears the history when the budget closes`() = runTest {
-    coEvery { syncer.sync() } returns OutOfSyncError
+    onSync = { OutOfSyncError }
     val controller = controller(SYNCED)
 
     syncHistoryHolder.test {
@@ -155,21 +155,22 @@ class BudgetSyncImplTest {
   }
 
   // Local-only by default, so each sync completes without reaching the server
-  private fun TestScope.controller(metadata: DbMetadata = DbMetadata()) =
-    BudgetSyncImpl(
+  private suspend fun TestScope.controller(metadata: DbMetadata = DbMetadata()): BudgetSyncImpl {
+    val driver = inMemoryDriverFactory().create(BudgetId("id"), server = null)
+    backgroundScope.coroutineContext.job.invokeOnCompletion { driver.close() }
+    val prefs = AppPreferencesImpl(buildPreferences())
+    prefs.token.set(Token("abc"))
+    return BudgetSyncImpl(
       syncStateHolder = syncStateHolder,
       syncHistoryHolder = syncHistoryHolder,
-      syncer = syncer,
+      syncer = { onSync() },
       scope = BudgetCoroutineScope(backgroundScope),
-      prefs = prefs(),
-      syncDao = mockk(relaxed = true),
+      prefs = prefs,
+      syncDao = SyncDao(buildDatabase(driver), driver, Clock.System),
       budgetMetadata = TestMetadata(metadata),
       syncEvents = syncEvents,
       foregroundState = foregroundState,
     )
-
-  private fun prefs(): AppPreferences = mockk {
-    every { token } returns mockk { coEvery { get() } returns Token("abc") }
   }
 
   private object FixedClock : Clock {
