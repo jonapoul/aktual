@@ -13,6 +13,7 @@ import aktual.core.model.bytes
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
+import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.plugins.ResponseException
@@ -36,26 +37,35 @@ internal constructor(
     .flowOn(contexts.io)
 
   private suspend fun FlowCollector<DownloadState>.emitState(id: BudgetId) {
+    runSuspendCatching { downloadFile(id) }.onFailure { e -> onFailed(id, e) }
+  }
+
+  private suspend fun FlowCollector<DownloadState>.downloadFile(id: BudgetId) {
     val destinationPath = budgetFiles.encryptedZip(id, mkdirs = true)
-    try {
-      emit(InProgress(Zero, Zero))
-      syncApi.downloadUserFile(token, id, destinationPath).collect { state ->
-        when (state) {
-          is SyncDownloadState.InProgress -> emit(InProgress(state))
-          is SyncDownloadState.Done -> emit(Done(state))
-        }
+    emit(InProgress(Zero, Zero))
+    syncApi.downloadUserFile(token, id, destinationPath).collect { state ->
+      when (state) {
+        is SyncDownloadState.InProgress -> emit(InProgress(state))
+        is SyncDownloadState.Done -> emit(Done(state))
       }
-    } catch (e: ResponseException) {
-      log.e(TAG, e) { "HTTP failure downloading $id" }
-      deleteDir(id)
-      with(e.response.status) { emit(Failure.Http(value, description, Zero)) }
-      return
-    } catch (e: Exception) {
-      if (!e.isNetworkError()) throw e
-      log.e(TAG, e) { "Failed fetching initial download request for $id" }
-      deleteDir(id)
-      emit(Failure.IO(e.requireMessage(), Zero))
-      return
+    }
+  }
+
+  private suspend fun FlowCollector<DownloadState>.onFailed(id: BudgetId, e: Throwable) {
+    when (e) {
+      is ResponseException -> {
+        log.e(TAG, e) { "HTTP failure downloading $id" }
+        deleteDir(id)
+        with(e.response.status) { emit(Failure.Http(value, description, Zero)) }
+      }
+
+      else if e.isNetworkError() -> {
+        log.e(TAG, e) { "Failed fetching initial download request for $id" }
+        deleteDir(id)
+        emit(Failure.IO(e.requireMessage(), Zero))
+      }
+
+      else -> throw e
     }
   }
 

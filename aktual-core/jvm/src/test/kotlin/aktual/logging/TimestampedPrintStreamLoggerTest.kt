@@ -7,13 +7,10 @@ import assertk.assertions.isEqualTo
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Instant
 
 class TimestampedPrintStreamLoggerTest {
-  @BeforeTest fun before() {}
-
   @AfterTest
   fun after() {
     LogSinks.clear()

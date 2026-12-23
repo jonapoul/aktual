@@ -41,25 +41,39 @@ internal constructor(
   suspend fun fetch(budgetId: BudgetId): Result {
     log.d { "Fetching UserFile for budgetId=$budgetId" }
 
-    val response =
-      try {
-        withContext(contexts.io) { syncApi.fetchUserFileInfo(token, budgetId) }
-      } catch (e: ResponseException) {
-        log.e { "Failed fetching UserFile for $budgetId! Response = ${e.response}" }
-        return e.parseFailure()
-      } catch (e: Exception) {
-        if (!e.isNetworkError()) throw e
-        log.e(e) { "Failed fetching UserFile of $budgetId" }
-        return Result.IOFailure(e.requireMessage())
+    val response = runSuspendCatching {
+      withContext(contexts.io) { syncApi.fetchUserFileInfo(token, budgetId) }
+    }
+      .getOrElse { e ->
+        return e.toFailure(budgetId)
       }
 
     log.v { "Fetched UserFile for $budgetId: ${response.data}" }
     return Result.Success(response.data)
   }
 
+  private suspend fun Throwable.toFailure(budgetId: BudgetId): Result =
+    when (this) {
+      is ResponseException -> {
+        log.e(TAG) { "Failed fetching UserFile for $budgetId! Response = $response" }
+        parseFailure()
+      }
+
+      else if isNetworkError() -> {
+        log.e(TAG, this) { "Failed fetching UserFile of $budgetId" }
+        Result.IOFailure(requireMessage())
+      }
+
+      else -> throw this
+    }
+
   // The body isn't always JSON, e.g. a 403 comes back as HTML
   private suspend fun ResponseException.parseFailure(): Result = runSuspendCatching {
     Result.HttpFailure(response.body<GetUserFileInfoResponse.Failure>().reason)
   }
     .getOrElse { Result.HttpFailure(FailureReason("http-${response.status.value}")) }
+
+  private companion object {
+    const val TAG = "BudgetInfoFetcher"
+  }
 }
