@@ -124,7 +124,7 @@ fun ApiCallScreen(
 private fun ApiCallDetails.toExportFile() =
   ExportFile(
     fileName = "aktual-api-call-${id.value}.txt",
-    write = { output -> output.write(text.encodeToByteArray()) },
+    write = { sink -> sink.writeUtf8(text) },
   )
 
 @Composable

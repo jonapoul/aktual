@@ -16,7 +16,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import java.io.OutputStream
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
@@ -27,8 +26,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okio.BufferedSink
 import okio.Path
-import okio.buffer
+import okio.use
 
 @Stable
 @ViewModelKey
@@ -79,9 +79,7 @@ internal constructor(
     ReadyBudgetExport(
       fileName = fileName,
       target = target,
-      write = { output ->
-        files.fileSystem.source(path).buffer().inputStream().use { it.copyTo(output) }
-      },
+      write = { sink -> files.fileSystem.source(path).use { sink.writeAll(it) } },
       onDone = { files.fileSystem.delete(path, mustExist = false) },
     )
 
@@ -118,6 +116,6 @@ enum class ExportBudgetTarget {
 data class ReadyBudgetExport(
   val fileName: String,
   val target: ExportBudgetTarget,
-  val write: (OutputStream) -> Unit,
+  val write: (BufferedSink) -> Unit,
   val onDone: () -> Unit,
 )

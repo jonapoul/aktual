@@ -16,10 +16,10 @@ import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
-import java.io.InputStream
 import kotlinx.coroutines.withContext
 import okio.Path
-import okio.buffer
+import okio.Source
+import okio.use
 
 /** Imports a zip in Actual's export format as a new local budget. */
 @Inject
@@ -29,7 +29,7 @@ internal class ZipBudgetImporter(
   private val uuids: UuidGenerator,
   private val contexts: CoroutineContexts,
 ) {
-  suspend fun import(open: () -> InputStream): ZipImport {
+  suspend fun import(open: () -> Source): ZipImport {
     val id = uuids { BudgetId(it) }
     val zip = files.tmp(mkdirs = true) / "$id-import.zip"
     // A real finally, so the copied zip is deleted on cancellation too
@@ -46,11 +46,9 @@ internal class ZipBudgetImporter(
     return ZipImport(id, result)
   }
 
-  private suspend fun import(id: BudgetId, zip: Path, open: () -> InputStream): ImportResult {
+  private suspend fun import(id: BudgetId, zip: Path, open: () -> Source): ImportResult {
     withContext(contexts.io) {
-      open().use { input ->
-        files.fileSystem.sink(zip).buffer().outputStream().use { input.copyTo(it) }
-      }
+      open().use { source -> files.fileSystem.write(zip) { writeAll(source) } }
     }
     return importer(id, zip, server = null) { meta -> meta.set(Id, id.value) - CLEARED_KEYS }
   }

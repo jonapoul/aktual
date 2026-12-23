@@ -14,11 +14,11 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.Buffer
 import okio.IOException
 
 class ExportBudgetViewModelTest {
@@ -41,9 +41,9 @@ class ExportBudgetViewModelTest {
       val ready = awaitItem()
       assertThat(ready.fileName).isEqualTo("2026-11-22-Budget.zip")
       assertThat(ready.target).isEqualTo(Share)
-      val output = ByteArrayOutputStream()
+      val output = Buffer()
       ready.write(output)
-      assertThat(output.toByteArray().decodeToString()).isEqualTo("zip contents")
+      assertThat(output.readUtf8()).isEqualTo("zip contents")
       assertThat(temporaryFolder.fileSystem.exists(zip)).isTrue()
 
       ready.onDone()

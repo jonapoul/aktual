@@ -29,7 +29,6 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import java.io.OutputStream
 import kotlin.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
@@ -43,9 +42,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
+import okio.BufferedSink
 import okio.FileSystem
 import okio.Path
 import okio.buffer
+import okio.use
 
 @Stable
 @AssistedInject
@@ -131,9 +132,7 @@ internal constructor(
     }
     return HarExport(
       fileName = HAR_FILE,
-      write = { output ->
-        fileSystem.source(path).buffer().inputStream().use { it.copyTo(output) }
-      },
+      write = { sink -> fileSystem.source(path).use { sink.writeAll(it) } },
       onDone = { fileSystem.delete(path, mustExist = false) },
     )
   }
@@ -180,6 +179,6 @@ internal constructor(
 @Immutable
 data class HarExport(
   val fileName: String,
-  val write: (OutputStream) -> Unit,
+  val write: (BufferedSink) -> Unit,
   val onDone: () -> Unit,
 )

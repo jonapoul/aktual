@@ -1,7 +1,7 @@
 package aktual.core.utils
 
-import java.io.InputStream
+import okio.Source
 
 fun interface Assets {
-  fun getStream(name: String): InputStream
+  fun open(name: String): Source
 }

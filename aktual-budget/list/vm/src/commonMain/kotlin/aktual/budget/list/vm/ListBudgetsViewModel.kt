@@ -23,7 +23,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import java.io.InputStream
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -40,6 +39,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okio.Source
 
 @Stable
 @ViewModelKey
@@ -185,7 +185,7 @@ internal constructor(
   }
 
   /** Imports a zip in Actual's export format as a new local budget, then opens it. */
-  fun importZip(open: () -> InputStream) {
+  fun importZip(open: () -> Source) {
     if (mutableImportState.value is Importing) return
     mutableImportState.update { Importing }
     viewModelScope.launch {

@@ -9,6 +9,8 @@ import aktual.core.utils.runSuspendCatching
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
+import okio.buffer
+import okio.use
 
 @Inject
 class LicensesRepository
@@ -19,7 +21,7 @@ internal constructor(private val assets: Assets, private val contexts: Coroutine
   private suspend fun load(): LicensesLoadState {
     val jsonString =
       withContext(contexts.io) {
-        assets.getStream(LICENSES_FILENAME).reader().use { it.readText() }
+        assets.open(LICENSES_FILENAME).buffer().use { it.readUtf8() }
       }
 
     val dirtyLibraries =

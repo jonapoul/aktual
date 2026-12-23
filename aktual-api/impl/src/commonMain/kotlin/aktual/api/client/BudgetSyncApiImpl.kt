@@ -23,17 +23,15 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
-import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okio.ByteString
-import okio.buffer
-import okio.source
+import okio.ByteString.Companion.toByteString
 
 @ContributesBinding(BudgetScope::class)
 class BudgetSyncApiImpl
@@ -63,10 +61,9 @@ internal constructor(
         throw e
       }
 
-    return decoder(
-      source = response.bodyAsChannel().toInputStream().source().buffer(),
-      metadata = prefs.value,
-    )
+    // Streaming wouldn't save memory: Ktor has already saved the whole body by now, and decoding
+    // the protobuf needs all of it
+    return decoder(bytes = response.bodyAsBytes().toByteString(), metadata = prefs.value)
   }
 
   override suspend fun renameBudget(id: BudgetId, name: String) {

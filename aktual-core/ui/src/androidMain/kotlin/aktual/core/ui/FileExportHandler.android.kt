@@ -18,6 +18,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okio.buffer
+import okio.sink
 
 @Composable
 actual fun rememberFileExportHandler(mimeType: String, saveTitle: String): FileExportHandler {
@@ -67,7 +69,7 @@ private class AndroidFileExportHandler(
     val dir = File(context.cacheDir, EXPORT_DIR).apply { mkdirs() }
     dir.listFiles()?.forEach(File::delete)
     val target = File(dir, file.fileName)
-    target.outputStream().use(file.write)
+    target.sink().buffer().use(file.write)
     return FileProvider.getUriForFile(context, "${context.packageName}.exports", target)
   }
 
@@ -86,7 +88,7 @@ private class AndroidFileExportHandler(
     }
     scope.launch(Dispatchers.IO) {
       try {
-        context.contentResolver.openOutputStream(uri)?.use(file.write)
+        context.contentResolver.openOutputStream(uri)?.sink()?.buffer()?.use(file.write)
         log.i(TAG) { "Saved ${file.fileName} to $uri" }
       } catch (e: IOException) {
         log.e(TAG, e) { "Failed saving ${file.fileName} to $uri" }

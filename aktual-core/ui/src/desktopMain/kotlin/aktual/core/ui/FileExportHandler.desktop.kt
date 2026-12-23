@@ -11,6 +11,8 @@ import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okio.buffer
+import okio.sink
 
 @Composable
 actual fun rememberFileExportHandler(mimeType: String, saveTitle: String): FileExportHandler {
@@ -40,7 +42,7 @@ private class DesktopFileExportHandler(
     val target = File(dialog.directory, name)
     scope.launch(Dispatchers.IO) {
       try {
-        target.outputStream().use(file.write)
+        target.sink().buffer().use(file.write)
         log.i(TAG) { "Saved ${file.fileName} to $target" }
       } catch (e: IOException) {
         log.e(TAG, e) { "Failed saving ${file.fileName} to $target" }

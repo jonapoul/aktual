@@ -69,8 +69,8 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import java.io.InputStream
 import kotlinx.collections.immutable.persistentListOf
+import okio.Source
 
 @Suppress("CyclomaticComplexMethod", "LongMethod")
 @Composable
@@ -209,7 +209,7 @@ fun ListBudgetsScreen(
 private fun ImportBudget(
   isOpen: Boolean,
   state: ImportBudgetState,
-  onImport: (open: () -> InputStream) -> Unit,
+  onImport: (open: () -> Source) -> Unit,
   onDismiss: () -> Unit,
 ) {
   val filePicker =
