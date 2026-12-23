@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 @SingleIn(BudgetScope::class)
@@ -48,8 +49,8 @@ internal constructor(
   private val syncEvents: SyncEvents,
   private val foregroundState: ForegroundStateHolder,
 ) : BudgetSync {
-  private val syncJob = MutableStateFlow<Job?>(null)
-  private val inactiveJob = MutableStateFlow<Job?>(null)
+  // The job and its state change together, so a job that's been replaced can't change the state
+  private val current = MutableStateFlow(CurrentSync())
 
   // Fetch anything that changed on the server since the budget was last open
   fun initialize() {
@@ -72,14 +73,15 @@ internal constructor(
   }
 
   override fun schedule() {
-    inactiveJob.replaceWith(null)
-    syncJob.replaceWith(scope.launch(start = LAZY) { scheduleSync() })
+    // Only starts once it's stored, so a concurrent call always sees it to cancel it
+    val job = scope.launch(start = LAZY) { scheduleSync(coroutineContext.job) }
+    current.getAndUpdate { it.copy(job = job) }.job?.cancel()
+    job.start()
   }
 
   override fun cancel() {
-    syncJob.replaceWith(null)
-    inactiveJob.replaceWith(null)
-    update(Inactive)
+    current.getAndUpdate { CurrentSync() }.job?.cancel()
+    publishState()
   }
 
   fun close() {
@@ -87,7 +89,7 @@ internal constructor(
     syncHistoryHolder.clear()
   }
 
-  private suspend fun scheduleSync() {
+  private suspend fun scheduleSync(job: Job) {
     if (CloudFileId !in budgetMetadata) {
       log.d { "Local-only budget, skipping sync" }
       syncEvents.complete(Succeeded)
@@ -96,67 +98,67 @@ internal constructor(
 
     val token = prefs.token.get()
     if (token == null) {
-      update(NoToken)
+      update(job, NoToken)
       syncEvents.complete(Failed)
-      scheduleInactive()
+      resetAfterDelay(job)
       return
     }
 
     log.i { "Sync started" }
-    update(Syncing)
+    update(job, Syncing)
     when (val result = syncer.sync()) {
       is Success -> {
-        update(Inactive)
-        syncHistoryHolder.recordSuccess()
+        if (update(job, Inactive)) syncHistoryHolder.recordSuccess()
         syncEvents.complete(Succeeded)
       }
 
       ClockDriftError -> {
         // Kept on screen, since every retry fails the same way until the device clock is fixed
-        update(ClockDrift)
+        update(job, ClockDrift)
         syncEvents.complete(Failed)
         return
       }
 
       FileNotFoundError -> {
         // Kept until the user uploads the budget again or keeps it local-only
-        update(FileNotFound)
+        update(job, FileNotFound)
         syncEvents.complete(Failed)
         return
       }
 
       is Failure -> {
-        update(SyncFailed(result.toString()))
+        update(job, SyncFailed(result.toString()))
         syncEvents.complete(Failed)
       }
     }
-    scheduleInactive()
+    resetAfterDelay(job)
   }
 
-  private fun update(state: SyncState) {
+  private suspend fun resetAfterDelay(job: Job) {
+    delay(INACTIVE_DELAY)
+    update(job, Inactive)
+  }
+
+  // False if the job has been replaced or cancelled, which leaves the state alone
+  private fun update(job: Job, state: SyncState): Boolean {
+    val before = current.getAndUpdate { if (it.job == job) it.copy(state = state) else it }
+    if (before.job != job) return false
+
     log.d { "Updating state to $state" }
-    syncStateHolder.update { state }
-    when (state) {
-      is Failure -> syncHistoryHolder.recordFailure(state)
-      Inactive,
-      Syncing -> Unit
-    }
+    publishState()
+    if (state is Failure) syncHistoryHolder.recordFailure(state)
+    return true
   }
 
-  private fun scheduleInactive() {
-    val job =
-      scope.launch(start = LAZY) {
-        delay(INACTIVE_DELAY)
-        update(Inactive)
-      }
-    inactiveJob.replaceWith(job)
+  // Checks again after writing, in case another thread changed the state in between
+  private fun publishState() {
+    do {
+      val state = current.value.state
+      syncStateHolder.update { state }
+    } while (current.value.state != state)
   }
 
-  // The new job only starts once it's stored, so a concurrent call always sees it to cancel it
-  private fun MutableStateFlow<Job?>.replaceWith(job: Job?) {
-    getAndUpdate { job }?.cancel()
-    job?.start()
-  }
+  private data class CurrentSync(val job: Job? = null, val state: SyncState = Inactive)
 
   private companion object {
     val INACTIVE_DELAY = 2.seconds
