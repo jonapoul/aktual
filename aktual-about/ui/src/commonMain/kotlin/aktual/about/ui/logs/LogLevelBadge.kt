@@ -5,6 +5,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.ButtonShape
 import aktual.core.ui.Chip
 import aktual.core.ui.ChipDefaults
+import aktual.logging.LogPriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalTextStyle
@@ -13,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import logcat.LogPriority
 
 @Composable
 internal fun LogLetterBadge(

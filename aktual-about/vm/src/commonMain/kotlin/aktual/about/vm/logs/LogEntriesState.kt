@@ -1,6 +1,7 @@
 package aktual.about.vm.logs
 
 import aktual.logging.LogLine
+import aktual.logging.LogPriority
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -8,7 +9,6 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.datetime.LocalDate
-import logcat.LogPriority
 
 @Immutable
 data class LogFilters(

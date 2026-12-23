@@ -5,12 +5,12 @@ import aktual.api.model.account.BootstrapRequest
 import aktual.api.model.account.BootstrapResponse
 import aktual.core.model.Password
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
-import java.io.IOException
 import kotlinx.coroutines.withContext
 
 // Sets the first password on a new server
@@ -26,7 +26,7 @@ internal class ServerBootstrapper(
   }
     .getOrElse { e ->
       log.e(TAG, e) { "Failed bootstrapping" }
-      if (e is IOException) NetworkFailure else OtherFailure
+      if (e.isNetworkError()) NetworkFailure else OtherFailure
     }
 
   private suspend fun bootstrap(password: Password): BootstrapState.Failure? {

@@ -2,6 +2,7 @@ package aktual.about.ui.logs
 
 import aktual.core.l10n.Strings
 import aktual.core.ui.stringShort
+import aktual.logging.LogPriority
 import aktual.theme.Colors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -11,7 +12,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
-import logcat.LogPriority
 
 internal val LogPriority.letter: Char
   get() =

@@ -35,6 +35,7 @@ import aktual.core.ui.topAppBarHeight
 import aktual.core.ui.verticalScrollWithBar
 import aktual.logging.LogFileFormat
 import aktual.logging.LogLine
+import aktual.logging.LogPriority
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,7 +79,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import logcat.LogPriority
 
 @Composable
 internal fun LogsWideScaffold(

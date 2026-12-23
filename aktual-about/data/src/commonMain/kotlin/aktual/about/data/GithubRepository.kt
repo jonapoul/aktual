@@ -3,13 +3,13 @@ package aktual.about.data
 import aktual.about.data.LatestReleaseState.UpdateAvailable
 import aktual.core.model.BuildConfig
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.runSuspendCatching
 import dev.zacsweers.metro.Inject
 import github.api.GithubApi
 import github.api.model.GithubRelease
 import io.ktor.client.plugins.ResponseException
 import io.ktor.serialization.JsonConvertException
-import java.io.IOException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 
@@ -65,7 +65,7 @@ internal constructor(
         is SerializationException,
         is JsonConvertException -> "Failed decoding JSON: $message"
 
-        is IOException -> "IO failure: $message"
+        else if isNetworkError() -> "IO failure: $message"
 
         else -> "Other error - ${javaClass.simpleName}: $message"
       }

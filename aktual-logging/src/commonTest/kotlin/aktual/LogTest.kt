@@ -1,42 +1,41 @@
 package aktual
 
+import aktual.logging.LogSinks
 import aktual.test.contains
+import aktual.test.isEqualToList
 import assertk.assertThat
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import logcat.LogcatLogger
-import logcat.asLog
 
 class LogTest {
-  private lateinit var logger: TestLogcatLogger
+  private lateinit var logger: TestLogSink
 
   @BeforeTest
   fun before() {
-    LogcatLogger.install()
-    logger = TestLogcatLogger()
-    LogcatLogger.loggers += logger
+    logger = TestLogSink()
+    LogSinks.add(logger)
   }
 
   @AfterTest
   fun after() {
-    LogcatLogger.uninstall()
-    LogcatLogger.loggers -= logger
+    LogSinks.clear()
   }
 
   // don't add another test above this - it depends on the line number
   @Test
   fun logException() {
     val e = IllegalStateException("SOMETHING BROKE")
-    log.e { e.asLog() }
+    log.e { e.stackTraceToString() }
     val latest = logger.latestLog
     assertThat(latest?.priority).isEqualTo(ERROR)
     assertThat(latest?.tag).isEqualTo("LogTest")
     val msg = latest?.message.orEmpty()
     assertThat(msg)
       .contains("java.lang.IllegalStateException: SOMETHING BROKE")
-      .contains("at aktual.LogTest.logException(LogTest.kt:31)")
+      .contains("at aktual.LogTest.logException(LogTest.kt:30)")
   }
 
   @Test
@@ -55,6 +54,32 @@ class LogTest {
 
     log.wtf { "PANIC" }
     logger.assertLatest(priority = ASSERT, tag = "LogTest", message = "PANIC")
+  }
+
+  @Test
+  fun `Log a message then its stack trace`() {
+    log.w(IllegalStateException("oops")) { "message" }
+    assertThat(logger.logs.map { it.message.lines().first() })
+      .isEqualToList("message", "java.lang.IllegalStateException: oops")
+  }
+
+  @Test
+  fun `Don't build the message if nothing will log it`() {
+    logger.shouldLog = false
+    log.i { error("Shouldn't be called") }
+    LogSinks.clear()
+    log.i { error("Shouldn't be called") }
+    assertThat(logger.logs).isEmpty()
+  }
+
+  @Test
+  fun `Log to every sink that accepts it`() {
+    val other = TestLogSink()
+    LogSinks.add(other)
+    logger.shouldLog = false
+    log.i { "hello" }
+    assertThat(logger.logs).isEmpty()
+    other.assertLatest(priority = INFO, tag = "LogTest", message = "hello")
   }
 
   @Suppress("LogTagFromReceiver")

@@ -4,7 +4,6 @@ dependencies {
   api(project(":aktual-logging:impl"))
   api(project(":aktual-prefs"))
   api(libs.kotlinx.coroutines.core)
-  api(libs.logcat)
   api(libs.okio)
   implementation(project(":aktual-di:core"))
   implementation(project(":aktual-logging"))

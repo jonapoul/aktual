@@ -11,11 +11,11 @@ import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.bytes
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.plugins.ResponseException
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -50,7 +50,8 @@ internal constructor(
       deleteDir(id)
       with(e.response.status) { emit(Failure.Http(value, description, Zero)) }
       return
-    } catch (e: IOException) {
+    } catch (e: Exception) {
+      if (!e.isNetworkError()) throw e
       log.e(TAG, e) { "Failed fetching initial download request for $id" }
       deleteDir(id)
       emit(Failure.IO(e.requireMessage(), Zero))

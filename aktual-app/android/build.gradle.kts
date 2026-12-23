@@ -200,7 +200,6 @@ dependencies {
   implementation(libs.haze.core)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.ktor.core)
-  implementation(libs.logcat)
   implementation(libs.material)
   implementation(libs.metrox.android)
   implementation(libs.metrox.viewmodel.compose)

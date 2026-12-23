@@ -12,13 +12,13 @@ import aktual.budget.model.MessageEnvelope
 import aktual.budget.model.Timestamp
 import aktual.budget.proto.SyncRequestEncoder
 import aktual.budget.utils.BudgetLocalPreferences
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.update
-import okio.IOException
 
 @Inject
 internal class IncrementalSyncer(
@@ -33,8 +33,6 @@ internal class IncrementalSyncer(
   }
     .getOrElse { e ->
       when (e) {
-        is IOException -> SyncResult.NetworkError(e)
-
         is SyncRejectedException if e.isClockDrift -> {
           log.w { "Server rejected sync, device clock is too far ahead" }
           ClockDriftError
@@ -44,6 +42,8 @@ internal class IncrementalSyncer(
           log.w { "Server rejected sync, budget no longer exists there" }
           FileNotFoundError
         }
+
+        else if e.isNetworkError() -> SyncResult.NetworkError(e)
 
         else -> {
           log.e(e) { "Failed syncing" }

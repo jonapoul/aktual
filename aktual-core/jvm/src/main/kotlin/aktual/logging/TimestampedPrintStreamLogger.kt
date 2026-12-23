@@ -7,7 +7,6 @@ import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.char
-import logcat.LogPriority
 
 class TimestampedPrintStreamLogger(
   private val stream: PrintStream,

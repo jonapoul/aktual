@@ -1,13 +1,11 @@
 package aktual.budget.sync.domain
 
-import okio.IOException
-
 internal sealed interface SyncResult {
   data class Success(val affectedTables: Set<String>) : SyncResult
 
   sealed interface Failure : SyncResult
 
-  data class NetworkError(val cause: IOException) : Failure
+  data class NetworkError(val cause: Throwable) : Failure
 
   data object OutOfSyncError : Failure
 

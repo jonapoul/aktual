@@ -7,8 +7,6 @@ import assertk.assertions.isEqualTo
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import logcat.LogcatLogger
-import logcat.LogcatLogger.Companion.loggers
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
@@ -17,19 +15,18 @@ import org.robolectric.shadows.ShadowLog
 class AktualAndroidLogcatLoggerTest {
   @BeforeTest
   fun before() {
-    LogcatLogger.uninstall()
-    LogcatLogger.install()
+    LogSinks.clear()
   }
 
   @AfterTest
   fun after() {
-    LogcatLogger.uninstall()
+    LogSinks.clear()
   }
 
   @Test
   fun `Log to logcat`() {
     // given
-    loggers += AktualAndroidLogcatLogger(VERBOSE)
+    LogSinks.add(AktualAndroidLogcatLogger(VERBOSE))
 
     // when
     log.i { "Hello world" }
@@ -38,5 +35,18 @@ class AktualAndroidLogcatLoggerTest {
     val expected =
       ShadowLog.LogItem(Log.INFO, "AktualAndroidLogcatLoggerTest", "ACTUAL: Hello world", null)
     assertThat(ShadowLog.getLogs().last()).isEqualTo(expected)
+  }
+
+  @Test
+  fun `Split long messages by line, then by length`() {
+    // given
+    val logger = AktualAndroidLogcatLogger(VERBOSE)
+
+    // when
+    logger.log(ERROR, "TAG", "a\n\n" + "b".repeat(5000))
+
+    // then
+    val messages = ShadowLog.getLogsForTag("TAG").map { it.msg }
+    assertThat(messages).isEqualTo(listOf("ACTUAL: a", "", "b".repeat(4000), "b".repeat(1000)))
   }
 }

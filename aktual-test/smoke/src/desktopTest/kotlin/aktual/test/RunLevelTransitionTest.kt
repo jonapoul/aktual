@@ -6,6 +6,7 @@ import aktual.core.model.BudgetServer
 import aktual.di.BudgetGraph
 import aktual.di.LoggedInGraph
 import aktual.di.ServerChosenGraph
+import aktual.logging.LogSinks
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -23,7 +24,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.runTest
-import logcat.LogcatLogger
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toOkioPath
@@ -52,7 +52,7 @@ class RunLevelTransitionTest {
 
   @AfterTest
   fun after() {
-    LogcatLogger.uninstall()
+    LogSinks.clear()
     appGraph.close()
     FileSystem.SYSTEM.deleteRecursively(rootDir)
   }

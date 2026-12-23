@@ -2,6 +2,7 @@ package aktual.metrics.vm
 
 import aktual.api.client.MetricsApi
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.di.LoggedInScope
@@ -14,7 +15,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import java.io.IOException
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,13 +63,13 @@ internal constructor(
 
   private fun onFetchFailed(e: Throwable) {
     when (e) {
-      is IOException -> {
-        log.e(e) { "Failed I/O when fetching metrics" }
-        mutableState.update { Disconnected }
-      }
       is SerializationException -> {
         log.e(e) { "Failed deserializing metrics response" }
         mutableState.update { Failure(e.requireMessage()) }
+      }
+      else if e.isNetworkError() -> {
+        log.e(e) { "Failed I/O when fetching metrics" }
+        mutableState.update { Disconnected }
       }
       else -> {
         log.e(e) { "Failed fetching metrics" }

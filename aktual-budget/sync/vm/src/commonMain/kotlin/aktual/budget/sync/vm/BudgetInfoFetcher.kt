@@ -7,13 +7,13 @@ import aktual.api.model.sync.UserFile
 import aktual.budget.model.BudgetId
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
-import java.io.IOException
 import kotlinx.coroutines.withContext
 
 @Inject
@@ -47,7 +47,8 @@ internal constructor(
       } catch (e: ResponseException) {
         log.e { "Failed fetching UserFile for $budgetId! Response = ${e.response}" }
         return e.parseFailure()
-      } catch (e: IOException) {
+      } catch (e: Exception) {
+        if (!e.isNetworkError()) throw e
         log.e(e) { "Failed fetching UserFile of $budgetId" }
         return Result.IOFailure(e.requireMessage())
       }

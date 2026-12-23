@@ -13,7 +13,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Instant
-import logcat.LogcatLogger
 import okio.FileSystem
 import okio.Path
 import okio.buffer
@@ -27,8 +26,7 @@ class KermitFileLoggerTest {
 
   @BeforeTest
   fun before() {
-    LogcatLogger.uninstall()
-    LogcatLogger.install()
+    LogSinks.clear()
     fileSystem = SYSTEM
     logStorage = TestLogStorage(temporaryFolder.newFolder("log"))
 
@@ -38,14 +36,13 @@ class KermitFileLoggerTest {
 
   @AfterTest
   fun after() {
-    LogcatLogger.uninstall()
+    LogSinks.clear()
   }
 
   @Test
   fun `Log to file asynchronously`() {
     // given
-    LogcatLogger.loggers +=
-      KermitFileLogger(storage = logStorage, minPriority = DEBUG, clock = clock)
+    LogSinks.add(KermitFileLogger(storage = logStorage, minPriority = DEBUG, clock = clock))
 
     // when
     log.i { "Hello world" }
@@ -74,7 +71,7 @@ class KermitFileLoggerTest {
   fun `Create the log directory if missing`() {
     // given
     val storage = TestLogStorage(temporaryFolder.root / "missing" / "logs")
-    LogcatLogger.loggers += KermitFileLogger(storage = storage, minPriority = DEBUG, clock = clock)
+    LogSinks.add(KermitFileLogger(storage = storage, minPriority = DEBUG, clock = clock))
 
     // when
     log.i { "Hello world" }

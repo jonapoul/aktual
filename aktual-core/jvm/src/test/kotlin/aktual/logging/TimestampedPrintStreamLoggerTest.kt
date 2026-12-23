@@ -10,17 +10,13 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Instant
-import logcat.LogcatLogger
 
 class TimestampedPrintStreamLoggerTest {
-  @BeforeTest
-  fun before() {
-    LogcatLogger.install()
-  }
+  @BeforeTest fun before() {}
 
   @AfterTest
   fun after() {
-    LogcatLogger.uninstall()
+    LogSinks.clear()
   }
 
   @Test
@@ -30,7 +26,7 @@ class TimestampedPrintStreamLoggerTest {
     val byteArrayOutputStream = ByteArrayOutputStream()
     val stream = PrintStream(byteArrayOutputStream)
     val clock = TestClock { Instant.fromEpochMilliseconds(timeMs) }
-    LogcatLogger.loggers += TimestampedPrintStreamLogger(stream, clock, minPriority = DEBUG)
+    LogSinks.add(TimestampedPrintStreamLogger(stream, clock, minPriority = DEBUG))
 
     // when
     log.i { "Hello world" }
