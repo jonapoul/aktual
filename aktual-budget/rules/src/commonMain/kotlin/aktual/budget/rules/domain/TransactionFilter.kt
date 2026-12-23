@@ -29,6 +29,8 @@ data class FilterRow(
   val categoryGroup: CategoryGroupId? = null,
   val categoryGroupName: String? = null,
   val notes: String? = null,
+  // The notes of the split this is part of, which note conditions match too
+  val parentNotes: String? = null,
   val cleared: Boolean = false,
   val reconciled: Boolean = false,
   val isTransfer: Boolean = false,

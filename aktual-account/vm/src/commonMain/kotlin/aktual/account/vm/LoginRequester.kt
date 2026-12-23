@@ -118,11 +118,19 @@ internal constructor(
     return LoginResult.Success(token)
   }
 
+  // The OpenID ones are ported from upstream's
+  // packages/desktop-client/src/components/manager/subscribe/Login.tsx (actualbudget/actual#10016)
   private fun FailureReason.toLoginResult(): LoginResult.Failure =
     when (this) {
       TokenExpired -> TokenExpired
       InvalidPassword -> InvalidPassword
       OpenIdEnforced -> OpenIdEnforced
+      OpenIdNotConfigured -> OpenIdNotConfigured
+      OpenIdProviderUnreachable -> OpenIdProviderUnreachable
+      OpenIdSetupFailed -> OpenIdSetupFailed
+      ConfigurationError -> InvalidConfiguration
+      InvalidReturnUrl,
+      InvalidRedirectUrl -> InvalidReturnUrl
       else -> LoginResult.OtherFailure(reason)
     }
 

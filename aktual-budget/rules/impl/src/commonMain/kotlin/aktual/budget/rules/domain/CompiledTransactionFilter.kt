@@ -96,8 +96,6 @@ private class FilterCondition(private val condition: CompiledCondition) {
   private val list: List<String?>
     get() = (value as TextList).values
 
-  private val likeRegex: Regex by lazy { likePatternToRegex(normalise("%$text%")) }
-
   // Upstream throws on an invalid pattern, failing the whole query. Here it just doesn't match
   private val regex: Regex? by lazy { runCatching { Regex(text) }.getOrNull() }
 
@@ -181,7 +179,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
 
   fun matches(row: FilterRow): Boolean =
     when (field.type) {
-      FieldType.String -> matchesTextSpecialCases(row) && matchesText(row.text())
+      FieldType.String -> matchesString(row)
       Id -> matchesId(row)
       FieldType.Number -> matchesAmount(row.amount.toLong().toDouble())
       Date -> matchesDate(row.date)
@@ -245,6 +243,43 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Transfer,
       Parent -> null
     }
+
+  private fun matchesString(row: FilterRow): Boolean =
+    matchesTextSpecialCases(row) &&
+      if (field == Notes) matchesNotes(row) else matchesText(row.text())
+
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.ts
+  // (actualbudget/actual#9836). A split child matches whatever its parent's notes match: either
+  // can match a positive operator, but both must match a negative one
+  private fun matchesNotes(row: FilterRow): Boolean {
+    val notes = row.notes
+    val parentNotes = row.parentNotes ?: return matchesText(notes)
+    return when (op) {
+      Is -> matchesText(notes) || text.isNotEmpty() && matchesText(parentNotes)
+      Contains,
+      Matches,
+      HasAnyTag -> matchesText(notes) || matchesText(parentNotes)
+      // Each tag can be on either of them
+      HasTags ->
+        tagRegexes.isNotEmpty() &&
+          tagRegexes.all { it.containsMatchIn(notes.orEmpty()) || it.containsMatchIn(parentNotes) }
+      DoesNotContain,
+      HasNoneOfTags -> matchesText(notes) && matchesText(parentNotes)
+
+      GreaterThan,
+      GreaterThanOrEquals,
+      IsApprox,
+      IsBetween,
+      IsNot,
+      LessThan,
+      LessThanOrEquals,
+      NotOneOf,
+      OffBudget,
+      OnBudget,
+      OneOf,
+      is Unknown -> matchesText(notes)
+    }
+  }
 
   // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.ts
   // (actualbudget/actual#10031). A split parent's own note can be untagged even when every child is
@@ -471,9 +506,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
     return op == Is && flag == (value as Flag).value
   }
 
-  // UNICODE_LIKE(pattern, NORMALISE(value)), where a missing value is an empty string
-  private fun like(fieldValue: String?): Boolean =
-    likeRegex.containsMatchIn(fieldValue?.let(::normalise).orEmpty())
+  // UNICODE_LIKE(%text%, NORMALISE(value)), where a missing value is an empty string
+  private fun like(fieldValue: String?): Boolean = containsNormalised(fieldValue.orEmpty(), text)
 
   private fun RecurConfig.searchEnd(): LocalDate {
     val periods = RECUR_SEARCH_PERIODS * (interval ?: 1).coerceAtLeast(1)

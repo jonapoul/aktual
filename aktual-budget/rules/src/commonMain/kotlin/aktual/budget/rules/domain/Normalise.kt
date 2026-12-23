@@ -1,27 +1,8 @@
 package aktual.budget.rules.domain
 
-// likePatternToRegex in packages/loot-core/src/platform/server/sqlite/unicodeLike.ts: % is any
-// run of characters, ? is any one character, and a backslash escapes either
-@Suppress("UnnecessaryParentheses")
-fun likePatternToRegex(pattern: String): Regex {
-  val regex = StringBuilder()
-  var i = 0
-  while (i < pattern.length) {
-    val ch = pattern[i]
-    val next = pattern.getOrNull(i + 1)
-    when (ch) {
-      '\\' if (next == '%' || next == '?' || next == '\\') -> {
-        regex.append(Regex.escape(next.toString()))
-        i++
-      }
-      '%' -> regex.append(".*")
-      '?' -> regex.append('.')
-      else -> regex.append(Regex.escape(ch.toString()))
-    }
-    i++
-  }
-  return Regex(regex.toString(), RegexOption.IGNORE_CASE)
-}
+// Ported from upstream's packages/loot-core/src/shared/unicodeLike.ts (actualbudget/actual#9926),
+// where the text of a "contains" condition is escaped, so its wildcards are matched literally
+fun containsNormalised(value: String, text: String): Boolean = normalise(text) in normalise(value)
 
 // getNormalisedString in packages/loot-core/src/shared/normalisation.ts
 fun normalise(value: String): String {

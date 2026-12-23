@@ -179,6 +179,7 @@ internal class FormulaQueries(
       categoryGroup = category_group,
       categoryGroupName = category_group_name,
       notes = notes,
+      parentNotes = parent_notes,
       cleared = cleared == true,
       reconciled = reconciled == true,
       isTransfer = transfer_id != null,

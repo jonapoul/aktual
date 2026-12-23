@@ -80,6 +80,44 @@ class TransactionFilterTest {
     assertThat(filter(cond(Notes, Contains, "strasse")).matches(row(notes = "Straße"))).isTrue()
   }
 
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.test.ts
+  // and packages/loot-core/src/server/forecast/forecast-filters.test.ts (actualbudget/actual#9926)
+  @Test
+  fun `Contains reads wildcards and backslashes as plain text`() {
+    val notes =
+      listOf(
+        "50% off",
+        "500 off",
+        "what?",
+        "whats",
+        "a?c",
+        "abc",
+        "c:\\temp",
+        "c:temp",
+        "\\$5 fee",
+        "$5 fee",
+        "a\\:b",
+        "a:b",
+        "first line\n50% off? c:\\temp",
+      )
+    val values = listOf("50%", "%", "?", "what?", "a?c", "\\", "\\t", "c:\\", "\\$", "\\:")
+    for (value in values) {
+      val contains = filter(cond(Notes, Contains, value))
+      val doesNotContain = filter(cond(Notes, DoesNotContain, value))
+      assertThat(notes.filter { contains.matches(row(notes = it)) }, value)
+        .isEqualTo(notes.filter { value in it })
+      assertThat(notes.filter { doesNotContain.matches(row(notes = it)) }, value)
+        .isEqualTo(notes.filter { value !in it })
+    }
+  }
+
+  @Test
+  fun `Contains on a payee reads wildcards in the name as plain text`() {
+    val filter = filter(cond(Payee, Contains, "50%"))
+    assertThat(filter.matches(row(payee = "p1", payeeName = "50% club"))).isTrue()
+    assertThat(filter.matches(row(payee = "p2", payeeName = "500 club"))).isFalse()
+  }
+
   @Test
   fun `Text operators on ids match the name`() {
     val row = row(payee = "p1", payeeName = "Corner Shop", accountName = "Checking")
@@ -218,6 +256,41 @@ class TransactionFilterTest {
       .isTrue()
   }
 
+  // Ported from upstream's
+  // packages/loot-core/src/server/transactions/split-parent-note-filter.test.ts
+  // (actualbudget/actual#9836)
+  @Test
+  fun `Split children match their parent's notes`() {
+    val child = row(notes = "mine #own", parentNotes = "kro #tag")
+    listOf(
+        cond(Notes, Is, "kro #tag"),
+        cond(Notes, Is, "mine #own"),
+        cond(Notes, Contains, "kro"),
+        cond(Notes, Matches, "^kro"),
+        cond(Notes, HasTags, "#tag"),
+        cond(Notes, HasTags, "#tag #own"),
+        cond(Notes, HasAnyTag, "#tag #other"),
+        cond(Notes, DoesNotContain, "other"),
+        cond(Notes, HasNoneOfTags, "#other"),
+      )
+      .forEach { assertThat(filter(it).matches(child), it.toString()).isTrue() }
+    listOf(
+        cond(Notes, HasTags, "#tag #other"),
+        cond(Notes, DoesNotContain, "kro"),
+        cond(Notes, DoesNotContain, "mine"),
+        cond(Notes, HasNoneOfTags, "#tag"),
+        cond(Notes, HasNoneOfTags, "#own"),
+      )
+      .forEach { assertThat(filter(it).matches(child), it.toString()).isFalse() }
+  }
+
+  @Test
+  fun `Only a split child's own notes count when looking for empty or unequal notes`() {
+    assertThat(filter(cond(Notes, Is, "")).matches(row(notes = "x", parentNotes = ""))).isFalse()
+    val child = row(notes = "mine", parentNotes = "kro")
+    assertThat(filter(cond(Notes, IsNot, "kro")).matches(child)).isTrue()
+  }
+
   @Test
   fun `None of tags on a payee name is case-sensitive`() {
     val filter = filter(cond(PayeeName, HasNoneOfTags, "#online"))
@@ -316,6 +389,7 @@ class TransactionFilterTest {
     accountGroupName: String? = null,
     category: String? = null,
     notes: String? = null,
+    parentNotes: String? = null,
     isTransfer: Boolean = false,
     isParent: Boolean = false,
   ) =
@@ -332,6 +406,7 @@ class TransactionFilterTest {
       category = category?.let(::CategoryId),
       categoryGroup = category?.let { CategoryGroupId("group") },
       notes = notes,
+      parentNotes = parentNotes,
       isTransfer = isTransfer,
       isParent = isParent,
     )

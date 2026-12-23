@@ -10,8 +10,7 @@ import aktual.budget.model.ConditionOp
 import aktual.budget.model.Field
 import aktual.budget.model.Interval
 import aktual.budget.model.hasUnknownOperator
-import aktual.budget.rules.domain.likePatternToRegex
-import aktual.budget.rules.domain.normalise
+import aktual.budget.rules.domain.containsNormalised
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -71,12 +70,6 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
   private val matchesNothing: Boolean = conditions.any {
     it.hasUnknownOperator && it.field in FIELDS
   }
-
-  private val likes: Map<Condition, Regex> =
-    this.conditions
-      .orEmpty()
-      .filter { it.operator == Contains || it.operator == DoesNotContain }
-      .associateWith { likePatternToRegex(normalise("%${it.value.string()}%")) }
 
   fun matches(
     category: CategoryId?,
@@ -152,7 +145,7 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
   }
 
   private fun Condition.isLike(text: String?): Boolean =
-    likes.getValue(this).containsMatchIn(text?.let(::normalise).orEmpty())
+    containsNormalised(text.orEmpty(), value.string().orEmpty())
 
   private fun String.matchesPattern(pattern: String): Boolean = runCatching {
     Regex(pattern).containsMatchIn(this)

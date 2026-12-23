@@ -8,6 +8,7 @@ import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.each
 import assertk.assertions.extracting
 import assertk.assertions.hasSize
+import assertk.assertions.isCloseTo
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.single
@@ -81,6 +82,21 @@ class SankeyTest {
       )
     assertThat(data.node("food__NO_PAYEE").label).isEqualTo(NoPayee)
     assertThat(data.node("food__NEGATIVE").value).isEqualTo(Amount(100))
+  }
+
+  // Ported from upstream's
+  // packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.test.ts
+  // (actualbudget/actual#9991)
+  @Test
+  fun `Income without a payee flows from a no payee node`() {
+    val data = calculate(income(total = 1000))
+
+    assertThat(data.flows())
+      .containsExactlyInAnyOrder(
+        Flow("salary__NO_PAYEE", "salary", 1000),
+        Flow("salary", "checking", 1000),
+      )
+    assertThat(data.node("salary__NO_PAYEE").label).isEqualTo(NoPayee)
   }
 
   @Test
@@ -379,6 +395,24 @@ class SankeyTest {
     assertThat(data.node("b").percent.intValue).isEqualTo(20)
   }
 
+  // Ported from upstream's
+  // packages/desktop-client/src/components/reports/spreadsheets/sankey-spreadsheet.test.ts
+  // (actualbudget/actual#9991)
+  @Test
+  fun `Account percentages use the larger of the money in and out`() {
+    val data =
+      calculate(
+        income(total = 1000, accountId = "checking"),
+        income(total = 2, accountId = "card"),
+        expense(total = -20, categoryId = "food", accountId = "checking"),
+        expense(total = -20, categoryId = "food", accountId = "card"),
+      )
+
+    // 1000 and 20 of 1020
+    assertThat(data.node("checking").percent.doubleValue).isCloseTo(98.0, delta = 0.05)
+    assertThat(data.node("card").percent.doubleValue).isCloseTo(2.0, delta = 0.05)
+  }
+
   @Test
   fun `Transfers push the receiving account into a later column`() {
     val data =
@@ -395,9 +429,9 @@ class SankeyTest {
       )
 
     assertThat(data.flows()).contains(Flow("checking", "savings", 400))
-    assertThat(data.node("checking").column).isEqualTo(1)
-    assertThat(data.node("savings").column).isEqualTo(2)
-    assertThat(data.node("bills").column).isEqualTo(3)
+    assertThat(data.node("checking").column).isEqualTo(2)
+    assertThat(data.node("savings").column).isEqualTo(3)
+    assertThat(data.node("bills").column).isEqualTo(4)
   }
 
   @Test

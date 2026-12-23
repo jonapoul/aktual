@@ -232,6 +232,32 @@ internal class LoginRequesterTest {
     assertThat(preferences.token.get()).isNull()
   }
 
+  // Codes from upstream's packages/sync-server/src/accounts/openid.test.ts and
+  // packages/desktop-client/src/components/manager/subscribe/Login.tsx (actualbudget/actual#10016)
+  @Test
+  fun `Failed OpenID logins say why`() = runRequesterTest {
+    preferences.serverUrl.set(EXAMPLE_URL)
+    val expected =
+      mapOf(
+        "openid-provider-unreachable" to LoginResult.OpenIdProviderUnreachable,
+        "openid-setup-failed" to LoginResult.OpenIdSetupFailed,
+        "openid-not-configured" to LoginResult.OpenIdNotConfigured,
+        "configuration-error" to LoginResult.InvalidConfiguration,
+        "invalid-return-url" to LoginResult.InvalidReturnUrl,
+        "Invalid redirect URL" to LoginResult.InvalidReturnUrl,
+        "something-new" to LoginResult.OtherFailure("something-new"),
+      )
+
+    for ([reason, result] in expected) {
+      mockEngine += {
+        respondJson("""{ "status": "error", "reason": "$reason" }""", BadRequest)
+      }
+
+      assertThat(loginRequester.logIn(EXAMPLE_PASSWORD, OpenId), reason).isEqualTo(result)
+      assertThat(preferences.token.get()).isNull()
+    }
+  }
+
   // Ported from upstream's packages/sync-server/src/app-account.test.js (actualbudget/actual#9875)
   @Test
   fun `Password and header logins are refused when OpenID is enforced`() = runRequesterTest {

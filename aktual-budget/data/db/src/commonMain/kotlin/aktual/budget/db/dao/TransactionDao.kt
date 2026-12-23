@@ -43,7 +43,12 @@ data class RowBounds(
   val payees: Set<PayeeId>? = null,
 )
 
-data class TransactionNotes(val id: TransactionId, val notes: String?, val parent: TransactionId?)
+data class TransactionNotes(
+  val id: TransactionId,
+  val notes: String?,
+  val parent: TransactionId?,
+  val parentNotes: String? = null,
+)
 
 data class TransactionRow(
   val id: TransactionId,
@@ -627,7 +632,8 @@ private fun transactionNotes(
   notes: String?,
   isChild: Boolean?,
   parentId: TransactionId?,
-) = TransactionNotes(id, notes, parent = parentId.takeIf { isChild == true })
+  parentNotes: String?,
+) = TransactionNotes(id, notes, parent = parentId.takeIf { isChild == true }, parentNotes)
 
 // Under SQLite's limit on bound parameters in one statement
 private const val MAX_BIND_ARGS = 900

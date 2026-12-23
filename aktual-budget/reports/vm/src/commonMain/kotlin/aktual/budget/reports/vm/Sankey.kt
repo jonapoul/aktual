@@ -287,6 +287,15 @@ private fun transactionsGraph(
 
   fun accountKey(id: String) = if (groupAccounts) ALL_ACCOUNTS else id
 
+  // Ported from upstream's addIncomePayee() (actualbudget/actual#9991)
+  fun addPayee(entry: SankeyEntry, categoryKey: String) {
+    val payeeKey = entry.payeeId ?: entry.categoryId + NO_PAYEE_SUFFIX
+    val payeeLabel: SankeyLabel =
+      if (entry.payeeId == null) NoPayee else SankeyLabel.Text(entry.payeeName.orEmpty())
+    graph.addNode(payeeKey, GraphNode(IncomePayee, payeeLabel))
+    graph.addLink(payeeKey, categoryKey, abs(entry.total))
+  }
+
   for (entry in entries) {
     val value = abs(entry.total)
     val isNegative = entry.total < 0
@@ -307,11 +316,7 @@ private fun transactionsGraph(
         graph.addNode(entry.categoryId, GraphNode(IncomeCategory, categoryLabel))
         addAccount(entry.accountId, entry.accountName)
         graph.addLink(entry.categoryId, account, value)
-        if (entry.payeeId != null) {
-          val payeeLabel = SankeyLabel.Text(entry.payeeName.orEmpty())
-          graph.addNode(entry.payeeId, GraphNode(IncomePayee, payeeLabel))
-          graph.addLink(entry.payeeId, entry.categoryId, value)
-        }
+        addPayee(entry, entry.categoryId)
       }
 
       isNegative -> {
@@ -329,11 +334,7 @@ private fun transactionsGraph(
         graph.addNode(negativeKey, GraphNode(IncomeCategory, categoryLabel))
         addAccount(entry.accountId, entry.accountName)
         graph.addLink(negativeKey, account, value)
-        val payeeKey = entry.payeeId ?: entry.categoryId + NO_PAYEE_SUFFIX
-        val payeeLabel: SankeyLabel =
-          if (entry.payeeId == null) NoPayee else SankeyLabel.Text(entry.payeeName.orEmpty())
-        graph.addNode(payeeKey, GraphNode(IncomePayee, payeeLabel))
-        graph.addLink(payeeKey, negativeKey, value)
+        addPayee(entry, negativeKey)
       }
     }
   }
