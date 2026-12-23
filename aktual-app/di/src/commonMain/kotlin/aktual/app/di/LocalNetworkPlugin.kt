@@ -6,9 +6,10 @@ import aktual.core.l10n.server_url_local_network_blocked
 import aktual.core.utils.LocalNetworkBlockedException
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.LocalNetworkPrompt
+import aktual.core.utils.isNetworkError
+import aktual.core.utils.runSuspendCatching
 import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
-import okio.IOException
 
 // Holds requests while the startup permission prompt is showing, so they go through once it's
 // given instead of timing out. Turns failures that the missing permission probably caused into a
@@ -23,17 +24,17 @@ internal fun localNetworkPlugin(
     onRequest { _, _ -> prompt.awaitAnswer() }
 
     on(Send) { request ->
-      try {
-        proceed(request)
-      } catch (e: IOException) {
-        val host = request.url.host.removeSurrounding("[", "]")
-        if (!permission.isGranted() && permission.isRequiredForHost(host)) {
-          throw LocalNetworkBlockedException(
-            strings[Res.string.server_url_local_network_blocked],
-            e,
-          )
+      runSuspendCatching { proceed(request) }
+        .getOrElse { e ->
+          val host = request.url.host.removeSurrounding("[", "]")
+          val isBlocked = !permission.isGranted() && permission.isRequiredForHost(host)
+          if (e.isNetworkError() && isBlocked) {
+            throw LocalNetworkBlockedException(
+              strings[Res.string.server_url_local_network_blocked],
+              e,
+            )
+          }
+          throw e
         }
-        throw e
-      }
     }
   }

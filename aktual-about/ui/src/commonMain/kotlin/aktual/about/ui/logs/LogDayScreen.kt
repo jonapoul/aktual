@@ -45,6 +45,7 @@ import aktual.core.ui.hazedTopBarContentPadding
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.scrollbar
 import aktual.logging.LogLine
+import aktual.logging.LogPriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,6 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import logcat.LogPriority
 
 @Composable
 internal fun LogDayScaffold(

@@ -4,6 +4,8 @@ import aktual.log
 import aktual.logging.AktualAndroidLogcatLogger
 import aktual.logging.CrashReporter
 import aktual.logging.KermitFileLogger
+import aktual.logging.LogPriority
+import aktual.logging.LogSinks
 import android.app.Application
 import android.os.Build.MANUFACTURER
 import android.os.Build.MODEL
@@ -16,8 +18,6 @@ import dev.zacsweers.metrox.android.MetroApplication
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import logcat.LogPriority
-import logcat.LogcatLogger
 
 class AktualApplication : Application(), MetroApplication {
   private val graph by lazy { createGraphFactory<AndroidAppGraph.Factory>().create(context = this) }
@@ -37,10 +37,9 @@ class AktualApplication : Application(), MetroApplication {
 
     val logStorage = graph.logStorage
     val minPriority = LogPriority.VERBOSE
-    with(LogcatLogger) {
-      install()
-      loggers += AktualAndroidLogcatLogger(minPriority)
-      loggers += KermitFileLogger(logStorage, minPriority)
+    with(LogSinks) {
+      add(AktualAndroidLogcatLogger(minPriority))
+      add(KermitFileLogger(logStorage, minPriority))
     }
 
     val buildConfig = graph.buildConfig

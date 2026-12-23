@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
-import logcat.LogPriority
 
 @Immutable
 data class LogLine(

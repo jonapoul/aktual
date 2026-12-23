@@ -2,9 +2,9 @@ package aktual.about.ui.logs
 
 import aktual.about.model.LogExportTarget
 import aktual.about.vm.logs.LogExportScope
+import aktual.logging.LogPriority
 import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDate
-import logcat.LogPriority
 
 @Immutable internal sealed interface LogsAction
 

@@ -5,7 +5,6 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.loggerConfigInit
 import kotlin.time.Clock
-import logcat.LogPriority
 import okio.FileSystem
 
 class KermitFileLogger(

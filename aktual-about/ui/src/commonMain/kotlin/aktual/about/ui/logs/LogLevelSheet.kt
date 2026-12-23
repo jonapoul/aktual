@@ -11,6 +11,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SheetPage
 import aktual.core.ui.tabular
+import aktual.logging.LogPriority
 import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement.spacedBy
@@ -36,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
-import logcat.LogPriority
 
 /**
  * Selected levels as letters, e.g. "Levels: D, I, W", for the button that opens [LogLevelSheet].

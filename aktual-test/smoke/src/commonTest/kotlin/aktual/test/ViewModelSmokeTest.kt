@@ -48,6 +48,7 @@ import aktual.core.model.CrashFile
 import aktual.crashes.vm.CrashPromptViewModel
 import aktual.crashes.vm.CrashReportViewModel
 import aktual.crashes.vm.CrashReportsViewModel
+import aktual.logging.LogSinks
 import aktual.metrics.vm.MetricsViewModel
 import aktual.prefs.vm.advanced.AdvancedSettingsViewModel
 import aktual.prefs.vm.amounts.AmountSettingsViewModel
@@ -99,7 +100,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import logcat.LogcatLogger
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toOkioPath
@@ -129,7 +129,7 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
     // from background coroutines that outlive the test
     viewModel?.viewModelScope?.let(::cancelViewModelScope)
 
-    LogcatLogger.uninstall()
+    LogSinks.clear()
     appGraph.close()
     FileSystem.SYSTEM.deleteRecursively(rootDir)
 

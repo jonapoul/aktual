@@ -1,7 +1,7 @@
 package aktual.core.utils
 
 import aktual.core.model.ServerUrl
-import okio.IOException
+import kotlinx.io.IOException
 
 // Android 17 blocks connections to the local network for apps targeting it, unless the user gives
 // the "Nearby devices" permission. Blocked TCP connections just time out, with no specific error

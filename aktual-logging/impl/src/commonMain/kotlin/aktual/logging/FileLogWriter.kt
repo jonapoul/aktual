@@ -6,7 +6,6 @@ import co.touchlab.kermit.Severity
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.toLocalDateTime
-import logcat.LogPriority
 import okio.FileSystem
 import okio.buffer
 

@@ -4,6 +4,7 @@ import aktual.api.client.SyncApi
 import aktual.api.model.sync.ListUserFilesResponse
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.log
@@ -11,7 +12,6 @@ import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import io.ktor.serialization.JsonConvertException
-import java.io.IOException
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.withContext
 
@@ -40,7 +40,7 @@ internal constructor(private val syncApi: SyncApi, private val contexts: Corouti
         log.e(TAG, this) { "JSON failure fetching budgets" }
         FetchBudgetsResult.InvalidResponse(requireMessage())
       }
-      is IOException -> {
+      else if isNetworkError() -> {
         log.e(TAG, this) { "Network failure fetching budgets" }
         FetchBudgetsResult.NetworkFailure(requireMessage())
       }

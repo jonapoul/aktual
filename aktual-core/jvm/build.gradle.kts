@@ -12,7 +12,6 @@ dependencies {
   api(libs.compose.ui)
   api(libs.compose.uiUnit)
   api(libs.kotlinx.coroutines.core)
-  api(libs.logcat)
   api(libs.okio)
   implementation(project(":aktual-di:core"))
   implementation(project(":aktual-prefs:impl"))

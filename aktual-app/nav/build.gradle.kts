@@ -21,11 +21,9 @@ kotlin {
     implementation(libs.compose.viewmodelNavigation3)
     implementation(libs.haze.core)
     implementation(libs.kotlinx.datetime)
-    implementation(libs.logcat)
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))
     implementation(project(":aktual-crashes:dialog"))
-    implementation(project(":aktual-logging"))
   }
 
   commonTestDependencies {

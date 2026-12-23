@@ -142,7 +142,6 @@ dependencyAnalysis {
         exclude("org.jetbrains.kotlin:kotlin-test-junit")
         // Nullability annotations that come with Kotlin and Java libraries
         exclude("org.jetbrains:annotations")
-        exclude(libs.logcat)
       }
     }
 

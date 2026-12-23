@@ -2,13 +2,14 @@
 
 package aktual.test
 
+import aktual.logging.LogPriority
+import aktual.logging.LogSink
+import aktual.logging.LogSinks
 import app.cash.burst.TestFunction
 import app.cash.burst.TestInterceptor
 import app.cash.burst.coroutines.CoroutineTestFunction
 import app.cash.burst.coroutines.CoroutineTestInterceptor
 import kotlinx.coroutines.CancellationException
-import logcat.LogPriority
-import logcat.LogcatLogger
 
 class LogcatInterceptor(
   override val minPriority: LogPriority = VERBOSE,
@@ -18,8 +19,7 @@ class LogcatInterceptor(
 
   override fun intercept(testFunction: TestFunction) {
     try {
-      LogcatLogger.install()
-      LogcatLogger.loggers += this
+      LogSinks.add(this)
       testFunction()
     } catch (e: CancellationException) {
       throw e
@@ -31,7 +31,7 @@ class LogcatInterceptor(
       }
       throw t
     } finally {
-      LogcatLogger.uninstall()
+      LogSinks.remove(this)
       logMessages.clear()
     }
   }
@@ -45,8 +45,7 @@ class CoLogcatInterceptor(
 
   override suspend fun intercept(testFunction: CoroutineTestFunction) =
     try {
-      LogcatLogger.install()
-      LogcatLogger.loggers += this
+      LogSinks.add(this)
       testFunction()
     } catch (e: CancellationException) {
       throw e
@@ -58,12 +57,12 @@ class CoLogcatInterceptor(
       }
       throw t
     } finally {
-      LogcatLogger.uninstall()
+      LogSinks.remove(this)
       logMessages.clear()
     }
 }
 
-interface ILogcatInterceptor : LogcatLogger {
+interface ILogcatInterceptor : LogSink {
   val minPriority: LogPriority
   val onlyPrintOnFailure: Boolean
   val logMessages: MutableList<String>

@@ -1,12 +1,15 @@
 package aktual
 
+import aktual.logging.LogPriority
+import aktual.logging.LogSink
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import logcat.LogPriority
-import logcat.LogcatLogger
 
-internal class TestLogcatLogger : LogcatLogger {
-  var latestLog: Log? = null
+internal class TestLogSink : LogSink {
+  val logs = mutableListOf<Log>()
+  val latestLog: Log?
+    get() = logs.lastOrNull()
+
   var latestPriority: LogPriority? = null
   var shouldLog = true
 
@@ -18,7 +21,7 @@ internal class TestLogcatLogger : LogcatLogger {
   }
 
   override fun log(priority: LogPriority, tag: String, message: String) {
-    latestLog = Log(priority, tag, message)
+    logs += Log(priority, tag, message)
   }
 
   fun assertLatest(priority: LogPriority, tag: String, message: String) =

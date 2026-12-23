@@ -8,6 +8,8 @@ import aktual.core.ui.LoadingScreenIfNull
 import aktual.log
 import aktual.logging.CrashReporter
 import aktual.logging.KermitFileLogger
+import aktual.logging.LogPriority
+import aktual.logging.LogSinks
 import aktual.logging.TimestampedPrintStreamLogger
 import aktual.prefs.components.rememberAppIconPainter
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,8 +32,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import logcat.LogPriority
-import logcat.LogcatLogger
 
 private const val TAG = "Main"
 
@@ -53,10 +53,9 @@ fun main() {
 
   val logStorage = graph.logStorage
   val minPriority = LogPriority.VERBOSE
-  with(LogcatLogger) {
-    install()
-    loggers += TimestampedPrintStreamLogger(System.out, graph.clock, minPriority)
-    loggers += KermitFileLogger(logStorage, minPriority)
+  with(LogSinks) {
+    add(TimestampedPrintStreamLogger(System.out, graph.clock, minPriority))
+    add(KermitFileLogger(logStorage, minPriority))
   }
 
   val buildConfig = graph.buildConfig

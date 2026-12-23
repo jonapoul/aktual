@@ -6,13 +6,13 @@ import aktual.api.model.account.ChangePasswordResponse
 import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.log
 import dev.zacsweers.metro.Inject
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
-import java.io.IOException
 import kotlinx.coroutines.withContext
 
 @Inject
@@ -52,7 +52,7 @@ internal class PasswordChanger(
 
   private fun Throwable.toFailure(): ChangePasswordResult {
     log.e(TAG, this) { "Failed changing password" }
-    return if (this is IOException) {
+    return if (isNetworkError()) {
       NetworkFailure
     } else {
       ChangePasswordResult.OtherFailure(requireMessage())

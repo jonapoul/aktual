@@ -10,13 +10,13 @@ import aktual.core.model.Password
 import aktual.core.model.Token
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.OpenIdRedirects
+import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.di.RunLevelController
 import aktual.log
 import aktual.prefs.AppPreferences
 import dev.zacsweers.metro.Inject
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
@@ -106,7 +106,7 @@ internal constructor(
     }
 
   private fun Throwable.toLoginResult(): LoginResult.Failure =
-    if (this is IOException) {
+    if (isNetworkError()) {
       LoginResult.NetworkFailure(requireMessage())
     } else {
       LoginResult.OtherFailure(requireMessage())
