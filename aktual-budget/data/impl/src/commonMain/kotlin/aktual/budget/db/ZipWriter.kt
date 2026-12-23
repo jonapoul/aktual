@@ -19,14 +19,13 @@ import okio.Timeout
  * Format: https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
  */
 internal class ZipWriter(private val sink: BufferedSink, modified: LocalDateTime) {
-  private val dosTime = with(modified.time) { (hour shl 11) or (minute shl 5) or (second / 2) }
-
-  private val dosDate = with(modified.date) { ((year - 1980) shl 9) or (month.number shl 5) or day }
+  private val dosTime = dosTime(modified)
+  private val dosDate = dosDate(modified)
 
   private val entries = mutableListOf<Entry>()
   private var offset = 0L
 
-  private class Entry(
+  private data class Entry(
     val name: ByteString,
     val offset: Long,
     val crc: Int,
@@ -161,4 +160,19 @@ internal class ZipWriter(private val sink: BufferedSink, modified: LocalDateTime
     const val CHUNK_SIZE = 8192L
     const val MAX_SIZE = 0xFFFF_FFFFL
   }
+}
+
+// Seconds are halved to fit in 5 bits
+@Suppress("MagicNumber")
+private fun dosTime(time: LocalDateTime): Int {
+  val hours = time.hour shl 11
+  val minutes = time.minute shl 5
+  return hours or minutes or time.second / 2
+}
+
+@Suppress("MagicNumber")
+private fun dosDate(date: LocalDateTime): Int {
+  val years = date.year - 1980 shl 9
+  val months = date.month.number shl 5
+  return years or months or date.day
 }

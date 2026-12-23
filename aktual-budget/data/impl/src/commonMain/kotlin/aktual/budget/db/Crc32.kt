@@ -11,17 +11,19 @@ internal class Crc32 {
 
   fun update(bytes: ByteString) {
     for (i in 0 until bytes.size) {
-      state = TABLE[(state xor bytes[i].toInt()) and 0xFF] xor (state ushr 8)
+      val index = state xor bytes[i].toInt() and BYTE_MASK
+      state = TABLE[index] xor (state ushr Byte.SIZE_BITS)
     }
   }
 
   private companion object {
+    const val BYTE_MASK = 0xFF
     const val POLYNOMIAL = 0xEDB88320.toInt()
 
     val TABLE =
-      IntArray(256) { index ->
-        (0 until 8).fold(index) { crc, _ ->
-          if (crc and 1 == 1) (crc ushr 1) xor POLYNOMIAL else crc ushr 1
+      IntArray(BYTE_MASK + 1) { index ->
+        (0 until Byte.SIZE_BITS).fold(index) { crc, _ ->
+          if (crc and 1 == 1) crc ushr 1 xor POLYNOMIAL else crc ushr 1
         }
       }
   }
