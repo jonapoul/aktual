@@ -17,6 +17,8 @@ sealed interface LoginResult {
 
   data object TokenExpired : Failure
 
+  data object OpenIdEnforced : Failure
+
   data class HttpFailure(val code: Int, val message: String) : Failure
 
   data class NetworkFailure(val reason: String) : Failure

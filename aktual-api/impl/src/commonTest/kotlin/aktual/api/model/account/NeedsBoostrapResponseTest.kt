@@ -43,4 +43,24 @@ class NeedsBoostrapResponseTest {
             ),
         ),
     )
+
+  @Test
+  fun `Decode a server that enforces OpenID`() =
+    testDecoding(
+      json = AccountResponses.NEEDS_BOOTSTRAP_OPENID_ENFORCED_200,
+      expected =
+        NeedsBootstrapResponse.Success(
+          data =
+            NeedsBootstrapResponse.Data(
+              bootstrapped = true,
+              loginMethod = OpenId,
+              availableLoginMethods =
+                listOf(
+                  AvailableLoginMethod(method = OpenId, isActive = true, displayName = "OpenID"),
+                ),
+              isMultiUser = true,
+              firstOpenIdLoginNeedsPassword = true,
+            ),
+        ),
+    )
 }

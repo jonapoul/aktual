@@ -13,6 +13,7 @@ import aktual.core.ui.CardColumn
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
+import aktual.core.ui.ErrorBanner
 import aktual.core.ui.OnAction
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.WarningBanner
@@ -40,7 +41,11 @@ internal fun OpenIdLogin(
   modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Huge)) {
-    if (firstLogin != NotFirst) {
+    if (firstLogin == CheckFailed) {
+      ErrorBanner(modifier = Modifier.fillMaxWidth(), text = Strings.loginOpenidCheckFailed)
+    }
+
+    if (firstLogin == First || firstLogin == FirstWithPassword) {
       WarningBanner(modifier = Modifier.fillMaxWidth(), text = Strings.loginOpenidFirstOwner)
     }
 
@@ -56,18 +61,25 @@ internal fun OpenIdLogin(
       )
     }
 
-    if (redirectUrl == null) {
+    if (redirectUrl != null) {
+      WaitingForBrowser(redirectUrl = redirectUrl, onAction = onAction)
+    } else if (firstLogin == CheckFailed) {
+      AktualButton(
+        kind = Primary,
+        modifier = Modifier.testTag(Tags.OpenIdLoginRetryButton).fillMaxWidth(),
+        text = Strings.commonRetry,
+        onClick = { onAction(RetryOpenIdCheck) },
+      )
+    } else {
       AktualButton(
         kind = Primary,
         modifier = Modifier.testTag(Tags.OpenIdLoginButton).fillMaxWidth(),
         text = Strings.loginOpenidContinue,
         icon = MaterialIcons.OpenInNew,
-        isLoading = isLoading,
+        isLoading = isLoading || firstLogin == Checking,
         isEnabled = firstLogin != FirstWithPassword || enteredPassword != Empty,
         onClick = { onAction(SignIn) },
       )
-    } else {
-      WaitingForBrowser(redirectUrl = redirectUrl, onAction = onAction)
     }
   }
 }
@@ -140,6 +152,7 @@ private class OpenIdLoginProvider :
   ColorParamsProvider<OpenIdLoginParams>(
     "Not first" to OpenIdLoginParams(isLoading = false, firstLogin = NotFirst),
     "Loading" to OpenIdLoginParams(isLoading = true, firstLogin = NotFirst),
+    "Check failed" to OpenIdLoginParams(isLoading = false, firstLogin = CheckFailed),
     "First" to OpenIdLoginParams(isLoading = false, firstLogin = First),
     "First with password" to OpenIdLoginParams(isLoading = false, firstLogin = FirstWithPassword),
     "Redirect URL" to

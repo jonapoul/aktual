@@ -34,6 +34,7 @@ Content-Type: application/json
 }
 
 <> login-success.200.json
+<> login-openid-enforced.400.json
 
 ###
 # @name account/needs-bootstrap
@@ -41,6 +42,7 @@ GET {{ACTUAL_BASE_URL}}/account/needs-bootstrap
 
 <> needs-bootstrap-success.200.json
 <> needs-bootstrap-new-server.200.json
+<> needs-bootstrap-openid-enforced.200.json
 
 ###
 # @name account/login-methods

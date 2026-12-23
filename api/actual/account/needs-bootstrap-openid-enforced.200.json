@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "data": {
+    "bootstrapped": true,
+    "loginMethod": "openid",
+    "availableLoginMethods": [
+      {
+        "method": "openid",
+        "active": 1,
+        "displayName": "OpenID"
+      }
+    ],
+    "firstOpenIdLoginNeedsPassword": true,
+    "multiuser": true
+  }
+}

@@ -465,6 +465,7 @@
   <string name="login_failure_http">Server error %1$d: %2$s</string>
   <string name="login_failure_network">Network error - %1$s</string>
   <string name="login_failure_token_expired">Login expired, please log in again.</string>
+  <string name="login_failure_openid_enforced">This server doesn’t allow password logins. Sign in with OpenID or an API key.</string>
   <string name="login_failure_other">An unknown error occurred - %1$s</string>
   <string name="login_session_ended">You were signed out because your login expired. Sign in again to keep syncing.</string>
   <string name="login_timeout">Login timed out, please try again</string>
@@ -481,6 +482,7 @@
   <string name="login_use_openid">Sign in with OpenID</string>
   <string name="login_use_api_key">Use an API key</string>
   <string name="login_openid_message">Sign in with your OpenID provider in the browser, then come back here.</string>
+  <string name="login_openid_check_failed">Couldn’t check if the server password is needed. Check your connection and try again.</string>
   <string name="login_openid_first_owner">No one has signed in with OpenID yet. The first person to do so becomes the server owner.</string>
   <string name="login_openid_password_label">Server password, needed once to switch to OpenID</string>
   <string name="login_openid_continue">Continue in browser</string>

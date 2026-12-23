@@ -27,6 +27,7 @@ value class FailureReason(val reason: String) {
     val NewUserNotFound = FailureReason("new-user-not-found")
     val NotAdmin = FailureReason("not-admin")
     val NotAllDeleted = FailureReason("not-all-deleted")
+    val OpenIdEnforced = FailureReason("openid-enforced")
     val RoleCantBeEmpty = FailureReason("role-cant-be-empty")
     val RoleDoesNotExist = FailureReason("role-does-not-exists")
     val TokenExpired = FailureReason("token-expired")

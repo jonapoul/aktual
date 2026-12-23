@@ -3,6 +3,7 @@ package aktual.account.vm
 import aktual.api.client.AccountApi
 import aktual.api.client.AccountApiImpl
 import aktual.api.model.account.LoginRequest
+import aktual.api.model.account.NeedsBootstrapResponse
 import aktual.core.model.AvailableLoginMethod
 import aktual.core.model.LoginMethod
 import aktual.core.model.Password
@@ -11,6 +12,7 @@ import aktual.core.model.Token
 import aktual.core.utils.OpenIdRedirects
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
+import aktual.test.AccountResponses
 import aktual.test.MockEngineInterceptor
 import aktual.test.TestCoroutineContexts
 import aktual.test.assertThatNextEmission
@@ -230,39 +232,80 @@ internal class LoginRequesterTest {
     assertThat(preferences.token.get()).isNull()
   }
 
+  // Ported from upstream's packages/sync-server/src/app-account.test.js (actualbudget/actual#9875)
   @Test
-  fun `First OpenID login asks for the server password`() = runRequesterTest {
+  fun `Password and header logins are refused when OpenID is enforced`() = runRequesterTest {
+    preferences.serverUrl.set(EXAMPLE_URL)
+
+    for (method in listOf(LoginMethod.Password, LoginMethod.Header)) {
+      mockEngine += { respondJson(AccountResponses.LOGIN_OPENID_ENFORCED_400, BadRequest) }
+
+      assertThat(loginRequester.logIn(EXAMPLE_PASSWORD, method)).isEqualTo(OpenIdEnforced)
+      assertThat(preferences.token.get()).isNull()
+    }
+  }
+
+  // Ported from upstream's packages/sync-server/src/accounts/openid.test.ts
+  // (actualbudget/actual#9875)
+  @Test
+  fun `First OpenID login needs a password that the login methods hide`() = runRequesterTest {
     mockEngine += { request ->
       assertThat(request.url.encodedPath).isEqualTo("/admin/owner-created/")
       respondJson("false")
     }
+    mockEngine += { request ->
+      assertThat(request.url.encodedPath).isEqualTo("/account/needs-bootstrap")
+      respondJson(AccountResponses.NEEDS_BOOTSTRAP_OPENID_ENFORCED_200)
+    }
 
-    assertThat(loginRequester.openIdFirstLogin(listOf(PASSWORD_METHOD, OPENID_METHOD)))
-      .isEqualTo(FirstWithPassword)
+    assertThat(loginRequester.openIdFirstLogin()).isEqualTo(FirstWithPassword)
   }
 
   @Test
-  fun `First OpenID login without password login`() = runRequesterTest {
-    mockEngine += { respondJson("false") }
+  fun `First OpenID login doesn't need a password if the server says so`() =
+    runRequesterTest(accountApi = firstLoginApi(needsPassword = false, PASSWORD_METHOD)) {
+      assertThat(loginRequester.openIdFirstLogin()).isEqualTo(First)
+    }
 
-    assertThat(loginRequester.openIdFirstLogin(listOf(OPENID_METHOD))).isEqualTo(First)
-  }
+  @Test
+  fun `Older servers need a password if they list password login`() =
+    runRequesterTest(
+      accountApi = firstLoginApi(needsPassword = null, PASSWORD_METHOD, OPENID_METHOD),
+    ) {
+      assertThat(loginRequester.openIdFirstLogin()).isEqualTo(FirstWithPassword)
+    }
+
+  @Test
+  fun `Older servers don't need a password if they don't list password login`() =
+    runRequesterTest(accountApi = firstLoginApi(needsPassword = null, OPENID_METHOD)) {
+      assertThat(loginRequester.openIdFirstLogin()).isEqualTo(First)
+    }
 
   @Test
   fun `OpenID login once there's an owner`() = runRequesterTest {
     mockEngine += { respondJson("true") }
 
-    assertThat(loginRequester.openIdFirstLogin(listOf(PASSWORD_METHOD, OPENID_METHOD)))
-      .isEqualTo(NotFirst)
+    assertThat(loginRequester.openIdFirstLogin()).isEqualTo(NotFirst)
   }
 
   @Test
-  fun `Owner check failing assumes there's an owner`() =
+  fun `Owner check fails`() =
     runRequesterTest(
       accountApi = mockk { coEvery { ownerCreated() } throws IOException(ERROR_MESSAGE) },
     ) {
-      assertThat(loginRequester.openIdFirstLogin(listOf(PASSWORD_METHOD, OPENID_METHOD)))
-        .isEqualTo(NotFirst)
+      assertThat(loginRequester.openIdFirstLogin()).isEqualTo(CheckFailed)
+    }
+
+  @Test
+  fun `Password check fails`() =
+    runRequesterTest(
+      accountApi =
+        mockk {
+          coEvery { ownerCreated() } returns false
+          coEvery { needsBootstrap() } throws IOException(ERROR_MESSAGE)
+        },
+    ) {
+      assertThat(loginRequester.openIdFirstLogin()).isEqualTo(CheckFailed)
     }
 
   @Test
@@ -274,6 +317,22 @@ internal class LoginRequesterTest {
 
       assertThat(result).isEqualTo(LoginResult.NetworkFailure(ERROR_MESSAGE))
     }
+
+  private fun firstLoginApi(
+    needsPassword: Boolean?,
+    vararg methods: AvailableLoginMethod,
+  ): AccountApi = mockk {
+    coEvery { ownerCreated() } returns false
+    coEvery { needsBootstrap() } returns
+      NeedsBootstrapResponse.Success(
+        NeedsBootstrapResponse.Data(
+          bootstrapped = true,
+          loginMethod = OpenId,
+          availableLoginMethods = methods.toList(),
+          firstOpenIdLoginNeedsPassword = needsPassword,
+        ),
+      )
+  }
 
   private object FakeOpenIdRedirects : OpenIdRedirects {
     override val tokens = emptyFlow<Token>()
