@@ -25,6 +25,11 @@ internal fun LoginFailureText(
       is InvalidApiKey -> Strings.loginFailureApiKey
       is TokenExpired -> Strings.loginFailureTokenExpired
       is OpenIdEnforced -> Strings.loginFailureOpenidEnforced
+      is OpenIdNotConfigured -> Strings.loginFailureOpenidNotConfigured
+      is OpenIdProviderUnreachable -> Strings.loginFailureOpenidProviderUnreachable
+      is OpenIdSetupFailed -> Strings.loginFailureOpenidSetupFailed
+      is InvalidConfiguration -> Strings.loginFailureInvalidConfiguration
+      is InvalidReturnUrl -> Strings.loginFailureInvalidReturnUrl
       is HttpFailure -> Strings.loginFailureHttp(result.code, result.message)
       is NetworkFailure -> Strings.loginFailureNetwork(result.reason)
       is OtherFailure -> Strings.loginFailureOther(result.reason)
@@ -45,6 +50,11 @@ private class LoginFailureProvider :
     "Invalid API key" to LoginResult.InvalidApiKey,
     "Token expired" to LoginResult.TokenExpired,
     "OpenID enforced" to LoginResult.OpenIdEnforced,
+    "OpenID not configured" to LoginResult.OpenIdNotConfigured,
+    "OpenID provider unreachable" to LoginResult.OpenIdProviderUnreachable,
+    "OpenID setup failed" to LoginResult.OpenIdSetupFailed,
+    "Invalid configuration" to LoginResult.InvalidConfiguration,
+    "Invalid return URL" to LoginResult.InvalidReturnUrl,
     "HTTP failure" to LoginResult.HttpFailure(code = 404, message = "Resource not found"),
     "Network failure" to LoginResult.NetworkFailure(reason = "Network problem"),
     "Other failure" to LoginResult.OtherFailure("Something broke"),

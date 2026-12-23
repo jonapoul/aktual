@@ -19,6 +19,18 @@ sealed interface LoginResult {
 
   data object OpenIdEnforced : Failure
 
+  data object OpenIdNotConfigured : Failure
+
+  data object OpenIdProviderUnreachable : Failure
+
+  // The server couldn't use its OpenID settings
+  data object OpenIdSetupFailed : Failure
+
+  data object InvalidConfiguration : Failure
+
+  // The server doesn't allow redirecting back to this app after signing in
+  data object InvalidReturnUrl : Failure
+
   data class HttpFailure(val code: Int, val message: String) : Failure
 
   data class NetworkFailure(val reason: String) : Failure
