@@ -14,6 +14,8 @@ internal data object SignIn : LoginAction
 
 internal data object RetryConnection : LoginAction
 
+internal data object RetryOpenIdCheck : LoginAction
+
 internal data object CancelOpenId : LoginAction
 
 @JvmInline internal value class OpenUrl(val url: String) : LoginAction

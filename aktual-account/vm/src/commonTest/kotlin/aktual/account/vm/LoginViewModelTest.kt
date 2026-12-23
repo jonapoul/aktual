@@ -244,7 +244,14 @@ internal class LoginViewModelTest {
 
   @Test
   fun `Waits for the browser after an OpenID redirect, until cancelled`() = runLoginTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns listOf(OPENID_METHOD)
+    coEvery { loginRequester.openIdFirstLogin() } returns NotFirst
     coEvery { loginRequester.logIn(any(), OpenId) } returns LoginResult.Redirect(REDIRECT_URL)
+
+    viewModel.openIdFirstLogin.test {
+      assertThatNextEmissionIsEqualTo(Checking)
+      assertThatNextEmissionIsEqualTo(NotFirst)
+    }
 
     viewModel.openIdRedirectUrl.test {
       assertThat(awaitItem()).isNull()
@@ -255,6 +262,39 @@ internal class LoginViewModelTest {
 
       viewModel.onCancelOpenId()
       assertThat(awaitItem()).isNull()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  // Ported from upstream's packages/desktop-client/src/components/manager/subscribe/Login.tsx
+  // (actualbudget/actual#9875)
+  @Test
+  fun `OpenID sign-in waits for the first login check, which can be retried`() = runLoginTest {
+    coEvery { loginRequester.fetchLoginMethods() } returns listOf(OPENID_METHOD)
+    coEvery { loginRequester.openIdFirstLogin() } returns CheckFailed
+
+    viewModel.openIdFirstLogin.test {
+      assertThatNextEmissionIsEqualTo(Checking)
+      viewModel.onClickSignIn(OpenId)
+      assertThatNextEmissionIsEqualTo(CheckFailed)
+      viewModel.onClickSignIn(OpenId)
+
+      coEvery { loginRequester.openIdFirstLogin() } returns FirstWithPassword
+      viewModel.retryOpenIdCheck()
+      assertThatNextEmissionIsEqualTo(Checking)
+      assertThatNextEmissionIsEqualTo(FirstWithPassword)
+      viewModel.onClickSignIn(OpenId)
+    }
+
+    // Still no password entered
+    viewModel.isLoading.test { assertThatNextEmissionIsEqualTo(false) }
+    coVerify(exactly = 0) { loginRequester.logIn(any(), any()) }
+
+    viewModel.isLoading.test {
+      assertThatNextEmissionIsEqualTo(false)
+      viewModel.onEnterPassword("password")
+      viewModel.onClickSignIn(OpenId)
+      assertThatNextEmissionIsEqualTo(true)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -320,6 +360,8 @@ internal class LoginViewModelTest {
 
   private companion object {
     val OPENID_TOKEN = Token("openid-session")
+    val OPENID_METHOD =
+      AvailableLoginMethod(method = OpenId, displayName = "OpenID", isActive = true)
     const val REDIRECT_URL = "https://auth.example.com/authorize"
   }
 }

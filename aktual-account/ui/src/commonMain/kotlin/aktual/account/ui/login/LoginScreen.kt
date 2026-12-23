@@ -140,6 +140,7 @@ fun LoginScreen(
         OpenSettings -> toSettings()
         SignIn -> viewModel.onClickSignIn()
         RetryConnection -> viewModel.retryConnection()
+        RetryOpenIdCheck -> viewModel.retryOpenIdCheck()
         CancelOpenId -> viewModel.onCancelOpenId()
         is OpenUrl -> uriHandler.openUri(action.url)
         is EnterPassword -> viewModel.onEnterPassword(action.password)

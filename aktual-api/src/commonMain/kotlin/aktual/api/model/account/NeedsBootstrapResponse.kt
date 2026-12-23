@@ -20,5 +20,7 @@ sealed interface NeedsBootstrapResponse {
     @SerialName("loginMethod") val loginMethod: LoginMethod,
     @SerialName("availableLoginMethods") val availableLoginMethods: List<AvailableLoginMethod>,
     @SerialName("multiuser") val isMultiUser: Boolean = false,
+    // Null from servers that don't send it yet
+    @SerialName("firstOpenIdLoginNeedsPassword") val firstOpenIdLoginNeedsPassword: Boolean? = null,
   )
 }

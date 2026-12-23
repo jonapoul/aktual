@@ -24,6 +24,7 @@ internal fun LoginFailureText(
       is InvalidPassword -> Strings.loginFailurePassword
       is InvalidApiKey -> Strings.loginFailureApiKey
       is TokenExpired -> Strings.loginFailureTokenExpired
+      is OpenIdEnforced -> Strings.loginFailureOpenidEnforced
       is HttpFailure -> Strings.loginFailureHttp(result.code, result.message)
       is NetworkFailure -> Strings.loginFailureNetwork(result.reason)
       is OtherFailure -> Strings.loginFailureOther(result.reason)
@@ -43,6 +44,7 @@ private class LoginFailureProvider :
     "Invalid password" to LoginResult.InvalidPassword,
     "Invalid API key" to LoginResult.InvalidApiKey,
     "Token expired" to LoginResult.TokenExpired,
+    "OpenID enforced" to LoginResult.OpenIdEnforced,
     "HTTP failure" to LoginResult.HttpFailure(code = 404, message = "Resource not found"),
     "Network failure" to LoginResult.NetworkFailure(reason = "Network problem"),
     "Other failure" to LoginResult.OtherFailure("Something broke"),

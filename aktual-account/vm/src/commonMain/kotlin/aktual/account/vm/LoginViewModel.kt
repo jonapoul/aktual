@@ -53,7 +53,7 @@ class LoginViewModel(
   private val mutableLoginFailure = ResettableStateFlow<LoginResult.Failure?>(null)
   private val mutableLoginMethods = MutableStateFlow<ImmutableList<LoginMethod>>(persistentListOf())
   private val mutableSelectedLoginMethod = MutableStateFlow(LoginMethod.Password)
-  private val mutableOpenIdFirstLogin = MutableStateFlow(OpenIdFirstLogin.NotFirst)
+  private val mutableOpenIdFirstLogin = MutableStateFlow(OpenIdFirstLogin.Checking)
   private val mutableServerStatus = MutableStateFlow(ServerStatus.Checking)
   private val mutableNeedsBootstrap = MutableStateFlow(false)
   private val mutableOpenIdRedirectUrl = ResettableStateFlow<String?>(null)
@@ -113,6 +113,17 @@ class LoginViewModel(
     fetchLoginMethods()
   }
 
+  fun retryOpenIdCheck() {
+    if (methodsJob?.isActive == true) return
+    methodsJob = viewModelScope.launch { checkOpenIdFirstLogin() }
+  }
+
+  private suspend fun checkOpenIdFirstLogin() {
+    mutableOpenIdFirstLogin.update { Checking }
+    val firstLogin = loginRequester.openIdFirstLogin()
+    mutableOpenIdFirstLogin.update { firstLogin }
+  }
+
   private fun fetchLoginMethods() {
     mutableServerStatus.update { Checking }
     methodsJob = viewModelScope.launch {
@@ -130,10 +141,7 @@ class LoginViewModel(
       if (firstActive != null && !keepPicked) {
         mutableSelectedLoginMethod.update { firstActive.method }
       }
-      if (OpenId in loginMethods) {
-        val firstLogin = loginRequester.openIdFirstLogin(availableLoginMethods)
-        mutableOpenIdFirstLogin.update { firstLogin }
-      }
+      if (OpenId in loginMethods) checkOpenIdFirstLogin()
     }
   }
 
@@ -170,13 +178,7 @@ class LoginViewModel(
     val apiKey = mutableEnteredApiKey.value
     if (loginMethod == LoginMethod.Password && password == Empty) return
     if (loginMethod == ApiKey && apiKey.value.isEmpty()) return
-    if (
-      loginMethod == OpenId &&
-        mutableOpenIdFirstLogin.value == FirstWithPassword &&
-        password == Empty
-    ) {
-      return
-    }
+    if (loginMethod == OpenId && !canSignInWithOpenId(password)) return
     mutableIsLoading.update { true }
     mutableLoginFailure.reset()
 
@@ -213,6 +215,15 @@ class LoginViewModel(
       cancelJobs()
     }
   }
+
+  private fun canSignInWithOpenId(password: Password): Boolean =
+    when (mutableOpenIdFirstLogin.value) {
+      Checking,
+      CheckFailed -> false
+      FirstWithPassword -> password != Empty
+      NotFirst,
+      First -> true
+    }
 
   private fun cancelJobs() {
     loginJob?.cancel()

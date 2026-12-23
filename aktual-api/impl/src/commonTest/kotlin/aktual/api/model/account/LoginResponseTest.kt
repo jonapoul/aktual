@@ -21,4 +21,11 @@ class LoginResponseTest {
       json = AccountResponses.LOGIN_TOKEN_EXPIRED_401,
       expected = LoginResponse.Failure(reason = TokenExpired),
     )
+
+  @Test
+  fun `Decode openid-enforced failure from JSON`() =
+    testDecoding(
+      json = AccountResponses.LOGIN_OPENID_ENFORCED_400,
+      expected = LoginResponse.Failure(reason = OpenIdEnforced),
+    )
 }

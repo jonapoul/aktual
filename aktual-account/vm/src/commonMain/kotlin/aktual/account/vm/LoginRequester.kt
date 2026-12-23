@@ -40,17 +40,22 @@ internal constructor(
     .onFailure { e -> log.w(e) { "Failed to fetch login methods" } }
     .getOrNull()
 
-  suspend fun openIdFirstLogin(methods: List<AvailableLoginMethod>): OpenIdFirstLogin {
-    val ownerCreated = runSuspendCatching {
-      withContext(contexts.io) { accountApi.ownerCreated() }
-    }
-      .onFailure { e -> log.w(e) { "Failed to check for a server owner" } }
-      .getOrDefault(true)
-    return when {
-      ownerCreated -> NotFirst
-      methods.any { it.method == LoginMethod.Password } -> FirstWithPassword
-      else -> First
-    }
+  suspend fun openIdFirstLogin(): OpenIdFirstLogin = runSuspendCatching {
+    withContext(contexts.io) { checkOpenIdFirstLogin() }
+  }
+    .onFailure { e -> log.w(e) { "Failed to check for a first OpenID login" } }
+    .getOrDefault(CheckFailed)
+
+  // Ported from upstream's packages/desktop-client/src/components/manager/subscribe/Login.tsx and
+  // packages/loot-core/src/server/auth/app.ts (actualbudget/actual#9875). The login methods can't
+  // say if the password is needed, since they leave it out when OpenID is enforced.
+  private suspend fun checkOpenIdFirstLogin(): OpenIdFirstLogin {
+    if (accountApi.ownerCreated()) return NotFirst
+    val data = accountApi.needsBootstrap().data
+    val needsPassword =
+      data.firstOpenIdLoginNeedsPassword
+        ?: data.availableLoginMethods.any { it.method == LoginMethod.Password }
+    return if (needsPassword) FirstWithPassword else First
   }
 
   suspend fun logIn(
@@ -117,6 +122,7 @@ internal constructor(
     when (this) {
       TokenExpired -> TokenExpired
       InvalidPassword -> InvalidPassword
+      OpenIdEnforced -> OpenIdEnforced
       else -> LoginResult.OtherFailure(reason)
     }
 
