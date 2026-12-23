@@ -31,6 +31,12 @@ fun KMPExtension.desktopMainDependencies(handler: KotlinDependencyHandler.() -> 
 fun KMPExtension.desktopTestDependencies(handler: KotlinDependencyHandler.() -> Unit) =
   blueprintMultiplatformDependencies("desktopTest", handler)
 
+fun KMPExtension.iosMainDependencies(handler: KotlinDependencyHandler.() -> Unit) =
+  blueprintMultiplatformDependencies("iosMain", handler)
+
+fun KMPExtension.iosTestDependencies(handler: KotlinDependencyHandler.() -> Unit) =
+  blueprintMultiplatformDependencies("iosTest", handler)
+
 internal fun Project.dependencies(configuration: DependencyHandler.() -> Unit) {
   dependencies.apply(configuration)
 }

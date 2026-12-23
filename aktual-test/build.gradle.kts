@@ -35,10 +35,8 @@ kotlin {
     }
   }
 
-  sourceSets.named("iosMain") {
-    dependencies {
-      implementation(libs.androidx.sqliteBundled)
-      implementation(libs.sqldelight.driver.androidx)
-    }
+  iosMainDependencies {
+    implementation(libs.androidx.sqliteBundled)
+    implementation(libs.sqldelight.driver.androidx)
   }
 }

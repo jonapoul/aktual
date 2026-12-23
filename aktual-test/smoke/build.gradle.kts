@@ -62,6 +62,11 @@ kotlin {
     implementation(project(":aktual-core:jvm"))
   }
 
+  iosTestDependencies {
+    implementation(project(":aktual-app:ios"))
+    implementation(project(":aktual-core:ios"))
+  }
+
   androidHostTestDependencies {
     implementation(libs.metrox.android)
     implementation(project(":aktual-app:android"))

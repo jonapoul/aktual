@@ -505,7 +505,7 @@ jobs:
     needs: [ changed-files, validation ]
     if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.gradle == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         # Keeps a failing step's output for the PR comment
