@@ -30,7 +30,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import java.io.File
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
@@ -229,7 +228,7 @@ internal constructor(
           preferencesSize.numBytes)
         .coerceAtLeast(0L)
         .bytes
-    val deviceTotalStorage = File(root.toString()).totalSpace.bytes
+    val deviceTotalStorage = deviceStorage(root)
 
     return Loaded(
       totalSize = totalSize,

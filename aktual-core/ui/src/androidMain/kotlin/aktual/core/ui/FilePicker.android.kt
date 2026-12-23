@@ -8,22 +8,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import java.io.FileNotFoundException
-import java.io.InputStream
 import kotlinx.collections.immutable.ImmutableList
+import okio.Source
+import okio.source
 
 @Composable
 actual fun rememberFilePicker(
   mimeTypes: ImmutableList<String>,
   extension: String,
   title: String,
-  onPick: (open: () -> InputStream) -> Unit,
+  onPick: (open: () -> Source) -> Unit,
 ): FilePicker {
   val resolver = LocalContext.current.contentResolver
   val currentOnPick by rememberUpdatedState(onPick)
   val launcher =
     rememberLauncherForActivityResult(OpenDocument()) { uri ->
       if (uri != null) {
-        currentOnPick { resolver.openInputStream(uri) ?: throw FileNotFoundException("$uri") }
+        currentOnPick {
+          resolver.openInputStream(uri)?.source() ?: throw FileNotFoundException("$uri")
+        }
       }
     }
   return remember(launcher, mimeTypes) { FilePicker { launcher.launch(mimeTypes.toTypedArray()) } }

@@ -7,15 +7,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
-import java.io.InputStream
 import kotlinx.collections.immutable.ImmutableList
+import okio.Source
+import okio.source
 
 @Composable
 actual fun rememberFilePicker(
   mimeTypes: ImmutableList<String>,
   extension: String,
   title: String,
-  onPick: (open: () -> InputStream) -> Unit,
+  onPick: (open: () -> Source) -> Unit,
 ): FilePicker {
   val currentOnPick by rememberUpdatedState(onPick)
   return remember(extension, title) {
@@ -28,7 +29,7 @@ actual fun rememberFilePicker(
 
       val name = dialog.file ?: return@FilePicker
       val file = File(dialog.directory, name)
-      currentOnPick { file.inputStream() }
+      currentOnPick { file.source() }
     }
   }
 }

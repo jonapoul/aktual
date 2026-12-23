@@ -7,7 +7,6 @@ import app.cash.sqldelight.db.SqlDriver
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConfiguration
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDatabaseType
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDriver
-import com.eygraber.sqldelight.androidx.driver.File
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
@@ -29,7 +28,7 @@ object ApiLogDatabaseContainer {
 internal fun apiLogDriver(path: Path): SqlDriver =
   AndroidxSqliteDriver(
     driver = BundledSQLiteDriver(),
-    databaseType = AndroidxSqliteDatabaseType.File(path.toFile()),
+    databaseType = AndroidxSqliteDatabaseType.File(path.toString()),
     schema = ApiLogDatabase.Schema,
     configuration = AndroidxSqliteConfiguration(journalMode = WAL),
   )

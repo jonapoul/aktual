@@ -14,6 +14,7 @@ import assertk.assertions.isDataClassEqualTo
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.source
 
 class LicensesRepositoryTest {
   private lateinit var licensesRepository: LicensesRepository
@@ -90,7 +91,7 @@ class LicensesRepositoryTest {
   }
 
   private fun TestScope.buildRepo(assetResource: String) {
-    assets = Assets { getResourceAsStream(assetResource) }
+    assets = Assets { getResourceAsStream(assetResource).source() }
     licensesRepository =
       LicensesRepository(assets = assets, contexts = TestCoroutineContexts(standardDispatcher))
   }

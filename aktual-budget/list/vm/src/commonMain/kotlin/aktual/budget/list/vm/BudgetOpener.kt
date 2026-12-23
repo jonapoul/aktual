@@ -13,8 +13,8 @@ import aktual.core.utils.UuidGenerator
 import aktual.di.RunLevelController
 import aktual.log
 import dev.zacsweers.metro.Inject
-import java.io.InputStream
 import kotlinx.coroutines.withContext
+import okio.Source
 
 @Inject
 internal class BudgetOpener(
@@ -39,7 +39,7 @@ internal class BudgetOpener(
   }
 
   // Imports a zip in Actual's export format as a new local budget, and opens it if that worked
-  suspend fun importZip(open: () -> InputStream): ZipImport {
+  suspend fun importZip(open: () -> Source): ZipImport {
     val import = zipImporter.import(open)
     log.i { "importZip ${import.id}: ${import.result}" }
     val result = import.result

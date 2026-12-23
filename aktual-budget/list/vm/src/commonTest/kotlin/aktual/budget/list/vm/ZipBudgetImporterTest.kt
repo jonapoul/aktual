@@ -18,6 +18,7 @@ import java.io.IOException
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
+import okio.Buffer
 
 class ZipBudgetImporterTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()
@@ -35,7 +36,7 @@ class ZipBudgetImporterTest {
         ImportResult.Success(meta)
       }
 
-    val import = importer.import { "zip contents".byteInputStream() }
+    val import = importer.import { Buffer().writeUtf8("zip contents") }
 
     assertThat(import.id).isEqualTo(NEW_ID)
     assertThat(copied).isEqualTo("zip contents")

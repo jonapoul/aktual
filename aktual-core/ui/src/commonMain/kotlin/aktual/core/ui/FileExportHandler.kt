@@ -3,7 +3,7 @@ package aktual.core.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
-import java.io.OutputStream
+import okio.BufferedSink
 
 /** Saves a file somewhere the user picks, or shares it to another app where the platform can. */
 @Stable
@@ -20,7 +20,7 @@ interface FileExportHandler {
 @Immutable
 data class ExportFile(
   val fileName: String,
-  val write: (OutputStream) -> Unit,
+  val write: (BufferedSink) -> Unit,
   val onDone: () -> Unit = {},
 )
 

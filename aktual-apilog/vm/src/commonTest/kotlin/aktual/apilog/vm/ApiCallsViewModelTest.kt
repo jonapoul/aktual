@@ -27,7 +27,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
-import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.milliseconds
@@ -41,6 +40,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import okio.Buffer
 import okio.FileSystem.Companion.SYSTEM
 
 class ApiCallsViewModelTest {
@@ -140,9 +140,9 @@ class ApiCallsViewModelTest {
     val viewModel = viewModel(initialFilters = ApiCallFilters(query = "nothing matches"))
 
     val export = assertNotNull(viewModel.exportHar())
-    val output = ByteArrayOutputStream()
+    val output = Buffer()
     export.write(output)
-    val har = Json.parseToJsonElement(output.toString(Charsets.UTF_8)).jsonObject
+    val har = Json.parseToJsonElement(output.readUtf8()).jsonObject
     assertThat(har["log"]!!.jsonObject["entries"]!!.jsonArray).hasSize(2)
 
     assertThat(export.fileName).isEqualTo("aktual-api-calls.har")
@@ -160,7 +160,7 @@ class ApiCallsViewModelTest {
     val second = assertNotNull(viewModel.exportHar())
     assertThat(SYSTEM.list(temporaryFolder.root)).hasSize(2)
     second.onDone()
-    first.write(ByteArrayOutputStream())
+    first.write(Buffer())
   }
 
   @Test

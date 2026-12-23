@@ -23,17 +23,15 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
-import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okio.Buffer
 import okio.ByteString
-import okio.buffer
-import okio.source
 
 @ContributesBinding(BudgetScope::class)
 class BudgetSyncApiImpl
@@ -64,7 +62,7 @@ internal constructor(
       }
 
     return decoder(
-      source = response.bodyAsChannel().toInputStream().source().buffer(),
+      source = Buffer().write(response.bodyAsBytes()),
       metadata = prefs.value,
     )
   }

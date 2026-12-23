@@ -32,5 +32,4 @@ fun CollectLogExports(exports: Flow<LogExport>, handler: FileExportHandler) {
   }
 }
 
-private fun LogExport.toFile() =
-  ExportFile(fileName, write = { output -> output.write(text.encodeToByteArray()) })
+private fun LogExport.toFile() = ExportFile(fileName, write = { sink -> sink.writeUtf8(text) })

@@ -17,6 +17,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.plus
+import okio.FileSystem
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -25,18 +26,18 @@ object DataStoreContainer {
   @SingleIn(AppScope::class)
   fun dataStore(
     appDirectory: AppDirectory,
+    fileSystem: FileSystem,
     scope: AppCoroutineScope,
     contexts: CoroutineContexts,
   ): DataStore<Preferences> {
-    val dir = appDirectory.get().toFile()
-    dir.mkdirs()
-    return PreferenceDataStoreFactory.create(
+    fileSystem.createDirectories(appDirectory.get())
+    return PreferenceDataStoreFactory.createWithPath(
       corruptionHandler =
         ReplaceFileCorruptionHandler { e ->
           log.e(e) { "Settings file is corrupted, resetting to defaults" }
           emptyPreferences()
         },
-      produceFile = { appDirectory.preferencesFile().toFile() },
+      produceFile = { appDirectory.preferencesFile() },
       scope = scope + contexts.io,
       migrations = preferenceMigrations(),
     )

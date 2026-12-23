@@ -10,21 +10,20 @@ import app.cash.sqldelight.db.SqlDriver
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConfiguration
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDatabaseType
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDriver
-import com.eygraber.sqldelight.androidx.driver.File
 import dev.zacsweers.metro.ContributesBinding
-import java.io.File
+import okio.Path
 
 @ContributesBinding(AppScope::class)
 class AndroidxSqlDriverFactory(private val files: BudgetFiles) : SqlDriverFactory {
   override fun create(budgetId: BudgetId, server: ServerUrl?): SqlDriver {
-    val dbFile = files.database(budgetId, server, mkdirs = true).toFile()
-    val fileAlreadyExists = dbFile.exists()
+    val dbFile = files.database(budgetId, server, mkdirs = true)
+    val fileAlreadyExists = files.fileSystem.exists(dbFile)
     log.d(TAG) { "AndroidxSqlDriverFactory.create $dbFile fileAlreadyExists=$fileAlreadyExists" }
 
     val driver =
       AndroidxSqliteDriver(
         driver = BundledSQLiteDriver(),
-        databaseType = AndroidxSqliteDatabaseType.File(dbFile),
+        databaseType = AndroidxSqliteDatabaseType.File(dbFile.toString()),
         schema = BudgetDatabase.Schema,
         configuration =
           AndroidxSqliteConfiguration(
@@ -40,7 +39,7 @@ class AndroidxSqlDriverFactory(private val files: BudgetFiles) : SqlDriverFactor
     return DeferredCloseSqlDriver(driver)
   }
 
-  private suspend fun SqlDriver.onCreate(dbFile: File, fileAlreadyExists: Boolean) {
+  private suspend fun SqlDriver.onCreate(dbFile: Path, fileAlreadyExists: Boolean) {
     log.d(TAG) { "onCreate $dbFile" }
     if (!fileAlreadyExists) {
       // Fresh database: schema already contains all columns/tables, so mark all migrations done
