@@ -72,7 +72,7 @@ class MonteCarloEditsTest {
   }
 
   @Test
-  fun `Only ordinary pots can be removed, and never the last`() {
+  fun `Only ordinary pots can be removed and never the last`() {
     val surplus = surplusPot("surplus")
     val a = McPot(id = "a")
     val b = McPot(id = "b")
@@ -164,7 +164,7 @@ class MonteCarloEditsTest {
   }
 
   @Test
-  fun `A new phase starts ten years after the last, inside the plan`() {
+  fun `A new phase starts ten years after the last inside the plan`() {
     val config = McConfig(currentAge = 60, targetAge = 90)
 
     val one = config.addSpendingPhase("p2")
@@ -213,7 +213,7 @@ class MonteCarloEditsTest {
   }
 
   @Test
-  fun `Tax bands stay sorted, with the first starting at zero`() {
+  fun `Tax bands stay sorted with the first starting at zero`() {
     val config = McConfig().addTaxBand("b2").addTaxBand("b3")
     assertThat(config.taxBands)
       .extracting(McTaxBand::from)
@@ -289,7 +289,7 @@ class MonteCarloEditsTest {
   }
 
   @Test
-  fun `A new investment phase copies the latest one, ten years on`() {
+  fun `A new investment phase copies the latest one ten years on`() {
     val config = McConfig(currentAge = 60, targetAge = 90)
     val pot = McPot(id = "a", allocationPreset = Equity100)
 

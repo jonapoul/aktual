@@ -1,9 +1,9 @@
 package aktual.budget.proto
 
 import aktual.budget.encryption.BufferDecrypterImpl
+import aktual.budget.readResource
 import aktual.core.model.base64
 import aktual.core.utils.EncryptionKeys
-import aktual.test.RESOURCES_DIR
 import aktual.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.hasSize
@@ -18,8 +18,6 @@ import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
-import okio.buffer
-import okio.source
 
 class SyncBodyDecoderTest {
   private val contexts = TestCoroutineContexts(EmptyCoroutineContext)
@@ -73,7 +71,7 @@ class SyncBodyDecoderTest {
     SyncBodyDecoderImpl(BufferDecrypterImpl(contexts, EncryptionKeys { key }))
 
   private fun read(name: String): ByteString =
-    RESOURCES_DIR.resolve(name).source().buffer().use { it.readUtf8().decodeBase64() }
+    readResource(name).decodeBase64()
       ?: error("No resource at $name")
 
   private companion object {

@@ -21,7 +21,7 @@ class FormulaFunctionTest {
   }
 
   @Test
-  fun `An explicitly empty argument is empty, not the default`() = runTest {
+  fun `An explicitly empty argument is empty not the default`() = runTest {
     assertThat(evaluate("=ADD(1,)")).isEqualTo(NumberValue(1.0))
   }
 
@@ -35,7 +35,7 @@ class FormulaFunctionTest {
   }
 
   @Test
-  fun `Error arguments are returned, except for scalar parameters`() = runTest {
+  fun `Error arguments are returned except for scalar parameters`() = runTest {
     assertThat(evaluate("=ADD(1/0)")).isError(DivByZero)
     assertThat(evaluate("=ECHO(1/0)")).isError(DivByZero)
     assertThat(evaluate("=ISERR(1/0)")).isEqualTo(BooleanValue(true))

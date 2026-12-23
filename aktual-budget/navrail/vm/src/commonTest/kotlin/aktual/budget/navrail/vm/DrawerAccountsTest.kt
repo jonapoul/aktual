@@ -17,7 +17,7 @@ import kotlin.test.Test
 
 class DrawerAccountsTest {
   @Test
-  fun `Ungrouped accounts come first, then groups in their order`() {
+  fun `Ungrouped accounts come first then groups in their order`() {
     val accounts =
       listOf(row("a", group = "second"), row("b"), row("c", group = "first"), row("d"))
         .toDrawerAccounts(groups = listOf(group("first"), group("second")))

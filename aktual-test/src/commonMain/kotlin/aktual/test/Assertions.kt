@@ -7,7 +7,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.support.expected
 import assertk.fail
-import java.io.File
 import okio.FileSystem
 import okio.Path
 
@@ -64,24 +63,6 @@ fun <T : Throwable> Assert<T>.messageContains(expected: String) = transform { t 
   } else {
     expected("Expected message to contain '$expected', actually: '$msg'")
   }
-}
-
-fun Assert<File>.contentEquals(expected: String) = transform { file ->
-  val contents = file.readText().removeSuffix("\n")
-  if (contents == expected) {
-    file
-  } else {
-    val diff = diff(expected, contents)
-    expected(
-      "Unequal strings between expected{${expected.length}} and actual{${contents.length}}:\n$diff",
-    )
-  }
-}
-
-// Copied from assertk repo but they haven't published in ages
-// https://github.com/assertk-org/assertk/blob/main/assertk/src/jvmMain/kotlin/assertk/assertions/file.kt
-fun Assert<File>.doesNotExist() = transform { actual ->
-  if (!actual.exists()) actual else expected("$actual not to exist")
 }
 
 fun Assert<String>.equalsDiffed(expected: String) = transform { actual ->

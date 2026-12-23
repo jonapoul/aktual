@@ -10,7 +10,7 @@ import kotlinx.serialization.json.JsonNull
 
 class FormulaEditsTest {
   @Test
-  fun `New queries match everything in the current month, moving with time`() {
+  fun `New queries match everything in the current month moving with time`() {
     // when
     val edits = EDITS.withNewQuery("new", MONTH)
 

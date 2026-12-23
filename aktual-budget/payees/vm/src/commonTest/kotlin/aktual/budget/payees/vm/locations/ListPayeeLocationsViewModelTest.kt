@@ -25,6 +25,7 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import kotlin.test.Test
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -32,7 +33,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class ListPayeeLocationsViewModelTest {
   @Test
@@ -44,7 +44,7 @@ class ListPayeeLocationsViewModelTest {
   }
 
   @Test
-  fun `Lists locations by payee name, newest first`() = runDatabaseTest { scope ->
+  fun `Lists locations by payee name newest first`() = runDatabaseTest { scope ->
     // given
     insertPayee("tesco", "Tesco")
     insertPayee("argos", "Argos")
@@ -85,7 +85,7 @@ class ListPayeeLocationsViewModelTest {
   }
 
   @Test
-  fun `Undoing a delete untombstones it, even after the screen's closed`() =
+  fun `Undoing a delete untombstones it even after the screen's closed`() =
     runDatabaseTest { scope ->
       // given
       val sync = TestBudgetSync()
@@ -141,7 +141,7 @@ class ListPayeeLocationsViewModelTest {
   }
 
   @Test
-  fun `Sorts by date saved, newest first`() = runDatabaseTest { scope ->
+  fun `Sorts by date saved newest first`() = runDatabaseTest { scope ->
     // given
     insertPayee("tesco", "Tesco")
     insertPayee("argos", "Argos")
@@ -161,7 +161,7 @@ class ListPayeeLocationsViewModelTest {
   }
 
   @Test
-  fun `Sorts by payee name, descending`() = runDatabaseTest { scope ->
+  fun `Sorts by payee name descending`() = runDatabaseTest { scope ->
     // given
     insertPayee("tesco", "Tesco")
     insertPayee("argos", "Argos")

@@ -18,7 +18,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 class CashflowChartTest {
   @Test
-  fun `Series cover every pot, and only the streams and contributions that move money`() {
+  fun `Series cover every pot and only the streams and contributions that move money`() {
     val chart = buildCashflowChart(ROWS, CONFIG, paletteSize = 9)
 
     assertThat(chart).all {
@@ -47,7 +47,7 @@ class CashflowChartTest {
   }
 
   @Test
-  fun `Spending is charged to the phase active that year, and outflows are negative`() {
+  fun `Spending is charged to the phase active that year and outflows are negative`() {
     val chart = buildCashflowChart(ROWS, CONFIG, paletteSize = 9)
 
     // Pots, job income, phase 1, phase 2, tax, contribution, surplus

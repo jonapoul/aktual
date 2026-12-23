@@ -63,7 +63,7 @@ class CustomReportBudgetsTest {
   }
 
   @Test
-  fun `Unknown operators match nothing, unless on another field`() {
+  fun `Unknown operators match nothing unless on another field`() {
     val unknown = Operator.Unknown("hasFoo")
     assertThat(matching(condition(Category, unknown, string("food")))).isEmpty()
     assertThat(matching(condition(Payee, unknown, string("shop"))))

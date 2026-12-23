@@ -16,6 +16,7 @@ import aktual.budget.utils.BudgetSync
 import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -51,7 +52,7 @@ internal class CategoryWriterTest {
   }
 
   @Test
-  fun `A category name already in the group is a duplicate, ignoring case`() = runCategoryTest {
+  fun `A category name already in the group is a duplicate ignoring case`() = runCategoryTest {
     assertThat(writer.createCategory(GROUP1, "cat 1")).isEqualTo(Duplicate)
     assertThat(syncCalls).isEmpty()
   }

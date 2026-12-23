@@ -209,7 +209,7 @@ class SecuritySettingsViewModelTest {
   }
 
   @Test
-  fun `Auto-saving locations is only enabled with permission, checked again on refresh`() =
+  fun `Auto-saving locations is only enabled with permission checked again on refresh`() =
     runTest {
       val preferences = SecurityPreferencesImpl(buildPreferences(unconfinedDispatcher))
       val viewModel =

@@ -23,7 +23,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class CashFlowLoaderTest {
   @Test
-  fun `Without conditions, totalling the transactions matches the SQL totals`() =
+  fun `Without conditions totalling the transactions matches the SQL totals`() =
     runLoaderTest { _, sync, dao ->
       sync.insertReportBudget()
 

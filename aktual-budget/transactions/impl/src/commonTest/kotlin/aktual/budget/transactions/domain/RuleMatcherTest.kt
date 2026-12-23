@@ -55,7 +55,7 @@ internal class RuleMatcherTest {
   }
 
   @Test
-  fun `Unknown operators match nothing, so nothing is changed`() = runWriterTest {
+  fun `Unknown operators match nothing so nothing is changed`() = runWriterTest {
     val shop = insert(notes = "weekly shop")
     val unknown = SHOP.copy(operator = Operator.Unknown("hasFoo"))
     val rule = rule(SET_GROCERIES).copy(conditions = listOf(SHOP, unknown))

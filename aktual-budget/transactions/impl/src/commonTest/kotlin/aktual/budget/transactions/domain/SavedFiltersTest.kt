@@ -10,6 +10,7 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.TransactionFilterId
 import aktual.budget.utils.BudgetSync
 import aktual.test.inMemoryDriverFactory
+import app.cash.sqldelight.db.use
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -23,7 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class SavedFiltersTest {
   @Test
-  fun `Saved filters are created, updated and deleted`() = runSavedFiltersTest { filters ->
+  fun `Saved filters are created updated and deleted`() = runSavedFiltersTest { filters ->
     filters.observe().test {
       assertThat(awaitItem()).isEmpty()
 
@@ -56,7 +57,7 @@ class SavedFiltersTest {
   }
 
   @Test
-  fun `Names are unique, except against the filter itself`() = runSavedFiltersTest { filters ->
+  fun `Names are unique except against the filter itself`() = runSavedFiltersTest { filters ->
     // given
     filters.create("Groceries", ConditionSet(listOf(PAYEE)))
 
@@ -80,7 +81,7 @@ class SavedFiltersTest {
   }
 
   @Test
-  fun `List values never count as the same, as upstream compares them by reference`() =
+  fun `List values never count as the same as upstream compares them by reference`() =
     runSavedFiltersTest { filters ->
       // given
       filters.create("Groceries", ConditionSet(listOf(ONE_OF)))

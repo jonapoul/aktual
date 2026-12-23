@@ -23,11 +23,11 @@ import assertk.assertions.matchesPredicate
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
-import java.net.NoRouteToHostException
 import kotlin.test.Test
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 class BudgetInfoFetcherTest {
   @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()
@@ -144,7 +144,7 @@ class BudgetInfoFetcherTest {
   @Test
   fun `Handle network error`() = runFetcherTest {
     // given
-    mockEngine += { throw NoRouteToHostException() }
+    mockEngine += { throw IOException("No route to host") }
 
     // then
     assertThatFetchResult().isInstanceOf<Result.IOFailure>()

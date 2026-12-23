@@ -44,6 +44,7 @@ import aktual.test.TestBuildConfig
 import aktual.test.inMemoryDriverFactory
 import aktual.test.viewModelContext
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
@@ -53,13 +54,13 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
+import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 class LinkBankAccountViewModelTest {
 
@@ -172,7 +173,7 @@ class LinkBankAccountViewModelTest {
   }
 
   @Test
-  fun `Linking stores the link, syncs and announces it`() = runLinkTest {
+  fun `Linking stores the link syncs and announces it`() = runLinkTest {
     api.accounts[PluggyAi] = BankSyncAccountsResponse.Success(listOf(CHECKING))
     val viewModel = createViewModel()
 
@@ -194,7 +195,7 @@ class LinkBankAccountViewModelTest {
   }
 
   @Test
-  fun `Without an account, linking adds a new one`() = runLinkTest {
+  fun `Without an account linking adds a new one`() = runLinkTest {
     api.accounts[PluggyAi] = BankSyncAccountsResponse.Success(listOf(CHECKING))
     val viewModel = createViewModel(account = null)
 

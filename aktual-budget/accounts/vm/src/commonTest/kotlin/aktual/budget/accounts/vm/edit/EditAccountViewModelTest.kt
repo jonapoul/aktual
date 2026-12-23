@@ -25,7 +25,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 
 class EditAccountViewModelTest {
   @Test
-  fun `Loads the account's name, notes and group`() = runAccountsTest {
+  fun `Loads the account's name notes and group`() = runAccountsTest {
     val id = createAccount("Current", balance = Amount(120_433))
     val group = writer.createGroup("Everyday")
     writer.edit(id, notes = To("Main bank"), group = To(group))
@@ -43,7 +43,7 @@ class EditAccountViewModelTest {
   }
 
   @Test
-  fun `A name another account has, even a closed one, can't be saved`() = runAccountsTest {
+  fun `A name another account has even a closed one can't be saved`() = runAccountsTest {
     val id = createAccount("Current")
     val other = createAccount("Old card")
     writer.close(other)

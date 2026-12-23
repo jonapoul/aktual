@@ -16,7 +16,7 @@ class MonteCarloRunDetailTest {
   // Expected rows come from upstream's runMonteCarloSimulation() with captureRunDetail, picking the
   // run by percentile of the worst-first ranking like the report page does
   @Test
-  fun `A median run with income, contributions and a surplus pot matches upstream`() =
+  fun `A median run with income contributions and a surplus pot matches upstream`() =
     assertCapturedRows(
       meta = INCOME_CONTRIBUTIONS_SURPLUS,
       percentile = 0.5,

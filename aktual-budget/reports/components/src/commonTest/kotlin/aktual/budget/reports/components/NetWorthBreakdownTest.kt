@@ -19,7 +19,7 @@ import kotlinx.datetime.LocalDate
 
 class NetWorthBreakdownTest {
   @Test
-  fun `Accounts top band first, then the totals and change`() {
+  fun `Accounts top band first then the totals and change`() {
     val breakdown = netWorthBreakdown(DATA, FEB)
 
     assertThat(breakdown).all {

@@ -48,7 +48,7 @@ internal class BankSyncHelpersTest {
   }
 
   @Test
-  fun `Fuzzy candidates are ordered by distance, then without an imported_id first`() {
+  fun `Fuzzy candidates are ordered by distance then without an imported_id first`() {
     val date = LocalDate(2026, 9, 30)
     val far = candidate("far", LocalDate(2026, 9, 25))
     val linked = candidate("linked", LocalDate(2026, 10, 1), importedId = "t1")

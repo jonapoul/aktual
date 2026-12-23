@@ -142,7 +142,7 @@ class FormulaEvaluatorTest {
   }
 
   @Test
-  fun `Comparing different types orders numbers, then text, then booleans`() = runTest {
+  fun `Comparing different types orders numbers then text then booleans`() = runTest {
     assertThat(evaluate("""=1<"a"""")).isEqualTo(BooleanValue(true))
     assertThat(evaluate("""="1"=1""")).isEqualTo(BooleanValue(false))
     assertThat(evaluate("=TRUE()>1")).isEqualTo(BooleanValue(true))
@@ -166,7 +166,7 @@ class FormulaEvaluatorTest {
   }
 
   @Test
-  fun `Cell references are empty, except the formula's own cell`() = runTest {
+  fun `Cell references are empty except the formula's own cell`() = runTest {
     assertThat(evaluate("=B2")).isEqualTo(EmptyValue)
     assertThat(evaluate("=B2+1")).isEqualTo(NumberValue(1.0))
     assertThat(evaluate("=A1")).isError(Cycle)

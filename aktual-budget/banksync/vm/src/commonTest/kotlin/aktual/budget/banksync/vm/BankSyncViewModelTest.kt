@@ -26,6 +26,7 @@ import aktual.test.inMemoryDriverFactory
 import aktual.test.isEqualToMap
 import aktual.test.viewModelContext
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all
@@ -36,6 +37,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import assertk.assertions.prop
+import kotlin.test.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -46,11 +48,10 @@ import kotlin.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 class BankSyncViewModelTest {
   @Test
-  fun `Groups open accounts by provider, with unlinked accounts separate`() = runBankSyncTest {
+  fun `Groups open accounts by provider with unlinked accounts separate`() = runBankSyncTest {
     insertBank(BANK_A, name = "Bankity Bank")
     insertAccount("checking", "Checking", SimpleFin, BANK_A, lastSync = NOW - 5.minutes)
     insertAccount("savings", "Savings", GoCardless, BANK_A, status = "reauth-required")
@@ -105,7 +106,7 @@ class BankSyncViewModelTest {
   }
 
   @Test
-  fun `Shows each provider's status, or a failure`() = runBankSyncTest {
+  fun `Shows each provider's status or a failure`() = runBankSyncTest {
     insertAccount("a", "A", GoCardless)
     insertAccount("b", "B", SimpleFin)
     insertAccount("c", "C", PluggyAi)

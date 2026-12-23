@@ -25,7 +25,7 @@ class QueryFunctionsTest {
   }
 
   @Test
-  fun `Unknown queries are zero, with one warning per name`() = runTest {
+  fun `Unknown queries are zero with one warning per name`() = runTest {
     val formula = """=QUERY("nope")+QUERY_COUNT("nope")+QUERY("other")"""
     assertThat(evaluateWithWarnings(formula, data = DATA)).all {
       prop(FormulaResult::value).isEqualTo(NumberValue(0.0))
@@ -79,7 +79,7 @@ class QueryFunctionsTest {
   }
 
   @Test
-  fun `Unknown accounts are zero, with a warning`() = runTest {
+  fun `Unknown accounts are zero with a warning`() = runTest {
     assertThat(evaluateWithWarnings("""=BALANCE_OF("nope")""", data = DATA)).all {
       prop(FormulaResult::value).isEqualTo(NumberValue(0.0))
       prop(FormulaResult::warnings).containsExactly(UnknownAccount("nope"))

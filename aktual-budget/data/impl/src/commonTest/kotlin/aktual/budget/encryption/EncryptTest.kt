@@ -1,8 +1,8 @@
 package aktual.budget.encryption
 
+import aktual.budget.resourcePath
 import aktual.core.model.KeyId
 import aktual.core.model.base64
-import aktual.test.RESOURCES_DIR
 import aktual.test.TemporaryFolder
 import aktual.test.readBytes
 import app.cash.burst.InterceptTest
@@ -14,14 +14,13 @@ import okio.Buffer
 import okio.ByteString
 import okio.ByteString.Companion.EMPTY
 import okio.ByteString.Companion.decodeHex
-import okio.source
 
 class EncryptTest {
   @InterceptTest val temporaryFolder = TemporaryFolder()
 
   @Test
   fun encryptAndDecryptRoundTrip() {
-    val encryptedZip = RESOURCES_DIR.resolve("encrypted.zip")
+    val encryptedZip = resourcePath("encrypted.zip")
     val encrypted = temporaryFolder / "encrypted.zip"
 
     // Encrypt the plaintext
@@ -29,7 +28,7 @@ class EncryptTest {
       encryptToSink(
         key = KEY,
         keyId = KeyId("test-key"),
-        source = encryptedZip.source(),
+        source = temporaryFolder.source(encryptedZip),
         sink = temporaryFolder.sink(encrypted),
         random = Default,
       )
@@ -47,7 +46,7 @@ class EncryptTest {
 
     // Verify the decrypted data matches the original plaintext
     assertThat(temporaryFolder.source(decrypted).readBytes())
-      .isEqualTo(encryptedZip.source().readBytes())
+      .isEqualTo(temporaryFolder.source(encryptedZip).readBytes())
   }
 
   @Test

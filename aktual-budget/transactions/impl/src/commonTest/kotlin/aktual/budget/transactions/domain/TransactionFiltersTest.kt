@@ -33,7 +33,7 @@ class TransactionFiltersTest {
   }
 
   @Test
-  fun `Conditions are added, edited and removed`() = runTest {
+  fun `Conditions are added edited and removed`() = runTest {
     filters.search.test {
       skipItems(count = 1)
 

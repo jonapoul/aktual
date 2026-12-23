@@ -23,7 +23,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 
 class ManageAccountsViewModelTest {
   @Test
-  fun `Accounts are split by side then group, with Ungrouped first`() = runAccountsTest {
+  fun `Accounts are split by side then group with Ungrouped first`() = runAccountsTest {
     val cash = createAccount("Cash", balance = Amount(4_000))
     val current = createAccount("Current", balance = Amount(120_433))
     val pension = createAccount("Pension", offBudget = true, balance = Amount(50_000))
@@ -136,7 +136,7 @@ class ManageAccountsViewModelTest {
   }
 
   @Test
-  fun `Groups can be created, renamed and deleted`() = runAccountsTest {
+  fun `Groups can be created renamed and deleted`() = runAccountsTest {
     val viewModel = viewModel()
     scope.advanceUntilIdle()
 

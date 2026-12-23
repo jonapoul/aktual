@@ -35,6 +35,7 @@ import aktual.test.TestCalendar
 import aktual.test.inMemoryDriverFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.cash.sqldelight.db.use
 import kotlin.time.Clock
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow

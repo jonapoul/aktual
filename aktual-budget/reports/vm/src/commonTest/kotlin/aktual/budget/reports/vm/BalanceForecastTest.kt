@@ -108,7 +108,7 @@ class BalanceForecastTest {
   }
 
   @Test
-  fun `Posted occurrences are skipped, allowing for early payments`() {
+  fun `Posted occurrences are skipped allowing for early payments`() {
     val schedule = schedule(recur(Monthly, LocalDate(2026, 1, 15)))
 
     val occurrences =

@@ -19,6 +19,7 @@ Check which test source set directories exist for the module under `src/`:
 
 ```
 src/commonTest/     -> shared tests (run by desktopTest, and by testAndroidHostTest if the module has an android target)
+src/jvmSharedTest/  -> shared tests using MockK, Compose UI or JDK APIs (run by the same tasks as commonTest)
 src/androidHostTest/ -> Android-specific tests (runs on host JVM, Robolectric where a class opts in)
 src/desktopTest/    -> JVM/Desktop-specific tests
 src/test/           -> Standard JVM test (JVM-only modules)
@@ -46,7 +47,7 @@ For **KMP modules**:
 
 | Source Sets Present | Recommended Task | Why |
 |-------------------|-----------------|-----|
-| Only `commonTest` | `testAndroidHostTest` | commonTest is compiled into both androidHostTest and desktopTest; pick one to avoid running twice. androidHostTest is preferred as it includes Robolectric support. |
+| Only `commonTest` and/or `jvmSharedTest` | `testAndroidHostTest` | commonTest is compiled into both androidHostTest and desktopTest; pick one to avoid running twice. androidHostTest is preferred as it includes Robolectric support. |
 | Only `androidHostTest` (with or without `commonTest`) | `testAndroidHostTest` | Runs commonTest + androidHostTest together |
 | Only `desktopTest` (with or without `commonTest`) | `desktopTest` | Runs commonTest + desktopTest together |
 | Both `androidHostTest` and `desktopTest` | `allTests` | Need both targets to cover all tests |

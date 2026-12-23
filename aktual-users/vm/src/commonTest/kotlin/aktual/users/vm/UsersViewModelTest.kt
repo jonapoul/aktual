@@ -25,7 +25,7 @@ class UsersViewModelTest {
   private val currentUser = CurrentUserHolder()
 
   @Test
-  fun `Owner first, then by name`() = runTest {
+  fun `Owner first then by name`() = runTest {
     api.listResponse = AdminResponse.Success(listOf(BOB, CAROL, ALICE))
     currentUser.update { ME }
 
@@ -104,7 +104,7 @@ class UsersViewModelTest {
   }
 
   @Test
-  fun `Adding a user sets their role again, for servers that ignore it on create`() = runTest {
+  fun `Adding a user sets their role again for servers that ignore it on create`() = runTest {
     val viewModel = createViewModel()
 
     viewModel.add()

@@ -98,7 +98,7 @@ class BudgetNavRailViewModelTest {
   private val syncHistoryHolder = SyncHistoryHolder(clock)
 
   @Test
-  fun `Shortcuts wait to be opened, then go`() = runDatabaseTest { scope ->
+  fun `Shortcuts wait to be opened then go`() = runDatabaseTest { scope ->
     shortcuts.request(AddTransaction)
     val viewModel = viewModel(REMOTE, scope)
 
@@ -110,7 +110,7 @@ class BudgetNavRailViewModelTest {
   }
 
   @Test
-  fun `Renaming updates the server, the local name and the sync log`() = runDatabaseTest { scope ->
+  fun `Renaming updates the server the local name and the sync log`() = runDatabaseTest { scope ->
     val viewModel = viewModel(REMOTE, scope)
 
     viewModel.headerState.test {

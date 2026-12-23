@@ -24,8 +24,9 @@ import app.cash.burst.InterceptTest
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertThat
-import assertk.assertions.isDataClassEqualTo
 import assertk.assertions.isEqualTo
+import assertk.assertions.isGreaterThan
+import assertk.assertions.isLessThanOrEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
 import io.ktor.client.call.body
@@ -223,7 +224,7 @@ class SyncApiTest {
 
     // then
     assertThat(response)
-      .isDataClassEqualTo(
+      .isEqualTo(
         GetUserKeyResponse.Failure(reason = Unauthorized, details = "token-not-found"),
       )
   }
@@ -238,7 +239,7 @@ class SyncApiTest {
 
     // then
     assertThat(response)
-      .isDataClassEqualTo(
+      .isEqualTo(
         GetUserFileInfoResponse.Success(
           data =
             UserFile(
@@ -275,7 +276,7 @@ class SyncApiTest {
       }
 
     // then
-    assertThat(response).isDataClassEqualTo(GetUserFileInfoResponse.Failure(FileNotFound))
+    assertThat(response).isEqualTo(GetUserFileInfoResponse.Failure(FileNotFound))
   }
 
   @Test
@@ -296,7 +297,7 @@ class SyncApiTest {
 
     // then
     assertThat(response)
-      .isDataClassEqualTo(
+      .isEqualTo(
         GetUserFileInfoResponse.Failure(Unauthorized, details = "token-not-found"),
       )
   }
@@ -329,8 +330,8 @@ class SyncApiTest {
       var state: SyncDownloadState = awaitItem()
       while (state is InProgress) {
         assertThat(state.contentLength).isEqualTo(length)
-        assert(state.bytesSentTotal > 0)
-        assert(state.bytesSentTotal <= state.contentLength)
+        assertThat(state.bytesSentTotal).isGreaterThan(0L)
+        assertThat(state.bytesSentTotal).isLessThanOrEqualTo(state.contentLength)
         state = awaitItem()
       }
 
@@ -353,8 +354,8 @@ class SyncApiTest {
       var state: SyncDownloadState = awaitItem()
       while (state is InProgress) {
         assertThat(state.contentLength).isEqualTo(length)
-        assert(state.bytesSentTotal > 0)
-        assert(state.bytesSentTotal <= state.contentLength)
+        assertThat(state.bytesSentTotal).isGreaterThan(0L)
+        assertThat(state.bytesSentTotal).isLessThanOrEqualTo(state.contentLength)
         state = awaitItem()
       }
 

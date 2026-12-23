@@ -8,15 +8,13 @@ import aktual.budget.model.Message
 import aktual.budget.model.MessageValue.Number as MsgNum
 import aktual.budget.model.MessageValue.String as MsgStr
 import aktual.budget.model.Timestamp
+import aktual.budget.readResource
 import aktual.core.model.base64
 import aktual.core.utils.EncryptionKeys
-import aktual.test.RESOURCES_DIR
 import aktual.test.TestBudgetLocalPreferences
 import aktual.test.TestCoroutineContexts
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.test.Test
@@ -35,7 +33,7 @@ class SyncRequestEncoderTest {
     val encoded = encoder(groupId, budgetId, since, messages)
 
     assertThat(encoded.base64())
-      .isEqualTo(RESOURCES_DIR.resolve("proto-request-unencrypted-empty.txt").readLines().first())
+      .isEqualTo(readResource("proto-request-unencrypted-empty.txt").lines().first())
   }
 
   @Test
@@ -70,7 +68,7 @@ class SyncRequestEncoderTest {
     val encoded = encoder(groupId, budgetId, since, messages)
 
     assertThat(encoded.base64())
-      .isEqualTo(RESOURCES_DIR.resolve("proto-request-unencrypted-added.txt").readLines().first())
+      .isEqualTo(readResource("proto-request-unencrypted-added.txt").lines().first())
   }
 
   @Test
@@ -121,7 +119,7 @@ class SyncRequestEncoderTest {
 
     assertThat(encoded.base64())
       .isEqualTo(
-        RESOURCES_DIR.resolve("proto-request-encrypted-new-account.txt").readLines().first(),
+        readResource("proto-request-encrypted-new-account.txt").lines().first(),
       )
   }
 
@@ -152,7 +150,7 @@ class SyncRequestEncoderTest {
 
     assertThat(encoded.base64())
       .isEqualTo(
-        RESOURCES_DIR.resolve("proto-request-encrypted-delete-account.txt").readLines().first(),
+        readResource("proto-request-encrypted-delete-account.txt").lines().first(),
       )
   }
 
@@ -165,8 +163,10 @@ class SyncRequestEncoderTest {
     val keys = EncryptionKeys { key }
     val itr = iv.iterator()
     val random =
-      mockk<Random> {
-        every { nextBytes(size = any()) } answers { itr.next().base64().toByteArray() }
+      object : Random() {
+        override fun nextBits(bitCount: Int): Int = error("Only used for bytes")
+
+        override fun nextBytes(size: Int): ByteArray = itr.next().base64().toByteArray()
       }
     val encrypter = BufferEncrypterImpl(contexts, keys, random)
     val prefs = TestBudgetLocalPreferences(metadata)

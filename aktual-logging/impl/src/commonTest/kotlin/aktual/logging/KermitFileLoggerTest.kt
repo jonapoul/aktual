@@ -16,6 +16,7 @@ import kotlin.time.Instant
 import okio.FileSystem
 import okio.Path
 import okio.buffer
+import okio.use
 
 class KermitFileLoggerTest {
   @InterceptTest val temporaryFolder = TemporaryFolder()

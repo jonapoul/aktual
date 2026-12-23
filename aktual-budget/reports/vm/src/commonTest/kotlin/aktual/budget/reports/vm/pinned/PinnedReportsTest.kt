@@ -167,7 +167,7 @@ class PinnedReportsTest {
     }
 
   @Test
-  fun `Choices list every report by page, as the dashboard orders them`() =
+  fun `Choices list every report by page as the dashboard orders them`() =
     runPinnedTest { pinned, _, _ ->
       pinned.observeChoices().test {
         assertThatNextEmissionIsEqualTo(

@@ -8,12 +8,12 @@ import aktual.gradle.dsl.withType
 import app.cash.burst.gradle.BurstPlugin
 import com.github.gmazzo.buildconfig.BuildConfigExtension
 import com.github.gmazzo.buildconfig.BuildConfigPlugin
-import java.io.File
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 import org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED
 import org.gradle.api.tasks.testing.logging.TestLogEvent.SKIPPED
+import org.gradle.internal.os.OperatingSystem
 import org.gradle.language.base.plugins.LifecycleBasePlugin.VERIFICATION_GROUP
 import org.gradle.testretry.TestRetryPlugin
 import org.gradle.testretry.TestRetryTaskExtension
@@ -39,9 +39,9 @@ class ConventionTest : ProjectPlugin {
           spec.packageName("aktual.test")
           spec.useKotlinOutput { o -> o.topLevelConstants = true }
           spec.buildConfigField(
-            File::class.java,
+            String::class.java,
             "RESOURCES_DIR",
-            layout.projectDirectory.dir("src/commonTest/resources").asFile,
+            layout.projectDirectory.dir("src/commonTest/resources").asFile.absolutePath,
           )
         }
       }
@@ -52,6 +52,11 @@ class ConventionTest : ProjectPlugin {
     tasks.register("testAll") { t ->
       t.group = VERIFICATION_GROUP
       t.dependsOn(testTasks)
+
+      // Only macOS can link and run these. Elsewhere it would just compile everything again
+      if (OperatingSystem.current().isMacOsX) {
+        t.dependsOn(tasks.matching { it.name == "iosSimulatorArm64Test" })
+      }
     }
 
     testTasks.configureEach { t ->

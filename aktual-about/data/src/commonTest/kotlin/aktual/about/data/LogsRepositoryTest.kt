@@ -22,6 +22,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import okio.FileSystem
 import okio.Path
+import okio.use
 
 class LogsRepositoryTest {
   @InterceptTest val temporaryFolder = CoTemporaryFolder()

@@ -164,7 +164,7 @@ class BudgetLocalPreferencesTest {
   }
 
   private fun fileModificationTime(): Long =
-    files.metadata(BUDGET_ID, server = null).toFile().lastModified()
+    files.fileSystem.metadata(files.metadata(BUDGET_ID, server = null)).lastModifiedAtMillis!!
 
   private companion object {
     val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")

@@ -25,7 +25,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class NetWorthLoaderTest {
   @Test
-  fun `Running balance per account, starting from the month before the range`() =
+  fun `Running balance per account starting from the month before the range`() =
     runLoaderTest { loader, sync ->
       sync.insertAccounts()
       sync.transaction("old", 1000, account = "checking", date = 20260115)
@@ -47,7 +47,7 @@ class NetWorthLoaderTest {
     }
 
   @Test
-  fun `Accounts at zero, deleted accounts and future transactions are left out`() =
+  fun `Accounts at zero deleted accounts and future transactions are left out`() =
     runLoaderTest { loader, sync ->
       sync.insertAccounts()
       sync.row(ACCOUNTS, "deleted", "name" to "Deleted", "tombstone" to true)

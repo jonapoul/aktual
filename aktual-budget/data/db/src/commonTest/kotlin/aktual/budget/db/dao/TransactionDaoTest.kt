@@ -442,7 +442,7 @@ internal class TransactionDaoTest {
   }
 
   @Test
-  fun `Ids by schedule only include that schedule's transactions, newest first`() =
+  fun `Ids by schedule only include that schedule's transactions newest first`() =
     runDaoTest { transactions ->
       // given
       transactions.insert("t1", ON_1, CATEGORY, PAYEE, DATE, schedule = "rent")
@@ -524,7 +524,7 @@ internal class TransactionDaoTest {
   }
 
   @Test
-  fun `Filter rows match id sets exactly, so an underscore isn't a wildcard`() =
+  fun `Filter rows match id sets exactly so an underscore isn't a wildcard`() =
     runDaoTest { transactions ->
       // given
       CategoryDao(this).insert(CategoryId("a_c"), "Underscore")
@@ -559,7 +559,7 @@ internal class TransactionDaoTest {
     }
 
   @Test
-  fun `Filter rows keep the parent of a matching split part, but not its other parts`() =
+  fun `Filter rows keep the parent of a matching split part but not its other parts`() =
     runDaoTest { transactions ->
       // given
       CategoryDao(this).insert(CategoryId("other"), "Other")

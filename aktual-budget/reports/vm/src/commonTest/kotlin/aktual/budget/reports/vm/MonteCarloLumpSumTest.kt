@@ -79,7 +79,7 @@ class MonteCarloLumpSumTest {
   }
 
   @Test
-  fun `Adds a lump sum a few years out, inside the plan`() {
+  fun `Adds a lump sum a few years out inside the plan`() {
     assertThat(McConfig(currentAge = 60, targetAge = 90).addLumpSum("l").lumpSums.single().age)
       .isEqualTo(65)
     assertThat(McConfig(currentAge = 60, targetAge = 63).addLumpSum("l").lumpSums.single().age)

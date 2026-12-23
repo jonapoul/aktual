@@ -36,4 +36,4 @@ fun MockEngine.Queue.enqueueResponse(content: ByteArray) = enqueue {
   )
 }
 
-fun MockEngine.Queue.enqueueResponse(content: String) = enqueueResponse(content.toByteArray())
+fun MockEngine.Queue.enqueueResponse(content: String) = enqueueResponse(content.encodeToByteArray())

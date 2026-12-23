@@ -66,7 +66,7 @@ class SankeyLayoutTest {
   }
 
   @Test
-  fun `The fullest column fills the height, including padding`() {
+  fun `The fullest column fills the height including padding`() {
     val layout = layout(SIMPLE)
 
     val column = layout.nodes.subList(1, 3)
@@ -75,7 +75,7 @@ class SankeyLayoutTest {
   }
 
   @Test
-  fun `Nodes stay in bounds, keep their order and don't overlap`() {
+  fun `Nodes stay in bounds keep their order and don't overlap`() {
     val layout = layout(MANY)
 
     for (column in MANY.nodes.indices.groupBy { MANY.nodes[it].column }.values) {

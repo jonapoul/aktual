@@ -16,7 +16,7 @@ class CategorySearchTest {
   }
 
   @Test
-  fun `Categories match by name, ignoring case`() {
+  fun `Categories match by name ignoring case`() {
     assertThat(GROUPS.matching("RENT")).containsExactly(group("Bills", "Rent"))
   }
 

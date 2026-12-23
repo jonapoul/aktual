@@ -292,7 +292,7 @@ class MonteCarloTest {
     )
 
   @Test
-  fun `Income streams, contributions and a surplus pot matches upstream`() =
+  fun `Income streams contributions and a surplus pot matches upstream`() =
     assertMatchesUpstream(
       meta = INCOME_CONTRIBUTIONS_SURPLUS,
       successRate = 0.6093333333333333,

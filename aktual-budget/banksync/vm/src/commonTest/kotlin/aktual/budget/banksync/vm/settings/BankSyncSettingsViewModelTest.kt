@@ -32,6 +32,7 @@ import aktual.test.TestCoroutineContexts
 import aktual.test.inMemoryDriverFactory
 import aktual.test.viewModelContext
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.assertThat
@@ -42,12 +43,12 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 class BankSyncSettingsViewModelTest {
   @Test

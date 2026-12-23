@@ -43,7 +43,7 @@ internal class ReportsDaoTest {
     }
 
   @Test
-  fun `Monte Carlo balances count split parts, not parents, and skip deleted rows`() =
+  fun `Monte Carlo balances count split parts not parents and skip deleted rows`() =
     runDaoTest { reports, transactions ->
       // given
       insertAccounts(buildAccount(id = AccountId("a")), buildAccount(id = AccountId("d")))

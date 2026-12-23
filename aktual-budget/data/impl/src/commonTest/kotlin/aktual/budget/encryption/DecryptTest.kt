@@ -1,7 +1,7 @@
 package aktual.budget.encryption
 
+import aktual.budget.resourcePath
 import aktual.core.model.base64
-import aktual.test.RESOURCES_DIR
 import aktual.test.TemporaryFolder
 import aktual.test.assertFailsWith
 import aktual.test.readBytes
@@ -11,14 +11,13 @@ import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import okio.Buffer
 import okio.ByteString.Companion.decodeHex
-import okio.source
 
 class DecryptTest {
   @InterceptTest val temporaryFolder = TemporaryFolder()
 
   @Test
   fun decryptSuccessfully() {
-    val encryptedZip = RESOURCES_DIR.resolve("encrypted.zip")
+    val encryptedZip = resourcePath("encrypted.zip")
     val destination = temporaryFolder / "decrypted.zip"
 
     decryptToSink(
@@ -26,17 +25,17 @@ class DecryptTest {
       iv = IV.toByteArray(),
       authTag = AUTH_TAG.toByteArray(),
       algorithm = EXPECTED_ALGORITHM,
-      source = encryptedZip.source(),
+      source = temporaryFolder.source(encryptedZip),
       sink = temporaryFolder.sink(destination),
     )
 
     assertThat(temporaryFolder.source(destination).readBytes())
-      .isEqualTo(RESOURCES_DIR.resolve("expected.zip").source().readBytes())
+      .isEqualTo(temporaryFolder.source(resourcePath("expected.zip")).readBytes())
   }
 
   @Test
   fun invalidAlgorithm() {
-    val source = RESOURCES_DIR.resolve("encrypted.zip").source()
+    val source = temporaryFolder.source(resourcePath("encrypted.zip"))
     val destination = temporaryFolder.root.resolve("decrypted.zip")
 
     assertFailsWith<UnknownAlgorithmException> {

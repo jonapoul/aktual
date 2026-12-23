@@ -51,7 +51,7 @@ import kotlinx.serialization.json.jsonObject
 
 class ReportsDashboardViewModelTest {
   @Test
-  fun `Loading, then empty page`() =
+  fun `Loading then empty page`() =
     runDashboardTest(PAGE) { viewModel, _, _ ->
       viewModel.content.test {
         assertThatNextEmissionIsEqualTo(DashboardContent(page = null, items = null))
@@ -60,7 +60,7 @@ class ReportsDashboardViewModelTest {
     }
 
   @Test
-  fun `Loading, then page items`() =
+  fun `Loading then page items`() =
     runDashboardTest(PAGE) { viewModel, sync, _ ->
       sync.insertWidget(NET_WORTH, PAGE.id, NetWorth, x = 0, y = 0, meta = JsonObject(emptyMap()))
 
@@ -77,7 +77,7 @@ class ReportsDashboardViewModelTest {
     }
 
   @Test
-  fun `Loading, then empty with no pages`() = runDashboardTest { viewModel, _, _ ->
+  fun `Loading then empty with no pages`() = runDashboardTest { viewModel, _, _ ->
     viewModel.content.test {
       assertThatNextEmissionIsEqualTo(DashboardContent(page = null, items = null))
       assertThatNextEmissionIsEqualTo(DashboardContent(page = null, items = persistentListOf()))

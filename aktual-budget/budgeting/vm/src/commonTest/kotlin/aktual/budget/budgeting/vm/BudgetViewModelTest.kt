@@ -26,6 +26,7 @@ import aktual.test.inMemoryDriverFactory
 import aktual.test.isEqualToList
 import aktual.test.viewModelContext
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import assertk.all
@@ -119,7 +120,7 @@ class BudgetViewModelTest {
     }
 
   @Test
-  fun `Banners for uncategorised, overspent and overbudgeted`() = runBudgetTest { viewModel, _ ->
+  fun `Banners for uncategorised overspent and overbudgeted`() = runBudgetTest { viewModel, _ ->
     viewModel.state.test {
       assertThat(awaitLoaded().shown.banners)
         .containsExactly(
@@ -491,7 +492,7 @@ class BudgetViewModelTest {
   }
 
   @Test
-  fun `Money movements reject zero, negative and unreadable amounts`() =
+  fun `Money movements reject zero negative and unreadable amounts`() =
     runBudgetTest { viewModel, _ ->
       val month = YearMonth(2026, 4)
       assertThat(viewModel.transfer(month, "0", CategoryId("rent"), null)).isFalse()

@@ -37,7 +37,7 @@ internal class BankSyncControllerImplTest {
   private val api = FakeBankSyncApi()
 
   @Test
-  fun `Only open accounts with a bank and provider ID sync, off budget ones last`() =
+  fun `Only open accounts with a bank and provider ID sync off budget ones last`() =
     runBankSyncTest {
       insertLinkedAccount(A, offBudget = true)
       insertLinkedAccount(B)
@@ -115,7 +115,7 @@ internal class BankSyncControllerImplTest {
   }
 
   @Test
-  fun `Later syncs start from the oldest transaction, at most 90 days ago`() = runBankSyncTest {
+  fun `Later syncs start from the oldest transaction at most 90 days ago`() = runBankSyncTest {
     insertLinkedAccount(A)
     insertLinkedAccount(B)
     api.responses["provider-a"] =

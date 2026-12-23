@@ -511,7 +511,7 @@ internal class TransactionWriterTest {
   }
 
   @Test
-  fun `Starting balance falls back to any income category, and none off budget`() = runWriterTest {
+  fun `Starting balance falls back to any income category and none off budget`() = runWriterTest {
     insertAccount(OFF_BUDGET, offBudget = true)
     insertCategory(GROCERIES, name = "Groceries")
     insertCategory(CategoryId("income"), name = "Income", isIncome = true)

@@ -35,8 +35,8 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
+import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
-import org.junit.Test
 
 class EditTagViewModelTest {
   private lateinit var tagsDao: TagsDao
@@ -236,7 +236,7 @@ class EditTagViewModelTest {
   }
 
   @Test
-  fun `Saving a new tag persists it, syncs the change and emits the saved event`() =
+  fun `Saving a new tag persists it syncs the change and emits the saved event`() =
     runDatabaseTest { scope ->
       val sync = TestBudgetSync()
       val viewModel = createViewModel(scope, id = null, sync = sync)

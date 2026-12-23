@@ -15,6 +15,7 @@ import aktual.test.assertThatNextEmission
 import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.inMemoryDriverFactory
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import app.cash.turbine.test
 import assertk.all
 import assertk.assertions.containsExactly

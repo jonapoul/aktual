@@ -39,13 +39,13 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
+import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import org.junit.Test
 
 class EditPayeeViewModelTest {
   @Test
@@ -96,7 +96,7 @@ class EditPayeeViewModelTest {
   }
 
   @Test
-  fun `Warns about another payee's name, ignoring case and transfers`() = runDatabaseTest { scope ->
+  fun `Warns about another payee's name ignoring case and transfers`() = runDatabaseTest { scope ->
     // given
     insertAccount(ACCOUNT, name = "Current")
     val payees = PayeeDao(this)
@@ -142,7 +142,7 @@ class EditPayeeViewModelTest {
   }
 
   @Test
-  fun `Saving renames, favourites and stops learning for the payee, then finishes`() =
+  fun `Saving renames favourites and stops learning for the payee then finishes`() =
     runDatabaseTest { scope ->
       // given
       val payees = PayeeDao(this)
@@ -209,7 +209,7 @@ class EditPayeeViewModelTest {
   }
 
   @Test
-  fun `Restoring a location untombstones it, even after the screen's closed`() =
+  fun `Restoring a location untombstones it even after the screen's closed`() =
     runDatabaseTest { scope ->
       // given
       val sync = TestBudgetSync()

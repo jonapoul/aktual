@@ -260,7 +260,7 @@ class ConditionTest {
   }
 
   @Test
-  fun `Contains on an id field reads the id, not the name`() {
+  fun `Contains on an id field reads the id not the name`() {
     val context = context(payees = listOf(RulePayee(PayeeId("payee-1"), "Amazon")))
     assertThat(cond(Payee, Contains, "amazon").eval(tx(payee = "payee-1"), context)).isFalse()
     assertThat(cond(Payee, Contains, "yee-").eval(tx(payee = "payee-1"), context)).isTrue()

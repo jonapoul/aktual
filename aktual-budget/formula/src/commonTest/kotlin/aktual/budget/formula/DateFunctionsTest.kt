@@ -31,7 +31,7 @@ class DateFunctionsTest {
   }
 
   @Test
-  fun `YEAR, MONTH and DAY read a serial number`() = runTest {
+  fun `YEAR MONTH and DAY read a serial number`() = runTest {
     assertThat(evaluate("=YEAR(45322)")).isEqualTo(NumberValue(2024.0))
     assertThat(evaluate("=MONTH(45322.9)")).isEqualTo(NumberValue(1.0))
     assertThat(evaluate("=DAY(45322)")).isEqualTo(NumberValue(31.0))

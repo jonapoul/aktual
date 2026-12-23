@@ -35,7 +35,7 @@ class MathFunctionsTest {
   }
 
   @Test
-  fun `MIN, MAX and AVERAGE without numbers`() = runTest {
+  fun `MIN MAX and AVERAGE without numbers`() = runTest {
     assertThat(evaluate("=MIN(B1)")).isEqualTo(NumberValue(0.0))
     assertThat(evaluate("""=MAX({1,"a"})""")).isEqualTo(NumberValue(1.0))
     assertThat(evaluate("""=AVERAGE({"a",B1})""")).isError(DivByZero)
@@ -88,7 +88,7 @@ class MathFunctionsTest {
   }
 
   @Test
-  fun `VAR, VARP, STDEV and STDEVP measure spread`() = runTest {
+  fun `VAR VARP STDEV and STDEVP measure spread`() = runTest {
     assertThat(evaluate("=VAR(1,2,3,4)")).isEqualTo(NumberValue(1.6666666667))
     assertThat(evaluate("=VARP(1,2,3,4)")).isEqualTo(NumberValue(1.25))
     assertThat(evaluate("=STDEV(1,2,3,4)")).isEqualTo(NumberValue(1.2909944487))
@@ -112,7 +112,7 @@ class MathFunctionsTest {
   }
 
   @Test
-  fun `EXP, LN, LOG and LOG10 are exponents and logarithms`() = runTest {
+  fun `EXP LN LOG and LOG10 are exponents and logarithms`() = runTest {
     assertThat(evaluate("=EXP(1)")).isEqualTo(NumberValue(2.7182818285))
     assertThat(evaluate("=LN(10)")).isEqualTo(NumberValue(2.302585093))
     assertThat(evaluate("=LOG(100)")).isEqualTo(NumberValue(2.0))

@@ -25,6 +25,7 @@ import aktual.budget.transactions.domain.TransactionWriterImpl
 import aktual.budget.utils.BudgetSync
 import aktual.test.inMemoryDriverFactory
 import aktual.test.isEqualToMap
+import app.cash.sqldelight.db.use
 import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -171,7 +172,7 @@ internal class AccountWriterTest {
   }
 
   @Test
-  fun `Editing changes only what's given, and undoing puts it back`() = runWriterTest {
+  fun `Editing changes only what's given and undoing puts it back`() = runWriterTest {
     val id = createAccount("Current")
     val group = writer.createGroup("Everyday")
     writer.setNotes(id, "Main bank")

@@ -56,7 +56,7 @@ internal class BankAccountLinkerTest {
   }
 
   @Test
-  fun `Banks without an org domain use the org ID, and match without a name`() = runBankSyncTest {
+  fun `Banks without an org domain use the org ID and match without a name`() = runBankSyncTest {
     insertLinkedAccount(OTHER, bankId = "ORG-1", bankName = null)
     api.responses["ACT-1"] = success()
 

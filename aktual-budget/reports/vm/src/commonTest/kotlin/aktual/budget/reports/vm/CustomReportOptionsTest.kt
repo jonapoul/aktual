@@ -36,7 +36,7 @@ class CustomReportOptionsTest {
   }
 
   @Test
-  fun `Total mode can't draw lines, time mode can't draw areas`() {
+  fun `Total mode can't draw lines time mode can't draw areas`() {
     assertThat(DEFAULT.isGraphEnabled(LineGraph)).isFalse()
     assertThat(DEFAULT.isGraphEnabled(AreaGraph)).isTrue()
     assertThat(DEFAULT.copy(mode = Time).isGraphEnabled(LineGraph)).isTrue()

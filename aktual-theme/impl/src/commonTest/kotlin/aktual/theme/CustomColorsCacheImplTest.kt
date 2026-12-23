@@ -8,7 +8,6 @@ import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
-import assertk.assertions.isDataClassEqualTo
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
@@ -60,7 +59,7 @@ class CustomColorsCacheImplTest {
     cache.save(ShadesOfCoffeeTheme)
     assertThat(cache.theme(ShadesOfCoffeeTheme.repo))
       .isNotNull()
-      .isDataClassEqualTo(ShadesOfCoffeeTheme)
+      .isEqualTo(ShadesOfCoffeeTheme)
   }
 
   @Test
@@ -108,7 +107,7 @@ class CustomColorsCacheImplTest {
   }
 
   @Test
-  fun `downloaded themes are listed and updated on save, delete and clear`() = runCacheTest {
+  fun `downloaded themes are listed and updated on save delete and clear`() = runCacheTest {
     cache.downloadedThemes().test {
       assertThat(awaitItem()).isEmpty()
 

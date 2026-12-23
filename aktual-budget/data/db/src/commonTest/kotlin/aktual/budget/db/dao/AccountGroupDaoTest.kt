@@ -18,7 +18,7 @@ internal class AccountGroupDaoTest {
   private lateinit var driver: SqlDriver
 
   @Test
-  fun `Live groups are in sort order, then ID`() = runDaoTest { groups ->
+  fun `Live groups are in sort order then ID`() = runDaoTest { groups ->
     // given
     insertGroup("b", sortOrder = 2.0)
     insertGroup("c", sortOrder = 1.0)

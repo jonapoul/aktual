@@ -19,11 +19,11 @@ import github.api.client.GithubApiImpl
 import github.api.client.GithubJson
 import github.api.model.GithubRelease
 import io.ktor.client.engine.mock.respondError
-import java.io.IOException
 import kotlin.test.Test
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 
 class GithubRepositoryTest {
   @InterceptTest val mockEngineInterceptor = CoMockEngineInterceptor()

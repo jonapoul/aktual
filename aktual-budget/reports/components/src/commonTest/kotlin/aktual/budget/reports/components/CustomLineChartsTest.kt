@@ -70,7 +70,7 @@ class CustomLineChartsTest {
   }
 
   @Test
-  fun `Net marker shows assets, debts and the net total`() {
+  fun `Net marker shows assets debts and the net total`() {
     val text = markerText(rows(Total))
     assertThat(text)
       .isEqualTo(

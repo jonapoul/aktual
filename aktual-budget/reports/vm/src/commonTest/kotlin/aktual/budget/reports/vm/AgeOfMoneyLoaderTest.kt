@@ -22,7 +22,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class AgeOfMoneyLoaderTest {
   @Test
-  fun `Without account conditions, matches the SQL transactions`() = runLoaderTest { sync, dao ->
+  fun `Without account conditions matches the SQL transactions`() = runLoaderTest { sync, dao ->
     sync.insertReportBudget()
 
     val sql = dao.observeAgeOfMoneyTransactions(END).first().map { it.amount }

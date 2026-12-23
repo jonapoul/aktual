@@ -8,8 +8,8 @@ import aktual.gradle.dsl.buildNamespace
 import aktual.gradle.dsl.commonConfigure
 import aktual.gradle.dsl.configure
 import aktual.gradle.dsl.kotlin
+import aktual.gradle.dsl.jvmTestLibraries
 import aktual.gradle.dsl.testLibraries
-import aktual.gradle.dsl.withType
 import blueprint.core.get
 import blueprint.core.intProperty
 import blueprint.core.libs
@@ -23,9 +23,6 @@ import org.gradle.kotlin.dsl.commonTestDependencies
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.KotlinMultiplatformPluginWrapper
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.androidJvm
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
-import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 
 class ModuleKotlin : ProjectPlugin {
   @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -42,7 +39,7 @@ class ModuleKotlin : ProjectPlugin {
 
     // Both iOS targets compile the same sources, so one is enough to check them. Works on Linux
     tasks.register("compileIos") { t ->
-      t.dependsOn(tasks.matching { it.name == "compileKotlinIosArm64" })
+      t.dependsOn(tasks.matching { it.name in IOS_COMPILE_TASKS })
     }
 
     kotlin {
@@ -57,9 +54,9 @@ class ModuleKotlin : ProjectPlugin {
 
       jvm("desktop")
 
-      // The test helpers still use JVM APIs, see #167
-      if (!path.startsWith(":aktual-test")) {
-        listOf(iosArm64(), iosSimulatorArm64()).forEach { disableTests(it) }
+      if (path !in JVM_ONLY_TEST_MODULES) {
+        iosArm64()
+        iosSimulatorArm64()
       }
 
       extensions.configure(KotlinMultiplatformAndroidLibraryTarget::class) {
@@ -96,6 +93,10 @@ class ModuleKotlin : ProjectPlugin {
         testLibraries.forEach { lib -> implementation(lib) }
       }
 
+      sourceSets.named("jvmSharedTest") { ss ->
+        ss.dependencies { jvmTestLibraries.forEach { lib -> implementation(lib) } }
+      }
+
       androidHostTestDependencies {
         androidTestLibraries.forEach(::implementation)
         implementation(project(":aktual-test:android"))
@@ -103,18 +104,11 @@ class ModuleKotlin : ProjectPlugin {
     }
   }
 
-  // The tests use MockK and helpers from aktual-test, which have no iOS artifacts. Empties their
-  // classpath too, because "build" and "allTests" resolve it even for disabled tasks
-  private fun Project.disableTests(target: KotlinNativeTarget) {
-    target.compilations.named("test") { c ->
-      c.compileTaskProvider.configure { it.enabled = false }
-      configurations.named(c.compileDependencyConfigurationName) {
-        it.exclude(mapOf("group" to "*", "module" to "*"))
-      }
-    }
-    target.binaries.configureEach { b ->
-      if (b is TestExecutable) b.linkTaskProvider.configure { it.enabled = false }
-    }
-    tasks.withType(KotlinNativeTest::class).configureEach { t -> t.enabled = false }
+  private companion object {
+    val IOS_COMPILE_TASKS = setOf("compileKotlinIosArm64", "compileTestKotlinIosArm64")
+
+    // Use Compose's JUnit rules or the app graphs, which are only for the JVM
+    val JVM_ONLY_TEST_MODULES =
+      setOf(":aktual-test:compose", ":aktual-test:readme", ":aktual-test:smoke")
   }
 }

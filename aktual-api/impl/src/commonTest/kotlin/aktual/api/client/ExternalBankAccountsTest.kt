@@ -25,7 +25,7 @@ class ExternalBankAccountsTest {
   }
 
   @Test
-  fun `Keeps Enable Banking balances, which are already in cents`() {
+  fun `Keeps Enable Banking balances which are already in cents`() {
     assertThat(centsBalance(123456.0)).isEqualTo(Amount(123456))
   }
 
@@ -58,7 +58,7 @@ class ExternalBankAccountsTest {
   }
 
   @Test
-  fun `Parses string balances, treating blank or invalid ones as unknown`() {
+  fun `Parses string balances treating blank or invalid ones as unknown`() {
     val accounts =
       listOf(
           JsonPrimitive("-100"),
@@ -85,7 +85,7 @@ class ExternalBankAccountsTest {
   }
 
   @Test
-  fun `Reads Pluggy ai balances, treating oversized ones as unknown`() {
+  fun `Reads Pluggy ai balances treating oversized ones as unknown`() {
     val accounts =
       JsonArray(
         listOf(
@@ -119,7 +119,7 @@ class ExternalBankAccountsTest {
   }
 
   @Test
-  fun `Reads Akahu balances, treating missing ones as unknown`() {
+  fun `Reads Akahu balances treating missing ones as unknown`() {
     val accounts =
       JsonArray(
         listOf(
@@ -144,7 +144,7 @@ class ExternalBankAccountsTest {
   }
 
   @Test
-  fun `Reads Enable Banking balances, treating partial cents as unknown`() {
+  fun `Reads Enable Banking balances treating partial cents as unknown`() {
     val accounts =
       JsonArray(
         listOf(

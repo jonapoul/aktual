@@ -83,7 +83,7 @@ class CustomBarChartsTest {
   }
 
   @Test
-  fun `Stack series run bottom up, so the first group is drawn last`() {
+  fun `Stack series run bottom up so the first group is drawn last`() {
     val stacks = listOf(listOf(bar("A", 1), bar("B", 2)), listOf(bar("A", 3), bar("B", 4)))
     assertThat(stackSeries(stacks)).containsExactly(listOf(2.0, 4.0), listOf(1.0, 3.0))
   }

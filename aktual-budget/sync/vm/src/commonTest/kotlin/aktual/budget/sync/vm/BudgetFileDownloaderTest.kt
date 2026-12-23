@@ -24,11 +24,11 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import io.ktor.client.engine.mock.respondError
-import java.net.NoRouteToHostException
 import kotlin.test.Test
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 
 class BudgetFileDownloaderTest {
@@ -95,7 +95,7 @@ class BudgetFileDownloaderTest {
   @Test
   fun `Handle network failure`() = runDownloaderTest {
     // given the API call throws network exception
-    mockEngine += { throw NoRouteToHostException() }
+    mockEngine += { throw IOException("No route to host") }
 
     // when
     budgetFileDownloader.download(BUDGET_ID).test {
@@ -109,7 +109,7 @@ class BudgetFileDownloaderTest {
       assertThat(state).isInstanceOf<Failure.IO>()
 
       // and only the temp dir was created
-      assertThat(temporaryFolder.list().map(Path::toFile)).isEqualToList(budgetFiles.tmp().toFile())
+      assertThat(temporaryFolder.list()).isEqualToList(budgetFiles.tmp())
 
       awaitComplete()
     }
@@ -134,7 +134,7 @@ class BudgetFileDownloaderTest {
     }
 
     // and only the temp dir was created
-    assertThat(temporaryFolder.list().map(Path::toFile)).isEqualToList(budgetFiles.tmp().toFile())
+    assertThat(temporaryFolder.list()).isEqualToList(budgetFiles.tmp())
   }
 
   private companion object {

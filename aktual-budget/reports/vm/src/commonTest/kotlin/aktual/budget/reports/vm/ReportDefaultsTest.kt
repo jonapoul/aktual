@@ -33,7 +33,7 @@ class ReportDefaultsTest {
   }
 
   @Test
-  fun `Age of money defaults to the last six months, monthly`() {
+  fun `Age of money defaults to the last six months monthly`() {
     assertThat(
         AgeOfMoneyReportMeta(granularity = Unknown).withDefaults(CURRENT),
       )
@@ -76,7 +76,7 @@ class ReportDefaultsTest {
   }
 
   @Test
-  fun `Spending defaults to this month against last month, live`() {
+  fun `Spending defaults to this month against last month live`() {
     assertThat(SpendingReportMeta(mode = Unknown).withDefaults(CURRENT))
       .isEqualTo(
         SpendingReportMeta(

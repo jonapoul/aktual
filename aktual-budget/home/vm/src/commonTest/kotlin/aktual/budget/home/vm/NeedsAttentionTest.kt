@@ -15,7 +15,7 @@ import kotlinx.datetime.YearMonth
 
 internal class NeedsAttentionTest {
   @Test
-  fun `Envelope overspending skips income, rollover and covered categories`() {
+  fun `Envelope overspending skips income rollover and covered categories`() {
     val categories =
       persistentListOf(
         category("food", balance = -2_000),

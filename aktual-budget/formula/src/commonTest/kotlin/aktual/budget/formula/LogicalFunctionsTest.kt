@@ -30,7 +30,7 @@ class LogicalFunctionsTest {
   }
 
   @Test
-  fun `AND, OR and XOR skip array values that aren't booleans`() = runTest {
+  fun `AND OR and XOR skip array values that aren't booleans`() = runTest {
     assertThat(evaluate("""=AND({1,"a",0})""")).isEqualTo(BooleanValue(false))
     assertThat(evaluate("""=AND({"a","b"})""")).isEqualTo(BooleanValue(true))
     assertThat(evaluate("=AND(,1)")).isEqualTo(BooleanValue(false))

@@ -35,7 +35,7 @@ class TransactionFilterTest {
   }
 
   @Test
-  fun `Unknown operators match nothing, whatever the other conditions`() {
+  fun `Unknown operators match nothing whatever the other conditions`() {
     val unknown = cond(Notes, Operator.Unknown("hasFoo"), "x")
     val food = cond(Notes, Contains, "food")
     for (filter in listOf(filter(unknown), filter(food, unknown), filter(food, unknown, op = Or))) {
@@ -46,7 +46,7 @@ class TransactionFilterTest {
   }
 
   @Test
-  fun `All conditions match with and, any with or`() {
+  fun `All conditions match with and any with or`() {
     val food = cond(Notes, Contains, "food")
     val big = cond(Field.Amount, LessThan, -1000)
     val row = row(notes = "food", amount = -500)
@@ -132,7 +132,7 @@ class TransactionFilterTest {
   // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.test.ts
   // (actualbudget/actual#9766)
   @Test
-  fun `Account groups match by id, and by name for text operators`() {
+  fun `Account groups match by id and by name for text operators`() {
     val saver = row(accountGroup = "savings", accountGroupName = "Savings")
     val amex = row(accountGroup = "cards", accountGroupName = "Cards")
     val loose = row()

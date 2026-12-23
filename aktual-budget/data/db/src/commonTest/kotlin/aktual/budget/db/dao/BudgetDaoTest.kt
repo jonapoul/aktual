@@ -39,7 +39,7 @@ internal class BudgetDaoTest {
     }
 
   @Test
-  fun `First activity skips off budget, deleted, split parent and other category transactions`() =
+  fun `First activity skips off budget deleted split parent and other category transactions`() =
     runDaoTest { budgets, transactions ->
       // given
       transactions.insert("off", OFF, CATEGORY, PAYEE, LocalDate(2023, 1, 1))

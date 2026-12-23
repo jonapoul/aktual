@@ -24,7 +24,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class SankeyBudgetTest {
   @Test
-  fun `Income and carried over money fund budgeted categories, to budget and next month`() {
+  fun `Income and carried over money fund budgeted categories to budget and next month`() {
     val data =
       calculate(
         SankeyBudget(
@@ -99,7 +99,7 @@ class SankeyBudgetTest {
   }
 
   @Test
-  fun `Totals budgeted and received amounts over the months, keeping matching categories`() {
+  fun `Totals budgeted and received amounts over the months keeping matching categories`() {
     val budget =
       sankeyBudget(
         months =

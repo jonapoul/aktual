@@ -42,7 +42,7 @@ internal class BudgetSheetTest {
   }
 
   @Test
-  fun `Bounds extend three months past the latest allocation, up to five years ahead`() {
+  fun `Bounds extend three months past the latest allocation up to five years ahead`() {
     val today = LocalDate(2026, 4, 1)
     fun end(latest: YearMonth) = budgetBounds(null, today, latest).endInclusive
     assertThat(end(YearMonth(2026, 12))).isEqualTo(YearMonth(2027, 4))

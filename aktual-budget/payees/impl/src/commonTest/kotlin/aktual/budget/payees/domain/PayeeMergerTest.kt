@@ -12,6 +12,7 @@ import aktual.budget.model.LocalChange
 import aktual.budget.model.PayeeId
 import aktual.budget.utils.BudgetSync
 import aktual.test.inMemoryDriverFactory
+import app.cash.sqldelight.db.use
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty

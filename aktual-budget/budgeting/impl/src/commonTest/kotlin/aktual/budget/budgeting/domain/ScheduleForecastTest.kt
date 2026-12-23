@@ -46,7 +46,7 @@ class ScheduleForecastTest {
   }
 
   @Test
-  fun `Buckets a weekly schedule by each occurrence, not its monthly total`() = runTest {
+  fun `Buckets a weekly schedule by each occurrence not its monthly total`() = runTest {
     // Mondays: 5 in January 2024, 4 in February
     val data =
       FakeScheduleData(
@@ -500,7 +500,7 @@ class ScheduleForecastTest {
   }
 
   @Test
-  fun `Uses up a surplus, then settles at the steady rate`() {
+  fun `Uses up a surplus then settles at the steady rate`() {
     var balance = 500_000L
     val contributions = mutableListOf<Long>()
     for (month in 0 until 72) {

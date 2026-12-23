@@ -59,7 +59,7 @@ class TagMatchingTest {
   }
 
   @Test
-  fun `Tag content is a whole token, not a substring`() {
+  fun `Tag content is a whole token not a substring`() {
     // "#tagContent" must not satisfy the tag "tag" (mirrors upstream hasTags)
     assertThat(tagsInNotes("Follow up #tagContent")).containsExactlyInAnyOrder("tagcontent")
     assertThat(notesContainTag("Follow up #tagContent", "tag")).isFalse()

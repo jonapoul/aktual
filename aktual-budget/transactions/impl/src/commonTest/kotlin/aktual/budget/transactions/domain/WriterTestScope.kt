@@ -18,6 +18,7 @@ import aktual.budget.model.TransactionId
 import aktual.budget.utils.BudgetSync
 import aktual.test.TestClock
 import aktual.test.inMemoryDriverFactory
+import app.cash.sqldelight.db.use
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest

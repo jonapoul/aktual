@@ -16,7 +16,7 @@ class TextFunctionsTest {
   }
 
   @Test
-  fun `Case, length and trimming`() = runTest {
+  fun `Case length and trimming`() = runTest {
     assertThat(evaluate("=LEN(123.5)")).isEqualTo(NumberValue(5.0))
     assertThat(evaluate("""=UPPER("ß")""")).isEqualTo(TextValue("SS"))
     assertThat(evaluate("""=LOWER("ABC")""")).isEqualTo(TextValue("abc"))
@@ -24,7 +24,7 @@ class TextFunctionsTest {
   }
 
   @Test
-  fun `LEFT, RIGHT and MID truncate fractional lengths`() = runTest {
+  fun `LEFT RIGHT and MID truncate fractional lengths`() = runTest {
     assertThat(evaluate("""=LEFT("abc")""")).isEqualTo(TextValue("a"))
     assertThat(evaluate("""=LEFT("abc",1.9)""")).isEqualTo(TextValue("a"))
     assertThat(evaluate("""=LEFT("abc",-1)""")).isError(Value, NegativeLength)

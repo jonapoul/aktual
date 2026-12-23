@@ -17,6 +17,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.extracting
@@ -70,7 +71,7 @@ class BudgetCreatorTest {
 
   // Ported from upstream's packages/loot-core/src/server/main.test.ts (actualbudget/actual#9976)
   @Test
-  fun `Start with the given preferences, with nothing queued to sync`() = runTest {
+  fun `Start with the given preferences with nothing queued to sync`() = runTest {
     val setup =
       BudgetSetup(
         name = "Household",

@@ -38,7 +38,7 @@ class RankRulesTest {
   }
 
   @Test
-  fun `Stages run pre, then unstaged, then post`() {
+  fun `Stages run pre then unstaged then post`() {
     val rules =
       listOf(
         rule("post", listOf(cond(Notes, Contains, "a")), stage = Post),

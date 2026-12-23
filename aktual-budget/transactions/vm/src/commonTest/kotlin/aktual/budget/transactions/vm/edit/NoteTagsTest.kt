@@ -35,7 +35,7 @@ class NoteTagsTest {
   }
 
   @Test
-  fun `Tags match ignoring case, shortest and then earliest first`() {
+  fun `Tags match ignoring case shortest and then earliest first`() {
     assertThat(TAGS.matching(TagQuery(0, 3, "OO")).map { it.name })
       .containsExactly("food", "foods", "Lagoon")
   }
