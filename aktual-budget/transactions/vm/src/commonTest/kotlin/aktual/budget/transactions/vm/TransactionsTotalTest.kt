@@ -6,6 +6,7 @@ import aktual.budget.model.AccountSpec.SpecificAccount
 import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
 import aktual.budget.model.CategorySpec
+import aktual.budget.model.Condition
 import aktual.budget.model.FilteredSpec
 import aktual.budget.model.TagId
 import aktual.budget.model.TagSpec
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import kotlinx.serialization.json.JsonPrimitive
 
 internal class TransactionsTotalTest : TransactionsViewModelTestBase() {
   @Test
@@ -63,6 +65,40 @@ internal class TransactionsTotalTest : TransactionsViewModelTestBase() {
 
     // then
     totalOf(FOOD) { awaitTotal(67.0) }
+  }
+
+  // Ported from upstream's
+  // packages/loot-core/src/server/transactions/split-parent-note-filter.test.ts
+  // (actualbudget/actual#9836)
+  @Test
+  fun `Split children count when only their parent's notes match`() = runTest {
+    // given
+    buildViewModel(AllAccounts)
+    tags.insert(id = TagId("food"), tag = "food", color = null, description = null)
+    with(transactions) {
+      insertTransaction("n", "a", "a", "a", notes = "#food", amount = -50.0)
+      insertTransaction("p", "a", null, "a", notes = "#food", amount = -333.33, isParent = true)
+      insertTransaction("p1", "a", "a", "a", notes = "#food", amount = -222.22, parent = "p")
+      insertTransaction("p2", "a", "a", "a", amount = -111.11, parent = "p")
+      insertTransaction("q", "a", null, "a", notes = "kro", amount = -140.73, isParent = true)
+      insertTransaction("q1", "a", "a", "a", notes = "mine", amount = -40.73, parent = "q")
+      insertTransaction("q2", "a", "a", "a", amount = -100.0, parent = "q")
+    }
+
+    // then
+    totalOf(FOOD) { awaitTotal(-383.33) }
+
+    totalOf(TransactionsSpec(SpecificAccount(AccountId("a")))) { account ->
+      account.addCondition(Condition(Notes, Contains, JsonPrimitive("#food")))
+      awaitTotal(-383.33)
+
+      account.editCondition(index = 0, Condition(Notes, Contains, JsonPrimitive("kro")))
+      awaitTotal(-140.73)
+
+      account.addCondition(Condition(Notes, DoesNotContain, JsonPrimitive("mine")))
+      // The parent has no "mine" itself, but only the matching child counts
+      awaitTotal(-100.0)
+    }
   }
 
   @Test

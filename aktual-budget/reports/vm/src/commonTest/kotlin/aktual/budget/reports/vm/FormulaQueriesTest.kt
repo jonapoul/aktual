@@ -7,6 +7,7 @@ import aktual.budget.db.dao.DatabaseTables.ACCOUNTS
 import aktual.budget.db.dao.DatabaseTables.CATEGORIES
 import aktual.budget.db.dao.DatabaseTables.CATEGORY_GROUPS
 import aktual.budget.db.dao.DatabaseTables.CATEGORY_MAPPING
+import aktual.budget.db.dao.DatabaseTables.TRANSACTIONS
 import aktual.budget.db.dao.DatabaseTables.ZERO_BUDGETS
 import aktual.budget.db.dao.FormulaDao
 import aktual.budget.db.dao.PreferencesDao
@@ -71,6 +72,16 @@ class FormulaQueriesTest {
     val queries = queries("food" to query(condition(Category, Is, text("food"))))
     assertThat(queries.querySum("food")).isEqualTo(-2550L)
     assertThat(queries.queryCount("food")).isEqualTo(4L)
+  }
+
+  @Test
+  fun `Split children match their parent's notes`() = runSyncedDatabaseTest { scope, sync ->
+    scheduler = scope.testScheduler
+    sync.insertBudget()
+    sync.row(TRANSACTIONS, "split", "notes" to "#trip")
+    val queries = queries("trip" to query(condition(Notes, HasTags, text("#trip"))))
+    assertThat(queries.querySum("trip")).isEqualTo(-3500L)
+    assertThat(queries.queryCount("trip")).isEqualTo(2L)
   }
 
   @Test

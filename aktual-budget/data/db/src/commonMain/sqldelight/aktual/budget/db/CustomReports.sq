@@ -95,12 +95,14 @@ SELECT
   g.name AS category_group_name,
   g.hidden AS category_group_hidden,
   t.notes,
+  pt.notes AS parent_notes,
   t.cleared,
   t.reconciled,
   t.transfer_id,
   t.is_parent,
   ta.id AS transfer_account
 FROM v_transactions_internal_alive t
+LEFT JOIN transactions pt ON pt.id = t.parent_id
 LEFT JOIN accounts a ON a.id = t.account
 LEFT JOIN categories c ON c.id = t.category
 LEFT JOIN category_groups g ON g.id = c.cat_group

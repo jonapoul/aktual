@@ -181,7 +181,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
 
   fun matches(row: FilterRow): Boolean =
     when (field.type) {
-      FieldType.String -> matchesTextSpecialCases(row) && matchesText(row.text())
+      FieldType.String -> matchesString(row)
       Id -> matchesId(row)
       FieldType.Number -> matchesAmount(row.amount.toLong().toDouble())
       Date -> matchesDate(row.date)
@@ -245,6 +245,43 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Transfer,
       Parent -> null
     }
+
+  private fun matchesString(row: FilterRow): Boolean =
+    matchesTextSpecialCases(row) &&
+      if (field == Notes) matchesNotes(row) else matchesText(row.text())
+
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.ts
+  // (actualbudget/actual#9836). A split child matches whatever its parent's notes match: either
+  // can match a positive operator, but both must match a negative one
+  private fun matchesNotes(row: FilterRow): Boolean {
+    val notes = row.notes
+    val parentNotes = row.parentNotes ?: return matchesText(notes)
+    return when (op) {
+      Is -> matchesText(notes) || text.isNotEmpty() && matchesText(parentNotes)
+      Contains,
+      Matches,
+      HasAnyTag -> matchesText(notes) || matchesText(parentNotes)
+      // Each tag can be on either of them
+      HasTags ->
+        tagRegexes.isNotEmpty() &&
+          tagRegexes.all { it.containsMatchIn(notes.orEmpty()) || it.containsMatchIn(parentNotes) }
+      DoesNotContain,
+      HasNoneOfTags -> matchesText(notes) && matchesText(parentNotes)
+
+      GreaterThan,
+      GreaterThanOrEquals,
+      IsApprox,
+      IsBetween,
+      IsNot,
+      LessThan,
+      LessThanOrEquals,
+      NotOneOf,
+      OffBudget,
+      OnBudget,
+      OneOf,
+      is Unknown -> matchesText(notes)
+    }
+  }
 
   // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.ts
   // (actualbudget/actual#10031). A split parent's own note can be untagged even when every child is

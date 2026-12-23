@@ -218,6 +218,41 @@ class TransactionFilterTest {
       .isTrue()
   }
 
+  // Ported from upstream's
+  // packages/loot-core/src/server/transactions/split-parent-note-filter.test.ts
+  // (actualbudget/actual#9836)
+  @Test
+  fun `Split children match their parent's notes`() {
+    val child = row(notes = "mine #own", parentNotes = "kro #tag")
+    listOf(
+        cond(Notes, Is, "kro #tag"),
+        cond(Notes, Is, "mine #own"),
+        cond(Notes, Contains, "kro"),
+        cond(Notes, Matches, "^kro"),
+        cond(Notes, HasTags, "#tag"),
+        cond(Notes, HasTags, "#tag #own"),
+        cond(Notes, HasAnyTag, "#tag #other"),
+        cond(Notes, DoesNotContain, "other"),
+        cond(Notes, HasNoneOfTags, "#other"),
+      )
+      .forEach { assertThat(filter(it).matches(child), it.toString()).isTrue() }
+    listOf(
+        cond(Notes, HasTags, "#tag #other"),
+        cond(Notes, DoesNotContain, "kro"),
+        cond(Notes, DoesNotContain, "mine"),
+        cond(Notes, HasNoneOfTags, "#tag"),
+        cond(Notes, HasNoneOfTags, "#own"),
+      )
+      .forEach { assertThat(filter(it).matches(child), it.toString()).isFalse() }
+  }
+
+  @Test
+  fun `Only a split child's own notes count when looking for empty or unequal notes`() {
+    assertThat(filter(cond(Notes, Is, "")).matches(row(notes = "x", parentNotes = ""))).isFalse()
+    val child = row(notes = "mine", parentNotes = "kro")
+    assertThat(filter(cond(Notes, IsNot, "kro")).matches(child)).isTrue()
+  }
+
   @Test
   fun `None of tags on a payee name is case-sensitive`() {
     val filter = filter(cond(PayeeName, HasNoneOfTags, "#online"))
@@ -316,6 +351,7 @@ class TransactionFilterTest {
     accountGroupName: String? = null,
     category: String? = null,
     notes: String? = null,
+    parentNotes: String? = null,
     isTransfer: Boolean = false,
     isParent: Boolean = false,
   ) =
@@ -332,6 +368,7 @@ class TransactionFilterTest {
       category = category?.let(::CategoryId),
       categoryGroup = category?.let { CategoryGroupId("group") },
       notes = notes,
+      parentNotes = parentNotes,
       isTransfer = isTransfer,
       isParent = isParent,
     )

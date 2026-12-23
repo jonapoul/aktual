@@ -113,6 +113,7 @@ SELECT
   g.is_income,
   g.tombstone AS group_tombstone,
   t.notes,
+  pt.notes AS parent_notes,
   t.cleared,
   t.reconciled,
   t.transfer_id,
@@ -123,6 +124,7 @@ SELECT
   ta.account_group_id AS transfer_account_group,
   tag.name AS transfer_account_group_name
 FROM v_transactions_internal_alive t
+LEFT JOIN transactions pt ON pt.id = t.parent_id
 LEFT JOIN accounts a ON a.id = t.account
 LEFT JOIN account_groups ag ON ag.id = a.account_group_id
 LEFT JOIN categories c ON c.id = t.category
