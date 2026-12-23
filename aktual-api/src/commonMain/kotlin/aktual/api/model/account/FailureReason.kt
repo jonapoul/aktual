@@ -1,5 +1,6 @@
 package aktual.api.model.account
 
+import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
 /**

@@ -2,6 +2,7 @@ package aktual.budget.payees.vm.locations
 
 import aktual.budget.model.PayeeLocationId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface PayeeLocationsEvent {

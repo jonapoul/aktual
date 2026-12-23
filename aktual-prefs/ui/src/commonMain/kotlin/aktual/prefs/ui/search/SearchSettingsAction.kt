@@ -1,6 +1,7 @@
 package aktual.prefs.ui.search
 
 import aktual.prefs.vm.search.SettingsSearchResult
+import kotlin.jvm.JvmInline
 
 internal sealed interface SearchSettingsAction
 

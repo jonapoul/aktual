@@ -3,6 +3,7 @@ package aktual.prefs.ui.inspect
 import aktual.prefs.vm.inspect.PropertySorting
 import aktual.prefs.vm.inspect.ThemeProperty
 import androidx.compose.ui.graphics.Color
+import kotlin.jvm.JvmInline
 
 internal sealed interface InspectThemeAction
 

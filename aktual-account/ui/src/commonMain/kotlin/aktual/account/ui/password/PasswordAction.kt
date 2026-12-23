@@ -1,6 +1,7 @@
 package aktual.account.ui.password
 
 import aktual.core.model.Password
+import kotlin.jvm.JvmInline
 
 internal sealed interface PasswordAction
 

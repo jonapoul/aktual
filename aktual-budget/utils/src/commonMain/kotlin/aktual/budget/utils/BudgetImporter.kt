@@ -3,6 +3,7 @@ package aktual.budget.utils
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.core.model.ServerUrl
+import kotlin.jvm.JvmInline
 import okio.Path
 
 /** Unpacks a zip in Actual's export format into the budget directory for [id]. */

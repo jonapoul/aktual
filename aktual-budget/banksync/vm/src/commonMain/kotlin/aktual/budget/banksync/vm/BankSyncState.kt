@@ -4,6 +4,7 @@ import aktual.budget.banksync.domain.LastBankSync
 import aktual.budget.model.AccountId
 import aktual.budget.model.AccountSyncSource
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface BankSyncState

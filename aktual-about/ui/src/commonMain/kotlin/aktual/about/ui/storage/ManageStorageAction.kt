@@ -2,6 +2,7 @@ package aktual.about.ui.storage
 
 import aktual.budget.model.BudgetId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface ManageStorageAction
 

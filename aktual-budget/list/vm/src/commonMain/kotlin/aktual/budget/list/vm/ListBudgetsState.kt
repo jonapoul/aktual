@@ -2,6 +2,7 @@ package aktual.budget.list.vm
 
 import aktual.budget.model.Budget
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

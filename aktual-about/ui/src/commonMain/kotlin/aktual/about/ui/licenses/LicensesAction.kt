@@ -1,6 +1,7 @@
 package aktual.about.ui.licenses
 
 import aktual.about.vm.LicenseSorting
+import kotlin.jvm.JvmInline
 
 internal sealed interface LicensesAction
 

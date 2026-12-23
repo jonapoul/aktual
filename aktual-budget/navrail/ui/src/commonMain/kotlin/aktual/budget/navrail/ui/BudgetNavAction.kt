@@ -2,6 +2,7 @@ package aktual.budget.navrail.ui
 
 import aktual.core.nav.SettingsHighlight
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 // Everything the budget menus can do. BudgetNavAction is the part handled outside the budget
 @Immutable internal sealed interface BudgetMenuAction

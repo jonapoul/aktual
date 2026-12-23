@@ -19,6 +19,7 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 import okio.buffer
+import okio.use
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)

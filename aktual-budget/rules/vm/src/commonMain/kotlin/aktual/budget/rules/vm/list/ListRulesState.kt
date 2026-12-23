@@ -2,6 +2,7 @@ package aktual.budget.rules.vm.list
 
 import aktual.budget.rules.domain.Rule
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

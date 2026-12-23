@@ -3,6 +3,7 @@ package aktual.budget.banksync.vm.link
 import aktual.budget.model.AccountSyncSource
 import aktual.budget.model.Amount
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

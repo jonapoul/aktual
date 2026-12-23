@@ -7,6 +7,7 @@ import aktual.budget.model.PayeeId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.TransactionId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.datetime.LocalDate
 
 @Immutable internal sealed interface EditTransactionAction

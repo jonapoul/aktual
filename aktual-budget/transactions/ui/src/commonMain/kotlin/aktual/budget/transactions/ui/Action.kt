@@ -10,6 +10,7 @@ import aktual.budget.model.TransactionsDensity
 import aktual.budget.transactions.domain.SavedFilter
 import aktual.budget.transactions.vm.AccountOption
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 internal sealed interface Action {

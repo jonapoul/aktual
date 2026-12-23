@@ -2,6 +2,7 @@ package aktual.budget.list.ui
 
 import aktual.budget.model.Budget
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface ListBudgetsAction
 

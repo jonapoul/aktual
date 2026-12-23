@@ -3,6 +3,7 @@ package aktual.budget.schedules.ui.list
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.ScheduleSort
 import aktual.budget.schedules.domain.Schedule
+import kotlin.jvm.JvmInline
 
 internal sealed interface ListSchedulesAction
 

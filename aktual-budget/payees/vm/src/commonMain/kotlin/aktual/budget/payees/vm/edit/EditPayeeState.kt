@@ -5,6 +5,7 @@ import aktual.budget.payees.domain.AddressResult
 import aktual.budget.payees.vm.list.PayeeItem
 import aktual.core.model.Coordinates
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.datetime.LocalDate
 
 @Immutable sealed interface EditPayeeState

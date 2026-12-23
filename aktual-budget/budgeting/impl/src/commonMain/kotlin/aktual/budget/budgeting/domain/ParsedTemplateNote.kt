@@ -1,6 +1,7 @@
 package aktual.budget.budgeting.domain
 
 import aktual.budget.model.Template
+import aktual.core.model.jsNumberToString
 
 // Line numbers are indices into the note
 internal data class ParsedTemplateNote(
@@ -52,7 +53,7 @@ private fun Template.adjustmentError(): String? {
   return if (percent == null || percent > MIN_PERCENT && percent <= MAX_PERCENT) {
     null
   } else {
-    val shown = percent.toBigDecimal().stripTrailingZeros().toPlainString()
+    val shown = jsNumberToString(percent)
     "Invalid adjustment percentage ($shown%). Must be between -100% and 1000%"
   }
 }

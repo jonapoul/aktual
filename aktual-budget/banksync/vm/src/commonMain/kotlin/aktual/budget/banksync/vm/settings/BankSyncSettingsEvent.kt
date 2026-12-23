@@ -1,5 +1,7 @@
 package aktual.budget.banksync.vm.settings
 
+import kotlin.jvm.JvmInline
+
 sealed interface BankSyncSettingsEvent {
   data object Saved : BankSyncSettingsEvent
 

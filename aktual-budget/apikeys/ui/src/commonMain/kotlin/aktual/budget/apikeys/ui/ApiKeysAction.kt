@@ -2,6 +2,7 @@ package aktual.budget.apikeys.ui
 
 import aktual.budget.apikeys.vm.ApiKeyItem
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface ApiKeysAction
 

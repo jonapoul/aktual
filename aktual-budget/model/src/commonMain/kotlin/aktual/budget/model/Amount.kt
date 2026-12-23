@@ -2,6 +2,7 @@ package aktual.budget.model
 
 import aktual.core.model.toFixed
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
 

@@ -11,6 +11,7 @@ import okio.DeflaterSink
 import okio.Sink
 import okio.Source
 import okio.Timeout
+import okio.use
 
 /**
  * Writes a zip file to [sink], since Okio can only read them. Call [finish] after the last entry.

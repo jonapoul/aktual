@@ -3,6 +3,7 @@ package aktual.budget.payees.ui.locations
 import aktual.budget.model.PayeeLocationId
 import aktual.budget.model.PayeeLocationSort
 import aktual.core.model.Coordinates
+import kotlin.jvm.JvmInline
 
 internal sealed interface ListPayeeLocationsAction
 

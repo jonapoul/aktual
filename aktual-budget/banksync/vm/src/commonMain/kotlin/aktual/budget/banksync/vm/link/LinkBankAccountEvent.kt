@@ -1,5 +1,7 @@
 package aktual.budget.banksync.vm.link
 
+import kotlin.jvm.JvmInline
+
 sealed interface LinkBankAccountEvent {
   data object Linked : LinkBankAccountEvent
 

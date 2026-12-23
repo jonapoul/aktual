@@ -243,7 +243,7 @@ class SyncDao(
   private suspend fun saveClock(merkle: JsonObject, clockTimestamp: Timestamp? = null) {
     val existing = clockQueries.getFirst().awaitAsOneOrNull()
     val updatedClock = buildJsonObject {
-      existing?.clock?.forEach(::put)
+      existing?.clock?.forEach { (key, value) -> put(key, value) }
       put(MERKLE_KEY, merkle)
       if (clockTimestamp != null) {
         put(TIMESTAMP_KEY, JsonPrimitive(clockTimestamp.toString()))

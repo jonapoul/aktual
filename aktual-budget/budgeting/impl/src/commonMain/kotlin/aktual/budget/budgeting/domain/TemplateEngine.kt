@@ -85,7 +85,7 @@ private suspend fun List<CategoryTemplates>.run(toBudget: Long) {
   var available =
     toBudget + sumOf { it.limitExcess + if (it.isGoalOnly) 0L else it.category.budgeted.toLong() }
 
-  for (priority in flatMapTo(sortedSetOf()) { it.priorities }) {
+  for (priority in flatMapTo(mutableSetOf()) { it.priorities }.sorted()) {
     val availableAtStart = available
     for (category in this) available -= category.fund(priority, available, availableAtStart)
   }

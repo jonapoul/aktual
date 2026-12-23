@@ -2,6 +2,7 @@ package aktual.budget.payees.ui.list
 
 import aktual.budget.model.PayeeId
 import aktual.budget.payees.vm.list.PayeeItem
+import kotlin.jvm.JvmInline
 
 internal sealed interface ListPayeesAction
 

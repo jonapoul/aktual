@@ -1,6 +1,7 @@
 package aktual.budget.payees.vm.locations
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

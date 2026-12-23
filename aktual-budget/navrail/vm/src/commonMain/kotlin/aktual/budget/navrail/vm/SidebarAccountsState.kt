@@ -3,6 +3,7 @@ package aktual.budget.navrail.vm
 import aktual.budget.model.AccountGroup
 import aktual.budget.model.AccountGroupId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf

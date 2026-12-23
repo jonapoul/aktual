@@ -2,6 +2,7 @@ package aktual.api.model.apikeys
 
 import aktual.budget.model.BudgetId
 import aktual.core.model.Token
+import kotlin.jvm.JvmInline
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

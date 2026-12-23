@@ -2,6 +2,7 @@ package aktual.budget.accounts.ui
 
 import aktual.budget.model.AccountGroupId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface CreateAccountAction
 

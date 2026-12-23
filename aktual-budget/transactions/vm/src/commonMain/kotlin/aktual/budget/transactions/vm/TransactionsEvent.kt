@@ -2,6 +2,7 @@ package aktual.budget.transactions.vm
 
 import aktual.budget.transactions.domain.TransactionUndo
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface TransactionsEvent {

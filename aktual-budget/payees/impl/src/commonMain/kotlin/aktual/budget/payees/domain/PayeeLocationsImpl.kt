@@ -14,6 +14,8 @@ import aktual.core.model.Coordinates
 import aktual.core.model.Coordinates.Companion.MAX_LONGITUDE
 import aktual.core.model.Distance
 import aktual.core.model.distanceTo
+import aktual.core.model.toDegrees
+import aktual.core.model.toRadians
 import aktual.core.utils.UuidGenerator
 import aktual.di.BudgetScope
 import dev.zacsweers.metro.ContributesBinding
@@ -85,8 +87,8 @@ class PayeeLocationsImpl(
     coordinates: Coordinates,
     maxDistance: Distance,
   ): List<NearbyPayee> {
-    val latitudeDelta = Math.toDegrees(maxDistance.meters / Coordinates.EARTH_RADIUS_METERS)
-    val longitudeDelta = latitudeDelta / cos(Math.toRadians(coordinates.latitude))
+    val latitudeDelta = (maxDistance.meters / Coordinates.EARTH_RADIUS_METERS).toDegrees()
+    val longitudeDelta = latitudeDelta / cos(coordinates.latitude.toRadians())
     val minLongitude = coordinates.longitude - longitudeDelta
     val maxLongitude = coordinates.longitude + longitudeDelta
     // A box that crosses the antimeridian, or spans it near a pole, can't be one BETWEEN, so

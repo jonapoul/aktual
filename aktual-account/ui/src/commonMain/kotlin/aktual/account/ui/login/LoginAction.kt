@@ -1,6 +1,7 @@
 package aktual.account.ui.login
 
 import aktual.core.model.LoginMethod
+import kotlin.jvm.JvmInline
 
 internal sealed interface LoginAction
 

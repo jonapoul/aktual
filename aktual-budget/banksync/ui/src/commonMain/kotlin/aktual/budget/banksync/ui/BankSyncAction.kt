@@ -2,6 +2,7 @@ package aktual.budget.banksync.ui
 
 import aktual.budget.model.AccountId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface BankSyncAction
 

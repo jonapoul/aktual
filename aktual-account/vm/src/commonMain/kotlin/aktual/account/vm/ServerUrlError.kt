@@ -1,6 +1,7 @@
 package aktual.account.vm
 
 import aktual.core.tls.HostAndPort
+import kotlin.jvm.JvmInline
 
 sealed interface ServerUrlError {
   data class Failed(val message: String) : ServerUrlError

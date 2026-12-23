@@ -1,6 +1,7 @@
 package aktual.budget.banksync.domain
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes

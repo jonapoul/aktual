@@ -3,6 +3,7 @@ package aktual.budget.banksync.ui
 import aktual.budget.banksync.vm.link.LoginAccountType
 import aktual.budget.model.AccountSyncSource
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface LinkBankAccountAction
 

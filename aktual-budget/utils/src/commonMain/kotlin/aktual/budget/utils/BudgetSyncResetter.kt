@@ -1,5 +1,7 @@
 package aktual.budget.utils
 
+import kotlin.jvm.JvmInline
+
 /**
  * Starts the open budget's sync history again: drops it on the server and here, then uploads the
  * budget as the copy other devices download.

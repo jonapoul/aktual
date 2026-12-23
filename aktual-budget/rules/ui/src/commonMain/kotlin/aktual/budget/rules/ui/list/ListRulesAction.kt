@@ -1,6 +1,7 @@
 package aktual.budget.rules.ui.list
 
 import aktual.budget.model.RuleId
+import kotlin.jvm.JvmInline
 
 internal sealed interface ListRulesAction
 

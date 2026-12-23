@@ -2,6 +2,7 @@ package aktual.budget.model
 
 import aktual.core.model.jsNumberToString
 import kotlin.String as KString
+import kotlin.jvm.JvmInline
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 import kotlinx.serialization.json.Json

@@ -2,6 +2,7 @@ package aktual.budget.payees.domain
 
 import aktual.core.model.Coordinates
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlin.math.roundToLong
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf

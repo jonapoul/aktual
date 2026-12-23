@@ -4,6 +4,7 @@ import aktual.budget.model.PayeeLocationId
 import aktual.budget.payees.vm.list.PayeeItem
 import aktual.core.model.Coordinates
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface EditPayeeAction
 

@@ -6,11 +6,13 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withContext
 
 /**
@@ -21,9 +23,8 @@ import kotlinx.coroutines.withContext
  */
 internal class DeferredCloseSqlDriver(private val delegate: SqlDriver) :
   SqlDriver by delegate, TransactionDispatcher {
-  private val lock = ReentrantLock()
-  private var inFlight = 0
-  private var closed = false
+  // Only used for its atomic updates, since common code has no lock
+  private val state = MutableStateFlow(State())
 
   override fun <R> executeQuery(
     identifier: Int?,
@@ -55,27 +56,25 @@ internal class DeferredCloseSqlDriver(private val delegate: SqlDriver) :
   }
 
   override fun close() {
-    val closeNow = lock.withLock {
-      val wasOpen = !closed
-      closed = true
-      wasOpen && inFlight == 0
-    }
-    if (closeNow) delegate.close()
+    val before = state.getAndUpdate { it.copy(closed = true) }
+    if (!before.closed && before.inFlight == 0) delegate.close()
   }
 
   private suspend fun <T> guard(block: suspend () -> T): T {
     val inTransaction = currentCoroutineContext()[InTransaction] != null
-    lock.withLock {
-      check(!closed || inTransaction) { "Database is closed" }
-      inFlight++
+    state.update { current ->
+      check(!current.closed || inTransaction) { "Database is closed" }
+      current.copy(inFlight = current.inFlight + 1)
     }
     try {
       return block()
     } finally {
-      val closeNow = lock.withLock { --inFlight == 0 && closed }
-      if (closeNow) delegate.close()
+      val after = state.updateAndGet { it.copy(inFlight = it.inFlight - 1) }
+      if (after.closed && after.inFlight == 0) delegate.close()
     }
   }
+
+  private data class State(val inFlight: Int = 0, val closed: Boolean = false)
 
   private class InTransaction : AbstractCoroutineContextElement(InTransaction) {
     companion object Key : CoroutineContext.Key<InTransaction>

@@ -3,6 +3,7 @@ package aktual.budget.transactions.domain
 import aktual.budget.model.ConditionSet
 import aktual.budget.model.TransactionFilterId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.Flow
 

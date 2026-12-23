@@ -1,6 +1,7 @@
 package aktual.prefs.vm.advanced
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 

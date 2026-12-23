@@ -2,6 +2,7 @@ package aktual.users.ui
 
 import aktual.users.vm.AccessItem
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface UserAccessAction
 

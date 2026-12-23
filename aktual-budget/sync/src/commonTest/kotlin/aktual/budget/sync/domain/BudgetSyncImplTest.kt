@@ -23,11 +23,14 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
@@ -88,6 +91,52 @@ class BudgetSyncImplTest {
     syncHistoryHolder.test {
       assertThatNextEmissionIsEqualTo(SyncHistory(lastFailure = SyncFailure(failed, NOW)))
     }
+    controller.close()
+  }
+
+  // The syncer cancels its own job without suspending, so it still returns a result afterwards
+  @Test
+  fun `Ignores the result of a cancelled sync`() = runTest {
+    lateinit var controller: BudgetSyncImpl
+    coEvery { syncer.sync() } answers
+      {
+        controller.cancel()
+        OutOfSyncError
+      }
+    controller = controller(SYNCED)
+
+    syncStateHolder.test {
+      assertThatNextEmissionIsEqualTo(Inactive)
+      controller.schedule()
+      assertThatNextEmissionIsEqualTo(Syncing)
+      assertThatNextEmissionIsEqualTo(Inactive)
+      advanceTimeBy(5.seconds)
+      expectNoEvents()
+    }
+    syncHistoryHolder.test { assertThatNextEmissionIsEqualTo(SyncHistory()) }
+    controller.close()
+  }
+
+  @Test
+  fun `A replaced sync doesn't hide the new one`() = runTest {
+    lateinit var controller: BudgetSyncImpl
+    var syncs = 0
+    coEvery { syncer.sync() } coAnswers
+      {
+        if (syncs++ > 0) awaitCancellation()
+        controller.schedule()
+        OutOfSyncError
+      }
+    controller = controller(SYNCED)
+
+    syncStateHolder.test {
+      assertThatNextEmissionIsEqualTo(Inactive)
+      controller.schedule()
+      assertThatNextEmissionIsEqualTo(Syncing)
+      advanceTimeBy(5.seconds)
+      expectNoEvents()
+    }
+    assertThat(syncs).isEqualTo(2)
     controller.close()
   }
 

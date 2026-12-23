@@ -4,6 +4,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.PayeeId
 import aktual.budget.schedules.domain.ScheduleStatus
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 

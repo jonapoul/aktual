@@ -55,7 +55,6 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.MarkdownTypography
-import org.intellij.lang.annotations.Language
 
 @Composable
 internal fun TextChart(
@@ -311,7 +310,7 @@ private class TextChartProvider :
     },
   )
 
-@Language("Markdown")
+// language=Markdown
 private val MARKDOWN_1 =
   """
   # Title
@@ -405,7 +404,7 @@ private val MARKDOWN_1 =
   """
     .trimIndent()
 
-@Language("Markdown")
+// language=Markdown
 private val MARKDOWN_SHORT =
   """
   ### Monthly goals

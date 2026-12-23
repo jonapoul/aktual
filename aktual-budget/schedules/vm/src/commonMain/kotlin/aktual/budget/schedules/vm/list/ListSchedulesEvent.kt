@@ -3,6 +3,7 @@ package aktual.budget.schedules.vm.list
 import aktual.budget.schedules.domain.PostedSchedule
 import aktual.budget.schedules.domain.Schedule
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface ListSchedulesEvent {
