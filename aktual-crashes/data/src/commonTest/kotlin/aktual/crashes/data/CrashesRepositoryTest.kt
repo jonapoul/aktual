@@ -70,7 +70,7 @@ class CrashesRepositoryTest {
   }
 
   private fun TestScope.repository() =
-    CrashesRepository(
+    CrashesRepositoryImpl(
       storage = { temporaryFolder.root },
       fileSystem = fileSystem,
       contexts = TestCoroutineContexts(unconfinedDispatcher),

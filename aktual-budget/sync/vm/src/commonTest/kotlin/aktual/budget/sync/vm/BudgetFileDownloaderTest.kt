@@ -29,7 +29,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.IOException
-import okio.Path
 
 class BudgetFileDownloaderTest {
   @InterceptTest val mockEngineInterceptor = MockEngineInterceptor()

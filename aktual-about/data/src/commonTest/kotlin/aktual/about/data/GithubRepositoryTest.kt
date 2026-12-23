@@ -221,7 +221,7 @@ class GithubRepositoryTest {
 
   private fun TestScope.buildRepo(buildConfig: BuildConfig = TestBuildConfig) {
     githubRepository =
-      GithubRepository(
+      GithubRepositoryImpl(
         contexts = TestCoroutineContexts(standardDispatcher),
         buildConfig = buildConfig,
         githubApi = GithubApiImpl(client = testHttpClient(mockEngine, GithubJson)),

@@ -1,6 +1,6 @@
 package aktual.budget.sync.domain
 
-internal sealed interface SyncResult {
+sealed interface SyncResult {
   data class Success(val affectedTables: Set<String>) : SyncResult
 
   sealed interface Failure : SyncResult

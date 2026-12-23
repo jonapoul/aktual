@@ -71,8 +71,7 @@ class SyncBodyDecoderTest {
     SyncBodyDecoderImpl(BufferDecrypterImpl(contexts, EncryptionKeys { key }))
 
   private fun read(name: String): ByteString =
-    readResource(name).decodeBase64()
-      ?: error("No resource at $name")
+    readResource(name).decodeBase64() ?: error("No resource at $name")
 
   private companion object {
     val KEY = "cCclVMAjFoSONwoY8Shs0jUEX8QHZGLOsUymiNQgV8I=".base64()

@@ -7,8 +7,8 @@ import aktual.gradle.dsl.apply
 import aktual.gradle.dsl.buildNamespace
 import aktual.gradle.dsl.commonConfigure
 import aktual.gradle.dsl.configure
-import aktual.gradle.dsl.kotlin
 import aktual.gradle.dsl.jvmTestLibraries
+import aktual.gradle.dsl.kotlin
 import aktual.gradle.dsl.testLibraries
 import blueprint.core.get
 import blueprint.core.intProperty

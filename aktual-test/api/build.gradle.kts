@@ -11,6 +11,7 @@ kotlin {
     api(libs.kotlinx.serialization.json)
     api(libs.ktor.core)
     api(libs.ktor.test)
+    api(project(":aktual-api"))
     implementation(libs.jetbrains.annotations)
     implementation(project(":aktual-api:impl"))
     implementation(project(":aktual-test"))

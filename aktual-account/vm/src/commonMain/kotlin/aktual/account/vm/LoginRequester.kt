@@ -14,33 +14,53 @@ import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.di.RunLevelController
+import aktual.di.ServerChosenScope
 import aktual.log
 import aktual.prefs.AppPreferences
-import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.ContributesBinding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
-@Inject
-class LoginRequester
+interface LoginRequester {
+  // Session tokens the server sends back once an OpenID sign-in finishes
+  val openIdTokens: Flow<Token>
+
+  // Null if the server couldn't be reached
+  suspend fun fetchLoginMethods(): List<AvailableLoginMethod>?
+
+  suspend fun openIdFirstLogin(): OpenIdFirstLogin
+
+  suspend fun logIn(
+    password: Password,
+    loginMethod: LoginMethod = LoginMethod.Password,
+  ): LoginResult
+
+  // An API key, or a session token from OpenID
+  suspend fun logIn(token: Token): LoginResult
+
+  // Opens the logged-in run level and stores the token, once the server has accepted it
+  suspend fun onValidToken(token: Token): LoginResult
+}
+
+@ContributesBinding(ServerChosenScope::class)
+class LoginRequesterImpl
 internal constructor(
   private val accountApi: AccountApi,
   private val contexts: CoroutineContexts,
   private val preferences: AppPreferences,
   private val runLevelController: RunLevelController,
   private val openIdRedirects: OpenIdRedirects,
-) {
-  // Session tokens the server sends back once an OpenID sign-in finishes
-  val openIdTokens: Flow<Token>
+) : LoginRequester {
+  override val openIdTokens: Flow<Token>
     get() = openIdRedirects.tokens
 
-  // Null if the server couldn't be reached
-  suspend fun fetchLoginMethods(): List<AvailableLoginMethod>? = runSuspendCatching {
+  override suspend fun fetchLoginMethods(): List<AvailableLoginMethod>? = runSuspendCatching {
     withContext(contexts.io) { accountApi.loginMethods().methods }
   }
     .onFailure { e -> log.w(e) { "Failed to fetch login methods" } }
     .getOrNull()
 
-  suspend fun openIdFirstLogin(): OpenIdFirstLogin = runSuspendCatching {
+  override suspend fun openIdFirstLogin(): OpenIdFirstLogin = runSuspendCatching {
     withContext(contexts.io) { checkOpenIdFirstLogin() }
   }
     .onFailure { e -> log.w(e) { "Failed to check for a first OpenID login" } }
@@ -58,9 +78,9 @@ internal constructor(
     return if (needsPassword) FirstWithPassword else First
   }
 
-  suspend fun logIn(
+  override suspend fun logIn(
     password: Password,
-    loginMethod: LoginMethod = LoginMethod.Password,
+    loginMethod: LoginMethod,
   ): LoginResult {
     val response = runSuspendCatching {
       withContext(contexts.io) { login(password, loginMethod) }
@@ -75,8 +95,7 @@ internal constructor(
     }
   }
 
-  // An API key, or a session token from OpenID
-  suspend fun logIn(token: Token): LoginResult {
+  override suspend fun logIn(token: Token): LoginResult {
     val response = runSuspendCatching {
       withContext(contexts.io) { accountApi.validate(token) }
     }
@@ -112,7 +131,7 @@ internal constructor(
       LoginResult.OtherFailure(requireMessage())
     }
 
-  internal suspend fun onValidToken(token: Token): LoginResult {
+  override suspend fun onValidToken(token: Token): LoginResult {
     runLevelController.onLoggedIn(token)
     preferences.token.set(token)
     return LoginResult.Success(token)

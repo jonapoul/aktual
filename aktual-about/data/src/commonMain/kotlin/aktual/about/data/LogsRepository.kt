@@ -4,10 +4,11 @@ import aktual.about.model.LogFile
 import aktual.core.model.bytes
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.TimeZoneProvider
+import aktual.di.AppScope
 import aktual.logging.LogFileFormat
 import aktual.logging.LogLine
 import aktual.logging.LogStorage
-import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.ContributesBinding
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.async
@@ -26,18 +27,35 @@ import okio.Path
 import okio.buffer
 import okio.use
 
-@Inject
-class LogsRepository
+interface LogsRepository {
+  fun today(): LocalDate
+
+  suspend fun files(): List<LogFile>
+
+  suspend fun dates(): List<LocalDate>
+
+  // Emits every line in the date's file, then again whenever it grows. Only today's file grows
+  fun watch(date: LocalDate): Flow<List<LogLine>>
+
+  suspend fun read(dates: Collection<LocalDate>): String
+
+  suspend fun deleteAll()
+
+  suspend fun delete(date: LocalDate)
+}
+
+@ContributesBinding(AppScope::class)
+class LogsRepositoryImpl
 internal constructor(
   private val storage: LogStorage,
   private val fileSystem: FileSystem,
   private val contexts: CoroutineContexts,
   private val clock: Clock,
   private val timeZones: TimeZoneProvider,
-) {
-  fun today(): LocalDate = clock.todayIn(timeZones.get())
+) : LogsRepository {
+  override fun today(): LocalDate = clock.todayIn(timeZones.get())
 
-  suspend fun files(): List<LogFile> =
+  override suspend fun files(): List<LogFile> =
     withContext(contexts.io) {
       val dir = storage.directory()
       if (!fileSystem.exists(dir)) return@withContext emptyList()
@@ -55,15 +73,14 @@ internal constructor(
         .sortedByDescending { it.date }
     }
 
-  suspend fun dates(): List<LocalDate> =
+  override suspend fun dates(): List<LocalDate> =
     withContext(contexts.io) {
       val dir = storage.directory()
       if (!fileSystem.exists(dir)) return@withContext emptyList()
       fileSystem.list(dir).mapNotNull { LogFileFormat.parseFileName(it.name) }.sortedDescending()
     }
 
-  // Emits every line in the date's file, then again whenever it grows. Only today's file grows
-  fun watch(date: LocalDate): Flow<List<LogLine>> = flow {
+  override fun watch(date: LocalDate): Flow<List<LogLine>> = flow {
     val path = path(date)
     val lines = mutableListOf<LogLine>()
     var offset = 0L
@@ -91,7 +108,7 @@ internal constructor(
   }
     .flowOn(contexts.io)
 
-  suspend fun read(dates: Collection<LocalDate>): String =
+  override suspend fun read(dates: Collection<LocalDate>): String =
     withContext(contexts.io) {
       dates.sortedDescending().joinToString(separator = "\n") { date ->
         val path = path(date)
@@ -100,14 +117,14 @@ internal constructor(
       }
     }
 
-  suspend fun deleteAll() =
+  override suspend fun deleteAll() =
     withContext(contexts.io) {
       val dir = storage.directory()
       if (!fileSystem.exists(dir)) return@withContext
       fileSystem.list(dir).filter { LogFileFormat.isLogFile(it.name) }.forEach(fileSystem::delete)
     }
 
-  suspend fun delete(date: LocalDate) =
+  override suspend fun delete(date: LocalDate) =
     withContext(contexts.io) { fileSystem.delete(path(date), mustExist = false) }
 
   private fun path(date: LocalDate): Path = storage.directory() / LogFileFormat.fileName(date)

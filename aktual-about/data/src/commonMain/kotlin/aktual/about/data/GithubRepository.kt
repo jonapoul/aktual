@@ -5,7 +5,8 @@ import aktual.core.model.BuildConfig
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.isNetworkError
 import aktual.core.utils.runSuspendCatching
-import dev.zacsweers.metro.Inject
+import aktual.di.AppScope
+import dev.zacsweers.metro.ContributesBinding
 import github.api.GithubApi
 import github.api.model.GithubRelease
 import io.ktor.client.plugins.ResponseException
@@ -13,14 +14,18 @@ import io.ktor.serialization.JsonConvertException
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 
-@Inject
-class GithubRepository
+fun interface GithubRepository {
+  suspend fun fetchLatestRelease(): LatestReleaseState
+}
+
+@ContributesBinding(AppScope::class)
+class GithubRepositoryImpl
 internal constructor(
   private val contexts: CoroutineContexts,
   private val githubApi: GithubApi,
   private val buildConfig: BuildConfig,
-) {
-  suspend fun fetchLatestRelease(): LatestReleaseState =
+) : GithubRepository {
+  override suspend fun fetchLatestRelease(): LatestReleaseState =
     runSuspendCatching(::fetch).getOrElse { it.toFailure() }
 
   private suspend fun fetch(): LatestReleaseState {

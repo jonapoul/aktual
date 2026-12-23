@@ -15,6 +15,9 @@ kotlin {
 
   commonTestDependencies {
     implementation(libs.kotlinx.immutable)
+    implementation(libs.sqldelight.async)
+    implementation(libs.sqldelight.runtime)
+    implementation(project(":aktual-prefs:impl"))
     implementation(project(":aktual-test"))
   }
 }

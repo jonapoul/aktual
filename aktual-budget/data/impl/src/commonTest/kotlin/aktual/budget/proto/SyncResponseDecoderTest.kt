@@ -149,9 +149,7 @@ class SyncResponseDecoderTest {
   }
 
   private suspend fun readResponse(name: String): SyncResponse {
-    val bytes =
-      readResource(name).decodeBase64()
-        ?: error("No resource at $name")
+    val bytes = readResource(name).decodeBase64() ?: error("No resource at $name")
 
     val keys = EncryptionKeys { KEY }
     val contexts = TestCoroutineContexts(EmptyCoroutineContext)

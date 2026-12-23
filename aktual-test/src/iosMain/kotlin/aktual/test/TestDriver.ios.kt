@@ -11,8 +11,7 @@ import okio.Path
 internal actual fun testDriver(file: Path?): SqlDriver =
   AndroidxSqliteDriver(
     driver = BundledSQLiteDriver(),
-    databaseType =
-      if (file == null) Memory else AndroidxSqliteDatabaseType.File(file.toString()),
+    databaseType = if (file == null) Memory else AndroidxSqliteDatabaseType.File(file.toString()),
     schema = BudgetDatabase.Schema,
     configuration = AndroidxSqliteConfiguration(isForeignKeyConstraintsEnabled = true),
   )

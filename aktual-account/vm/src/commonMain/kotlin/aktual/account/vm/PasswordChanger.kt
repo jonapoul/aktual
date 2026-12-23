@@ -9,19 +9,25 @@ import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.isNetworkError
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
+import aktual.di.LoggedInScope
 import aktual.log
-import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.withContext
 
-@Inject
-internal class PasswordChanger(
+fun interface PasswordChanger {
+  suspend fun submit(password: Password, currentPassword: Password): ChangePasswordResult
+}
+
+@ContributesBinding(LoggedInScope::class)
+class PasswordChangerImpl
+internal constructor(
   private val token: Token,
   private val accountApi: AccountApi,
   private val contexts: CoroutineContexts,
-) {
-  suspend fun submit(password: Password, currentPassword: Password): ChangePasswordResult =
+) : PasswordChanger {
+  override suspend fun submit(password: Password, currentPassword: Password): ChangePasswordResult =
     runSuspendCatching<ChangePasswordResult> { change(password, currentPassword) }
       .getOrElse { e -> e.toFailure() }
 

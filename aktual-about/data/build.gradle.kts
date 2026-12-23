@@ -13,6 +13,7 @@ kotlin {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ktor.core)
     implementation(libs.ktor.serialization.json)
+    implementation(project(":aktual-di:core"))
   }
 
   commonTestDependencies {

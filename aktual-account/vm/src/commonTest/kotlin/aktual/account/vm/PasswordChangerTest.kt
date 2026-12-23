@@ -74,7 +74,7 @@ internal class PasswordChangerTest {
   }
 
   private suspend fun TestScope.submit(): ChangePasswordResult =
-    PasswordChanger(
+    PasswordChangerImpl(
         token = Token("abc123"),
         accountApi =
           AccountApiImpl(

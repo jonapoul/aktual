@@ -14,21 +14,27 @@ import aktual.budget.proto.SyncRequestEncoder
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.utils.isNetworkError
 import aktual.core.utils.runSuspendCatching
+import aktual.di.BudgetScope
 import aktual.log
-import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.ContributesBinding
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.update
 
-@Inject
-internal class IncrementalSyncer(
+fun interface IncrementalSyncer {
+  suspend fun sync(): SyncResult
+}
+
+@ContributesBinding(BudgetScope::class)
+class IncrementalSyncerImpl
+internal constructor(
   private val syncApi: BudgetSyncApi,
   private val encoder: SyncRequestEncoder,
   private val budgetMetadata: BudgetLocalPreferences,
   private val clock: Clock,
   private val syncDao: SyncDao,
-) {
-  suspend fun sync(): SyncResult = runSuspendCatching {
+) : IncrementalSyncer {
+  override suspend fun sync(): SyncResult = runSuspendCatching {
     fullSync(sinceTimestamp = null, count = 0, prevDiffTime = null)
   }
     .getOrElse { e ->

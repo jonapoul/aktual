@@ -69,7 +69,6 @@ import aktual.prefs.vm.systemui.SystemUiSettingsViewModel
 import aktual.prefs.vm.theme.ThemeSettingsViewModel
 import aktual.prefs.vm.transactions.TransactionSettingsViewModel
 import aktual.prefs.vm.updates.UpdateSettingsViewModel
-import aktual.test.createTempDirectory
 import aktual.theme.DarkColors
 import aktual.updates.vm.NightlyUpdateViewModel
 import aktual.users.vm.UserAccessViewModel

@@ -57,9 +57,7 @@ class CustomColorsCacheImplTest {
   @Test
   fun `save and load theme roundtrips correctly`() = runCacheTest {
     cache.save(ShadesOfCoffeeTheme)
-    assertThat(cache.theme(ShadesOfCoffeeTheme.repo))
-      .isNotNull()
-      .isEqualTo(ShadesOfCoffeeTheme)
+    assertThat(cache.theme(ShadesOfCoffeeTheme.repo)).isNotNull().isEqualTo(ShadesOfCoffeeTheme)
   }
 
   @Test

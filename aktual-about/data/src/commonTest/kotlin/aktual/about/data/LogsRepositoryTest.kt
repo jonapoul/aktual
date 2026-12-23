@@ -126,7 +126,7 @@ class LogsRepositoryTest {
   }
 
   private fun TestScope.repository() =
-    LogsRepository(
+    LogsRepositoryImpl(
       storage = { dir },
       fileSystem = fileSystem,
       contexts = TestCoroutineContexts(unconfinedDispatcher),

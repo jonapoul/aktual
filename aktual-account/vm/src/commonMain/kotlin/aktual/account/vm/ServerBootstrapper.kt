@@ -7,21 +7,27 @@ import aktual.core.model.Password
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.isNetworkError
 import aktual.core.utils.runSuspendCatching
+import aktual.di.ServerChosenScope
 import aktual.log
-import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.ContributesBinding
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.withContext
 
 // Sets the first password on a new server
-@Inject
-internal class ServerBootstrapper(
+fun interface ServerBootstrapper {
+  // Null if it worked, which also logs in
+  suspend fun submit(password: Password): BootstrapState.Failure?
+}
+
+@ContributesBinding(ServerChosenScope::class)
+class ServerBootstrapperImpl
+internal constructor(
   private val accountApi: AccountApi,
   private val loginRequester: LoginRequester,
   private val contexts: CoroutineContexts,
-) {
-  // Null if it worked, which also logs in
-  suspend fun submit(password: Password): BootstrapState.Failure? = runSuspendCatching {
+) : ServerBootstrapper {
+  override suspend fun submit(password: Password): BootstrapState.Failure? = runSuspendCatching {
     bootstrap(password)
   }
     .getOrElse { e ->

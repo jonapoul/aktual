@@ -7,6 +7,7 @@ kotlin {
     api(project(":aktual-logging:format"))
     implementation(libs.kotlinx.datetime)
     implementation(libs.ktor.core)
+    implementation(project(":aktual-di:core"))
   }
 
   commonTestDependencies {

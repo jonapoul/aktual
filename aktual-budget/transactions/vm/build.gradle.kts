@@ -36,11 +36,6 @@ kotlin {
   // Uses the full app graph, which has no iOS bindings yet
   sourceSets.named("jvmSharedTest") {
     dependencies {
-      implementation(libs.androidx.datastore.prefsCore)
-      implementation(libs.androidx.paging.testing)
-      implementation(libs.ktor.core)
-      implementation(libs.okio)
-      implementation(libs.sqldelight.runtime)
       implementation(project(":aktual-app:di"))
       implementation(project(":aktual-budget:banksync:impl"))
       implementation(project(":aktual-budget:budgeting:impl"))
@@ -50,6 +45,11 @@ kotlin {
       implementation(project(":aktual-budget:tags:impl"))
       implementation(project(":aktual-budget:transactions:impl"))
       implementation(project(":aktual-di:runlevel"))
+      implementation(libs.androidx.datastore.prefsCore)
+      implementation(libs.androidx.paging.testing)
+      implementation(libs.ktor.core)
+      implementation(libs.okio)
+      implementation(libs.sqldelight.runtime)
     }
   }
 
