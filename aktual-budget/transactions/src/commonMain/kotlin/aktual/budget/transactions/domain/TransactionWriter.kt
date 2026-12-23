@@ -2,6 +2,7 @@ package aktual.budget.transactions.domain
 
 import aktual.budget.model.LocalChange
 import aktual.budget.model.TransactionId
+import kotlin.jvm.JvmInline
 
 /**
  * Writes transactions, payees and accounts, like the db.insertTransaction() / updateTransaction() /

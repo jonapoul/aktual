@@ -4,6 +4,7 @@ import aktual.api.model.account.FailureReason
 import aktual.core.model.UserId
 import aktual.core.model.UserRole
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

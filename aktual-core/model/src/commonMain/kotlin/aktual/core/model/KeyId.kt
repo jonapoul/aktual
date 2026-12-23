@@ -1,6 +1,7 @@
 package aktual.core.model
 
 import dev.zacsweers.redacted.annotations.Redacted
+import kotlin.jvm.JvmInline
 import kotlin.uuid.Uuid
 import kotlinx.serialization.Serializable
 import okio.ByteString

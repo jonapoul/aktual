@@ -3,6 +3,7 @@ package aktual.budget.reports.components
 import aktual.budget.reports.vm.SankeyData
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import kotlin.jvm.JvmInline
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -92,7 +93,8 @@ internal fun layoutSankey(
   if (nodes.isEmpty() || width <= 0f || height <= 0f) return SankeyLayout(emptyList(), emptyList())
 
   val values = nodes.map { it.value.toLong().toFloat() }
-  val columns = nodes.indices.groupBy { nodes[it].column }.toSortedMap().values.toList()
+  val columns =
+    nodes.indices.groupBy { nodes[it].column }.entries.sortedBy { it.key }.map { it.value }
   val lastColumn = nodes.maxOf { it.column }
   val maxCount = columns.maxOf { it.size }
   val padding =

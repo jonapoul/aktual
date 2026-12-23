@@ -8,6 +8,7 @@ import aktual.log
 import aktual.theme.CustomColors
 import aktual.theme.CustomThemeCache
 import aktual.theme.CustomThemeSummary
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow

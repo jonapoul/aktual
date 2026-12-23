@@ -5,6 +5,7 @@ import aktual.theme.Colors
 import aktual.theme.CustomThemeSummary
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

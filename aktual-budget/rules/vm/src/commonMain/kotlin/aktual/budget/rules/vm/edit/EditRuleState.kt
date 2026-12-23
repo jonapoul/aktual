@@ -5,6 +5,7 @@ import aktual.budget.rules.domain.Rule
 import aktual.budget.rules.domain.hasUnknownValues
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

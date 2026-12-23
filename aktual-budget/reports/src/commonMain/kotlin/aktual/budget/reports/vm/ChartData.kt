@@ -11,6 +11,7 @@ import aktual.budget.model.sumOf
 import aktual.core.model.Percent
 import androidx.compose.runtime.Immutable
 import fallback.serializer.Fallback
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet

@@ -3,6 +3,7 @@ package aktual.budget.reports.ui.report
 import aktual.budget.reports.vm.CustomDrilldown
 import aktual.budget.reports.vm.CustomReportConfig
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 // Along with the shared [ReportEditorAction]s
 @Immutable

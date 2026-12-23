@@ -2,6 +2,7 @@ package aktual.users.vm
 
 import aktual.core.model.UserId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

@@ -7,6 +7,7 @@ import aktual.budget.reports.vm.ReportMeta
 import aktual.budget.reports.vm.SummaryFontSizeMode
 import aktual.budget.reports.vm.dashboard.DashboardItem
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

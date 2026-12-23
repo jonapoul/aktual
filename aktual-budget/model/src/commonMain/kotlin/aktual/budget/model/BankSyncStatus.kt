@@ -2,6 +2,8 @@
 
 package aktual.budget.model
 
+import kotlin.jvm.JvmInline
+
 // packages/loot-core/src/types/models/account.ts BankSyncStatus
 @JvmInline
 value class BankSyncStatus private constructor(val value: String) {

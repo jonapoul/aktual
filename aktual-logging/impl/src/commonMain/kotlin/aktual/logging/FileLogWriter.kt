@@ -8,6 +8,7 @@ import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.toLocalDateTime
 import okio.FileSystem
 import okio.buffer
+import okio.use
 
 internal class FileLogWriter(
   storage: LogStorage,

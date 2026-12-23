@@ -2,6 +2,7 @@ package aktual.budget.tags.ui.edit
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface EditTagAction
 

@@ -27,8 +27,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -46,8 +48,8 @@ internal constructor(
   private val syncEvents: SyncEvents,
   private val foregroundState: ForegroundStateHolder,
 ) : BudgetSync {
-  private var syncJob: Job? = null
-  private var inactiveJob: Job? = null
+  private val syncJob = MutableStateFlow<Job?>(null)
+  private val inactiveJob = MutableStateFlow<Job?>(null)
 
   // Fetch anything that changed on the server since the budget was last open
   fun initialize() {
@@ -70,20 +72,13 @@ internal constructor(
   }
 
   override fun schedule() {
-    synchronized(this) {
-      inactiveJob?.cancel()
-      syncJob?.cancel()
-      syncJob = scope.launch { scheduleSync() }
-    }
+    inactiveJob.replaceWith(null)
+    syncJob.replaceWith(scope.launch(start = LAZY) { scheduleSync() })
   }
 
   override fun cancel() {
-    synchronized(this) {
-      syncJob?.cancel()
-      syncJob = null
-      inactiveJob?.cancel()
-      inactiveJob = null
-    }
+    syncJob.replaceWith(null)
+    inactiveJob.replaceWith(null)
     update(Inactive)
   }
 
@@ -149,11 +144,18 @@ internal constructor(
   }
 
   private fun scheduleInactive() {
-    inactiveJob?.cancel()
-    inactiveJob = scope.launch {
-      delay(INACTIVE_DELAY)
-      update(Inactive)
-    }
+    val job =
+      scope.launch(start = LAZY) {
+        delay(INACTIVE_DELAY)
+        update(Inactive)
+      }
+    inactiveJob.replaceWith(job)
+  }
+
+  // The new job only starts once it's stored, so a concurrent call always sees it to cancel it
+  private fun MutableStateFlow<Job?>.replaceWith(job: Job?) {
+    getAndUpdate { job }?.cancel()
+    job?.start()
   }
 
   private companion object {

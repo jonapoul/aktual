@@ -2,6 +2,7 @@ package aktual.budget.payees.vm.list
 
 import aktual.budget.rules.domain.normalise
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

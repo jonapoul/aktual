@@ -2,6 +2,7 @@ package aktual.budget.reports.ui.choosetype
 
 import aktual.budget.model.WidgetType
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface ChooseReportTypeAction
 

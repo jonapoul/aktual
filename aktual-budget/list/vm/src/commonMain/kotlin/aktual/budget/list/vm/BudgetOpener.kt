@@ -13,6 +13,7 @@ import aktual.core.utils.UuidGenerator
 import aktual.di.RunLevelController
 import aktual.log
 import dev.zacsweers.metro.Inject
+import kotlin.jvm.JvmInline
 import kotlinx.coroutines.withContext
 import okio.Source
 

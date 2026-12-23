@@ -6,6 +6,7 @@ import aktual.budget.model.AccountId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.TransactionId
 import aktual.budget.model.WidgetId
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 internal sealed interface HomeAction

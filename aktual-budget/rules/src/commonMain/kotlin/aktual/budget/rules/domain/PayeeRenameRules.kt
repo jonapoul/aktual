@@ -3,6 +3,7 @@ package aktual.budget.rules.domain
 import aktual.budget.model.Condition
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleId
+import kotlin.jvm.JvmInline
 
 /**
  * updatePayeeRenameRule() in packages/loot-core/src/server/transactions/transaction-rules.ts. Adds

@@ -3,6 +3,7 @@ package aktual.budget.transactions.vm
 import aktual.budget.db.Accounts
 import aktual.budget.model.AccountGroup
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.datetime.YearMonth
 
 @Immutable

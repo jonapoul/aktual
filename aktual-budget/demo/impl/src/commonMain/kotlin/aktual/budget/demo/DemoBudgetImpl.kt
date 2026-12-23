@@ -12,6 +12,7 @@ import aktual.di.AppScope
 import aktual.di.BudgetGraph
 import aktual.di.RunLevelController
 import aktual.log
+import app.cash.sqldelight.db.use
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Inject

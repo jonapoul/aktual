@@ -2,6 +2,7 @@ package aktual.budget.payees.vm.list
 
 import aktual.budget.payees.domain.PayeeMerge
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface ListPayeesEvent {

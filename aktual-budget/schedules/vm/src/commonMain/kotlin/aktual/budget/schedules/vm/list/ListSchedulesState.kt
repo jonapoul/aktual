@@ -3,6 +3,7 @@ package aktual.budget.schedules.vm.list
 import aktual.budget.model.ScheduleSort
 import aktual.budget.schedules.domain.Schedule
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable sealed interface ListSchedulesState

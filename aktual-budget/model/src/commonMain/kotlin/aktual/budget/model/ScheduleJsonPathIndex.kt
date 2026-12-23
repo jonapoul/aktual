@@ -1,5 +1,7 @@
 package aktual.budget.model
 
+import kotlin.jvm.JvmInline
+
 @JvmInline
 value class ScheduleJsonPathIndex(private val value: String) : Comparable<ScheduleJsonPathIndex> {
   val index: Int

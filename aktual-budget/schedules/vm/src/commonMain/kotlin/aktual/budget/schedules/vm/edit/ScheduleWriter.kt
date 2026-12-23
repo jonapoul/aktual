@@ -25,6 +25,7 @@ import aktual.core.utils.Calendar
 import aktual.core.utils.UuidGenerator
 import aktual.log
 import dev.zacsweers.metro.Inject
+import kotlin.jvm.JvmName
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate

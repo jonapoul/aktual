@@ -7,6 +7,7 @@ import aktual.budget.rules.domain.RuleTransaction
 import aktual.budget.transactions.domain.RuleMatch
 import aktual.budget.transactions.domain.RuleMatches
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf

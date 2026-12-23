@@ -29,6 +29,7 @@ import okio.FileSystem
 import okio.Path
 import okio.Sink as OkioSink
 import okio.buffer
+import okio.use
 
 @ContributesBinding(ServerChosenScope::class)
 class SyncApiImpl(

@@ -1,5 +1,7 @@
 package aktual.budget.rules.vm.edit
 
+import kotlin.jvm.JvmInline
+
 sealed interface EditRuleEvent {
   data object DeletedRule : EditRuleEvent
 

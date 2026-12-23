@@ -16,6 +16,7 @@ import aktual.core.utils.runSuspendCatching
 import aktual.di.AppScope
 import aktual.log
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.use
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.withContext

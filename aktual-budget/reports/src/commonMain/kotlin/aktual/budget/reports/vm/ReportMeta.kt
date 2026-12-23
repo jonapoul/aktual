@@ -25,7 +25,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import org.intellij.lang.annotations.Language
 
 private const val TAG = "ReportMeta"
 
@@ -120,7 +119,7 @@ data class SummaryReportMeta(
   @SerialName("conditions") val conditions: List<Condition>? = null,
   @SerialName("conditionsOp") val conditionsOp: ConditionOp? = null,
   @SerialName("timeFrame") val timeFrame: TimeFrame? = null,
-  @SerialName("content") @Language("JSON") val content: String? = null,
+  @SerialName("content") val content: String? = null,
   @SerialName("fontSizeMode") val fontSizeMode: SummaryFontSizeMode? = null,
   @SerialName("staticFontSize") val staticFontSize: Double? = null,
 ) : ReportMeta

@@ -6,6 +6,7 @@ import aktual.budget.schedules.vm.edit.ScheduleAmount
 import aktual.budget.schedules.vm.edit.ScheduleAmountType
 import aktual.budget.schedules.vm.edit.ScheduleDate
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface EditScheduleAction
 

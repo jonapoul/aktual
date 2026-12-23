@@ -2,6 +2,7 @@ package aktual.budget.reports.vm.dashboard
 
 import aktual.budget.model.WidgetId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface ReportsDashboardEvent {

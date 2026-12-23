@@ -2,6 +2,8 @@
 
 package aktual.budget.model
 
+import kotlin.jvm.JvmInline
+
 // packages/loot-core/src/types/models/bank-sync.ts SYNC_PROVIDERS
 @JvmInline
 value class AccountSyncSource private constructor(val value: String) {

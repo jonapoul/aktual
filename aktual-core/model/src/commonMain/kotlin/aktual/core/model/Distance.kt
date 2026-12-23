@@ -1,6 +1,7 @@
 package aktual.core.model
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @JvmInline
 @Immutable

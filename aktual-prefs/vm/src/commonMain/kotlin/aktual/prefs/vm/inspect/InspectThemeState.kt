@@ -4,6 +4,7 @@ import aktual.core.model.ThemeId
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
+import kotlin.jvm.JvmInline
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 

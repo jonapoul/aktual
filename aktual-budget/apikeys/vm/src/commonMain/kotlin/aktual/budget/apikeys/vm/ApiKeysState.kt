@@ -3,6 +3,7 @@ package aktual.budget.apikeys.vm
 import aktual.api.model.apikeys.ApiKeyId
 import aktual.core.model.Token
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 

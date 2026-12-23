@@ -16,6 +16,7 @@ import aktual.budget.transactions.domain.TransactionFields
 import aktual.budget.transactions.vm.Transaction
 import aktual.core.model.Distance
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

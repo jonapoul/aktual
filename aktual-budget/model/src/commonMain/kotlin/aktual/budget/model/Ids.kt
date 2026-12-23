@@ -1,6 +1,7 @@
 package aktual.budget.model
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
 @JvmInline

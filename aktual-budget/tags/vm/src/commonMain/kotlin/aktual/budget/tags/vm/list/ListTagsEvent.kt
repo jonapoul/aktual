@@ -1,6 +1,7 @@
 package aktual.budget.tags.vm.list
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface ListTagsEvent {

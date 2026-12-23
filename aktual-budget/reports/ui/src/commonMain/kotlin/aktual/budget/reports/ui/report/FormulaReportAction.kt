@@ -2,6 +2,7 @@ package aktual.budget.reports.ui.report
 
 import aktual.budget.reports.vm.FormulaEdits
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 internal sealed interface FormulaReportAction {

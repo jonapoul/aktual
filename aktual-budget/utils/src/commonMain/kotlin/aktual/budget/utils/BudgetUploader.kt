@@ -1,5 +1,7 @@
 package aktual.budget.utils
 
+import kotlin.jvm.JvmInline
+
 /** Uploads the open budget to the server, so it syncs from then on. */
 fun interface BudgetUploader {
   /**

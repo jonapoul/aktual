@@ -1,6 +1,7 @@
 package aktual.budget.list.vm
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface ImportBudgetState {

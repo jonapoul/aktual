@@ -2,6 +2,7 @@ package aktual.budget.list.vm
 
 import aktual.budget.model.BudgetId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 // Ported from packages/loot-core/src/server/util/budget-name.ts
 

@@ -1,6 +1,7 @@
 package aktual.budget.payees.vm.edit
 
 import aktual.budget.model.PayeeLocationId
+import kotlin.jvm.JvmInline
 
 sealed interface EditPayeeEvent {
   data object FinishedSaving : EditPayeeEvent

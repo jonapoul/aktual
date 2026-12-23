@@ -2,6 +2,7 @@ package aktual.budget.rules.vm.list
 
 import aktual.budget.model.RuleId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface ListRulesEvent {

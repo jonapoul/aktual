@@ -29,12 +29,12 @@ data class Coordinates(val latitude: Double, val longitude: Double) {
 
 // Haversine, as upstream's calculateDistance
 fun Coordinates.distanceTo(other: Coordinates): Distance {
-  val deltaLatitude = Math.toRadians(other.latitude - latitude)
-  val deltaLongitude = Math.toRadians(other.longitude - longitude)
+  val deltaLatitude = (other.latitude - latitude).toRadians()
+  val deltaLongitude = (other.longitude - longitude).toRadians()
   val a =
     sin(deltaLatitude / 2) * sin(deltaLatitude / 2) +
-      cos(Math.toRadians(latitude)) *
-        cos(Math.toRadians(other.latitude)) *
+      cos(latitude.toRadians()) *
+        cos(other.latitude.toRadians()) *
         sin(deltaLongitude / 2) *
         sin(deltaLongitude / 2)
   return Distance(meters = 2 * Coordinates.EARTH_RADIUS_METERS * asin(sqrt(a.coerceAtMost(1.0))))

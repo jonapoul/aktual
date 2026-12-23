@@ -67,7 +67,7 @@ internal constructor(
 
         else if isNetworkError() -> "IO failure: $message"
 
-        else -> "Other error - ${javaClass.simpleName}: $message"
+        else -> "Other error - ${this::class.simpleName}: $message"
       }
     return LatestReleaseState.Failure(errorMessage)
   }

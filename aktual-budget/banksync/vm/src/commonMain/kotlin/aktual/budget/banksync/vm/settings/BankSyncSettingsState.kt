@@ -3,6 +3,7 @@ package aktual.budget.banksync.vm.settings
 import aktual.budget.banksync.domain.MappedField
 import aktual.budget.banksync.domain.TransactionDirection
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable

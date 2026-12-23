@@ -4,6 +4,7 @@ import aktual.budget.model.Budget
 import aktual.budget.model.BudgetUserWithAccess
 import aktual.core.model.UserId
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable
 sealed interface BudgetOwner {

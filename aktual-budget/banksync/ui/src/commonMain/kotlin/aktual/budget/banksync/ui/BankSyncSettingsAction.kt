@@ -4,6 +4,7 @@ import aktual.budget.banksync.domain.MappedField
 import aktual.budget.banksync.domain.TransactionDirection
 import aktual.budget.banksync.vm.settings.BankSyncToggle
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @Immutable internal sealed interface BankSyncSettingsAction
 

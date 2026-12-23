@@ -3,6 +3,7 @@ package aktual.budget.tags.ui.list
 import aktual.budget.model.TagId
 import aktual.budget.model.TagSort
 import aktual.budget.tags.vm.list.TagItem
+import kotlin.jvm.JvmInline
 
 internal sealed interface ListTagsAction
 

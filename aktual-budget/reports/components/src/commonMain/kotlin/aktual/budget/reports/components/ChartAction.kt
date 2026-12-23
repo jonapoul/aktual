@@ -6,6 +6,7 @@ import aktual.budget.reports.vm.CustomDrilldown
 import aktual.budget.reports.vm.SummaryChartType
 import aktual.budget.reports.vm.TextAlign
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 import kotlinx.datetime.LocalDate
 
 @Immutable

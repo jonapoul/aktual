@@ -127,6 +127,8 @@ KMP modules (`aktual.module.kotlin` and everything built on it) target both andr
 
 Platform implementations (`@ContributesBinding` classes needing `Context`, desktop file paths, window state) live in the non-KMP `aktual-core:android` (`aktual.module.android`) and `aktual-core:jvm` (`aktual.module.jvm`), which only the matching app module depends on. Android-only test helpers live in `aktual-test:android`.
 
+iOS support is in progress (issue 167), so keep JVM-only APIs out of `commonMain`, including ones that resolve without an import there today: import `kotlin.jvm.JvmInline`, `kotlin.jvm.JvmName`, `okio.use` and `app.cash.sqldelight.db.use` explicitly, and avoid `synchronized`, `String.format`, `Math`, `javaClass`, `toSortedMap` and `toBigDecimal`.
+
 Default new code to `commonMain`. Code that only needs JDK APIs (`java.text`, `java.math`, ...) goes in `jvmSharedMain`, which both targets compile. Reach for `androidMain` / `desktopMain` only when truly platform-specific.
 
 ## Gotchas
