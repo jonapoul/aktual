@@ -9,6 +9,7 @@ import aktual.gradle.dsl.commonConfigure
 import aktual.gradle.dsl.configure
 import aktual.gradle.dsl.jvmTestLibraries
 import aktual.gradle.dsl.kotlin
+import aktual.gradle.dsl.registerCompileIos
 import aktual.gradle.dsl.testLibraries
 import blueprint.core.get
 import blueprint.core.intProperty
@@ -37,10 +38,7 @@ class ModuleKotlin : ProjectPlugin {
       apply(ConventionTest::class)
     }
 
-    // Both iOS targets compile the same sources, so one is enough to check them. Works on Linux
-    tasks.register("compileIos") { t ->
-      t.dependsOn(tasks.matching { it.name in IOS_COMPILE_TASKS })
-    }
+    registerCompileIos()
 
     kotlin {
       applyDefaultHierarchyTemplate {
@@ -105,13 +103,9 @@ class ModuleKotlin : ProjectPlugin {
   }
 
   private companion object {
-    val IOS_COMPILE_TASKS = setOf("compileKotlinIosArm64", "compileTestKotlinIosArm64")
-
     // - readme: permanent, it only renders desktop screenshots
-    // - smoke: temporary, until there's an iOS app graph to test (issue 167)
     // - compose: until its helpers and the UI tests stop using Compose's JUnit4 rule, which has no
     //   iOS version
-    val JVM_ONLY_TEST_MODULES =
-      setOf(":aktual-test:compose", ":aktual-test:readme", ":aktual-test:smoke")
+    val JVM_ONLY_TEST_MODULES = setOf(":aktual-test:compose", ":aktual-test:readme")
   }
 }

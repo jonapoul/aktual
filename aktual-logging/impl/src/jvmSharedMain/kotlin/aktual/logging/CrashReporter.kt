@@ -1,33 +1,19 @@
 package aktual.logging
 
-import aktual.core.utils.TimeZoneProvider
 import aktual.log
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
-import kotlinx.datetime.toLocalDateTime
-import okio.FileSystem
-import okio.Path
 
 // Writes a report file for each uncaught exception, then hands over to the previous handler so the
 // app still crashes as normal
-class CrashReporter(
-  storage: LogStorage,
-  private val version: String,
-  private val platform: String,
-  private val clock: Clock = Clock.System,
-  private val timeZone: TimeZoneProvider = Default,
-  private val fileSystem: FileSystem = SYSTEM,
-) : Thread.UncaughtExceptionHandler {
-  private val directory = storage.crashDirectory()
+class CrashReporter(private val writer: CrashReportWriter) : Thread.UncaughtExceptionHandler {
   private var previous: Thread.UncaughtExceptionHandler? = null
   private val lastReported = AtomicReference<Throwable?>(null)
 
   fun install() {
     previous = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler(this)
-    thread(name = "CrashReporter", isDaemon = true) { prune() }
+    thread(name = "CrashReporter", isDaemon = true) { writer.prune() }
   }
 
   override fun uncaughtException(thread: Thread, throwable: Throwable) {
@@ -35,7 +21,7 @@ class CrashReporter(
     if (lastReported.getAndSet(throwable) !== throwable) {
       try {
         log.wtf(TAG, throwable) { "Uncaught exception on ${thread.name}" }
-        write(thread.name, throwable)
+        writer.write(thread.name, throwable)
       } catch (_: Exception) {
         // Nothing more we can do
       }
@@ -43,47 +29,7 @@ class CrashReporter(
     previous?.uncaughtException(thread, throwable)
   }
 
-  fun write(threadName: String, throwable: Throwable): Path {
-    val now = clock.now()
-    val file = CrashReportFormat.file(now)
-    val report =
-      CrashReport(
-        file = file,
-        time = now.toLocalDateTime(timeZone.get()),
-        version = version,
-        platform = platform,
-        thread = threadName,
-        stackTrace = throwable.stackTraceToString(),
-      )
-    fileSystem.createDirectories(directory)
-    val path = directory / file.name
-    fileSystem.write(path) { writeUtf8(CrashReportFormat.format(report)) }
-    return path
-  }
-
-  // Drops reports older than MAX_AGE, and the oldest ones past MAX_COUNT
-  fun prune() {
-    try {
-      if (fileSystem.exists(directory)) {
-        val cutoff = clock.now() - MAX_AGE
-        fileSystem
-          .list(directory)
-          .asSequence()
-          .mapNotNull { path ->
-            CrashReportFormat.parseFileName(path.name)?.let { time -> path to time }
-          }
-          .sortedByDescending { [_, time] -> time }
-          .filterIndexed { index, [_, time] -> index >= MAX_COUNT || time < cutoff }
-          .forEach { [path, _] -> fileSystem.delete(path) }
-      }
-    } catch (e: Exception) {
-      log.w(TAG, e) { "Failed pruning crash reports" }
-    }
-  }
-
-  companion object {
-    val MAX_AGE = 30.days
-    const val MAX_COUNT = 50
-    private const val TAG = "CrashReporter"
+  private companion object {
+    const val TAG = "CrashReporter"
   }
 }

@@ -11,6 +11,10 @@ kotlin {
     implementation(project(":aktual-logging"))
   }
 
+  sourceSets.named("iosMain") {
+    dependencies { implementation(libs.ktor.darwin) }
+  }
+
   sourceSets.named("jvmSharedMain") {
     dependencies { implementation(libs.okhttp) }
   }

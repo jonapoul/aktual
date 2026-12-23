@@ -10,7 +10,6 @@ import blueprint.core.libs
 import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.desktopMainDependencies
 import org.gradle.kotlin.dsl.invoke
 import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.compose.ComposePlugin
@@ -57,10 +56,15 @@ class ConventionCompose : ProjectPlugin {
 
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
       kotlin {
-        desktopMainDependencies {
-          implementation(libs["compose.foundation"])
-          implementation(libs["compose.ui"])
-        }
+        // iOS-only modules have no desktop target
+        sourceSets
+          .matching { it.name == "desktopMain" }
+          .configureEach { ss ->
+            ss.dependencies {
+              implementation(libs["compose.foundation"])
+              implementation(libs["compose.ui"])
+            }
+          }
       }
     }
   }

@@ -124,6 +124,7 @@ atlas {
     hasPluginId("Kotlin", "aktual.module.kotlin", "#160185") // indigo
     pathContains("App", ":aktual-app:", "#7a0101") // red
     hasPluginId("Android", "aktual.module.android", "#0a8501") // violet
+    hasPluginId("iOS", "aktual.module.ios", "#5c5c5c") // grey
     hasPluginId("JVM", "aktual.module.jvm", "#2f015c") // violet
     other(color = "#808080") // grey
   }
@@ -181,6 +182,7 @@ include(
   ":aktual-app:android",
   ":aktual-app:desktop",
   ":aktual-app:di",
+  ":aktual-app:ios",
   ":aktual-app:nav",
   ":aktual-app:ui-app",
   ":aktual-app:ui-budget",
@@ -247,6 +249,7 @@ include(
   ":aktual-budget:utils",
   ":aktual-core:android",
   ":aktual-core:icons",
+  ":aktual-core:ios",
   ":aktual-core:jvm",
   ":aktual-core:l10n",
   ":aktual-core:model",

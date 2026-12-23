@@ -2,6 +2,7 @@ package aktual.app.android
 
 import aktual.log
 import aktual.logging.AktualAndroidLogcatLogger
+import aktual.logging.CrashReportWriter
 import aktual.logging.CrashReporter
 import aktual.logging.KermitFileLogger
 import aktual.logging.LogPriority
@@ -44,9 +45,11 @@ class AktualApplication : Application(), MetroApplication {
 
     val buildConfig = graph.buildConfig
     CrashReporter(
-        storage = logStorage,
-        version = "${buildConfig.versionName} (${buildConfig.gitHash})",
-        platform = "Android $RELEASE (API $SDK_INT), $MANUFACTURER $MODEL",
+        CrashReportWriter(
+          storage = logStorage,
+          version = "${buildConfig.versionName} (${buildConfig.gitHash})",
+          platform = "Android $RELEASE (API $SDK_INT), $MANUFACTURER $MODEL",
+        ),
       )
       .install()
 

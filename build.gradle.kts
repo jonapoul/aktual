@@ -165,6 +165,7 @@ dependencyAnalysis {
         ":aktual-app:android",
         ":aktual-app:desktop",
         ":aktual-app:di",
+        ":aktual-app:ios",
         ":aktual-app:ui-app",
         ":aktual-app:ui-budget",
       )

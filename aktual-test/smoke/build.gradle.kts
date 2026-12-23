@@ -62,6 +62,13 @@ kotlin {
     implementation(project(":aktual-core:jvm"))
   }
 
+  sourceSets.named("iosTest") {
+    dependencies {
+      implementation(project(":aktual-app:ios"))
+      implementation(project(":aktual-core:ios"))
+    }
+  }
+
   androidHostTestDependencies {
     implementation(libs.metrox.android)
     implementation(project(":aktual-app:android"))

@@ -95,6 +95,7 @@ class ConventionDetekt : ProjectPlugin {
       taskName.contains("release", ignoreCase = true) -> false
       // Detekt has no type-resolution tasks for native compilations
       taskName == "detektIosMainSourceSet" -> file("src/iosMain").exists()
+      taskName == "detektIosTestSourceSet" -> file("src/iosTest").exists()
       taskName.endsWith("SourceSet") -> false
       androidSourceSet != null -> file("src/$androidSourceSet").exists()
       else -> true

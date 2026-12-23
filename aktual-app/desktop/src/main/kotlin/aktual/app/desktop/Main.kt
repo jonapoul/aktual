@@ -6,6 +6,7 @@ import aktual.core.isAotTrainingRun
 import aktual.core.l10n.Strings
 import aktual.core.ui.LoadingScreenIfNull
 import aktual.log
+import aktual.logging.CrashReportWriter
 import aktual.logging.CrashReporter
 import aktual.logging.KermitFileLogger
 import aktual.logging.LogPriority
@@ -60,10 +61,12 @@ fun main() {
 
   val buildConfig = graph.buildConfig
   CrashReporter(
-      storage = logStorage,
-      version = "${buildConfig.versionName} (${buildConfig.gitHash})",
-      platform = desktopPlatform(),
-      clock = graph.clock,
+      CrashReportWriter(
+        storage = logStorage,
+        version = "${buildConfig.versionName} (${buildConfig.gitHash})",
+        platform = desktopPlatform(),
+        clock = graph.clock,
+      ),
     )
     .install()
 

@@ -10,6 +10,7 @@ Catches DI wiring breakages at compile/test time rather than at runtime. Each te
 
 - `ViewModelSmokeTest` (commonTest) - abstract base with all shared VM tests. Uses Burst's `@InterceptTest` for `TemporaryFolder` lifecycle.
 - `JvmViewModelSmokeTest` (desktopTest) - desktop target, creates `TestJvmAppGraph`.
+- `IosViewModelSmokeTest` (iosTest) - iOS targets, creates `TestIosAppGraph`. Compiling it checks the graph on Linux, running it needs macOS.
 - `AndroidViewModelSmokeTest` (androidHostTest) - android target via Robolectric, creates `TestAndroidAppGraph`.
 - `TestContainer` - `@BindingContainer` providing test-specific bindings (e.g. `BudgetFiles` with a temp directory).
 - `TestAppGraph` - common interface extending `AppGraph`, exposing `RunLevelController`, `RunLevelState`, `DemoBudget` and `BudgetFiles`.
