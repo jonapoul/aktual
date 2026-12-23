@@ -42,7 +42,7 @@ class ModuleKotlin : ProjectPlugin {
 
     // Both iOS targets compile the same sources, so one is enough to check them. Works on Linux
     tasks.register("compileIos") { t ->
-      t.dependsOn(provider { tasks.names.filter { it == "compileKotlinIosArm64" } })
+      t.dependsOn(tasks.matching { it.name == "compileKotlinIosArm64" })
     }
 
     kotlin {
