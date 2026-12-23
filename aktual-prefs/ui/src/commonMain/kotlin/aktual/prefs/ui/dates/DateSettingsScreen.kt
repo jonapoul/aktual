@@ -12,6 +12,7 @@ import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.formatter
 import aktual.core.ui.tabular
+import aktual.prefs.components.label
 import aktual.prefs.ui.ListPreferenceItem
 import aktual.prefs.ui.PreviewOptionGroup
 import aktual.prefs.ui.PreviewSettingsScaffold

@@ -18,6 +18,7 @@ import aktual.budget.banksync.vm.link.LinkBankAccountViewModel
 import aktual.budget.banksync.vm.settings.BankSyncSettingsViewModel
 import aktual.budget.budgeting.vm.BudgetViewModel
 import aktual.budget.home.vm.HomeViewModel
+import aktual.budget.list.vm.CreateBudgetViewModel
 import aktual.budget.list.vm.ListBudgetsViewModel
 import aktual.budget.navrail.vm.BudgetNavRailViewModel
 import aktual.budget.navrail.vm.ExportBudgetViewModel
@@ -180,6 +181,8 @@ abstract class ViewModelSmokeTest<G : TestAppGraph> {
     }
 
   @Test fun budgetList() = testVm<ListBudgetsViewModel>()
+
+  @Test fun createBudget() = testVm<CreateBudgetViewModel>()
 
   @Test fun budgetNavRail() = testVm<BudgetNavRailViewModel>()
 

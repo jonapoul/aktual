@@ -106,9 +106,6 @@ internal constructor(
   private val mutableImportState = MutableStateFlow<ImportBudgetState>(Idle)
   val importState: StateFlow<ImportBudgetState> = mutableImportState.asStateFlow()
 
-  private val mutableCreateState = MutableStateFlow<CreateBudgetState>(Idle)
-  val createState: StateFlow<CreateBudgetState> = mutableCreateState.asStateFlow()
-
   private var lastUserFiles: List<UserFile>? = null
 
   init {
@@ -214,35 +211,6 @@ internal constructor(
       InvalidMetaFile -> BadMetadata
       is OtherFailure -> Unknown
     }
-
-  /** Creates a new budget, then opens it. */
-  fun createBudget(name: String, syncWithServer: Boolean) {
-    if (mutableCreateState.value is Creating) return
-    mutableCreateState.update { Creating }
-    viewModelScope.launch {
-      when (val result = opener.create(name, syncWithServer)) {
-        Failed -> mutableCreateState.update { Failed }
-        is UploadFailed ->
-          mutableCreateState.update { CreateBudgetState.UploadFailed(result.id, result.failure) }
-        is Created -> {
-          mutableCreateState.update { Idle }
-          navToBudget(result.id)
-        }
-      }
-    }
-  }
-
-  // After a failed upload, the budget is already open
-  fun openCreatedBudget() {
-    val state = mutableCreateState.value as? UploadFailed ?: return
-    mutableCreateState.update { Idle }
-    viewModelScope.launch { navToBudget(state.id) }
-  }
-
-  // Leaves a running creation alone, so reopening the dialog shows its progress
-  fun clearCreateFailure() = mutableCreateState.update {
-    if (it is Failed) Idle else it
-  }
 
   fun logOut() = clearToken(LogOut)
 

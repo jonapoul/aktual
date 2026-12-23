@@ -10,3 +10,10 @@ class ListBudgetsNavigator(private val stack: NavStack<NavKey>) {
 }
 
 @Serializable data object ListBudgetsNavRoute : NavKey
+
+@Immutable
+class CreateBudgetNavigator(private val stack: NavStack<NavKey>) {
+  operator fun invoke() = stack.push(CreateBudgetNavRoute)
+}
+
+@Serializable data object CreateBudgetNavRoute : NavKey

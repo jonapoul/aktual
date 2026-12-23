@@ -7,6 +7,7 @@ import aktual.budget.encryption.EncryptResult
 import aktual.budget.encryption.FileEncrypter
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.model.SyncResponse
 import aktual.budget.utils.BudgetExport
 import aktual.budget.utils.BudgetFiles
@@ -49,7 +50,7 @@ class BudgetUploaderTest {
   fun `Upload a new budget and save its cloud IDs`() = runTest {
     val prefs = TestBudgetLocalPreferences(DbMetadata(budgetName = "Household"))
 
-    val result = uploader(prefs).upload()
+    val result = uploader(prefs).upload(isStartingToSync = false)
 
     assertThat(result).isEqualTo(Success)
     assertThat(api.uploads).containsExactly(Upload(CLOUD_ID, "Household", null, ZIP))
@@ -74,7 +75,7 @@ class BudgetUploaderTest {
         DbMetadata(budgetName = "Household", cloudFileId = existing, groupId = "old-group"),
       )
 
-    uploader(prefs).upload()
+    uploader(prefs).upload(isStartingToSync = false)
 
     assertThat(api.uploads).containsExactly(Upload(existing, "Household", "old-group", ZIP))
   }
@@ -84,7 +85,7 @@ class BudgetUploaderTest {
     val prefs = TestBudgetLocalPreferences(DbMetadata(budgetName = "Household"))
     api.failure = UploadRejectedException(Unauthorized)
 
-    val result = uploader(prefs).upload()
+    val result = uploader(prefs).upload(isStartingToSync = false)
 
     assertThat(result).isEqualTo(UploadResult.Rejected("unauthorized"))
     assertThat(prefs.value).isEqualTo(DbMetadata(budgetName = "Household"))
@@ -92,9 +93,48 @@ class BudgetUploaderTest {
     assertThat(zipPath()).doesNotExistOn(files.fileSystem)
   }
 
+  // Ported from upstream's packages/loot-core/src/server/main.test.ts (actualbudget/actual#9976)
+  @Test
+  fun `Only upload a budget kept on this device once asked to start syncing`() = runTest {
+    val prefs =
+      TestBudgetLocalPreferences(DbMetadata(budgetName = "Household").set(IsLocalOnly, true))
+
+    assertThat(uploader(prefs).upload(isStartingToSync = false)).isEqualTo(LocalOnly)
+    assertThat(api.uploads).isEmpty()
+    assertThat(prefs[IsLocalOnly]).isEqualTo(true)
+
+    assertThat(uploader(prefs).upload(isStartingToSync = true)).isEqualTo(Success)
+    assertThat(api.uploads).containsExactly(Upload(CLOUD_ID, "Household", null, ZIP))
+    assertThat(prefs[IsLocalOnly]).isEqualTo(false)
+    assertThat(sync.scheduled).isEqualTo(1)
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/main.test.ts (actualbudget/actual#9976)
+  @Test
+  fun `Budgets stay on this device when their first upload fails`() = runTest {
+    val prefs = TestBudgetLocalPreferences(DbMetadata().set(IsLocalOnly, true))
+    api.failure = UploadRejectedException(Unauthorized)
+
+    val result = uploader(prefs).upload(isStartingToSync = true)
+
+    assertThat(result).isEqualTo(UploadResult.Rejected("unauthorized"))
+    assertThat(prefs[IsLocalOnly]).isEqualTo(true)
+    assertThat(sync.scheduled).isEqualTo(0)
+  }
+
+  @Test
+  fun `Budgets already on the server upload whatever was chosen before`() = runTest {
+    val metadata = DbMetadata(cloudFileId = CLOUD_ID).set(IsLocalOnly, true)
+
+    val result = uploader(TestBudgetLocalPreferences(metadata)).upload(isStartingToSync = false)
+
+    assertThat(result).isEqualTo(Success)
+  }
+
   @Test
   fun `No server`() = runTest {
-    val result = uploader(TestBudgetLocalPreferences(), server = None).upload()
+    val result =
+      uploader(TestBudgetLocalPreferences(), server = None).upload(isStartingToSync = false)
 
     assertThat(result).isEqualTo(NoServer)
     assertThat(api.uploads).isEmpty()
@@ -105,7 +145,7 @@ class BudgetUploaderTest {
     val prefs =
       TestBudgetLocalPreferences(DbMetadata(budgetName = "Household", encryptKeyId = "key"))
 
-    val result = uploader(prefs).upload()
+    val result = uploader(prefs).upload(isStartingToSync = false)
 
     assertThat(result).isEqualTo(Success)
     assertThat(api.uploads).containsExactly(Upload(CLOUD_ID, "Household", null, ENCRYPTED))
@@ -118,7 +158,9 @@ class BudgetUploaderTest {
   fun `Encrypted budgets need the key`() = runTest {
     val prefs = TestBudgetLocalPreferences(DbMetadata(encryptKeyId = "key"))
 
-    val result = uploader(prefs, encrypter = { _, _, _ -> EncryptResult.MissingKey }).upload()
+    val result =
+      uploader(prefs, encrypter = { _, _, _ -> EncryptResult.MissingKey })
+        .upload(isStartingToSync = false)
 
     assertThat(result).isEqualTo(MissingKey)
     assertThat(api.uploads).isEmpty()
@@ -130,7 +172,7 @@ class BudgetUploaderTest {
     val prefs = TestBudgetLocalPreferences(DbMetadata(encryptKeyId = "key"))
     val encrypter = FileEncrypter { _, _, _ -> EncryptResult.OtherFailure("broken") }
 
-    val result = uploader(prefs, encrypter = encrypter).upload()
+    val result = uploader(prefs, encrypter = encrypter).upload(isStartingToSync = false)
 
     assertThat(result).isEqualTo(EncryptFailed)
     assertThat(api.uploads).isEmpty()

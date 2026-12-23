@@ -2,6 +2,7 @@ package aktual.budget.list.vm
 
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
 import aktual.budget.utils.ImportResult
@@ -66,11 +67,12 @@ class ZipBudgetImporterTest {
 
     val CLOUD_METADATA =
       DbMetadata(
-        budgetName = "Budget",
-        cloudFileId = BudgetId("cloud-id"),
-        groupId = "group",
-        id = "old-id",
-        encryptKeyId = "key",
-      )
+          budgetName = "Budget",
+          cloudFileId = BudgetId("cloud-id"),
+          groupId = "group",
+          id = "old-id",
+          encryptKeyId = "key",
+        )
+        .set(IsLocalOnly, true)
   }
 }

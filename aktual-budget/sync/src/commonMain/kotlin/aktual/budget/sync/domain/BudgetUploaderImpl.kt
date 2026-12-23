@@ -9,6 +9,7 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
 import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.utils.BudgetExporter
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetLocalPreferences
@@ -46,10 +47,11 @@ internal constructor(
   private val calendar: Calendar,
   private val contexts: CoroutineContexts,
 ) : BudgetUploader {
-  override suspend fun upload(): UploadResult {
+  override suspend fun upload(isStartingToSync: Boolean): UploadResult {
+    val metadata = preferences.value
+    if (metadata.isKeptOnDevice() && !isStartingToSync) return LocalOnly
     if (server !is Remote) return NoServer
 
-    val metadata = preferences.value
     val keyId = metadata[EncryptKeyId]?.let(::KeyId)
     val cloudFileId = metadata[CloudFileId] ?: uuids(::BudgetId)
     val tempFiles = mutableListOf<Path>()
@@ -111,6 +113,7 @@ internal constructor(
         .set(CloudFileId, cloudFileId)
         .set(GroupId, groupId)
         .set(LastUploaded, calendar.today())
+        .clearLocalOnly()
     }
     log.i { "Uploaded as $cloudFileId" }
 
@@ -118,6 +121,16 @@ internal constructor(
     sync.schedule()
     return Success
   }
+
+  // Ported from upstream's packages/loot-core/src/server/cloud-storage.ts
+  // (actualbudget/actual#9976). A budget that has reached the server since is synced like any other
+  private fun DbMetadata.isKeptOnDevice(): Boolean =
+    this[IsLocalOnly] == true && this[CloudFileId] == null
+
+  // The choice goes once it's on the server, so it doesn't come back if the budget loses its place
+  // there
+  private fun DbMetadata.clearLocalOnly(): DbMetadata =
+    if (IsLocalOnly in this) set(IsLocalOnly, false) else this
 
   private fun Meta.toApi() =
     EncryptMeta(keyId = keyId, algorithm = algorithm, iv = iv, authTag = authTag)

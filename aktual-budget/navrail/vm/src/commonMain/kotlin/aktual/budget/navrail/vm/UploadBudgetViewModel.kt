@@ -37,7 +37,7 @@ internal constructor(
     mutableState.update { Uploading }
     viewModelScope.launch {
       val newState =
-        when (val result = uploader.upload()) {
+        when (val result = uploader.upload(isStartingToSync = true)) {
           Success -> UploadBudgetState.Done
           is Failure -> UploadBudgetState.Failed(result)
         }

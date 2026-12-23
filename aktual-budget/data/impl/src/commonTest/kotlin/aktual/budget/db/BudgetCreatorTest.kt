@@ -1,8 +1,12 @@
 package aktual.budget.db
 
+import aktual.budget.db.dao.PreferencesDao
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
+import aktual.budget.model.SyncedPrefKey
 import aktual.budget.utils.BudgetFiles
+import aktual.budget.utils.BudgetSetup
 import aktual.core.utils.UuidGenerator
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestCoroutineContexts
@@ -38,7 +42,7 @@ class BudgetCreatorTest {
 
   @Test
   fun `Write metadata without a cloud file ID`() = runTest {
-    val metadata = creator()(BUDGET_ID, "My Finances")
+    val metadata = creator()(BUDGET_ID, BudgetSetup("My Finances"))
 
     val expected = DbMetadata(id = BUDGET_ID.value, budgetName = "My Finances")
     assertThat(metadata).isEqualTo(expected)
@@ -47,7 +51,7 @@ class BudgetCreatorTest {
 
   @Test
   fun `Seed the database like upstream's new budgets`() = runTest {
-    creator()(BUDGET_ID, "My Finances")
+    creator()(BUDGET_ID, BudgetSetup("My Finances"))
 
     openDatabase { driver, db ->
       val groups = db.categoryGroupsQueries.getAllNames().awaitAsList().map { it.name }
@@ -64,13 +68,51 @@ class BudgetCreatorTest {
     }
   }
 
+  // Ported from upstream's packages/loot-core/src/server/main.test.ts (actualbudget/actual#9976)
+  @Test
+  fun `Start with the given preferences, with nothing queued to sync`() = runTest {
+    val setup =
+      BudgetSetup(
+        name = "Household",
+        budgetType = Tracking,
+        numberFormat = DotComma,
+        hideFraction = true,
+        dateFormat = DdMmYyyy,
+        firstDayOfWeek = Monday,
+      )
+    creator()(BUDGET_ID, setup)
+
+    openDatabase { driver, db ->
+      val expected =
+        mapOf(
+          SyncedPrefKey.Global.BudgetType to "tracking",
+          SyncedPrefKey.Global.NumberFormat to "dot-comma",
+          SyncedPrefKey.Global.HideFraction to "true",
+          SyncedPrefKey.Global.DateFormat to "dd/MM/yyyy",
+          SyncedPrefKey.Global.FirstDayOfWeekIdx to "1",
+        )
+      val dao = PreferencesDao(db, TestCoroutineContexts(EmptyCoroutineContext))
+      assertThat(expected.mapValues { [key] -> dao[key] }).isEqualTo(expected)
+      assertThat(driver.count("messages_crdt")).isEqualTo(0L)
+    }
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/main.test.ts (actualbudget/actual#9976)
+  @Test
+  fun `Remember when a budget should stay on this device`() = runTest {
+    val metadata = creator()(BUDGET_ID, BudgetSetup("Household", isLocalOnly = true))
+
+    assertThat(metadata?.get(IsLocalOnly)).isEqualTo(true)
+    assertThat(files.readMetadata(BUDGET_ID, server = null)).isEqualTo(metadata)
+  }
+
   @Test
   fun `Give the clock a random node`() = runTest {
     // The clock takes the first UUID
     val uuids = UuidGenerator {
       if (nextId++ == 0) "01234567-89ab-cdef-0123-456789abcdef" else "id-$nextId"
     }
-    creator(uuids)(BUDGET_ID, "My Finances")
+    creator(uuids)(BUDGET_ID, BudgetSetup("My Finances"))
 
     openDatabase { _, db ->
       val clock = db.messagesClockQueries.getFirst().awaitAsOneOrNull()?.clock
@@ -91,7 +133,7 @@ class BudgetCreatorTest {
       )
     files.directory(BUDGET_ID, server = null, mkdirs = true)
 
-    val metadata = creator(BUDGET_ID, "My Finances")
+    val metadata = creator(BUDGET_ID, BudgetSetup("My Finances"))
 
     assertThat(metadata).isNull()
     assertThat(files.directory(BUDGET_ID, server = null)).doesNotExistOn(files.fileSystem)
