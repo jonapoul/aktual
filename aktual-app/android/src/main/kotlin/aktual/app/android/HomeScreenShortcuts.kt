@@ -49,7 +49,7 @@ internal constructor(
 
   private suspend fun shortcutInfo(shortcut: BudgetShortcut): ShortcutInfoCompat {
     val intent = Intent(Intent.ACTION_VIEW, shortcut.uri(), context, AktualActivity::class.java)
-    return ShortcutInfoCompat.Builder(context, shortcut.path())
+    return ShortcutInfoCompat.Builder(context, shortcut.id())
       .setShortLabel(strings[shortcut.label()])
       .setIcon(IconCompat.createWithResource(context, shortcut.icon()))
       .setIntent(intent)
@@ -60,7 +60,16 @@ internal constructor(
 
 private fun BudgetShortcut.uri(): Uri = Uri.parse("actualbudget://shortcut/${path()}")
 
-// Launchers remember pinned shortcuts by these, so don't change them
+// Launchers remember pinned shortcuts by these, so don't change them. Some launchers ignore the
+// rank and show shortcuts as Android lists them, by descending hash code of the ID, so these are
+// picked to sort the same way
+private fun BudgetShortcut.id(): String =
+  when (this) {
+    AddTransaction -> "new-transaction"
+    Reports -> "reports"
+    Accounts -> "accounts"
+  }
+
 private fun BudgetShortcut.path(): String =
   when (this) {
     AddTransaction -> "transactions/new"

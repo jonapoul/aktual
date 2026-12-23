@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** A screen in the open budget that can be opened from outside the app. */
+/** A screen in the open budget that can be opened from outside the app, in the order shown. */
 enum class BudgetShortcut(val route: BudgetNavKey) {
   AddTransaction(CreateTransactionNavRoute()),
-  Accounts(ManageAccountsNavRoute),
   Reports(ReportsListNavRoute),
+  Accounts(ManageAccountsNavRoute),
 }
 
 /** The shortcut the user has picked but that isn't open yet, such as while the app is locked. */

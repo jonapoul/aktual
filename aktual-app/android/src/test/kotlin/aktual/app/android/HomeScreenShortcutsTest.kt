@@ -39,7 +39,10 @@ class HomeScreenShortcutsTest {
     shortcuts.publish()
 
     val published = ShortcutManagerCompat.getDynamicShortcuts(context).sortedBy { it.rank }
-    assertThat(published.map { it.id }).containsExactly("transactions/new", "accounts", "reports")
+    val ids = published.map { it.id }
+    assertThat(ids).containsExactly("new-transaction", "reports", "accounts")
+    // For launchers that ignore the rank
+    assertThat(ids.sortedByDescending { it.hashCode() }).isEqualTo(ids)
 
     val requested = published.map { info ->
       shortcuts.onIntent(info.intent)
@@ -48,8 +51,8 @@ class HomeScreenShortcutsTest {
     assertThat(requested)
       .containsExactly(
         BudgetShortcut.AddTransaction,
-        BudgetShortcut.Accounts,
         BudgetShortcut.Reports,
+        BudgetShortcut.Accounts,
       )
   }
 

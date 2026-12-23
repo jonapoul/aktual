@@ -1,9 +1,6 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-  android:width="24dp"
-  android:height="24dp"
-  android:viewportWidth="24"
-  android:viewportHeight="24">
-  <path
-    android:fillColor="#7b2ff7"
-    android:pathData="M4,4h16a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H4a2,2 0,0 1,-2 -2V6a2,2 0,0 1,2 -2zM4,6v3h16V6zM4,12v6h16v-6zM6,14h5v2H6z" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@drawable/ic_launcher_background_violet" />
+  <foreground android:drawable="@drawable/shortcut_accounts_foreground" />
+  <monochrome android:drawable="@drawable/shortcut_accounts_foreground" />
+</adaptive-icon>
