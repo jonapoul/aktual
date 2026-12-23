@@ -7,6 +7,7 @@ import aktual.budget.model.Timestamp
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.ImportResult
 import aktual.core.model.ServerUrl
+import aktual.core.model.base64
 import aktual.test.CoTemporaryFolder
 import aktual.test.RESOURCES_DIR
 import aktual.test.TestCoroutineContexts
@@ -91,6 +92,26 @@ class BudgetImporterTest {
     assertThat(result).isEqualTo(ImportResult.Success(DbMetadata(budgetName = "A")))
   }
 
+  // Has a directory entry, an uncompressed entry, a compressed one and a comment at the end
+  @Test
+  fun `Import a zip made by another tool`() = runTest {
+    val zip = root / "python.zip"
+    fileSystem.write(zip) { write(PYTHON_ZIP.base64()) }
+
+    val result = importer(BUDGET_ID, zip, server = null) { it }
+
+    assertThat(result).isEqualTo(ImportResult.Success(DbMetadata(budgetName = "A")))
+    val dbPath = budgetFiles.database(BUDGET_ID, server = null)
+    assertThat(fileSystem.read(dbPath) { readUtf8() }).isEqualTo("db".repeat(40))
+  }
+
+  @Test
+  fun `Fail on a missing file`() = runTest {
+    val result = importer(BUDGET_ID, root / "missing.zip", server = null) { it }
+
+    assertThat(result).isInstanceOf<ImportResult.OtherFailure>()
+  }
+
   @Test
   fun `Ignore unknown metadata keys`() = runTest {
     val zip = root / "extra-keys.zip"
@@ -153,6 +174,16 @@ class BudgetImporterTest {
   private companion object {
     val BUDGET_ID = BudgetId("cf2b43ee-8067-48ed-ab5b-4e4e5531056e")
     val SERVER_URL = ServerUrl(Https, "test.server.com")
+
+    // Made with Python's zipfile module
+    const val PYTHON_ZIP =
+      "UEsDBBQAAAAAAIMYIlwAAAAAAAAAAAAAAAAHAAAAQnVkZ2V0L1BLAwQUAAAAAACDGCJc7RthMBIAAAAS" +
+        "AAAAFAAAAEJ1ZGdldC9tZXRhZGF0YS5qc29ueyJidWRnZXROYW1lIjoiQSJ9UEsDBBQAAAAIAIMYIlyI" +
+        "ENT1BwAAAFAAAAAQAAAAQnVkZ2V0L2RiLnNxbGl0ZUtJSqEqBABQSwECFAMUAAAAAACDGCJcAAAAAAAA" +
+        "AAAAAAAABwAAAAAAAAAAAAAAgAEAAAAAQnVkZ2V0L1BLAQIUAxQAAAAAAIMYIlztG2EwEgAAABIAAAAU" +
+        "AAAAAAAAAAAAAACAASUAAABCdWRnZXQvbWV0YWRhdGEuanNvblBLAQIUAxQAAAAIAIMYIlyIENT1BwAA" +
+        "AFAAAAAQAAAAAAAAAAAAAACAAWkAAABCdWRnZXQvZGIuc3FsaXRlUEsFBgAAAAADAAMAtQAAAJ4AAAAC" +
+        "AGhp"
 
     // Contents of valid.zip's metadata.json
     val DB_METADATA =

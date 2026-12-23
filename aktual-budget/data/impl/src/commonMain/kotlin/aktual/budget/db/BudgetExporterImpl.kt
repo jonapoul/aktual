@@ -15,12 +15,11 @@ import aktual.di.BudgetScope
 import app.cash.sqldelight.db.SqlDriver
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okio.Buffer
 import okio.Path
-import okio.buffer
+import okio.use
 
 /** Adapted from packages/loot-core/src/server/cloud-storage.ts exportBuffer() */
 @Inject
@@ -65,15 +64,11 @@ internal constructor(
 
   private fun writeZip(zip: Path, snapshot: Path, metadata: DbMetadata) {
     val json = Json.encodeToString(DbMetadata.serializer(), metadata)
-    fileSystem.sink(zip).buffer().outputStream().use { output ->
-      ZipOutputStream(output).use { zos ->
-        zos.putNextEntry(ZipEntry(DB_ENTRY))
-        fileSystem.source(snapshot).buffer().inputStream().use { input -> input.copyTo(zos) }
-        zos.closeEntry()
-
-        zos.putNextEntry(ZipEntry(METADATA_ENTRY))
-        zos.write(json.encodeToByteArray())
-        zos.closeEntry()
+    fileSystem.write(zip) {
+      with(ZipWriter(sink = this, modified = calendar.now())) {
+        fileSystem.source(snapshot).use { write(DB_ENTRY, it) }
+        write(METADATA_ENTRY, Buffer().writeUtf8(json))
+        finish()
       }
     }
   }

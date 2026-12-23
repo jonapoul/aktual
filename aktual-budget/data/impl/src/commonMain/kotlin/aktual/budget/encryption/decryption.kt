@@ -8,13 +8,9 @@ import aktual.core.utils.requireMessage
 import aktual.di.AppScope
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
-import javax.crypto.Cipher
-import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import okio.Buffer
-import okio.CipherSource
 import okio.Path
 import okio.Sink
 import okio.Source
@@ -102,21 +98,9 @@ internal fun decryptToSink(
   source: Source,
   sink: Sink,
 ) {
-  val cipherTransformation =
-    if (algorithm.lowercase() == EXPECTED_ALGORITHM) {
-      AES_GCM_CIPHER_TRANSFORMATION
-    } else {
-      throw UnknownAlgorithmException(algorithm)
-    }
+  if (algorithm.lowercase() != EXPECTED_ALGORITHM) throw UnknownAlgorithmException(algorithm)
 
-  val cipher = Cipher.getInstance(cipherTransformation)
-  val keySpec = SecretKeySpec(key, CIPHER_ALGORITHM)
-  val gcmSpec = GCMParameterSpec(AUTH_TAG_LENGTH, iv)
-  cipher.init(Cipher.DECRYPT_MODE, keySpec, gcmSpec)
-
-  val taggedSource = source + Buffer().apply { write(authTag) }
-
-  CipherSource(taggedSource.buffer(), cipher).buffer().use { src ->
-    sink.buffer().use { s -> s.writeAll(src) }
-  }
+  val ciphertext = source.buffer().use { it.readByteArray() }
+  val plaintext = aesGcmDecrypt(key, iv, ciphertext + authTag)
+  sink.buffer().use { it.write(plaintext) }
 }

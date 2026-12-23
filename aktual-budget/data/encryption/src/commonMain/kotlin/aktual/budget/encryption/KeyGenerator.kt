@@ -4,26 +4,19 @@ import aktual.core.model.Key
 import aktual.core.model.KeyDerivationAlgorithm
 import aktual.core.model.KeyDerivationAlgorithm.Companion.Pbkdf2Sha512
 import aktual.core.model.Password
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
-import javax.crypto.spec.SecretKeySpec
-import kotlin.text.Charsets.UTF_8
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 
 // Ref packages/loot-core/src/server/encryption/index.ts => createFromPassword()
 fun generateKeyFromPassword(password: Password, salt: ByteString, iterations: Int): Key {
-  val keySpec =
-    PBEKeySpec(
-      password.value.toCharArray(),
-      salt.base64().toByteArray(UTF_8),
-      iterations,
-      KEY_LENGTH,
+  val key =
+    pbkdf2Sha512(
+      password = password.value,
+      salt = salt.base64().encodeToByteArray(),
+      iterations = iterations,
+      keySize = KEY_SIZE,
     )
-  val factory = SecretKeyFactory.getInstance(KEY_FACTORY_ALGORITHM)
-  val secretKeyBytes = factory.generateSecret(keySpec).encoded
-  val aesKey = SecretKeySpec(secretKeyBytes, KEY_ALGORITHM)
-  return Key(raw = aesKey, encoded = aesKey.encoded.toByteString())
+  return Key(encoded = key.toByteString())
 }
 
 /**
@@ -45,6 +38,4 @@ const val LEGACY_ITERATIONS = 10_000
 // Bounds what the server can ask for, so a bad value can't hang the app
 private const val MAX_ITERATIONS = 10_000_000
 
-private const val KEY_FACTORY_ALGORITHM = "PBKDF2WithHmacSHA512"
-private const val KEY_ALGORITHM = "AES"
-private const val KEY_LENGTH = 256
+private const val KEY_SIZE = 32 // bytes

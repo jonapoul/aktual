@@ -14,12 +14,15 @@ import aktual.di.AppScope
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import java.util.zip.ZipException
-import java.util.zip.ZipFile
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
+import okio.FileNotFoundException
+import okio.FileSystem
+import okio.IOException
 import okio.Path
-import okio.buffer
+import okio.Path.Companion.toPath
+import okio.openZip
+import okio.use
 
 /** Adapted from packages/loot-core/src/server/cloud-storage.ts importBuffer() */
 @Inject
@@ -60,26 +63,27 @@ internal constructor(
   ): ImportResult {
     val zip =
       try {
-        ZipFile(zipPath.toFile())
-      } catch (e: ZipException) {
+        fileSystem.openZip(zipPath)
+      } catch (e: FileNotFoundException) {
+        throw e
+      } catch (e: IOException) {
         log.e(e) { "Not a zip file: $zipPath" }
         return NotZipFile
       }
 
-    return zip.use { importFrom(it, id, server, updateMetadata) }
+    return importFrom(zip, id, server, updateMetadata)
   }
 
   private fun importFrom(
-    zip: ZipFile,
+    zip: FileSystem,
     id: BudgetId,
     server: ServerUrl?,
     updateMetadata: (DbMetadata) -> DbMetadata,
   ): ImportResult {
-    val names = zip.entries().asSequence().map { it.name }.toList()
+    val names = zip.listRecursively(ZIP_ROOT).map { it.relativeTo(ZIP_ROOT).toString() }.toList()
     val dir = sharedDirectory(names) ?: return InvalidZipFile
 
-    val metaJson =
-      zip.getInputStream(zip.getEntry(dir + METADATA_ENTRY)).use { it.reader().readText() }
+    val metaJson = zip.read(ZIP_ROOT / (dir + METADATA_ENTRY)) { readUtf8() }
     val meta =
       try {
         AktualJson.decodeFromString(DbMetadata.serializer(), metaJson)
@@ -91,8 +95,8 @@ internal constructor(
     if (server != null) files.createInServer(id, server)
     val dbPath = files.database(id, server, mkdirs = true)
     fileSystem.delete(dbPath, mustExist = false)
-    zip.getInputStream(zip.getEntry(dir + DB_ENTRY)).use { input ->
-      fileSystem.sink(dbPath).buffer().outputStream().use { output -> input.copyTo(output) }
+    fileSystem.write(dbPath) {
+      zip.source(ZIP_ROOT / (dir + DB_ENTRY)).use { writeAll(it) }
     }
 
     val newMeta = updateMetadata(meta)
@@ -118,5 +122,9 @@ internal constructor(
       shared.size == 1 -> shared.single()
       else -> null
     }
+  }
+
+  private companion object {
+    val ZIP_ROOT = "/".toPath()
   }
 }
