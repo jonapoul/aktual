@@ -177,7 +177,6 @@ dependencies {
   implementation(project(":aktual-app:ui-app"))
   implementation(project(":aktual-app:ui-budget"))
   implementation(project(":aktual-core:android"))
-  implementation(project(":aktual-logging"))
   implementation(project(":aktual-logging:impl"))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.activity.core)

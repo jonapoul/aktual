@@ -42,8 +42,6 @@ kotlin {
     api(project(":github-api:impl"))
     api(project(":openstreetmap-api:impl"))
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.okio)
-    implementation(project(":aktual-logging"))
   }
 
   commonTestDependencies {

@@ -6,7 +6,6 @@ dependencies {
   api(libs.kotlinx.coroutines.core)
   api(libs.okio)
   implementation(project(":aktual-di:core"))
-  implementation(project(":aktual-logging"))
   implementation(libs.androidx.core)
   testImplementation(kotlin("test-junit"))
 }
