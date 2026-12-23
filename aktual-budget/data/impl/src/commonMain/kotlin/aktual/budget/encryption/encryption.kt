@@ -9,9 +9,6 @@ import aktual.core.utils.requireMessage
 import aktual.di.AppScope
 import aktual.log
 import dev.zacsweers.metro.ContributesBinding
-import javax.crypto.Cipher
-import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
 import kotlin.coroutines.debug.StackTraceRecoverable
 import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
@@ -19,7 +16,6 @@ import kotlinx.coroutines.withContext
 import okio.Buffer
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import okio.CipherSink
 import okio.IOException
 import okio.Path
 import okio.Sink
@@ -108,42 +104,23 @@ internal fun encryptToSink(
   random: Random,
 ): Meta {
   val iv = random.nextBytes(GCM_IV_LENGTH)
-  val cipher = Cipher.getInstance(AES_GCM_CIPHER_TRANSFORMATION)
-  val keySpec = SecretKeySpec(key.toByteArray(), CIPHER_ALGORITHM)
-  val gcmSpec = GCMParameterSpec(AUTH_TAG_LENGTH, iv)
-  cipher.init(Cipher.ENCRYPT_MODE, keySpec, gcmSpec)
-
-  // In GCM mode, the cipher appends the auth tag to the ciphertext
-  val encryptedWithTag = Buffer()
-  CipherSink(encryptedWithTag.buffer(), cipher).buffer().use { cipherSink ->
-    source.buffer().use { src -> cipherSink.writeAll(src) }
-  }
-
-  // In GCM mode, the last AUTH_TAG_LENGTH bits are the authentication tag
-  val authTagLengthBytes = AUTH_TAG_LENGTH / BITS_PER_BYTE
-  val totalSize = encryptedWithTag.size
-  val ciphertextSize = totalSize - authTagLengthBytes
-
-  sink.buffer().use { s -> s.write(encryptedWithTag, ciphertextSize) }
-
-  val authTag = ByteArray(authTagLengthBytes)
-  encryptedWithTag.read(authTag)
+  val plaintext = source.buffer().use { it.readByteArray() }
+  val encrypted = aesGcmEncrypt(key.toByteArray(), iv, plaintext)
+  val ciphertextSize = encrypted.size - AUTH_TAG_SIZE
+  sink.buffer().use { it.write(encrypted, offset = 0, byteCount = ciphertextSize) }
 
   return DefaultMeta(
     keyId = keyId,
     algorithm = EXPECTED_ALGORITHM,
     iv = iv.toByteString(),
-    authTag = authTag.toByteString(),
+    authTag = encrypted.toByteString(offset = ciphertextSize, byteCount = AUTH_TAG_SIZE),
   )
 }
 
-private const val BITS_PER_BYTE = 8
 private const val GCM_IV_LENGTH = 12 // 96 bits is recommended for GCM
 
 internal const val EXPECTED_ALGORITHM = "aes-256-gcm"
-internal const val AES_GCM_CIPHER_TRANSFORMATION = "AES/GCM/NoPadding"
-internal const val AUTH_TAG_LENGTH = 128
-internal const val CIPHER_ALGORITHM = "AES"
+internal const val AUTH_TAG_SIZE = 16 // bytes
 
 class UnknownAlgorithmException(val algorithm: String, cause: Throwable? = null) :
   IOException(null, cause), StackTraceRecoverable<UnknownAlgorithmException> {

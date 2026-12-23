@@ -9,6 +9,8 @@ import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
+import okio.Buffer
+import okio.ByteString.Companion.decodeHex
 import okio.source
 
 class DecryptTest {
@@ -47,6 +49,25 @@ class DecryptTest {
         sink = temporaryFolder.sink(destination),
       )
     }
+  }
+
+  @Test
+  fun `Fail if the content was changed`() {
+    val encrypted = Buffer().write("ff".decodeHex())
+    val output = Buffer()
+
+    assertFailsWith<Exception> {
+      decryptToSink(
+        key = KEY.toByteArray(),
+        iv = IV.toByteArray(),
+        authTag = AUTH_TAG.toByteArray(),
+        algorithm = EXPECTED_ALGORITHM,
+        source = encrypted,
+        sink = output,
+      )
+    }
+
+    assertThat(output.size).isEqualTo(0L)
   }
 
   private companion object {

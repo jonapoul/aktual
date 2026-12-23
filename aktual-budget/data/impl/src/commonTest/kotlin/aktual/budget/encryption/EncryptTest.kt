@@ -8,8 +8,12 @@ import aktual.test.readBytes
 import app.cash.burst.InterceptTest
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import kotlin.random.Random
 import kotlin.test.Test
 import okio.Buffer
+import okio.ByteString
+import okio.ByteString.Companion.EMPTY
+import okio.ByteString.Companion.decodeHex
 import okio.source
 
 class EncryptTest {
@@ -75,6 +79,64 @@ class EncryptTest {
 
     // Verify the decrypted data matches the original plaintext
     assertThat(decryptedBuffer.readUtf8()).isEqualTo(plaintext)
+  }
+
+  // Expected bytes come from Python's cryptography package, so they don't depend on our own code
+  @Test
+  fun `Known ciphertext and tag`() {
+    val [ciphertext, meta] = encryptWithFixedIv("Hello, World!")
+    assertThat(ciphertext).isEqualTo("02e93fb0a0111fe2a43eb5d351".decodeHex())
+    assertThat(meta.iv).isEqualTo("000102030405060708090a0b".decodeHex())
+    assertThat(meta.authTag).isEqualTo("adf13acf0145397a0a544bfdd5afa5e1".decodeHex())
+    assertThat(meta.algorithm).isEqualTo("aes-256-gcm")
+  }
+
+  @Test
+  fun `Known tag for empty content`() {
+    val [ciphertext, meta] = encryptWithFixedIv("")
+    assertThat(ciphertext).isEqualTo(EMPTY)
+    assertThat(meta.authTag).isEqualTo("7404a8fb081f00c89b50e68b7302cdb9".decodeHex())
+  }
+
+  // Okio's CipherSource crashes on these
+  @Test
+  fun `Round trip for content shorter than the tag`() {
+    listOf("", "a", "0123456789abcdef").forEach { plaintext ->
+      val [ciphertext, meta] = encryptWithFixedIv(plaintext)
+      val decrypted = Buffer()
+      decryptToSink(
+        key = KEY.toByteArray(),
+        iv = meta.iv.toByteArray(),
+        authTag = meta.authTag.toByteArray(),
+        algorithm = meta.algorithm,
+        source = Buffer().write(ciphertext),
+        sink = decrypted,
+      )
+      assertThat(decrypted.readUtf8()).isEqualTo(plaintext)
+    }
+  }
+
+  private fun encryptWithFixedIv(plaintext: String): Pair<ByteString, Meta> {
+    val encrypted = Buffer()
+    val meta =
+      encryptToSink(
+        key = KEY,
+        keyId = KeyId("test-key"),
+        source = Buffer().writeUtf8(plaintext),
+        sink = encrypted,
+        random = CountingRandom,
+      )
+    return encrypted.readByteString() to meta
+  }
+
+  // Generates 0, 1, 2, ...
+  private object CountingRandom : Random() {
+    override fun nextBits(bitCount: Int): Int = error("Only used for bytes")
+
+    override fun nextBytes(array: ByteArray): ByteArray {
+      array.indices.forEach { array[it] = it.toByte() }
+      return array
+    }
   }
 
   private companion object {

@@ -1,7 +1,6 @@
 package aktual.core.model
 
 import dev.zacsweers.redacted.annotations.Redacted
-import javax.crypto.SecretKey
 import kotlin.uuid.Uuid
 import kotlinx.serialization.Serializable
 import okio.ByteString
@@ -26,4 +25,4 @@ value class KeyDerivationAlgorithm(val value: String) {
   }
 }
 
-@Redacted data class Key(val raw: SecretKey, val encoded: ByteString)
+@Redacted data class Key(val encoded: ByteString)
