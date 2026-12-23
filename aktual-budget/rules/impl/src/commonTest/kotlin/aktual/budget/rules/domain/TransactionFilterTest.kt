@@ -80,6 +80,44 @@ class TransactionFilterTest {
     assertThat(filter(cond(Notes, Contains, "strasse")).matches(row(notes = "Straße"))).isTrue()
   }
 
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.test.ts
+  // and packages/loot-core/src/server/forecast/forecast-filters.test.ts (actualbudget/actual#9926)
+  @Test
+  fun `Contains reads wildcards and backslashes as plain text`() {
+    val notes =
+      listOf(
+        "50% off",
+        "500 off",
+        "what?",
+        "whats",
+        "a?c",
+        "abc",
+        "c:\\temp",
+        "c:temp",
+        "\\$5 fee",
+        "$5 fee",
+        "a\\:b",
+        "a:b",
+        "first line\n50% off? c:\\temp",
+      )
+    val values = listOf("50%", "%", "?", "what?", "a?c", "\\", "\\t", "c:\\", "\\$", "\\:")
+    for (value in values) {
+      val contains = filter(cond(Notes, Contains, value))
+      val doesNotContain = filter(cond(Notes, DoesNotContain, value))
+      assertThat(notes.filter { contains.matches(row(notes = it)) }, value)
+        .isEqualTo(notes.filter { value in it })
+      assertThat(notes.filter { doesNotContain.matches(row(notes = it)) }, value)
+        .isEqualTo(notes.filter { value !in it })
+    }
+  }
+
+  @Test
+  fun `Contains on a payee reads wildcards in the name as plain text`() {
+    val filter = filter(cond(Payee, Contains, "50%"))
+    assertThat(filter.matches(row(payee = "p1", payeeName = "50% club"))).isTrue()
+    assertThat(filter.matches(row(payee = "p2", payeeName = "500 club"))).isFalse()
+  }
+
   @Test
   fun `Text operators on ids match the name`() {
     val row = row(payee = "p1", payeeName = "Corner Shop", accountName = "Checking")
