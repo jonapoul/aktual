@@ -334,6 +334,8 @@ class ConditionTest {
       .messageContains("Invalid condition operator")
     assertFailure { compile(cond(ImportedPayee, HasNoneOfTags, "#foo")) }
       .messageContains("Invalid condition operator")
+    assertFailure { compile(cond(Notes, Operator.Unknown("hasFoo"), "x")) }
+      .messageContains("Invalid condition operator")
     assertFailure { compile(cond(Payee, OnBudget, null)) }
       .messageContains("Invalid condition operator")
     assertFailure { compile(cond(Cleared, IsBetween, mapOf("num1" to 1, "num2" to 2))) }

@@ -31,7 +31,8 @@ internal class RuleSearchText(
 
   private suspend fun conditionText(condition: Condition): List<String> = buildList {
     add(strings[condition.field.label(condition.options)])
-    add(strings[condition.operator.label()])
+    val operator = condition.operator
+    add(if (operator is Unknown) operator.raw else strings[operator.label()])
     when (val value = condition.value) {
       is JsonArray -> addAll(names(condition.field, value.map { it.jsonPrimitive.content }))
       is JsonPrimitive -> add(name(condition.field, value.content))

@@ -6,6 +6,7 @@ import aktual.budget.model.CategoryGroupId
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
 import aktual.budget.model.Operator
+import aktual.budget.model.hasUnknownOperator
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -59,7 +60,7 @@ internal fun categoryGroupChoices(
 fun List<Condition>.hasComplexCategoryCondition(): Boolean {
   val categoryConditions = filter { it.field == Category }
   return categoryConditions.size > 1 ||
-    categoryConditions.any { it.operator in COMPLEX_OPERATORS } ||
+    categoryConditions.any { it.operator in COMPLEX_OPERATORS || it.hasUnknownOperator } ||
     any { it.field == CategoryGroup }
 }
 
@@ -79,6 +80,7 @@ fun List<Condition>.selectedCategories(all: List<CategoryId>): ImmutableSet<Cate
     GreaterThanOrEquals,
     HasAnyTag,
     HasNoneOfTags,
+    is Unknown,
     HasTags,
     IsApprox,
     IsBetween,

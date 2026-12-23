@@ -70,6 +70,8 @@ class CustomReportCategoriesTest {
           .hasComplexCategoryCondition(),
       )
       .isTrue()
+    val unknown = condition(Operator.Unknown("hasFoo"), JsonPrimitive("F"))
+    assertThat(listOf(unknown).hasComplexCategoryCondition()).isTrue()
     val group = Condition(field = CategoryGroup, operator = Is, value = JsonPrimitive("g"))
     assertThat(listOf(group).hasComplexCategoryCondition()).isTrue()
   }

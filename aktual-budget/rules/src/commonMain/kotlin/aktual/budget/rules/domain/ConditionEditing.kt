@@ -219,6 +219,7 @@ private fun idValueKind(op: Operator): ConditionValueKind =
     GreaterThanOrEquals,
     HasAnyTag,
     HasNoneOfTags,
+    is Unknown,
     HasTags,
     IsApprox,
     IsBetween,

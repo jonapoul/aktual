@@ -117,9 +117,7 @@ class SchedulesLoaderImpl(
     val accountName = accountNames[accountId].orEmpty()
 
     val amount = row._amount?.toLongOrNull()?.let { Amount(it) } ?: Zero
-    val amountOp =
-      row._amountOp?.let { runCatching { Operator.parse(it) as? AmountOperator }.getOrNull() }
-        ?: IsApprox
+    val amountOp = row._amountOp?.let { Operator.parse(it) as? AmountOperator } ?: IsApprox
 
     val customUpcomingLength = row.custom_upcoming_length
 

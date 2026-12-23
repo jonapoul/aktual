@@ -1804,6 +1804,7 @@
   <string name="reports_formula_query_delete">Delete query</string>
   <string name="reports_formula_query_add_condition">Add condition</string>
   <string name="reports_formula_query_unsupported_condition">This condition can't be edited in Aktual yet: %1$s</string>
+  <string name="reports_formula_query_unknown_operator">This filter uses a condition that this version of the app doesn't support, so it matches nothing.</string>
   <string name="reports_formula_query_nothing">Nothing</string>
   <string name="reports_formula_query_text">Text</string>
   <string name="reports_formula_query_date">Choose date</string>
@@ -1951,6 +1952,7 @@
   <string name="rules_operator_not_one_of">not one of</string>
   <string name="rules_operator_off_budget">off budget</string>
   <string name="rules_operator_on_budget">on budget</string>
+  <string name="rules_operator_unknown">unsupported (%1$s)</string>
   <string name="rules_operator_one_of">one of</string>
 
   <!-- Condition fields -->
@@ -1983,6 +1985,7 @@
   <string name="edit_rule_stage_desc">The stage of a rule allows you to force a specific order. Pre rules always run first, and post rules always run last. Within each stage rules are automatically ordered from least to most specific.</string>
   <string name="edit_rule_stage">Rule stage</string>
   <string name="edit_rule_unknown_values">This rule uses values that this version of the app doesn't recognize. Change them before saving.</string>
+  <string name="edit_rule_unknown_operator">This rule uses a condition that this version of the app doesn't support, so it won't run here.</string>
   <string name="edit_rule_then">Then</string>
   <string name="edit_rule_match_all">all match</string>
   <string name="edit_rule_match_any">any match</string>

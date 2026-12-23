@@ -10,4 +10,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun Field.string(options: ConditionOptions?): String = stringResource(label(options))
 
-@Composable internal fun Operator.displayString(): String = stringResource(label())
+@Composable
+internal fun Operator.displayString(): String =
+  if (this is Unknown) stringResource(label(), raw) else stringResource(label())

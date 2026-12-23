@@ -9,6 +9,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.Field
 import aktual.budget.model.Interval
+import aktual.budget.model.hasUnknownOperator
 import aktual.budget.rules.domain.likePatternToRegex
 import aktual.budget.rules.domain.normalise
 import kotlinx.serialization.json.JsonArray
@@ -66,6 +67,11 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
       .filter { it.customName == null && it.field in FIELDS }
       .takeIf { list -> list.all { it.isSupported() } }
 
+  // Turning filtering off would show categories an operator from a newer client leaves out
+  private val matchesNothing: Boolean = conditions.any {
+    it.hasUnknownOperator && it.field in FIELDS
+  }
+
   private val likes: Map<Condition, Regex> =
     this.conditions
       .orEmpty()
@@ -78,6 +84,7 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
     group: CategoryGroupId?,
     groupName: String?,
   ): Boolean {
+    if (matchesNothing) return false
     if (conditions.isNullOrEmpty()) return true
     val target = Target(category, categoryName, group, groupName)
     return if (op == Or) {
@@ -100,6 +107,7 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
       GreaterThanOrEquals,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsApprox,
       IsBetween,
@@ -132,6 +140,7 @@ internal class BudgetCategoryFilter(conditions: List<Condition>, private val op:
       GreaterThanOrEquals,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsApprox,
       IsBetween,

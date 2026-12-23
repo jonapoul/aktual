@@ -4,6 +4,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.Operator
 import aktual.budget.model.RecurConfig
+import aktual.budget.model.hasUnknownOperator
 import aktual.budget.model.occurrences
 import aktual.di.BudgetScope
 import aktual.log
@@ -23,13 +24,17 @@ import kotlinx.datetime.yearMonth
  * transfer/parent conditions work.
  *
  * Invalid conditions are skipped, as are references to saved filters (conditions with a
- * `customName`), which the report spreadsheets drop.
+ * `customName`), which the report spreadsheets drop. An operator this version doesn't know matches
+ * nothing at all though, since skipping it would match transactions it was meant to leave out.
  */
 class CompiledTransactionFilter
-private constructor(private val conditions: List<FilterCondition>, private val op: ConditionOp) :
-  TransactionFilter {
+private constructor(
+  private val conditions: List<FilterCondition>,
+  private val op: ConditionOp,
+  private val matchesNothing: Boolean,
+) : TransactionFilter {
   override val isEmpty: Boolean
-    get() = conditions.isEmpty()
+    get() = conditions.isEmpty() && !matchesNothing
 
   override val bounds: FilterBounds by lazy {
     if (op == Or && conditions.size > 1) {
@@ -41,6 +46,7 @@ private constructor(private val conditions: List<FilterCondition>, private val o
 
   override fun matches(row: FilterRow): Boolean =
     when {
+      matchesNothing -> false
       conditions.isEmpty() -> true
       op == Or -> conditions.any { it.matches(row) }
       else -> conditions.all { it.matches(row) }
@@ -48,6 +54,7 @@ private constructor(private val conditions: List<FilterCondition>, private val o
 
   override fun couldMatchOn(date: LocalDate): Boolean =
     when {
+      matchesNothing -> false
       conditions.isEmpty() -> true
       op == Or -> conditions.any { it.couldMatchOn(date) }
       else -> conditions.all { it.couldMatchOn(date) }
@@ -68,7 +75,11 @@ private constructor(private val conditions: List<FilterCondition>, private val o
               null
             }
           }
-      return CompiledTransactionFilter(compiled, op)
+      return CompiledTransactionFilter(
+        conditions = compiled,
+        op = op,
+        matchesNothing = conditions.any { it.hasUnknownOperator },
+      )
     }
   }
 }
@@ -164,7 +175,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
       LessThanOrEquals,
       Matches,
       OffBudget,
-      OnBudget -> false
+      OnBudget,
+      is Unknown -> false
     }
 
   fun matches(row: FilterRow): Boolean =
@@ -266,7 +278,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
       LessThan,
       LessThanOrEquals,
       OffBudget,
-      OnBudget -> false
+      OnBudget,
+      is Unknown -> false
     }
   }
 
@@ -289,6 +302,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       GreaterThanOrEquals,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsApprox,
       IsBetween,
@@ -314,6 +328,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       GreaterThanOrEquals,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsApprox,
       IsBetween,
@@ -369,6 +384,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       DoesNotContain,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsBetween,
       IsNot,
@@ -411,6 +427,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       DoesNotContain,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsBetween,
       IsNot,

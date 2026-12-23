@@ -3,6 +3,7 @@ package aktual.budget.rules.components
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.Field
+import aktual.budget.model.hasUnknownOperator
 import aktual.budget.rules.domain.ConditionEntities
 import aktual.budget.rules.domain.ConditionSchema
 import aktual.budget.rules.domain.newCondition
@@ -19,6 +20,7 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.SectionLabel
 import aktual.core.ui.SettingDivider
 import aktual.core.ui.SettingRow
+import aktual.core.ui.WarningBanner
 import aktual.core.utils.capitalized
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -125,6 +127,7 @@ fun ConditionsList(
           }
         }
       }
+      UnknownOperatorBanner(conditions)
       AktualButton(
         kind = Tonal,
         modifier = Modifier.fillMaxWidth().testTag(ConditionTags.AddCondition),
@@ -139,6 +142,14 @@ fun ConditionsList(
       )
     }
   }
+
+// Shows nothing unless a condition's operator is from a newer client
+@Composable
+fun UnknownOperatorBanner(conditions: ImmutableList<Condition>, modifier: Modifier = Modifier) {
+  if (conditions.any { it.hasUnknownOperator }) {
+    WarningBanner(modifier = modifier, text = Strings.reportsFormulaQueryUnknownOperator)
+  }
+}
 
 // Shows nothing until the condition exists, e.g. straight after adding it
 @Composable

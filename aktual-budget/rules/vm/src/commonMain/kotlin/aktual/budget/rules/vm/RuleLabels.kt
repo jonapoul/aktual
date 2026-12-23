@@ -51,6 +51,7 @@ import aktual.core.l10n.rules_operator_not_one_of
 import aktual.core.l10n.rules_operator_off_budget
 import aktual.core.l10n.rules_operator_on_budget
 import aktual.core.l10n.rules_operator_one_of
+import aktual.core.l10n.rules_operator_unknown
 import aktual.core.l10n.rules_stage_none
 import aktual.core.l10n.rules_stage_post
 import aktual.core.l10n.rules_stage_pre
@@ -84,6 +85,7 @@ fun Field.label(options: ConditionOptions?): StringResource =
     Unknown -> Res.string.rules_field_unknown
   }
 
+// An unknown operator's label takes its raw name as an argument
 fun Operator.label(): StringResource =
   when (this) {
     Contains -> Res.string.rules_operator_contains
@@ -104,6 +106,7 @@ fun Operator.label(): StringResource =
     OffBudget -> Res.string.rules_operator_off_budget
     OnBudget -> Res.string.rules_operator_on_budget
     OneOf -> Res.string.rules_operator_one_of
+    is Unknown -> Res.string.rules_operator_unknown
   }
 
 fun RuleAction.Op.label(): StringResource =

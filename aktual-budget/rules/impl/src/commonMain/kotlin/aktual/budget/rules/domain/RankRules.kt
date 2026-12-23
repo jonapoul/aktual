@@ -64,6 +64,7 @@ private fun operatorScore(operator: Operator): Int =
     HasTags,
     HasAnyTag,
     HasNoneOfTags,
+    is Unknown,
     OnBudget,
     OffBudget -> 0
   }
