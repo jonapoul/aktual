@@ -15,11 +15,13 @@ import aktual.budget.model.FirstDayOfWeek
 import aktual.budget.model.NumberFormat
 import aktual.budget.model.NumberFormatConfig
 import aktual.budget.utils.UploadResult
+import aktual.core.icons.Add
+import aktual.core.icons.AktualIcons
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.ui.AktualAlertDialog
-import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -28,18 +30,22 @@ import aktual.core.ui.BackHandler
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
+import aktual.core.ui.CornerFabs
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.ErrorBanner
+import aktual.core.ui.FabClearance
 import aktual.core.ui.NavBackIconButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.PageBackground
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.RadioOptionRow
+import aktual.core.ui.VerticalSpacer
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.hazedTopBarContent
 import aktual.core.ui.hazedTopBarContentPadding
+import aktual.core.ui.isScrollingUp
 import aktual.core.ui.limitContentWidth
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.verticalScrollWithBar
@@ -138,6 +144,12 @@ private fun CreateBudgetScaffold(
 ) {
   val hazeState = rememberHazedTopBarState()
   val scrollState = rememberScrollState()
+  val nameError = validateBudgetName(nameState.text.toString(), existingNames)
+  val isCreating = state is Creating
+  val canCreate = nameError == null && !isCreating
+
+  // The error is shown at the top
+  LaunchedEffect(state) { if (state is Failed) scrollState.animateScrollTo(0) }
 
   Scaffold(
     modifier = modifier.fillMaxSize().imePadding(),
@@ -163,9 +175,23 @@ private fun CreateBudgetScaffold(
             .padding(Dimens.Huge),
         verticalArrangement = spacedBy(Dimens.Huge),
       ) {
-        CreateBudgetForm(form, state, nameState, existingNames, onAction)
+        CreateBudgetForm(form, state, nameState, nameError, canCreate, onAction)
+        VerticalSpacer(FabClearance)
         BottomSpacing()
       }
+
+      CornerFabs(
+        end = {
+          AktualFab(
+            text = Strings.commonCreate,
+            icon = AktualIcons.Add,
+            isExpanded = scrollState.isScrollingUp(),
+            isEnabled = canCreate,
+            isLoading = isCreating,
+            onClick = { onAction(Create) },
+          )
+        },
+      )
     }
   }
 
@@ -179,18 +205,19 @@ private fun ColumnScope.CreateBudgetForm(
   form: NewBudgetForm,
   state: CreateBudgetState,
   nameState: TextFieldState,
-  existingNames: ImmutableSet<String>,
+  nameError: BudgetNameError?,
+  canCreate: Boolean,
   onAction: OnAction<CreateBudgetAction>,
 ) {
   val onChange = { changed: NewBudgetForm -> onAction(CreateBudgetAction.SetForm(changed)) }
-  val error = validateBudgetName(nameState.text.toString(), existingNames)
-  val isCreating = state is Creating
-  val canCreate = error == null && !isCreating
+  if (state is Failed) {
+    ErrorBanner(modifier = Modifier.fillMaxWidth(), text = Strings.budgetCreateErrorFailed)
+  }
 
   NameField(
     nameState = nameState,
     // The new budget's own name can show up as taken before it opens
-    error = error.takeUnless { isCreating || state is UploadFailed },
+    error = nameError.takeUnless { state is Creating || state is UploadFailed },
     onDone = { if (canCreate) onAction(Create) },
   )
   BudgetTypeGroup(form.budgetType, onSelect = { onChange(form.copy(budgetType = it)) })
@@ -204,24 +231,11 @@ private fun ColumnScope.CreateBudgetForm(
       icon = null,
     )
   }
-
-  if (state is Failed) {
-    ErrorBanner(modifier = Modifier.fillMaxWidth(), text = Strings.budgetCreateErrorFailed)
-  }
-
-  AktualButton(
-    modifier = Modifier.fillMaxWidth(),
-    kind = Primary,
-    text = Strings.commonCreateBudget,
-    isEnabled = canCreate,
-    isLoading = isCreating,
-    onClick = { onAction(Create) },
-  )
 }
 
 @Composable
 private fun NameField(nameState: TextFieldState, error: BudgetNameError?, onDone: () -> Unit) {
-  // Blank already disables the button, so don't nag about it
+  // Blank already disables the create button, so don't nag about it
   val message = if (error == null || error == Blank) null else error.message()
   PreferenceGroup(title = Strings.commonBudgetName) {
     AktualTextField(
