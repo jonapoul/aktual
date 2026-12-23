@@ -29,6 +29,7 @@
       android:launchMode="singleInstance"
       android:theme="@style/Theme.Aktual.SplashScreen"
       android:windowSoftInputMode="adjustResize">
+      <!-- OpenID sign-in returns from the browser through this. Matches AndroidOpenIdRedirects -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
@@ -36,7 +37,7 @@
         <data
           android:host="localhost"
           android:path="/openid-cb"
-          android:scheme="${applicationId}" />
+          android:scheme="actualbudget" />
       </intent-filter>
     </activity>
 
