@@ -297,7 +297,12 @@ internal constructor(
     val update =
       TransactionUpdate(
         id = existing.id,
-        importedId = patch(existing.importedId, transaction.importedId?.ifEmpty { null }),
+        // An import without a bank ID keeps the one it matched (actualbudget/actual#9911)
+        importedId =
+          patch(
+            existing.importedId,
+            transaction.importedId?.ifEmpty { null } ?: existing.importedId,
+          ),
         payee = patch(existing.payee, existing.payee ?: t.payee),
         category = patch(existing.category, existing.category ?: t.category),
         importedPayee = patch(existing.importedPayee, t.importedPayee?.ifEmpty { null }),
