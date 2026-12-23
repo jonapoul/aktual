@@ -27,6 +27,10 @@ data class Condition(
   @SerialName("queryFilter") val queryFilter: JsonElement? = null,
 )
 
+// References to saved filters are skipped wherever conditions are matched, so theirs don't count
+val Condition.hasUnknownOperator: Boolean
+  get() = customName == null && operator is Unknown
+
 @Immutable
 @Serializable
 data class ConditionOptions(

@@ -8,6 +8,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.CategoryId
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionType
+import aktual.budget.model.Operator
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
 import aktual.budget.model.TransactionId
@@ -51,6 +52,15 @@ internal class RuleMatcherTest {
     insert(notes = "weekly shop")
     val matches = matcher().find(rule(SET_GROCERIES).copy(conditions = emptyList()))
     assertThat(matches?.matches).isEqualTo(emptyList())
+  }
+
+  @Test
+  fun `Unknown operators match nothing, so nothing is changed`() = runWriterTest {
+    val shop = insert(notes = "weekly shop")
+    val unknown = SHOP.copy(operator = Operator.Unknown("hasFoo"))
+    val rule = rule(SET_GROCERIES).copy(conditions = listOf(SHOP, unknown))
+    assertThat(matcher().find(rule)?.matches).isEqualTo(emptyList())
+    assertThat(matcher().apply(rule, setOf(shop))).isEqualTo(0)
   }
 
   @Test

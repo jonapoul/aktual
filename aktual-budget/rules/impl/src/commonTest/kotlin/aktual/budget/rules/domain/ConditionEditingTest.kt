@@ -3,6 +3,7 @@ package aktual.budget.rules.domain
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOptions
 import aktual.budget.model.ConditionType
+import aktual.budget.model.Operator
 import aktual.test.isEqualToList
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -114,6 +115,8 @@ class ConditionEditingTest {
     assertThat(Condition(Date, Is, JsonPrimitive("2024-01")).editableKind()).isNull()
     assertThat(Condition(Acct, Is, JsonNull).editableKind()).isNull()
     assertThat(Condition(Notes, HasTags, JsonPrimitive("#a")).editableKind()).isNull()
+    val unknown = Condition(Notes, Operator.Unknown("hasFoo"), JsonPrimitive("#a"))
+    assertThat(unknown.editableKind(RuleConditions)).isNull()
   }
 
   @Test

@@ -4,6 +4,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionSet
 import aktual.budget.model.Field
 import aktual.budget.rules.components.ConditionSheet
+import aktual.budget.rules.components.UnknownOperatorBanner
 import aktual.budget.rules.components.description
 import aktual.budget.rules.components.label
 import aktual.budget.rules.domain.ConditionEntities
@@ -127,6 +128,10 @@ internal fun TransactionFilterChips(
         )
       }
     }
+    UnknownOperatorBanner(
+      conditions.conditions.toImmutableList(),
+      Modifier.padding(top = Dimens.Large),
+    )
   }
 
   if (showSaved) {

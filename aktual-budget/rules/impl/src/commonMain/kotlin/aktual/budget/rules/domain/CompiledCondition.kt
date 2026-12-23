@@ -155,7 +155,8 @@ private constructor(
       IsApprox,
       IsBetween,
       LessThan,
-      LessThanOrEquals -> false
+      LessThanOrEquals,
+      is Unknown -> false
     }
 
   // JS's String(value) of a null condition value is "null"
@@ -201,6 +202,7 @@ private constructor(
           IsBetween,
           HasAnyTag,
           HasNoneOfTags,
+          is Unknown,
           HasTags -> false
         }
       }
@@ -250,6 +252,7 @@ private constructor(
       IsBetween,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags -> false
     }
   }
@@ -335,6 +338,7 @@ private constructor(
         IsBetween,
         HasAnyTag,
         HasNoneOfTags,
+        is Unknown,
         HasTags -> Unit
       }
       return ConditionValue.DateMatch(parsed)

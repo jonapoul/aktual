@@ -63,6 +63,14 @@ class CustomReportBudgetsTest {
   }
 
   @Test
+  fun `Unknown operators match nothing, unless on another field`() {
+    val unknown = Operator.Unknown("hasFoo")
+    assertThat(matching(condition(Category, unknown, string("food")))).isEmpty()
+    assertThat(matching(condition(Payee, unknown, string("shop"))))
+      .containsExactly("food", "fuel", "rent")
+  }
+
+  @Test
   fun `Saved filter references are ignored`() {
     val saved = condition(Category, Is, string("food")).copy(customName = "Saved")
     assertThat(matching(saved)).containsExactly("food", "fuel", "rent")

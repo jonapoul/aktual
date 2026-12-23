@@ -127,6 +127,20 @@ class ConditionTest {
   }
 
   @Test
+  fun `Unrecognised operators keep their name when saved again`() {
+    val json =
+      """[{"field":"notes","op":"hasFoo","value":"#a"},{"field":"notes","op":"is","value":"b"}]"""
+    val serializer = ListSerializer(Condition.serializer())
+
+    val conditions = PrettyJson.decodeFromString(serializer, json)
+
+    assertThat(conditions.map { it.operator }).isEqualTo(listOf(Operator.Unknown("hasFoo"), Is))
+    assertThat(conditions.map { it.hasUnknownOperator }).isEqualTo(listOf(true, false))
+    val saved = PrettyJson.encodeToString(serializer, conditions)
+    assertThat(PrettyJson.decodeFromString(serializer, saved)).isEqualTo(conditions)
+  }
+
+  @Test
   fun `Unrecognised enum values decode as Unknown`() {
     val json =
       """{"field":"new-field","op":"is","value":"abc","type":"new-type","conditionsOp":"xor"}"""

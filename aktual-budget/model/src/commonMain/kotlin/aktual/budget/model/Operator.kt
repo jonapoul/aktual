@@ -109,10 +109,17 @@ sealed interface Operator {
     PayeeNameOperator,
     ImportedPayeeOperator
 
-  fun string(): String = OperatorMap.first { it.second == this }.first
+  /**
+   * One this version doesn't know, e.g. added by a newer client. Keeps its [raw] name, so saving it
+   * doesn't change it. It isn't valid for any field, and nothing can match it.
+   */
+  data class Unknown(val raw: String) : Operator
+
+  fun string(): String = if (this is Unknown) raw else OperatorMap.first { it.second == this }.first
 
   companion object {
-    fun parse(string: String): Operator = OperatorMap.single { it.first == string }.second
+    fun parse(string: String): Operator =
+      OperatorMap.firstOrNull { it.first == string }?.second ?: Unknown(string)
   }
 }
 

@@ -9,6 +9,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.ConditionOptions
 import aktual.budget.model.Field
+import aktual.budget.model.Operator
 import aktual.budget.model.PayeeId
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -31,6 +32,17 @@ class TransactionFilterTest {
     val saved = cond(Notes, Is, "x").copy(customName = "Saved")
     val invalid = cond(Date, GreaterThan, "2020-08")
     assertThat(filter(saved, invalid).isEmpty).isTrue()
+  }
+
+  @Test
+  fun `Unknown operators match nothing, whatever the other conditions`() {
+    val unknown = cond(Notes, Operator.Unknown("hasFoo"), "x")
+    val food = cond(Notes, Contains, "food")
+    for (filter in listOf(filter(unknown), filter(food, unknown), filter(food, unknown, op = Or))) {
+      assertThat(filter.isEmpty).isFalse()
+      assertThat(filter.matches(row(notes = "food x"))).isFalse()
+      assertThat(filter.couldMatchOn(LocalDate.parse("2020-01-01"))).isFalse()
+    }
   }
 
   @Test

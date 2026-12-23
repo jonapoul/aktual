@@ -20,6 +20,7 @@ internal fun Operator.score(): Int =
     Matches,
     HasAnyTag,
     HasNoneOfTags,
+    is Unknown,
     HasTags,
     OnBudget,
     OffBudget -> 0

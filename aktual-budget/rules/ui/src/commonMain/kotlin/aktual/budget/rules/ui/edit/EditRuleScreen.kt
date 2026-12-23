@@ -1,8 +1,10 @@
 package aktual.budget.rules.ui.edit
 
+import aktual.budget.model.Operator
 import aktual.budget.model.PayeeId
 import aktual.budget.model.RuleAction
 import aktual.budget.model.RuleId
+import aktual.budget.model.hasUnknownOperator
 import aktual.budget.rules.domain.ConditionEntities
 import aktual.budget.rules.domain.ConditionEntityLists
 import aktual.budget.rules.domain.Rule
@@ -496,6 +498,14 @@ private fun LazyListScope.unknownValuesBanner() =
     )
   }
 
+private fun LazyListScope.unknownOperatorBanner() =
+  item(key = "unknown-operator") {
+    WarningBanner(
+      modifier = Modifier.animateItem().padding(bottom = Dimens.Huge),
+      text = Strings.editRuleUnknownOperator,
+    )
+  }
+
 /** Keep in sync with [LoadingContent] */
 @Composable
 private fun LoadedContent(
@@ -526,6 +536,7 @@ private fun LoadedContent(
       contentPadding = padding,
     ) {
       if (rule.hasUnknownValues) unknownValuesBanner()
+      if (rule.conditions.any { it.hasUnknownOperator }) unknownOperatorBanner()
 
       stageNode(stage = rule.stage, isEnabled = isEnabled, onAction = onAction)
 
@@ -644,6 +655,7 @@ private class EditRuleStateProvider :
     "Working" to EditRuleStateParams(Success(PREVIEW_RULE, isWorking = true, hasChanges = true)),
     "Create" to EditRuleStateParams(Success(PREVIEW_EMPTY_RULE, isWorking = false), mode = Create),
     "Unknown" to EditRuleStateParams(Success(PREVIEW_UNKNOWN_RULE, isWorking = false)),
+    "Unknown operator" to EditRuleStateParams(Success(PREVIEW_UNKNOWN_OPERATOR, isWorking = false)),
     "Loading" to EditRuleStateParams(Loading),
     "Failure" to EditRuleStateParams(EditRuleState.OtherFailure("Something broke")),
   )
@@ -667,6 +679,11 @@ private val PREVIEW_EMPTY_RULE =
   PreviewRule1.copy(conditions = persistentListOf(), actions = persistentListOf())
 
 private val PREVIEW_UNKNOWN_RULE = PreviewRule1.copy(stage = Unknown)
+
+private val PREVIEW_UNKNOWN_OPERATOR =
+  PREVIEW_RULE.copy(
+    conditions = persistentListOf(PreviewCondition2.copy(operator = Operator.Unknown("hasFoo"))),
+  )
 
 private val PREVIEW_ENTITIES =
   ConditionEntityLists(

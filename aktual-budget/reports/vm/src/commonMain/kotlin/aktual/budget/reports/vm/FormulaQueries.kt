@@ -11,6 +11,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.Field
+import aktual.budget.model.hasUnknownOperator
 import aktual.budget.rules.domain.FilterRow
 import aktual.budget.rules.domain.TransactionFilterCompiler
 import aktual.core.utils.Calendar
@@ -114,6 +115,7 @@ internal class FormulaQueries(
     if (conditions.isEmpty()) {
       return categories.filter { it.is_income != true && !it.hidden }.map { it.id.value }
     }
+    if (conditions.any { it.hasUnknownOperator }) return emptyList()
     val matches = conditions.map { condition ->
       categories.filter { condition.matches(it) }.map { it.id.value }
     }
@@ -144,6 +146,7 @@ internal class FormulaQueries(
       GreaterThanOrEquals,
       HasAnyTag,
       HasNoneOfTags,
+      is Unknown,
       HasTags,
       IsApprox,
       IsBetween,

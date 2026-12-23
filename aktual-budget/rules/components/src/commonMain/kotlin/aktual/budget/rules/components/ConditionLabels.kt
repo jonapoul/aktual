@@ -87,6 +87,7 @@ fun Operator.label(): String =
     OffBudget -> Strings.rulesOperatorOffBudget
     OnBudget -> Strings.rulesOperatorOnBudget
     OneOf -> Strings.rulesOperatorOneOf
+    is Unknown -> Strings.rulesOperatorUnknown(raw)
   }
 
 @Composable
