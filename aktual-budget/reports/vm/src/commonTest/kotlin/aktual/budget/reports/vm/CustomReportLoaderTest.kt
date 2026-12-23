@@ -251,6 +251,28 @@ class CustomReportLoaderTest {
     }
   }
 
+  // Ported from upstream's
+  // packages/loot-core/src/server/transactions/split-parent-note-filter.test.ts
+  // (actualbudget/actual#9836)
+  @Test
+  fun `Tag filters count every part of a tagged split`() = runLoaderTest { loader, sync ->
+    sync.insertSpending()
+    sync.row(TRANSACTIONS, "split", "notes" to "#trip")
+    sync.row(TRANSACTIONS, "split-food", "notes" to "#trip")
+    val conditions = listOf(condition(Notes, HasTags, JsonPrimitive("#trip")))
+    insert(spendingReport().copy(conditions = conditions))
+
+    loader.custom(CustomReportMeta(ID)).test {
+      val data = awaitItem() as CustomData
+      assertThat(data.groups)
+        .extracting(CustomGroupTotals::group) { it.totals.debts }
+        .containsExactly(
+          CustomGroup.Category(CategoryId("fuel"), "Fuel") to Amount(-2000),
+          CustomGroup.Category(CategoryId("food"), "Food") to Amount(-1500),
+        )
+    }
+  }
+
   @Test
   fun `Saved filter references are ignored`() = runLoaderTest { loader, sync ->
     sync.insertSpending()

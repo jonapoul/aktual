@@ -177,12 +177,12 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
       insertTransaction("p", "a", null, "a", date = DATE_3, isParent = true)
       insertTransaction("p1", "a", "a", "a", notes = "#food", date = DATE_3, parent = "p")
       insertTransaction("p2", "a", "a", "a", date = DATE_3, parent = "p")
-      // the parent and two children match
+      // the parent matches, so the untagged child does too
       insertTransaction("q", "a", null, "a", notes = "#food", date = DATE_2, isParent = true)
       insertTransaction("q1", "a", "a", "a", notes = "#food", date = DATE_2, parent = "q")
       insertTransaction("q2", "a", "a", "a", date = DATE_2, parent = "q")
       insertTransaction("q3", "a", "a", "a", notes = "#food", date = DATE_2, parent = "q")
-      // only the parent matches
+      // only the parent has the tag, but its children match with it
       insertTransaction("r", "a", null, "a", notes = "#food", date = DATE_1, isParent = true)
       insertTransaction("r1", "a", "a", "a", date = DATE_1, parent = "r")
       insertTransaction("r2", "a", "a", "a", date = DATE_1, parent = "r")
@@ -215,11 +215,15 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
           .asParent(
             payee = "Argos",
             transaction("q1", "a", "a", "a", notes = "#food", date = DATE_2),
+            transaction("q2", "a", "a", "a", date = DATE_2),
             transaction("q3", "a", "a", "a", notes = "#food", date = DATE_2),
-            totalChildren = 3,
           ),
         transaction("r", "a", null, "a", notes = "#food", date = DATE_1)
-          .asParent(payee = "Argos", totalChildren = 2),
+          .asParent(
+            payee = "Argos",
+            transaction("r1", "a", "a", "a", date = DATE_1),
+            transaction("r2", "a", "a", "a", date = DATE_1),
+          ),
       )
       .withPrevOffset(null)
       .withNextOffset(null)

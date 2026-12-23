@@ -495,12 +495,16 @@ internal class TransactionDaoTest {
       assertThat(all)
         .containsExactly(
           notes("t2", null),
-          notes("c1", "#b", parent = "p"),
+          notes("c1", "#b", parent = "p", parentNotes = "split"),
           notes("p", "split"),
           notes("t1", "#a"),
         )
       assertThat(account)
-        .containsExactly(notes("c1", "#b", parent = "p"), notes("p", "split"), notes("t1", "#a"))
+        .containsExactly(
+          notes("c1", "#b", parent = "p", parentNotes = "split"),
+          notes("p", "split"),
+          notes("t1", "#a"),
+        )
       assertThat(transactions.getNotesContainingHash()).containsExactlyInAnyOrder("#a", "#b")
     }
 
@@ -587,8 +591,12 @@ internal class TransactionDaoTest {
   private suspend fun TransactionDao.filterIds(bounds: RowBounds): List<String> =
     getFilterRows(bounds = bounds).map { it.id.toString() }
 
-  private fun notes(id: String, notes: String?, parent: String? = null) =
-    TransactionNotes(TransactionId(id), notes, parent?.let(::TransactionId))
+  private fun notes(
+    id: String,
+    notes: String?,
+    parent: String? = null,
+    parentNotes: String? = null,
+  ) = TransactionNotes(TransactionId(id), notes, parent?.let(::TransactionId), parentNotes)
 
   private suspend fun BudgetDatabase.insertSchedule(id: String, date: String) {
     val conditions =

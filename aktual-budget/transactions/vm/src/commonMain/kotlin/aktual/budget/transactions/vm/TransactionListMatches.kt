@@ -42,9 +42,9 @@ internal class TransactionListMatches(
 
   suspend fun tagged(id: TagId): SearchMatches {
     val tagName = tagsDao.getTag(id)?.tag ?: return SearchMatches()
+    // A split's children match its own notes too, as CompiledTransactionFilter does
     val matches = { row: TransactionNotes ->
-      val notes = row.notes
-      notes != null && notesContainTag(notes, tagName)
+      listOfNotNull(row.notes, row.parentNotes).any { notesContainTag(it, tagName) }
     }
     return when (val categorySpec = spec.categorySpec) {
       AllCategories -> {
