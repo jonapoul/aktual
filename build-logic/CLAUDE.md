@@ -38,7 +38,7 @@ Helpers live in `aktual.gradle.dsl`:
 - `OptIn.kt` - `optIn()`
 - `CompileIos.kt` - `registerCompileIos()`, the `compileIos` task
 - `AndroidCommon.kt` - `Lint.commonConfigure()`, `buildNamespace()` from Gradle path
-- `Dependencies.kt` - `androidHostTestDependencies`, `desktopMainDependencies`/`desktopTestDependencies` (the JVM target is named `desktop`, so use these instead of blueprint's `jvmMain`/`jvmTest` helpers)
+- `Dependencies.kt` - `androidHostTestDependencies`, `iosMainDependencies`/`iosTestDependencies`, `desktopMainDependencies`/`desktopTestDependencies` (the JVM target is named `desktop`, so use these instead of blueprint's `jvmMain`/`jvmTest` helpers)
 
 Also in `aktual.gradle`:
 

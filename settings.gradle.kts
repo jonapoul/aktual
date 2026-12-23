@@ -124,7 +124,7 @@ atlas {
     hasPluginId("Kotlin", "aktual.module.kotlin", "#160185") // indigo
     pathContains("App", ":aktual-app:", "#7a0101") // red
     hasPluginId("Android", "aktual.module.android", "#0a8501") // violet
-    hasPluginId("iOS", "aktual.module.ios", "#5c5c5c") // grey
+    hasPluginId("iOS", "aktual.module.ios", "#006470") // teal
     hasPluginId("JVM", "aktual.module.jvm", "#2f015c") // violet
     other(color = "#808080") // grey
   }
@@ -132,6 +132,8 @@ atlas {
   linkTypes {
     "commonMainApi"(style = Solid, displayName = "api")
     "commonMainImplementation"(style = Dashed, color = "aqua", displayName = "implementation")
+    "iosMainApi"(style = Solid, color = "orange", displayName = "iOS api")
+    "iosMainImplementation"(style = Dashed, color = "orange", displayName = "iOS implementation")
   }
 
   d2 {

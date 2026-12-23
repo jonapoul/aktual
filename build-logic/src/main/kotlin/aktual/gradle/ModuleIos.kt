@@ -5,6 +5,7 @@ import aktual.gradle.dsl.kotlin
 import aktual.gradle.dsl.registerCompileIos
 import aktual.gradle.dsl.testLibraries
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.commonTestDependencies
 import org.jetbrains.kotlin.gradle.plugin.KotlinMultiplatformPluginWrapper
 
 /** For code only iOS uses, like platform bindings and the app. Sources go in iosMain. */
@@ -25,11 +26,9 @@ class ModuleIos : ProjectPlugin {
       iosArm64()
       iosSimulatorArm64()
 
-      sourceSets.named("commonTest") { ss ->
-        ss.dependencies {
-          implementation(kotlin("test"))
-          testLibraries.forEach { lib -> implementation(lib) }
-        }
+      commonTestDependencies {
+        implementation(kotlin("test"))
+        testLibraries.forEach { lib -> implementation(lib) }
       }
     }
   }

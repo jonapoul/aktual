@@ -19,6 +19,8 @@ class ConventionSortDependencies : ProjectPlugin {
         "commonTestDependencies",
         "desktopMainDependencies",
         "desktopTestDependencies",
+        "iosMainDependencies",
+        "iosTestDependencies",
       )
     }
   }

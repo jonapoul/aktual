@@ -120,7 +120,7 @@ See [aktual-app:nav](aktual-app/nav/CLAUDE.md).
 
 ## Dependency helpers
 
-Inside `kotlin { ... }`: `commonMainDependencies`, `desktopMainDependencies`, `androidMainDependencies`, `androidHostTestDependencies`, `desktopTestDependencies`. Use `api()` only for deps that leak into the public API.
+Inside `kotlin { ... }`: `commonMainDependencies`, `desktopMainDependencies`, `androidMainDependencies`, `iosMainDependencies`, `androidHostTestDependencies`, `desktopTestDependencies`, `iosTestDependencies`. Use `api()` only for deps that leak into the public API.
 
 Keep each dependency block sorted: all `api` lines before `implementation` lines, and within each group `libs.*` before `project(...)`, alphabetically. CI fails on unsorted blocks (`checkSortDependencies`); `./gradlew sortDependencies` fixes them.
 

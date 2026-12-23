@@ -62,11 +62,9 @@ kotlin {
     implementation(project(":aktual-core:jvm"))
   }
 
-  sourceSets.named("iosTest") {
-    dependencies {
-      implementation(project(":aktual-app:ios"))
-      implementation(project(":aktual-core:ios"))
-    }
+  iosTestDependencies {
+    implementation(project(":aktual-app:ios"))
+    implementation(project(":aktual-core:ios"))
   }
 
   androidHostTestDependencies {
