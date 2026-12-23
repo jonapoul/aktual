@@ -29,7 +29,10 @@ class ConventionKotlinBase : ProjectPlugin {
     }
 
     val compileTasks = tasks.withType(KotlinCompile::class)
-    tasks.register("compileAll") { t -> t.dependsOn(compileTasks) }
+    tasks.register("compileAll") { t ->
+      t.dependsOn(compileTasks)
+      t.dependsOn(tasks.matching { it.name == "compileIos" })
+    }
 
     // AGP creates configurations while creating tasks, when the task can't be configured
     val allDependencies = objects.fileCollection()

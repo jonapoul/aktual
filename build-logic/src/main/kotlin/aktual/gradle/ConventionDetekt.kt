@@ -93,6 +93,8 @@ class ConventionDetekt : ProjectPlugin {
     val androidSourceSet = ANDROID_COMPILATION_TASKS[taskName]
     return when {
       taskName.contains("release", ignoreCase = true) -> false
+      // Detekt has no type-resolution tasks for native compilations
+      taskName == "detektIosMainSourceSet" -> file("src/iosMain").exists()
       taskName.endsWith("SourceSet") -> false
       androidSourceSet != null -> file("src/$androidSourceSet").exists()
       else -> true

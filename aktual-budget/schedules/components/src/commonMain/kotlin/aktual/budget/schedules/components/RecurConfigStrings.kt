@@ -114,9 +114,9 @@ private object RecurPatternComparator : Comparator<RecurPattern> {
   private val RecurType.sortValue
     get() = if (this == Day) 1 else 0
 
-  override fun compare(p1: RecurPattern, p2: RecurPattern): Int {
-    val typeOrder = p1.type.sortValue - p2.type.sortValue
-    val valueOrder = p1.value - p2.value
+  override fun compare(a: RecurPattern, b: RecurPattern): Int {
+    val typeOrder = a.type.sortValue - b.type.sortValue
+    val valueOrder = a.value - b.value
     return if (typeOrder == 0) valueOrder else typeOrder
   }
 }

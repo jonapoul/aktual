@@ -1,3 +1,6 @@
+// Dispatchers.IO is a member on the JVM, but an extension on iOS that needs the import
+@file:Suppress("UnusedImport")
+
 package aktual.di
 
 import aktual.core.utils.CoroutineContexts
@@ -6,6 +9,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 @BindingContainer
 @ContributesTo(AppScope::class)

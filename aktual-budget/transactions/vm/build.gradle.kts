@@ -12,6 +12,7 @@ buildConfig {
   sourceSets {
     named("androidMain") { buildConfigField("PAGING_SIZE", 20) }
     named("desktopMain") { buildConfigField("PAGING_SIZE", 50) }
+    named("iosMain") { buildConfigField("PAGING_SIZE", 20) }
   }
 }
 

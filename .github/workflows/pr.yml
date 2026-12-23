@@ -469,6 +469,38 @@ jobs:
           title: Lint
           status: ${{ job.status }}
 
+  # Only compiles the shared code, which works on Linux. Linking and running need macOS
+  compile-ios:
+    needs: [ changed-files, validation ]
+    if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.gradle == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        # Keeps a failing step's output for the PR comment
+        shell: bash .github/actions/pr-comment/run-step.sh {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+      - name: Compile iOS
+        run: ./gradlew compileIos
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
+        if: ${{ !cancelled() }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: compile-ios
+          title: iOS compile
+          status: ${{ job.status }}
+
   tests:
     needs: [ changed-files, validation ]
     if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.gradle == 'true' }}
@@ -626,6 +658,7 @@ jobs:
       - validation
       - assemble-android
       - assemble-desktop
+      - compile-ios
       - detekt
       - lint
       - tests
