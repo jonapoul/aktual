@@ -185,6 +185,7 @@ dependencies {
   implementation(libs.androidx.annotation)
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.compose.annotation)
+  implementation(libs.androidx.core)
   implementation(libs.androidx.datastore.core)
   implementation(libs.androidx.datastore.prefsCore)
   implementation(libs.androidx.lifecycle.runtime.compose)
@@ -192,6 +193,7 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.savedstate)
   implementation(libs.androidx.splash)
   implementation(libs.compose.foundation)
+  implementation(libs.compose.resources)
   implementation(libs.compose.runtime)
   implementation(libs.compose.ui)
   implementation(libs.compose.uiGraphics)
@@ -205,6 +207,8 @@ dependencies {
   implementation(libs.okio)
   implementation(libs.sqldelight.runtime)
   debugRuntimeOnly(libs.leakcanary)
+  testImplementation(project(":aktual-test"))
+  testImplementation(kotlin("test-junit"))
   coreLibraryDesugaring(libs.android.desugaring)
 }
 

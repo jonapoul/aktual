@@ -1,6 +1,7 @@
 package aktual.app.nav
 
 import aktual.core.model.RowActions
+import aktual.core.nav.BudgetShortcuts
 import aktual.core.nav.NavEntryContributor
 import aktual.core.ui.BottomBarState
 import aktual.core.ui.HazeConfig
@@ -38,6 +39,7 @@ abstract class RootViewModel(
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
   private val syncStatusUseCase: SyncStatusUseCase,
+  internal val shortcuts: BudgetShortcuts,
   private val runLevels: RunLevelState,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {

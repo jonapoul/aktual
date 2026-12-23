@@ -1,8 +1,10 @@
 package aktual.app.nav
 
+import aktual.core.nav.BudgetNavRailNavRoute
 import aktual.core.nav.LoginNavRoute
 import aktual.core.nav.NavStack
 import aktual.core.nav.NavStackImpl
+import aktual.core.nav.popTo
 import aktual.core.nav.replaceAllWithLogin
 import aktual.core.ui.AktualTheme
 import aktual.core.ui.BottomSpacing
@@ -67,6 +69,13 @@ fun AktualAppContent(
     viewModel.tokenExpired.collect {
       navStack.replaceAllWithLogin(LoginNavRoute(sessionEnded = true))
     }
+  }
+
+  // The budget opens the shortcut, once it's on screen. Like upstream, it's dropped without one
+  // open
+  val shortcut by viewModel.shortcuts.pending.collectAsState()
+  SideEffect(shortcut) {
+    if (shortcut != null && !navStack.popTo(BudgetNavRailNavRoute)) viewModel.shortcuts.clear()
   }
 
   val isSystemDark = isSystemInDarkTheme()

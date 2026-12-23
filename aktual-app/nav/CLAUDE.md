@@ -33,3 +33,7 @@ Each `BudgetTab` gets its own stack in `BudgetNavRail`. Every `BudgetNavKey` car
 ## Window insets
 
 Nav bar insets are consumed at the `AktualNavHost` level via `Modifier.consumeWindowInsets(WindowInsets.navigationBars)`, so screen Scaffolds will **not** see them in `innerPadding`. The haze-effect Column in `AktualAppContent` instead renders `BottomSpacing()`, which sums `bottomNavBarPadding()` with whatever height is provided via `LocalBottomSpacing` - screens that render their own bottom status bar publish its height through that composition local so a single spacer covers both.
+
+## Home screen shortcuts
+
+Android publishes a launcher shortcut per `BudgetShortcut` (`HomeScreenShortcuts` in `aktual-app/android`). Picking one sets `BudgetShortcuts.pending` in `aktual-core:nav`. `AktualAppContent` then pops back to the budget, or clears it if no budget is open, and `BudgetNavRail` opens the route on its tab.

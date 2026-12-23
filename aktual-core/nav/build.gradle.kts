@@ -11,6 +11,7 @@ kotlin {
     api(libs.kotlinx.serialization.core)
     api(project(":aktual-budget:model"))
     api(project(":aktual-core:utils"))
+    implementation(project(":aktual-di:core"))
     implementation(project(":aktual-logging"))
   }
 }
