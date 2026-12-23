@@ -157,7 +157,7 @@ class ConditionEditingTest {
     assertThat(HasNoneOfTags in condition.operators(RuleConditions)).isTrue()
     assertThat(condition.withOperator(HasNoneOfTags, RuleConditions))
       .isEqualTo(Condition(Notes, HasNoneOfTags, JsonPrimitive("#work")))
-    assertThat(HasNoneOfTags in RuleConditions.operators(ImportedPayee)).isFalse()
+    assertThat(HasNoneOfTags in ruleOperators(ImportedPayee)).isFalse()
   }
 
   @Test

@@ -146,8 +146,7 @@ private constructor(
       HasAnyTag -> fieldValue != null && tags.any { it in tagsInNotes(fieldValue) }
       // Ported from upstream's packages/loot-core/src/server/rules/condition.ts
       // (actualbudget/actual#10031). Without any tags it matches nothing, not everything
-      HasNoneOfTags ->
-        tags.isNotEmpty() && tagsInNotes(fieldValue.orEmpty()).let { t -> tags.none { it in t } }
+      HasNoneOfTags -> tags.isNotEmpty() && tags.none { it in tagsInNotes(fieldValue.orEmpty()) }
       OnBudget -> subject.account?.offBudget == false
       OffBudget -> subject.account?.offBudget == true
 
