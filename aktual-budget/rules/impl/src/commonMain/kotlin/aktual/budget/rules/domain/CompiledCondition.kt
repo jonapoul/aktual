@@ -144,6 +144,9 @@ private constructor(
       Matches -> fieldValue != null && regex?.containsMatchIn(fieldValue) == true
       HasTags -> fieldValue != null && tagsInNotes(fieldValue).containsAll(tags)
       HasAnyTag -> fieldValue != null && tags.any { it in tagsInNotes(fieldValue) }
+      // Ported from upstream's packages/loot-core/src/server/rules/condition.ts
+      // (actualbudget/actual#10031). Without any tags it matches nothing, not everything
+      HasNoneOfTags -> tags.isNotEmpty() && tags.none { it in tagsInNotes(fieldValue.orEmpty()) }
       OnBudget -> subject.account?.offBudget == false
       OffBudget -> subject.account?.offBudget == true
 
@@ -197,6 +200,7 @@ private constructor(
           OneOf,
           IsBetween,
           HasAnyTag,
+          HasNoneOfTags,
           HasTags -> false
         }
       }
@@ -245,6 +249,7 @@ private constructor(
       OneOf,
       IsBetween,
       HasAnyTag,
+      HasNoneOfTags,
       HasTags -> false
     }
   }
@@ -256,8 +261,8 @@ private constructor(
     private val ID_MAPPED_OPS = setOf<Operator>(Is, IsNot, OneOf, NotOneOf)
     private val NON_NULLABLE_TYPES = setOf(FieldType.Date, FieldType.Number, FieldType.Boolean)
 
-    private val NON_EMPTY_OPS =
-      setOf<Operator>(Contains, Matches, DoesNotContain, HasTags, HasAnyTag)
+    private val TAG_OPS = setOf<Operator>(HasTags, HasAnyTag, HasNoneOfTags)
+    private val NON_EMPTY_OPS = setOf<Operator>(Contains, Matches, DoesNotContain) + TAG_OPS
 
     /**
      * Validates [condition] the way upstream's `Condition` constructor does, throwing
@@ -329,6 +334,7 @@ private constructor(
         OneOf,
         IsBetween,
         HasAnyTag,
+        HasNoneOfTags,
         HasTags -> Unit
       }
       return ConditionValue.DateMatch(parsed)
@@ -371,7 +377,7 @@ private constructor(
       }
 
       // Upstream lowercases everything but tags, including the regex of a matches condition
-      return ConditionValue.Text(if (op == HasTags || op == HasAnyTag) text else text.lowercase())
+      return ConditionValue.Text(if (op in TAG_OPS) text else text.lowercase())
     }
 
     private fun parseNumber(op: Operator, raw: JsonElement, field: RuleField): ConditionValue {

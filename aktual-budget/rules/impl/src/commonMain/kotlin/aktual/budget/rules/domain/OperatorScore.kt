@@ -19,6 +19,7 @@ internal fun Operator.score(): Int =
     DoesNotContain,
     Matches,
     HasAnyTag,
+    HasNoneOfTags,
     HasTags,
     OnBudget,
     OffBudget -> 0

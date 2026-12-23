@@ -330,6 +330,10 @@ class ConditionTest {
       .messageContains("Invalid condition operator")
     assertFailure { compile(cond(ImportedPayee, HasTags, "#foo")) }
       .messageContains("Invalid condition operator")
+    assertFailure { compile(cond(ImportedPayee, HasAnyTag, "#foo")) }
+      .messageContains("Invalid condition operator")
+    assertFailure { compile(cond(ImportedPayee, HasNoneOfTags, "#foo")) }
+      .messageContains("Invalid condition operator")
     assertFailure { compile(cond(Payee, OnBudget, null)) }
       .messageContains("Invalid condition operator")
     assertFailure { compile(cond(Cleared, IsBetween, mapOf("num1" to 1, "num2" to 2))) }
@@ -463,6 +467,41 @@ class ConditionTest {
   fun `hasTags reads the payee name`() {
     val context = context(payees = listOf(RulePayee(PayeeId("p"), "Shop #online")))
     assertThat(cond(PayeeName, HasTags, "#online").eval(tx(payee = "p"), context)).isTrue()
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/rules/index.test.ts
+  // (actualbudget/actual#10031)
+  @Test
+  fun `hasNoneOfTags matches notes without any of the tags`() {
+    val condition = cond(Notes, HasNoneOfTags, "#work #trip")
+    val expected =
+      mapOf(
+        "plain note" to true,
+        null to true,
+        "" to true,
+        "lunch #work" to false,
+        "#trip #other" to false,
+        "lunch #WORK" to false,
+        "#workshop" to true,
+        "##work" to true,
+      )
+    assertThat(expected.mapValues { condition.eval(tx(notes = it.key)) }).isEqualTo(expected)
+  }
+
+  @Test
+  fun `hasNoneOfTags matches nothing without any tags`() {
+    assertThat(cond(Notes, HasNoneOfTags, "#").eval(tx(notes = "plain note"))).isFalse()
+    assertFailure { compile(cond(Notes, HasNoneOfTags, "")) }
+      .messageContains("must have non-empty string")
+  }
+
+  @Test
+  fun `hasNoneOfTags reads the payee name`() {
+    val payees =
+      listOf(RulePayee(PayeeId("a"), "Corner shop"), RulePayee(PayeeId("b"), "Shop #online"))
+    val condition = cond(PayeeName, HasNoneOfTags, "#online")
+    assertThat(condition.eval(tx(payee = "a"), context(payees = payees))).isTrue()
+    assertThat(condition.eval(tx(payee = "b"), context(payees = payees))).isFalse()
   }
 
   @Test

@@ -35,6 +35,7 @@ private fun Condition.payeeIds(): List<PayeeId> =
     GreaterThan,
     GreaterThanOrEquals,
     HasAnyTag,
+    HasNoneOfTags,
     HasTags,
     IsApprox,
     IsBetween,

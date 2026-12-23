@@ -149,7 +149,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
       OneOf,
       NotOneOf -> (value as? TextList)?.values?.isEmpty() == true
       HasTags,
-      HasAnyTag -> tagRegexes.isEmpty()
+      HasAnyTag,
+      HasNoneOfTags -> tagRegexes.isEmpty()
 
       Contains,
       DoesNotContain,
@@ -168,7 +169,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
 
   fun matches(row: FilterRow): Boolean =
     when (field.type) {
-      FieldType.String -> matchesText(row.text())
+      FieldType.String -> matchesTextSpecialCases(row) && matchesText(row.text())
       Id -> matchesId(row)
       FieldType.Number -> matchesAmount(row.amount.toLong().toDouble())
       Date -> matchesDate(row.date)
@@ -233,6 +234,12 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Parent -> null
     }
 
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.ts
+  // (actualbudget/actual#10031). A split parent's own note can be untagged even when every child is
+  // tagged, so only its children are checked
+  private fun matchesTextSpecialCases(row: FilterRow): Boolean =
+    op != HasNoneOfTags || field != Notes || !row.isParent
+
   // String fields are compared lowercased, except by tag operators
   @Suppress("CyclomaticComplexMethod")
   private fun matchesText(fieldValue: String?): Boolean {
@@ -249,6 +256,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
         tagRegexes.isNotEmpty() && tagRegexes.all { it.containsMatchIn(fieldValue.orEmpty()) }
       HasAnyTag ->
         tagRegexes.isNotEmpty() && tagRegexes.any { it.containsMatchIn(fieldValue.orEmpty()) }
+      HasNoneOfTags ->
+        tagRegexes.isNotEmpty() && tagRegexes.none { it.containsMatchIn(fieldValue.orEmpty()) }
 
       GreaterThan,
       GreaterThanOrEquals,
@@ -279,6 +288,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       GreaterThan,
       GreaterThanOrEquals,
       HasAnyTag,
+      HasNoneOfTags,
       HasTags,
       IsApprox,
       IsBetween,
@@ -303,6 +313,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       GreaterThan,
       GreaterThanOrEquals,
       HasAnyTag,
+      HasNoneOfTags,
       HasTags,
       IsApprox,
       IsBetween,
@@ -357,6 +368,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Contains,
       DoesNotContain,
       HasAnyTag,
+      HasNoneOfTags,
       HasTags,
       IsBetween,
       IsNot,
@@ -398,6 +410,7 @@ private class FilterCondition(private val condition: CompiledCondition) {
       Contains,
       DoesNotContain,
       HasAnyTag,
+      HasNoneOfTags,
       HasTags,
       IsBetween,
       IsNot,

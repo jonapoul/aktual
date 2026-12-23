@@ -179,6 +179,41 @@ class TransactionFilterTest {
     assertThat(filter(cond(Notes, HasTags, "#")).matches(row(notes = "#food"))).isFalse()
   }
 
+  // Ported from upstream's packages/loot-core/src/server/transactions/transaction-rules.test.ts
+  // (actualbudget/actual#10031). Unlike in rules, case matters
+  @Test
+  fun `None of tags matches missing notes and other tags`() {
+    val filter = filter(cond(Notes, HasNoneOfTags, "#Tag_1 #Tag_2"))
+    val notes = listOf("a #Tag_1", "#Tag_2 b", "plain", null, "##Tag_1", "#Tag_10", "#tag_1")
+    assertThat(notes.filter { filter.matches(row(notes = it)) })
+      .containsExactly("plain", null, "##Tag_1", "#Tag_10", "#tag_1")
+  }
+
+  @Test
+  fun `None of tags matches nothing without any tags`() {
+    val filter = filter(cond(Notes, HasNoneOfTags, "#"))
+    assertThat(filter.matches(row(notes = "plain"))).isFalse()
+    assertThat(filter.couldMatchOn(LocalDate.parse("2020-01-01"))).isFalse()
+  }
+
+  // Ported from upstream's
+  // packages/loot-core/src/server/transactions/split-parent-note-filter.test.ts
+  // (actualbudget/actual#10031)
+  @Test
+  fun `None of tags leaves out split parents for notes only`() {
+    assertThat(filter(cond(Notes, HasNoneOfTags, "#work")).matches(row(isParent = true))).isFalse()
+    assertThat(filter(cond(PayeeName, HasNoneOfTags, "#work")).matches(row(isParent = true)))
+      .isTrue()
+  }
+
+  @Test
+  fun `None of tags on a payee name is case-sensitive`() {
+    val filter = filter(cond(PayeeName, HasNoneOfTags, "#online"))
+    assertThat(filter.matches(row(payeeName = "Corner shop"))).isTrue()
+    assertThat(filter.matches(row(payeeName = "Shop #ONLINE"))).isTrue()
+    assertThat(filter.matches(row(payeeName = "Shop #online"))).isFalse()
+  }
+
   @Test
   fun `Dates compare by day`() {
     val row = row(date = "2020-08-10")

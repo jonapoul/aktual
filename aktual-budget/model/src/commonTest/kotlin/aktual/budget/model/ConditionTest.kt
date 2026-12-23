@@ -111,6 +111,22 @@ class ConditionTest {
   }
 
   @Test
+  fun `Has none of tags`() {
+    val json = """{"field":"notes","op":"hasNoneOfTags","value":"#work","type":"string"}"""
+    val condition = PrettyJson.decodeFromString(Condition.serializer(), json)
+    assertThat(condition)
+      .isEqualTo(
+        Condition(
+          field = Notes,
+          operator = HasNoneOfTags,
+          type = ConditionType.String,
+          value = JsonPrimitive("#work"),
+        ),
+      )
+    assertThat(condition.operator.string()).isEqualTo("hasNoneOfTags")
+  }
+
+  @Test
   fun `Unrecognised enum values decode as Unknown`() {
     val json =
       """{"field":"new-field","op":"is","value":"abc","type":"new-type","conditionsOp":"xor"}"""

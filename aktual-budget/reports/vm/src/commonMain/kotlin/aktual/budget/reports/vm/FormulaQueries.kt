@@ -143,6 +143,7 @@ internal class FormulaQueries(
       GreaterThan,
       GreaterThanOrEquals,
       HasAnyTag,
+      HasNoneOfTags,
       HasTags,
       IsApprox,
       IsBetween,

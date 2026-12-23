@@ -11,7 +11,20 @@ internal enum class FieldType(val ops: Set<Operator>) {
   ),
   Id(setOf(Is, Contains, Matches, OneOf, IsNot, DoesNotContain, NotOneOf, OnBudget, OffBudget)),
   Saved(emptySet()),
-  String(setOf(Is, Contains, Matches, OneOf, IsNot, DoesNotContain, NotOneOf, HasTags, HasAnyTag)),
+  String(
+    setOf(
+      Is,
+      Contains,
+      Matches,
+      OneOf,
+      IsNot,
+      DoesNotContain,
+      NotOneOf,
+      HasTags,
+      HasAnyTag,
+      HasNoneOfTags,
+    ),
+  ),
   Number(
     setOf(Is, IsApprox, IsBetween, GreaterThan, GreaterThanOrEquals, LessThan, LessThanOrEquals),
   ),
@@ -20,7 +33,7 @@ internal enum class FieldType(val ops: Set<Operator>) {
 
 // FIELD_INFO in packages/loot-core/src/shared/rules.ts, keyed by the public field names
 internal enum class RuleField(val type: FieldType, val disallowedOps: Set<Operator> = emptySet()) {
-  ImportedPayee(FieldType.String, disallowedOps = setOf(HasTags, HasAnyTag)),
+  ImportedPayee(FieldType.String, disallowedOps = setOf(HasTags, HasAnyTag, HasNoneOfTags)),
   Payee(Id, disallowedOps = setOf(OnBudget, OffBudget)),
   PayeeName(FieldType.String),
   Date(FieldType.Date),

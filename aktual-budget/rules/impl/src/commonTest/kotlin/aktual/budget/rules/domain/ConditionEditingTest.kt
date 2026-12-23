@@ -6,7 +6,9 @@ import aktual.budget.model.ConditionType
 import aktual.test.isEqualToList
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import kotlin.test.Test
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -145,6 +147,17 @@ class ConditionEditingTest {
       .isEqualTo(TextList)
     assertThat(Condition(Notes, HasTags, JsonPrimitive("#a")).editableKind(RuleConditions))
       .isEqualTo(Text)
+  }
+
+  // Ported from upstream's packages/desktop-client/src/components/filters/FiltersMenu.test.tsx and
+  // packages/loot-core/src/shared/rules.test.ts (actualbudget/actual#10031)
+  @Test
+  fun `Tags are kept when switching to has none of tags`() {
+    val condition = Condition(Notes, HasAnyTag, JsonPrimitive("#work"))
+    assertThat(HasNoneOfTags in condition.operators(RuleConditions)).isTrue()
+    assertThat(condition.withOperator(HasNoneOfTags, RuleConditions))
+      .isEqualTo(Condition(Notes, HasNoneOfTags, JsonPrimitive("#work")))
+    assertThat(HasNoneOfTags in ruleOperators(ImportedPayee)).isFalse()
   }
 
   @Test

@@ -38,6 +38,7 @@ import aktual.core.l10n.rules_operator_does_not_contain
 import aktual.core.l10n.rules_operator_greater_than
 import aktual.core.l10n.rules_operator_greater_than_or_equals
 import aktual.core.l10n.rules_operator_has_any_tag
+import aktual.core.l10n.rules_operator_has_none_of_tags
 import aktual.core.l10n.rules_operator_has_tags
 import aktual.core.l10n.rules_operator_is
 import aktual.core.l10n.rules_operator_is_approx
@@ -90,6 +91,7 @@ fun Operator.label(): StringResource =
     GreaterThan -> Res.string.rules_operator_greater_than
     GreaterThanOrEquals -> Res.string.rules_operator_greater_than_or_equals
     HasAnyTag -> Res.string.rules_operator_has_any_tag
+    HasNoneOfTags -> Res.string.rules_operator_has_none_of_tags
     HasTags -> Res.string.rules_operator_has_tags
     Is -> Res.string.rules_operator_is
     IsApprox -> Res.string.rules_operator_is_approx
