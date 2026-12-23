@@ -466,6 +466,11 @@
   <string name="login_failure_network">Network error - %1$s</string>
   <string name="login_failure_token_expired">Login expired, please log in again.</string>
   <string name="login_failure_openid_enforced">This server doesn’t allow password logins. Sign in with OpenID or an API key.</string>
+  <string name="login_failure_openid_not_configured">OpenID is not set up on this server.</string>
+  <string name="login_failure_openid_provider_unreachable">The server could not reach your OpenID provider. Check that the provider is running and that the server can connect to it.</string>
+  <string name="login_failure_openid_setup_failed">The server could not use its OpenID settings. Check the settings and that the OpenID provider is running.</string>
+  <string name="login_failure_invalid_configuration">This configuration is not valid. Please check it again.</string>
+  <string name="login_failure_invalid_return_url">The address you are using to reach the server does not match the one in its OpenID settings.</string>
   <string name="login_failure_other">An unknown error occurred - %1$s</string>
   <string name="login_session_ended">You were signed out because your login expired. Sign in again to keep syncing.</string>
   <string name="login_timeout">Login timed out, please try again</string>
