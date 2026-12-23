@@ -186,6 +186,21 @@ internal class BankSyncImporterTest {
     assertThat(liveIds()).hasSize(2)
   }
 
+  // Ported from upstream's packages/loot-core/src/server/accounts/sync.test.ts
+  // (actualbudget/actual#9911)
+  @Test
+  fun `An import without a bank id keeps the id of what it matched`() = runBankSyncTest {
+    val first = import(bankTx("-12.34", transactionId = "bank-A")).added.single()
+    assertThat(import(bankTx("-12.34")).added).isEmpty()
+    assertThat(row(first).financial_id).isEqualTo("bank-A")
+
+    // A second purchase at the same shop can have the same date and amount
+    val second = import(bankTx("-12.34", transactionId = "bank-B")).added.single()
+
+    assertThat(liveIds().map { row(it).financial_id }).containsExactlyInAnyOrder("bank-A", "bank-B")
+    assertThat(row(second).financial_id).isEqualTo("bank-B")
+  }
+
   @Test
   fun `With a sync source, an unlinked transaction is preferred`() = runBankSyncTest {
     val linked = import(bankTx("-12.34", transactionId = "t1")).added.single()
