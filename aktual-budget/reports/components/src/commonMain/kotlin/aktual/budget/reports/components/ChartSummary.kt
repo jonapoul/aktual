@@ -21,6 +21,7 @@ import aktual.core.icons.Sum
 import aktual.core.l10n.Strings
 import aktual.core.model.Percent
 import aktual.core.model.percent
+import aktual.core.model.toFixed
 import aktual.core.ui.AktualExposedDropDownMenu
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.textSizes
@@ -243,7 +244,7 @@ private fun RegularPerMonth(
 
         Text(
           modifier = Modifier.fillMaxWidth(),
-          text = "%.2f".format(data.numMonths),
+          text = data.numMonths.toFixed(2),
           fontSize = textSizes.display,
           textAlign = Center,
         )
@@ -311,7 +312,7 @@ private fun RegularPerYear(
 
         Text(
           modifier = Modifier.fillMaxWidth(),
-          text = "%.2f".format(data.numYears),
+          text = data.numYears.toFixed(2),
           fontSize = textSizes.display,
           textAlign = Center,
         )

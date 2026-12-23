@@ -76,7 +76,7 @@ class ServerVersionFetcher(
 
   private suspend fun fetchVersion() {
     val response = withContext(contexts.io) { baseApi.fetchInfo() }
-    log.v { "Fetched %s".format(response) }
+    log.v { "Fetched $response" }
     versionsStateHolder.set(response.build.version)
   }
 

@@ -24,7 +24,7 @@ value class Percent(private val value: Double) : Comparable<Percent> {
 
   override fun toString(): String = toString(decimalPlaces = 0)
 
-  fun toString(decimalPlaces: Int): String = "%.${decimalPlaces}f%%".format(value)
+  fun toString(decimalPlaces: Int): String = "${value.toFixed(decimalPlaces)}%"
 
   @Suppress("MagicNumber")
   companion object {

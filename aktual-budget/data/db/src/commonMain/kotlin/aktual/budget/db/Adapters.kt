@@ -117,7 +117,7 @@ private val goalDef: ColumnAdapter<List<Template>, String> =
 private val localDate =
   longAdapter(
     encode = { date: LocalDate ->
-      with(date) { "%04d%02d%02d".format(year, month.number, day).toLong() }
+      with(date) { year * 10_000L + month.number * 100L + day }
     },
     decode = { value: Long ->
       val str = value.toString()

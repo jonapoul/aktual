@@ -2,6 +2,7 @@ package aktual.prefs.ui
 
 import aktual.core.icons.AktualIcons
 import aktual.core.icons.InformationOutline
+import aktual.core.model.toFixed
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
@@ -94,12 +95,11 @@ internal fun SliderPreferenceItem(
 
         val measurer = rememberTextMeasurer()
         val style = LocalTextStyle.current.tabular()
-        val result =
-          remember(measurer, style) { measurer.measure("%.1f".format(MEASURE_VALUE), style) }
+        val result = remember(measurer, style) { measurer.measure(MEASURE_VALUE.toFixed(1), style) }
         val width = with(LocalDensity.current) { result.size.width.toDp() }
         Text(
           modifier = Modifier.padding(horizontal = Dimens.Large).width(width),
-          text = "%.1f".format(sliderState.value),
+          text = sliderState.value.toFixed(1),
           textAlign = End,
           maxLines = 1,
           overflow = Ellipsis,

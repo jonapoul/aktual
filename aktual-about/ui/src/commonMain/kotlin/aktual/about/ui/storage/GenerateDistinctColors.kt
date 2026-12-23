@@ -93,7 +93,7 @@ private fun PreviewDistinctColors(
           contentAlignment = Center,
         ) {
           Text(
-            text = "#%06X".format(color.toArgb() and 0xFFFFFF),
+            text = "#" + color.toArgb().toHexString(UpperCase).drop(2),
             color = params.colors.buttonPrimaryText,
             fontSize = textSizes.micro,
             textAlign = Center,

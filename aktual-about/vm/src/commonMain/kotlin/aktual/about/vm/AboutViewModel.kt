@@ -4,6 +4,7 @@ import aktual.about.data.GithubRepository
 import aktual.core.model.AktualVersions
 import aktual.core.model.AktualVersionsStateHolder
 import aktual.core.model.BuildConfig
+import aktual.core.utils.TimeZoneProvider
 import aktual.di.AppScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -26,15 +27,15 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import kotlin.time.toJavaInstant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.format
+import kotlinx.datetime.offsetIn
+import kotlinx.datetime.toLocalDateTime
 
 @Stable
 @AssistedInject
@@ -43,6 +44,7 @@ internal constructor(
   @Assisted private val savedState: SavedStateHandle,
   private val buildConfig: BuildConfig,
   private val githubRepository: GithubRepository,
+  private val timeZones: TimeZoneProvider,
   aktualVersionsStateHolder: AktualVersionsStateHolder,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
@@ -124,13 +126,13 @@ internal constructor(
   }
 
   private fun buildState(versions: AktualVersions): BuildState {
-    val zone = ZoneId.systemDefault()
-    val zonedDateTime = buildConfig.buildTime.toJavaInstant().atZone(zone)
+    val zone = timeZones.get()
+    val buildTime = buildConfig.buildTime
     return BuildState(
       versions = versions,
-      buildDate = DateTimeFormatter.RFC_1123_DATE_TIME.format(zonedDateTime),
+      buildDate = buildTime.format(BuildDateFormat, buildTime.offsetIn(zone)),
       buildType = buildConfig.buildType.takeUnless { buildConfig.isRelease },
-      year = zonedDateTime.year,
+      year = buildTime.toLocalDateTime(zone).year,
       appSourceUrl = buildConfig.repoUrl,
       serverSourceUrl = "https://github.com/actualbudget/actual",
     )

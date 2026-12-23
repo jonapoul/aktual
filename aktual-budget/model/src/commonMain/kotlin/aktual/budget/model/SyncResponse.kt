@@ -1,9 +1,7 @@
 package aktual.budget.model
 
-import java.math.BigDecimal
-import java.util.stream.IntStream
+import aktual.core.model.jsNumberToString
 import kotlin.String as KString
-import kotlin.math.abs
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 import kotlinx.serialization.json.Json
@@ -13,10 +11,6 @@ data class SyncResponse(val messages: List<MessageEnvelope>, val merkle: Merkle)
 
 data class Merkle(private val encoded: KString) :
   Lazy<JsonObject> by lazyMerkle(encoded), CharSequence by encoded {
-  override fun chars(): IntStream = encoded.chars()
-
-  override fun codePoints(): IntStream = encoded.codePoints()
-
   override fun toString(): KString = encoded
 }
 
@@ -61,7 +55,7 @@ sealed interface MessageValue {
     when (this) {
       is String -> "S:$value"
       is Number -> "N:$value"
-      is Real -> "N:${value.toJsString()}"
+      is Real -> "N:${jsNumberToString(value)}"
       Null -> "0:"
     }
 
@@ -78,16 +72,3 @@ sealed interface MessageValue {
 
 private fun decodeNumber(value: KString): MessageValue =
   value.toLongOrNull()?.let(MessageValue::Number) ?: MessageValue.Real(value.toDouble())
-
-// As JS's Number.prototype.toString, which upstream's serializeValue uses
-@Suppress("MagicNumber")
-private fun Double.toJsString(): KString =
-  when {
-    isNaN() -> "NaN"
-    isInfinite() -> if (this > 0) "Infinity" else "-Infinity"
-    this == 0.0 -> "0"
-    abs(this) in 1e-6..<1e21 -> BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
-    else -> toString().lowercase().replace(".0e", "e").replace(JS_EXPONENT, "e+$1")
-  }
-
-private val JS_EXPONENT = Regex("e(\\d)")

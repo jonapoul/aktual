@@ -16,6 +16,7 @@ import aktual.budget.reports.vm.montecarlo.MonteCarloResultsView
 import aktual.budget.reports.vm.montecarlo.RunPercentile
 import aktual.budget.reports.vm.ordinaryOrdinal
 import aktual.core.l10n.Strings
+import aktual.core.model.toFixed
 import aktual.core.ui.formattedString
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -162,9 +163,9 @@ internal fun formatTrimmedPercent(rate: Double, places: Int): String =
 internal fun formatMultiple(multiple: Double): String = "${trimmed(multiple, places = 2)}×"
 
 internal fun formatPercent(rate: Double, places: Int = 2): String =
-  "%.${places}f%%".format(rate * PERCENT)
+  "${(rate * PERCENT).toFixed(places)}%"
 
 private fun trimmed(value: Double, places: Int): String =
-  "%.${places}f".format(value).trimEnd('0').trimEnd('.', ',')
+  value.toFixed(places).trimEnd('0').trimEnd('.', ',')
 
 private const val PERCENT = 100.0

@@ -34,6 +34,7 @@ class AboutViewModelTest {
         savedState = SavedStateHandle(),
         buildConfig = TestBuildConfig,
         githubRepository = repository,
+        timeZones = Default,
         aktualVersionsStateHolder = aktualVersionsStateHolder,
         viewModelContext = viewModelContext,
       )

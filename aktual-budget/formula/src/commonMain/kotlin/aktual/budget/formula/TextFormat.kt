@@ -1,5 +1,6 @@
 package aktual.budget.formula
 
+import aktual.core.model.jsNumberToString
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.pow

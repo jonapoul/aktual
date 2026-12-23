@@ -9,11 +9,11 @@ value class Bytes(val numBytes: Long) : Comparable<Bytes> {
 
   fun toString(precision: Int): String =
     when {
-      this < kB -> "%d B".format(numBytes)
-      this < MB -> "%.${precision}f kB".format(this / kB)
-      this < GB -> "%.${precision}f MB".format(this / MB)
-      this < TB -> "%.${precision}f GB".format(this / GB)
-      else -> "%.${precision}f TB".format(this / TB)
+      this < kB -> "$numBytes B"
+      this < MB -> "${(this / kB).toFixed(precision)} kB"
+      this < GB -> "${(this / MB).toFixed(precision)} MB"
+      this < TB -> "${(this / GB).toFixed(precision)} GB"
+      else -> "${(this / TB).toFixed(precision)} TB"
     }
 
   override fun compareTo(other: Bytes): Int = numBytes.compareTo(other.numBytes)

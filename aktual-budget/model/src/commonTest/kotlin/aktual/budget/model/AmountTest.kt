@@ -1,5 +1,6 @@
 package aktual.budget.model
 
+import aktual.test.isEqualToList
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
@@ -26,6 +27,49 @@ class AmountTest {
     assertThat(123.45.amount.toString(hideFraction = true)).isEqualTo("123")
     assertThat(1234.56.amount.toString(format = ApostropheDot, hideFraction = true))
       .isEqualTo("1’235")
+  }
+
+  @Test
+  fun `Hiding the fraction rounds halves to even`() {
+    val rounded =
+      listOf(0.49, 0.5, 0.51, 1.5, 2.5, -1.5, 999.5, 1_000_000.5).map {
+        it.amount.toString(hideFraction = true)
+      }
+    assertThat(rounded).isEqualToList("0", "0", "1", "2", "2", "-2", "1,000", "1,000,000")
+  }
+
+  @Test
+  fun `Groups thousands`() {
+    val grouped =
+      listOf(0.0, 0.05, -0.05, 999.99, 1000.0, -12_345.6, 123_456.7, 1_234_567.89).map {
+        it.amount.toString(format = CommaDot)
+      }
+    assertThat(grouped)
+      .isEqualToList(
+        "0.00",
+        "0.05",
+        "-0.05",
+        "999.99",
+        "1,000.00",
+        "-12,345.60",
+        "123,456.70",
+        "1,234,567.89",
+      )
+  }
+
+  @Test
+  fun `Plain string has no grouping`() {
+    assertThat(Amount(123_456L).toString()).isEqualTo("1234.56")
+    assertThat(Amount(-5L).toString()).isEqualTo("-0.05")
+    assertThat(Amount(123_456_789L).toString()).isEqualTo("1234567.89")
+  }
+
+  @Test
+  fun `Indian grouping`() {
+    assertThat(999.0.amount.toString(format = CommaDotIn)).isEqualTo("999.00")
+    assertThat(1234.5.amount.toString(format = CommaDotIn)).isEqualTo("1,234.50")
+    assertThat(123_456.0.amount.toString(format = CommaDotIn)).isEqualTo("1,23,456.00")
+    assertThat(12_345_678.0.amount.toString(format = CommaDotIn)).isEqualTo("1,23,45,678.00")
   }
 
   @Test
