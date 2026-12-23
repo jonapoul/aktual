@@ -96,6 +96,7 @@ private fun UploadBudgetDialogContent(
 @Composable
 internal fun UploadResult.Failure.message(): String =
   when (this) {
+    LocalOnly -> Strings.budgetUploadErrorLocalOnly
     NoServer -> Strings.budgetUploadErrorNoServer
     MissingKey -> Strings.budgetUploadErrorMissingKey
     EncryptFailed -> Strings.budgetUploadErrorEncryptFailed

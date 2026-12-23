@@ -3,6 +3,7 @@ flowchart TD
   shortcut["Home Screen Shortcut (Android)"]
   bootstrap["Set Up Server"]
   budgetList["List Budgets"]
+  createBudget["Create Budget"]
   budgetSync["Sync Budget"]
   info["About"]
   licenses["Licenses"]
@@ -89,6 +90,8 @@ flowchart TD
   budgetList --tap budget - unsynced--> budgetSync
   budgetList --tap budget - synced--> budgetNavRail
   budgetList --"tap change password (admins logged in with the password)"--> password
+  budgetList --tap create budget--> createBudget
+  createBudget --budget created--> budgetNavRail
   budgetList --tap settings--> settings
   budgetList --tap change url--> url
   budgetList --"tap user directory (multi-user admins)"--> users

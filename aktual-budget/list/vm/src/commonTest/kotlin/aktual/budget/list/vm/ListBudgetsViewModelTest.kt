@@ -10,8 +10,6 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.directoryId
 import aktual.budget.utils.BudgetFiles
-import aktual.budget.utils.BudgetUploader
-import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
@@ -34,7 +32,6 @@ import androidx.lifecycle.viewModelScope
 import app.cash.burst.InterceptTest
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
-import app.cash.turbine.turbineScope
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
@@ -61,15 +58,8 @@ class ListBudgetsViewModelTest {
   private lateinit var preferences: AppPreferences
   private val syncApi = mockk<SyncApi>()
   private var userFiles = emptyList<UserFile>()
-  private var uploadResult: UploadResult = Success
-  private var uploads = 0
   private val opened = mutableListOf<BudgetId>()
   private val currentUser = CurrentUserHolder()
-
-  private val graph =
-    mockk<BudgetGraph> {
-      every { uploader } returns BudgetUploader { uploadResult.also { uploads++ } }
-    }
 
   private var loggedOut = false
 
@@ -77,7 +67,7 @@ class ListBudgetsViewModelTest {
     object : RunLevelController {
       override fun onBudget(id: BudgetId, metadata: DbMetadata): BudgetGraph {
         opened += id
-        return graph
+        return mockk()
       }
 
       override fun init(graphs: List<AktualGraph>) = error("Unused")
@@ -180,55 +170,6 @@ class ListBudgetsViewModelTest {
 
     assertThat(preferences.token.get()).isNull()
     assertThat(loggedOut).isTrue()
-  }
-
-  @Test
-  fun `Create a local-only budget without uploading`() = runVmTest { viewModel ->
-    viewModel.event.test {
-      viewModel.createBudget("Household", syncWithServer = false)
-      runCurrent()
-      assertThat(awaitItem()).isEqualTo(NavToBudget)
-    }
-
-    assertThat(uploads).isEqualTo(0)
-    assertThat(opened).containsExactly(NEW_ID)
-  }
-
-  @Test
-  fun `Upload a synced budget before opening it`() = runVmTest { viewModel ->
-    viewModel.event.test {
-      viewModel.createBudget("Household", syncWithServer = true)
-      runCurrent()
-      assertThat(awaitItem()).isEqualTo(NavToBudget)
-    }
-
-    assertThat(uploads).isEqualTo(1)
-    assertThat(opened).containsExactly(NEW_ID)
-  }
-
-  @Test
-  fun `Tell the user about a failed upload before opening the budget`() = runVmTest { viewModel ->
-    uploadResult = Unreachable
-
-    turbineScope {
-      val events = viewModel.event.testIn(backgroundScope)
-      val states = viewModel.createState.testIn(backgroundScope)
-      assertThat(states.awaitItem()).isEqualTo(Idle)
-
-      viewModel.createBudget("Household", syncWithServer = true)
-      runCurrent()
-      assertThat(states.awaitItem()).isEqualTo(Creating)
-      assertThat(states.awaitItem())
-        .isEqualTo(CreateBudgetState.UploadFailed(NEW_ID, UploadResult.Unreachable))
-      events.expectNoEvents()
-
-      viewModel.openCreatedBudget()
-      runCurrent()
-      assertThat(states.awaitItem()).isEqualTo(Idle)
-      assertThat(events.awaitItem()).isEqualTo(NavToBudget)
-    }
-
-    assertThat(preferences.lastOpenedBudgetId.get()).isEqualTo(NEW_ID)
   }
 
   @Test
@@ -411,7 +352,7 @@ class ListBudgetsViewModelTest {
           contexts = contexts,
           runLevels = runLevels,
           zipImporter = ZipBudgetImporter(mockk(), files, uuids, contexts),
-          budgetCreator = { _, name -> DbMetadata(budgetName = name) },
+          budgetCreator = { _, setup -> DbMetadata(budgetName = setup.name) },
           uuids = uuids,
         ),
       deleter = BudgetDeleter(TOKEN, SERVER_URL, preferences, files, contexts, syncApi),
@@ -432,7 +373,6 @@ class ListBudgetsViewModelTest {
         isMultiUser = true,
         loginMethod = OpenId,
       )
-    val NEW_ID = BudgetId("Household-0123456")
     val LOCAL_ID = BudgetId("Household-abcdefg")
     val OTHER_ID = BudgetId("Holiday-abcdefg")
     val CLOUD_ID = BudgetId("0f8b1c2e-3d4a-4b5c-9e6f-0a1b2c3d4e5f")

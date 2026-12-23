@@ -58,7 +58,7 @@ internal constructor(
 
     preferences.update { previous -> previous - listOf(GroupId, LastSyncedTimestamp, LastUploaded) }
 
-    return when (val result = uploader.upload()) {
+    return when (val result = uploader.upload(isStartingToSync = false)) {
       Success -> ResetSyncResult.Success(droppedMessages = dropped > 0)
       is Failure -> ResetSyncResult.UploadFailed(result)
     }

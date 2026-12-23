@@ -1,6 +1,5 @@
 package aktual.budget.list.ui
 
-import aktual.budget.list.vm.CreateBudgetState
 import aktual.budget.list.vm.ImportBudgetState
 import aktual.budget.list.vm.ListBudgetsEvent
 import aktual.budget.list.vm.ListBudgetsState
@@ -16,6 +15,7 @@ import aktual.core.model.ServerUrl
 import aktual.core.model.UserId
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.nav.ChangePasswordNavigator
+import aktual.core.nav.CreateBudgetNavigator
 import aktual.core.nav.InfoNavigator
 import aktual.core.nav.MetricsNavigator
 import aktual.core.nav.ServerUrlNavigator
@@ -71,7 +71,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import java.io.InputStream
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableSet
 
 @Suppress("CyclomaticComplexMethod", "LongMethod")
 @Composable
@@ -83,6 +82,7 @@ fun ListBudgetsScreen(
   toUsers: UsersNavigator,
   logOut: ServerUrlNavigator,
   signOut: SignOutNavigator,
+  toCreateBudget: CreateBudgetNavigator,
   toBudget: BudgetNavRailNavigator,
   viewModel: ListBudgetsViewModel = metroViewModel(),
 ) {
@@ -100,14 +100,12 @@ fun ListBudgetsScreen(
 
   var budgetToSync by remember { mutableStateOf<ListBudgetsEvent.ShowSyncSheet?>(null) }
   var showImport by remember { mutableStateOf(false) }
-  var showCreate by remember { mutableStateOf(false) }
 
   LaunchedEffect(viewModel.event) {
     viewModel.event.collect { event ->
       when (event) {
         NavToBudget -> {
           showImport = false
-          showCreate = false
           toBudget()
         }
         ListBudgetsEvent.LogOut -> logOut()
@@ -157,20 +155,6 @@ fun ListBudgetsScreen(
     },
   )
 
-  val createState by viewModel.createState.collectAsStateWithLifecycle()
-  if (showCreate) {
-    CreateBudget(
-      state = createState,
-      listState = state,
-      onCreate = viewModel::createBudget,
-      onOpenCreate = viewModel::openCreatedBudget,
-      onDismiss = {
-        showCreate = false
-        viewModel.clearCreateFailure()
-      },
-    )
-  }
-
   budgetToSync?.let { sync ->
     SyncBudgetSheet(
       budgetId = sync.id,
@@ -193,10 +177,7 @@ fun ListBudgetsScreen(
     passwordNeedsUpgrade = passwordNeedsUpgrade,
     onAction = { action ->
       when (action) {
-        CreateBudget -> {
-          viewModel.clearCreateFailure()
-          showCreate = true
-        }
+        CreateBudget -> toCreateBudget()
         ImportBudget -> {
           viewModel.clearImportFailure()
           showImport = true
@@ -221,28 +202,6 @@ fun ListBudgetsScreen(
         is Redownload -> viewModel.redownload(action.budget)
       }
     },
-  )
-}
-
-@Composable
-private fun CreateBudget(
-  state: CreateBudgetState,
-  listState: ListBudgetsState,
-  onCreate: (name: String, syncWithServer: Boolean) -> Unit,
-  onOpenCreate: () -> Unit,
-  onDismiss: () -> Unit,
-) {
-  val existingNames =
-    remember(listState) {
-      val budgets = (listState as? Success)?.budgets.orEmpty()
-      budgets.mapTo(mutableSetOf()) { it.name }.toImmutableSet()
-    }
-  CreateBudgetDialog(
-    state = state,
-    existingNames = existingNames,
-    onCreate = onCreate,
-    onOpenCreate = onOpenCreate,
-    onDismiss = onDismiss,
   )
 }
 

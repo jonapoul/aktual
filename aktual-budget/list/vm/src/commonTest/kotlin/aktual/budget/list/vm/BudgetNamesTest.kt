@@ -30,6 +30,13 @@ class BudgetNamesTest {
   }
 
   @Test
+  fun `Unique name takes the first free number`() {
+    assertThat(uniqueBudgetName("My Finances", existing = emptyList())).isEqualTo("My Finances")
+    assertThat(uniqueBudgetName("My Finances", existing = listOf("My Finances", "My Finances 1")))
+      .isEqualTo("My Finances 2")
+  }
+
+  @Test
   fun `ID from name`() {
     assertThat(budgetIdFromName("My Finances: 2", uuid = "0123456789"))
       .isEqualTo(BudgetId("My-Finances--2-0123456"))

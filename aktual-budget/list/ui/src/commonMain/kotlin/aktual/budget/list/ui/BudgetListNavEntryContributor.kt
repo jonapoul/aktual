@@ -1,7 +1,10 @@
 package aktual.budget.list.ui
 
+import aktual.core.nav.BackNavigator
 import aktual.core.nav.BudgetNavRailNavigator
 import aktual.core.nav.ChangePasswordNavigator
+import aktual.core.nav.CreateBudgetNavRoute
+import aktual.core.nav.CreateBudgetNavigator
 import aktual.core.nav.InfoNavigator
 import aktual.core.nav.ListBudgetsNavRoute
 import aktual.core.nav.MetricsNavigator
@@ -37,8 +40,17 @@ class BudgetListNavEntryContributor internal constructor(private val runLevelSta
           toUsers = UsersNavigator(stack),
           logOut = ServerUrlNavigator(stack),
           signOut = SignOutNavigator(stack),
+          toCreateBudget = CreateBudgetNavigator(stack),
           toBudget = BudgetNavRailNavigator(stack),
         )
+      }
+    }
+
+    entry<CreateBudgetNavRoute> {
+      val loggedInGraph by remember { runLevelState.loggedIn() }.collectAsState(initial = null)
+
+      LoadingScreenIfNull(loggedInGraph) {
+        CreateBudgetScreen(back = BackNavigator(stack), toBudget = BudgetNavRailNavigator(stack))
       }
     }
   }

@@ -36,6 +36,13 @@ class DbMetadataKey<T : Any>(
     val CloudFileId = typedKey("cloudFileId", ::BudgetId)
     val GroupId = stringKey("groupId")
     val Id = stringKey("id")
+
+    /**
+     * The budget was chosen to stay on this device, so it isn't uploaded until the user asks for it
+     * to start syncing. Never leaves the device in an export or upload.
+     */
+    val IsLocalOnly = boolKey("isLocalOnly")
+
     val LastScheduleRun = typedKey("lastScheduleRun", LocalDate::parse)
     val LastSyncedTimestamp = typedKey("lastSyncedTimestamp", Timestamp::parse)
     val LastUploaded = typedKey("lastUploaded", LocalDate::parse)

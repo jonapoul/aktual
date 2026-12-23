@@ -3,6 +3,7 @@ package aktual.budget.db
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.DbMetadataKey.Companion.BudgetName
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.model.DbMetadataKey.Companion.ResetClock
 import aktual.budget.utils.BudgetExport
 import aktual.budget.utils.BudgetExporter
@@ -42,8 +43,9 @@ internal constructor(
       fileSystem.delete(snapshot, mustExist = false)
       fileSystem.delete(zip, mustExist = false)
 
-      // A new client opening the file gets a unique node
-      val metadata = preferences.value.set(ResetClock, true)
+      // A new client opening the file gets a unique node. Keeping the budget on this device is this
+      // device's choice, so a copy starts without it (actualbudget/actual#9976)
+      val metadata = preferences.value.set(ResetClock, true) - IsLocalOnly
 
       try {
         snapshotDatabase(snapshot)

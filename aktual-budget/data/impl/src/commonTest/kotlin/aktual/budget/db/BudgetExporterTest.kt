@@ -2,6 +2,7 @@ package aktual.budget.db
 
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.utils.BudgetFiles
 import aktual.test.CoTemporaryFolder
 import aktual.test.TestBudgetLocalPreferences
@@ -34,6 +35,20 @@ class BudgetExporterTest {
   @BeforeTest
   fun before() {
     files = testBudgetFiles(temporaryFolder)
+  }
+
+  // Ported from upstream's packages/loot-core/src/server/main.test.ts (actualbudget/actual#9976)
+  @Test
+  fun `Staying on this device isn't copied`() = runTest {
+    inMemoryDriverFactory().create(ID, server = null).use { driver ->
+      val metadata = DbMetadata(budgetName = "Household").set(IsLocalOnly, true)
+
+      val export = exporter(driver, metadata).export()
+
+      val json = unzip(export.path).getValue(METADATA_ENTRY).decodeToString()
+      assertThat(Json.decodeFromString(DbMetadata.serializer(), json))
+        .isEqualTo(DbMetadata(budgetName = "Household", resetClock = true))
+    }
   }
 
   @Test

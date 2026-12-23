@@ -1,13 +1,12 @@
-package aktual.prefs.ui.dates
+package aktual.prefs.components
 
 import aktual.budget.model.DateFormat
 import aktual.budget.model.FirstDayOfWeek
 import aktual.core.l10n.Strings
 import androidx.compose.runtime.Composable
-import kotlinx.datetime.DayOfWeek
 
 @Composable
-internal fun DateFormat.label(): String =
+fun DateFormat.label(): String =
   when (this) {
     MmDdYyyy -> Strings.settingsDateFormatMmDdYyyy
     DdMmYyyy -> Strings.settingsDateFormatDdMmYyyy
@@ -18,7 +17,7 @@ internal fun DateFormat.label(): String =
   }
 
 @Composable
-internal fun FirstDayOfWeek.label(): String =
+fun FirstDayOfWeek.label(): String =
   when (this) {
     Sunday -> Strings.weekSunday
     Monday -> Strings.weekMonday
@@ -28,7 +27,3 @@ internal fun FirstDayOfWeek.label(): String =
     Friday -> Strings.weekFriday
     Saturday -> Strings.weekSaturday
   }
-
-// FirstDayOfWeek counts from Sunday = 0, DayOfWeek from Monday = 1
-internal fun FirstDayOfWeek.toDayOfWeek(): DayOfWeek =
-  if (this == Sunday) SUNDAY else DayOfWeek(value)

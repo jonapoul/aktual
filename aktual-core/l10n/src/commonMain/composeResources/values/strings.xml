@@ -950,6 +950,15 @@
   <string name="sync_history_warning_reset">Go to reset sync</string>
 
   <!-- budget-list -->
+  <string name="budget_create_title">New budget</string>
+  <string name="budget_create_default_name">My Finances</string>
+  <string name="budget_create_type">Budget type</string>
+  <string name="budget_create_type_envelope">Envelope budgeting</string>
+  <string name="budget_create_type_envelope_hint">Recommended. Budget only the money you already have. Category balances carry over from month to month.</string>
+  <string name="budget_create_type_tracking">Tracking budgeting</string>
+  <string name="budget_create_type_tracking_hint">Budget against the income you expect. Category balances start again each month.</string>
+  <string name="budget_create_formatting">Formatting</string>
+  <string name="budget_create_formatting_hint">Set from the region of this device. You can change these at any time in the settings.</string>
   <string name="budget_create_sync">Sync with server</string>
   <string name="budget_create_sync_hint">Upload the budget so your other devices can open it. Turn this off to keep it on this device only.</string>
   <string name="budget_create_error_blank">Budget name cannot be blank</string>
@@ -2445,6 +2454,7 @@
   <string name="budget_upload_error_unreachable">Couldn’t reach the server.</string>
   <string name="budget_upload_error_missing_key">This device doesn’t have the budget’s encryption key. Enter your encryption password, then try again.</string>
   <string name="budget_upload_error_encrypt_failed">Couldn’t encrypt the budget.</string>
+  <string name="budget_upload_error_local_only">This budget is kept on this device only.</string>
   <string name="budget_upload_error_no_server">There’s no server to upload to.</string>
 
   <string name="budget_missing_title">Budget not found</string>

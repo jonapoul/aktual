@@ -27,6 +27,14 @@ fun validateBudgetName(name: String, existing: Collection<String>): BudgetNameEr
   }
 }
 
+// Ported from uniqueBudgetName in upstream's packages/loot-core/src/server/util/budget-name.ts
+/** [name], with a number after it if there's already a budget called that. */
+fun uniqueBudgetName(name: String, existing: Collection<String>): String =
+  generateSequence(1) { it + 1 }
+    .map { "$name $it" }
+    .let { numbered -> sequenceOf(name) + numbered }
+    .first { it !in existing }
+
 // idFromBudgetName in budget-name.ts
 internal fun budgetIdFromName(name: String, uuid: String): BudgetId =
   BudgetId(name.replace(NON_ALPHANUMERIC, "-") + "-" + uuid.take(ID_SUFFIX_LENGTH))

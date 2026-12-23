@@ -2,10 +2,13 @@ package aktual.budget.db
 
 import aktual.budget.model.BudgetId
 import aktual.budget.model.DbMetadata
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.model.SORT_INCREMENT
+import aktual.budget.model.SyncedPrefKey
 import aktual.budget.model.Timestamp
 import aktual.budget.utils.BudgetCreator
 import aktual.budget.utils.BudgetFiles
+import aktual.budget.utils.BudgetSetup
 import aktual.core.model.AktualJson
 import aktual.core.utils.CoroutineContexts
 import aktual.core.utils.UuidGenerator
@@ -38,8 +41,8 @@ internal constructor(
   private val uuids: UuidGenerator,
   private val contexts: CoroutineContexts,
 ) : BudgetCreator {
-  override suspend fun invoke(id: BudgetId, name: String): DbMetadata? = runSuspendCatching {
-    withContext(contexts.io) { create(id, name) }
+  override suspend fun invoke(id: BudgetId, setup: BudgetSetup): DbMetadata? = runSuspendCatching {
+    withContext(contexts.io) { create(id, setup) }
   }
     .onFailure { e ->
       log.e(e) { "Failed creating budget $id" }
@@ -47,10 +50,15 @@ internal constructor(
     }
     .getOrNull()
 
-  private suspend fun create(id: BudgetId, name: String): DbMetadata {
-    driverFactory.create(id, server = null).use { driver -> driver.seed() }
+  private suspend fun create(id: BudgetId, setup: BudgetSetup): DbMetadata {
+    driverFactory.create(id, server = null).use { driver ->
+      driver.seed()
+      driver.insertPreferences(setup)
+    }
     // getDefaultPrefs in packages/loot-core/src/server/prefs.ts
-    val metadata = DbMetadata(id = id.value, budgetName = name)
+    val metadata =
+      DbMetadata(id = id.value, budgetName = setup.name)
+        .set(IsLocalOnly, true.takeIf { setup.isLocalOnly })
     files.writeMetadata(id, server = null, metadata)
     return metadata
   }
@@ -61,6 +69,27 @@ internal constructor(
     }
     insertClock()
     insertDashboard()
+  }
+
+  // Ported from applyInitialSyncedPrefs in upstream's
+  // packages/loot-core/src/server/budgetfiles/app.ts (actualbudget/actual#9976). They're
+  // part of the new file, so nothing is queued to sync
+  private suspend fun SqlDriver.insertPreferences(setup: BudgetSetup) {
+    val preferences =
+      mapOf(
+        SyncedPrefKey.Global.BudgetType to setup.budgetType.value,
+        SyncedPrefKey.Global.NumberFormat to setup.numberFormat.value,
+        SyncedPrefKey.Global.HideFraction to setup.hideFraction.toString(),
+        SyncedPrefKey.Global.DateFormat to setup.dateFormat.value,
+        SyncedPrefKey.Global.FirstDayOfWeekIdx to setup.firstDayOfWeek.value.toString(),
+      )
+    for ([key, value] in preferences) {
+      execute(null, "INSERT OR REPLACE INTO preferences (id, value) VALUES (?, ?)", 2) {
+          bindString(0, key.key)
+          bindString(1, value)
+        }
+        .await()
+    }
   }
 
   // loadClock in packages/loot-core/src/server/db/index.ts, with makeClientId from

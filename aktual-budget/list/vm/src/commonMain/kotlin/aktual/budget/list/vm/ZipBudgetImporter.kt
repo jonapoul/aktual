@@ -5,6 +5,7 @@ import aktual.budget.model.DbMetadataKey.Companion.CloudFileId
 import aktual.budget.model.DbMetadataKey.Companion.EncryptKeyId
 import aktual.budget.model.DbMetadataKey.Companion.GroupId
 import aktual.budget.model.DbMetadataKey.Companion.Id
+import aktual.budget.model.DbMetadataKey.Companion.IsLocalOnly
 import aktual.budget.model.DbMetadataKey.Companion.LastUploaded
 import aktual.budget.utils.BudgetFiles
 import aktual.budget.utils.BudgetImporter
@@ -55,8 +56,9 @@ internal class ZipBudgetImporter(
   }
 
   private companion object {
-    // An imported budget is local-only until it's uploaded
-    val CLEARED_KEYS = listOf(CloudFileId, GroupId, LastUploaded, EncryptKeyId)
+    // An imported budget isn't on the server until it's uploaded. IsLocalOnly was the choice of the
+    // device it was exported from
+    val CLEARED_KEYS = listOf(CloudFileId, GroupId, LastUploaded, EncryptKeyId, IsLocalOnly)
   }
 }
 

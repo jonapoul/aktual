@@ -5,6 +5,7 @@ import aktual.budget.model.BudgetId
 import aktual.budget.model.directoryId
 import aktual.budget.utils.BudgetCreator
 import aktual.budget.utils.BudgetFiles
+import aktual.budget.utils.BudgetSetup
 import aktual.budget.utils.UploadResult
 import aktual.core.model.ServerUrl
 import aktual.core.utils.CoroutineContexts
@@ -46,15 +47,20 @@ internal class BudgetOpener(
     return import
   }
 
-  suspend fun create(name: String, syncWithServer: Boolean): CreateResult {
-    val trimmed = name.trim()
-    val id = budgetIdFromName(trimmed, uuids())
-    val metadata = budgetCreator(id, trimmed)
-    log.i { "createBudget $id syncWithServer=$syncWithServer: $metadata" }
+  suspend fun create(setup: BudgetSetup): CreateResult {
+    val name = setup.name.trim()
+    val id = budgetIdFromName(name, uuids())
+    val metadata = budgetCreator(id, setup.copy(name = name))
+    log.i { "createBudget $id isLocalOnly=${setup.isLocalOnly}: $metadata" }
     if (metadata == null) return Failed
 
     val graph = runLevels.onBudget(id, metadata)
-    val result = if (syncWithServer) graph.uploader.upload() else UploadResult.Success
+    val result =
+      if (setup.isLocalOnly) {
+        UploadResult.Success
+      } else {
+        graph.uploader.upload(isStartingToSync = false)
+      }
     log.i { "Upload $id: $result" }
     return if (result is Failure) {
       CreateResult.UploadFailed(id, result)
@@ -81,6 +87,6 @@ internal sealed interface CreateResult {
 
   @JvmInline value class Created(val id: BudgetId) : CreateResult
 
-  // It stays local-only, like upstream, but the user should know before it opens
+  // It stays on this device, like upstream, but the user should know before it opens
   data class UploadFailed(val id: BudgetId, val failure: UploadResult.Failure) : CreateResult
 }

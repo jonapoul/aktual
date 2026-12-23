@@ -56,7 +56,7 @@ internal constructor(
     // The server keeps deleted budgets' IDs, so this one can't be reused
     detach()
     viewModelScope.launch {
-      val result = uploader.upload()
+      val result = uploader.upload(isStartingToSync = true)
       log.i(TAG) { "Uploaded missing budget again: $result" }
       upload.update {
         when (result) {
