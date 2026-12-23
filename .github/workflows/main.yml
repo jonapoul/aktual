@@ -96,6 +96,31 @@ jobs:
         uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
 
+  tests-ios:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+      - name: Run iOS tests
+        run: ./gradlew iosSimulatorArm64Test
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
+        if: ${{ !cancelled() }}
+
   charts:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -163,7 +188,7 @@ jobs:
           args: --offline --no-progress --include-fragments './**/*.md'
 
   flag-failure:
-    needs: [ main, charts, deploy-charts, markdown-links ]
+    needs: [ main, tests-ios, charts, deploy-charts, markdown-links ]
     if: ${{ failure() }}
     runs-on: ubuntu-latest
     permissions:

@@ -172,10 +172,39 @@ jobs:
           path: out/*
           if-no-files-found: error
 
+  ios:
+    needs: check
+    if: ${{ needs.check.outputs.should-build == 'true' }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned ipa
+        run: ./scripts/build-ipa.sh out/aktual-ios-unsigned.ipa
+      - name: Upload artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios
+          path: out/*
+          if-no-files-found: error
+
   # A rolling pre-release, so the app's nightly update check can download the APK without a GitHub
   # login. Waits for every build, so it matches the last successful run the app compares against
   release:
-    needs: [ android, desktop ]
+    needs: [ android, desktop, ios ]
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -205,7 +234,7 @@ jobs:
           fi
 
   flag-failure:
-    needs: [ check, android, desktop, release ]
+    needs: [ check, android, desktop, ios, release ]
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:

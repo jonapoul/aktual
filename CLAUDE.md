@@ -46,6 +46,7 @@ Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal bud
 # Build and launch apps
 ./gradlew :aktual-app:desktop:run
 ./scripts/run-android.sh     # install and launch debug build on all connected devices
+./scripts/run-ios.sh         # install and launch debug build on a simulator (needs macOS)
 
 # Tests - always module-specific. `./gradlew allTests` pegs the machine; don't run it.
 # Never pass a bare `:module:test` - it's ambiguous for KMP modules. Use `testAll` (both
@@ -130,7 +131,7 @@ KMP modules (`aktual.module.kotlin` and everything built on it) target android, 
 
 Platform implementations (`@ContributesBinding` classes needing `Context`, desktop file paths, window state) live in the non-KMP `aktual-core:android` (`aktual.module.android`) and `aktual-core:jvm` (`aktual.module.jvm`), and the iOS-only `aktual-core:ios` (`aktual.module.ios`), which only the matching app module depends on. Android-only test helpers live in `aktual-test:android`.
 
-iOS support is in progress (issue 167). `aktual-app:ios` has the app graph and `IosApp`, the entry point for Swift, but there's no Xcode project yet. All iOS code and its tests compile on Linux with `./gradlew compileIos`, which `compileAll` and PR CI include. Running the iOS tests needs macOS, where `testAll` includes them. Each `expect` needs an `iosMain` actual; ones nobody has written yet throw with "isn't supported on iOS yet". Keep JVM-only APIs out of `commonMain`: import `kotlin.jvm.JvmInline`, `kotlin.jvm.JvmName`, `okio.use` and `app.cash.sqldelight.db.use` explicitly, and avoid `synchronized`, `String.format`, `Math`, `javaClass`, `toSortedMap` and `toBigDecimal`.
+iOS support is in progress (issue 167). `aktual-app:ios` has the app graph and `IosApp`, the entry point for Swift. The Swift app is in `aktual-app/ios/iosApp`, and XcodeGen makes its Xcode project from `project.yml`, so change that rather than the project. Its PR CI job launches the app in a simulator and uploads screenshots. All iOS code and its tests compile on Linux with `./gradlew compileIos`, which `compileAll` and PR CI include. Running the iOS tests needs macOS, where `testAll` includes them. Each `expect` needs an `iosMain` actual; ones nobody has written yet throw with "isn't supported on iOS yet". Keep JVM-only APIs out of `commonMain`: import `kotlin.jvm.JvmInline`, `kotlin.jvm.JvmName`, `okio.use` and `app.cash.sqldelight.db.use` explicitly, and avoid `synchronized`, `String.format`, `Math`, `javaClass`, `toSortedMap` and `toBigDecimal`.
 
 Default new code to `commonMain`. Code that only needs JDK APIs (`java.text`, `java.math`, ...) goes in `jvmSharedMain`, which android and desktop compile. Reach for `androidMain` / `desktopMain` / `iosMain` only when truly platform-specific.
 

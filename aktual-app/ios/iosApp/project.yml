@@ -1,0 +1,53 @@
+# XcodeGen spec: run `xcodegen generate` here, or scripts/run-ios.sh, to make Aktual.xcodeproj
+name: Aktual
+
+options:
+  # Kotlin's own minimum
+  deploymentTarget:
+    iOS: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    # The Gradle script writes outside its sandbox
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # There's no x64 simulator target in the Kotlin code
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+
+targets:
+  Aktual:
+    type: application
+    platform: iOS
+    sources: Aktual
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.jonpoulton.aktual.app
+        INFOPLIST_FILE: Aktual/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Named after the AppIcon enum entries
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: Light Dark Violet Sunset Aurora Ink
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Aktual
+    preBuildScripts:
+      - name: Build Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          cd "$SRCROOT/../../.."
+          ./gradlew :aktual-app:ios:embedAndSignAppleFrameworkForXcode :aktual-app:ios:licenseeIosArm64
+          resources="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          mkdir -p "$resources"
+          cp aktual-app/ios/build/reports/licensee/iosArm64/artifacts.json "$resources/licensee.json"
+
+schemes:
+  Aktual:
+    build:
+      targets:
+        Aktual: all
+    run:
+      config: Debug
+    archive:
+      config: Release
