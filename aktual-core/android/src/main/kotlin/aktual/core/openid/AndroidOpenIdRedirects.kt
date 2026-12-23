@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
 // The manifest routes this scheme back to the activity, which passes it here. It's the official
-// mobile app's scheme, because the server rejects any other one for localhost. See isValidRedirectUrl
-// in upstream's packages/sync-server/src/accounts/openid.ts (actualbudget/actual#9897)
+// mobile app's scheme, because the server rejects any other one for localhost. See
+// isValidRedirectUrl in upstream's packages/sync-server/src/accounts/openid.ts
+// (actualbudget/actual#9897)
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class AndroidOpenIdRedirects internal constructor() : OpenIdRedirects {
