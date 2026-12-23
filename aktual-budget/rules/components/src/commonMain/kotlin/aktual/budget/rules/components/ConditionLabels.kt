@@ -74,6 +74,7 @@ fun Operator.label(): String =
     GreaterThan -> Strings.rulesOperatorGreaterThan
     GreaterThanOrEquals -> Strings.rulesOperatorGreaterThanOrEquals
     HasAnyTag -> Strings.rulesOperatorHasAnyTag
+    HasNoneOfTags -> Strings.rulesOperatorHasNoneOfTags
     HasTags -> Strings.rulesOperatorHasTags
     Is -> Strings.rulesOperatorIs
     IsApprox -> Strings.rulesOperatorIsApprox

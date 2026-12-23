@@ -38,6 +38,8 @@ sealed interface Operator {
 
   data object HasAnyTag : NotesOperator, PayeeNameOperator
 
+  data object HasNoneOfTags : NotesOperator, PayeeNameOperator
+
   data object HasTags : NotesOperator, PayeeNameOperator
 
   data object Is :
@@ -159,6 +161,7 @@ private val OperatorMap: ImmutableSet<Pair<String, Operator>> by lazy {
     "gt" to GreaterThan,
     "gte" to GreaterThanOrEquals,
     "hasAnyTag" to HasAnyTag,
+    "hasNoneOfTags" to HasNoneOfTags,
     "hasTags" to HasTags,
     "is" to Is,
     "isapprox" to IsApprox,

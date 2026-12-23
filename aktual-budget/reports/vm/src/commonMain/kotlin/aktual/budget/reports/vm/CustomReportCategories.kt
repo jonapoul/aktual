@@ -78,6 +78,7 @@ fun List<Condition>.selectedCategories(all: List<CategoryId>): ImmutableSet<Cate
     GreaterThan,
     GreaterThanOrEquals,
     HasAnyTag,
+    HasNoneOfTags,
     HasTags,
     IsApprox,
     IsBetween,
@@ -141,4 +142,5 @@ private val COMPLEX_OPERATORS =
     Matches,
     HasTags,
     HasAnyTag,
+    HasNoneOfTags,
   )
