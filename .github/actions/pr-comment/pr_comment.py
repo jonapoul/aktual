@@ -26,6 +26,7 @@ ORDER = [
     "validation",
     "assemble-android",
     "assemble-desktop",
+    "compile-ios",
     "detekt",
     "lint",
     "tests",

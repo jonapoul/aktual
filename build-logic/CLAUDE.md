@@ -10,7 +10,7 @@ Gradle convention plugins that centralize build config. Included build - `settin
 
 | ID | What it sets up |
 |----|-----------------|
-| `aktual.module.kotlin` | KMP with the Android library and `desktop` JVM targets, default hierarchy plus a `jvmShared` group over both, lint, Metro DI, Robolectric setup, coroutines, test deps (android ones including `:aktual-test:android`) |
+| `aktual.module.kotlin` | KMP with the Android library, `desktop` JVM and iOS targets (no iOS in `aktual-test`), default hierarchy plus a `jvmShared` group over the first two, `compileIos` task (iOS test compilations are disabled until the tests are off JVM APIs), lint, Metro DI, Robolectric setup, coroutines, test deps (android ones including `:aktual-test:android`) |
 | `aktual.module.android` | `ModuleAndroidLibrary`: plain (non-KMP) Android library with lint, Robolectric unit tests and test deps. For android-only code like platform bindings |
 | `aktual.module.compose` | `kotlin` + Compose compiler/resources + Material3 + compose test deps (including `compose.uiTest`), plus a `readmeScreenshots` task that runs the module's `ReadmeScreenshots` tests (which `desktopTest` skips) and writes into `docs/img` |
 | `aktual.module.viewmodel` | `kotlin` + Compose compiler + Molecule + lifecycle-viewmodel + kotlinx-datetime, plus `aktual-test` for tests |
@@ -18,12 +18,12 @@ Gradle convention plugins that centralize build config. Included build - `settin
 
 ### Convention plugins (composed by module plugins)
 
-- `ConventionKotlinBase` - warnings-as-errors, free compiler args like `-Xexpect-actual-classes`, `compileAll` task, `lintAll` task (runs `lint` if the module has it, e.g. not in `aktual.module.jvm` modules, used by `scripts/lint.sh`), `resolveDependencies` task (downloads every resolvable configuration so CI's main job fills the Gradle cache PR jobs restore), Metro, buildconfig/lint workaround, sort-dependencies check
+- `ConventionKotlinBase` - warnings-as-errors, free compiler args like `-Xexpect-actual-classes`, `compileAll` task (includes `compileIos`), `lintAll` task (runs `lint` if the module has it, e.g. not in `aktual.module.jvm` modules, used by `scripts/lint.sh`), `resolveDependencies` task (downloads every resolvable configuration so CI's main job fills the Gradle cache PR jobs restore), Metro, buildconfig/lint workaround, sort-dependencies check
 - `ConventionKotlinJvm` - toolchain via `.java-version`
 - `ConventionCompose` - compiler plugin, metrics, stability
 - `ConventionDi` - Metro with full binding-graph validation + hints + shrink unused
 - `ConventionStyle` - detekt + licensee
-- `ConventionDetekt` - only the type-resolution task per compilation runs: the per-source-set tasks are disabled, and the android ones only run when the module has `androidMain` / `androidHostTest` sources. The detekt tasks are silent and never fail. `detektCheck` (`DetektReportTask`) merges their checkstyle reports, writes the deduplicated issues, grouped by rule, to the module's `build/detekt/issues.txt` and fails if there are any. `DetektSummaryService` (a shared build service) collects the issues of every `detektCheck` in the invocation, prints them once at the end of the build as clickable `file://` links and writes them to the root `build/detekt/all-issues.txt`. It needs `--continue` to cover modules after the first failure
+- `ConventionDetekt` - only the type-resolution task per compilation runs: the per-source-set tasks are disabled, and the android ones only run when the module has `androidMain` / `androidHostTest` sources. Detekt has none for native, so `iosMain` uses its source set task. The detekt tasks are silent and never fail. `detektCheck` (`DetektReportTask`) merges their checkstyle reports, writes the deduplicated issues, grouped by rule, to the module's `build/detekt/issues.txt` and fails if there are any. `DetektSummaryService` (a shared build service) collects the issues of every `detektCheck` in the invocation, prints them once at the end of the build as clickable `file://` links and writes them to the root `build/detekt/all-issues.txt`. It needs `--continue` to cover modules after the first failure
 - `ConventionLicensee` - Apache-2.0/MIT/BSD/EPL-1.0
 - `ConventionSortDependencies` - checks dependency declarations are in canonical order via square/gradle-dependencies-sorter; run `./gradlew sortDependencies` to fix
 - `ConventionTest` - Burst, `testAll`, Robolectric/MockK JVM args, `maxParallelForks` of a quarter of the CPU cores (1 to 4), test-retry (up to 2 retries on CI only, off after 10 failures)

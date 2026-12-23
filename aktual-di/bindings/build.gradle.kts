@@ -8,7 +8,10 @@ kotlin {
     api(project(":aktual-core:tls"))
     api(project(":aktual-core:utils"))
     implementation(libs.ktor.engineDefaults)
-    implementation(libs.okhttp)
     implementation(project(":aktual-logging"))
+  }
+
+  sourceSets.named("jvmSharedMain") {
+    dependencies { implementation(libs.okhttp) }
   }
 }

@@ -43,6 +43,7 @@ class ConventionCompose : ProjectPlugin {
         KotlinPlatformType.common,
         KotlinPlatformType.jvm,
         KotlinPlatformType.androidJvm,
+        KotlinPlatformType.native,
       )
     }
 
