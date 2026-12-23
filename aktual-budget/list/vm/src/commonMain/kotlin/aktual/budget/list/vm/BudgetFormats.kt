@@ -3,11 +3,6 @@ package aktual.budget.list.vm
 import aktual.budget.model.DateFormat
 import aktual.budget.model.FirstDayOfWeek
 import aktual.budget.model.NumberFormat
-import java.text.DecimalFormatSymbols
-import java.time.chrono.IsoChronology
-import java.time.format.DateTimeFormatterBuilder
-import java.time.temporal.WeekFields
-import java.util.Locale
 
 // Ported from upstream's packages/desktop-client/src/util/budgetFormats.ts
 // (actualbudget/actual#9976)
@@ -18,29 +13,19 @@ internal data class BudgetFormats(
   val firstDayOfWeek: FirstDayOfWeek = Default,
 )
 
-/** The supported formats closest to how [locale] writes them. */
-internal fun detectBudgetFormats(locale: Locale): BudgetFormats =
-  // Nothing can be told from a locale without a language
-  if (locale.language.isEmpty()) {
-    BudgetFormats()
-  } else {
-    BudgetFormats(
-      dateFormat = detectDateFormat(locale),
-      numberFormat = detectNumberFormat(locale),
-      firstDayOfWeek = detectFirstDayOfWeek(locale),
-    )
-  }
+/** The supported formats closest to how the locale of [languageTag] writes them. */
+internal fun detectBudgetFormats(languageTag: String): BudgetFormats {
+  val conventions = localeConventions(languageTag) ?: return BudgetFormats()
+  return BudgetFormats(
+    dateFormat = detectDateFormat(conventions.datePattern),
+    numberFormat = detectNumberFormat(conventions),
+    firstDayOfWeek = detectFirstDayOfWeek(conventions),
+  )
+}
 
 // The same fields and separator if that's supported, otherwise the first with the fields in the
 // same order
-private fun detectDateFormat(locale: Locale): DateFormat {
-  val pattern =
-    DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-      SHORT,
-      null,
-      IsoChronology.INSTANCE,
-      locale,
-    )
+private fun detectDateFormat(pattern: String): DateFormat {
   val fields =
     DATE_FIELD.findAll(pattern).map { match -> DATE_FIELDS.getValue(match.value.first()) }.toList()
   val separator = pattern.dropWhile(Char::isLetter).takeWhile { !it.isLetter() }.trim()
@@ -49,13 +34,12 @@ private fun detectDateFormat(locale: Locale): DateFormat {
     ?: Default
 }
 
-private fun detectNumberFormat(locale: Locale): NumberFormat {
-  val symbols = DecimalFormatSymbols.getInstance(locale)
-  val group = symbols.groupingSeparator
-  val decimal = symbols.decimalSeparator
+private fun detectNumberFormat(conventions: LocaleConventions): NumberFormat {
+  val group = conventions.groupingSeparator
+  val decimal = conventions.decimalSeparator
   return when {
-    // java.text doesn't say that India groups in twos after the first thousand
-    group == ',' && decimal == '.' -> if (locale.country == INDIA) CommaDotIn else CommaDot
+    // The separators don't show that India groups in twos after the first thousand
+    group == ',' && decimal == '.' -> if (conventions.country == INDIA) CommaDotIn else CommaDot
     group == '.' && decimal == ',' -> DotComma
     group.isWhitespace() && decimal == ',' -> SpaceComma
     // Whatever marks the decimals: Swiss French writes plain numbers with a comma, but money with a
@@ -67,8 +51,8 @@ private fun detectNumberFormat(locale: Locale): NumberFormat {
 
 // Monday is 1 and Sunday 7
 @Suppress("MagicNumber")
-private fun detectFirstDayOfWeek(locale: Locale): FirstDayOfWeek {
-  val day = WeekFields.of(locale).firstDayOfWeek.value % 7
+private fun detectFirstDayOfWeek(conventions: LocaleConventions): FirstDayOfWeek {
+  val day = conventions.firstDayOfWeek % 7
   return FirstDayOfWeek.entries.first { it.value == day }
 }
 

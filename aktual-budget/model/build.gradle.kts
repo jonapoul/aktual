@@ -10,6 +10,7 @@ kotlin {
     api(libs.kotlinx.immutable)
     api(libs.kotlinx.serialization.json)
     compileOnly(libs.androidx.compose.annotation)
+    implementation(project(":aktual-core:model"))
   }
 
   commonTestDependencies {

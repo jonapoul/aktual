@@ -1,5 +1,6 @@
 package aktual.budget.formula
 
+import aktual.core.model.jsNumberToString
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull

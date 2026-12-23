@@ -31,7 +31,9 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.checkbox
 import aktual.core.ui.formatted
 import aktual.core.ui.formattedText
+import aktual.core.ui.rememberLocalDatePickerState
 import aktual.core.ui.scrollbar
+import aktual.core.ui.selectedLocalDate
 import aktual.core.ui.tabular
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,9 +54,7 @@ import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.getSelectedDate
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -75,8 +75,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
 
 // The picker of whichever field is being edited. The amount has the keypad instead
 @Composable
@@ -629,8 +627,8 @@ private fun DateDialog(
   val first = minOf(MIN_TRANSACTION_DATE.year, date.year)
   val last = maxOf(DatePickerDefaults.YearRange.last, date.year)
   val state =
-    rememberDatePickerState(
-      initialSelectedDate = date.toJavaLocalDate(),
+    rememberLocalDatePickerState(
+      initialDate = date,
       yearRange = first..last,
       selectableDates = TransactionDates,
     )
@@ -642,7 +640,7 @@ private fun DateDialog(
         text = Strings.commonDone,
         isEnabled = state.selectedDateMillis != null,
         onClick = {
-          state.getSelectedDate()?.toKotlinLocalDate()?.let(onSelect)
+          state.selectedLocalDate?.let(onSelect)
           onDismiss()
         },
       )

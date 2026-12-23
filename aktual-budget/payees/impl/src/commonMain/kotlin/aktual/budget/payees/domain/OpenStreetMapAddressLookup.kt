@@ -5,6 +5,7 @@ import aktual.budget.payees.domain.AddressResult.Found
 import aktual.budget.payees.domain.AddressResult.Loading
 import aktual.budget.payees.domain.AddressResult.NotFound
 import aktual.core.model.Coordinates
+import aktual.core.utils.defaultLanguageTag
 import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetCoroutineScope
 import aktual.di.BudgetScope
@@ -88,5 +89,3 @@ internal constructor(
     val MIN_INTERVAL = 1.seconds
   }
 }
-
-internal expect fun defaultLanguageTag(): String

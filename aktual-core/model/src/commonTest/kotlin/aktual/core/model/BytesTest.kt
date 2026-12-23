@@ -36,6 +36,12 @@ class BytesTest {
   }
 
   @Test
+  fun `Halves round up`() {
+    assertThat(1250.bytes.toString()).isEqualTo("1.3 kB")
+    assertThat(1125.bytes.toString(precision = 2)).isEqualTo("1.13 kB")
+  }
+
+  @Test
   fun multiply() {
     assertThat(8.bytes * 2).isEqualTo(16.bytes)
     assertThat(8.bytes * 1).isEqualTo(8.bytes)

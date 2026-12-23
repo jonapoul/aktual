@@ -32,7 +32,9 @@ import aktual.core.ui.Dimens
 import aktual.core.ui.HostedSheet
 import aktual.core.ui.KeypadAmount
 import aktual.core.ui.formatted
+import aktual.core.ui.rememberLocalDatePickerState
 import aktual.core.ui.scrollbar
+import aktual.core.ui.selectedLocalDate
 import aktual.core.ui.toggleSign
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -50,8 +52,6 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.getSelectedDate
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -68,8 +68,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -230,8 +228,8 @@ private fun DayField(
     val years = DatePickerDefaults.YearRange
     val year = day?.year
     val state =
-      rememberDatePickerState(
-        initialSelectedDate = day?.toJavaLocalDate(),
+      rememberLocalDatePickerState(
+        initialDate = day,
         yearRange = if (year == null) years else minOf(years.first, year)..maxOf(years.last, year),
       )
     AktualDatePickerDialog(
@@ -242,9 +240,7 @@ private fun DayField(
           text = Strings.commonOk,
           isEnabled = state.selectedDateMillis != null,
           onClick = {
-            state.getSelectedDate()?.let {
-              onChange(JsonPrimitive(it.toKotlinLocalDate().toString()))
-            }
+            state.selectedLocalDate?.let { onChange(JsonPrimitive(it.toString())) }
             showDialog = false
           },
         )

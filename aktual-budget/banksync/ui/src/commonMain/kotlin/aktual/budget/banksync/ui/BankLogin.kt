@@ -17,6 +17,7 @@ import aktual.core.ui.ListBottomSheet
 import aktual.core.ui.OnAction
 import aktual.core.ui.ShimmerLine
 import aktual.core.ui.tableRow
+import aktual.core.utils.countryName
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +44,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
-import java.util.Locale
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -183,7 +183,7 @@ private fun CountryPicker(
   modifier: Modifier = Modifier,
 ) {
   var showSheet by remember { mutableStateOf(false) }
-  val name = countryName(country)
+  val name = countryLabel(country)
   val textState = remember(name) { TextFieldState(name) }
 
   Box(modifier = modifier.fillMaxWidth()) {
@@ -206,7 +206,7 @@ private fun CountryPicker(
       onDismiss = { showSheet = false },
       onSelect = onSelect,
       sheetState = rememberBottomSheetState(initialValue = Hidden),
-      string = { countryName(it) },
+      string = { countryLabel(it) },
       leadingContent = { Flag(it) },
       searchPlaceholder = Strings.bankSyncLinkLoginCountrySearch,
       searchTerms = { listOf(it) },
@@ -330,8 +330,7 @@ private fun ShimmerBankRow(modifier: Modifier = Modifier) {
 }
 
 // Named in the user's language, falling back to the ISO code
-private fun countryName(code: String): String =
-  Locale.Builder().setRegion(code).build().displayCountry.ifEmpty { code }
+private fun countryLabel(code: String): String = countryName(code).ifEmpty { code }
 
 private val LoginAccountTypes = LoginAccountType.entries.toImmutableList()
 

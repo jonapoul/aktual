@@ -280,7 +280,7 @@ private suspend fun CartesianChartModelProducer.populate(data: SpendingData, zoo
 private fun xAxisFormatter() = remember {
   CartesianValueFormatter { _, value, _ ->
     val int = value.roundToInt()
-    if (int == END_DAY) "$END_DAY+" else "%02d".format(int)
+    if (int == END_DAY) "$END_DAY+" else int.toString().padStart(2, '0')
   }
 }
 

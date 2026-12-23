@@ -1,5 +1,6 @@
 package aktual.budget.formula
 
+import aktual.core.model.jsNumberToString
 import java.math.BigDecimal
 import java.math.RoundingMode
 

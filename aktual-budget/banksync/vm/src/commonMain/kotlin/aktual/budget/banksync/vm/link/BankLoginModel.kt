@@ -3,10 +3,10 @@ package aktual.budget.banksync.vm.link
 import aktual.api.model.banksync.BankSyncTransactionsResponse.Failure
 import aktual.api.model.banksync.BankSyncTransactionsResponse.ProviderError
 import aktual.api.model.banksync.ExternalBankAccount
+import aktual.core.utils.defaultCountry
 import aktual.core.utils.requireMessage
 import aktual.core.utils.runSuspendCatching
 import aktual.log
-import java.util.Locale
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -34,7 +34,7 @@ internal class BankLoginModel(
     MutableStateFlow(
       BankLogin(
         countries = provider.countries,
-        country = defaultCountry(provider.countries),
+        country = initialCountry(provider.countries),
         banks = Loading,
         accountType = LoginAccountType.Personal.takeIf { provider.asksAccountType },
       ),
@@ -141,7 +141,7 @@ internal class BankLoginModel(
     const val TAG = "BankLoginModel"
 
     // The user's own country if the provider supports it, as upstream guesses from the browser
-    fun defaultCountry(countries: List<String>): String =
-      Locale.getDefault().country.takeIf { it in countries } ?: "GB"
+    fun initialCountry(countries: List<String>): String =
+      defaultCountry().takeIf { it in countries } ?: "GB"
   }
 }

@@ -7,7 +7,6 @@ import app.cash.burst.Burst
 import app.cash.burst.burstValues
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import java.util.Locale
 import kotlin.test.Test
 
 // Ported from upstream's packages/desktop-client/src/util/budgetFormats.test.ts
@@ -73,5 +72,5 @@ class BudgetFormatsTest {
     assertThat(detect("not a locale")).isEqualTo(BudgetFormats())
   }
 
-  private fun detect(tag: String) = detectBudgetFormats(Locale.forLanguageTag(tag))
+  private fun detect(tag: String) = detectBudgetFormats(tag)
 }

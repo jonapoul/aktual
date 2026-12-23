@@ -4,6 +4,7 @@ import aktual.budget.model.Amount
 import aktual.budget.reports.vm.CrossoverData
 import aktual.budget.reports.vm.CrossoverDatum
 import aktual.core.l10n.Strings
+import aktual.core.model.toFixed
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.CardShape
@@ -91,7 +92,7 @@ private fun Header(
           if (years == null) {
             Strings.reportsCrossoverNone
           } else {
-            Strings.reportsCrossoverYears("%.2f".format(years))
+            Strings.reportsCrossoverYears(years.toFixed(2))
           },
         textAlign = End,
         style = typography.bodyLarge,

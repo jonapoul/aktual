@@ -44,10 +44,9 @@ fun Color.toHexString(): String {
   val g = (green * 255).roundToInt()
   val b = (blue * 255).roundToInt()
   val a = (alpha * 255).roundToInt()
-  return if (a == 255) {
-    "#%02X%02X%02X".format(r, g, b)
-  } else {
-    "#%02X%02X%02X%02X".format(a, r, g, b)
+  val channels = if (a == 255) listOf(r, g, b) else listOf(a, r, g, b)
+  return channels.joinToString(separator = "", prefix = "#") {
+    it.toByte().toHexString(UpperCase)
   }
 }
 

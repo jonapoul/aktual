@@ -1,8 +1,7 @@
 package aktual.budget.model
 
+import aktual.core.model.toFixed
 import androidx.compose.runtime.Immutable
-import java.text.NumberFormat as JNumberFormat
-import java.util.Locale
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
 
@@ -18,7 +17,7 @@ value class Amount(private val value: Long) : Comparable<Amount> {
 
   constructor(value: Double) : this((value * FACTOR).roundToLong())
 
-  override fun toString(): String = "%.2f".format(toFloat())
+  override fun toString(): String = toDouble().toFixed(STORED_DECIMALS)
 
   override fun compareTo(other: Amount): Int = value.compareTo(other.value)
 
@@ -74,23 +73,17 @@ value class Amount(private val value: Long) : Comparable<Amount> {
 
     val [format, hideFraction] = numberFormatConfig
 
-    val locale =
-      when (format) {
-        CommaDot -> US
-        DotComma -> GERMANY
-        SpaceComma -> enSe
-        ApostropheDot -> deCh
-        CommaDotIn -> enIn
-      }
+    val decimalPlaces = if (hideFraction) 0 else currency.decimalPlaces
+    append(magnitude(format, decimalPlaces))
+  }
 
-    val numDp = if (hideFraction) 0 else currency.decimalPlaces
-    val numberFormat =
-      JNumberFormat.getNumberInstance(locale).apply {
-        minimumFractionDigits = numDp
-        maximumFractionDigits = numDp
-      }
-
-    append(numberFormat.format(toDouble().absoluteValue))
+  private fun magnitude(format: NumberFormat, decimalPlaces: Int): String {
+    val cents = value.absoluteValue
+    val whole = if (decimalPlaces == 0) roundHalfEven(cents) else cents / CENTS
+    val grouped = groupThousands(whole.toString(), format)
+    if (decimalPlaces == 0) return grouped
+    val fraction = (cents % CENTS).toString().padStart(STORED_DECIMALS, '0')
+    return grouped + format.decimalSeparator + fraction.padEnd(decimalPlaces, '0')
   }
 
   companion object {
@@ -100,12 +93,27 @@ value class Amount(private val value: Long) : Comparable<Amount> {
     const val PRIVACY_MASK = "•••••"
     val Zero = Amount(0L)
 
-    private val enIn = locale("en", "IN")
-    private val enSe = locale("en", "SE")
-    private val deCh = locale("de", "CH")
+    private const val CENTS = 100L
+    private const val STORED_DECIMALS = 2
+    private const val GROUP_SIZE = 3
+    private const val INDIAN_GROUP_SIZE = 2
 
-    private fun locale(language: String, region: String) =
-      Locale.Builder().setLanguage(language).setRegion(region).build()
+    private fun roundHalfEven(cents: Long): Long {
+      val whole = cents / CENTS
+      val twiceRemainder = cents % CENTS * 2
+      val roundsUp = twiceRemainder > CENTS || twiceRemainder == CENTS && whole % 2 == 1L
+      return if (roundsUp) whole + 1 else whole
+    }
+
+    // The last group has three digits. India puts two in each of the others, as in 1,20,000
+    private fun groupThousands(digits: String, format: NumberFormat): String {
+      if (digits.length <= GROUP_SIZE) return digits
+      val size = if (format == CommaDotIn) INDIAN_GROUP_SIZE else GROUP_SIZE
+      val groups = digits.dropLast(GROUP_SIZE).reversed().chunked(size) { it.reversed().toString() }
+      return (groups.reversed() + digits.takeLast(GROUP_SIZE)).joinToString(
+        format.thousandsSeparator,
+      )
+    }
   }
 }
 

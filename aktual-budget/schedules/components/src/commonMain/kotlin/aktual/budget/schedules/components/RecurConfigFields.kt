@@ -19,6 +19,8 @@ import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.formatted
+import aktual.core.ui.rememberLocalDatePickerState
+import aktual.core.ui.selectedLocalDate
 import aktual.core.ui.switch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,8 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.getSelectedDate
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,8 +40,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
 
 @Composable
 fun RecurConfigFields(
@@ -248,7 +246,7 @@ fun ScheduleDateField(
   }
 
   if (showDialog) {
-    val state = rememberDatePickerState(date.toJavaLocalDate())
+    val state = rememberLocalDatePickerState(date)
     AktualDatePickerDialog(
       onDismissRequest = { showDialog = false },
       confirmButton = {
@@ -257,7 +255,7 @@ fun ScheduleDateField(
           text = Strings.commonOk,
           isEnabled = state.selectedDateMillis != null,
           onClick = {
-            state.getSelectedDate()?.toKotlinLocalDate()?.let(onDateChange)
+            state.selectedLocalDate?.let(onDateChange)
             showDialog = false
           },
         )

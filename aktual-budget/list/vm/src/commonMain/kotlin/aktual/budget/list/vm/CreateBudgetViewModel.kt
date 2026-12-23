@@ -3,6 +3,7 @@ package aktual.budget.list.vm
 import aktual.budget.model.Budget
 import aktual.budget.model.BudgetId
 import aktual.core.model.Token
+import aktual.core.utils.defaultLanguageTag
 import aktual.di.LoggedInScope
 import aktual.di.ViewModelContext
 import aktual.di.newScope
@@ -13,7 +14,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import java.util.Locale
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
@@ -46,7 +46,7 @@ internal constructor(
   val created: Flow<Unit> = mutableCreated.asSharedFlow()
 
   private val mutableForm =
-    MutableStateFlow(NewBudgetForm(detectBudgetFormats(Locale.getDefault())))
+    MutableStateFlow(NewBudgetForm(detectBudgetFormats(defaultLanguageTag())))
   val form: StateFlow<NewBudgetForm> = mutableForm.asStateFlow()
 
   private val mutableState = MutableStateFlow<CreateBudgetState>(Idle)
