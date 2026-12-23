@@ -1,5 +1,6 @@
 flowchart TD
   app["Open App"]
+  shortcut["Home Screen Shortcut (Android)"]
   bootstrap["Set Up Server"]
   budgetList["List Budgets"]
   budgetSync["Sync Budget"]
@@ -40,6 +41,7 @@ flowchart TD
     reorderCategories["Reorder Categories"]
     transactions["Transactions"]
     accountTransactions["Account Transactions"]
+    manageAccounts["Manage Accounts"]
     createAccount["Create Account"]
     accountGroupTransactions["Account Group Transactions"]
     tagTransactions["Tag Transactions"]
@@ -79,6 +81,10 @@ flowchart TD
   app --"valid token + last opened budget with local files"--> budgetNavRail
   app --no token--> login
   app --no token, no url--> url
+
+  shortcut --"new transaction, with a budget open"--> createTransaction
+  shortcut --"accounts, with a budget open"--> manageAccounts
+  shortcut --"reports, with a budget open"--> reportsDashboard
 
   budgetList --tap budget - unsynced--> budgetSync
   budgetList --tap budget - synced--> budgetNavRail

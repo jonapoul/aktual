@@ -5,6 +5,8 @@ import aktual.budget.model.DbMetadataKey.Companion.SidebarAccountsOpenState
 import aktual.budget.schedules.domain.UnpostedSchedules
 import aktual.budget.utils.BudgetLocalPreferences
 import aktual.core.nav.BudgetNavEntryContributor
+import aktual.core.nav.BudgetShortcut
+import aktual.core.nav.BudgetShortcuts
 import aktual.core.utils.runSuspendCatching
 import aktual.di.BudgetScope
 import aktual.di.ViewModelContext
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @Stable
+@Suppress("LongParameterList") // Injected
 @ViewModelKey
 @ContributesIntoMap(BudgetScope::class)
 class BudgetNavRailViewModel
@@ -42,6 +45,7 @@ internal constructor(
   private val unpostedSchedules: UnpostedSchedules,
   systemUiPreferences: SystemUiPreferences,
   private val appPreferences: AppPreferences,
+  private val shortcuts: BudgetShortcuts,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   val budgetNavEntryContributors: ImmutableSet<BudgetNavEntryContributor> =
@@ -74,6 +78,9 @@ internal constructor(
 
   val hasUnpostedSchedules: StateFlow<Boolean> = unpostedSchedules.hasUnposted
 
+  // Null unless the user picked one from the home screen
+  val shortcut: StateFlow<BudgetShortcut?> = shortcuts.pending
+
   fun onAccountsAction(action: SidebarAccountsAction) {
     when (action) {
       is ToggleSection -> {
@@ -95,6 +102,8 @@ internal constructor(
       metadata.set(SidebarAccountsOpenState, current + changes)
     }
   }
+
+  fun onShortcutOpened() = shortcuts.clear()
 
   fun postUnpostedSchedules() = unpostedSchedules.post()
 

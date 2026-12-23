@@ -36,6 +36,7 @@ import aktual.core.model.PingStateHolder
 import aktual.core.model.ServerUrl
 import aktual.core.model.Token
 import aktual.core.model.UserId
+import aktual.core.nav.BudgetShortcuts
 import aktual.prefs.AppPreferences
 import aktual.prefs.AppPreferencesImpl
 import aktual.prefs.SystemUiPreferences
@@ -93,7 +94,20 @@ class BudgetNavRailViewModelTest {
   private val currentUser = CurrentUserHolder()
   private val ownershipChanges = OwnershipChanges()
   private val clock = TestClock()
+  private val shortcuts = BudgetShortcuts()
   private val syncHistoryHolder = SyncHistoryHolder(clock)
+
+  @Test
+  fun `Shortcuts wait to be opened, then go`() = runDatabaseTest { scope ->
+    shortcuts.request(AddTransaction)
+    val viewModel = viewModel(REMOTE, scope)
+
+    viewModel.shortcut.test {
+      assertThatNextEmissionIsEqualTo(AddTransaction)
+      viewModel.onShortcutOpened()
+      assertThatNextEmissionIsEqualTo(null)
+    }
+  }
 
   @Test
   fun `Renaming updates the server, the local name and the sync log`() = runDatabaseTest { scope ->
@@ -722,6 +736,7 @@ class BudgetNavRailViewModelTest {
       unpostedSchedules = unpostedSchedules,
       systemUiPreferences = systemUiPreferences,
       appPreferences = appPreferences,
+      shortcuts = shortcuts,
       viewModelContext = scope.viewModelContext,
     )
 

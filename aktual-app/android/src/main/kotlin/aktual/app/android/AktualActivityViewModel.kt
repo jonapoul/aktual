@@ -8,6 +8,7 @@ import aktual.app.nav.InitialRouteUseCase
 import aktual.app.nav.RootViewModel
 import aktual.app.nav.RowActionsUseCase
 import aktual.app.nav.SyncStatusUseCase
+import aktual.core.nav.BudgetShortcuts
 import aktual.core.nav.NavEntryContributor
 import aktual.core.utils.LocalNetworkPermission
 import aktual.core.utils.LocalNetworkPrompt
@@ -43,6 +44,7 @@ class AktualActivityViewModel(
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
   syncStatusUseCase: SyncStatusUseCase,
+  shortcuts: BudgetShortcuts,
   securityPreferences: SecurityPreferences,
   private val appPreferences: AppPreferences,
   private val localNetworkPermission: LocalNetworkPermission,
@@ -60,6 +62,7 @@ class AktualActivityViewModel(
     initialRouteUseCase = initialRouteUseCase,
     bottomBarStateUseCase = bottomBarStateUseCase,
     syncStatusUseCase = syncStatusUseCase,
+    shortcuts = shortcuts,
     runLevels = runLevels,
     viewModelContext = viewModelContext,
   ) {

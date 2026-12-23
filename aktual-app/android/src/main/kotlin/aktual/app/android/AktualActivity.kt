@@ -50,6 +50,7 @@ class AktualActivity(
   private val appLockAuthenticator: AndroidAppLockAuthenticator,
   private val foregroundState: ForegroundStateHolder,
   private val openIdRedirects: AndroidOpenIdRedirects,
+  private val shortcuts: HomeScreenShortcuts,
 ) : ComponentActivity() {
   private val viewModel by viewModels<AktualActivityViewModel>()
 
@@ -77,11 +78,16 @@ class AktualActivity(
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     openIdRedirects.onIntent(intent)
+    shortcuts.onIntent(intent)
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    if (savedInstanceState == null) openIdRedirects.onIntent(intent)
+    if (savedInstanceState == null) {
+      openIdRedirects.onIntent(intent)
+      shortcuts.onIntent(intent)
+      lifecycleScope.launch { shortcuts.publish() }
+    }
     installSplashScreen().setKeepOnScreenCondition { appLockManager.state.value == Unknown }
 
     val transparent = Color.Transparent.value.toInt()

@@ -8,6 +8,7 @@ import aktual.app.nav.InitialRouteUseCase
 import aktual.app.nav.RootViewModel
 import aktual.app.nav.RowActionsUseCase
 import aktual.app.nav.SyncStatusUseCase
+import aktual.core.nav.BudgetShortcuts
 import aktual.core.nav.NavEntryContributor
 import aktual.di.AppScope
 import aktual.di.RunLevelState
@@ -33,6 +34,7 @@ class AktualDesktopViewModel(
   initialRouteUseCase: InitialRouteUseCase,
   bottomBarStateUseCase: BottomBarStateUseCase,
   syncStatusUseCase: SyncStatusUseCase,
+  shortcuts: BudgetShortcuts,
   runLevels: RunLevelState,
   viewModelContext: ViewModelContext,
 ) :
@@ -46,6 +48,7 @@ class AktualDesktopViewModel(
     initialRouteUseCase = initialRouteUseCase,
     bottomBarStateUseCase = bottomBarStateUseCase,
     syncStatusUseCase = syncStatusUseCase,
+    shortcuts = shortcuts,
     runLevels = runLevels,
     viewModelContext = viewModelContext,
   )

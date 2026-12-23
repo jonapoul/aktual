@@ -34,6 +34,7 @@ import aktual.core.nav.TransactionsNavRoute
 import aktual.core.nav.UserAccessNavRoute
 import aktual.core.nav.budgetContentKey
 import aktual.core.nav.budgetTabOf
+import aktual.core.nav.popTo
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AnimateScreenTransitions
 import aktual.core.ui.BackHandler
@@ -75,6 +76,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -159,6 +161,17 @@ internal fun BudgetNavRail(
   val onOpenTransactions: (BudgetNavKey.Transactions) -> Unit = { route ->
     transactionsStack.replaceAll(route)
     selectedTab = Transactions
+  }
+
+  // Keeps whatever the tab was showing underneath, so an unsaved edit isn't lost
+  val shortcut by viewModel.shortcut.collectAsState()
+  SideEffect(shortcut) {
+    val route = shortcut?.route ?: return@SideEffect
+    val stack = tabStacks.getValue(route.tab)
+    if (!stack.popTo(route)) stack.push(route)
+    selectedTab = route.tab
+    dialog = null
+    viewModel.onShortcutOpened()
   }
 
   val onMenuAction: OnAction<BudgetMenuAction> = { action ->
