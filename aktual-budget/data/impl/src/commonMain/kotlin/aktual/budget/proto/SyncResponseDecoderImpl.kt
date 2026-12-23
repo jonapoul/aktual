@@ -15,15 +15,12 @@ import aktual.di.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import okio.Buffer
 import okio.ByteString
-import okio.Source
-import okio.buffer
 
 @ContributesBinding(AppScope::class)
 class SyncResponseDecoderImpl internal constructor(private val decrypter: BufferDecrypter) :
   SyncResponseDecoder {
-  override suspend fun invoke(source: Source, metadata: DbMetadata): SyncResponse {
-    val byteString = source.buffer().use { it.readByteString() }
-    val response = ProtoSyncResponse.ADAPTER.decode(byteString)
+  override suspend fun invoke(bytes: ByteString, metadata: DbMetadata): SyncResponse {
+    val response = ProtoSyncResponse.ADAPTER.decode(bytes)
     val encryptKeyId = metadata[EncryptKeyId]
     return SyncResponse(
       merkle = Merkle(response.merkle),

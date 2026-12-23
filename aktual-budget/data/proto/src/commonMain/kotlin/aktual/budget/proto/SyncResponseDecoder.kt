@@ -2,8 +2,8 @@ package aktual.budget.proto
 
 import aktual.budget.model.DbMetadata
 import aktual.budget.model.SyncResponse
-import okio.Source
+import okio.ByteString
 
 fun interface SyncResponseDecoder {
-  suspend operator fun invoke(source: Source, metadata: DbMetadata): SyncResponse
+  suspend operator fun invoke(bytes: ByteString, metadata: DbMetadata): SyncResponse
 }
