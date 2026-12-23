@@ -96,8 +96,6 @@ private class FilterCondition(private val condition: CompiledCondition) {
   private val list: List<String?>
     get() = (value as TextList).values
 
-  private val likeRegex: Regex by lazy { likePatternToRegex(normalise("%$text%")) }
-
   // Upstream throws on an invalid pattern, failing the whole query. Here it just doesn't match
   private val regex: Regex? by lazy { runCatching { Regex(text) }.getOrNull() }
 
@@ -471,9 +469,8 @@ private class FilterCondition(private val condition: CompiledCondition) {
     return op == Is && flag == (value as Flag).value
   }
 
-  // UNICODE_LIKE(pattern, NORMALISE(value)), where a missing value is an empty string
-  private fun like(fieldValue: String?): Boolean =
-    likeRegex.containsMatchIn(fieldValue?.let(::normalise).orEmpty())
+  // UNICODE_LIKE(%text%, NORMALISE(value)), where a missing value is an empty string
+  private fun like(fieldValue: String?): Boolean = containsNormalised(fieldValue.orEmpty(), text)
 
   private fun RecurConfig.searchEnd(): LocalDate {
     val periods = RECUR_SEARCH_PERIODS * (interval ?: 1).coerceAtLeast(1)

@@ -97,6 +97,24 @@ class CustomReportBudgetsTest {
     assertThat(filter.matches(CategoryId("cafe"), "Café", null, null)).isTrue()
   }
 
+  // Ported from upstream's
+  // packages/desktop-client/src/components/reports/spreadsheets/budgetDataQuery.test.ts
+  // (actualbudget/actual#9926)
+  @Test
+  fun `Contains reads wildcards and backslashes as plain text`() {
+    val names = listOf("50% off", "500 off", "What?", "C:\\temp")
+    fun matching(operator: Operator, value: String): List<String> {
+      val filter = BudgetCategoryFilter(listOf(condition(Category, operator, string(value))), And)
+      return names.filter { filter.matches(CategoryId(it), it, null, null) }
+    }
+
+    assertThat(matching(Contains, "50%")).containsExactly("50% off")
+    assertThat(matching(Contains, "?")).containsExactly("What?")
+    assertThat(matching(Contains, "\\")).containsExactly("C:\\temp")
+    assertThat(matching(DoesNotContain, "50%")).containsExactly("500 off", "What?", "C:\\temp")
+    assertThat(matching(DoesNotContain, "?")).containsExactly("50% off", "500 off", "C:\\temp")
+  }
+
   @Test
   fun `Matches is case sensitive`() {
     assertThat(matching(condition(Category, Matches, string("^R")))).isEmpty()
