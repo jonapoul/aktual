@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repo.
 
 ## Project
 
-Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal budgeting software](https://github.com/actualbudget/actual), targeting Android and Desktop (JVM). Pet project, unaffiliated with upstream.
+Aktual is an **unofficial** Kotlin Multiplatform client for [Actual personal budgeting software](https://github.com/actualbudget/actual), targeting Android, Desktop (JVM) and, experimentally, iOS. Pet project, unaffiliated with upstream.
 
 
 ## General
@@ -131,7 +131,7 @@ KMP modules (`aktual.module.kotlin` and everything built on it) target android, 
 
 Platform implementations (`@ContributesBinding` classes needing `Context`, desktop file paths, window state) live in the non-KMP `aktual-core:android` (`aktual.module.android`) and `aktual-core:jvm` (`aktual.module.jvm`), and the iOS-only `aktual-core:ios` (`aktual.module.ios`), which only the matching app module depends on. Android-only test helpers live in `aktual-test:android`.
 
-iOS support is in progress (issue 167). `aktual-app:ios` has the app graph and `IosApp`, the entry point for Swift. The Swift app is in `aktual-app/ios/iosApp`, and XcodeGen makes its Xcode project from `project.yml`, so change that rather than the project. Its PR CI job launches the app in a simulator and uploads screenshots. All iOS code and its tests compile on Linux with `./gradlew compileIos`, which `compileAll` and PR CI include. Running the iOS tests needs macOS, where `testAll` includes them. In CI they only run daily on `main` (`ios-tests.yml`), since they take over an hour. Each `expect` needs an `iosMain` actual; ones nobody has written yet throw with "isn't supported on iOS yet". Keep JVM-only APIs out of `commonMain`: import `kotlin.jvm.JvmInline`, `kotlin.jvm.JvmName`, `okio.use` and `app.cash.sqldelight.db.use` explicitly, and avoid `synchronized`, `String.format`, `Math`, `javaClass`, `toSortedMap` and `toBigDecimal`.
+iOS support is experimental (issue 167). See [aktual-app/ios](aktual-app/ios/CLAUDE.md) for the Swift app and its CI jobs. All Kotlin iOS code and its tests compile on Linux with `./gradlew compileIos`, which `compileAll` and PR CI include. Running the iOS tests needs macOS, where `testAll` includes them. In CI they only run daily on `main` (`ios-tests.yml`), since they take over an hour. Each `expect` needs an `iosMain` actual. Keep JVM-only APIs out of `commonMain`: import `kotlin.jvm.JvmInline`, `kotlin.jvm.JvmName`, `okio.use` and `app.cash.sqldelight.db.use` explicitly, and avoid `synchronized`, `String.format`, `Math`, `javaClass`, `toSortedMap` and `toBigDecimal`.
 
 Default new code to `commonMain`. Code that only needs JDK APIs (`java.text`, `java.math`, ...) goes in `jvmSharedMain`, which android and desktop compile. Reach for `androidMain` / `desktopMain` / `iosMain` only when truly platform-specific.
 
@@ -147,6 +147,7 @@ Default new code to `commonMain`. Code that only needs JDK APIs (`java.text`, `j
 ## Sub-CLAUDE.mds
 
 - [aktual-app/desktop](aktual-app/desktop/CLAUDE.md) - building desktop releases
+- [aktual-app/ios](aktual-app/ios/CLAUDE.md) - the Swift app, its CI jobs and iOS gotchas
 - [aktual-budget](aktual-budget/CLAUDE.md) - budget modules, `BudgetGraph`, `BudgetServer`, budget screens
 - [aktual-app/nav](aktual-app/nav/CLAUDE.md) - navigation architecture
 - [aktual-core/l10n](aktual-core/l10n/CLAUDE.md) - localization
