@@ -152,6 +152,7 @@ jobs:
               - '!.github/workflows/build-health.yml'
               - '!.github/workflows/check-upstream-changes.yml'
               - '!.github/workflows/main.yml'
+              - '!.github/workflows/nightly-ios.yml'
               - '!.github/workflows/nightly.yml'
               - '!config/betterleaks.toml'
       # Same module selection as test.sh and lint.sh. detekt.sh can pick fewer
