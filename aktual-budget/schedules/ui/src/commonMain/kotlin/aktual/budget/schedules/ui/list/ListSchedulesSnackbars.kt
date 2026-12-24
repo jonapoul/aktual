@@ -9,11 +9,8 @@ import aktual.core.l10n.common_unnamed_schedule
 import aktual.core.l10n.list_schedules_complete_failed
 import aktual.core.l10n.list_schedules_completed
 import aktual.core.l10n.list_schedules_delete_failed
-import aktual.core.l10n.list_schedules_post_failed
-import aktual.core.l10n.list_schedules_posted
 import aktual.core.l10n.list_schedules_restart_failed
 import aktual.core.l10n.list_schedules_restore_failed
-import aktual.core.l10n.list_schedules_unpost_failed
 import aktual.core.ui.showErrorSnackbar
 import aktual.core.ui.showNoticeSnackbar
 import androidx.compose.material3.SnackbarDuration
@@ -66,29 +63,6 @@ internal suspend fun SnackbarHostState.showCompleteFailed(
 
 internal suspend fun SnackbarHostState.showRestartFailed(event: ListSchedulesEvent.RestartFailed) {
   showErrorSnackbar(getString(Res.string.list_schedules_restart_failed, event.schedule.label()))
-}
-
-internal suspend fun SnackbarHostState.showPosted(
-  event: ListSchedulesEvent.Posted,
-  onUndo: (ListSchedulesEvent.Posted) -> Unit,
-) {
-  val result =
-    showNoticeSnackbar(
-      message = getString(Res.string.list_schedules_posted, event.schedule.label()),
-      actionLabel = getString(Res.string.common_undo).takeIf { event.posted.canUndo },
-      duration = SnackbarDuration.Long,
-    )
-  if (result == ActionPerformed) {
-    onUndo(event)
-  }
-}
-
-internal suspend fun SnackbarHostState.showPostFailed(event: ListSchedulesEvent.PostFailed) {
-  showErrorSnackbar(getString(Res.string.list_schedules_post_failed, event.schedule.label()))
-}
-
-internal suspend fun SnackbarHostState.showUnpostFailed(event: ListSchedulesEvent.UnpostFailed) {
-  showErrorSnackbar(getString(Res.string.list_schedules_unpost_failed, event.schedule.label()))
 }
 
 private suspend fun Schedule.label(): String = name ?: getString(Res.string.common_unnamed_schedule)

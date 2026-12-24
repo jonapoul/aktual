@@ -7,6 +7,7 @@ import aktual.budget.schedules.vm.edit.ScheduleAmountType
 import aktual.budget.schedules.vm.edit.ScheduleDate
 import androidx.compose.runtime.Immutable
 import kotlin.jvm.JvmInline
+import kotlinx.datetime.LocalDate
 
 @Immutable internal sealed interface EditScheduleAction
 
@@ -19,6 +20,8 @@ internal data object RevertSchedule : EditScheduleAction
 internal data object DeleteSchedule : EditScheduleAction
 
 internal data object DismissError : EditScheduleAction
+
+@JvmInline internal value class PostTransaction(val date: LocalDate) : EditScheduleAction
 
 @JvmInline internal value class ViewTransactions(val title: String) : EditScheduleAction
 

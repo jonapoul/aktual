@@ -12,6 +12,7 @@ import aktual.budget.model.RuleId
 import aktual.budget.model.ScheduleId
 import aktual.budget.model.upcomingDates
 import aktual.budget.schedules.domain.ScheduleStatus
+import aktual.budget.schedules.domain.ScheduleTransactionPoster
 import aktual.budget.schedules.domain.SchedulesLoader
 import aktual.budget.schedules.vm.edit.EditScheduleState.Failure
 import aktual.core.utils.Calendar
@@ -40,9 +41,11 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -58,10 +61,16 @@ internal constructor(
   private val accountDao: AccountDao,
   private val loader: SchedulesLoader,
   private val writer: ScheduleWriter,
+  private val poster: ScheduleTransactionPoster,
   calendar: Calendar,
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
-  private val today = calendar.today()
+  private val openedOn = calendar.today()
+
+  val today: StateFlow<LocalDate> =
+    calendar
+      .observeToday()
+      .stateIn(viewModelScope, WhileSubscribed(stopTimeoutMillis = 5_000), openedOn)
 
   // What's currently saved, so edits can be compared against it and thrown away
   private val mutableSaved = MutableStateFlow<SavedSchedule?>(null)
@@ -116,14 +125,28 @@ internal constructor(
       accountName = form.account?.let(entities.accountNames::get),
       payees = entities.payees,
       accounts = entities.accounts,
-      upcomingDates = form.date.upcoming(),
+      upcomingDates =
+        if (form.date == saved.form.date) saved.upcoming() else form.date.upcoming(openedOn),
+      nextDate = saved.nextDate,
     )
   }
 
-  private fun ScheduleDate.upcoming(): ImmutableList<LocalDate> =
+  // Follows the next date rather than today, since posting early moves it on
+  private fun SavedSchedule.upcoming(): ImmutableList<LocalDate> {
+    if (status == Completed) return persistentListOf()
+    if (nextDate == null || nextDate <= openedOn) return form.date.upcoming(openedOn)
+    // A date moved after a weekend is later than the occurrence it's for, so it isn't found from
+    // there
+    return (listOf(nextDate) + form.date.upcoming(from = nextDate))
+      .distinct()
+      .take(UPCOMING_COUNT)
+      .toImmutableList()
+  }
+
+  private fun ScheduleDate.upcoming(from: LocalDate): ImmutableList<LocalDate> =
     when (this) {
       is Once -> persistentListOf(date)
-      is Recurring -> config.upcomingDates(from = today, count = UPCOMING_COUNT).toImmutableList()
+      is Recurring -> config.upcomingDates(from, count = UPCOMING_COUNT).toImmutableList()
     }
 
   private suspend fun load() {
@@ -174,7 +197,7 @@ internal constructor(
           payee = null,
           account = mutableEntities.value?.accounts?.singleOrNull()?.id,
           amount = ScheduleAmount.Approximately(Zero),
-          date = ScheduleDate.Recurring(defaultRecurConfig(start = today)),
+          date = ScheduleDate.Recurring(defaultRecurConfig(start = openedOn)),
           postsTransaction = false,
         )
       return SavedSchedule(
@@ -183,6 +206,7 @@ internal constructor(
         conditions = emptyList(),
         actions = emptyList(),
         status = null,
+        nextDate = null,
       )
     }
 
@@ -194,14 +218,16 @@ internal constructor(
         name = row.name,
         postsTransaction = row.posts_transaction == true,
         mappedPayee = row._payee,
-        today = today,
+        today = openedOn,
       )
+    val schedule = loader.load(scheduleId)
     return SavedSchedule(
       form = form,
       ruleId = row.rule,
       conditions = conditions,
       actions = rule?.actions.orEmpty(),
-      status = loader.load(scheduleId)?.status,
+      status = schedule?.status,
+      nextDate = schedule?.takeUnless { it.isCompleted }?.nextDate,
     )
   }
 
@@ -291,12 +317,57 @@ internal constructor(
     }
   }
 
+  fun post(date: LocalDate) {
+    val id = scheduleId ?: return
+    val loaded = state.value as? Loaded ?: return
+    if (!loaded.canPost) return
+    val name = loaded.saved.name.ifBlank { null }
+
+    mutableIsWorking.update { true }
+    viewModelScope.launch {
+      runSuspendCatching {
+        val posted = poster.post(id, date)
+        mutableEvents.tryEmit(EditScheduleEvent.Posted(name, posted))
+        reload()
+      }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed posting $id" }
+          mutableEvents.tryEmit(EditScheduleEvent.PostFailed(name))
+        }
+        .finally { mutableIsWorking.update { false } }
+    }
+  }
+
+  fun undoPost(event: EditScheduleEvent.Posted) {
+    mutableIsWorking.update { true }
+    viewModelScope.launch {
+      runSuspendCatching {
+        poster.unpost(event.posted)
+        reload()
+      }
+        .onFailure { e ->
+          log.e(TAG, e) { "Failed undoing post of $scheduleId" }
+          mutableEvents.tryEmit(EditScheduleEvent.UnpostFailed(event.name))
+        }
+        .finally { mutableIsWorking.update { false } }
+    }
+  }
+
+  // Picks up the new status and dates, leaving any edits alone. Failing here doesn't mean that the
+  // change before it failed, so it's only logged
+  private suspend fun reload() {
+    runSuspendCatching(::loadSaved)
+      .onFailure { e -> log.e(TAG, e) { "Failed reloading $scheduleId" } }
+      .onSuccess { saved -> if (saved != null) mutableSaved.update { saved } }
+  }
+
   private data class SavedSchedule(
     val form: ScheduleForm,
     val ruleId: RuleId?,
     val conditions: List<Condition>,
     val actions: List<RuleAction>,
     val status: ScheduleStatus?,
+    val nextDate: LocalDate?,
   )
 
   private data class Entities(

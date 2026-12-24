@@ -5,6 +5,10 @@ import aktual.budget.model.ScheduleSort
 import aktual.budget.schedules.domain.Schedule
 import aktual.budget.schedules.ui.list.ListSchedulesPreview.scheduleA
 import aktual.budget.schedules.ui.list.ListSchedulesPreview.scheduleB
+import aktual.budget.schedules.ui.post.PostScheduleSheet
+import aktual.budget.schedules.ui.post.showPostFailed
+import aktual.budget.schedules.ui.post.showPosted
+import aktual.budget.schedules.ui.post.showUnpostFailed
 import aktual.budget.schedules.vm.list.Empty
 import aktual.budget.schedules.vm.list.Failure
 import aktual.budget.schedules.vm.list.ListSchedulesEvent
@@ -121,7 +125,7 @@ internal fun ListSchedulesScreen(
 
   posting?.let { schedule ->
     PostScheduleSheet(
-      schedule = schedule,
+      nextDate = schedule.nextDate,
       today = today,
       onPost = { date -> viewModel.post(schedule, date) },
       onDismiss = { posting = null },
@@ -164,9 +168,10 @@ private fun Snackbars.showEvent(event: ListSchedulesEvent, viewModel: ListSchedu
     is Completed -> show { showCompleted(event, onUndo = viewModel::undoComplete) }
     is CompleteFailed -> show { showCompleteFailed(event) }
     is RestartFailed -> show { showRestartFailed(event) }
-    is Posted -> show { showPosted(event, onUndo = viewModel::undoPost) }
-    is PostFailed -> show { showPostFailed(event) }
-    is UnpostFailed -> show { showUnpostFailed(event) }
+    is Posted ->
+      show { showPosted(event.schedule.name, event.posted) { viewModel.undoPost(event) } }
+    is PostFailed -> show { showPostFailed(event.schedule.name) }
+    is UnpostFailed -> show { showUnpostFailed(event.schedule.name) }
   }
 
 @Composable
