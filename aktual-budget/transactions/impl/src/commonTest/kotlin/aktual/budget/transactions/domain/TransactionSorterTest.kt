@@ -29,7 +29,7 @@ internal class TransactionSorterTest {
     val middle = add(LocalDate(2026, 1, 1), amount = -2)
     val new = add(LocalDate(2026, 1, 2), amount = -4)
 
-    assertThat(sort(TransactionSort.Default, listOf(old, middle, new)))
+    assertThat(sort(Default, listOf(old, middle, new)))
       .containsExactly(
         section(Year(2026), -6, listOf(new, middle)),
         section(Year(2025), -1, listOf(old)),
@@ -43,9 +43,9 @@ internal class TransactionSorterTest {
     val second = add(DATE, sortOrder = 2)
     val third = add(DATE, sortOrder = 3)
 
-    assertThat(sort(TransactionSort(Field.Date), listOf(first, second, third)))
+    assertThat(sort(TransactionSort(Date), listOf(first, second, third)))
       .containsExactly(section(Year(2026), 0, listOf(third, second, first)))
-    assertThat(sort(TransactionSort(Field.Date, Ascending), listOf(first, second, third)))
+    assertThat(sort(TransactionSort(Date, Ascending), listOf(first, second, third)))
       .containsExactly(section(Year(2026), 0, listOf(first, second, third)))
   }
 
@@ -62,14 +62,14 @@ internal class TransactionSorterTest {
     val tescoNew = add(day(4), payee = tesco)
     val ids = listOf(none, tescoOld, zaraOnly, argosOnly, tescoNew)
 
-    assertThat(sort(TransactionSort(Field.Payee), ids))
+    assertThat(sort(TransactionSort(Payee), ids))
       .containsExactly(
         section(Named("Argos"), 0, listOf(argosOnly)),
         section(Named("tesco"), 0, listOf(tescoNew, tescoOld)),
         section(Named("Zara"), 0, listOf(zaraOnly)),
         section(Named(null), 0, listOf(none)),
       )
-    assertThat(sort(TransactionSort(Field.Payee, Descending), ids))
+    assertThat(sort(TransactionSort(Payee, Descending), ids))
       .containsExactly(
         section(Named("Zara"), 0, listOf(zaraOnly)),
         section(Named("tesco"), 0, listOf(tescoNew, tescoOld)),
@@ -87,7 +87,7 @@ internal class TransactionSorterTest {
     val b = add(day(2), payee = lower)
     val c = add(day(3), payee = upper)
 
-    assertThat(sort(TransactionSort(Field.Payee), listOf(a, b, c)))
+    assertThat(sort(TransactionSort(Payee), listOf(a, b, c)))
       .containsExactly(
         section(Named("Tesco"), 0, listOf(c, a)),
         section(Named("tesco"), 0, listOf(b)),
@@ -102,7 +102,7 @@ internal class TransactionSorterTest {
     val zara = add(day(2), payee = payee("Zara"))
     val transfer = add(day(1), payee = transferPayee)
 
-    assertThat(sort(TransactionSort(Field.Payee), listOf(zara, transfer)))
+    assertThat(sort(TransactionSort(Payee), listOf(zara, transfer)))
       .containsExactly(
         section(Named(SAVINGS.value), 0, listOf(transfer)),
         section(Named("Zara"), 0, listOf(zara)),
@@ -120,7 +120,7 @@ internal class TransactionSorterTest {
     add(day(1), amount = -3, payee = tesco, parent = split)
     val single = add(day(2), amount = -10, payee = argos)
 
-    assertThat(sort(TransactionSort(Field.Payee), listOf(split, single)))
+    assertThat(sort(TransactionSort(Payee), listOf(split, single)))
       .containsExactly(
         section(Named("Argos"), -10, listOf(single)),
         section(Named("Tesco"), -6, listOf(split)),
@@ -136,7 +136,7 @@ internal class TransactionSorterTest {
     val uncategorised = add(day(2), amount = -3)
     val groceries = add(day(3), amount = -7, category = GROCERIES)
 
-    assertThat(sort(TransactionSort(Field.Category), listOf(split, uncategorised, groceries)))
+    assertThat(sort(TransactionSort(Category), listOf(split, uncategorised, groceries)))
       .containsExactly(
         section(Named("Groceries"), -7, listOf(groceries)),
         section(Named(null), -8, listOf(uncategorised, split)),
@@ -150,7 +150,7 @@ internal class TransactionSorterTest {
     val savings = add(day(2), account = SAVINGS)
     val current = add(day(1))
 
-    assertThat(sort(TransactionSort(Field.Account), listOf(savings, current)))
+    assertThat(sort(TransactionSort(Account), listOf(savings, current)))
       .containsExactly(
         section(Named(ACCOUNT.value), 0, listOf(current)),
         section(Named(SAVINGS.value), 0, listOf(savings)),
@@ -165,7 +165,7 @@ internal class TransactionSorterTest {
     val b = add(day(2), notes = "Bin bags")
     val a = add(day(1), notes = "apples")
 
-    assertThat(sort(TransactionSort(Field.Notes), listOf(none, blank, b, a)))
+    assertThat(sort(TransactionSort(Notes), listOf(none, blank, b, a)))
       .containsExactly(
         section(Noted(true), 0, listOf(a, b)),
         section(Noted(false), 0, listOf(none, blank)),
@@ -198,7 +198,7 @@ internal class TransactionSorterTest {
     val cleared = add(day(2), cleared = true)
     val uncleared = add(day(1), cleared = false)
 
-    assertThat(sort(TransactionSort(Field.Cleared), listOf(reconciled, cleared, uncleared)))
+    assertThat(sort(TransactionSort(Cleared), listOf(reconciled, cleared, uncleared)))
       .containsExactly(
         section(Status(Uncleared), 0, listOf(uncleared)),
         section(Status(Cleared), 0, listOf(cleared)),
@@ -215,7 +215,7 @@ internal class TransactionSorterTest {
 
     val matches = SearchMatches(listOf(split), children = mapOf(matching to split))
 
-    assertThat(sorter().sort(matches, TransactionSort.Default).sections)
+    assertThat(sorter().sort(matches, Default).sections)
       .containsExactly(section(Year(2026), -2, listOf(split)))
   }
 
@@ -225,7 +225,7 @@ internal class TransactionSorterTest {
     val split = add(day(1), amount = -6, isParent = true, sortOrder = 2)
     val part = add(day(1), amount = -6, parent = split, sortOrder = 1)
 
-    assertThat(sort(TransactionSort.Default, listOf(split, part)))
+    assertThat(sort(Default, listOf(split, part)))
       .containsExactly(section(Year(2026), -6, listOf(split, part)))
   }
 
@@ -243,7 +243,7 @@ internal class TransactionSorterTest {
 
   @Test
   fun `An empty list has no sections`() = runWriterTest {
-    assertThat(sort(TransactionSort(Field.Payee), emptyList())).isEmpty()
+    assertThat(sort(TransactionSort(Payee), emptyList())).isEmpty()
   }
 
   private fun WriterTestScope.sorter() =

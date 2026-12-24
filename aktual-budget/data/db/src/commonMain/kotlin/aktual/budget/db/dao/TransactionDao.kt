@@ -351,10 +351,9 @@ class TransactionDao(database: BudgetDatabase) {
   // The live ones of these, in list order
   suspend fun getSortRows(ids: Collection<TransactionId>): List<TransactionSortRow> =
     queries.withResult {
-      ids
-        .toSet()
-        .chunked(MAX_BIND_ARGS)
-        .flatMap { chunk -> getSortRows(chunk).awaitAsList() }
+      val rows =
+        ids.toSet().chunked(MAX_BIND_ARGS).flatMap { chunk -> getSortRows(chunk).awaitAsList() }
+      rows
         .sortedWith(
           compareByDescending<GetSortRows> { it.date }
             .thenBy { it.starting_balance_flag }
