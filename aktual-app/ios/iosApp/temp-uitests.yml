@@ -1,0 +1,20 @@
+include: project.yml
+targets:
+  AktualUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: TempUITests
+    dependencies:
+      - target: Aktual
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.jonpoulton.aktual.uitests
+schemes:
+  UITests:
+    build:
+      targets:
+        Aktual: all
+        AktualUITests: [test]
+    test:
+      targets: [AktualUITests]
