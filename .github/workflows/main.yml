@@ -98,7 +98,7 @@ jobs:
 
   tests-ios:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: read
       checks: write
@@ -116,7 +116,7 @@ jobs:
         with:
           ios: true
       - name: Run iOS tests
-        run: ./gradlew iosSimulatorArm64Test
+        run: ./gradlew iosSimulatorArm64Test --continue
       - name: Report build results
         uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}

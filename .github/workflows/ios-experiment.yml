@@ -1,4 +1,4 @@
-# Temporary: finds linker settings that fit the macOS runner. Delete before merging
+# Temporary: checks the nightly ipa build works. Delete before merging
 name: iOS experiment
 
 on:
@@ -21,26 +21,9 @@ env:
   S3_BUILD_CACHE_SECRET_KEY: ${{ secrets.S3_BUILD_CACHE_SECRET_KEY }}
 
 jobs:
-  link:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: debug-in-gradle
-            task: linkDebugFrameworkIosSimulatorArm64
-            args: -Dorg.gradle.jvmargs=-Xmx4g
-          - name: debug-own-process
-            task: linkDebugFrameworkIosSimulatorArm64
-            args: -Dorg.gradle.jvmargs=-Xmx1500m -Dorg.gradle.workers.max=1 -Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx5g
-          - name: debug-own-process-uncached
-            task: linkDebugFrameworkIosSimulatorArm64
-            args: -Dorg.gradle.jvmargs=-Xmx1500m -Dorg.gradle.workers.max=1 -Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx5g -Pkotlin.native.cacheKind=none
-          - name: release-own-process
-            task: linkReleaseFrameworkIosArm64
-            args: -Dorg.gradle.jvmargs=-Xmx1500m -Dorg.gradle.workers.max=1 -Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx5g
-    name: ${{ matrix.name }}
+  ipa:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,22 +37,13 @@ jobs:
         uses: ./.github/actions/setup-gradle-properties
         with:
           ios: true
-      - name: Link
-        env:
-          TASK: ${{ matrix.task }}
-          ARGS: ${{ matrix.args }}
-        run: |
-          sysctl hw.memsize hw.ncpu
-          (
-            while sleep 60; do
-              echo "=== $(date +%T) $(sysctl -n vm.swapusage)"
-              ps -axo rss,pcpu,etime,comm -r | head -4
-              for pid in $(pgrep java); do
-                jstat -gcutil "$pid" 2>/dev/null | tail -1
-                jstack "$pid" 2>/dev/null | grep -A12 'konan\|backend' | grep 'at ' | head -6
-              done
-            done
-          ) &
-          ./gradlew ":aktual-app:ios:$TASK" $ARGS --info > "$RUNNER_TEMP/gradle.log" 2>&1 || status=$?
-          grep -E 'BUILD |error|Exception|OutOfMemory|linkDebug|linkRelease|cache' "$RUNNER_TEMP/gradle.log" | cut -c1-300 | tail -60
-          exit ${status:-0}
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned ipa
+        run: ./scripts/build-ipa.sh out/aktual-ios-unsigned.ipa
+      - name: Upload artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ipa-test
+          path: out/*
+          if-no-files-found: error

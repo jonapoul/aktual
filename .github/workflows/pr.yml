@@ -520,7 +520,7 @@ jobs:
     needs: [ changed-files, validation ]
     if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.ios == 'true' }}
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         # Keeps a failing step's output for the PR comment
@@ -569,7 +569,7 @@ jobs:
     needs: [ changed-files, validation ]
     if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.ios == 'true' }}
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         # Keeps a failing step's output for the PR comment
@@ -588,7 +588,7 @@ jobs:
         with:
           ios: true
       - name: Run iOS tests
-        run: ./gradlew iosSimulatorArm64Test
+        run: ./gradlew iosSimulatorArm64Test --continue
       - name: Report build results
         uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
