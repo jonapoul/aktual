@@ -48,10 +48,47 @@ jobs:
         uses: ./.github/actions/report-build-results
         if: ${{ !cancelled() }}
 
+  # PRs only do this when they change iOS files
+  launch-ios:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+          fixed-build-info: true
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build and launch the app
+        # On the step for the same reason as above
+        timeout-minutes: 80
+        run: ./scripts/run-ios.sh --screenshots "$RUNNER_TEMP/ios-screenshots"
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-screenshots
+          path: ${{ runner.temp }}/ios-screenshots
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
+        if: ${{ !cancelled() }}
+
   flag-failure:
-    needs: tests-ios
+    needs: [ tests-ios, launch-ios ]
     # Not when there was no macOS runner, as the next day's run tries again
-    if: ${{ !cancelled() && needs.tests-ios.result == 'failure' }}
+    if: ${{ !cancelled() && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       issues: write

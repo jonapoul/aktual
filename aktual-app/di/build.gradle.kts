@@ -53,10 +53,19 @@ buildConfig {
   packageName("aktual.app.di")
   useKotlinOutput { topLevelConstants = true }
 
-  buildConfigField("BUILD_TIME_MS", providers.provider { System.currentTimeMillis() })
-  buildConfigField("GIT_HASH", gitVersionHash())
-  buildConfigField("VERSION_CODE", gitVersionCode())
-  buildConfigField("VERSION_NAME", gitVersionDate())
+  // Set by CI's iOS simulator builds. The real values change on every build, so linking the
+  // framework, which takes about 10 minutes, would never come from the build cache
+  if (providers.gradleProperty("aktual.fixedBuildInfo").orNull.toBoolean()) {
+    buildConfigField("BUILD_TIME_MS", 0L)
+    buildConfigField("GIT_HASH", "0".repeat(40))
+    buildConfigField("VERSION_CODE", 1)
+    buildConfigField("VERSION_NAME", "1970.01.01")
+  } else {
+    buildConfigField("BUILD_TIME_MS", providers.provider { System.currentTimeMillis() })
+    buildConfigField("GIT_HASH", gitVersionHash())
+    buildConfigField("VERSION_CODE", gitVersionCode())
+    buildConfigField("VERSION_NAME", gitVersionDate())
+  }
 
   with(localProperties()) {
     buildConfigField("DEFAULT_PASSWORD", getOptional("aktual.defaultPassword"))
