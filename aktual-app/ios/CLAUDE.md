@@ -23,4 +23,4 @@ All three run on GitHub's `xcode-27` runners. When none are free the job is canc
 - Both simulator builds in CI set `aktual.fixedBuildInfo`, so the About screen shows a dummy version and git hash there. Real values would stop the framework link from being cached.
 - The Swift app uses a UIKit window rather than SwiftUI, and `RootViewController` must stay its root view controller. iOS only asks that one for the status bar style, which screens set through `LocalStatusBar`.
 - Compose's own keyboard handling is off (`onFocusBehavior = DoNothing`), because the screens already pad for the keyboard.
-- App lock isn't finished: `IosAppLockAuthenticator` exists, but `ShouldShowSecuritySettings` hides the setting until the app shows its lock screen.
+- `IosAppLock` follows the app in and out of the foreground. It locks it, blanks it out for the app switcher (`PrivacyCover`), and updates `ForegroundStateHolder`.

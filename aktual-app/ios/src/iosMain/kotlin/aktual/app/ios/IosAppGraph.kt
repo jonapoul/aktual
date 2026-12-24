@@ -12,6 +12,7 @@ import kotlin.time.Clock
 
 @DependencyGraph(AppScope::class)
 interface IosAppGraph : AppGraph {
+  val appLock: IosAppLock
   val buildConfig: BuildConfig
   val clock: Clock
   val logStorage: LogStorage

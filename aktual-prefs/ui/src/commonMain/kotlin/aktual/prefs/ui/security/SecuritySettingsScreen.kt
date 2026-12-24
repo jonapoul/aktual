@@ -97,7 +97,12 @@ private fun SecuritySettingsScaffold(
         BooleanPreferenceItem(
           preference = state.hidePreviewInAppSwitcher,
           title = Strings.settingsSecurityHidePreview,
-          subtitle = Strings.settingsSecurityHidePreviewDesc,
+          subtitle =
+            if (HidingPreviewBlocksScreenshots) {
+              Strings.settingsSecurityHidePreviewDesc
+            } else {
+              Strings.settingsSecurityHidePreviewDescIos
+            },
           icon = AktualIcons.ViewHide,
         )
       }
