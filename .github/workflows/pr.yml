@@ -779,11 +779,15 @@ jobs:
         id: check
         env:
           SHA: ${{ github.event.pull_request.head.sha }}
+          # A job that never gets a runner, as happens on macOS, isn't "failure" or "cancelled" here
+          IOS_MISSING: >-
+            ${{ needs.changed-files.outputs.ios == 'true' &&
+              (needs.assemble-ios.result != 'success' || needs.tests-ios.result != 'success') }}
         run: |
-          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" || "$IOS_MISSING" == "true" ]]; then
             echo "result=failure" >> "$GITHUB_OUTPUT"
             echo "body=:x: Checks failed on $SHA" >> "$GITHUB_OUTPUT"
-            echo "One or more jobs failed or were cancelled"
+            echo "One or more jobs failed, were cancelled or never ran"
             exit 1
           else
             echo "result=success" >> "$GITHUB_OUTPUT"
