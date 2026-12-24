@@ -1,0 +1,72 @@
+name: Temporary iOS app lock tests
+
+on:
+  push:
+    branches: [ "claude/clever-newton-91j2v8" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'ios-lock-temp'
+  cancel-in-progress: true
+
+env:
+  GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+  S3_BUILD_CACHE_ACCESS_KEY_ID: ${{ secrets.S3_BUILD_CACHE_ACCESS_KEY_ID }}
+  S3_BUILD_CACHE_BUCKET: ${{ secrets.S3_BUILD_CACHE_BUCKET }}
+  S3_BUILD_CACHE_ENDPOINT: ${{ secrets.S3_BUILD_CACHE_ENDPOINT }}
+  S3_BUILD_CACHE_SECRET_KEY: ${{ secrets.S3_BUILD_CACHE_SECRET_KEY }}
+
+jobs:
+  lock-ios:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+      - name: Tap through the app
+        run: |
+          brew install xcodegen
+          cd aktual-app/ios/iosApp
+          xcodegen generate --spec temp-uitests.yml
+          IPAD=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPad"))] | last | .udid')
+          PHONE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name == "iPhone 17")] | last | .udid')
+          xcodebuild build-for-testing -project Aktual.xcodeproj -scheme UITests -destination "id=$PHONE" -derivedDataPath "$RUNNER_TEMP/dd" | tail -40
+          status=0
+          for d in "phone $PHONE" "ipad $IPAD"; do
+            set -- $d
+            mkdir -p "$RUNNER_TEMP/shots/$1"
+            # The test runner gives up if the simulator is still busy with its first boot
+            "$GITHUB_WORKSPACE/gradlew" --stop || true
+            xcrun simctl shutdown all || true
+            xcrun simctl bootstatus "$2" -b
+            xcrun simctl spawn "$2" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+            xcrun simctl spawn "$2" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+            sleep 90
+            TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots/$1" xcodebuild test-without-building -project Aktual.xcodeproj -scheme UITests \
+              -destination "id=$2" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/shots/$1/test.log" 2>&1 || status=1
+            grep -E 'error:|Test Case|TEST ' "$RUNNER_TEMP/shots/$1/test.log" || true
+            xcrun simctl spawn "$2" log show --last 10m --style compact --predicate 'process == "Aktual"' > "$RUNNER_TEMP/shots/$1/app.log" || true
+          done
+          cp ~/Library/Logs/DiagnosticReports/Aktual* "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          exit $status
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lock
+          path: ${{ runner.temp }}/shots
