@@ -17,6 +17,7 @@ import aktual.di.RunLevelState
 import aktual.di.ViewModelContext
 import aktual.prefs.AppPreferences
 import aktual.prefs.SecurityPreferences
+import aktual.prefs.hideContentInAppSwitcher
 import aktual.theme.ThemeResolver
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
@@ -26,7 +27,6 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -66,15 +66,10 @@ class AktualActivityViewModel(
     runLevels = runLevels,
     viewModelContext = viewModelContext,
   ) {
-  // hides the app's contents in the recent-apps switcher (and blocks screenshots) when true. Forced
-  // on by the app lock, since the recents snapshot is taken before the lock screen can draw
+  // hides the app's contents in the recent-apps switcher (and blocks screenshots) when true
   val secureWindow: StateFlow<Boolean> =
-    combine(
-        securityPreferences.hidePreviewInAppSwitcher.asFlow(),
-        securityPreferences.appLockEnabled.asFlow(),
-      ) { hidePreview, lockEnabled ->
-        hidePreview || lockEnabled
-      }
+    securityPreferences
+      .hideContentInAppSwitcher()
       .stateIn(viewModelScope, Eagerly, initialValue = true)
 
   private val hasCheckedLocalNetworkPermission = MutableStateFlow(value = false)

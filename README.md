@@ -77,9 +77,8 @@ These need a real device, so they're untested:
 - Connecting to a server on your local network
 - Logging in with OpenID
 - Finding payees near you
+- App lock with Face ID or Touch ID
 - Performance
-
-App lock isn't available on iOS yet.
 
 If you try it, please say how it went on [issue 167](https://github.com/jonapoul/aktual/issues/167), including what worked, your device and your iOS version.
 
@@ -234,7 +233,6 @@ If you try it, please say how it went on [issue 167](https://github.com/jonapoul
 - Switching a budget between envelope and tracking
 - Goal templates
 - Rule action templating and formulas
-- App lock on iOS
 - Stable releases. Only nightly builds are available
 
 # Compatibility
