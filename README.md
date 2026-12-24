@@ -13,7 +13,7 @@
 
 [Actual Budget](https://github.com/actualbudget/actual) is a free, open-source personal finance app built around envelope budgeting: you give every dollar a job, and move money between categories as plans change. It's local-first, meaning each device keeps its own copy of your budget and works without a connection. You run (or rent) an Actual server, which syncs changes between your devices and can also handle bank sync and end-to-end encryption. Actual's official apps are a web app and an Electron desktop app.
 
-Aktual is a separate, unofficial app for Android and desktop that works with the same server and the same budgets. It's written from scratch in Kotlin Multiplatform with a native UI, rather than wrapping Actual's web app. It downloads your budget from your Actual server, works on it locally and syncs changes back, so you can switch between Aktual and Actual's own apps on the same budget.
+Aktual is a separate, unofficial app for Android and desktop, with experimental iOS support, that works with the same server and the same budgets. It's written from scratch in Kotlin Multiplatform with a native UI, rather than wrapping Actual's web app. It downloads your budget from your Actual server, works on it locally and syncs changes back, so you can switch between Aktual and Actual's own apps on the same budget.
 
 > [!CAUTION]
 > Aktual is an unofficial pet project. It isn't affiliated with or supported by the Actual team, so please don't report Aktual bugs upstream.
@@ -22,12 +22,12 @@ Aktual is a separate, unofficial app for Android and desktop that works with the
 |---|---|
 | [Android](aktual-app/android) | Covers most of Actual's features |
 | [Desktop](aktual-app/desktop) | Mostly works, but a little janky |
-| iOS | 🚧 TBC? 🚧 |
+| [iOS](aktual-app/ios) | Experimental, and only tested in simulators so far. [Testers wanted](https://github.com/jonapoul/aktual/issues/167) |
 | Other platforms | 🚧 TBC? 🚧 |
 
 # Install
 
-All builds come from the latest commit on `main`. There are no stable releases yet. Android needs Android 9 or newer.
+All builds come from the latest commit on `main`. There are no stable releases yet. Android needs Android 9 or newer, and iOS needs iOS 15 or newer.
 
 ## Android
 
@@ -58,6 +58,30 @@ Desktop builds are still rough around the edges.
 - [Linux (.deb)](https://nightly.link/jonapoul/aktual/workflows/nightly/main/desktop-Linux.zip)
 - [macOS (.dmg)](https://nightly.link/jonapoul/aktual/workflows/nightly/main/desktop-macOS.zip)
 - [Windows (.msi/.exe)](https://nightly.link/jonapoul/aktual/workflows/nightly/main/desktop-Windows.zip)
+
+## iOS
+
+> [!WARNING]
+> Nobody has tried Aktual on a real iPhone or iPad yet. Keep a backup of any budget you open with it.
+
+There's no App Store or TestFlight build. The nightly `.ipa` is unsigned, so you need to sign it with your own Apple ID and install it from a computer:
+
+1. [Download the latest build](https://nightly.link/jonapoul/aktual/workflows/nightly/main/ios.zip) and unzip it to get `aktual-ios-unsigned.ipa`.
+1. Install it with a sideloading tool such as [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io).
+1. If iOS won't open the app, trust your Apple ID under Settings → General → VPN & Device Management. iOS 16 and newer also need Developer Mode, under Settings → Privacy & Security.
+
+With a free Apple ID the app stops opening after 7 days, until you sign it again. To update or re-sign without losing your data, install over the top with the same Apple ID.
+
+These need a real device, so they're untested:
+
+- Connecting to a server on your local network
+- Logging in with OpenID
+- Finding payees near you
+- Performance
+
+App lock isn't available on iOS yet.
+
+If you try it, please say how it went on [issue 167](https://github.com/jonapoul/aktual/issues/167), including what worked, your device and your iOS version.
 
 # Features
 
@@ -210,6 +234,7 @@ Desktop builds are still rough around the edges.
 - Switching a budget between envelope and tracking
 - Goal templates
 - Rule action templating and formulas
+- App lock on iOS
 - Stable releases. Only nightly builds are available
 
 # Compatibility
@@ -231,13 +256,16 @@ cd aktual
 
 # Desktop installer for your OS, written to aktual-app/desktop/build/compose/binaries/main/
 ./gradlew :aktual-app:desktop:packageDistributionForCurrentOS
+
+# iOS debug app, launched in a simulator. Needs macOS, Xcode and XcodeGen (brew install xcodegen)
+./scripts/run-ios.sh
 ```
 
 To test against a local server, [`actual-server/docker-compose.yml`](actual-server/docker-compose.yml) runs one on port 5006.
 
 # Contributing
 
-- **Bugs**: open an issue with steps to reproduce and your Android version or desktop OS. If the app crashed, attach the crash report from the in-app crash screen.
+- **Bugs**: open an issue with steps to reproduce and your Android or iOS version, or desktop OS. If the app crashed, attach the crash report from the in-app crash screen.
 - **Feature requests**: check [Not yet supported](#not-yet-supported) first, since those gaps are already known.
 - **Pull requests**: Before opening, run `./scripts/ktfmt.sh`, `./scripts/detekt.sh` and `./scripts/test.sh`.
 - **Translations**: welcome! Strings live in [`aktual-core/l10n`](aktual-core/l10n/src/commonMain/composeResources). Add a `values-<language>/` folder with copies of `values/strings.xml` and `values/plurals.xml`, and translate what you can.
