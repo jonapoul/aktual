@@ -5,6 +5,9 @@ inputs:
   ios:
     description: Also add gradle-ios.properties, which lowers memory use for iOS builds on macOS
     default: 'false'
+  fixed-build-info:
+    description: Build with a fixed git hash, version and build time, so linking the app can be cached
+    default: 'false'
 
 runs:
   using: composite
@@ -18,3 +21,7 @@ runs:
       if: ${{ inputs.ios == 'true' }}
       shell: bash
       run: cat .github/gradle-ios.properties >> ~/.gradle/gradle.properties
+    - name: Fix build info
+      if: ${{ inputs.fixed-build-info == 'true' }}
+      shell: bash
+      run: echo "aktual.fixedBuildInfo=true" >> ~/.gradle/gradle.properties
