@@ -66,7 +66,7 @@ Desktop builds are still rough around the edges.
 
 There's no App Store or TestFlight build. The nightly `.ipa` is unsigned, so you need to sign it with your own Apple ID and install it from a computer:
 
-1. [Download the latest build](https://nightly.link/jonapoul/aktual/workflows/nightly/main/ios.zip) and unzip it to get `aktual-ios-unsigned.ipa`.
+1. [Download the latest build](https://nightly.link/jonapoul/aktual/workflows/nightly-ios/main/ios.zip) and unzip it to get `aktual-ios-unsigned.ipa`.
 1. Install it with a sideloading tool such as [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io).
 1. If iOS won't open the app, trust your Apple ID under Settings → General → VPN & Device Management. iOS 16 and newer also need Developer Mode, under Settings → Privacy & Security.
 
