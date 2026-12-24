@@ -30,7 +30,7 @@ targets:
         # Named after the AppIcon enum entries
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: Light Dark Violet Sunset Aurora Ink
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
-        OTHER_LDFLAGS: $(inherited) -framework Aktual
+        OTHER_LDFLAGS: $(inherited) -framework AktualKit
     preBuildScripts:
       - name: Build Kotlin framework
         basedOnDependencyAnalysis: false

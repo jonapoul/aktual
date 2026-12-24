@@ -1,4 +1,4 @@
-import Aktual
+import AktualKit
 import SwiftUI
 
 @main

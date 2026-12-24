@@ -140,12 +140,15 @@ internal constructor(
       handle(account, api.transactions(source, request), initialSync)
     }
 
-  // Fails the account with whatever's thrown, so it can't stop the other accounts syncing
-  private suspend inline fun catching(
+  // Fails the account with whatever's thrown, so it can't stop the other accounts syncing. Not
+  // inline, because then Kotlin/Native can't link the suspend calls in the block
+  private suspend fun catching(
     account: BankSyncAccount,
-    block: () -> BankSyncResult,
-  ): BankSyncResult =
-    runSuspendCatching(block).getOrElse { e ->
+    block: suspend () -> BankSyncResult,
+  ): BankSyncResult = runSuspendCatching {
+    block()
+  }
+    .getOrElse { e ->
       log.w(e) { "Failed syncing ${account.id}" }
       fail(account, BankSyncError.Internal(e.message))
     }

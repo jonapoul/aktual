@@ -8,7 +8,7 @@ kotlin {
   // Linking this needs macOS
   listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
     target.binaries.framework {
-      baseName = "Aktual"
+      baseName = "AktualKit"
       isStatic = true
       binaryOption("bundleId", "aktual.app.ios")
     }
