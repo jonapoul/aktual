@@ -3,6 +3,7 @@ package aktual.budget.db.dao
 import aktual.budget.db.BudgetDatabase
 import aktual.budget.db.GetFilterRows
 import aktual.budget.db.GetListOrderOfIds
+import aktual.budget.db.GetSortRows
 import aktual.budget.db.NotesContainingHash
 import aktual.budget.db.Transactions
 import aktual.budget.db.withResult
@@ -70,6 +71,22 @@ data class TransactionRow(
   val scheduleRecurring: Boolean? = null,
   val cleared: Boolean = true,
   val reconciled: Boolean = false,
+)
+
+// What a list can be sorted by. parent is set on split children only
+data class TransactionSortRow(
+  val id: TransactionId,
+  val date: LocalDate,
+  val accountName: String?,
+  val payeeName: String?,
+  val transferAccountName: String?,
+  val notes: String?,
+  val categoryName: String?,
+  val amount: Long,
+  val isParent: Boolean,
+  val parent: TransactionId?,
+  val cleared: Boolean,
+  val reconciled: Boolean,
 )
 
 // One transaction as its detail screen shows it. parent is set on split children only
@@ -331,6 +348,22 @@ class TransactionDao(database: BudgetDatabase) {
       .map { it.id }
   }
 
+  // The live ones of these, in list order
+  suspend fun getSortRows(ids: Collection<TransactionId>): List<TransactionSortRow> =
+    queries.withResult {
+      ids
+        .toSet()
+        .chunked(MAX_BIND_ARGS)
+        .flatMap { chunk -> getSortRows(chunk).awaitAsList() }
+        .sortedWith(
+          compareByDescending<GetSortRows> { it.date }
+            .thenBy { it.starting_balance_flag }
+            .thenByDescending { it.sort_order }
+            .thenBy { it.id.value },
+        )
+        .map(::transactionSortRow)
+    }
+
   // The sum of these transactions. A split part listed along with its parent isn't counted twice
   suspend fun sumAmounts(ids: Collection<TransactionId>): Long = queries.withResult {
     val unique = ids.toSet()
@@ -508,6 +541,23 @@ private fun transactionRow(
     // Upstream's column defaults
     cleared = cleared != false,
     reconciled = reconciled == true,
+  )
+
+private fun transactionSortRow(row: GetSortRows) =
+  TransactionSortRow(
+    id = row.id,
+    date = row.date,
+    accountName = row.accountName,
+    payeeName = row.payeeName,
+    transferAccountName = row.transferAccountName,
+    notes = row.notes,
+    categoryName = row.categoryName,
+    amount = row.amount,
+    isParent = row.isParent == true,
+    parent = row.parentId.takeIf { row.isChild == true },
+    // Upstream's column defaults
+    cleared = row.cleared != false,
+    reconciled = row.reconciled == true,
   )
 
 // The difference of upstream's SplitTransactionError, in

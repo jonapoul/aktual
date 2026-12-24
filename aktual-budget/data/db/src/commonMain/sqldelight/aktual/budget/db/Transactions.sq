@@ -847,6 +847,33 @@ SELECT vt.id, vt.date, vt.starting_balance_flag, vt.sort_order
   FROM v_transactions_internal_alive AS vt
   WHERE vt.id IN ?;
 
+-- What the rows of these show, to sort a list by, with what puts them in list order. As
+-- getListOrderOfIds, the caller sorts. parentId is only meaningful when isChild is set
+getSortRows:
+SELECT
+  vt.id,
+  vt.date,
+  a.name AS accountName,
+  p.name AS payeeName,
+  ta.name AS transferAccountName,
+  vt.notes,
+  c.name AS categoryName,
+  vt.amount,
+  vt.is_parent AS isParent,
+  vt.is_child AS isChild,
+  t.parent_id AS parentId,
+  vt.cleared,
+  vt.reconciled,
+  vt.starting_balance_flag,
+  vt.sort_order
+  FROM v_transactions_internal_alive AS vt
+  INNER JOIN transactions AS t ON t.id = vt.id
+  LEFT JOIN categories AS c ON (c.id = vt.category AND c.tombstone = 0)
+  LEFT JOIN accounts AS a ON (a.id = vt.account AND a.tombstone = 0)
+  LEFT JOIN payees AS p ON (p.id = vt.payee AND p.tombstone = 0)
+  LEFT JOIN accounts AS ta ON ta.id = p.transfer_acct
+  WHERE vt.id IN ?;
+
 -- The amounts of these, for a filtered list's total. parentId is only meaningful when isChild is set
 getAmounts:
 SELECT vt.id, vt.amount, vt.is_child AS isChild, t.parent_id AS parentId

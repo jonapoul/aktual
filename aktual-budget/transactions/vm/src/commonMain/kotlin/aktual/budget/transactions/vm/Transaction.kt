@@ -4,6 +4,8 @@ import aktual.budget.db.dao.TransactionPage
 import aktual.budget.db.dao.TransactionRow
 import aktual.budget.model.Amount
 import aktual.budget.model.TransactionId
+import aktual.budget.transactions.domain.displayPayee
+import aktual.budget.transactions.domain.payeeOrTransferAccount
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -107,8 +109,6 @@ internal fun TransactionRow.toTransaction(
   )
 }
 
-private fun TransactionRow.payeeOrTransferAccount(): String? = transferAccountName ?: payeeName
-
 // As upstream's getPrettyPayee in packages/desktop-client/src/components/mobile/utils.ts
 private fun TransactionRow.transferDirection(): TransferDirection? =
   when {
@@ -116,22 +116,3 @@ private fun TransactionRow.transferDirection(): TransferDirection? =
     amount > 0 -> From
     else -> To
   }
-
-// A split shows the most common payee of its parts, the first to get there on a tie, and never its
-// own. Mirrors packages/desktop-client/src/hooks/useDisplayPayee.tsx
-internal fun displayPayee(children: List<TransactionRow>): TransactionRow? {
-  val counts = mutableMapOf<Pair<String, Boolean>, Int>()
-  var mostCommon: TransactionRow? = null
-  var maxCount = 0
-  for (child in children) {
-    val name = child.payeeOrTransferAccount() ?: continue
-    val payee = name to (child.transferAccountName != null)
-    val count = counts.getOrElse(payee) { 0 } + 1
-    counts[payee] = count
-    if (count > maxCount) {
-      maxCount = count
-      mostCommon = child
-    }
-  }
-  return mostCommon
-}
