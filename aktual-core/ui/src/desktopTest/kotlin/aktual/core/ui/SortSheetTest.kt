@@ -37,7 +37,7 @@ class SortSheetTest {
         direction = Descending,
         fieldLabel = { it },
         onChange = { field, direction -> changed = field to direction },
-        directions = persistentListOf(SortDirection.Descending, SortDirection.Ascending),
+        directions = persistentListOf(Descending, Ascending),
         directionLabel = { if (it == Descending) "Newest first" else "Oldest first" },
       )
     }

@@ -96,7 +96,7 @@ private fun PreviewSortSheetCustomDirections(
       direction = Descending,
       fieldLabel = { it },
       onChange = { _, _ -> },
-      directions = persistentListOf(SortDirection.Descending, SortDirection.Ascending),
+      directions = persistentListOf(Descending, Ascending),
       directionLabel = { if (it == Descending) "Newest first" else "Oldest first" },
     )
   }
