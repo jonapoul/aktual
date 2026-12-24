@@ -8,6 +8,7 @@ import aktual.gradle.dsl.withType
 import app.cash.burst.gradle.BurstPlugin
 import com.github.gmazzo.buildconfig.BuildConfigExtension
 import com.github.gmazzo.buildconfig.BuildConfigPlugin
+import java.time.Duration
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.Test
@@ -73,6 +74,8 @@ class ConventionTest : ProjectPlugin {
       .configureEach { t -> t.onlyIf("there are iOS tests") { !iosTestSources.isEmpty } }
     tasks.withType(KotlinNativeTest::class).configureEach { t ->
       t.onlyIf("there are iOS tests") { !iosTestSources.isEmpty }
+      // iOS tests run on the main thread, so blocking on work that needs it hangs forever
+      t.timeout.set(Duration.ofMinutes(10))
     }
 
     tasks.withType(AbstractTestTask::class).configureEach { t ->
