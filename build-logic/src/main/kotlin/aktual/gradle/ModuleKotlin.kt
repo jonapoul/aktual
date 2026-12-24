@@ -10,6 +10,7 @@ import aktual.gradle.dsl.configure
 import aktual.gradle.dsl.jvmTestLibraries
 import aktual.gradle.dsl.kotlin
 import aktual.gradle.dsl.registerCompileIos
+import aktual.gradle.dsl.reportUnlinkedIosCalls
 import aktual.gradle.dsl.testLibraries
 import blueprint.core.get
 import blueprint.core.intProperty
@@ -56,6 +57,7 @@ class ModuleKotlin : ProjectPlugin {
         iosArm64()
         iosSimulatorArm64()
       }
+      reportUnlinkedIosCalls()
 
       extensions.configure(KotlinMultiplatformAndroidLibraryTarget::class) {
         namespace = buildNamespace()

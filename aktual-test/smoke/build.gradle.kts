@@ -1,9 +1,15 @@
 plugins {
   id("aktual.module.kotlin")
+  id("aktual.convention.compose")
   id("aktual.convention.db-test")
 }
 
 kotlin {
+  // The compose plugin only gives iOS tests the resources that main depends on
+  iosMainDependencies {
+    implementation(project(":aktual-core:l10n"))
+  }
+
   commonTestDependencies {
     implementation(libs.androidx.lifecycle.viewmodel.savedstate)
     implementation(project(":aktual-about:ui"))

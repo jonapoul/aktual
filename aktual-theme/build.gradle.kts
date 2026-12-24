@@ -5,10 +5,10 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(libs.compose.runtime)
     api(libs.compose.uiGraphics)
     api(project(":aktual-core:model"))
     api(project(":aktual-theme:model"))
-    compileOnly(libs.compose.runtime)
     implementation(project(":aktual-logging"))
   }
 

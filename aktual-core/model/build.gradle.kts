@@ -7,10 +7,10 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(libs.androidx.compose.annotation)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.immutable)
     api(libs.kotlinx.serialization.json)
     api(libs.okio)
-    compileOnly(libs.androidx.compose.annotation)
   }
 }

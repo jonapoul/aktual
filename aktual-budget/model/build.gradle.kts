@@ -6,10 +6,10 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(libs.androidx.compose.annotation)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.immutable)
     api(libs.kotlinx.serialization.json)
-    compileOnly(libs.androidx.compose.annotation)
     implementation(project(":aktual-core:model"))
   }
 

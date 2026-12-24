@@ -8,7 +8,9 @@ import aktual.gradle.dsl.withType
 import app.cash.burst.gradle.BurstPlugin
 import com.github.gmazzo.buildconfig.BuildConfigExtension
 import com.github.gmazzo.buildconfig.BuildConfigPlugin
+import java.time.Duration
 import org.gradle.api.Project
+import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 import org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED
@@ -17,6 +19,8 @@ import org.gradle.internal.os.OperatingSystem
 import org.gradle.language.base.plugins.LifecycleBasePlugin.VERIFICATION_GROUP
 import org.gradle.testretry.TestRetryPlugin
 import org.gradle.testretry.TestRetryTaskExtension
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 
 class ConventionTest : ProjectPlugin {
   override fun Project.applyTo() {
@@ -59,6 +63,36 @@ class ConventionTest : ProjectPlugin {
       }
     }
 
+    // Linking a test binary is slow, so don't do it in modules with no tests to put in it
+    val iosTestSources =
+      layout.projectDirectory.dir("src").asFileTree.matching { filter ->
+        filter.include("commonTest/**/*.kt", "iosTest/**/*.kt")
+      }
+    tasks
+      .withType(KotlinNativeLink::class)
+      .matching { it.name.startsWith("linkDebugTest") }
+      .configureEach { t -> t.onlyIf("there are iOS tests") { !iosTestSources.isEmpty } }
+    tasks.withType(KotlinNativeTest::class).configureEach { t ->
+      t.onlyIf("there are iOS tests") { !iosTestSources.isEmpty }
+      // iOS tests run on the main thread, so blocking on work that needs it hangs forever
+      t.timeout.set(Duration.ofMinutes(10))
+    }
+
+    tasks.withType(AbstractTestTask::class).configureEach { t ->
+      // To work around https://github.com/gradle/gradle/issues/33619
+      t.failOnNoDiscoveredTests.set(false)
+
+      t.testLogging { tl ->
+        tl.events = setOf(SKIPPED, FAILED)
+        tl.exceptionFormat = FULL
+        tl.showCauses = true
+        tl.showExceptions = true
+        tl.showStackTraces = true
+        tl.showStandardStreams = false
+        tl.displayGranularity = 2
+      }
+    }
+
     testTasks.configureEach { t ->
       t.systemProperty("kotlinx.coroutines.test.default_timeout", "20s")
 
@@ -83,9 +117,6 @@ class ConventionTest : ProjectPlugin {
         "https://maven-central.storage-download.googleapis.com/maven2",
       )
 
-      // To work around https://github.com/gradle/gradle/issues/33619
-      t.failOnNoDiscoveredTests.set(false)
-
       // Retry flaky failures on CI, but not when many tests fail at once
       t.extensions.configure(TestRetryTaskExtension::class) {
         maxRetries.set(if (isCi) 2 else 0)
@@ -95,16 +126,6 @@ class ConventionTest : ProjectPlugin {
 
       if (t.name.contains("release", ignoreCase = true)) {
         t.enabled = false
-      }
-
-      t.testLogging { tl ->
-        tl.events = setOf(SKIPPED, FAILED)
-        tl.exceptionFormat = FULL
-        tl.showCauses = true
-        tl.showExceptions = true
-        tl.showStackTraces = true
-        tl.showStandardStreams = false
-        tl.displayGranularity = 2
       }
     }
   }

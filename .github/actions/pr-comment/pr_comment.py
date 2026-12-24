@@ -23,10 +23,12 @@ MARKER = "<!-- pr-report -->"
 ORDER = [
     "status",
     "apk",
+    "ios-screenshots",
     "validation",
     "assemble-android",
     "assemble-desktop",
     "compile-ios",
+    "assemble-ios",
     "detekt",
     "lint",
     "tests",

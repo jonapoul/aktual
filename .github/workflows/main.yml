@@ -12,6 +12,7 @@ on:
       - '!.github/upstream-*/**'
       - '!.github/workflows/build-health.yml'
       - '!.github/workflows/check-upstream-changes.yml'
+      - '!.github/workflows/ios-tests.yml'
       - '!.github/workflows/nightly.yml'
       - '!.github/workflows/pr.yml'
       - '!config/betterleaks.toml'

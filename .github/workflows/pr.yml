@@ -35,6 +35,7 @@ jobs:
       minify: ${{ steps.filter.outputs.minify }}
       build-checks: ${{ steps.filter.outputs.build-checks }}
       build-logic: ${{ steps.filter.outputs.build-logic }}
+      ios: ${{ steps.filter.outputs.ios }}
       strings: ${{ steps.filter.outputs.strings }}
       readme-screenshots: ${{ steps.filter.outputs.readme-screenshots }}
       comment-id: ${{ steps.comment.outputs.id }}
@@ -102,6 +103,20 @@ jobs:
               - '.github/workflows/pr.yml'
               - 'build-logic/**'
               - 'gradle/**'
+            # macOS runners are slow and few, and compile-ios already compiles everything else
+            ios:
+              - '**/iosMain/**'
+              - '**/iosTest/**'
+              - '**/*.gradle.kts'
+              - '.github/actions/**'
+              - '.github/gradle*.properties'
+              - '.github/workflows/pr.yml'
+              - 'aktual-app/ios/**'
+              - 'aktual-core/ios/**'
+              - 'build-logic/**'
+              - 'gradle.properties'
+              - 'gradle/**'
+              - 'scripts/run-ios.sh'
             strings:
               - '**/*.kt'
               - '**/*.gradle.kts'
@@ -501,6 +516,55 @@ jobs:
           title: iOS compile
           status: ${{ job.status }}
 
+  assemble-ios:
+    needs: [ changed-files, validation ]
+    if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.ios == 'true' }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        # Keeps a failing step's output for the PR comment
+        shell: bash .github/actions/pr-comment/run-step.sh {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build and launch the app
+        run: ./scripts/run-ios.sh --screenshots "$RUNNER_TEMP/ios-screenshots"
+      - name: Upload screenshots
+        id: upload-screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-screenshots
+          path: ${{ runner.temp }}/ios-screenshots
+      - name: Comment screenshots link
+        if: ${{ !cancelled() && needs.changed-files.outputs.comment-id && steps.upload-screenshots.outputs.artifact-id }}
+        uses: ./.github/actions/pr-comment
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: ios-screenshots
+          body: ':iphone: [iOS screenshots](https://nightly.link/${{ github.repository }}/actions/artifacts/${{ steps.upload-screenshots.outputs.artifact-id }}.zip) for ${{ github.event.pull_request.head.sha }}'
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
+        if: ${{ !cancelled() }}
+        with:
+          comment-id: ${{ needs.changed-files.outputs.comment-id }}
+          section: assemble-ios
+          title: iOS build
+          status: ${{ job.status }}
+
   tests:
     needs: [ changed-files, validation ]
     if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.gradle == 'true' }}
@@ -659,6 +723,7 @@ jobs:
       - assemble-android
       - assemble-desktop
       - compile-ios
+      - assemble-ios
       - detekt
       - lint
       - tests
@@ -680,11 +745,13 @@ jobs:
         id: check
         env:
           SHA: ${{ github.event.pull_request.head.sha }}
+          # A job that never gets a runner, as happens on macOS, isn't "failure" or "cancelled" here
+          IOS_MISSING: ${{ needs.changed-files.outputs.ios == 'true' && needs.assemble-ios.result != 'success' }}
         run: |
-          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" || "$IOS_MISSING" == "true" ]]; then
             echo "result=failure" >> "$GITHUB_OUTPUT"
             echo "body=:x: Checks failed on $SHA" >> "$GITHUB_OUTPUT"
-            echo "One or more jobs failed or were cancelled"
+            echo "One or more jobs failed, were cancelled or never ran"
             exit 1
           else
             echo "result=success" >> "$GITHUB_OUTPUT"

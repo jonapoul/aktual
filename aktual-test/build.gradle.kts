@@ -37,6 +37,5 @@ kotlin {
 
   iosMainDependencies {
     implementation(libs.androidx.sqliteBundled)
-    implementation(libs.sqldelight.driver.androidx)
   }
 }

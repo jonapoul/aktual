@@ -24,6 +24,10 @@ kotlin {
     implementation(project(":aktual-logging"))
   }
 
+  iosMainDependencies {
+    implementation(libs.cryptography.cryptokit)
+  }
+
   commonTestDependencies {
     implementation(libs.kotlinx.immutable)
     implementation(project(":aktual-test"))

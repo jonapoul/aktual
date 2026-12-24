@@ -26,12 +26,12 @@ tasks.named("prepareKotlinIdeaImport") {
 
 kotlin {
   commonMainDependencies {
+    api(libs.androidx.compose.annotation)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.serialization.json)
     api(project(":aktual-budget:model"))
     api(project(":aktual-core:utils"))
-    compileOnly(libs.androidx.compose.annotation)
     implementation(libs.sqldelight.coroutines)
     implementation(libs.sqldelight.runtime)
   }

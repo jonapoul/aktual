@@ -7,12 +7,12 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(libs.compose.runtime)
     api(libs.compose.uiGraphics)
     api(libs.okio)
     api(project(":aktual-api"))
     api(project(":aktual-prefs"))
     api(project(":aktual-theme"))
-    compileOnly(libs.compose.runtime)
     implementation(libs.kotlinx.serialization.json)
     implementation(project(":aktual-di:core"))
     implementation(project(":aktual-logging"))
