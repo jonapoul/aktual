@@ -32,7 +32,6 @@ ORDER = [
     "detekt",
     "lint",
     "tests",
-    "tests-ios",
     "other-checks",
     "readme-screenshots",
     "modules",

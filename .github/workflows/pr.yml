@@ -565,39 +565,6 @@ jobs:
           title: iOS build
           status: ${{ job.status }}
 
-  tests-ios:
-    needs: [ changed-files, validation ]
-    if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.ios == 'true' }}
-    runs-on: xcode-27
-    timeout-minutes: 120
-    defaults:
-      run:
-        # Keeps a failing step's output for the PR comment
-        shell: bash .github/actions/pr-comment/run-step.sh {0}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Setup Java
-        uses: ./.github/actions/setup-java
-      - name: Setup Gradle
-        uses: ./.github/actions/setup-gradle
-      - name: Setup gradle.properties
-        uses: ./.github/actions/setup-gradle-properties
-        with:
-          ios: true
-      - name: Run iOS tests
-        run: ./gradlew iosSimulatorArm64Test --continue
-      - name: Report build results
-        uses: ./.github/actions/report-build-results
-        if: ${{ !cancelled() }}
-        with:
-          comment-id: ${{ needs.changed-files.outputs.comment-id }}
-          section: tests-ios
-          title: iOS tests
-          status: ${{ job.status }}
-
   tests:
     needs: [ changed-files, validation ]
     if: ${{ !cancelled() && needs.validation.result == 'success' && needs.changed-files.outputs.gradle == 'true' }}
@@ -757,7 +724,6 @@ jobs:
       - assemble-desktop
       - compile-ios
       - assemble-ios
-      - tests-ios
       - detekt
       - lint
       - tests
@@ -780,9 +746,7 @@ jobs:
         env:
           SHA: ${{ github.event.pull_request.head.sha }}
           # A job that never gets a runner, as happens on macOS, isn't "failure" or "cancelled" here
-          IOS_MISSING: >-
-            ${{ needs.changed-files.outputs.ios == 'true' &&
-              (needs.assemble-ios.result != 'success' || needs.tests-ios.result != 'success') }}
+          IOS_MISSING: ${{ needs.changed-files.outputs.ios == 'true' && needs.assemble-ios.result != 'success' }}
         run: |
           if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" || "$IOS_MISSING" == "true" ]]; then
             echo "result=failure" >> "$GITHUB_OUTPUT"

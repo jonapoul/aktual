@@ -1,0 +1,73 @@
+name: iOS tests
+
+on:
+  # Too slow for PRs or every merge, at over an hour
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'ios-tests'
+  cancel-in-progress: false
+
+env:
+  GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+  S3_BUILD_CACHE_ACCESS_KEY_ID: ${{ secrets.S3_BUILD_CACHE_ACCESS_KEY_ID }}
+  S3_BUILD_CACHE_BUCKET: ${{ secrets.S3_BUILD_CACHE_BUCKET }}
+  S3_BUILD_CACHE_ENDPOINT: ${{ secrets.S3_BUILD_CACHE_ENDPOINT }}
+  S3_BUILD_CACHE_SECRET_KEY: ${{ secrets.S3_BUILD_CACHE_SECRET_KEY }}
+
+jobs:
+  tests-ios:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+      - name: Run iOS tests
+        run: ./gradlew iosSimulatorArm64Test --continue
+      - name: Report build results
+        uses: ./.github/actions/report-build-results
+        if: ${{ !cancelled() }}
+
+  flag-failure:
+    needs: tests-ios
+    # A timeout can count as cancelled. Never getting a macOS runner is neither, and tomorrow's run
+    # tries again
+    if: ${{ !cancelled() && contains(fromJSON('["failure", "cancelled"]'), needs.tests-ios.result) }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          TITLE="iOS tests are failing on main"
+          EXISTING=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          BODY="Failed on $SHA: $RUN_URL"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --type Bug --body "$BODY"
+          fi
