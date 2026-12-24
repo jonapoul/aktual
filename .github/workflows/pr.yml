@@ -103,19 +103,14 @@ jobs:
               - '.github/workflows/pr.yml'
               - 'build-logic/**'
               - 'gradle/**'
-            # macOS runners are slow and few, and compile-ios already compiles everything else
+            # macOS runners are slow and few, so only for iOS files. compile-ios compiles everything
+            # else, and ios-tests.yml launches the app daily to catch what that misses
             ios:
               - '**/iosMain/**'
               - '**/iosTest/**'
-              - '**/*.gradle.kts'
-              - '.github/actions/**'
-              - '.github/gradle*.properties'
-              - '.github/workflows/pr.yml'
-              - 'aktual-app/ios/**'
-              - 'aktual-core/ios/**'
-              - 'build-logic/**'
-              - 'gradle.properties'
-              - 'gradle/**'
+              - '.github/gradle-ios.properties'
+              - 'aktual-app/ios/**/!(*.md)'
+              - 'aktual-core/ios/**/!(*.md)'
               - 'scripts/run-ios.sh'
             strings:
               - '**/*.kt'
@@ -538,6 +533,7 @@ jobs:
         uses: ./.github/actions/setup-gradle-properties
         with:
           ios: true
+          fixed-build-info: true
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Build and launch the app
