@@ -41,6 +41,8 @@ jobs:
         with:
           ios: true
       - name: Run iOS tests
+        # On the step rather than only the job, so that a timeout counts as a failure
+        timeout-minutes: 110
         run: ./gradlew iosSimulatorArm64Test --continue
       - name: Report build results
         uses: ./.github/actions/report-build-results
@@ -48,9 +50,8 @@ jobs:
 
   flag-failure:
     needs: tests-ios
-    # A timeout can count as cancelled. Never getting a macOS runner is neither, and tomorrow's run
-    # tries again
-    if: ${{ !cancelled() && contains(fromJSON('["failure", "cancelled"]'), needs.tests-ios.result) }}
+    # Not when there was no macOS runner, as the next day's run tries again
+    if: ${{ !cancelled() && needs.tests-ios.result == 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
