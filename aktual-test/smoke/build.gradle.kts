@@ -1,5 +1,6 @@
 plugins {
   id("aktual.module.kotlin")
+  id("aktual.convention.compose") // copies the resources that the iOS test binary reads
   id("aktual.convention.db-test")
 }
 
