@@ -1,21 +1,8 @@
 import AktualKit
-import SwiftUI
+import UIKit
 
 @main
-struct AktualApp: App {
-  @UIApplicationDelegateAdaptor private var delegate: AppDelegate
-
-  var body: some Scene {
-    WindowGroup {
-      ComposeView(app: delegate.app)
-        // Compose handles the safe areas and keyboard itself
-        .ignoresSafeArea()
-        .onOpenURL { url in _ = delegate.app.onOpenUrl(url: url.absoluteString) }
-    }
-  }
-}
-
-final class AppDelegate: NSObject, UIApplicationDelegate {
+final class AppDelegate: UIResponder, UIApplicationDelegate {
   // Lazy because the graph uses UIApplication.shared, which doesn't exist until launch
   private(set) lazy var app = IosApp()
 
@@ -26,14 +13,42 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     _ = app
     return true
   }
+
+  func application(
+    _ application: UIApplication,
+    configurationForConnecting session: UISceneSession,
+    options: UIScene.ConnectionOptions
+  ) -> UISceneConfiguration {
+    let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+    configuration.delegateClass = SceneDelegate.self
+    return configuration
+  }
 }
 
-private struct ComposeView: UIViewControllerRepresentable {
-  let app: IosApp
+// Not SwiftUI, which doesn't ask the views inside it for a status bar style
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
 
-  func makeUIViewController(context: Context) -> UIViewController {
-    app.viewController()
+  private var app: IosApp? { (UIApplication.shared.delegate as? AppDelegate)?.app }
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene, let app = app else { return }
+    let window = UIWindow(windowScene: windowScene)
+    window.rootViewController = app.viewController()
+    window.makeKeyAndVisible()
+    self.window = window
+    open(options.urlContexts)
   }
 
-  func updateUIViewController(_ controller: UIViewController, context: Context) {}
+  func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+    open(contexts)
+  }
+
+  private func open(_ contexts: Set<UIOpenURLContext>) {
+    contexts.forEach { context in _ = app?.onOpenUrl(url: context.url.absoluteString) }
+  }
 }

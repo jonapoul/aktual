@@ -3,6 +3,8 @@ package aktual.core.ui
 import aktual.theme.isLight
 import android.app.Activity
 import android.os.Build
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
@@ -36,3 +38,6 @@ actual fun SetStatusBarColors(statusBarColor: Color, navigationBarColor: Color) 
     }
   }
 }
+
+internal actual val WindowInsets.Companion.sideBars: WindowInsets
+  @Composable get() = navigationBars

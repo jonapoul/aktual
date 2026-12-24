@@ -19,6 +19,7 @@ kotlin {
     api(project(":aktual-core:utils"))
     api(project(":aktual-theme"))
     implementation(libs.androidx.annotation)
+    implementation(libs.androidx.navigationevent.compose)
     implementation(project(":aktual-core:icons"))
     implementation(project(":aktual-core:l10n"))
     implementation(project(":aktual-logging"))

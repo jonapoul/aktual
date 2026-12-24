@@ -2,13 +2,9 @@ package aktual.core.ui
 
 import aktual.core.utils.AppCloser
 import android.app.Activity
-import androidx.activity.compose.BackHandler as AndroidBackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-
-@Composable
-actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) = AndroidBackHandler(enabled, onBack)
 
 @Composable
 actual fun rememberAppCloser(): AppCloser {

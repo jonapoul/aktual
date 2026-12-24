@@ -3,6 +3,7 @@ package aktual.app.ios
 import aktual.app.nav.AktualAppContent
 import aktual.app.nav.rememberBackStack
 import aktual.core.ui.LoadingScreenIfNull
+import aktual.core.ui.LocalStatusBar
 import aktual.log
 import aktual.logging.CrashReportWriter
 import aktual.logging.CrashReporter
@@ -56,7 +57,15 @@ class IosApp {
     log.d(TAG) { "buildConfig = $buildConfig" }
   }
 
-  fun viewController(): UIViewController = ComposeUIViewController { Content() }
+  /** Needs to be the window's root view controller, for the status bar to match the theme. */
+  fun viewController(): UIViewController = RootViewController { statusBar ->
+    ComposeUIViewController(
+      // Screens make room for the keyboard themselves, so don't move the whole app up as well
+      configure = { onFocusBehavior = DoNothing },
+    ) {
+      CompositionLocalProvider(LocalStatusBar provides statusBar) { Content() }
+    }
+  }
 
   /** Pass every URL the app is opened with. Returns false if it wasn't one of ours. */
   fun onOpenUrl(url: String): Boolean = graph.openIdRedirects.onUrl(url)
