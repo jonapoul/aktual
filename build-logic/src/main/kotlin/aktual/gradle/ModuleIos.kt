@@ -3,6 +3,7 @@ package aktual.gradle
 import aktual.gradle.dsl.apply
 import aktual.gradle.dsl.kotlin
 import aktual.gradle.dsl.registerCompileIos
+import aktual.gradle.dsl.reportUnlinkedIosCalls
 import aktual.gradle.dsl.testLibraries
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.commonTestDependencies
@@ -25,6 +26,7 @@ class ModuleIos : ProjectPlugin {
       applyDefaultHierarchyTemplate()
       iosArm64()
       iosSimulatorArm64()
+      reportUnlinkedIosCalls()
 
       commonTestDependencies {
         implementation(kotlin("test"))

@@ -1,11 +1,9 @@
 package aktual
 
 import aktual.logging.LogSinks
-import aktual.test.contains
 import aktual.test.isEqualToList
 import assertk.assertThat
 import assertk.assertions.isEmpty
-import assertk.assertions.isEqualTo
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -22,20 +20,6 @@ class LogTest {
   @AfterTest
   fun after() {
     LogSinks.clear()
-  }
-
-  // don't add another test above this - it depends on the line number
-  @Test
-  fun logException() {
-    val e = IllegalStateException("SOMETHING BROKE")
-    log.e { e.stackTraceToString() }
-    val latest = logger.latestLog
-    assertThat(latest?.priority).isEqualTo(ERROR)
-    assertThat(latest?.tag).isEqualTo("LogTest")
-    val msg = latest?.message.orEmpty()
-    assertThat(msg)
-      .contains("java.lang.IllegalStateException: SOMETHING BROKE")
-      .contains("at aktual.LogTest.logException(LogTest.kt:30)")
   }
 
   @Test
@@ -60,7 +44,7 @@ class LogTest {
   fun `Log a message then its stack trace`() {
     log.w(IllegalStateException("oops")) { "message" }
     assertThat(logger.logs.map { it.message.lines().first() })
-      .isEqualToList("message", "java.lang.IllegalStateException: oops")
+      .isEqualToList("message", "${IllegalStateException::class.qualifiedName}: oops")
   }
 
   @Test

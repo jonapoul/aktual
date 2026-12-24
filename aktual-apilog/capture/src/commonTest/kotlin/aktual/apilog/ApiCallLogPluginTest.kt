@@ -123,7 +123,8 @@ class ApiCallLogPluginTest {
       prop(ApiCall::outcome).isEqualTo(Failure)
       prop(ApiCall::statusCode).isNull()
       prop(ApiCall::response).isNull()
-      prop(ApiCall::error).isEqualTo(ApiCallError("java.io.IOException", "Connection reset"))
+      prop(ApiCall::error)
+        .isEqualTo(ApiCallError(IOException::class.qualifiedName!!, "Connection reset"))
     }
   }
 

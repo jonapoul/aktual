@@ -6,6 +6,7 @@ plugins {
 
 kotlin {
   commonMainDependencies {
+    api(libs.androidx.compose.annotation)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.immutable)
@@ -13,7 +14,6 @@ kotlin {
     api(libs.kotlinx.serialization.json)
     api(project(":aktual-budget:formula"))
     api(project(":aktual-budget:model"))
-    compileOnly(libs.androidx.compose.annotation)
     implementation(project(":aktual-logging"))
   }
 }

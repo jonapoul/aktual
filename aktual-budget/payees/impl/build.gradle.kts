@@ -2,12 +2,12 @@ plugins { id("aktual.module.kotlin") }
 
 kotlin {
   commonMainDependencies {
+    api(libs.androidx.compose.annotation)
     api(project(":aktual-budget:data:db"))
     api(project(":aktual-budget:payees"))
     api(project(":aktual-budget:utils"))
     api(project(":aktual-prefs"))
     api(project(":openstreetmap-api"))
-    compileOnly(libs.androidx.compose.annotation)
     implementation(libs.kotlinx.immutable)
     implementation(project(":aktual-logging"))
   }
