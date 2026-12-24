@@ -39,7 +39,7 @@ final class PolishTest: XCTestCase {
     openDrawer("Tags")
     tap("Tags")
     tap("Create")
-    let field = app.textFields.firstMatch
+    let field = textField(0)
     XCTAssertTrue(field.waitForExistence(timeout: 20))
     field.tap()
     field.typeText("swipe")
@@ -79,21 +79,31 @@ final class PolishTest: XCTestCase {
     openDrawer("More options")
     tap("More options")
     tap("Rename budget")
-    focus(app.textFields.firstMatch)
+    focus(textField(0))
     snap("rename-dialog")
     app.terminate()
     start("keyboard2")
     openDrawer("Tags")
     tap("Tags")
     tap("Create")
-    focus(app.textFields.element(boundBy: 1))
+    focus(textField(1))
     snap("last-field")
     app.terminate()
     start("keyboard3")
     openDrawer("Exit demo")
     tap("Exit demo")
-    focus(app.textFields.firstMatch)
+    focus(textField(0))
     snap("server-url")
+  }
+
+  // Compose fields show up as text views
+  private func textField(_ index: Int) -> XCUIElement {
+    app.descendants(matching: .any)
+      .matching(
+        NSPredicate(
+          format: "elementType == %lu OR elementType == %lu",
+          XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue))
+      .element(boundBy: index)
   }
 
   private func focus(_ field: XCUIElement) {
@@ -127,7 +137,9 @@ final class PolishTest: XCTestCase {
     let end = Date().addingTimeInterval(timeout)
     while Date() < end {
       if hittable("Exit demo") != nil && hittable(item) != nil { return }
-      if let menu = hittable("Menu") { menu.tap() }
+      // Overflow buttons are called Menu too, but come after the one for the drawer
+      if let menu = app.buttons.matching(NSPredicate(format: "label == 'Menu'"))
+        .allElementsBoundByIndex.min(by: { $0.frame.minX < $1.frame.minX }) { menu.tap() }
       sleep(2)
     }
     fail("Never found \(item) in the drawer")

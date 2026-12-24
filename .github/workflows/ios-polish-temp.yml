@@ -55,7 +55,7 @@ jobs:
             xcrun simctl shutdown all || true
             xcrun simctl bootstatus "$2" -b
             sleep 90
-            TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots/$1" xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Aktual.xcodeproj -scheme UITests \
+            TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots/$1" xcodebuild test-without-building -project Aktual.xcodeproj -scheme UITests \
               -destination "id=$2" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/shots/$1/test.log" 2>&1 || status=1
             grep -E 'error:|Test Case|TEST ' "$RUNNER_TEMP/shots/$1/test.log" || true
             xcrun simctl spawn "$2" log show --last 10m --style compact --predicate 'process == "Aktual"' > "$RUNNER_TEMP/shots/$1/app.log" || true
