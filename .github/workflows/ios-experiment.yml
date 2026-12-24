@@ -1,0 +1,75 @@
+# Temporary: finds linker settings that fit the macOS runner. Delete before merging
+name: iOS experiment
+
+on:
+  push:
+    branches: [ 'claude/clever-newton-91j2v8' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-experiment
+  cancel-in-progress: true
+
+env:
+  CI: true
+  GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+  S3_BUILD_CACHE_ACCESS_KEY_ID: ${{ secrets.S3_BUILD_CACHE_ACCESS_KEY_ID }}
+  S3_BUILD_CACHE_BUCKET: ${{ secrets.S3_BUILD_CACHE_BUCKET }}
+  S3_BUILD_CACHE_ENDPOINT: ${{ secrets.S3_BUILD_CACHE_ENDPOINT }}
+  S3_BUILD_CACHE_SECRET_KEY: ${{ secrets.S3_BUILD_CACHE_SECRET_KEY }}
+
+jobs:
+  link:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: debug-in-gradle
+            task: linkDebugFrameworkIosSimulatorArm64
+            args: -Dorg.gradle.jvmargs=-Xmx4g
+          - name: debug-own-process
+            task: linkDebugFrameworkIosSimulatorArm64
+            args: -Dorg.gradle.jvmargs=-Xmx1500m -Dorg.gradle.workers.max=1 -Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx5g
+          - name: debug-own-process-uncached
+            task: linkDebugFrameworkIosSimulatorArm64
+            args: -Dorg.gradle.jvmargs=-Xmx1500m -Dorg.gradle.workers.max=1 -Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx5g -Pkotlin.native.cacheKind=none
+          - name: release-own-process
+            task: linkReleaseFrameworkIosArm64
+            args: -Dorg.gradle.jvmargs=-Xmx1500m -Dorg.gradle.workers.max=1 -Pkotlin.native.disableCompilerDaemon=true -Pkotlin.native.jvmArgs=-Xmx5g
+    name: ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Java
+        uses: ./.github/actions/setup-java
+      - name: Setup Gradle
+        uses: ./.github/actions/setup-gradle
+      - name: Setup gradle.properties
+        uses: ./.github/actions/setup-gradle-properties
+        with:
+          ios: true
+      - name: Link
+        env:
+          TASK: ${{ matrix.task }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          sysctl hw.memsize hw.ncpu
+          (
+            while sleep 60; do
+              echo "=== $(date +%T) $(sysctl -n vm.swapusage)"
+              ps -axo rss,pcpu,etime,comm -r | head -4
+              for pid in $(pgrep java); do
+                jstat -gcutil "$pid" 2>/dev/null | tail -1
+                jstack "$pid" 2>/dev/null | grep -A12 'konan\|backend' | grep 'at ' | head -6
+              done
+            done
+          ) &
+          ./gradlew ":aktual-app:ios:$TASK" $ARGS --info > "$RUNNER_TEMP/gradle.log" 2>&1 || status=$?
+          grep -E 'BUILD |error|Exception|OutOfMemory|linkDebug|linkRelease|cache' "$RUNNER_TEMP/gradle.log" | cut -c1-300 | tail -60
+          exit ${status:-0}
