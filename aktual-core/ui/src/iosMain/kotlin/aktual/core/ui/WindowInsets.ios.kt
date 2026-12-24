@@ -1,10 +1,18 @@
 package aktual.core.ui
 
+import aktual.theme.isLight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 
-// TODO: switch between light and dark status bar text
-@Stable
 @Composable
-actual fun SetStatusBarColors(statusBarColor: Color, navigationBarColor: Color) = Unit
+actual fun SetStatusBarColors(statusBarColor: Color, navigationBarColor: Color) {
+  val statusBar = LocalStatusBar.current ?: return
+  SideEffect(statusBar, statusBarColor) { statusBar.setDarkText(statusBarColor.isLight()) }
+}
+
+// navigationBars only has the home indicator at the bottom
+internal actual val WindowInsets.Companion.sideBars: WindowInsets
+  @Composable get() = displayCutout
