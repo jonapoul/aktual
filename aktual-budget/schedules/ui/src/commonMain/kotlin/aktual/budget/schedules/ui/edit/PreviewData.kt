@@ -50,6 +50,7 @@ internal val PreviewLoaded =
     accounts = persistentListOf(PreviewAccount),
     upcomingDates =
       persistentListOf(LocalDate(2026, 10, 1), LocalDate(2026, 10, 30), LocalDate(2026, 12, 1)),
+    nextDate = LocalDate(2026, 10, 1),
   )
 
 internal val PreviewDirty =
@@ -78,6 +79,7 @@ internal val PreviewOnce =
       ),
     status = Scheduled,
     upcomingDates = persistentListOf(PreviewOnceDate),
+    nextDate = PreviewOnceDate,
   )
 
 internal val PreviewNew =
@@ -87,4 +89,5 @@ internal val PreviewNew =
     isNew = true,
     status = null,
     payeeName = null,
+    nextDate = null,
   )

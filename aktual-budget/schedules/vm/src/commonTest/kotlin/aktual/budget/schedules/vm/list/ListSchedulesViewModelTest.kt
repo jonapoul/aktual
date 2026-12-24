@@ -356,6 +356,76 @@ class ListSchedulesViewModelTest {
   }
 
   @Test
+  fun `Backdating a due recurring schedule moves it on`() = runDatabaseTest { scope ->
+    insertSchedule(
+      id = "a",
+      name = "Rent",
+      payee = "Landlord",
+      account = "Checking",
+      nextDate = LocalDate(2026, 4, 1),
+      date = MONTHLY_FROM_APRIL,
+      dateOp = "isapprox",
+    )
+    val sync = TestBudgetSync()
+    val viewModel = createViewModel(scope, sync)
+
+    viewModel.events.test {
+      viewModel.post(viewModel.state.awaitSchedules().single(), LocalDate(2026, 3, 29))
+      scope.advanceUntilIdle()
+
+      assertThat((awaitItem() as Posted).posted.movedFrom).isEqualTo(LocalDate(2026, 4, 1))
+      assertThat(sync.posted("date")).containsExactly(MessageValue.Number(20260329))
+      assertThat(sync.changes.filter { it.dataset != TRANSACTIONS })
+        .containsExactly(*nextDateChanges(LocalDate(2026, 5, 1)))
+    }
+  }
+
+  @Test
+  fun `Backdating within the match window leaves a due schedule be`() = runDatabaseTest { scope ->
+    insertSchedule(
+      id = "a",
+      name = "Rent",
+      payee = "Landlord",
+      account = "Checking",
+      nextDate = LocalDate(2026, 4, 1),
+      date = MONTHLY_FROM_APRIL,
+      dateOp = "isapprox",
+    )
+    val sync = TestBudgetSync()
+    val viewModel = createViewModel(scope, sync)
+
+    viewModel.events.test {
+      viewModel.post(viewModel.state.awaitSchedules().single(), LocalDate(2026, 3, 30))
+      scope.advanceUntilIdle()
+
+      assertThat((awaitItem() as Posted).posted.movedFrom).isNull()
+      assertThat(sync.changes.filter { it.dataset != TRANSACTIONS }).isEmpty()
+    }
+  }
+
+  @Test
+  fun `Backdating a missed one-off schedule completes it`() = runDatabaseTest { scope ->
+    insertSchedule(
+      id = "a",
+      name = "Rent",
+      payee = "Landlord",
+      account = "Checking",
+      nextDate = LocalDate(2026, 3, 20),
+    )
+    val sync = TestBudgetSync()
+    val viewModel = createViewModel(scope, sync)
+
+    viewModel.events.test {
+      viewModel.post(viewModel.state.awaitSchedules().single(), LocalDate(2026, 3, 19))
+      scope.advanceUntilIdle()
+
+      assertThat((awaitItem() as Posted).posted.completed).isTrue()
+      assertThat(sync.changes.filter { it.dataset != TRANSACTIONS })
+        .containsExactly(localChange(SCHEDULES, "a", "completed", true))
+    }
+  }
+
+  @Test
   fun `Failed post reports it`() = runDatabaseTest { scope ->
     insertSchedule(id = "a", name = "Rent", payee = "Landlord", account = "Checking")
     val viewModel = createViewModel(scope, FailingBudgetSync)
@@ -605,6 +675,8 @@ class ListSchedulesViewModelTest {
   private companion object {
     const val MONTHLY_FROM_MAY =
       """{"start": "2026-05-01", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
+    const val MONTHLY_FROM_APRIL =
+      """{"start": "2026-04-01", "frequency": "monthly", "interval": 1, "endMode": "never"}"""
     val TODAY = Calendar { LocalDate(2026, 4, 1) }
     val NOW = Instant.parse("2026-04-01T12:00:00Z")
   }

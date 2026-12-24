@@ -26,6 +26,7 @@ import aktual.core.ui.AktualTheme.textSizes
 import aktual.core.ui.BottomSheetIcon
 import aktual.core.ui.BottomSheetListItem
 import aktual.core.ui.BottomSheetMessage
+import aktual.core.ui.DatesFrom
 import aktual.core.ui.DialogTextButton
 import aktual.core.ui.OnAction
 import aktual.core.ui.checkbox
@@ -52,7 +53,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -74,7 +74,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atStartOfDayIn
 
 // The picker of whichever field is being edited. The amount has the keypad instead
 @Composable
@@ -671,14 +670,7 @@ private fun DateDialog(
   )
 }
 
-private object TransactionDates : SelectableDates {
-  private val min = MIN_TRANSACTION_DATE.atStartOfDayIn(UTC).toEpochMilliseconds()
-
-  override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= min
-
-  override fun isSelectableYear(year: Int) = year >= MIN_TRANSACTION_DATE.year
-}
-
+private val TransactionDates = DatesFrom(MIN_TRANSACTION_DATE)
 private val GroupHeaderPadding =
   PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)
 private val GroupHeaderSize = textSizes.smallPlus

@@ -24,6 +24,13 @@ fun rememberLocalDatePickerState(
 val DatePickerState.selectedLocalDate: LocalDate?
   get() = selectedDateMillis?.let(::utcMillisToLocalDate)
 
+/** Only allows [min] and later. Keep it in a top-level val so the picker gets the same instance. */
+class DatesFrom(private val min: LocalDate) : SelectableDates {
+  override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= min.toUtcMillis()
+
+  override fun isSelectableYear(year: Int) = year >= min.year
+}
+
 // The picker holds each date as its midnight in UTC
 internal fun LocalDate.toUtcMillis(): Long = toEpochDays() * DAY_MILLIS
 

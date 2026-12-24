@@ -31,10 +31,11 @@ class ScheduleTransactionPosterImpl(
   override suspend fun post(id: ScheduleId, date: LocalDate): PostedSchedule {
     val row = scheduleDao[id] ?: error("No schedule $id")
     val transaction = row.toRuleTransaction(date) ?: error("Schedule $id has no account")
-    // Read the day once, since it can change while the transaction is saved
-    val result = row.moveOn(today = calendar.today())
     val batch = poster.batch()
-    batch.add(transaction)
+    // Rules can change the date
+    val postedDate = batch.add(transaction)?.date ?: date
+    // Read the day once, since it can change while the transaction is saved
+    val result = row.moveOn(postedDate, today = calendar.today())
     val transactions = batch.post(result.changes)
     log.i { "Posted schedule $id: $result" }
     return PostedSchedule(id, transactions, result.movedFrom, result.completed)
@@ -52,12 +53,14 @@ class ScheduleTransactionPosterImpl(
     log.i { "Unposted schedule ${posted.id}: $posted" }
   }
 
-  // Posting before the next date pays that occurrence. Without moving on, it shows as due again
-  // whenever the transaction is dated before it
-  private suspend fun GetAllActive.moveOn(today: LocalDate): MoveOn {
+  // Posting always pays the current occurrence. A due or missed one shows as paid by itself if the
+  // transaction is dated late enough to match it, and ScheduleAdvancer moves it on later. Otherwise
+  // it has to move on here, or it shows as due again and could be posted twice
+  private suspend fun GetAllActive.moveOn(postedDate: LocalDate, today: LocalDate): MoveOn {
     val nextDate = next_date
     val scheduleDate = parseDate()
-    if (nextDate == null || scheduleDate == null || nextDate <= today) return MoveOn()
+    if (nextDate == null || scheduleDate == null) return MoveOn()
+    if (nextDate <= today && postedDate >= matchStartDate(nextDate)) return MoveOn()
 
     val after = (scheduleDate as? Recurring)?.config?.nextDateAfter(nextDate)
     return if (after != null) {

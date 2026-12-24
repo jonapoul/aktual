@@ -8,7 +8,12 @@ import aktual.budget.model.ScheduleId
 import aktual.budget.schedules.components.ScheduleStatusBadge
 import aktual.budget.schedules.components.frequencyDescription
 import aktual.budget.schedules.domain.ScheduleStatus
+import aktual.budget.schedules.ui.post.PostScheduleSheet
+import aktual.budget.schedules.ui.post.showPostFailed
+import aktual.budget.schedules.ui.post.showPosted
+import aktual.budget.schedules.ui.post.showUnpostFailed
 import aktual.budget.schedules.vm.edit.EditScheduleError
+import aktual.budget.schedules.vm.edit.EditScheduleEvent
 import aktual.budget.schedules.vm.edit.EditScheduleState
 import aktual.budget.schedules.vm.edit.EditScheduleViewModel
 import aktual.budget.schedules.vm.edit.NamedEntity
@@ -23,6 +28,7 @@ import aktual.core.icons.CheveronLeft
 import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Trash
 import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.PostAdd
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Plurals
 import aktual.core.l10n.Res
@@ -86,6 +92,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -126,6 +133,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -135,6 +143,8 @@ import com.valentinilk.shimmer.shimmer
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.getString
 
@@ -148,22 +158,21 @@ internal fun EditScheduleScreen(
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val error by viewModel.error.collectAsStateWithLifecycle()
+  val today by viewModel.today.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
 
-  LaunchedEffect(viewModel) {
-    viewModel.events.collect { event ->
-      when (event) {
-        Created,
-        Deleted -> back()
-        Saved -> snackbarHostState.showNoticeSnackbar(getString(Res.string.edit_schedule_saved))
-      }
-    }
-  }
+  HandleEvents(
+    events = viewModel.events,
+    snackbarHostState = snackbarHostState,
+    back = back,
+    onUndoPost = viewModel::undoPost,
+  )
 
   EditScheduleScaffold(
     modifier = modifier,
     state = state,
     error = error,
+    today = today,
     snackbarHostState = snackbarHostState,
     onAction = { action ->
       when (action) {
@@ -172,6 +181,7 @@ internal fun EditScheduleScreen(
         RevertSchedule -> viewModel.revert()
         DeleteSchedule -> viewModel.delete()
         DismissError -> viewModel.dismissError()
+        is PostTransaction -> viewModel.post(action.date)
         is ViewTransactions -> if (id != null) viewTransactions(action.title, id)
         is SetName -> viewModel.setName(action.name)
         is SetPayee -> viewModel.setPayee(action.id)
@@ -184,6 +194,31 @@ internal fun EditScheduleScreen(
       }
     },
   )
+}
+
+@Composable
+private fun HandleEvents(
+  events: Flow<EditScheduleEvent>,
+  snackbarHostState: SnackbarHostState,
+  back: BackNavigator,
+  onUndoPost: (EditScheduleEvent.Posted) -> Unit,
+) {
+  val currentOnUndoPost by rememberUpdatedState(onUndoPost)
+  LaunchedEffect(events) {
+    // Showing a snackbar suspends until it's gone, which mustn't hold up the events after it
+    fun show(block: suspend SnackbarHostState.() -> Unit) = launch { snackbarHostState.block() }
+
+    events.collect { event ->
+      when (event) {
+        Created,
+        Deleted -> back()
+        Saved -> show { showNoticeSnackbar(getString(Res.string.edit_schedule_saved)) }
+        is Posted -> show { showPosted(event.name, event.posted) { currentOnUndoPost(event) } }
+        is PostFailed -> show { showPostFailed(event.name) }
+        is UnpostFailed -> show { showUnpostFailed(event.name) }
+      }
+    }
+  }
 }
 
 @Composable
@@ -200,9 +235,10 @@ private enum class Dialog {
 }
 
 @Composable
-private fun EditScheduleScaffold(
+internal fun EditScheduleScaffold(
   state: EditScheduleState,
   error: EditScheduleError?,
+  today: LocalDate,
   onAction: OnAction<EditScheduleAction>,
   modifier: Modifier = Modifier,
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -210,6 +246,7 @@ private fun EditScheduleScaffold(
   val loaded = state as? Loaded
   val hasChanges = loaded?.hasChanges == true
   var dialog by remember { mutableStateOf<Dialog?>(null) }
+  var isPosting by remember { mutableStateOf(false) }
   BackHandler(enabled = hasChanges) { dialog = Discard }
 
   val hazeState = rememberHazedTopBarState()
@@ -239,7 +276,11 @@ private fun EditScheduleScaffold(
         },
         actions = {
           if (loaded != null && !loaded.isNew) {
-            MoreMenu(isEnabled = !loaded.isWorking, onDelete = { dialog = Delete })
+            MoreMenu(
+              state = loaded,
+              onPost = { isPosting = true },
+              onDelete = { dialog = Delete },
+            )
           }
         },
       )
@@ -252,25 +293,10 @@ private fun EditScheduleScaffold(
         Loading -> ShimmerSchedule(modifier = Modifier.padding(innerPadding))
 
         is Failure ->
-          FailureScreen(
+          EditScheduleFailure(
             modifier = Modifier.padding(innerPadding),
-            title = Strings.editScheduleFailureTitle,
-            icon =
-              when (state) {
-                NotFound -> MaterialIcons.SearchOff
-                is OtherFailure -> AktualIcons.AlertTriangle
-              },
-            reason =
-              when (state) {
-                NotFound -> Strings.editScheduleFailureNotFound
-                is OtherFailure -> state.reason
-              },
-            action =
-              FailureAction(
-                text = { Strings.navBack },
-                icon = AktualIcons.CheveronLeft,
-                onClick = { onAction(NavigateBack) },
-              ),
+            state = state,
+            onBack = { onAction(NavigateBack) },
           )
 
         is Loaded ->
@@ -303,11 +329,49 @@ private fun EditScheduleScaffold(
 
       EditScheduleDialog(dialog = dialog, onAction = onAction, onDismiss = { dialog = null })
 
+      val nextDate = loaded?.nextDate
+      if (isPosting && nextDate != null) {
+        PostScheduleSheet(
+          nextDate = nextDate,
+          today = today,
+          onPost = { onAction(PostTransaction(it)) },
+          onDismiss = { isPosting = false },
+        )
+      }
+
       if (error != null) {
         ErrorDialog(error = error, onDismiss = { onAction(DismissError) })
       }
     }
   }
+}
+
+@Composable
+private fun EditScheduleFailure(
+  state: EditScheduleState.Failure,
+  onBack: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  FailureScreen(
+    modifier = modifier,
+    title = Strings.editScheduleFailureTitle,
+    icon =
+      when (state) {
+        NotFound -> MaterialIcons.SearchOff
+        is OtherFailure -> AktualIcons.AlertTriangle
+      },
+    reason =
+      when (state) {
+        NotFound -> Strings.editScheduleFailureNotFound
+        is OtherFailure -> state.reason
+      },
+    action =
+      FailureAction(
+        text = { Strings.navBack },
+        icon = AktualIcons.CheveronLeft,
+        onClick = onBack,
+      ),
+  )
 }
 
 // New schedules always show save, since there's nothing saved to compare against
@@ -331,30 +395,66 @@ private fun SaveDiscardFabs(
 }
 
 @Composable
-private fun MoreMenu(isEnabled: Boolean, onDelete: () -> Unit) = Box {
+private fun MoreMenu(
+  state: EditScheduleState.Loaded,
+  onPost: () -> Unit,
+  onDelete: () -> Unit,
+) = Box {
   var showMenu by remember { mutableStateOf(false) }
 
   AktualIconButton(
     onClick = { showMenu = true },
-    isEnabled = isEnabled,
+    isEnabled = !state.isWorking,
     imageVector = AktualIcons.DotsHorizontalTriple,
     contentDescription = Strings.commonMenu,
   )
 
   AktualDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-    val string = Strings.commonDelete
-    val red = colors.errorText
-    AktualDropdownMenuItem(
-      text = { Text(string, color = red) },
-      onClick = {
+    MoreMenuItems(
+      state = state,
+      onPost = {
+        showMenu = false
+        onPost()
+      },
+      onDelete = {
         showMenu = false
         onDelete()
       },
-      leadingIcon = {
-        Icon(imageVector = AktualIcons.Trash, contentDescription = string, tint = red)
-      },
     )
   }
+}
+
+@Composable
+private fun MoreMenuItems(
+  state: EditScheduleState.Loaded,
+  onPost: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  if (state.nextDate != null) {
+    AktualDropdownMenuItem(
+      text = {
+        Column {
+          Text(Strings.listSchedulesPostTitle)
+          if (state.hasChanges) {
+            Text(
+              text = Strings.editSchedulePostUnsaved,
+              style = typography.labelMedium,
+              color = colors.textSecondary,
+            )
+          }
+        }
+      },
+      onClick = onPost,
+      enabled = state.canPost,
+      leadingIcon = { Icon(imageVector = MaterialIcons.PostAdd, contentDescription = null) },
+    )
+  }
+  AktualDropdownMenuItem(
+    text = Strings.commonDelete,
+    onClick = onDelete,
+    leadingIcon = AktualIcons.Trash,
+    color = colors.errorText,
+  )
 }
 
 @Composable
@@ -421,7 +521,9 @@ private fun EditScheduleContent(
     NameField(name = form.name, onNameChange = { onAction(SetName(it)) })
 
     if (!state.isNew) {
-      StatusRow(status = state.status, nextDate = state.upcomingDates.firstOrNull())
+      // An edited date previews when it'd be due
+      val savedDate = state.nextDate.takeIf { form.date == state.saved.date }
+      StatusRow(status = state.status, nextDate = savedDate ?: state.upcomingDates.firstOrNull())
     }
 
     TransactionSection(state, changes, onAction, onOpenSheet = { sheet = it })
@@ -971,13 +1073,33 @@ private fun ErrorDialog(error: EditScheduleError, onDismiss: () -> Unit) {
   )
 }
 
+private val PreviewToday = LocalDate(2026, 9, 28)
+
+@Preview
+@Composable
+private fun PreviewMoreMenuItems(
+  @PreviewParameter(MoreMenuProvider::class) params: ColorParams<EditScheduleState.Loaded>,
+) =
+  PreviewWithColorParams(params) {
+    Column(Modifier.width(IntrinsicSize.Max).background(colors.menuBackground)) {
+      MoreMenuItems(state = this@PreviewWithColorParams, onPost = {}, onDelete = {})
+    }
+  }
+
+private class MoreMenuProvider :
+  ColorParamsProvider<EditScheduleState.Loaded>(
+    "Saved" to PreviewLoaded,
+    "Unsaved changes" to PreviewDirty,
+    "Nothing to post" to PreviewLoaded.copy(status = Completed, nextDate = null),
+  )
+
 @PortraitPreview
 @Composable
 private fun PreviewEditScheduleScaffold(
   @PreviewParameter(EditScheduleStateProvider::class) params: ColorParams<EditScheduleState>,
 ) =
   PreviewWithColorParams(params) {
-    EditScheduleScaffold(state = this, error = null, onAction = {})
+    EditScheduleScaffold(state = this, error = null, today = PreviewToday, onAction = {})
   }
 
 private class EditScheduleStateProvider :
