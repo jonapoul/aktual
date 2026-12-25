@@ -178,19 +178,23 @@ private fun TransactionsFilled(
       val transaction = pagingItems[index]
       if (transaction != null) {
         val previous = if (index > 0) pagingItems.peek(index - 1) else null
-        val showDate = previous?.date != transaction.date
-        val showYear = previous != null && previous.date.year != transaction.date.year
+        val summary = transaction.sectionSummary()
+        val isNewSection = previous != null && previous.sectionSummary() != summary
+        val showDate = !dimens.isDateOrder || previous?.date != transaction.date
+        // Payees often have a single row each, so a line divides them instead
+        val isByPayee = dimens.sort.field == Payee
+        val showLine = if (isByPayee) isNewSection else showDate
 
         val background = dimens.rowBackground(index)
 
         Column(modifier = Modifier.fillMaxWidth().animateItem().background(background)) {
-          // A hairline between days, or between every row when dense
-          if (index > 0 && (showDate || density == Dense)) {
+          // A hairline between days or payees, or between every row in other orders and when dense
+          if (index > 0 && (showLine || density == Dense)) {
             HorizontalDivider()
           }
 
-          // The first year is already pinned under the top bar
-          if (showYear) YearDivider(transaction.date.year)
+          // The first section is already pinned under the top bar
+          if (isNewSection && !isByPayee) SectionHeader(summary, dimens.sort.field)
 
           val parts = splits.partsOf(transaction.id)
           val onToggleSplit = { onAction(Action.ToggleSplit(transaction.id)) }

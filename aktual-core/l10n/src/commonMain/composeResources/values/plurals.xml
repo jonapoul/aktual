@@ -242,6 +242,10 @@
   </plurals>
 
   <!-- budget-transactions -->
+  <plurals name="transactions_section_count">
+    <item quantity="one">%1$d transaction</item>
+    <item quantity="other">%1$d transactions</item>
+  </plurals>
   <plurals name="transactions_split_parts">
     <item quantity="one">%1$d of %2$d part</item>
     <item quantity="other">%1$d of %2$d parts</item>

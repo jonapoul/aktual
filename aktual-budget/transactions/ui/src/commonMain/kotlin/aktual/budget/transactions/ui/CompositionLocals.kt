@@ -1,5 +1,6 @@
 package aktual.budget.transactions.ui
 
+import aktual.budget.model.TransactionSort
 import aktual.budget.model.TransactionsDensity
 import aktual.budget.tags.domain.TagLabel
 import aktual.core.ui.AktualTheme.colors
@@ -31,6 +32,7 @@ internal fun WithLedgerDimens(
   showAccount: Boolean = true,
   isReconciling: Boolean = false,
   alternateRowColours: Boolean = false,
+  sort: TransactionSort = Default,
   content: @Composable () -> Unit,
 ) {
   // Only themes with their own alternate row colour shade rows, see hasAlternateRowColour
@@ -38,13 +40,14 @@ internal fun WithLedgerDimens(
   val isWide = !isCompactWidth()
   CompositionLocalProvider(
     LocalLedgerDimens provides
-      remember(density, showBalance, showAccount, isReconciling, shadeRows, isWide) {
+      remember(density, showBalance, showAccount, isReconciling, shadeRows, isWide, sort) {
         val dimens = LedgerDimens(density)
         dimens.copy(
           showBalance = showBalance,
           showAccount = dimens.showAccount && showAccount,
           isReconciling = isReconciling,
           shadeRows = shadeRows,
+          sort = sort,
           amountColumn = if (isWide) DenseColumns.wideAmount else DenseColumns.amount,
           balanceColumn = if (isWide) DenseColumns.wideBalance else DenseColumns.balance,
         )
@@ -78,9 +81,15 @@ internal data class LedgerDimens(
   // Rows end in a column to clear them, as upstream's do while reconciling
   val isReconciling: Boolean = false,
   val shadeRows: Boolean = false,
+  val sort: TransactionSort = Default,
   val amountColumn: Dp = DenseColumns.amount,
   val balanceColumn: Dp = DenseColumns.balance,
-)
+) {
+  // Otherwise neighbouring rows can be years apart, so each has its full date
+  val isDateOrder: Boolean = sort.field == Date
+
+  val dateColumn: Dp = if (isDateOrder) DenseColumns.date else DenseColumns.fullDate
+}
 
 internal fun LedgerDimens(density: TransactionsDensity): LedgerDimens =
   when (density) {
@@ -157,6 +166,7 @@ internal enum class SplitParts {
 // Column layout shared by the Dense header and rows
 internal object DenseColumns {
   val date = 40.dp
+  val fullDate = 58.dp
   val amount = 74.dp
   val balance = 68.dp
 

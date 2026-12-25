@@ -10,6 +10,7 @@ import aktual.budget.model.Amount
 import aktual.budget.model.TagSpec
 import aktual.budget.model.TransactionId
 import aktual.budget.model.TransactionSearch
+import aktual.budget.model.TransactionSort
 import aktual.budget.model.TransactionsDensity
 import aktual.budget.model.TransactionsSpec
 import aktual.budget.rules.domain.ConditionEntities
@@ -125,6 +126,7 @@ fun TransactionsScreen(
   val accountChoices by viewModel.accountChoices.collectAsStateWithLifecycle()
   val showRunningBalance by viewModel.showRunningBalance.collectAsStateWithLifecycle()
   val clearedBalances by viewModel.clearedBalances.collectAsStateWithLifecycle()
+  val sort by viewModel.sort.collectAsStateWithLifecycle()
   val tags by viewModel.tags.collectAsStateWithLifecycle()
   val reconciling by viewModel.reconciling.collectAsStateWithLifecycle()
   val reconcileStart by viewModel.reconcileStart.collectAsStateWithLifecycle()
@@ -171,6 +173,8 @@ fun TransactionsScreen(
     search = search.takeIf { viewModel.canSearch },
     conditionEntities = conditionEntities,
     savedFilters = savedFilters,
+    sort = sort,
+    sortFields = viewModel.sortFields,
     onAction = { action ->
       when (action) {
         is EditAccount -> editAccount = action.id
@@ -222,6 +226,7 @@ private fun TransactionsViewModel.handle(action: ViewModelAction) {
     is Action.SetAlternateRowColours -> setAlternateRowColours(action.enabled)
     is Action.SetExpandSplits -> setExpandSplits(action.enabled)
     is Action.SetAccountOption -> setAccountOption(action.option, action.enabled)
+    is Action.SetSort -> setSort(action.sort)
     is Action.ToggleSplit -> toggleSplit(action.id)
     is Action.StartReconciling -> startReconciling(action.target)
     Action.FinishReconciling -> finishReconciling()
@@ -396,6 +401,8 @@ internal fun TransactionsScaffold(
   search: TransactionSearch? = null,
   conditionEntities: ConditionEntities? = null,
   savedFilters: SavedFiltersState = SavedFiltersState(),
+  sort: TransactionSort = Default,
+  sortFields: ImmutableList<TransactionSort.Field> = TransactionSort.Field.Entries,
 ) {
   // Filters outlive the screen, so a list opened with a query already set shows its field
   var isSearching by rememberSaveable { mutableStateOf(search?.text.orEmpty().isNotEmpty()) }
@@ -408,7 +415,7 @@ internal fun TransactionsScaffold(
   val pagingItems = pagingData.collectAsLazyPagingItems()
   var showViewOptions by remember { mutableStateOf(false) }
   var topBarHeight by remember { mutableIntStateOf(0) }
-  val year by rememberVisibleYear(listState, pagingItems) { topBarHeight }
+  val section by rememberVisibleSection(listState, pagingItems) { topBarHeight }
 
   WithLedgerDimens(
     density = density,
@@ -416,6 +423,7 @@ internal fun TransactionsScaffold(
     showAccount = loadedAccount !is SpecificAccount,
     isReconciling = reconciling != null,
     alternateRowColours = alternateRowColours,
+    sort = sort,
   ) {
     CompositionLocalProvider(LocalTagLabels provides tags) {
       Scaffold(
@@ -436,19 +444,16 @@ internal fun TransactionsScaffold(
               AnimatedFilterChips(search, isSearching, conditionEntities, savedFilters, onAction)
             }
 
-            // Dense rows have their own balance column, so the strip only shows for the totals
-            if (!showBalance) {
+            if (showBalance) {
+              ListBalance(balance, clearedBalances)
+            } else {
               BalanceStrip(total, label = Strings.commonTotal)
-            } else if (density != Dense || clearedBalances != null) {
-              BalanceStrip(balance, clearedBalances = clearedBalances)
             }
             reconciling?.let { ReconcilingBanner(it, onAction) }
             if (density == Dense) LedgerHeader()
-            // Holds the year's place while loading, so the bar doesn't grow and push the rows down
-            val visibleYear = year
-            when {
-              visibleYear != null -> YearDivider(visibleYear)
-              pagingItems.loadState.refresh is Loading -> YearDividerShimmer()
+            // Also there while loading, so the bar doesn't grow and push the rows down
+            if (section != null || pagingItems.loadState.refresh is Loading) {
+              SortControl(section, sort, sortFields, listState, onAction)
             }
           }
         },
@@ -500,6 +505,37 @@ internal fun TransactionsScaffold(
         ),
       onAction = onAction,
       onDismiss = { showViewOptions = false },
+    )
+  }
+}
+
+// Dense rows have their own balance column in date order, so the strip is only for the other orders
+// or the account's extra totals
+@Composable
+private fun ListBalance(balance: Amount?, clearedBalances: ClearedBalances?) {
+  val dimens = LocalLedgerDimens.current
+  if (dimens.density != Dense || !dimens.isDateOrder || clearedBalances != null) {
+    BalanceStrip(balance, clearedBalances = clearedBalances)
+  }
+}
+
+@Composable
+private fun SortControl(
+  section: SectionSummary?,
+  sort: TransactionSort,
+  fields: ImmutableList<TransactionSort.Field>,
+  listState: LazyListState,
+  onAction: OnAction<Action>,
+) {
+  var showSheet by remember { mutableStateOf(false) }
+  SortBar(section, sort, onClickSort = { showSheet = true })
+  if (showSheet) {
+    TransactionSortSheet(
+      sort = sort,
+      fields = fields,
+      listState = listState,
+      onAction = onAction,
+      onDismiss = { showSheet = false },
     )
   }
 }
@@ -557,14 +593,14 @@ private fun BoxScope.TransactionsFabs(
   )
 }
 
-// The year of the topmost transaction that isn't hidden behind the top bar. It's pinned under the
-// bar, where the list's own year dividers scroll up to meet it
+// The section of the topmost transaction that isn't hidden behind the top bar. It's pinned under
+// the bar, where the list's own section headers scroll up to meet it
 @Composable
-private fun rememberVisibleYear(
+private fun rememberVisibleSection(
   listState: LazyListState,
   pagingItems: LazyPagingItems<Transaction>,
   topBarHeight: () -> Int,
-): State<Int?> =
+): State<SectionSummary?> =
   remember(listState, pagingItems) {
     derivedStateOf {
       // The list's first item is the spacer under the top bar, so transactions are one further on
@@ -575,7 +611,7 @@ private fun rememberVisibleYear(
       // Before the list's first layout, use the first transaction so the bar doesn't grow a frame
       // later and animate every row down
       val index = topItem?.let { it.index - 1 } ?: 0
-      pagingItems.itemSnapshotList.getOrNull(index)?.date?.year
+      pagingItems.itemSnapshotList.getOrNull(index)?.sectionSummary()
     }
   }
 

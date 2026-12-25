@@ -187,7 +187,8 @@ private fun ClearedToggle(
 }
 
 @Composable
-private fun DateRail(date: LocalDate, dimens: LedgerDimens) =
+private fun DateRail(date: LocalDate, dimens: LedgerDimens) {
+  val month = date.month.stringShort().take(LABEL_LENGTH).uppercase()
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Text(
       text = date.day.toString(),
@@ -199,13 +200,14 @@ private fun DateRail(date: LocalDate, dimens: LedgerDimens) =
     )
 
     Text(
-      text = date.month.stringShort().take(LABEL_LENGTH).uppercase(),
+      text = if (dimens.isDateOrder) month else "$month ’${date.shortYear()}",
       fontSize = dimens.weekdaySize,
       fontWeight = SemiBold,
       color = colors.textSecondary,
       maxLines = 1,
     )
   }
+}
 
 @Composable
 private fun SecondLine(transaction: Transaction, dimens: LedgerDimens, parts: SplitParts) =
@@ -425,8 +427,8 @@ internal fun LedgerTableRow(
     horizontalArrangement = Arrangement.spacedBy(dimens.contentGap),
   ) {
     Text(
-      modifier = Modifier.width(DenseColumns.date),
-      text = transaction.date.dayAndMonth(),
+      modifier = Modifier.width(dimens.dateColumn),
+      text = transaction.date.denseText(withYear = !dimens.isDateOrder),
       fontSize = dimens.secondLineSize,
       color = colors.textSecondary,
       style = LocalTextStyle.current.tabular(),
@@ -549,7 +551,7 @@ private fun SplitChildTableRow(
     verticalAlignment = CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(dimens.contentGap),
   ) {
-    Box(modifier = Modifier.width(DenseColumns.date))
+    Box(modifier = Modifier.width(dimens.dateColumn))
 
     Text(
       modifier = Modifier.weight(DenseColumns.PAYEE_WEIGHT),
@@ -621,21 +623,26 @@ private fun BalanceText(balance: Amount?, dimens: LedgerDimens, modifier: Modifi
 @ReadOnlyComposable
 internal fun Amount.color(): Color = if (this > Zero) colors.numberPositive else colors.tableText
 
-// The date format without its year, to fit the Dense column
+// The date format with a short year, or none, to fit the Dense column
 @Composable
 @ReadOnlyComposable
-private fun LocalDate.dayAndMonth(): String {
-  val day = day.toString().padStart(length = 2, padChar = '0')
-  val month = month.number.toString().padStart(length = 2, padChar = '0')
+private fun LocalDate.denseText(withYear: Boolean): String {
+  val day = day.twoDigits()
+  val month = month.number.twoDigits()
+  val year = if (withYear) shortYear() else null
   return when (LocalDateFormat.current) {
-    MmDdYyyy -> "$month/$day"
-    DdMmYyyy -> "$day/$month"
-    YyyyMmDd -> "$month-$day"
-    MmDdYyyyDot -> "$month.$day"
-    DdMmYyyyDot -> "$day.$month"
-    DdMmYyyyDash -> "$day-$month"
+    MmDdYyyy -> listOfNotNull(month, day, year).joinToString("/")
+    DdMmYyyy -> listOfNotNull(day, month, year).joinToString("/")
+    YyyyMmDd -> listOfNotNull(year, month, day).joinToString("-")
+    MmDdYyyyDot -> listOfNotNull(month, day, year).joinToString(".")
+    DdMmYyyyDot -> listOfNotNull(day, month, year).joinToString(".")
+    DdMmYyyyDash -> listOfNotNull(day, month, year).joinToString("-")
   }
 }
+
+private fun LocalDate.shortYear(): String = (year % YEARS_PER_CENTURY).twoDigits()
+
+private fun Int.twoDigits(): String = toString().padStart(length = 2, padChar = '0')
 
 /** Keep in sync with [LedgerRow] and [LedgerTableRow]. [index] varies the bar widths */
 @Composable
@@ -726,7 +733,7 @@ internal fun LedgerShimmerRow(
         horizontalArrangement = Arrangement.spacedBy(dimens.contentGap),
       ) {
         val small = textStyle(dimens.secondLineSize)
-        Box(modifier = Modifier.width(DenseColumns.date)) {
+        Box(modifier = Modifier.width(dimens.dateColumn)) {
           ShimmerLine(modifier = Modifier.width(ShimmerDenseDateWidth), style = small)
         }
 
@@ -802,6 +809,7 @@ private val SplitInsetStart = 12.dp
 private val SplitInsetVertical = 2.dp
 private const val DAY_NUMBER_LINE_HEIGHT = 1.1f
 private const val LABEL_LENGTH = 3
+private const val YEARS_PER_CENTURY = 100
 
 @Preview
 @Composable
