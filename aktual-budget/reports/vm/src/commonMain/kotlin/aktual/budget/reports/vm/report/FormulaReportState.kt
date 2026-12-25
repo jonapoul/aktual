@@ -13,12 +13,11 @@ sealed interface FormulaReportState {
   // Formula mode is off in experimental settings
   data object FeatureDisabled : FormulaReportState
 
-  // The draft matches the saved card unless editing. The preview is null until the draft's first
+  // The draft matches the saved card until it's edited. The preview is null until the draft's first
   // evaluation finishes
   data class Loaded(
     val draft: FormulaEdits,
     val preview: FormulaData?,
-    val isEditing: Boolean,
     val hasChanges: Boolean,
   ) : FormulaReportState
 }

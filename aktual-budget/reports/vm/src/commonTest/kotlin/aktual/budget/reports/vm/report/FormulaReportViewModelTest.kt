@@ -59,11 +59,10 @@ class FormulaReportViewModelTest {
     }
 
   @Test
-  fun `Starts viewing the saved card`() = runFormulaTest {
+  fun `Starts with the saved card`() = runFormulaTest {
     viewModel.state.test {
       val loaded = awaitLoaded { it.preview != null }
       assertThat(loaded).all {
-        prop(Loaded::isEditing).isFalse()
         prop(Loaded::hasChanges).isFalse()
         transform { it.draft.name }.isEqualTo("Card")
         transform { it.draft.formula }.isEqualTo("=1")
@@ -77,12 +76,10 @@ class FormulaReportViewModelTest {
   fun `Edits change the preview but not the card`() = runFormulaTest {
     viewModel.state.test {
       awaitLoaded { it.preview != null }
-      viewModel.startEditing()
       viewModel.edit { it.copy(formula = "=2", showTitle = false) }
 
       val edited = awaitLoaded { it.preview?.output == FormulaOutput.Money(Amount(200)) }
       assertThat(edited).all {
-        prop(Loaded::isEditing).isTrue()
         prop(Loaded::hasChanges).isTrue()
         prop(Loaded::preview).isNotNull().prop(FormulaData::showTitle).isFalse()
       }
@@ -94,16 +91,15 @@ class FormulaReportViewModelTest {
   }
 
   @Test
-  fun `Saving writes the draft to the card and stops editing`() = runFormulaTest {
+  fun `Saving writes the draft to the card`() = runFormulaTest {
     viewModel.state.test {
       awaitLoaded { it.preview != null }
-      viewModel.startEditing()
       viewModel.edit { it.copy(name = "Renamed", formula = "=2") }
       awaitLoaded { it.hasChanges }
 
       viewModel.save()
       scope.advanceUntilIdle()
-      awaitLoaded { !it.isEditing && it.draft.formula == "=2" }
+      awaitLoaded { !it.hasChanges && it.draft.formula == "=2" }
       cancelAndIgnoreRemainingEvents()
     }
 
@@ -118,12 +114,11 @@ class FormulaReportViewModelTest {
   fun `Discarding puts the draft back`() = runFormulaTest {
     viewModel.state.test {
       awaitLoaded { it.preview != null }
-      viewModel.startEditing()
       viewModel.edit { it.copy(formula = "=2") }
       awaitLoaded { it.hasChanges }
 
       viewModel.discard()
-      val discarded = awaitLoaded { !it.isEditing }
+      val discarded = awaitLoaded { !it.hasChanges }
       assertThat(discarded.draft.formula).isEqualTo("=1")
       cancelAndIgnoreRemainingEvents()
     }
@@ -133,19 +128,43 @@ class FormulaReportViewModelTest {
   }
 
   @Test
-  fun `Edits are ignored while viewing`() = runFormulaTest {
+  fun `Saving keeps changes made elsewhere while editing`() = runFormulaTest {
     viewModel.state.test {
-      awaitLoaded { it.preview != null }
+      val loaded = awaitLoaded { it.preview != null }
       viewModel.edit { it.copy(formula = "=2") }
-      scope.advanceUntilIdle()
-      expectNoEvents()
+      sync.setFormula(ID, loaded.draft.copy(name = "Synced"))
+
+      val merged = awaitLoaded { it.draft.name == "Synced" }
+      assertThat(merged).all {
+        prop(Loaded::hasChanges).isTrue()
+        transform { it.draft.formula }.isEqualTo("=2")
+      }
+
+      viewModel.save()
+      awaitLoaded { !it.hasChanges }
+      cancelAndIgnoreRemainingEvents()
     }
 
-    assertThat(viewModel.hasUnsavedChanges()).isFalse()
+    assertThat(dao.meta(ID)).isNotNull().all {
+      transform { it["name"] }.isEqualTo(JsonPrimitive("Synced"))
+      transform { it["formula"] }.isEqualTo(JsonPrimitive("=2"))
+    }
   }
 
   @Test
-  fun `Viewing follows changes to the card`() = runFormulaTest {
+  fun `Undoing an edit leaves no changes`() = runFormulaTest {
+    viewModel.state.test {
+      awaitLoaded { it.preview != null }
+      viewModel.edit { it.copy(formula = "=2") }
+      awaitLoaded { it.hasChanges }
+      viewModel.edit { it.copy(formula = "=1") }
+      awaitLoaded { !it.hasChanges }
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `Follows changes to the card`() = runFormulaTest {
     viewModel.state.test {
       val loaded = awaitLoaded { it.preview != null }
       sync.setFormula(ID, loaded.draft.copy(formula = "=3"))

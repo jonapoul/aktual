@@ -11,19 +11,18 @@ import aktual.budget.reports.vm.report.FormulaReportState
 import aktual.budget.reports.vm.toEdits
 import aktual.test.setPreviewContent
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import assertk.assertThat
-import assertk.assertions.containsExactly
-import assertk.assertions.isEmpty
 import kotlin.test.Test
 import kotlinx.datetime.YearMonth
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
-class FormulaReportViewingTest {
+class FormulaReportSettingsTest {
   @Test
   fun `Empty card shows defaults`() = runComposeUiTest {
     // when
@@ -33,7 +32,7 @@ class FormulaReportViewingTest {
     onNodeWithText("Queries (0)").assertExists()
     onNodeWithText("No queries yet").assertExists()
     onNodeWithText("Dynamic").assertExists()
-    onNodeWithText("On").assertExists()
+    onNodeWithTag(Tags.ShowTitle).onChild().assertIsOn()
   }
 
   @Test
@@ -43,7 +42,7 @@ class FormulaReportViewingTest {
 
     // then
     onNodeWithText("Static (24)").assertExists()
-    onNodeWithText("Off").assertExists()
+    onNodeWithTag(Tags.ShowTitle).onChild().assertIsOff()
   }
 
   @Test
@@ -94,51 +93,19 @@ class FormulaReportViewingTest {
     onNodeWithText("Amount is less than \"abc\"").assertExists()
   }
 
-  @Test
-  fun `Rows don't open editors while viewing`() = runComposeUiTest {
-    // given
-    val actions = mutableListOf<FormulaReportAction>()
-    setViewer(FormulaReportMeta(formula = "=1"), onAction = { actions += it })
-
-    // when
-    onNodeWithText("=1").performClick()
-    onNodeWithText("Font size").performClick()
-    onNodeWithTag(Tags.ShowTitle).performClick()
-
-    // then
-    assertThat(actions).isEmpty()
-    onNodeWithText("Name").assertDoesNotExist()
-  }
-
-  @Test
-  fun `Edit button starts editing`() = runComposeUiTest {
-    // given
-    val actions = mutableListOf<FormulaReportAction>()
-    setViewer(FormulaReportMeta(), onAction = { actions += it })
-    onNodeWithTag(Tags.SaveReport).assertDoesNotExist()
-
-    // when
-    onNodeWithTag(Tags.EditReport).performClick()
-
-    // then
-    assertThat(actions).containsExactly(FormulaReportAction.StartEditing)
-  }
-
   private fun ComposeUiTest.setViewer(
     meta: FormulaReportMeta,
     data: QueryEditorData? = PREVIEW_QUERY_DATA,
-    onAction: (FormulaReportAction) -> Unit = {},
   ) = setPreviewContent {
     FormulaReportScaffold(
       state =
         FormulaReportState.Loaded(
           draft = meta.toEdits(),
           preview = PREVIEW_FORMULA_DATA,
-          isEditing = false,
           hasChanges = false,
         ),
       queryEditorData = data,
-      onAction = onAction,
+      onAction = {},
     )
   }
 
