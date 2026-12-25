@@ -135,6 +135,7 @@ internal fun ManageAccountsScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavDrawerOrBackIconButton() },
         title = { Text(text = Strings.accountsManageTitle) },
         actions = { AddMenu(onAction) },

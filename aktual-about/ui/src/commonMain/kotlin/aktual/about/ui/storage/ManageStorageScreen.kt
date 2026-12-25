@@ -141,9 +141,11 @@ private fun ManageStorageScaffold(
               val headerOffset = if (isCompact && loaded != null) headerState.offsetPx else 0f
               headerOffset + listState.topBarHazeOffset()
             },
+            scrollable = { listState },
           ),
       ) {
         AktualTopAppBar(
+          scrollBehavior = hazeState.scrollBehavior,
           navigationIcon = { NavBackIconButton { onAction(NavBack) } },
           title = { Text(Strings.storageToolbar) },
           actions = { MoreMenu(onAction) },

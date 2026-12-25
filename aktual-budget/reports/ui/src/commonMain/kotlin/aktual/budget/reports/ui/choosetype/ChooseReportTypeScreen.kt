@@ -130,6 +130,7 @@ internal fun ChooseReportTypeScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, lazyListState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(Back) }) },
         title = { Text(Strings.reportsChooseTypeTitle) },
       )

@@ -50,6 +50,7 @@ import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ButtonShape
 import aktual.core.ui.CardShape
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
@@ -236,6 +237,7 @@ private fun EditRuleScaffold(
     topBar = {
       EditRuleTopBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         state = state,
         mode = mode,
         onBack = { onAction(NavBack) },
@@ -342,9 +344,11 @@ private fun EditRuleTopBar(
   onShowMatches: () -> Unit,
   onDelete: () -> Unit,
   modifier: Modifier = Modifier,
+  scrollBehavior: CollapsingTopBarBehavior? = null,
 ) {
   AktualTopAppBar(
     modifier = modifier,
+    scrollBehavior = scrollBehavior,
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = state is Success && state.hasChanges,

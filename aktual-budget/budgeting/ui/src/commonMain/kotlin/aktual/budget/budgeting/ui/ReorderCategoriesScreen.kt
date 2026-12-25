@@ -159,6 +159,7 @@ internal fun ReorderCategoriesScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = {
           BackOrDiscardButton(
             hasChanges = hasChanges,

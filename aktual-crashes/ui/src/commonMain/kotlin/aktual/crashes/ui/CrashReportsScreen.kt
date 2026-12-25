@@ -129,6 +129,7 @@ internal fun CrashReportsScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(text = Strings.crashesToolbar, maxLines = 1, overflow = Ellipsis) },
       )

@@ -162,6 +162,7 @@ internal fun QueryScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = name) },
         actions = {

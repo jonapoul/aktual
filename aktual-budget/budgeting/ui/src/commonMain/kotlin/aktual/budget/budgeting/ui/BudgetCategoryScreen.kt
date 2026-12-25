@@ -166,6 +166,7 @@ internal fun BudgetCategoryScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scroll),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = {
           if (state == Loading) {

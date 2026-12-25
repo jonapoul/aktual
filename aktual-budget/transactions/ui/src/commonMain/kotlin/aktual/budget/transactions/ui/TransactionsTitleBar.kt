@@ -57,6 +57,7 @@ internal fun TransactionsTitleBar(
 
   AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, listState),
+    scrollBehavior = hazeState.scrollBehavior,
     navigationIcon = { NavDrawerOrBackIconButton() },
     title = {
       if (

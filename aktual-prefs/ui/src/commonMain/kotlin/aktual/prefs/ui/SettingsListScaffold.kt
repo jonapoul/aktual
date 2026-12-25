@@ -51,6 +51,7 @@ internal fun SettingsListScaffold(
       topBar = {
         AktualTopAppBar(
           modifier = Modifier.hazedTopBar(hazeState, listState),
+          scrollBehavior = hazeState.scrollBehavior,
           navigationIcon = { NavBackIconButton(onClick = onBack) },
           title = { Text(title) },
           actions = actions,

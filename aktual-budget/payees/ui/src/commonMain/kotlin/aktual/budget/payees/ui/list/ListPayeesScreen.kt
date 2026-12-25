@@ -169,6 +169,7 @@ internal fun ListPayeesScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavDrawerOrBackIconButton() },
         title = { Text(text = Strings.payeesTitle) },
         actions = {

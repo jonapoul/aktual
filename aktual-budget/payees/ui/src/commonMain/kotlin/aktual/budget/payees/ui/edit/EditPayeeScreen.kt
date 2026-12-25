@@ -342,6 +342,7 @@ private fun EditPayeeTopBar(
 ) {
   AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, scrollState),
+    scrollBehavior = hazeState.scrollBehavior,
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = hasChanges,

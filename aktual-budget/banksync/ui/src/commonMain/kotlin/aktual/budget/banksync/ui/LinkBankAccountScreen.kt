@@ -156,6 +156,7 @@ internal fun LinkBankAccountScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(CloseLink) }) },
         title = {
           val isNew = state is Choosing && state.target is New

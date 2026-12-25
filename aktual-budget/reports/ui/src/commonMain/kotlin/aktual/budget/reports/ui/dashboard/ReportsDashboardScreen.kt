@@ -26,6 +26,7 @@ import aktual.core.nav.ReportNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTopAppBar
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
@@ -240,7 +241,16 @@ internal fun ReportsDashboardScaffold(
             scrollOffset = {
               if (isGrid) gridState.value.toFloat() else listState.topBarHazeOffset()
             },
+            // The search results don't scroll behind the bar, so keep it on screen
+            scrollable = {
+              when {
+                showResults -> null
+                isGrid -> gridState
+                else -> listState
+              }
+            },
           ),
+        scrollBehavior = hazeState.scrollBehavior,
         pages = pages,
         selectedPage = selectedPage,
         canReorder = items.orEmpty().size > 1,
@@ -347,11 +357,13 @@ private fun DashboardTopBar(
   onStopEditing: () -> Unit,
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
+  scrollBehavior: CollapsingTopBarBehavior? = null,
   view: DashboardView? = null,
   onViewChange: (DashboardView) -> Unit = {},
 ) {
   AktualTopAppBar(
     modifier = modifier,
+    scrollBehavior = scrollBehavior,
     navigationIcon = {
       if (reorder.isEditing) {
         BackOrDiscardButton(

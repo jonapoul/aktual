@@ -140,6 +140,7 @@ private fun CreateAccountScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(NavigateBack) }) },
         title = { Text(Strings.accountsCreateTitle) },
       )

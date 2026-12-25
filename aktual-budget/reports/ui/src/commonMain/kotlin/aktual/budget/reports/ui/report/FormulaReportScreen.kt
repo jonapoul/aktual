@@ -405,6 +405,7 @@ private fun FormulaReportTopBar(
   val isEditing = loaded?.isEditing == true
   AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, scrollState),
+    scrollBehavior = hazeState.scrollBehavior,
     navigationIcon = {
       // While editing, both stop editing rather than leaving, asking first if there are changes
       BackOrDiscardButton(

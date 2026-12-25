@@ -105,6 +105,7 @@ internal fun LogFilesScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(text = Strings.commonLogs, maxLines = 1, overflow = Ellipsis) },
       )
