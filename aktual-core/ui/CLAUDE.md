@@ -29,6 +29,8 @@ Spacing uses `Dimens` (dp), not `AktualTheme`.
 
 Use `AktualTopAppBar` (`AktualTopAppBar.kt`), not Material's `TopAppBar`. It's transparent, and shrinks to 48dp when the window is short, like a phone in landscape. Custom toolbars use `topAppBarHeight()` to match.
 
+In those short windows it also hides while the content scrolls down and returns on scrolling up. Pass `scrollBehavior = hazeState.scrollBehavior` to `AktualTopAppBar`, `hazedTopBar(hazeState, listState)` as its modifier, and `hazedTopBarContent` to the content. With the `scrollOffset` overload of `hazedTopBar`, pass `scrollable` too, returning null while the bar should stay on screen, like when it holds a search field.
+
 Budget screens that can be the root of a tab's stack (list screens opened from the sidebar) use `NavDrawerOrBackIconButton()` as their navigation icon. It shows a back button when the screen was pushed onto the stack, and the drawer button at the root (nothing when the sidebar is pinned). `BudgetNavRail` provides the back action through `LocalNavBack`, so these screens don't take a `BackNavigator` for it.
 
 ## Labels

@@ -57,6 +57,7 @@ import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.EditFabs
@@ -321,6 +322,7 @@ internal fun EditTransactionScaffold(
     topBar = {
       EditTransactionTopBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         state = state,
         onBack = { onBack() },
         onDelete = { dialog = deleteDialog(loaded?.saved) },
@@ -392,11 +394,13 @@ private fun EditTransactionTopBar(
   onBack: () -> Unit,
   onDelete: () -> Unit,
   modifier: Modifier = Modifier,
+  scrollBehavior: CollapsingTopBarBehavior? = null,
 ) {
   val loaded = state as? Loaded
   val isCreating = loaded?.mode is Create || state is Empty
   AktualTopAppBar(
     modifier = modifier,
+    scrollBehavior = scrollBehavior,
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = loaded?.mode?.form?.hasChanges == true,

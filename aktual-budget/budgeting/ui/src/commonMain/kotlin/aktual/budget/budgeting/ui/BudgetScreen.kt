@@ -296,6 +296,11 @@ internal fun BudgetScaffold(
   }
   val focusRequester = remember { FocusRequester() }
 
+  fun visibleListState(): LazyListState {
+    val pageListState = if (isCompact) pageListStates[visibleMonth] else null
+    return pageListState ?: listState
+  }
+
   LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
   Scaffold(
@@ -311,11 +316,10 @@ internal fun BudgetScaffold(
         modifier =
           Modifier.hazedTopBar(
             state = hazeState,
-            scrollOffset = {
-              val pageListState = if (isCompact) pageListStates[visibleMonth] else null
-              (pageListState ?: listState).topBarHazeOffset()
-            },
+            scrollOffset = { visibleListState().topBarHazeOffset() },
+            scrollable = { visibleListState() },
           ),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavDrawerOrBackIconButton() },
         title = {
           if (state is Loaded) {

@@ -112,6 +112,7 @@ internal fun BankSyncProvidersScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(CloseProviders) }) },
         title = { Text(text = Strings.bankSyncProvidersTitle) },
       )

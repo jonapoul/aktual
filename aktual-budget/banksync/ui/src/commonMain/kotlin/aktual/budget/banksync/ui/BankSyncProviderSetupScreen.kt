@@ -123,6 +123,7 @@ private fun BankSyncProviderSetupScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(CloseSetup) }) },
         title = { Text(text = Strings.bankSyncSetupTitle(providerName(state.source))) },
       )

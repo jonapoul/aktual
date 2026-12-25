@@ -63,6 +63,7 @@ internal fun PasswordScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton { onBack() } },
         title = { /* empty */ },
       )

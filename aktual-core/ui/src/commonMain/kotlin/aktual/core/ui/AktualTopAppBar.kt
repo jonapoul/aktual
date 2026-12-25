@@ -9,11 +9,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Transparent top bar, which shrinks when the window is short, like a phone in landscape. */
+/**
+ * Transparent top bar, which shrinks when the window is short, like a phone in landscape. Pass
+ * [HazedTopBarState.scrollBehavior] to also hide it there while scrolling down.
+ */
 @Composable
 fun AktualTopAppBar(
   title: @Composable () -> Unit,
   modifier: Modifier = Modifier,
+  scrollBehavior: CollapsingTopBarBehavior? = null,
   navigationIcon: @Composable () -> Unit = {},
   actions: @Composable RowScope.() -> Unit = {},
 ) =
@@ -24,6 +28,7 @@ fun AktualTopAppBar(
     actions = actions,
     expandedHeight = topAppBarHeight(),
     colors = colors.transparentTopAppBarColors(),
+    scrollBehavior = scrollBehavior,
   )
 
 @Composable

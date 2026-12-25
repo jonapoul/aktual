@@ -28,6 +28,7 @@ import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
@@ -115,9 +116,13 @@ internal fun LogDayScaffold(
           Modifier.hazedTopBar(
             hazeState,
             scrollOffset = { if (listState?.canScrollForward == true) MAX_VALUE else 0f },
+            movesWithBar = { false },
+            // Keep the search field on screen
+            scrollable = { listState.takeUnless { isSearching } },
           ),
       ) {
         LogDayTopBar(
+          scrollBehavior = hazeState.scrollBehavior,
           state = state,
           isSearching = isSearching,
           initialQuery = filters.query,
@@ -212,6 +217,7 @@ private fun LogDaySnackbarHost(hostState: SnackbarHostState, hasLiveBar: Boolean
 
 @Composable
 private fun LogDayTopBar(
+  scrollBehavior: CollapsingTopBarBehavior?,
   state: LogEntriesState,
   isSearching: Boolean,
   initialQuery: String,
@@ -223,6 +229,7 @@ private fun LogDayTopBar(
   onAction: OnAction<LogsAction>,
 ) {
   AktualTopAppBar(
+    scrollBehavior = scrollBehavior,
     navigationIcon = { NavBackIconButton { onAction(NavBack) } },
     title = {
       if (isSearching) {

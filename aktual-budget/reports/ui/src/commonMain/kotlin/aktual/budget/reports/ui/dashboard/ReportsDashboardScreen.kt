@@ -29,6 +29,7 @@ import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton
@@ -37,6 +38,7 @@ import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
 import aktual.core.ui.FailureAction
 import aktual.core.ui.FailureScreen
+import aktual.core.ui.HazedTopBarState
 import aktual.core.ui.HideKeyboardOnScroll
 import aktual.core.ui.LocalSnackbars
 import aktual.core.ui.NavDrawerOrBackIconButton
@@ -234,13 +236,8 @@ internal fun ReportsDashboardScaffold(
     modifier = Modifier.fillMaxSize().imePadding(),
     topBar = {
       DashboardTopBar(
-        modifier =
-          Modifier.hazedTopBar(
-            hazeState,
-            scrollOffset = {
-              if (isGrid) gridState.value.toFloat() else listState.topBarHazeOffset()
-            },
-          ),
+        modifier = Modifier.hazedTopBar(hazeState, showResults, isGrid, gridState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         pages = pages,
         selectedPage = selectedPage,
         canReorder = items.orEmpty().size > 1,
@@ -339,6 +336,27 @@ private fun HideKeyboardWhileSearching(
 }
 
 @Composable
+private fun Modifier.hazedTopBar(
+  state: HazedTopBarState,
+  showResults: Boolean,
+  isGrid: Boolean,
+  gridState: ScrollState,
+  listState: LazyListState,
+): Modifier =
+  hazedTopBar(
+    state = state,
+    scrollOffset = { if (isGrid) gridState.value.toFloat() else listState.topBarHazeOffset() },
+    // The search results don't scroll behind the bar, so keep it on screen
+    scrollable = {
+      when {
+        showResults -> null
+        isGrid -> gridState
+        else -> listState
+      }
+    },
+  )
+
+@Composable
 private fun DashboardTopBar(
   pages: ImmutableList<DashboardPage>,
   selectedPage: DashboardPage?,
@@ -347,11 +365,13 @@ private fun DashboardTopBar(
   onStopEditing: () -> Unit,
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
+  scrollBehavior: CollapsingTopBarBehavior? = null,
   view: DashboardView? = null,
   onViewChange: (DashboardView) -> Unit = {},
 ) {
   AktualTopAppBar(
     modifier = modifier,
+    scrollBehavior = scrollBehavior,
     navigationIcon = {
       if (reorder.isEditing) {
         BackOrDiscardButton(

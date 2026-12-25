@@ -211,6 +211,7 @@ private fun HomeContent(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavDrawerOrBackIconButton() },
         title = { HomeTitle(budgetName = state.budgetName) },
         actions = {

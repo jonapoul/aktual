@@ -175,6 +175,7 @@ internal fun LoginScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = {},
         actions = {

@@ -50,6 +50,7 @@ import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ButtonShape
 import aktual.core.ui.CardShape
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
@@ -236,6 +237,7 @@ private fun EditRuleScaffold(
     topBar = {
       EditRuleTopBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         state = state,
         mode = mode,
         onBack = { onAction(NavBack) },
@@ -258,18 +260,7 @@ private fun EditRuleScaffold(
         )
 
       when (state) {
-        is Failure ->
-          FailureScreen(
-            modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
-            title = Strings.commonError,
-            icon =
-              when (state) {
-                NotFound -> MaterialIcons.SearchOff
-                is OtherFailure -> AktualIcons.AlertTriangle
-              },
-            reason = state.reason,
-            action = null,
-          )
+        is Failure -> LoadFailure(state, contentModifier)
 
         Loading ->
           LoadingContent(contentModifier.limitContentWidth(ListMaxWidth).padding(contentPadding))
@@ -334,6 +325,20 @@ private fun EditRuleScaffold(
 }
 
 @Composable
+private fun LoadFailure(state: Failure, modifier: Modifier = Modifier) =
+  FailureScreen(
+    modifier = modifier,
+    title = Strings.commonError,
+    icon =
+      when (state) {
+        NotFound -> MaterialIcons.SearchOff
+        is OtherFailure -> AktualIcons.AlertTriangle
+      },
+    reason = state.reason,
+    action = null,
+  )
+
+@Composable
 private fun EditRuleTopBar(
   state: EditRuleState,
   mode: Mode,
@@ -342,9 +347,11 @@ private fun EditRuleTopBar(
   onShowMatches: () -> Unit,
   onDelete: () -> Unit,
   modifier: Modifier = Modifier,
+  scrollBehavior: CollapsingTopBarBehavior? = null,
 ) {
   AktualTopAppBar(
     modifier = modifier,
+    scrollBehavior = scrollBehavior,
     navigationIcon = {
       BackOrDiscardButton(
         hasChanges = state is Success && state.hasChanges,

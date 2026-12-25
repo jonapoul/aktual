@@ -254,6 +254,7 @@ internal fun ListBudgetsScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         title = { ScaffoldTitle() },
         actions = {
           TopBarActions(canChangePassword, canManageUsers, passwordNeedsUpgrade, onAction)

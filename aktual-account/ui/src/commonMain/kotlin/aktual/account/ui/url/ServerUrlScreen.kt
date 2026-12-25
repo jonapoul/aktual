@@ -158,6 +158,7 @@ internal fun ServerUrlScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         title = {},
         actions = {
           AktualIconButton(

@@ -183,6 +183,7 @@ internal fun ApiCallsScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(text = Strings.apiCallsToolbar, maxLines = 1, overflow = Ellipsis) },
         actions = {

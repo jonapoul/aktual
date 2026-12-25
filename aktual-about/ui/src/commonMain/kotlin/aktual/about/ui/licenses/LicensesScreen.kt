@@ -126,6 +126,7 @@ private fun LicensesScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton { onAction(NavBack) } },
         title = { Text(text = Strings.licensesToolbarTitle, maxLines = 1, overflow = Ellipsis) },
         actions = {

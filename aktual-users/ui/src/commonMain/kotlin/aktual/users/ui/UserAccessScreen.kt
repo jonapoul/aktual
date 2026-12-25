@@ -145,6 +145,7 @@ private fun UserAccessScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, listState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(AccessNavBack) }) },
         title = { Text(text = Strings.userAccessTitle) },
         actions = {

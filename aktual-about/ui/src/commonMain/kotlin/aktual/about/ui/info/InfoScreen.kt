@@ -151,6 +151,7 @@ private fun InfoTopBar(
 ) {
   AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, scrollState),
+    scrollBehavior = hazeState.scrollBehavior,
     navigationIcon = { NavBackIconButton { onAction(NavBack) } },
     title = {
       Text(text = Strings.commonAbout, maxLines = 1, overflow = Ellipsis)

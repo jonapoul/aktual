@@ -3,12 +3,14 @@ package aktual.core.ui
 import aktual.budget.model.BarEffect
 import aktual.budget.model.BarGlassStyle
 import aktual.core.ui.AktualTheme.colors
+import aktual.core.ui.CollapsingTopBarBehavior.Content
 import aktual.theme.BottomBarThemeAttrs
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
@@ -86,11 +89,18 @@ fun Modifier.hazedBottomBar(
 fun rememberHazedTopBarState(): HazedTopBarState {
   val hazeState = rememberHazeState()
   val effect = LocalHazeConfig.current.appBarEffect
-  return remember(hazeState, effect) { HazedTopBarState(hazeState, effect) }
+  val scrollBehavior = rememberCollapsingTopBarBehavior()
+  return remember(hazeState, effect, scrollBehavior) {
+    HazedTopBarState(hazeState, effect, scrollBehavior)
+  }
 }
 
 @Stable
-data class HazedTopBarState(val hazeState: HazeState, val effect: BarEffect) {
+data class HazedTopBarState(
+  val hazeState: HazeState,
+  val effect: BarEffect,
+  val scrollBehavior: CollapsingTopBarBehavior? = null,
+) {
   val enabled: Boolean
     get() = effect != None
 }
@@ -99,13 +109,24 @@ data class HazedTopBarState(val hazeState: HazeState, val effect: BarEffect) {
  * Variant that scales the effect with the scroll position. Intensity ramps from fully transparent
  * to fully applied as [scrollOffset] (in pixels) grows from zero to the top bar's own measured
  * height, which is captured from the bar's layout pass.
+ *
+ * In short windows the bar also hides while [scrollable] scrolls down, if it's passed the state's
+ * [HazedTopBarState.scrollBehavior]. It stays on screen while [scrollable] returns null.
+ * [movesWithBar] is whether resizing the bar moves the content, which isn't the case for reversed
+ * lists or once the space for the bar has scrolled out of view.
  */
 @Composable
 fun Modifier.hazedTopBar(
   state: HazedTopBarState,
   scrollOffset: () -> Float,
   config: HazeConfig = LocalHazeConfig.current,
+  movesWithBar: () -> Boolean = { true },
+  scrollable: () -> ScrollableState? = { null },
 ): Modifier {
+  state.scrollBehavior?.let { behavior ->
+    CollapsingTopBarEffect(behavior, Content(scrollable, scrollOffset, movesWithBar))
+  }
+
   if (!state.enabled) return this
 
   var barHeightPx by remember { mutableIntStateOf(0) }
@@ -148,14 +169,26 @@ fun Modifier.hazedTopBar(
   state: HazedTopBarState,
   listState: LazyListState,
   config: HazeConfig = LocalHazeConfig.current,
-): Modifier = hazedTopBar(state, scrollOffset = { listState.topBarHazeOffset() }, config = config)
+): Modifier =
+  hazedTopBar(
+    state = state,
+    scrollOffset = { listState.topBarHazeOffset() },
+    config = config,
+    scrollable = { listState },
+  )
 
 @Composable
 fun Modifier.hazedTopBar(
   state: HazedTopBarState,
   scrollState: ScrollState,
   config: HazeConfig = LocalHazeConfig.current,
-): Modifier = hazedTopBar(state, scrollOffset = { scrollState.value.toFloat() }, config = config)
+): Modifier =
+  hazedTopBar(
+    state = state,
+    scrollOffset = { scrollState.value.toFloat() },
+    config = config,
+    scrollable = { scrollState },
+  )
 
 // Pixels the list content has scrolled up behind the top bar. Once we're past the first item we're
 // definitely fully scrolled, so report a saturating value to hold the blur at max.
@@ -166,8 +199,11 @@ fun LazyListState.topBarHazeOffset(): Float =
 @ReadOnlyComposable
 fun Modifier.hazedTopBarContent(state: HazedTopBarState, innerPadding: PaddingValues): Modifier {
   val layoutDirection = LocalLayoutDirection.current
+  val behavior = state.scrollBehavior
+  val scrolling = if (behavior == null) this else nestedScroll(behavior.nestedScrollConnection)
   return if (state.enabled) {
-    hazeSource(state.hazeState)
+    scrolling
+      .hazeSource(state.hazeState)
       .padding(
         PaddingValues(
           start = innerPadding.calculateStartPadding(layoutDirection),
@@ -176,7 +212,7 @@ fun Modifier.hazedTopBarContent(state: HazedTopBarState, innerPadding: PaddingVa
         ),
       )
   } else {
-    padding(innerPadding)
+    scrolling.padding(innerPadding)
   }
 }
 

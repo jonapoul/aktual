@@ -156,6 +156,7 @@ private fun CreateBudgetScaffold(
     topBar = {
       AktualTopAppBar(
         modifier = Modifier.hazedTopBar(hazeState, scrollState),
+        scrollBehavior = hazeState.scrollBehavior,
         navigationIcon = { NavBackIconButton(onClick = { onAction(NavigateBack) }) },
         title = { Text(Strings.budgetCreateTitle) },
       )
