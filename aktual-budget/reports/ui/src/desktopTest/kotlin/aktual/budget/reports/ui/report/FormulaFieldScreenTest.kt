@@ -6,6 +6,9 @@ import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.vm.FormulaData
 import aktual.budget.reports.vm.FormulaOutput
 import aktual.test.setPreviewContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -15,13 +18,16 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import kotlin.test.Test
 import kotlinx.collections.immutable.persistentListOf
 
 class FormulaFieldScreenTest {
   private val changes = mutableListOf<String>()
+  private val openedUrls = mutableListOf<String>()
   private var closed = false
 
   @Test
@@ -83,16 +89,38 @@ class FormulaFieldScreenTest {
     assertThat(changes.last()).isEqualTo("=SUM(\"groceries\")")
   }
 
+  @Test
+  fun `Docs open at the function reference and stay on the screen`() = runComposeUiTest {
+    // given
+    setScreen()
+
+    // when
+    onNodeWithTag(Tags.FormulaDocs).performClick()
+
+    // then
+    assertThat(openedUrls)
+      .containsExactly("https://actualbudget.org/docs/experimental/formulas#function-reference")
+    assertThat(closed).isFalse()
+  }
+
   private fun ComposeUiTest.setScreen(preview: FormulaData = PREVIEW_FORMULA_DATA) =
     setPreviewContent {
-      FormulaFieldScreen(
-        field = Formula,
-        initialText = INITIAL,
-        preview = preview,
-        queryNames = persistentListOf("groceries"),
-        onChange = { changes += it },
-        onClose = { closed = true },
-      )
+      val uriHandler =
+        object : UriHandler {
+          override fun openUri(uri: String) {
+            openedUrls += uri
+          }
+        }
+      CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+        FormulaFieldScreen(
+          field = Formula,
+          initialText = INITIAL,
+          preview = preview,
+          queryNames = persistentListOf("groceries"),
+          onChange = { changes += it },
+          onClose = { closed = true },
+        )
+      }
     }
 
   private companion object {
