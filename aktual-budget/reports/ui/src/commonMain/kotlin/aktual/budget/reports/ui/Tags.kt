@@ -8,6 +8,8 @@ internal object Tags {
   const val FormulaField = "FormulaField"
   const val FormulaResult = "FormulaResult"
   const val FormulaDocs = "FormulaDocs"
+  const val AllFunctions = "AllFunctions"
+  const val FunctionSearch = "FunctionSearch"
   const val FormulaDone = "FormulaDone"
   const val FontSizeField = "FontSizeField"
   const val ApplyFontSize = "ApplyFontSize"

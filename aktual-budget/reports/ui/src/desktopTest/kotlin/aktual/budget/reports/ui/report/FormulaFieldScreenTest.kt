@@ -90,6 +90,43 @@ class FormulaFieldScreenTest {
   }
 
   @Test
+  fun `Searching all functions inserts the picked one`() = runComposeUiTest {
+    // given
+    setScreen()
+    onNodeWithTag(Tags.FormulaField).performTextReplacement("=")
+    onNodeWithTag(Tags.AllFunctions).performScrollTo().performClick()
+
+    // when
+    onNodeWithTag(Tags.FunctionSearch).performTextReplacement("yearf")
+
+    // then
+    onNodeWithText("YEAR()").assertDoesNotExist()
+
+    // when
+    onNodeWithText("YEARFRAC()").performClick()
+    waitForIdle()
+    onNodeWithText("\"groceries\"").performScrollTo().performClick()
+
+    // then
+    waitForIdle()
+    onNodeWithTag(Tags.FunctionSearch).assertDoesNotExist()
+    assertThat(changes.last()).isEqualTo("=YEARFRAC(\"groceries\")")
+  }
+
+  @Test
+  fun `Searching for an unknown function finds nothing`() = runComposeUiTest {
+    // given
+    setScreen()
+    onNodeWithTag(Tags.AllFunctions).performScrollTo().performClick()
+
+    // when
+    onNodeWithTag(Tags.FunctionSearch).performTextReplacement("nope")
+
+    // then
+    onNodeWithText("No results").assertExists()
+  }
+
+  @Test
   fun `Docs open at the function reference and stay on the screen`() = runComposeUiTest {
     // given
     setScreen()
