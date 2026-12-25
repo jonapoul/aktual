@@ -23,8 +23,8 @@ import aktual.theme.Colors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -99,6 +99,8 @@ internal fun SortBar(
   sort: TransactionSort,
   onClickSort: () -> Unit,
   modifier: Modifier = Modifier,
+  // Opens from the sort button
+  menu: @Composable () -> Unit = {},
 ) =
   Row(
     modifier =
@@ -128,17 +130,19 @@ internal fun SortBar(
       }
     }
 
-    SortButton(sort, onClickSort)
+    Box {
+      SortButton(sort, onClickSort)
+      menu()
+    }
   }
 
 @Composable
-private fun RowScope.SortButton(sort: TransactionSort, onClick: () -> Unit) {
+private fun SortButton(sort: TransactionSort, onClick: () -> Unit) {
   // Stands out when the list isn't in its usual order
   val color = if (sort == Default) colors.tableHeaderText else colors.accentText
   Row(
     modifier =
       Modifier.fillMaxHeight()
-        .align(CenterVertically)
         .clickable(onClickLabel = Strings.commonSort, role = Button, onClick = onClick)
         .padding(horizontal = LocalLedgerDimens.current.rowEnd),
     verticalAlignment = CenterVertically,

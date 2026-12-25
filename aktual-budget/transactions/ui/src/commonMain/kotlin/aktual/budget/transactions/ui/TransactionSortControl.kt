@@ -4,20 +4,72 @@ import aktual.budget.model.SortDirection
 import aktual.budget.model.TransactionSort
 import aktual.budget.transactions.domain.TransactionSection
 import aktual.core.l10n.Strings
+import aktual.core.ui.AktualDropdownMenu
+import aktual.core.ui.AktualSelectableDropdownMenuItem
+import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.OnAction
 import aktual.core.ui.SortSheet
+import aktual.core.ui.isCompactWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
+private val MenuWidth = 200.dp
+
+// The pinned bar with its options: a sheet on a phone, or a menu where there's room to keep the
+// list
+// in view
 @Composable
-internal fun TransactionSortSheet(
+internal fun SortControl(
+  section: SectionSummary?,
   sort: TransactionSort,
   fields: ImmutableList<TransactionSort.Field>,
   listState: LazyListState,
   onAction: OnAction<Action>,
+) {
+  var isOpen by remember { mutableStateOf(false) }
+  val isCompact = isCompactWidth()
+  val onChange = { newSort: TransactionSort ->
+    // Otherwise the list follows its top row to wherever that lands in the new order
+    listState.requestScrollToItem(0)
+    onAction(Action.SetSort(newSort))
+  }
+
+  SortBar(
+    summary = section,
+    sort = sort,
+    onClickSort = { isOpen = true },
+    menu = {
+      TransactionSortMenu(
+        isOpen = isOpen && !isCompact,
+        sort = sort,
+        fields = fields,
+        onChange = onChange,
+        onDismiss = { isOpen = false },
+      )
+    },
+  )
+
+  if (isOpen && isCompact) {
+    TransactionSortSheet(sort, fields, onChange, onDismiss = { isOpen = false })
+  }
+}
+
+@Composable
+private fun TransactionSortSheet(
+  sort: TransactionSort,
+  fields: ImmutableList<TransactionSort.Field>,
+  onChange: (TransactionSort) -> Unit,
   onDismiss: () -> Unit,
 ) =
   SortSheet(
@@ -25,15 +77,45 @@ internal fun TransactionSortSheet(
     field = sort.field,
     direction = sort.direction,
     fieldLabel = { it.label() },
-    onChange = { field, direction ->
-      // Otherwise the list follows its top row to wherever that lands in the new order
-      listState.requestScrollToItem(0)
-      onAction(Action.SetSort(sort.with(field, direction)))
-    },
+    onChange = { field, direction -> onChange(sort.with(field, direction)) },
     onDismiss = onDismiss,
     directions = remember(sort.field) { sort.field.directions() },
     directionLabel = { sort.field.directionLabel(it) },
   )
+
+// Stays open like the sheet, so a field and its direction can be picked together
+@Composable
+private fun TransactionSortMenu(
+  isOpen: Boolean,
+  sort: TransactionSort,
+  fields: ImmutableList<TransactionSort.Field>,
+  onChange: (TransactionSort) -> Unit,
+  onDismiss: () -> Unit,
+) =
+  AktualDropdownMenu(
+    // Fixed, so it doesn't move as the direction labels change with the field
+    modifier = Modifier.width(MenuWidth),
+    expanded = isOpen,
+    onDismissRequest = onDismiss,
+  ) {
+    fields.fastForEach { field ->
+      AktualSelectableDropdownMenuItem(
+        isSelected = field == sort.field,
+        text = field.label(),
+        onClick = { onChange(sort.with(field, sort.direction)) },
+      )
+    }
+
+    HorizontalDivider(color = colors.menuBorder)
+
+    sort.field.directions().fastForEach { direction ->
+      AktualSelectableDropdownMenuItem(
+        isSelected = direction == sort.direction,
+        text = sort.field.directionLabel(direction),
+        onClick = { onChange(sort.with(sort.field, direction)) },
+      )
+    }
+  }
 
 // A newly picked field starts in its own usual direction, not the last field's
 private fun TransactionSort.with(field: TransactionSort.Field, direction: SortDirection) =
