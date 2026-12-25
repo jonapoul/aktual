@@ -12,6 +12,7 @@ import aktual.test.setPreviewContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import kotlin.test.Test
@@ -34,7 +36,19 @@ class TransactionSortTest {
   private var sort by mutableStateOf(TransactionSort.Default)
 
   @Test
-  fun `A picked field starts in its own direction`() = runComposeUiTest {
+  fun `A phone picks the order in a sheet`() =
+    runSkikoComposeUiTest(size = Size(width = 400f, height = 1200f)) {
+      pickPayeeThenDescending(sheetTitles = 1)
+    }
+
+  @Test
+  fun `Wider windows pick the order in a menu`() =
+    runSkikoComposeUiTest(size = Size(width = 700f, height = 1200f)) {
+      pickPayeeThenDescending(sheetTitles = 0)
+    }
+
+  // A newly picked field starts in its own direction
+  private fun ComposeUiTest.pickPayeeThenDescending(sheetTitles: Int) {
     // given
     setScaffold(PREVIEW_TRANSACTIONS)
     onNodeWithText("2025").assertExists()
@@ -43,6 +57,7 @@ class TransactionSortTest {
     onNodeWithText("Newest first").performClick()
     waitForIdle()
     onNodeWithText("Oldest first").assertExists()
+    onAllNodesWithText("Sort by").assertCountEquals(sheetTitles)
     pick("Payee")
 
     // then

@@ -520,27 +520,6 @@ private fun ListBalance(balance: Amount?, clearedBalances: ClearedBalances?) {
 }
 
 @Composable
-private fun SortControl(
-  section: SectionSummary?,
-  sort: TransactionSort,
-  fields: ImmutableList<TransactionSort.Field>,
-  listState: LazyListState,
-  onAction: OnAction<Action>,
-) {
-  var showSheet by remember { mutableStateOf(false) }
-  SortBar(section, sort, onClickSort = { showSheet = true })
-  if (showSheet) {
-    TransactionSortSheet(
-      sort = sort,
-      fields = fields,
-      listState = listState,
-      onAction = onAction,
-      onDismiss = { showSheet = false },
-    )
-  }
-}
-
-@Composable
 private fun AnimatedFilterChips(
   search: TransactionSearch,
   isSearching: Boolean,
