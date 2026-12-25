@@ -1,5 +1,6 @@
 package aktual.budget.transactions.vm
 
+import aktual.budget.accounts.domain.AccountWriter
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.PayeeDao
@@ -15,6 +16,7 @@ import dev.zacsweers.metro.ContributesTo
 @ContributesTo(BudgetScope::class)
 internal interface TestBudgetAccessors {
   val accounts: AccountDao
+  val accountWriter: AccountWriter
   val transactions: TransactionDao
   val payees: PayeeDao
   val categories: CategoryDao

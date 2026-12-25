@@ -10,6 +10,9 @@ import aktual.core.icons.DotsHorizontalTriple
 import aktual.core.icons.Pencil1
 import aktual.core.icons.Trash
 import aktual.core.icons.Tuning
+import aktual.core.icons.material.Archive
+import aktual.core.icons.material.MaterialIcons
+import aktual.core.icons.material.Undo
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualDropdownMenu
@@ -130,6 +133,7 @@ private fun TransactionsActions(
   if (loadedAccount is SpecificAccount) {
     TransactionsMenu(
       accountId = loadedAccount.account.id,
+      isClosed = loadedAccount.account.closed == true,
       reconcileStart = reconcileStart,
       onAction = onAction,
     )
@@ -139,6 +143,7 @@ private fun TransactionsActions(
 @Composable
 private fun TransactionsMenu(
   accountId: AccountId,
+  isClosed: Boolean,
   reconcileStart: ReconcileStart?,
   onAction: OnAction<Action>,
   modifier: Modifier = Modifier,
@@ -173,14 +178,35 @@ private fun TransactionsMenu(
           onAction(Action.EditAccount(accountId))
         },
       )
-      AktualDropdownMenuItem(
-        text = Strings.commonDeleteAccount,
-        leadingIcon = AktualIcons.Trash,
-        onClick = {
-          expanded = false
-          confirmDelete = true
-        },
-      )
+      if (isClosed) {
+        AktualDropdownMenuItem(
+          text = Strings.transactionsReopenAccount,
+          leadingIcon = MaterialIcons.Undo,
+          onClick = {
+            expanded = false
+            onAction(ReopenAccount)
+          },
+        )
+        AktualDropdownMenuItem(
+          text = Strings.commonDeleteAccount,
+          leadingIcon = AktualIcons.Trash,
+          color = colors.errorText,
+          onClick = {
+            expanded = false
+            confirmDelete = true
+          },
+        )
+      } else {
+        // Its sheet offers deleting instead
+        AktualDropdownMenuItem(
+          text = Strings.commonCloseAccount,
+          leadingIcon = MaterialIcons.Archive,
+          onClick = {
+            expanded = false
+            onAction(Action.CloseAccount(accountId))
+          },
+        )
+      }
     }
   }
 
@@ -244,6 +270,7 @@ private class TransactionsTitleBarProvider :
     "Uncategorised" to Uncategorised,
     "Loading" to Loading,
     "Account" to LoadedAccount.SpecificAccount(PREVIEW_ACCOUNT),
+    "Closed account" to LoadedAccount.SpecificAccount(PREVIEW_ACCOUNT.copy(closed = true)),
     "Group" to LoadedAccount.Group(OnBudget),
     "Tag" to LoadedAccount.SpecificTag("groceries"),
     "Category" to LoadedAccount.SpecificCategory("Groceries", PREVIEW_MONTH),

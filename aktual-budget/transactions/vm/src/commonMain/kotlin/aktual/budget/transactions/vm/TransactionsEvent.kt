@@ -1,5 +1,6 @@
 package aktual.budget.transactions.vm
 
+import aktual.budget.accounts.domain.AccountUndo
 import aktual.budget.transactions.domain.TransactionUndo
 import androidx.compose.runtime.Immutable
 import kotlin.jvm.JvmInline
@@ -12,6 +13,11 @@ sealed interface TransactionsEvent {
   data object AccountDeletedBankLoginKept : TransactionsEvent
 
   data object DeleteAccountFailed : TransactionsEvent
+
+  data class AccountReopened(val name: String, val undo: AccountUndo) : TransactionsEvent
+
+  // Couldn't reopen the account, or undo closing or reopening it
+  data object AccountChangeFailed : TransactionsEvent
 
   @JvmInline value class TransactionDeleted(val undo: TransactionUndo) : TransactionsEvent
 

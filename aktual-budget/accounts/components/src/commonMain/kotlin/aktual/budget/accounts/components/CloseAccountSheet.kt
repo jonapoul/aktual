@@ -1,11 +1,10 @@
-package aktual.budget.accounts.ui.manage
+package aktual.budget.accounts.components
 
-import aktual.budget.accounts.components.ErrorText
-import aktual.budget.accounts.components.FieldLabel
 import aktual.budget.accounts.vm.close.CategoryChoice
 import aktual.budget.accounts.vm.close.CategoryChoiceGroup
 import aktual.budget.accounts.vm.close.CloseAccountEvent
 import aktual.budget.accounts.vm.close.CloseAccountState
+import aktual.budget.accounts.vm.close.CloseAccountViewModel
 import aktual.budget.accounts.vm.close.Failure
 import aktual.budget.accounts.vm.close.Loading
 import aktual.budget.accounts.vm.close.Ready
@@ -42,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -49,15 +49,20 @@ import kotlinx.collections.immutable.toImmutableList
 // Closing offers deleting instead, as a page of its own. Opens straight on that one when
 // isDeleteOnly
 @Composable
-internal fun CloseAccountSheet(
+fun CloseAccountSheet(
   id: AccountId,
-  isDeleteOnly: Boolean,
   onDismiss: () -> Unit,
   onClose: (CloseAccountEvent.Closed) -> Unit,
   onDelete: (CloseAccountEvent.Deleted) -> Unit,
-  whileLoading: @Composable () -> Unit,
+  isDeleteOnly: Boolean = false,
+  whileLoading: @Composable () -> Unit = {},
 ) {
-  val viewModel = closeAccountViewModel(id)
+  val viewModel =
+    assistedMetroViewModel<CloseAccountViewModel, CloseAccountViewModel.Factory>(
+      viewModelStoreOwner = rememberSheetViewModelStoreOwner(),
+    ) {
+      create(id)
+    }
   val state by viewModel.state.collectAsStateWithLifecycle()
   val latestOnClose by rememberUpdatedState(onClose)
   val latestOnDelete by rememberUpdatedState(onDelete)
@@ -144,7 +149,7 @@ private fun CloseAccountContent(
           if (ready?.case == NoTransactions) {
             Strings.commonDeleteAccount
           } else {
-            Strings.accountsCloseConfirm
+            Strings.commonCloseAccount
           },
         isLoading = ready?.isWorking == true,
         isEnabled = ready?.canClose == true,
