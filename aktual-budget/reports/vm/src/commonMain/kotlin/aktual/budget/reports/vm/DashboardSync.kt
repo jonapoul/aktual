@@ -64,13 +64,6 @@ internal class DashboardSync(
       "fontSizeMode" to DbJson.encodeToJsonElement(SummaryFontSizeMode.serializer(), mode),
     )
 
-  suspend fun setWidgetText(id: WidgetId, content: String, align: TextAlign) =
-    patchMeta(
-      id,
-      CONTENT to JsonPrimitive(content),
-      "text_align" to DbJson.encodeToJsonElement(TextAlign.serializer(), align),
-    )
-
   suspend fun setFormula(id: WidgetId, edits: FormulaEdits) =
     patchMeta(
       id,

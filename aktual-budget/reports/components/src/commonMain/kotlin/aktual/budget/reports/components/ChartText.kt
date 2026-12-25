@@ -2,11 +2,7 @@ package aktual.budget.reports.components
 
 import aktual.budget.reports.vm.TextAlign
 import aktual.budget.reports.vm.TextData
-import aktual.core.icons.AktualIcons
-import aktual.core.icons.Check
-import aktual.core.icons.Pencil1
 import aktual.core.l10n.Strings
-import aktual.core.ui.AktualButton
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.CardShape
@@ -20,7 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,20 +24,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
@@ -55,6 +53,8 @@ import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.MarkdownTypography
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun TextChart(
@@ -62,72 +62,80 @@ internal fun TextChart(
   onAction: OnAction<ChartAction>,
   modifier: Modifier = Modifier,
 ) {
-  val compact = LocalCompactChart.current
+  if (LocalCompactChart.current) {
+    if (data.content.isBlank()) EmptyText(modifier) else CompactMarkdown(data, modifier)
+  } else {
+    EditableText(data, onAction, modifier)
+  }
+}
+
+@Composable
+private fun EditableText(
+  data: TextData,
+  onAction: OnAction<ChartAction>,
+  modifier: Modifier = Modifier,
+) {
+  val state =
+    rememberEditorState(
+      content = data.content,
+      onChange = { onAction(ChartAction.SetText(it)) },
+    )
+  var mode by rememberSaveable { mutableStateOf(EditorMode.Write) }
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.Large)) {
-    var isEditing by rememberSaveable { mutableStateOf(false) }
-    val editState =
-      rememberSaveable(data, saver = TextFieldState.Saver) { TextFieldState(data.content) }
-    var editAlign by rememberSaveable(data) { mutableStateOf(data.align) }
-    var editorMode by rememberSaveable { mutableStateOf(EditorMode.Write) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val hasChanges =
-      isEditing && (editState.text.toString() != data.content || editAlign != data.align)
-
-    if (!compact) {
-      SideEffect(hasChanges) { onAction(ChartAction.SetUnsavedText(hasChanges)) }
-    }
-
-    if (isEditing) {
-      TextEditorToolbar(
-        mode = editorMode,
-        onMode = { editorMode = it },
-        align = editAlign,
-        onAlign = { editAlign = it },
-        onFormat = { editState.applyFormat(it) },
-      )
-    }
-
+    TextEditorToolbar(
+      mode = mode,
+      onMode = { mode = it },
+      align = data.align,
+      onAlign = { onAction(ChartAction.SetTextAlign(it)) },
+      onFormat = { state.applyFormat(it) },
+    )
     Box(modifier = Modifier.weight(1f)) {
-      when {
-        isEditing && editorMode == Rendered -> RenderedEditorText(editState, editAlign)
-        isEditing -> TextEditor(editState)
-        data.content.isBlank() -> EmptyText()
-        compact -> CompactMarkdown(data)
-        else -> FullMarkdown(data)
+      when (mode) {
+        Write -> TextEditor(state)
+        Rendered -> RenderedEditorText(state, data.align)
       }
     }
-
-    // No editing in compact mode
-    if (compact) return
-
-    TextChartButtons(
-      isEditing = isEditing,
-      hasChanges = hasChanges,
-      onEdit = {
-        editState.setTextAndPlaceCursorAtEnd(data.content)
-        editAlign = data.align
-        editorMode = Write
-        isEditing = true
-      },
-      onCancel = {
-        keyboard?.hide()
-        editState.setTextAndPlaceCursorAtEnd(data.content)
-        editAlign = data.align
-        isEditing = false
-      },
-      onSave = {
-        keyboard?.hide()
-        onAction(ChartAction.SaveText(editState.text.toString(), editAlign))
-        isEditing = false
-      },
-    )
   }
+}
+
+// Sends typed text to [onChange], and follows [content] when it changes for another reason, like
+// reverting or a sync. Typed text comes back through [content] a moment later, when the field may
+// already have moved on, so those changes are ignored
+@Composable
+private fun rememberEditorState(content: String, onChange: (String) -> Unit): TextFieldState {
+  val state = rememberTextFieldState(content)
+  val currentContent by rememberUpdatedState(content)
+  val currentOnChange by rememberUpdatedState(onChange)
+  LaunchedEffect(state) {
+    val sent = mutableListOf<String>()
+    launch {
+      snapshotFlow { state.text.toString() }
+        .collect { text ->
+          if (text != currentContent || sent.isNotEmpty()) {
+            sent += text
+            currentOnChange(text)
+          }
+        }
+    }
+    snapshotFlow { currentContent }
+      .drop(1)
+      .collect { latest ->
+        val index = sent.lastIndexOf(latest)
+        if (index >= 0) {
+          sent.subList(0, index + 1).clear()
+        } else {
+          sent.clear()
+          if (latest != state.text.toString()) state.setTextAndPlaceCursorAtEnd(latest)
+        }
+      }
+  }
+  return state
 }
 
 @Composable
 private fun TextEditor(state: TextFieldState, modifier: Modifier = Modifier) =
   AktualTextField(
-    modifier = modifier.fillMaxSize(),
+    modifier = modifier.fillMaxSize().testTag(ChartTags.TextEditor),
     state = state,
     placeholderText = Strings.reportsTextPlaceholder,
     keyboardOptions =
@@ -189,56 +197,6 @@ private fun FullMarkdown(data: TextData, modifier: Modifier = Modifier) =
     typography = textChartMarkdownTypography(data.align),
     components = alignedMarkdownComponents(data.align),
   )
-
-@Composable
-private fun TextChartButtons(
-  isEditing: Boolean,
-  hasChanges: Boolean,
-  onEdit: () -> Unit,
-  onCancel: () -> Unit,
-  onSave: () -> Unit,
-  modifier: Modifier = Modifier,
-) =
-  Row(
-    modifier = modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(Dimens.Large),
-  ) {
-    if (isEditing) {
-      if (hasChanges) {
-        AktualButton(
-          modifier = Modifier.weight(1f),
-          text = Strings.commonDiscard,
-          kind = Destructive,
-          variant = Secondary,
-          onClick = onCancel,
-        )
-      } else {
-        AktualButton(
-          modifier = Modifier.weight(1f),
-          text = Strings.commonCancel,
-          variant = Secondary,
-          onClick = onCancel,
-        )
-      }
-
-      AktualButton(
-        kind = Primary,
-        modifier = Modifier.weight(1f),
-        text = Strings.commonSave,
-        isEnabled = hasChanges,
-        icon = AktualIcons.Check,
-        onClick = onSave,
-      )
-    } else {
-      AktualButton(
-        kind = Primary,
-        modifier = Modifier.fillMaxWidth(),
-        text = Strings.reportsTextEdit,
-        icon = AktualIcons.Pencil1,
-        onClick = onEdit,
-      )
-    }
-  }
 
 private val FadeHeight = 40.dp
 

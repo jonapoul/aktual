@@ -6,4 +6,5 @@ object ChartTags {
   const val ChartInfo = "ChartInfo"
   const val ChartInfoSheet = "ChartInfoSheet"
   const val ChartSettings = "ChartSettings"
+  const val TextEditor = "TextEditor"
 }

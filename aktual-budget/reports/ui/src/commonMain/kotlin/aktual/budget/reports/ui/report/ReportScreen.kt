@@ -83,10 +83,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -105,12 +105,11 @@ fun ReportScreen(
   val state by viewModel.state.collectAsStateWithLifecycle()
   if (showOwnScreen(state, id, back, toTransactions)) return
 
-  var hasUnsavedText by rememberSaveable { mutableStateOf(false) }
   var showDiscardDialog by remember { mutableStateOf(false) }
   val calendarDrilldown = rememberCalendarDrilldown(toTransactions)
 
   val loaded = state as? Loaded
-  BackHandler(enabled = hasUnsavedText || loaded?.hasChanges == true) { showDiscardDialog = true }
+  BackHandler(enabled = loaded?.hasChanges == true) { showDiscardDialog = true }
 
   // Only the settings sheets pick from it
   val editorData =
@@ -126,15 +125,13 @@ fun ReportScreen(
     onAction = { action ->
       @Suppress("ElseCaseInsteadOfExhaustiveWhen")
       when (action) {
-        NavBack ->
-          if (hasUnsavedText || viewModel.hasUnsavedChanges()) showDiscardDialog = true else back()
+        NavBack -> if (viewModel.hasUnsavedChanges()) showDiscardDialog = true else back()
         is Rename -> viewModel.rename(action.name)
         is EditSettings -> viewModel.edit(action.transform)
         SaveSettings -> viewModel.save()
         RevertSettings -> viewModel.discard()
         is Chart ->
           when (val chart = action.action) {
-            is SetUnsavedText -> hasUnsavedText = chart.hasUnsavedText
             is ClickCalendarDay -> calendarDrilldown(chart)
             is EditSchedule -> toEditSchedule(chart.id)
             else -> viewModel.onChartAction(chart)
@@ -146,12 +143,7 @@ fun ReportScreen(
 
   if (showDiscardDialog) {
     DiscardChangesDialog(
-      message =
-        if (hasUnsavedText) {
-          Strings.reportsTextDiscardMessage
-        } else {
-          Strings.reportsCustomEditorDiscardMessage
-        },
+      message = Strings.reportsCustomEditorDiscardMessage,
       onDiscard = {
         showDiscardDialog = false
         viewModel.discard()
@@ -164,10 +156,10 @@ fun ReportScreen(
 
 private fun ReportViewModel.onChartAction(action: ChartAction) =
   when (action) {
-    is SaveText -> saveText(action.content, action.align)
+    is SetText -> setText(action.content)
+    is SetTextAlign -> setTextAlign(action.align)
     is SetSummaryType -> editSummary { it.withSummaryType(action.type) }
     is SetAllTimeDivisor -> editSummary { it.withAllTimeDivisor(action.allTime) }
-    is SetUnsavedText,
     is ClickCalendarDay,
     is EditSchedule,
     is DrillDown -> Unit
@@ -233,6 +225,7 @@ internal fun ReportScaffold(
   var showInfo by remember { mutableStateOf(false) }
   var showSettings by remember { mutableStateOf(false) }
   val hazeState = rememberHazedTopBarState()
+  val keyboard = LocalSoftwareKeyboardController.current
 
   if (showInfo) {
     ChartInfoSheet(info = info, onDismiss = { showInfo = false })
@@ -272,6 +265,7 @@ internal fun ReportScaffold(
         zoom = zoom,
         onSave = {
           showSettings = false
+          keyboard?.hide()
           onAction(SaveSettings)
         },
         onAction = onAction,

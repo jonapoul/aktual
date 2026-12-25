@@ -8,6 +8,7 @@ import aktual.budget.reports.vm.ChartDataLoader
 import aktual.budget.reports.vm.CustomReportMeta
 import aktual.budget.reports.vm.DashboardSync
 import aktual.budget.reports.vm.FormulaReportMeta
+import aktual.budget.reports.vm.MarkdownReportMeta
 import aktual.budget.reports.vm.MonteCarloReportMeta
 import aktual.budget.reports.vm.QueryEditorData
 import aktual.budget.reports.vm.QueryEditorDataLoader
@@ -82,8 +83,7 @@ internal constructor(
       .distinctUntilChanged()
       .stateIn(viewModelScope, Eagerly, Loading)
 
-  private val edits =
-    MutableStateFlow<PersistentList<(ReportMeta) -> ReportMeta>>(persistentListOf())
+  private val edits = MutableStateFlow<PersistentList<Edit>>(persistentListOf())
 
   // Updates straight away, so the settings show each edit while the chart catches up
   private val draft: StateFlow<ReportMeta?> =
@@ -125,7 +125,29 @@ internal constructor(
 
   // Applied on top of the edits so far, so edits made in quick succession don't overwrite each
   // other
-  fun edit(transform: (ReportMeta) -> ReportMeta) = edits.update { it.adding(transform) }
+  fun edit(transform: (ReportMeta) -> ReportMeta) = edit(Edit(transform))
+
+  fun setText(content: String) =
+    edit(Edit(TextContent) { if (it is MarkdownReportMeta) it.copy(content = content) else it })
+
+  // Left is the default, so picking it doesn't count as a change to a text that has none stored
+  fun setTextAlign(align: TextAlign) = edit(Edit(Alignment) { it.withTextAlign(align) })
+
+  private fun ReportMeta.withTextAlign(align: TextAlign): ReportMeta {
+    if (this !is MarkdownReportMeta) return this
+    val current = textAlign ?: Left
+    return if (align == current) this else copy(textAlign = align)
+  }
+
+  private fun edit(edit: Edit) {
+    val base = (saved.value as? Found)?.base
+    edits.update { edits ->
+      val kept = if (edit.key == null) edits else edits.removingAll { it.key == edit.key }
+      val updated = kept.adding(edit)
+      // Undone edits are dropped, so they can't undo a later synced change
+      if (base != null && updated.applyTo(base).isSameAs(base)) persistentListOf() else updated
+    }
+  }
 
   fun discard() = edits.update { persistentListOf() }
 
@@ -147,11 +169,6 @@ internal constructor(
   fun rename(name: String) {
     log.d { "Renaming report $id to $name" }
     viewModelScope.launch { sync.renameWidget(id, name) }
-  }
-
-  fun saveText(content: String, align: TextAlign) {
-    log.d { "Saving text for $id" }
-    viewModelScope.launch { sync.setWidgetText(id, content, align) }
   }
 
   private fun toReportState(saved: Saved, draft: ReportMeta?, data: ChartData?): ReportState =
@@ -183,8 +200,18 @@ internal constructor(
       else -> null
     }
 
-  private fun List<(ReportMeta) -> ReportMeta>.applyTo(meta: ReportMeta): ReportMeta =
-    fold(meta) { acc, edit -> edit(acc) }
+  private fun List<Edit>.applyTo(meta: ReportMeta): ReportMeta =
+    fold(meta) { acc, edit -> edit.transform(acc) }
+
+  // Replaces the last edit with the same [key], so typing doesn't keep an edit for every character
+  private data class Edit(val key: EditKey?, val transform: (ReportMeta) -> ReportMeta) {
+    constructor(transform: (ReportMeta) -> ReportMeta) : this(key = null, transform)
+  }
+
+  private enum class EditKey {
+    TextContent,
+    Alignment,
+  }
 
   private sealed interface Saved {
     data object Loading : Saved
