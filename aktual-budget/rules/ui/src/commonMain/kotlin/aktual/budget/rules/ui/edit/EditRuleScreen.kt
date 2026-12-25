@@ -260,18 +260,7 @@ private fun EditRuleScaffold(
         )
 
       when (state) {
-        is Failure ->
-          FailureScreen(
-            modifier = Modifier.hazedTopBarContent(hazeState, innerPadding),
-            title = Strings.commonError,
-            icon =
-              when (state) {
-                NotFound -> MaterialIcons.SearchOff
-                is OtherFailure -> AktualIcons.AlertTriangle
-              },
-            reason = state.reason,
-            action = null,
-          )
+        is Failure -> LoadFailure(state, contentModifier)
 
         Loading ->
           LoadingContent(contentModifier.limitContentWidth(ListMaxWidth).padding(contentPadding))
@@ -334,6 +323,20 @@ private fun EditRuleScaffold(
     )
   }
 }
+
+@Composable
+private fun LoadFailure(state: Failure, modifier: Modifier = Modifier) =
+  FailureScreen(
+    modifier = modifier,
+    title = Strings.commonError,
+    icon =
+      when (state) {
+        NotFound -> MaterialIcons.SearchOff
+        is OtherFailure -> AktualIcons.AlertTriangle
+      },
+    reason = state.reason,
+    action = null,
+  )
 
 @Composable
 private fun EditRuleTopBar(

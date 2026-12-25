@@ -21,7 +21,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 
-class CollapsingTopBarTest {
+class CollapsingTopBarBehaviorTest {
   private val listState = LazyListState()
 
   @Test
@@ -91,6 +91,25 @@ class CollapsingTopBarTest {
   }
 
   @Test
+  fun `Hides over a reversed list and comes back at its top`() = runShort {
+    // given
+    setPreviewContent { ReversedScreen() }
+    runOnIdle { listState.requestScrollToItem(20) }
+
+    // when
+    drag(-200f)
+
+    // then
+    onNodeWithTag(BAR).assertHeightIsEqualTo(0.dp)
+
+    // when
+    runOnIdle { listState.requestScrollToItem(49) }
+
+    // then
+    onNodeWithTag(BAR).assertHeightIsEqualTo(ShortBar)
+  }
+
+  @Test
   fun `Stays in a tall window`() =
     runDesktopComposeUiTest(width = 800, height = 1000) {
       // given
@@ -138,6 +157,36 @@ class CollapsingTopBarTest {
         ) {
           items(rows) { Text("Row $it", Modifier.fillMaxWidth().height(50.dp)) }
         }
+      }
+    }
+  }
+
+  @Composable
+  private fun ReversedScreen() {
+    val hazeState = rememberHazedTopBarState()
+    Scaffold(
+      topBar = {
+        AktualTopAppBar(
+          modifier =
+            Modifier.testTag(BAR)
+              .hazedTopBar(
+                hazeState,
+                scrollOffset = { if (listState.canScrollForward) Float.MAX_VALUE else 0f },
+                isReversed = true,
+                scrollable = { listState },
+              ),
+          scrollBehavior = hazeState.scrollBehavior,
+          title = { Text("Title") },
+        )
+      },
+    ) { innerPadding ->
+      LazyColumn(
+        modifier = Modifier.hazedTopBarContent(hazeState, innerPadding).testTag(LIST).fillMaxSize(),
+        state = listState,
+        reverseLayout = true,
+        contentPadding = hazedTopBarContentPadding(hazeState, innerPadding),
+      ) {
+        items(50) { Text("Row $it", Modifier.fillMaxWidth().height(50.dp)) }
       }
     }
   }
