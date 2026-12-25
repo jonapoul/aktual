@@ -6,6 +6,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.TagId
 import aktual.budget.model.TransactionId
+import aktual.budget.model.TransactionSort
 import aktual.budget.model.TransactionsDensity
 import aktual.budget.transactions.domain.SavedFilter
 import aktual.budget.transactions.vm.AccountOption
@@ -31,6 +32,8 @@ internal sealed interface Action {
   data class SetExpandSplits(val enabled: Boolean) : ViewModelAction
 
   data class SetAccountOption(val option: AccountOption, val enabled: Boolean) : ViewModelAction
+
+  @JvmInline value class SetSort(val sort: TransactionSort) : ViewModelAction
 
   data class ToggleSplit(val id: TransactionId) : ViewModelAction
 
