@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.onAllNodesWithText
@@ -74,6 +75,33 @@ class TransactionSortTest {
         Action.SetSort(TransactionSort(Payee, Descending)),
       )
   }
+
+  @Test
+  fun `Picking a column sorts by it then turns it around`() =
+    runSkikoComposeUiTest(size = Size(width = 700f, height = 1200f)) {
+      // given
+      setScaffold(PREVIEW_TRANSACTIONS, density = Dense)
+
+      // when
+      onNodeWithText("Payee").performClick()
+      onNodeWithText("Payee").performClick()
+      onNodeWithText("Date").performClick()
+
+      // then
+      assertThat(actions)
+        .containsExactly(
+          Action.SetSort(TransactionSort(Payee, Ascending)),
+          Action.SetSort(TransactionSort(Payee, Descending)),
+          Action.SetSort(TransactionSort(Date, Descending)),
+        )
+    }
+
+  @Test
+  fun `Columns can't be picked on a phone`() =
+    runSkikoComposeUiTest(size = Size(width = 400f, height = 1200f)) {
+      setScaffold(PREVIEW_TRANSACTIONS, density = Dense)
+      onNodeWithText("Payee").assertHasNoClickAction()
+    }
 
   @Test
   fun `Sections after the first have a header`() = runComposeUiTest {

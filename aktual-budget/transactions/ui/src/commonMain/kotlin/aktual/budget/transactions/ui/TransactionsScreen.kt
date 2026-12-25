@@ -450,7 +450,7 @@ internal fun TransactionsScaffold(
               BalanceStrip(total, label = Strings.commonTotal)
             }
             reconciling?.let { ReconcilingBanner(it, onAction) }
-            if (density == Dense) LedgerHeader()
+            if (density == Dense) LedgerHeader(onSort = { changeSort(it, listState, onAction) })
             // Also there while loading, so the bar doesn't grow and push the rows down
             if (section != null || pagingItems.loadState.refresh is Loading) {
               SortControl(section, sort, sortFields, listState, onAction)
