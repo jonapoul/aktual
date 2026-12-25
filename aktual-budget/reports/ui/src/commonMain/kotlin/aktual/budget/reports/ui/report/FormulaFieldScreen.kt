@@ -8,8 +8,11 @@ import aktual.budget.reports.components.resolveColor
 import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.vm.FormulaData
 import aktual.budget.reports.vm.FormulaOutput
+import aktual.core.icons.AktualIcons
+import aktual.core.icons.Question
 import aktual.core.l10n.Strings
 import aktual.core.ui.AktualButton
+import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
@@ -59,6 +62,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -79,6 +83,7 @@ internal fun FormulaFieldScreen(
 ) {
   val initial = rememberSaveable { initialText }
   val text = rememberTextFieldState(initial)
+  val uriHandler = LocalUriHandler.current
   val currentOnChange by rememberUpdatedState(onChange)
   LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect { currentOnChange(it) } }
 
@@ -94,6 +99,7 @@ internal fun FormulaFieldScreen(
     preview = preview,
     queryNames = queryNames,
     onBack = cancel,
+    onOpenDocs = { uriHandler.openUri(DOCS_URL) },
     onDone = onClose,
   )
 }
@@ -105,6 +111,7 @@ private fun FormulaFieldScaffold(
   preview: FormulaData?,
   queryNames: ImmutableList<String>,
   onBack: () -> Unit,
+  onOpenDocs: () -> Unit,
   onDone: () -> Unit,
 ) {
   val hazeState = rememberHazedTopBarState()
@@ -118,6 +125,12 @@ private fun FormulaFieldScaffold(
         navigationIcon = { NavBackIconButton(onClick = onBack) },
         title = { Text(text = field.title()) },
         actions = {
+          AktualIconButton(
+            modifier = Modifier.testTag(Tags.FormulaDocs),
+            imageVector = AktualIcons.Question,
+            contentDescription = Strings.reportsFormulaEditorDocs,
+            onClick = onOpenDocs,
+          )
           AktualButton(
             kind = Primary,
             modifier = Modifier.padding(end = 8.dp).testTag(Tags.FormulaDone),
@@ -225,6 +238,9 @@ private fun Result(preview: FormulaData?) {
   }
 }
 
+private const val DOCS_URL =
+  "https://actualbudget.org/docs/experimental/formulas#function-reference"
+
 internal enum class FormulaField {
   Formula,
   ColorRule,
@@ -255,6 +271,7 @@ private fun PreviewFormulaFieldScaffold(
       preview = preview,
       queryNames = PREVIEW_FORMULA_META.queries.keys.toImmutableList(),
       onBack = {},
+      onOpenDocs = {},
       onDone = {},
     )
   }
