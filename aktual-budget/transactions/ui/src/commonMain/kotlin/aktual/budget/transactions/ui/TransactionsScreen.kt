@@ -87,6 +87,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.util.fastFirstOrNull
@@ -421,7 +422,7 @@ internal fun TransactionsScaffold(
       Scaffold(
         modifier = Modifier.imePadding(),
         topBar = {
-          Column(modifier = Modifier.onSizeChanged { topBarHeight = it.height }) {
+          Column(modifier = Modifier.onSizeChanged { topBarHeight = it.height }.blockClicks()) {
             TransactionsTitleBar(
               hazeState = hazeState,
               listState = listState,
@@ -503,6 +504,9 @@ internal fun TransactionsScaffold(
     )
   }
 }
+
+// An empty pointer input stops clicks reaching the transactions underneath
+private fun Modifier.blockClicks(): Modifier = pointerInput(Unit) {}
 
 @Composable
 private fun AnimatedFilterChips(
