@@ -26,10 +26,10 @@ import aktual.core.nav.ReportNavigator
 import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualFab
 import aktual.core.ui.AktualTopAppBar
-import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.DialogTextButton

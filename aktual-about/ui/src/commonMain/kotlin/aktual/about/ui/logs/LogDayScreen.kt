@@ -26,9 +26,9 @@ import aktual.core.ui.AktualTextField
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
 import aktual.core.ui.AktualTopAppBar
-import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.CardColumn
+import aktual.core.ui.CollapsingTopBarBehavior
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
 import aktual.core.ui.Dimens
