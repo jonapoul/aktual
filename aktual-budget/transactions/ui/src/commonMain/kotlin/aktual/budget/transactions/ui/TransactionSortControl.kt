@@ -27,8 +27,7 @@ import kotlinx.collections.immutable.persistentListOf
 private val MenuWidth = 200.dp
 
 // The pinned bar with its options: a sheet on a phone, or a menu where there's room to keep the
-// list
-// in view
+// list in view
 @Composable
 internal fun SortControl(
   section: SectionSummary?,
