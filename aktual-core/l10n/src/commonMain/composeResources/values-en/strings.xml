@@ -32,4 +32,5 @@
   <string name="payees_favorite">Favourite</string>
   <string name="payees_edit_favorite_help">Favourites are suggested first when picking a payee for a transaction.</string>
   <string name="payees_unfavorite">Unfavourite</string>
+  <string name="reports_formula_editor_functions_math">Maths</string>
 </resources>

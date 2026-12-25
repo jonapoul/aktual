@@ -10,7 +10,7 @@ class FormulaEvaluator internal constructor(private val functions: Map<String, F
     calendar: Calendar,
     data: FormulaDataSource,
     format: FormulaFormat = FormulaFormat(),
-  ) : this(builtInFunctions(calendar) + queryFunctions(data, calendar) + formatFunctions(format))
+  ) : this(functionsByCategory(calendar, data, format).values.reduce { all, some -> all + some })
 
   suspend fun evaluate(
     formula: String,
