@@ -21,7 +21,7 @@ sealed interface ChartAction {
 
   @JvmInline value class DrillDown(val drilldown: CustomDrilldown) : ChartAction
 
-  data class SaveText(val content: String, val align: TextAlign) : ChartAction
+  @JvmInline value class SetText(val content: String) : ChartAction
 
-  @JvmInline value class SetUnsavedText(val hasUnsavedText: Boolean) : ChartAction
+  @JvmInline value class SetTextAlign(val align: TextAlign) : ChartAction
 }

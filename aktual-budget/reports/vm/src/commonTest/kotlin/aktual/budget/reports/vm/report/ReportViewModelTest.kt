@@ -15,6 +15,7 @@ import aktual.budget.model.WidgetId
 import aktual.budget.model.WidgetType
 import aktual.budget.reports.vm.BudgetAnalysisReportMeta
 import aktual.budget.reports.vm.DashboardSync
+import aktual.budget.reports.vm.MarkdownReportMeta
 import aktual.budget.reports.vm.NetWorthData
 import aktual.budget.reports.vm.NetWorthMode
 import aktual.budget.reports.vm.NetWorthReportMeta
@@ -22,6 +23,7 @@ import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.budget.reports.vm.ReportMeta
 import aktual.budget.reports.vm.SummaryChartType
 import aktual.budget.reports.vm.SummaryReportMeta
+import aktual.budget.reports.vm.TextData
 import aktual.budget.reports.vm.TimeFrame
 import aktual.budget.reports.vm.chartDataLoader
 import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
@@ -201,6 +203,72 @@ class ReportViewModelTest {
       assertThat(viewModel.hasUnsavedChanges()).isFalse()
     }
 
+  @Test
+  fun `Saving text writes the content and alignment`() =
+    runReportTest(Markdown, TEXT_META) {
+      viewModel.state.test {
+        awaitLoaded { true }
+        viewModel.setText("n")
+        viewModel.setTextAlign(Right)
+        viewModel.setText("new")
+        val edited = awaitLoaded { it.data == TextData("new", Right) }
+        assertThat(edited.hasChanges).isTrue()
+
+        viewModel.save()
+
+        awaitLoaded { !it.hasChanges }
+        cancelAndIgnoreRemainingEvents()
+      }
+
+      assertThat(dao.meta(ID)).isEqualTo(json("""{"content": "new", "text_align": "right"}"""))
+    }
+
+  @Test
+  fun `Clearing text saves it as empty`() =
+    runReportTest(Markdown, TEXT_META) {
+      viewModel.state.test {
+        awaitLoaded { true }
+        viewModel.setText("")
+        awaitLoaded { it.hasChanges }
+
+        viewModel.save()
+
+        awaitLoaded { !it.hasChanges }
+        cancelAndIgnoreRemainingEvents()
+      }
+
+      assertThat(dao.meta(ID)).isEqualTo(json("""{"content": ""}"""))
+    }
+
+  @Test
+  fun `Picking the default alignment and undone typing leave no changes`() =
+    runReportTest(Markdown, TEXT_META) {
+      viewModel.state.test {
+        awaitLoaded { true }
+        viewModel.setTextAlign(Left)
+        viewModel.setText("oldx")
+        viewModel.setText("old")
+        cancelAndIgnoreRemainingEvents()
+      }
+
+      assertThat(viewModel.hasUnsavedChanges()).isFalse()
+    }
+
+  @Test
+  fun `Undone typing doesn't undo a synced change`() =
+    runReportTest(Markdown, TEXT_META) {
+      viewModel.state.test {
+        awaitLoaded { true }
+        viewModel.setText("oldx")
+        viewModel.setText("old")
+        sync.setMeta(ID, Markdown, MarkdownReportMeta("old"), MarkdownReportMeta("synced"))
+
+        val synced = awaitLoaded { it.data == TextData("synced") }
+        assertThat(synced.hasChanges).isFalse()
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
+
   private fun setSummaryType(type: SummaryChartType): (ReportMeta) -> ReportMeta = { meta ->
     (meta as SummaryReportMeta).withSummaryType(type)
   }
@@ -223,6 +291,7 @@ class ReportViewModelTest {
   private data class Harness(
     val viewModel: ReportViewModel,
     val dao: DashboardDao,
+    val sync: DashboardSync,
     val scope: TestScope,
   )
 
@@ -268,7 +337,7 @@ class ReportViewModelTest {
         budgetScope = BudgetCoroutineScope(scope),
         viewModelContext = scope.viewModelContext,
       )
-    Harness(viewModel, dao, scope).action()
+    Harness(viewModel, dao, sync, scope).action()
     scope.advanceUntilIdle()
   }
 
@@ -276,9 +345,12 @@ class ReportViewModelTest {
     val PAGE = DashboardPageId("page")
     val ID = WidgetId("net-worth")
     val META = Json.parseToJsonElement("""{"name": "Net worth", "mode": "trend"}""").jsonObject
+    val TEXT_META = json("""{"content": "old"}""")
     val ANALYSIS_META = Json.parseToJsonElement("""{"name": "Analysis"}""").jsonObject
     val SUMMARY_META =
       Json.parseToJsonElement("""{"name": "Summary", "content": "{\"type\": \"sum\"}"}""")
         .jsonObject
+
+    fun json(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
   }
 }

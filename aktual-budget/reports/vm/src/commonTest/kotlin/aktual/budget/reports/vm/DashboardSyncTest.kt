@@ -125,23 +125,6 @@ class DashboardSyncTest {
   }
 
   @Test
-  fun `Setting text keeps other values`() = runSyncTest { dao ->
-    dao.insert(
-      WIDGET,
-      page = PAGE_1,
-      type = Markdown,
-      x = 0,
-      y = 0,
-      meta = json("""{"content":"old","text_align":"center","extra":1}"""),
-    )
-
-    setWidgetText(WIDGET, "# New", Right)
-
-    val meta = dao.observeByPage(PAGE_1).first().single().meta
-    assertThat(meta).isEqualTo(json("""{"content":"# New","text_align":"right","extra":1}"""))
-  }
-
-  @Test
   fun `Setting meta writes only the changed settings`() = runSyncTest { dao ->
     // The interval was changed elsewhere since the report was loaded
     dao.insert(
