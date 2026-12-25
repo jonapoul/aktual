@@ -25,6 +25,7 @@ import aktual.core.ui.OnAction
 import aktual.core.ui.PortraitPreview
 import aktual.core.ui.PreviewWithColors
 import aktual.core.ui.SearchMessage
+import aktual.core.ui.blockClicks
 import aktual.core.ui.rememberHighlighted
 import aktual.core.ui.scrollbar
 import aktual.core.ui.searchResultCard
@@ -82,7 +83,7 @@ private fun ResultsList(
     results.groups.forEach { group ->
       stickyHeader(key = "page-${group.page.id.value}") {
         GroupHeader(
-          modifier = Modifier.animateItem(),
+          modifier = Modifier.animateItem().blockClicks(),
           page = group.page,
           count = group.items.size,
         )

@@ -56,6 +56,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.Snackbars
 import aktual.core.ui.TabletPreview
+import aktual.core.ui.blockClicks
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
@@ -429,7 +430,7 @@ internal fun TransactionsScaffold(
       Scaffold(
         modifier = Modifier.imePadding(),
         topBar = {
-          Column(modifier = Modifier.onSizeChanged { topBarHeight = it.height }) {
+          Column(modifier = Modifier.onSizeChanged { topBarHeight = it.height }.blockClicks()) {
             TransactionsTitleBar(
               hazeState = hazeState,
               listState = listState,

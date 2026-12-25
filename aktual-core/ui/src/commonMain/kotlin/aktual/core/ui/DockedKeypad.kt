@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -74,12 +73,7 @@ private fun DockedKeypadContent(
 ) =
   Column(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .background(colors.cardBackground)
-        // an empty pointer input stops clicks reaching the content underneath
-        .pointerInput(Unit) {}
-        .sideNavBarPadding(),
+      modifier.fillMaxWidth().background(colors.cardBackground).blockClicks().sideNavBarPadding(),
   ) {
     AmountKeypad(
       modifier = Modifier.fillMaxWidth().padding(DockedKeypadPadding),
