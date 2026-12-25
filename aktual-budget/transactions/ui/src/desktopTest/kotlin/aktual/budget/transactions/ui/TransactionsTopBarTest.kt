@@ -1,6 +1,7 @@
 package aktual.budget.transactions.ui
 
 import aktual.budget.model.TransactionId
+import aktual.budget.model.TransactionSort
 import aktual.budget.model.TransactionsDensity
 import aktual.test.setPreviewContent
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -10,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.v2.runComposeUiTest
 import assertk.assertThat
-import assertk.assertions.isEmpty
+import assertk.assertions.containsExactly
 import kotlin.test.Test
 import kotlinx.collections.immutable.toImmutableList
 
@@ -20,14 +21,18 @@ class TransactionsTopBarTest {
     clickHeader(Comfortable, header = "Balance")
 
   @Test
-  fun `Clicking the column headers doesn't open the transaction underneath`() =
-    clickHeader(Dense, header = "Payee")
+  fun `Clicking a column header only sorts and doesn't open the transaction underneath`() =
+    clickHeader(Dense, header = "Payee", Action.SetSort(TransactionSort(Payee, Ascending)))
 
   @Test
   fun `Clicking the year doesn't open the transaction underneath`() =
     clickHeader(Comfortable, header = "2025")
 
-  private fun clickHeader(density: TransactionsDensity, header: String) = runComposeUiTest {
+  private fun clickHeader(
+    density: TransactionsDensity,
+    header: String,
+    vararg expected: Action,
+  ) = runComposeUiTest {
     // given
     val actions = mutableListOf<Action>()
     val transactions =
@@ -49,6 +54,6 @@ class TransactionsTopBarTest {
     waitForIdle()
 
     // then
-    assertThat(actions).isEmpty()
+    assertThat(actions).containsExactly(*expected)
   }
 }
