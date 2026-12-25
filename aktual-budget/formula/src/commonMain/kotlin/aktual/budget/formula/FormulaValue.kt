@@ -84,6 +84,7 @@ enum class ErrorReason {
   NoValues,
   SelectorTooLarge,
   StartOutOfRange,
+  IndexOutOfRange,
   PatternNotFound,
   BadCriterion,
   ValueNotFound,

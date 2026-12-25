@@ -3,6 +3,7 @@
 package aktual.budget.formula
 
 import kotlin.math.floor
+import kotlin.math.truncate
 import kotlinx.datetime.LocalDate
 
 // Port of HyperFormula's defaultParseToDateTime and DateTimeHelper, with upstream Actual's date
@@ -24,7 +25,15 @@ private data class DateParts(val year: Int, val month: Int, val day: Int)
 
 private data class TimeParts(val hours: Double, val minutes: Double, val seconds: Double)
 
-internal fun dateStringToNumber(text: String): Double? {
+internal fun dateStringToNumber(text: String): Double? =
+  parseDateString(text)?.let { [days, time] -> (days ?: 0L) + time }
+
+// Whole days only, though times past midnight roll over. Text with no date is 0
+internal fun dateStringToDays(text: String): Double? =
+  parseDateString(text)?.let { [days, time] -> if (days == null) 0.0 else days + truncate(time) }
+
+// The date as a serial number, if there is one, and the time as a fraction of a day
+private fun parseDateString(text: String): Pair<Long?, Double>? {
   for (dateFormat in DATE_FORMATS) {
     for (timeFormat in TIME_FORMATS) {
       val [date, time] = parseSingleFormat(text, dateFormat, timeFormat) ?: continue
@@ -32,7 +41,7 @@ internal fun dateStringToNumber(text: String): Double? {
         LocalDate(it.year, it.month, it.day).toEpochDays() - EPOCH.toEpochDays()
       }
       val fraction = time?.let { ((it.seconds / 60 + it.minutes) / 60 + it.hours) / 24 }
-      return (days ?: 0L) + (fraction ?: 0.0)
+      return days to (fraction ?: 0.0)
     }
   }
   return null
