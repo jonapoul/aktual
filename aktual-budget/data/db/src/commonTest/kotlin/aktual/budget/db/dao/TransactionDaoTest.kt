@@ -22,6 +22,7 @@ import aktual.test.assertThatNextEmissionIsEqualTo
 import aktual.test.isEqualToMap
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.turbine.test
+import assertk.Assert
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
@@ -509,6 +510,32 @@ internal class TransactionDaoTest {
     }
 
   @Test
+  fun `List ids are the rows the paged lists show`() = runDaoTest { transactions ->
+    // given
+    insertAccounts(buildAccount(id = AccountId(DELETED_ACCOUNT), name = "Deleted"))
+    driver.run("UPDATE accounts SET tombstone = 1 WHERE id = '$DELETED_ACCOUNT'")
+    transactions.insert("t1", ON_1, CATEGORY, PAYEE, DATE)
+    transactions.insert("t2", DELETED_ACCOUNT, CATEGORY, PAYEE, DATE)
+    transactions.insert("p", ON_1, null, PAYEE, DATE, isParent = true)
+    transactions.insert("c1", ON_1, CATEGORY, PAYEE, DATE, parent = "p")
+    transactions.insert("locked", ON_1, CATEGORY, PAYEE, DATE)
+    driver.run("UPDATE transactions SET reconciled = 1 WHERE id = 'locked'")
+    val account = AccountId(ON_1)
+
+    // then
+    assertThat(transactions.getListIds())
+      .isSameRowsAs(transactions.getPaged(limit = 50, offset = 0))
+    assertThat(transactions.getListIds(group = OnBudget))
+      .isSameRowsAs(transactions.getByGroupPaged(OnBudget, limit = 50, offset = 0))
+    listOf(false, true).forEach { hide ->
+      assertThat(transactions.getListIds(account, hideReconciled = hide))
+        .isSameRowsAs(transactions.getByAccountPaged(account, 50, 0, hideReconciled = hide))
+    }
+    assertThat(transactions.getListIds(account, hideReconciled = true).map { it.toString() })
+      .containsExactlyInAnyOrder("t1", "p")
+  }
+
+  @Test
   fun `Notes lists of an account or group skip deleted accounts`() = runDaoTest { transactions ->
     // given
     insertAccounts(buildAccount(id = AccountId(DELETED_ACCOUNT), name = "Deleted"))
@@ -688,6 +715,11 @@ internal class TransactionDaoTest {
     }
     payeeMappingQueries.withoutResult { insert(id = PayeeId(id), targetId = PayeeId(id)) }
   }
+
+  private fun Assert<List<TransactionId>>.isSameRowsAs(page: TransactionPage) = transform {
+    it.toSet()
+  }
+    .isEqualTo(page.rows.map { it.id }.toSet())
 
   private companion object {
     val DATE = LocalDate(2026, 1, 1)

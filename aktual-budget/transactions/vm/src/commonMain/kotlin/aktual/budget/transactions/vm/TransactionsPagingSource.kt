@@ -6,9 +6,11 @@ import aktual.budget.db.dao.TransactionDao
 import aktual.budget.db.dao.TransactionRow
 import aktual.budget.model.TransactionId
 import aktual.budget.model.TransactionSearch
+import aktual.budget.model.TransactionSort
 import aktual.budget.model.TransactionsSpec
 import aktual.budget.transactions.domain.SearchMatches
 import aktual.budget.transactions.domain.TransactionMatcher
+import aktual.budget.transactions.domain.TransactionSorter
 import aktual.core.utils.runSuspendCatching
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
@@ -17,11 +19,13 @@ internal class TransactionsPagingSource(
   private val transactionDao: TransactionDao,
   tagsDao: TagsDao,
   matcher: TransactionMatcher,
+  private val sorter: TransactionSorter,
   private val spec: TransactionsSpec,
   // Only applies to a single account's list
   private val hideReconciled: Boolean = false,
   // An active search, see TransactionsSpec.activeSearch
   private val search: TransactionSearch? = null,
+  private val sort: TransactionSort = Default,
 ) : PagingSource<PageKey, Transaction>() {
   // A #tag match can't be expressed as a SQL offset query, so for tag-filtered specs we resolve the
   // full ordered id list once and page over it in memory. Cached for this source's lifetime - a new
@@ -35,7 +39,16 @@ internal class TransactionsPagingSource(
   // And for a searched account list, matched in memory too
   private var searchIds: SearchMatches? = null
 
+  // The whole list in any order but newest first, which pages straight from the database
+  private var sortedList: SortedList? = null
+
+  // How many rows an oldest first account list has, to page it backwards
+  private var rowCount: Int? = null
+
   private val matches = TransactionListMatches(transactionDao, tagsDao, matcher, spec)
+
+  // A whole account's list, which has a running balance in either date order
+  private val isWholeList = spec.isAccountList && search == null
 
   private val accountId = (spec.accountSpec as? SpecificAccount)?.id
 
@@ -56,67 +69,118 @@ internal class TransactionsPagingSource(
     val isPrepend = params is Prepend
     val start = if (isPrepend) (key - params.loadSize).coerceAtLeast(0) else key
     val size = if (isPrepend) key - start else params.loadSize
-    val offset = start.toLong()
-    val limit = size.toLong()
+    val [transactions, top] = loadRows(start, size, known)
 
-    val filtered = spec.filtered
-    val tagSpec = spec.tagSpec
-    var top: Long? = null
-    val transactions =
-      when {
-        // As category lists, a report's drilled down list has no balance and shows split parts
-        filtered != null -> {
-          val ids = filterIds ?: matches.filtered(filtered).also { filterIds = it }
-          transactionDao.getByIds(ids.page(offset, limit)).map {
-            it.toTransaction(balance = null)
-          }
-        }
-
-        // As tag lists, a search has no balance and shows splits with their matching parts
-        search != null -> {
-          val found = searchIds ?: matches.searched(search, hideReconciled).also { searchIds = it }
-          val rows = transactionDao.getByIds(found.ids.page(offset, limit))
-          val children = childrenOf(rows)
-          rows.map { row ->
-            row.toTransaction(
-              balance = null,
-              children = children[row.id].orEmpty(),
-              shownChildren = found.children.keys,
-            )
-          }
-        }
-
-        // A running balance means little over a subset of the account, so tag lists have none
-        tagSpec is SpecificTag -> {
-          val tagged = filteredIds ?: matches.tagged(tagSpec.id).also { filteredIds = it }
-          val rows = transactionDao.getByIds(tagged.ids.page(offset, limit))
-          val children = childrenOf(rows)
-          rows.map { row ->
-            row.toTransaction(
-              balance = null,
-              children = children[row.id].orEmpty(),
-              shownChildren = tagged.children.keys,
-            )
-          }
-        }
-
-        else -> {
-          val page = loadPage(limit, offset, known)
-          top = page.top
-          page.transactions
-        }
-      }
-
-    val bottom = top?.let { it - transactions.sumOf { row -> row.amount.toLong() } }
+    // The balances at the newest and oldest rows. An oldest first list has them the other way up
+    val newer = top?.let(KnownBalance::Below)
+    val older = top?.let {
+      KnownBalance.Top(it - transactions.sumOf { row -> row.amount.toLong() })
+    }
+    val isOldestFirst = sort.field == Date && sort.direction == Ascending
+    val above = if (isOldestFirst) older else newer
+    val below = if (isOldestFirst) newer else older
     return LoadResult.Page(
       data = transactions,
-      prevKey = if (start > 0) PageKey(start, top?.let(KnownBalance::Below)) else null,
-      nextKey =
-        if (transactions.size < size) {
-          null
+      prevKey = if (start > 0) PageKey(start, above) else null,
+      nextKey = if (transactions.size < size) null else PageKey(start + transactions.size, below),
+    )
+  }
+
+  private suspend fun loadRows(start: Int, size: Int, known: KnownBalance?): LoadedPage {
+    val offset = start.toLong()
+    val limit = size.toLong()
+    val filtered = spec.filtered
+    val tagSpec = spec.tagSpec
+    return when {
+      sort != Default ->
+        if (isWholeList && sort.field == Date) {
+          loadOldestFirst(start, size, known)
         } else {
-          PageKey(start + transactions.size, bottom?.let(KnownBalance::Top))
-        },
+          loadSorted(offset, limit)
+        }
+
+      // As category lists, a report's drilled down list has no balance and shows split parts
+      filtered != null -> {
+        val ids = filterIds ?: matches.filtered(filtered).also { filterIds = it }
+        val rows = transactionDao.getByIds(ids.page(offset, limit))
+        LoadedPage(rows.map { it.toTransaction(balance = null) })
+      }
+
+      search != null -> {
+        val found = searchIds ?: matches.searched(search, hideReconciled).also { searchIds = it }
+        loadMatches(found, offset, limit)
+      }
+
+      tagSpec is SpecificTag -> {
+        val tagged = filteredIds ?: matches.tagged(tagSpec.id).also { filteredIds = it }
+        loadMatches(tagged, offset, limit)
+      }
+
+      else -> loadPage(limit, offset, known)
+    }
+  }
+
+  // A running balance means little over a subset of the account, so searches and tag lists have
+  // none. They show splits with their matching parts
+  private suspend fun loadMatches(found: SearchMatches, offset: Long, limit: Long): LoadedPage {
+    val rows = transactionDao.getByIds(found.ids.page(offset, limit))
+    val children = childrenOf(rows)
+    return LoadedPage(
+      rows.map { row ->
+        row.toTransaction(
+          balance = null,
+          children = children[row.id].orEmpty(),
+          shownChildren = found.children.keys,
+        )
+      },
+    )
+  }
+
+  // Oldest first is the exact reverse of newest first, with the same balance after each row. So
+  // this reverses the newest first page that ends as far from the end as this one starts from the
+  // top
+  private suspend fun loadOldestFirst(start: Int, size: Int, known: KnownBalance?): LoadedPage {
+    val count = rowCount ?: matches.accountIds(hideReconciled).size.also { rowCount = it }
+    val end = (count - start).coerceAtLeast(0)
+    val from = (end - size).coerceAtLeast(0)
+    if (from == end) return LoadedPage(emptyList())
+    val page = loadPage(limit = (end - from).toLong(), offset = from.toLong(), known)
+    return page.copy(transactions = page.transactions.asReversed())
+  }
+
+  // Neighbouring rows aren't neighbours in time, so these have no balance
+  private suspend fun loadSorted(offset: Long, limit: Long): LoadedPage {
+    val list = sortedList ?: sortList().also { sortedList = it }
+    val rows = transactionDao.getByIds(list.ids.page(offset, limit))
+    // Filtered lists show split parts as rows of their own
+    val children = if (spec.filtered == null) childrenOf(rows) else emptyMap()
+    val transactions = rows.map { row ->
+      row
+        .toTransaction(
+          balance = null,
+          children = children[row.id].orEmpty(),
+          shownChildren = list.shownChildren,
+        )
+        .copy(section = list.sections[row.id])
+    }
+    return LoadedPage(transactions)
+  }
+
+  private suspend fun sortList(): SortedList {
+    val listed = matches.listed(search, hideReconciled)
+    val sorted = sorter.sort(listed, sort)
+    val sections = buildMap {
+      if (sort.field != Date) {
+        sorted.sections.forEach { [section, ids, total] ->
+          val rowSection = RowSection(section, ids.size, total)
+          ids.forEach { put(it, rowSection) }
+        }
+      }
+    }
+    return SortedList(
+      ids = sorted.ids,
+      sections = sections,
+      shownChildren = if (isWholeList) null else listed.children.keys,
     )
   }
 
@@ -160,6 +224,13 @@ internal class TransactionsPagingSource(
 
   // top is the balance after the page's first row, when its list has a running balance
   private data class LoadedPage(val transactions: List<Transaction>, val top: Long? = null)
+
+  // As TransactionRow.toTransaction, a null shownChildren shows every child
+  private data class SortedList(
+    val ids: List<TransactionId>,
+    val sections: Map<TransactionId, RowSection>,
+    val shownChildren: Set<TransactionId>?,
+  )
 
   // One query for all of the page's splits, and none when it has no splits
   private suspend fun childrenOf(

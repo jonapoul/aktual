@@ -70,6 +70,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(AllAccounts),
       )
@@ -97,6 +98,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(AllAccounts),
       )
@@ -132,6 +134,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(SpecificAccount(AccountId("a"))),
       )
@@ -164,6 +167,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(AllAccounts),
       )
@@ -207,6 +211,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(tagSpec = TagSpec.SpecificTag(TagId("food"))),
       )
@@ -244,6 +249,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = spec,
       )
@@ -278,6 +284,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(categorySpec = Uncategorised),
       )
@@ -285,6 +292,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec =
           TransactionsSpec(
@@ -324,6 +332,7 @@ internal class TransactionsListTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(AllAccounts),
       )

@@ -6,6 +6,7 @@ import aktual.budget.db.dao.PayeeDao
 import aktual.budget.db.dao.SyncDao
 import aktual.budget.db.dao.TagsDao
 import aktual.budget.db.dao.TransactionDao
+import aktual.budget.transactions.domain.TransactionSorter
 import aktual.budget.transactions.vm.test.FakeBankSyncController
 import aktual.budget.transactions.vm.test.FakeNewTransactions
 import aktual.di.BudgetScope
@@ -21,4 +22,5 @@ internal interface TestBudgetAccessors {
   val sync: SyncDao
   val bankSync: FakeBankSyncController
   val newTransactions: FakeNewTransactions
+  val sorter: TransactionSorter
 }

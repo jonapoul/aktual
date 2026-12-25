@@ -476,6 +476,7 @@ internal class TransactionsSearchTest : TransactionsViewModelTestBase() {
     return TransactionsPagingSource(
       transactionDao = transactions,
       matcher = TransactionMatcherImpl(transactions),
+      sorter = sorter,
       tagsDao = tags,
       spec = listSpec,
       search = listSpec.activeSearch(search),

@@ -700,6 +700,21 @@ SELECT vt.id, vt.notes, vt.is_child AS isChild, t.parent_id AS parentId, pt.note
   WHERE a.closed = :closed AND (:offBudget IS NULL OR a.offbudget = :offBudget)
   ORDER BY vt.date DESC, vt.starting_balance_flag, vt.sort_order DESC, vt.id;
 
+-- Every row of an account's, a group's or every account's list, in no particular order. A null
+-- :account and :closed cover every account. Only an account's list hides reconciled rows
+getListIds:
+SELECT vt.id
+  FROM v_transactions_internal_alive AS vt
+  LEFT JOIN accounts AS a ON (a.id = vt.account AND a.tombstone = 0)
+  WHERE
+    IFNULL(vt.is_child, 0) = 0 AND
+    (:account IS NULL OR a.id = :account) AND
+    (:closed IS NULL OR (
+      a.closed = :closed AND
+      (:offBudget IS NULL OR a.offbudget = :offBudget)
+    )) AND
+    (:hideReconciled = 0 OR IFNULL(vt.reconciled, 0) = 0);
+
 getUncategorisedIdsAndNotes:
 SELECT vt.id, vt.notes, vt.is_child AS isChild, t.parent_id AS parentId, pt.notes AS parentNotes
   FROM v_transactions_internal_alive AS vt

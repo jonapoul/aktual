@@ -37,6 +37,27 @@ internal class TransactionListMatches(
     }
   }
 
+  // Every row of the list, whichever kind it is, with the matching parts of any splits
+  suspend fun listed(search: TransactionSearch?, hideReconciled: Boolean): SearchMatches {
+    val filtered = spec.filtered
+    val tagSpec = spec.tagSpec
+    return when {
+      filtered != null -> SearchMatches(filtered(filtered))
+      search != null -> searched(search, hideReconciled)
+      tagSpec is SpecificTag -> tagged(tagSpec.id)
+      else -> SearchMatches(categorised()?.map { it.id } ?: accountIds(hideReconciled))
+    }
+  }
+
+  // Every row of a whole account's, group's or every account's list, in no particular order
+  suspend fun accountIds(hideReconciled: Boolean): List<TransactionId> =
+    when (val accountSpec = spec.accountSpec) {
+      AllAccounts -> transactionDao.getListIds()
+      is SpecificAccount ->
+        transactionDao.getListIds(accountSpec.id, hideReconciled = hideReconciled)
+      is Group -> transactionDao.getListIds(group = accountSpec.group)
+    }
+
   suspend fun searched(search: TransactionSearch, hideReconciled: Boolean): SearchMatches =
     matcher.search(spec.accountSpec, search, hideReconciled)
 

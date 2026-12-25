@@ -9,6 +9,7 @@ import aktual.budget.model.Condition
 import aktual.budget.model.ConditionOp
 import aktual.budget.model.TransactionId
 import aktual.budget.model.TransactionSearch
+import aktual.budget.model.TransactionSort
 import aktual.budget.model.TransactionsDensity
 import aktual.budget.model.TransactionsSpec
 import aktual.budget.rules.domain.ConditionEntities
@@ -18,6 +19,7 @@ import aktual.budget.transactions.domain.SaveFilterResult
 import aktual.budget.transactions.domain.SavedFilter
 import aktual.budget.transactions.domain.SavedFilters
 import aktual.budget.transactions.domain.TransactionFilters
+import aktual.budget.transactions.domain.TransactionSorts
 import aktual.budget.transactions.domain.TransactionUndo
 import aktual.budget.transactions.vm.LoadedAccount.Loading
 import aktual.budget.transactions.vm.LoadedAccount.SpecificAccount
@@ -51,6 +53,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -84,6 +87,7 @@ internal constructor(
   private val bankSync: AccountBankSync,
   private val filters: TransactionFilters,
   private val savedFilters: SavedFilters,
+  private val sorts: TransactionSorts,
   loadedAccountLoader: LoadedAccountLoader,
   conditionEntitiesLoader: ConditionEntitiesLoader,
   private val budgetScope: BudgetCoroutineScope,
@@ -146,11 +150,18 @@ internal constructor(
       }
     }
 
+  val sort: StateFlow<TransactionSort> = sorts.observe(spec)
+
+  // Every row of a single account's list has the same account
+  val sortFields: ImmutableList<TransactionSort.Field> =
+    TransactionSort.Field.Entries.filter { it != Account || accountId == null }.toImmutableList()
+
   // An account's list shows a running balance if its option says so. Other lists that have a
-  // balance always show it
-  val showRunningBalance: StateFlow<Boolean> = accountOptions.mapState { options ->
-    options?.showRunningBalance ?: (accountId == null)
-  }
+  // balance always show it. It only makes sense in date order
+  val showRunningBalance: StateFlow<Boolean> =
+    combineStates(accountOptions, sort) { options, sort ->
+      sort.field == Date && options?.showRunningBalance ?: (accountId == null)
+    }
 
   private val accountClearedBalances: StateFlow<ClearedBalances?> =
     if (accountId == null) {
@@ -256,13 +267,13 @@ internal constructor(
   // an invalidation
   val toggledSplits: StateFlow<ImmutableSet<TransactionId>> = mutableToggledSplits.asStateFlow()
 
-  // A new search starts a new pager, so the list starts from the top
+  // A new search or sort starts a new pager, so the list starts from the top
   val pagingData: Flow<PagingData<Transaction>> =
-    activeSearch
-      .flatMapLatest { search ->
+    combine(activeSearch, sort, ::Pair)
+      .flatMapLatest { [search, sort] ->
         Pager(
             config = PagingConfig(pageSize = PAGING_SIZE, enablePlaceholders = false),
-            pagingSourceFactory = { buildPagingSource(search) },
+            pagingSourceFactory = { buildPagingSource(search, sort) },
           )
           .flow
       }
@@ -316,6 +327,8 @@ internal constructor(
         .onFailure { e -> log.w(TAG, e) { "Failed setting $option" } }
     }
   }
+
+  fun setSort(sort: TransactionSort) = sorts.set(spec, sort)
 
   fun setQuery(text: String) = filters.setQuery(text)
 
@@ -488,8 +501,8 @@ internal constructor(
         .getOrNull()
     }
 
-  private fun buildPagingSource(search: TransactionSearch?) =
-    loader.pagingSource(spec, hideReconciled.value, search).also { currentPagingSource = it }
+  private fun buildPagingSource(search: TransactionSearch?, sort: TransactionSort) =
+    loader.pagingSource(spec, hideReconciled.value, search, sort).also { currentPagingSource = it }
 
   // As the bank sync screen decides it
   private fun Accounts.isLinked() = account_sync_source != null && account_id != null

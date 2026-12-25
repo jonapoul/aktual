@@ -11,6 +11,7 @@ import aktual.budget.model.AccountSpec
 import aktual.budget.model.CategoryId
 import aktual.budget.model.PayeeId
 import aktual.budget.model.TransactionsSpec
+import aktual.budget.transactions.domain.TransactionSorter
 import aktual.budget.transactions.vm.test.BUDGET_ID
 import aktual.budget.transactions.vm.test.FakeBankSyncController
 import aktual.budget.transactions.vm.test.FakeNewTransactions
@@ -57,6 +58,7 @@ internal abstract class TransactionsViewModelTestBase {
   protected lateinit var categories: CategoryDao
   protected lateinit var tags: TagsDao
   protected lateinit var sync: SyncDao
+  protected lateinit var sorter: TransactionSorter
   protected lateinit var factory: TransactionsViewModel.Factory
 
   // fake
@@ -107,6 +109,7 @@ internal abstract class TransactionsViewModelTestBase {
       categories = budgetGraph.categories
       tags = budgetGraph.tags
       sync = budgetGraph.sync
+      sorter = budgetGraph.sorter
       bankSync = budgetGraph.bankSync
       newTransactions = budgetGraph.newTransactions
     }

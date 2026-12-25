@@ -296,6 +296,22 @@ class TransactionDao(database: BudgetDatabase) {
       getIdsAndNotesByGroup(group == Closed, group.offBudget, ::transactionNotes).awaitAsList()
     }
 
+  // The rows the paged queries would return, in no particular order. A null account and group cover
+  // every account
+  suspend fun getListIds(
+    account: AccountId? = null,
+    group: AccountGroup? = null,
+    hideReconciled: Boolean = false,
+  ): List<TransactionId> = queries.withResult {
+    getListIds(
+        account = account,
+        closed = group?.let { it == Closed },
+        offBudget = group?.offBudget,
+        hideReconciled = hideReconciled.toLong(),
+      )
+      .awaitAsList()
+  }
+
   suspend fun getUncategorisedIdsAndNotes(account: AccountId?): List<TransactionNotes> =
     queries.withResult {
       getUncategorisedIdsAndNotes(account, ::transactionNotes).awaitAsList()
