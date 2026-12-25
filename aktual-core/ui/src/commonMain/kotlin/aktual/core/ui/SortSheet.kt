@@ -21,20 +21,33 @@ fun <F> SortSheet(
   onChange: (F, SortDirection) -> Unit,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
+  // In the order they're listed
+  directions: ImmutableList<SortDirection> = SortDirection.Entries,
+  directionLabel: @Composable (SortDirection) -> String = { it.label() },
 ) {
   AktualModalBottomSheet(modifier = modifier, onDismissRequest = onDismiss) {
-    SortSheetContent(fields, field, direction, fieldLabel, onChange)
+    SortSheetContent(
+      fields = fields,
+      field = field,
+      direction = direction,
+      fieldLabel = fieldLabel,
+      onChange = onChange,
+      directions = directions,
+      directionLabel = directionLabel,
+    )
   }
 }
 
 @Composable
-private fun <F> SortSheetContent(
+internal fun <F> SortSheetContent(
   fields: ImmutableList<F>,
   field: F,
   direction: SortDirection,
   fieldLabel: @Composable (F) -> String,
   onChange: (F, SortDirection) -> Unit,
   modifier: Modifier = Modifier,
+  directions: ImmutableList<SortDirection> = SortDirection.Entries,
+  directionLabel: @Composable (SortDirection) -> String = { it.label() },
 ) =
   SheetPage(modifier = modifier, title = Strings.commonSort) {
     Column {
@@ -50,9 +63,9 @@ private fun <F> SortSheetContent(
     Column {
       SortSection(
         label = Strings.sortDirection,
-        options = SortDirection.Entries,
+        options = directions,
         selected = direction,
-        name = { it.label() },
+        name = directionLabel,
         onSelect = { onChange(field, it) },
       )
     }
@@ -68,5 +81,22 @@ private fun PreviewSortSheet(@PreviewParameter(ColorParameters::class) colors: C
       direction = Descending,
       fieldLabel = { it },
       onChange = { _, _ -> },
+    )
+  }
+
+@Preview
+@Composable
+private fun PreviewSortSheetCustomDirections(
+  @PreviewParameter(ColorParameters::class) colors: Colors,
+) =
+  PreviewWithColors(colors, isModal = true) {
+    SortSheetContent(
+      fields = persistentListOf("Name", "Date"),
+      field = "Date",
+      direction = Descending,
+      fieldLabel = { it },
+      onChange = { _, _ -> },
+      directions = persistentListOf(Descending, Ascending),
+      directionLabel = { if (it == Descending) "Newest first" else "Oldest first" },
     )
   }
