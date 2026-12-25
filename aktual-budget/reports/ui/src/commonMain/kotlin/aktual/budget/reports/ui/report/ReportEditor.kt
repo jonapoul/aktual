@@ -54,6 +54,7 @@ internal fun ReportEditorTopBar(
   preview: ChartData?,
   zoom: ChartZoomState,
   onShowInfo: () -> Unit,
+  onShowSettings: () -> Unit,
   onAction: (ReportEditorAction) -> Unit,
   menu: @Composable () -> Unit = {},
 ) =
@@ -101,7 +102,7 @@ internal fun ReportEditorTopBar(
           modifier = Modifier.testTag(ChartTags.ChartSettings),
           imageVector = AktualIcons.Tuning,
           contentDescription = Strings.reportsChartSettings,
-          onClick = { onAction(StartEditing) },
+          onClick = onShowSettings,
         )
       }
       menu()

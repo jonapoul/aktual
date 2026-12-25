@@ -72,8 +72,6 @@ internal fun CustomReportScreen(
     onAction = { action ->
       when (action) {
         ReportEditorAction.Back -> leave()
-        ReportEditorAction.StartEditing -> viewModel.startEditing()
-        ReportEditorAction.StopEditing -> viewModel.stopEditing()
         ReportEditorAction.Revert -> viewModel.revert()
         ReportEditorAction.Save -> viewModel.save()
         is Edit -> viewModel.edit(action.transform)
@@ -84,8 +82,7 @@ internal fun CustomReportScreen(
   )
 
   if (showDiscard) {
-    DiscardChangesDialog(
-      message = Strings.reportsCustomEditorDiscardMessage,
+    DiscardReportDialog(
       onDiscard = {
         showDiscard = false
         back()
@@ -108,11 +105,13 @@ internal fun CustomReportScaffold(
   modifier: Modifier = Modifier,
   editorData: CustomReportEditorData? = null,
   takenNames: ImmutableSet<String> = persistentSetOf(),
+  startWithSettings: Boolean = false,
 ) {
   val loaded = state as? Loaded
   val preview = loaded?.preview
   val zoom = rememberChartZoomState(preview)
   var showInfo by remember { mutableStateOf(false) }
+  var showSettings by rememberSaveable { mutableStateOf(startWithSettings) }
 
   if (showInfo && preview != null) {
     ChartInfoSheet(info = preview.info(), onDismiss = { showInfo = false })
@@ -121,8 +120,8 @@ internal fun CustomReportScaffold(
   val draft = loaded?.draft
   val hasChanges = loaded?.hasChanges == true
   val canSave = loaded?.draft != null && (hasChanges || loaded.isNew)
-  if (loaded?.isEditing == true && draft != null) {
-    SheetHost(onDismiss = { onAction(ReportEditorAction.StopEditing) }) { host ->
+  if (showSettings && draft != null) {
+    SheetHost(onDismiss = { showSettings = false }) { host ->
       CustomReportSettings(
         draft = draft,
         preview = preview,
@@ -149,6 +148,7 @@ internal fun CustomReportScaffold(
         preview = preview,
         zoom = zoom,
         onShowInfo = { showInfo = true },
+        onShowSettings = { showSettings = true },
         onAction = onAction,
         menu = {
           if (loaded != null && !loaded.isNew) {
@@ -227,20 +227,18 @@ private fun PreviewCustomReportScaffold(
 
 private class CustomReportProvider :
   ColorParamsProvider<CustomReportState>(
-    "Viewing" to
+    "Saved" to
       CustomReportState.Loaded(
         name = PREVIEW_CUSTOM_DATA.title,
         draft = PREVIEW_CUSTOM_DATA.config,
         preview = PREVIEW_CUSTOM_DATA,
-        isEditing = false,
         hasChanges = false,
       ),
-    "Editing" to
+    "Unsaved changes" to
       CustomReportState.Loaded(
         name = PREVIEW_CUSTOM_DATA.title,
         draft = PREVIEW_CUSTOM_DATA.config,
         preview = PREVIEW_CUSTOM_DATA,
-        isEditing = true,
         hasChanges = true,
       ),
     "Loading" to Loading,

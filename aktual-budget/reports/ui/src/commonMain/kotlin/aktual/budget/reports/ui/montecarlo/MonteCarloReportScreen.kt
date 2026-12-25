@@ -1,6 +1,7 @@
 package aktual.budget.reports.ui.montecarlo
 
 import aktual.budget.model.WidgetId
+import aktual.budget.reports.ui.report.DiscardReportDialog
 import aktual.budget.reports.ui.report.ReportMenu
 import aktual.budget.reports.vm.montecarlo.MonteCarloSection
 import aktual.budget.reports.vm.montecarlo.MonteCarloState
@@ -10,16 +11,13 @@ import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualCheckableDropdownMenuItem
-import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTopAppBar
 import aktual.core.ui.BackHandler
 import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FabClearance
@@ -99,26 +97,14 @@ fun MonteCarloReportScreen(
   )
 
   if (showDiscardDialog) {
-    AktualAlertDialog(
-      title = Strings.commonDiscardChanges,
-      highlight = colors.warningText,
-      onDismissRequest = { showDiscardDialog = false },
-      buttons = {
-        DialogTextButton(
-          text = Strings.commonKeepEditing,
-          onClick = { showDiscardDialog = false },
-        )
-        DialogTextButton(
-          kind = Destructive,
-          text = Strings.commonDiscard,
-          onClick = {
-            showDiscardDialog = false
-            viewModel.reset()
-            back()
-          },
-        )
+    DiscardReportDialog(
+      message = Strings.monteCarloDiscardMessage,
+      onDiscard = {
+        showDiscardDialog = false
+        viewModel.reset()
+        back()
       },
-      content = { Text(Strings.monteCarloDiscardMessage) },
+      onCancel = { showDiscardDialog = false },
     )
   }
 }

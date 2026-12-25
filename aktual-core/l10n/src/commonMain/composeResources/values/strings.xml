@@ -1845,7 +1845,6 @@
   <string name="reports_formula_viewer_no_conditions">No conditions</string>
   <string name="reports_formula_viewer_more_conditions">+%1$d</string>
   <string name="reports_formula_editor_report">Report</string>
-  <string name="reports_formula_editor_discard_message">Your changes to this report will be lost.</string>
   <string name="reports_formula_editor_formula_placeholder">=SUM(1, 2, 3)</string>
   <string name="reports_formula_editor_evaluates_to">Evaluates to</string>
   <string name="reports_formula_editor_color_formula_help">Returns a color for the result. RESULT is the formula's value, and theme_ names like theme_numberPositive are theme colors.</string>
@@ -1894,7 +1893,7 @@
   <string name="reports_custom_editor_select_none">Select none</string>
   <string name="reports_custom_editor_revert">Revert</string>
   <string name="reports_custom_editor_unsaved">Unsaved changes</string>
-  <string name="reports_custom_editor_discard_message">Your changes to this report will be lost.</string>
+  <string name="reports_discard_message">Your changes to this report will be lost.</string>
   <string name="reports_custom_editor_new">New custom report</string>
   <string name="reports_custom_editor_save_new">Save report</string>
   <string name="reports_custom_editor_name_taken">There is already a report with this name</string>
