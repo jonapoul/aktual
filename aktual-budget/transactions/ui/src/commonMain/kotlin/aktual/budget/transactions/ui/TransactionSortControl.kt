@@ -38,11 +38,7 @@ internal fun SortControl(
 ) {
   var isOpen by remember { mutableStateOf(false) }
   val isCompact = isCompactWidth()
-  val onChange = { newSort: TransactionSort ->
-    // Otherwise the list follows its top row to wherever that lands in the new order
-    listState.requestScrollToItem(0)
-    onAction(Action.SetSort(newSort))
-  }
+  val onChange = { newSort: TransactionSort -> changeSort(newSort, listState, onAction) }
 
   SortBar(
     summary = section,
@@ -62,6 +58,16 @@ internal fun SortControl(
   if (isOpen && isCompact) {
     TransactionSortSheet(sort, fields, onChange, onDismiss = { isOpen = false })
   }
+}
+
+internal fun changeSort(
+  sort: TransactionSort,
+  listState: LazyListState,
+  onAction: OnAction<Action>,
+) {
+  // Otherwise the list follows its top row to wherever that lands in the new order
+  listState.requestScrollToItem(0)
+  onAction(Action.SetSort(sort))
 }
 
 @Composable
@@ -119,6 +125,14 @@ private fun TransactionSortMenu(
 // A newly picked field starts in its own usual direction, not the last field's
 private fun TransactionSort.with(field: TransactionSort.Field, direction: SortDirection) =
   if (field == this.field) copy(direction = direction) else TransactionSort(field)
+
+// Picking the sorted column again turns its order around
+internal fun TransactionSort.pickColumn(field: TransactionSort.Field): TransactionSort =
+  if (field == this.field) {
+    copy(direction = if (direction == Ascending) Descending else Ascending)
+  } else {
+    TransactionSort(field)
+  }
 
 // The usual direction first
 private fun TransactionSort.Field.directions(): ImmutableList<SortDirection> =
