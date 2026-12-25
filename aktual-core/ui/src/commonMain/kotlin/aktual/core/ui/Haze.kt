@@ -112,17 +112,19 @@ data class HazedTopBarState(
  *
  * In short windows the bar also hides while [scrollable] scrolls down, if it's passed the state's
  * [HazedTopBarState.scrollBehavior]. It stays on screen while [scrollable] returns null.
+ * [movesWithBar] is whether resizing the bar moves the content, which isn't the case for reversed
+ * lists or once the space for the bar has scrolled out of view.
  */
 @Composable
 fun Modifier.hazedTopBar(
   state: HazedTopBarState,
   scrollOffset: () -> Float,
   config: HazeConfig = LocalHazeConfig.current,
-  isReversed: Boolean = false,
+  movesWithBar: () -> Boolean = { true },
   scrollable: () -> ScrollableState? = { null },
 ): Modifier {
   state.scrollBehavior?.let { behavior ->
-    CollapsingTopBarEffect(behavior, Content(scrollable, scrollOffset, isReversed))
+    CollapsingTopBarEffect(behavior, Content(scrollable, scrollOffset, movesWithBar))
   }
 
   if (!state.enabled) return this

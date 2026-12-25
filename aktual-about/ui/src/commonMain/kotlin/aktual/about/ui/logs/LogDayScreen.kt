@@ -116,7 +116,7 @@ internal fun LogDayScaffold(
           Modifier.hazedTopBar(
             hazeState,
             scrollOffset = { if (listState?.canScrollForward == true) MAX_VALUE else 0f },
-            isReversed = true,
+            movesWithBar = { false },
             // Keep the search field on screen
             scrollable = { listState.takeUnless { isSearching } },
           ),

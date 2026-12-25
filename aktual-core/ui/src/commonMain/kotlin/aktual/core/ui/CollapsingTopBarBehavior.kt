@@ -48,10 +48,9 @@ class CollapsingTopBarBehavior internal constructor(override val state: TopAppBa
 
         val previous = state.heightOffset
         state.heightOffset += available.y
-        // Resizing the bar moves the content with it, except in a reversed list, which is laid out
-        // from the bottom
-        val isReversed = content?.isReversed == true
-        return if (isReversed) Zero else Offset(x = 0f, y = state.heightOffset - previous)
+        // If resizing the bar moves the content too, that counts as scrolling it
+        val isMoving = content?.movesWithBar?.invoke() != false
+        return if (isMoving) Offset(x = 0f, y = state.heightOffset - previous) else Zero
       }
     }
 
@@ -81,7 +80,7 @@ class CollapsingTopBarBehavior internal constructor(override val state: TopAppBa
   internal data class Content(
     val scrollable: () -> ScrollableState?,
     val scrollOffset: () -> Float,
-    val isReversed: Boolean,
+    val movesWithBar: () -> Boolean,
   )
 
   private companion object {
@@ -105,12 +104,16 @@ internal fun CollapsingTopBarEffect(
   SideEffect { behavior.attach(content) }
 
   LaunchedEffect(behavior) {
-    snapshotFlow(behavior::settleTarget).collectLatest { target ->
-      if (target != null) {
-        animate(initialValue = behavior.state.heightOffset, targetValue = target) { value, _ ->
-          behavior.state.heightOffset = value
+    // Only pick the target once. Resizing the bar can move the content off its top, which would
+    // change the target partway and leave the bar going back and forth
+    snapshotFlow { behavior.settleTarget() != null }
+      .collectLatest { isUnsettled ->
+        val target = if (isUnsettled) behavior.settleTarget() else null
+        if (target != null) {
+          animate(initialValue = behavior.state.heightOffset, targetValue = target) { value, _ ->
+            behavior.state.heightOffset = value
+          }
         }
       }
-    }
   }
 }

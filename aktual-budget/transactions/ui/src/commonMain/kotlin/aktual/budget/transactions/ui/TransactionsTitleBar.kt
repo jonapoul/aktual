@@ -27,6 +27,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.hazedTopBar
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.stringLong
+import aktual.core.ui.topBarHazeOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -56,7 +57,14 @@ internal fun TransactionsTitleBar(
   val title = loadedAccount.title()
 
   AktualTopAppBar(
-    modifier = Modifier.hazedTopBar(hazeState, listState),
+    modifier =
+      Modifier.hazedTopBar(
+        state = hazeState,
+        scrollOffset = { listState.topBarHazeOffset() },
+        // The list leaves space for the bar in its first item instead of its padding
+        movesWithBar = { !hazeState.enabled || listState.firstVisibleItemIndex == 0 },
+        scrollable = { listState },
+      ),
     scrollBehavior = hazeState.scrollBehavior,
     navigationIcon = { NavDrawerOrBackIconButton() },
     title = {

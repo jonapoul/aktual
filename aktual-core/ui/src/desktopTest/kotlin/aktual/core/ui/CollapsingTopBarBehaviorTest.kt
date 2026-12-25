@@ -171,8 +171,8 @@ class CollapsingTopBarBehaviorTest {
             Modifier.testTag(BAR)
               .hazedTopBar(
                 hazeState,
-                scrollOffset = { if (listState.canScrollForward) Float.MAX_VALUE else 0f },
-                isReversed = true,
+                scrollOffset = { if (listState.canScrollForward) MAX_VALUE else 0f },
+                movesWithBar = { false },
                 scrollable = { listState },
               ),
           scrollBehavior = hazeState.scrollBehavior,
