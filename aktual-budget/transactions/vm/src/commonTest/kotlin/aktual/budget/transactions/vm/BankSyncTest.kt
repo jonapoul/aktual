@@ -140,7 +140,7 @@ internal class BankSyncTest : TransactionsViewModelTestBase() {
   @Test
   fun `Deleting an account unlinks it from its bank`() = runTest {
     // given
-    buildViewModel(SpecificAccount(BANKED))
+    buildViewModel(SpecificAccount(LINKED))
     accounts.insert(
       id = BANKED,
       accountId = "remote",
@@ -149,6 +149,9 @@ internal class BankSyncTest : TransactionsViewModelTestBase() {
       accountSyncSource = SimpleFin,
     )
     transactions.insertTransaction(id = "x", account = "banked", category = null, payee = "a")
+    // Created after the account's inserted, since loading a missing account fails
+    viewModel.viewModelScope.cancel()
+    viewModel = factory.create(TransactionsSpec(SpecificAccount(BANKED)))
 
     viewModel.events.test {
       // when

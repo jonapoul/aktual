@@ -110,6 +110,7 @@ import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.getString
 
 @Composable
+@Suppress("LongMethod")
 fun TransactionsScreen(
   accountDeleted: DeletedAccountNavigator,
   openTransaction: EditTransactionNavigator,
