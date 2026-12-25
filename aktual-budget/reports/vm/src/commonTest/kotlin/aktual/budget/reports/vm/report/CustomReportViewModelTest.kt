@@ -46,12 +46,11 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class CustomReportViewModelTest {
   @Test
-  fun `Starts viewing the saved report`() = runCustomTest {
+  fun `Starts with the saved report`() = runCustomTest {
     viewModel.state.test {
       val loaded = awaitLoaded { it.preview != null }
       assertThat(loaded).all {
         prop(Loaded::name).isEqualTo("Spending")
-        prop(Loaded::isEditing).isFalse()
         prop(Loaded::hasChanges).isFalse()
         prop(Loaded::draft).isNotNull().prop(CustomReportConfig::mode).isEqualTo(Total)
         prop(Loaded::preview).isNotNull().isInstanceOf<CustomData>()
@@ -63,14 +62,10 @@ class CustomReportViewModelTest {
   fun `Edits change the preview but not the report`() = runCustomTest {
     viewModel.state.test {
       awaitLoaded { it.preview != null }
-      viewModel.startEditing()
       viewModel.edit { it.withMode(Time) }
 
       val edited = awaitLoaded { (it.preview as? CustomData)?.config?.mode == Time }
-      assertThat(edited).all {
-        prop(Loaded::isEditing).isTrue()
-        prop(Loaded::hasChanges).isTrue()
-      }
+      assertThat(edited.hasChanges).isTrue()
       assertThat(viewModel.hasUnsavedChanges()).isTrue()
       cancelAndIgnoreRemainingEvents()
     }
@@ -79,45 +74,15 @@ class CustomReportViewModelTest {
   }
 
   @Test
-  fun `Edits are ignored while viewing`() = runCustomTest {
-    viewModel.state.test {
-      awaitLoaded { it.preview != null }
-      viewModel.edit { it.withMode(Time) }
-      scope.advanceUntilIdle()
-      expectNoEvents()
-    }
-
-    assertThat(viewModel.hasUnsavedChanges()).isFalse()
-  }
-
-  @Test
-  fun `Closing the editor keeps the changes`() = runCustomTest {
-    viewModel.state.test {
-      awaitLoaded { it.preview != null }
-      viewModel.startEditing()
-      viewModel.edit { it.withMode(Time) }
-      viewModel.stopEditing()
-
-      val closed = awaitLoaded { !it.isEditing && it.hasChanges }
-      assertThat(closed.draft?.mode).isEqualTo(Time)
-      cancelAndIgnoreRemainingEvents()
-    }
-  }
-
-  @Test
   fun `Reverting puts the saved config back`() = runCustomTest {
     viewModel.state.test {
       awaitLoaded { it.preview != null }
-      viewModel.startEditing()
       viewModel.edit { it.withMode(Time) }
       awaitLoaded { it.hasChanges }
 
       viewModel.revert()
       val reverted = awaitLoaded { !it.hasChanges }
-      assertThat(reverted).all {
-        prop(Loaded::isEditing).isTrue()
-        transform { it.draft?.mode }.isEqualTo(Total)
-      }
+      assertThat(reverted.draft?.mode).isEqualTo(Total)
       cancelAndIgnoreRemainingEvents()
     }
 
@@ -128,16 +93,12 @@ class CustomReportViewModelTest {
   fun `Saving writes the draft to the report`() = runCustomTest {
     viewModel.state.test {
       awaitLoaded { it.preview != null }
-      viewModel.startEditing()
       viewModel.edit { it.withMode(Time) }
       awaitLoaded { it.hasChanges }
 
       viewModel.save()
       val saved = awaitLoaded { !it.hasChanges }
-      assertThat(saved).all {
-        prop(Loaded::isEditing).isFalse()
-        transform { it.draft?.mode }.isEqualTo(Time)
-      }
+      assertThat(saved.draft?.mode).isEqualTo(Time)
       cancelAndIgnoreRemainingEvents()
     }
 
@@ -164,7 +125,7 @@ class CustomReportViewModelTest {
         val loaded = awaitLoaded { it.preview != null }
         assertThat(loaded.draft).isNull()
 
-        viewModel.startEditing()
+        viewModel.edit { it.withMode(Time) }
         scope.advanceUntilIdle()
         expectNoEvents()
       }

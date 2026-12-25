@@ -61,7 +61,6 @@ internal constructor(
   viewModelContext: ViewModelContext,
 ) : ViewModel(viewModelContext.newScope()) {
   private var job: Job? = null
-  private val isEditing = MutableStateFlow(true)
   private val draft = MutableStateFlow(CustomReportConfig.Default)
   private val savedChannel = Channel<WidgetId>()
 
@@ -74,12 +73,11 @@ internal constructor(
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
   val state: StateFlow<CustomReportState> =
-    combine(draft, preview, isEditing) { draft, preview, isEditing ->
+    combine(draft, preview) { draft, preview ->
         CustomReportState.Loaded(
           name = "",
           draft = draft,
           preview = preview,
-          isEditing = isEditing,
           hasChanges = draft != Default,
           isNew = true,
         )
@@ -100,13 +98,7 @@ internal constructor(
     job?.cancel()
   }
 
-  fun startEditing() = isEditing.update { true }
-
-  fun stopEditing() = isEditing.update { false }
-
-  fun edit(transform: (CustomReportConfig) -> CustomReportConfig) {
-    if (isEditing.value) draft.update(transform)
-  }
+  fun edit(transform: (CustomReportConfig) -> CustomReportConfig) = draft.update(transform)
 
   fun revert() = draft.update { Default }
 

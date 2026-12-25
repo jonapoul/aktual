@@ -188,8 +188,7 @@ private fun FormulaDialogs(
 ) {
   when (dialog) {
     Discard -> {
-      DiscardChangesDialog(
-        message = Strings.reportsFormulaEditorDiscardMessage,
+      DiscardReportDialog(
         onDiscard = {
           onDismiss()
           onDiscard()

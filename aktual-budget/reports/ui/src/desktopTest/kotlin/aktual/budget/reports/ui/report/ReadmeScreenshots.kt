@@ -27,7 +27,6 @@ class ReadmeScreenshots {
               name = PREVIEW_CUSTOM_DATA.title,
               draft = PREVIEW_CUSTOM_DATA.config,
               preview = PREVIEW_CUSTOM_DATA,
-              isEditing = false,
               hasChanges = false,
             ),
           onAction = {},

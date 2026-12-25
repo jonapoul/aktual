@@ -7,10 +7,6 @@ import androidx.compose.runtime.Immutable
 internal sealed interface ReportEditorAction : CustomReportAction {
   data object Back : ReportEditorAction
 
-  data object StartEditing : ReportEditorAction
-
-  data object StopEditing : ReportEditorAction
-
   data object Revert : ReportEditorAction
 
   data object Save : ReportEditorAction

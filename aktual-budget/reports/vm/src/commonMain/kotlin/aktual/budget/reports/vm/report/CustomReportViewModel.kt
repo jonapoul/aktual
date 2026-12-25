@@ -54,8 +54,6 @@ internal constructor(
   private val saved: StateFlow<SavedReport> =
     savedReportLoader.observe(id).stateIn(viewModelScope, Eagerly, Loading)
 
-  private val isEditing = MutableStateFlow(false)
-
   // Follows the saved report until the user changes it
   private val draft = MutableStateFlow<CustomReportConfig?>(null)
 
@@ -66,8 +64,7 @@ internal constructor(
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
   val state: StateFlow<CustomReportState> =
-    combine(saved, draft, preview, isEditing, ::toCustomReportState)
-      .stateIn(viewModelScope, Eagerly, Loading)
+    combine(saved, draft, preview, ::toCustomReportState).stateIn(viewModelScope, Eagerly, Loading)
 
   // Other reports' names, which a rename can't take
   val takenNames: StateFlow<ImmutableSet<String>> =
@@ -92,14 +89,9 @@ internal constructor(
     }
   }
 
-  fun startEditing() = isEditing.update { draft.value != null }
-
-  // Closing the editor keeps the draft, so the report shows it until reverted
-  fun stopEditing() = isEditing.update { false }
-
   // Applied to the draft as it is now, so edits made in quick succession don't overwrite each other
-  fun edit(transform: (CustomReportConfig) -> CustomReportConfig) {
-    if (isEditing.value) draft.update { it?.let(transform) }
+  fun edit(transform: (CustomReportConfig) -> CustomReportConfig) = draft.update {
+    it?.let(transform)
   }
 
   fun revert() {
@@ -107,13 +99,12 @@ internal constructor(
     draft.update { config }
   }
 
-  // Writes the changed columns, and closes the editor. The saved report then follows the draft
+  // Writes the changed columns. The saved report then follows the draft
   fun save() {
     val saved = saved.value as? Found ?: return
     val config = saved.config ?: return
     val draft = draft.value ?: return
     if (draft == config) return
-    isEditing.update { false }
     viewModelScope.launch {
       log.d(TAG) { "Saving custom report ${saved.meta.id}" }
       sync.update(saved.meta.id, config, draft)
@@ -152,7 +143,6 @@ internal constructor(
     saved: SavedReport,
     draft: CustomReportConfig?,
     preview: ChartData?,
-    isEditing: Boolean,
   ): CustomReportState =
     when (saved) {
       Loading -> Loading
@@ -162,7 +152,6 @@ internal constructor(
           name = saved.name,
           draft = draft,
           preview = preview,
-          isEditing = isEditing && draft != null,
           hasChanges = draft != saved.config,
         )
     }

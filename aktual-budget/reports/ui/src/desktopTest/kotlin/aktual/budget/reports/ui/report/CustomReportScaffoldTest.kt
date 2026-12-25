@@ -6,10 +6,8 @@ import aktual.budget.reports.ui.Tags
 import aktual.budget.reports.vm.report.CustomReportState
 import aktual.budget.rules.components.ConditionTags
 import aktual.test.setPreviewContent
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,20 +23,24 @@ import kotlinx.collections.immutable.persistentSetOf
 
 class CustomReportScaffoldTest {
   @Test
-  fun `Viewing offers settings, without showing them`() = runComposeUiTest {
+  fun `Settings open from the toolbar, and close when done`() = runComposeUiTest {
     // given
-    val actions = mutableListOf<CustomReportAction>()
-    setPreviewContent {
-      CustomReportScaffold(state = state(isEditing = false), onAction = { actions += it })
-    }
+    setPreviewContent { CustomReportScaffold(state = state(), onAction = {}) }
+    onNodeWithTag(ConditionTags.QuerySheetDone).assertDoesNotExist()
+    onNodeWithTag(Tags.RevertReport).assertDoesNotExist()
 
     // when
     onNodeWithTag(ChartTags.ChartSettings).performClick()
 
     // then
-    onAllNodesWithTag(Tags.CustomSetting).assertCountEquals(0)
-    onNodeWithTag(Tags.RevertReport).assertDoesNotExist()
-    assertThat(actions).containsExactly(ReportEditorAction.StartEditing)
+    onNodeWithTag(ConditionTags.QuerySheetDone).assertExists()
+
+    // when
+    onNodeWithTag(ConditionTags.QuerySheetDone).performScrollTo().performClick()
+    waitForIdle()
+
+    // then
+    onNodeWithTag(ConditionTags.QuerySheetDone).assertDoesNotExist()
   }
 
   @Test
@@ -47,7 +49,7 @@ class CustomReportScaffoldTest {
     val actions = mutableListOf<CustomReportAction>()
     setPreviewContent {
       CustomReportScaffold(
-        state = state(isEditing = false, hasChanges = true),
+        state = state(hasChanges = true),
         onAction = { actions += it },
       )
     }
@@ -60,28 +62,12 @@ class CustomReportScaffoldTest {
   }
 
   @Test
-  fun `Done closes the settings sheet`() = runComposeUiTest {
-    // given
-    val actions = mutableListOf<CustomReportAction>()
-    setPreviewContent {
-      CustomReportScaffold(state = state(isEditing = true), onAction = { actions += it })
-    }
-
-    // when
-    onNodeWithTag(ConditionTags.QuerySheetDone).performScrollTo().performClick()
-    waitForIdle()
-
-    // then
-    assertThat(actions).containsExactly(ReportEditorAction.StopEditing)
-  }
-
-  @Test
   fun `Saving is offered once there are changes`() = runComposeUiTest {
     // given
     val actions = mutableListOf<CustomReportAction>()
     setPreviewContent {
       CustomReportScaffold(
-        state = state(isEditing = false, hasChanges = true),
+        state = state(hasChanges = true),
         onAction = { actions += it },
       )
     }
@@ -96,7 +82,7 @@ class CustomReportScaffoldTest {
   @Test
   fun `Saving isn't offered without changes`() = runComposeUiTest {
     setPreviewContent {
-      CustomReportScaffold(state = state(isEditing = false), onAction = {})
+      CustomReportScaffold(state = state(), onAction = {})
     }
 
     onNodeWithTag(Tags.SaveReport).assertDoesNotExist()
@@ -108,7 +94,7 @@ class CustomReportScaffoldTest {
     val actions = mutableListOf<CustomReportAction>()
     setPreviewContent {
       CustomReportScaffold(
-        state = state(isEditing = false).copy(name = "", isNew = true),
+        state = state().copy(name = "", isNew = true),
         onAction = { actions += it },
       )
     }
@@ -126,7 +112,7 @@ class CustomReportScaffoldTest {
     // given
     val actions = mutableListOf<CustomReportAction>()
     setPreviewContent {
-      CustomReportScaffold(state = state(isEditing = true), onAction = { actions += it })
+      CustomReportScaffold(state = state(), startWithSettings = true, onAction = { actions += it })
     }
 
     // when
@@ -144,7 +130,7 @@ class CustomReportScaffoldTest {
   fun `Total mode can't pick a line graph`() = runComposeUiTest {
     // given
     setPreviewContent {
-      CustomReportScaffold(state = state(isEditing = true), onAction = {})
+      CustomReportScaffold(state = state(), startWithSettings = true, onAction = {})
     }
 
     // when
@@ -159,7 +145,7 @@ class CustomReportScaffoldTest {
     // given
     val actions = mutableListOf<CustomReportAction>()
     setPreviewContent {
-      CustomReportScaffold(state = state(isEditing = true), onAction = { actions += it })
+      CustomReportScaffold(state = state(), startWithSettings = true, onAction = { actions += it })
     }
 
     // when
@@ -176,7 +162,7 @@ class CustomReportScaffoldTest {
     val actions = mutableListOf<CustomReportAction>()
     setPreviewContent {
       CustomReportScaffold(
-        state = state(isEditing = false),
+        state = state(),
         takenNames = persistentSetOf("Taken"),
         onAction = { actions += it },
       )
@@ -198,12 +184,11 @@ class CustomReportScaffoldTest {
     assertThat(actions).containsExactly(CustomReportAction.Rename("Groceries"))
   }
 
-  private fun state(isEditing: Boolean, hasChanges: Boolean = false) =
+  private fun state(hasChanges: Boolean = false) =
     CustomReportState.Loaded(
       name = PREVIEW_CUSTOM_DATA.title,
       draft = PREVIEW_CUSTOM_DATA.config,
       preview = PREVIEW_CUSTOM_DATA,
-      isEditing = isEditing,
       hasChanges = hasChanges,
     )
 }

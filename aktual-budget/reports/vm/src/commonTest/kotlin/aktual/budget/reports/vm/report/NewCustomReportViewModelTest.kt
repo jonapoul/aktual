@@ -42,18 +42,16 @@ import kotlinx.serialization.json.JsonPrimitive
 
 class NewCustomReportViewModelTest {
   @Test
-  fun `Starts editing upstream's default report`() = runNewTest {
+  fun `Starts with upstream's default report`() = runNewTest {
     val state = viewModel.state.first { it is Loaded } as Loaded
     assertThat(state).all {
       prop(Loaded::draft).isEqualTo(Default)
-      prop(Loaded::isEditing).isTrue()
       prop(Loaded::isNew).isTrue()
     }
   }
 
   @Test
   fun `Saving creates the report and a widget for it`() = runNewTest {
-    viewModel.startEditing()
     viewModel.edit { it.withMode(Time) }
 
     viewModel.savedEvent.test {

@@ -35,7 +35,6 @@ import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.nav.EditScheduleNavigator
 import aktual.core.nav.TransactionsNavigator
-import aktual.core.ui.AktualAlertDialog
 import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -45,7 +44,6 @@ import aktual.core.ui.BackOrDiscardButton
 import aktual.core.ui.BottomSpacing
 import aktual.core.ui.ColorParams
 import aktual.core.ui.ColorParamsProvider
-import aktual.core.ui.DialogTextButton
 import aktual.core.ui.Dimens
 import aktual.core.ui.EditFabs
 import aktual.core.ui.FailureScreen
@@ -142,8 +140,7 @@ fun ReportScreen(
   )
 
   if (showDiscardDialog) {
-    DiscardChangesDialog(
-      message = Strings.reportsCustomEditorDiscardMessage,
+    DiscardReportDialog(
       onDiscard = {
         showDiscardDialog = false
         viewModel.discard()
@@ -188,23 +185,6 @@ private fun showOwnScreen(
   }
   return true
 }
-
-@Composable
-internal fun DiscardChangesDialog(message: String, onDiscard: () -> Unit, onCancel: () -> Unit) =
-  AktualAlertDialog(
-    title = Strings.commonDiscardChanges,
-    highlight = colors.warningText,
-    onDismissRequest = onCancel,
-    buttons = {
-      DialogTextButton(text = Strings.commonKeepEditing, onClick = onCancel)
-      DialogTextButton(
-        kind = Destructive,
-        text = Strings.commonDiscard,
-        onClick = onDiscard,
-      )
-    },
-    content = { Text(message) },
-  )
 
 @Composable
 private fun reportViewModel(id: WidgetId) =

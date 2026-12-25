@@ -46,11 +46,10 @@ internal fun NewCustomReportScreen(
   CustomReportScaffold(
     state = state,
     editorData = editorData,
+    startWithSettings = true,
     onAction = { action ->
       when (action) {
         ReportEditorAction.Back -> leave()
-        ReportEditorAction.StartEditing -> viewModel.startEditing()
-        ReportEditorAction.StopEditing -> viewModel.stopEditing()
         ReportEditorAction.Revert -> viewModel.revert()
         ReportEditorAction.Save -> showSave = true
         is Edit -> viewModel.edit(action.transform)
@@ -76,8 +75,7 @@ internal fun NewCustomReportScreen(
   }
 
   if (showDiscard) {
-    DiscardChangesDialog(
-      message = Strings.reportsCustomEditorDiscardMessage,
+    DiscardReportDialog(
       onDiscard = {
         showDiscard = false
         back()
