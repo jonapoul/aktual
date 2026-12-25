@@ -22,15 +22,12 @@ import aktual.budget.reports.vm.withoutQuery
 import aktual.budget.rules.components.label
 import aktual.core.icons.Add
 import aktual.core.icons.AktualIcons
-import aktual.core.icons.Pencil1
 import aktual.core.icons.Pylon
 import aktual.core.icons.material.MaterialIcons
 import aktual.core.icons.material.SearchOff
-import aktual.core.l10n.Plurals
 import aktual.core.l10n.Strings
 import aktual.core.nav.BackNavigator
 import aktual.core.ui.AktualButton
-import aktual.core.ui.AktualIconButton
 import aktual.core.ui.AktualProgressIndicator
 import aktual.core.ui.AktualTheme.colors
 import aktual.core.ui.AktualTheme.typography
@@ -59,20 +56,7 @@ import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.switch
 import aktual.core.ui.verticalScrollWithBar
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -94,10 +78,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -108,7 +88,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 
-// Views a formula card, and edits it in place. Everything that differs between the two animates
+// Shows a formula card with its settings, which preview in the card until saved or reverted
 @Composable
 @Suppress("CyclomaticComplexMethod")
 internal fun FormulaReportScreen(
@@ -122,15 +102,12 @@ internal fun FormulaReportScreen(
   var queryName by rememberSaveable { mutableStateOf<String?>(null) }
   var dialog by rememberSaveable { mutableStateOf<FormulaDialog?>(null) }
   val loaded = state as? Loaded
-  val isEditing = loaded?.isEditing == true
 
-  val stopEditing = {
-    if (viewModel.hasUnsavedChanges()) dialog = Discard else viewModel.discard()
-  }
+  val leave = { if (viewModel.hasUnsavedChanges()) dialog = Discard else back() }
 
   val field = page
   val openQuery = queryName?.let { name -> loaded?.draft?.queries?.get(name)?.let { name to it } }
-  if (field != null && loaded != null && isEditing) {
+  if (field != null && loaded != null) {
     FormulaFieldScreen(
       field = field,
       initialText = loaded.draft.text(field),
@@ -139,7 +116,7 @@ internal fun FormulaReportScreen(
       onChange = { text -> viewModel.edit { it.withText(field, text) } },
       onClose = { page = null },
     )
-  } else if (openQuery != null && isEditing) {
+  } else if (openQuery != null && loaded != null) {
     val [name, query] = openQuery
     QueryScreen(
       name = name,
@@ -160,18 +137,16 @@ internal fun FormulaReportScreen(
       onClose = { queryName = null },
     )
   } else {
-    BackHandler(enabled = isEditing) { stopEditing() }
+    BackHandler(enabled = loaded?.hasChanges == true) { leave() }
 
     FormulaReportScaffold(
       state = state,
       queryEditorData = queryEditorData,
       onAction = { action ->
         when (action) {
-          Back -> back()
-          StartEditing -> viewModel.startEditing()
-          StopEditing -> stopEditing()
+          Back -> leave()
           Save -> viewModel.save()
-          Revert -> viewModel.revert()
+          Revert -> viewModel.discard()
           is Edit -> viewModel.edit(action.transform)
           EditName -> dialog = Name
           EditFormula -> page = Formula
@@ -187,7 +162,10 @@ internal fun FormulaReportScreen(
   FormulaDialogs(
     dialog = dialog,
     loaded = loaded,
-    onDiscard = viewModel::discard,
+    onDiscard = {
+      viewModel.discard()
+      back()
+    },
     onEdit = viewModel::edit,
     onAddQuery = { name ->
       queryEditorData?.let { data ->
@@ -361,30 +339,27 @@ internal fun FormulaReportScaffold(
                 .padding(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.VeryHuge),
           ) {
-            ResultCard(preview = state.preview, isEditing = state.isEditing)
+            ResultCard(preview = state.preview)
             Settings(
               draft = state.draft,
               preview = state.preview,
               names = queryEditorData?.names,
-              isEditing = state.isEditing,
               onAction = onAction,
             )
-            FabSpace(isVisible = state.isEditing)
+            FabSpace(isVisible = state.hasChanges)
             BottomSpacing()
           }
         }
       }
 
-      // Discard reverts and keeps editing
+      // Reverting keeps the screen open, unlike leaving with unsaved changes
       Column(modifier = Modifier.align(BottomCenter)) {
         EditFabs(
           saveText = Strings.commonSave,
-          discardText = Strings.reportsFormulaEditorClose,
+          discardText = Strings.reportsCustomEditorRevert,
           onSave = { onAction(Save) },
           onDiscard = { onAction(Revert) },
-          isSaveVisible = loaded?.isEditing == true,
-          isDiscardVisible = loaded?.isEditing == true && loaded.hasChanges,
-          canSave = loaded?.hasChanges == true,
+          isSaveVisible = loaded?.hasChanges == true,
           isExpanded = scrollState.isScrollingUp(),
           saveModifier = Modifier.testTag(Tags.SaveReport),
           discardModifier = Modifier.testTag(Tags.RevertReport),
@@ -402,46 +377,29 @@ private fun FormulaReportTopBar(
   scrollState: ScrollState,
   onAction: (FormulaReportAction) -> Unit,
 ) {
-  val isEditing = loaded?.isEditing == true
+  val hasChanges = loaded?.hasChanges == true
   AktualTopAppBar(
     modifier = Modifier.hazedTopBar(hazeState, scrollState),
     scrollBehavior = hazeState.scrollBehavior,
     navigationIcon = {
-      // While editing, both stop editing rather than leaving, asking first if there are changes
       BackOrDiscardButton(
-        modifier = Modifier.testTag(Tags.CloseEditor),
-        hasChanges = loaded?.hasChanges == true,
-        discardText = Strings.reportsFormulaEditorClose,
-        onBack = { onAction(if (isEditing) StopEditing else Back) },
-        onDiscard = { onAction(StopEditing) },
+        modifier = Modifier.testTag(Tags.DiscardReport),
+        hasChanges = hasChanges,
+        discardText = Strings.commonDiscard,
+        onBack = { onAction(Back) },
+        onDiscard = { onAction(Back) },
       )
     },
     title = {
-      val name = loaded?.draft?.name?.takeUnless { it.isBlank() }
-      val title =
-        when {
-          isEditing -> Strings.reportsFormulaViewerEdit
-          name != null -> name
-          else -> WidgetType.Formula.string()
-        }
-      AnimatedContent(
-        targetState = title,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-      ) {
-        Text(text = it)
-      }
-    },
-    actions = {
-      AnimatedContent(targetState = isEditing, transitionSpec = { swap() }) { editing ->
-        if (!editing && loaded != null) {
-          AktualIconButton(
-            kind = Primary,
-            modifier = Modifier.padding(horizontal = 8.dp).testTag(Tags.EditReport),
-            imageVector = AktualIcons.Pencil1,
-            contentDescription = Strings.reportsFormulaViewerEdit,
-            size = 20.dp,
-            shape = CircleShape,
-            onClick = { onAction(StartEditing) },
+      Column {
+        Text(
+          text = loaded?.draft?.name?.takeUnless { it.isBlank() } ?: WidgetType.Formula.string(),
+        )
+        AnimatedVisibility(visible = hasChanges) {
+          Text(
+            text = Strings.reportsCustomEditorUnsaved,
+            style = typography.labelMedium,
+            color = colors.warningText,
           )
         }
       }
@@ -449,27 +407,13 @@ private fun FormulaReportTopBar(
   )
 }
 
-private fun <S> AnimatedContentTransitionScope<S>.swap(): ContentTransform =
-  fadeIn() + scaleIn(initialScale = SWAP_SCALE) togetherWith
-    fadeOut() + scaleOut(targetScale = SWAP_SCALE)
-
-// While editing, a dashed outline and a label mark the card as a preview of the draft
 @Composable
-private fun ResultCard(preview: FormulaData?, isEditing: Boolean) {
-  val border = colors.border
-  val outlineAlpha by animateFloatAsState(if (isEditing) 1f else 0f)
+private fun ResultCard(preview: FormulaData?) =
   Box(
     modifier =
       Modifier.fillMaxWidth()
         .height(RESULT_HEIGHT)
         .background(colors.background, CardShape)
-        .drawWithCache {
-          val outline = CardShape.createOutline(size, layoutDirection, this)
-          val stroke = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(DASHES))
-          onDrawBehind {
-            drawOutline(outline = outline, color = border, alpha = outlineAlpha, style = stroke)
-          }
-        }
         .padding(Dimens.Large),
   ) {
     if (preview == null) {
@@ -477,70 +421,34 @@ private fun ResultCard(preview: FormulaData?, isEditing: Boolean) {
     } else {
       FormulaChart(modifier = Modifier.fillMaxSize(), data = preview)
     }
-    AnimatedVisibility(visible = isEditing, enter = fadeIn(), exit = fadeOut()) {
-      Text(
-        modifier = Modifier.padding(4.dp),
-        text = Strings.reportsFormulaEditorPreview,
-        style = typography.labelMedium,
-        fontWeight = SemiBold,
-        color = colors.tableHeaderText,
-      )
-    }
   }
-}
 
 @Composable
 private fun Settings(
   draft: FormulaEdits,
   preview: FormulaData?,
   names: ImmutableMap<String, String>?,
-  isEditing: Boolean,
   onAction: (FormulaReportAction) -> Unit,
 ) {
-  // Rows only open their editors while editing
-  fun open(action: FormulaReportAction): (() -> Unit)? =
-    if (isEditing) {
-      { onAction(action) }
-    } else {
-      null
+  Section(label = Strings.reportsFormulaEditorReport) {
+    ValueRow(label = Strings.commonName, onClick = { onAction(EditName) }) {
+      Value(
+        text = draft.name.takeUnless { it.isNullOrBlank() } ?: Strings.reportsFormulaViewerNotSet,
+      )
     }
-
-  Section(
-    label = if (isEditing) Strings.reportsFormulaEditorReport else Strings.commonFormula,
-  ) {
-    AnimatedVisibility(
-      visible = isEditing,
-      enter = fadeIn() + expandVertically(),
-      exit = fadeOut() + shrinkVertically(),
-    ) {
-      Column {
-        ValueRow(label = Strings.commonName, onClick = open(EditName)) {
-          Value(
-            text =
-              draft.name.takeUnless { it.isNullOrBlank() } ?: Strings.reportsFormulaViewerNotSet,
-          )
-        }
-        SettingDivider()
-      }
-    }
-    SettingRow(onClick = open(EditFormula)) {
-      AnimatedVisibility(
-        visible = isEditing,
-        enter = fadeIn() + expandHorizontally(),
-        exit = fadeOut() + shrinkHorizontally(),
-      ) {
-        Text(
-          text = Strings.commonFormula,
-          style = typography.bodyLarge,
-          color = colors.tableText,
-        )
-      }
+    SettingDivider()
+    SettingRow(onClick = { onAction(EditFormula) }) {
+      Text(
+        text = Strings.commonFormula,
+        style = typography.bodyLarge,
+        color = colors.tableText,
+      )
       FormulaText(modifier = Modifier.weight(1f), formula = draft.formula)
     }
   }
 
   Section(label = Strings.reportsFormulaViewerAppearance) {
-    ValueRow(label = Strings.reportsFormulaViewerColorRule, onClick = open(EditColorRule)) {
+    ValueRow(label = Strings.reportsFormulaViewerColorRule, onClick = { onAction(EditColorRule) }) {
       val color = preview?.resolveColor()
       if (color != null) {
         Box(modifier = Modifier.size(12.dp).background(color, CircleShape))
@@ -551,11 +459,11 @@ private fun Settings(
       )
     }
     SettingDivider()
-    ValueRow(label = Strings.reportsFormulaEditorFontSize, onClick = open(EditFontSize)) {
+    ValueRow(label = Strings.reportsFormulaEditorFontSize, onClick = { onAction(EditFontSize) }) {
       Value(text = fontSizeString(draft.fontSizeMode, draft.staticFontSize))
     }
     SettingDivider()
-    ShowTitleRow(showTitle = draft.showTitle, isEditing = isEditing, onAction = onAction)
+    ShowTitleRow(showTitle = draft.showTitle, onAction = onAction)
   }
 
   // The add button waits for the editor data, which a new query takes its month from
@@ -577,25 +485,18 @@ private fun Settings(
           name = name,
           query = query,
           names = names,
-          isEditing = isEditing,
-          onClick = open(FormulaReportAction.EditQuery(name)),
+          onClick = { onAction(FormulaReportAction.EditQuery(name)) },
         )
       }
     }
-    AnimatedVisibility(
-      visible = isEditing,
-      enter = fadeIn() + expandVertically(),
-      exit = fadeOut() + shrinkVertically(),
-    ) {
-      AktualButton(
-        kind = Tonal,
-        modifier = Modifier.fillMaxWidth().testTag(Tags.AddQuery),
-        icon = AktualIcons.Add,
-        text = Strings.reportsFormulaQueryAdd,
-        isEnabled = names != null,
-        onClick = { onAction(AddQuery) },
-      )
-    }
+    AktualButton(
+      kind = Tonal,
+      modifier = Modifier.fillMaxWidth().testTag(Tags.AddQuery),
+      icon = AktualIcons.Add,
+      text = Strings.reportsFormulaQueryAdd,
+      isEnabled = names != null,
+      onClick = { onAction(AddQuery) },
+    )
   }
 }
 
@@ -619,18 +520,12 @@ private fun FormulaText(formula: String, modifier: Modifier = Modifier) =
     )
   }
 
-// A switch while editing, and On or Off while viewing
 @Composable
-private fun ShowTitleRow(
-  showTitle: Boolean,
-  isEditing: Boolean,
-  onAction: (FormulaReportAction) -> Unit,
-) {
+private fun ShowTitleRow(showTitle: Boolean, onAction: (FormulaReportAction) -> Unit) {
   val toggle = { show: Boolean -> onAction(FormulaReportAction.Edit { it.copy(showTitle = show) }) }
-  val onOff = if (showTitle) Strings.reportsFormulaViewerOn else Strings.reportsFormulaViewerOff
   SettingRow(
     modifier = Modifier.testTag(Tags.ShowTitle),
-    onClick = { toggle(!showTitle) }.takeIf { isEditing },
+    onClick = { toggle(!showTitle) },
     showChevron = false,
   ) {
     Text(
@@ -639,28 +534,16 @@ private fun ShowTitleRow(
       style = typography.bodyLarge,
       color = colors.tableText,
     )
-    AnimatedContent(
-      targetState = isEditing,
-      transitionSpec = { fadeIn() togetherWith fadeOut() },
-      contentAlignment = CenterEnd,
-    ) { editing ->
-      if (editing) {
-        Switch(checked = showTitle, onCheckedChange = toggle, colors = colors.switch())
-      } else {
-        Value(text = onOff)
-      }
-    }
+    Switch(checked = showTitle, onCheckedChange = toggle, colors = colors.switch())
   }
 }
 
-// The full summary while viewing, shrinking to a condition count while editing
 @Composable
 private fun QueryRow(
   name: String,
   query: FormulaQuery,
   names: ImmutableMap<String, String>?,
-  isEditing: Boolean,
-  onClick: (() -> Unit)?,
+  onClick: () -> Unit,
 ) =
   SettingRow(modifier = Modifier.testTag(Tags.QueryRow), onClick = onClick) {
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -669,28 +552,11 @@ private fun QueryRow(
         style = typography.bodyLarge.copy(fontWeight = Medium),
         color = colors.tableText,
       )
-      AnimatedVisibility(
-        visible = !isEditing,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-      ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          // Entity names load separately, so the summary waits for them rather than showing ids
-          if (names != null) {
-            QueryDetail(text = query.conditionsSummary(names))
-          }
-          QueryDetail(text = query.timeFrame.label())
-        }
+      // Entity names load separately, so the summary waits for them rather than showing ids
+      if (names != null) {
+        QueryDetail(text = query.conditionsSummary(names))
       }
-    }
-    AnimatedVisibility(
-      visible = isEditing,
-      enter = fadeIn() + expandHorizontally(),
-      exit = fadeOut() + shrinkHorizontally(),
-    ) {
-      Value(
-        text = Plurals.reportsFormulaEditorConditions(query.conditions.size, query.conditions.size),
-      )
+      QueryDetail(text = query.timeFrame.label())
     }
   }
 
@@ -698,9 +564,7 @@ private fun QueryRow(
 private fun QueryDetail(text: String) =
   Text(text = text, style = typography.bodySmall, color = colors.tableHeaderText)
 
-private const val SWAP_SCALE = 0.8f
 private val RESULT_HEIGHT = 160.dp
-private val DASHES = floatArrayOf(12f, 8f)
 
 @PortraitPreview
 @Composable
@@ -713,18 +577,16 @@ private fun PreviewFormulaReportScaffold(
 
 private class FormulaReportProvider :
   ColorParamsProvider<FormulaReportState>(
-    "Viewing" to
+    "Saved" to
       FormulaReportState.Loaded(
         draft = PREVIEW_FORMULA_META.toEdits(),
         preview = PREVIEW_FORMULA_DATA,
-        isEditing = false,
         hasChanges = false,
       ),
-    "Editing" to
+    "Unsaved changes" to
       FormulaReportState.Loaded(
         draft = PREVIEW_FORMULA_META.toEdits(),
         preview = PREVIEW_FORMULA_DATA,
-        isEditing = true,
         hasChanges = true,
       ),
     "Loading" to Loading,

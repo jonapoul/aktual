@@ -184,10 +184,6 @@
     <item quantity="one">%1$d simulation, in today’s money</item>
     <item quantity="other">%1$d simulations, in today’s money</item>
   </plurals>
-  <plurals name="reports_formula_editor_conditions">
-    <item quantity="one">%1$d condition</item>
-    <item quantity="other">%1$d conditions</item>
-  </plurals>
 
   <!-- budget-schedules -->
   <plurals name="edit_schedule_sentence_times">

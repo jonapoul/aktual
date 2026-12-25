@@ -20,18 +20,20 @@ import kotlin.test.Test
 
 class FormulaReportScaffoldTest {
   @Test
-  fun `Save is disabled without changes`() = runComposeUiTest {
+  fun `Save and revert are hidden without changes`() = runComposeUiTest {
     // when
     setPreviewContent {
       FormulaReportScaffold(state = state(hasChanges = false), onAction = {})
     }
 
     // then
-    onNodeWithTag(Tags.SaveReport).onChild().assertIsNotEnabled()
+    onNodeWithTag(Tags.SaveReport).assertDoesNotExist()
+    onNodeWithTag(Tags.RevertReport).assertDoesNotExist()
+    onNodeWithText("Unsaved", substring = true).assertDoesNotExist()
   }
 
   @Test
-  fun `Save, revert and close send their actions while editing`() = runComposeUiTest {
+  fun `Save revert and back send their actions with changes`() = runComposeUiTest {
     // given
     val actions = mutableListOf<FormulaReportAction>()
     setPreviewContent {
@@ -41,14 +43,14 @@ class FormulaReportScaffoldTest {
     // when
     onNodeWithTag(Tags.SaveReport).onChild().assertIsEnabled().performClick()
     onNodeWithTag(Tags.RevertReport).performClick()
-    onNodeWithTag(Tags.CloseEditor).performClick()
+    onNodeWithTag(Tags.DiscardReport).performClick()
 
     // then
     assertThat(actions)
       .containsExactly(
         FormulaReportAction.Save,
         FormulaReportAction.Revert,
-        FormulaReportAction.StopEditing,
+        FormulaReportAction.Back,
       )
   }
 
@@ -93,20 +95,7 @@ class FormulaReportScaffoldTest {
   }
 
   @Test
-  fun `Editing shows the name row and query counts`() = runComposeUiTest {
-    // when
-    setPreviewContent {
-      FormulaReportScaffold(state = state(hasChanges = false), onAction = {})
-    }
-
-    // then
-    onNodeWithText("Name").assertExists()
-    onNodeWithText("3 conditions").assertExists()
-    onNodeWithTag(Tags.EditReport).assertDoesNotExist()
-  }
-
-  @Test
-  fun `Query rows open their query while editing`() = runComposeUiTest {
+  fun `Query rows open their query`() = runComposeUiTest {
     // given
     val actions = mutableListOf<FormulaReportAction>()
     setPreviewContent {
@@ -132,7 +121,7 @@ class FormulaReportScaffoldTest {
   }
 
   @Test
-  fun `Add query sends its action while editing`() = runComposeUiTest {
+  fun `Add query sends its action`() = runComposeUiTest {
     // given
     val actions = mutableListOf<FormulaReportAction>()
     setPreviewContent {
@@ -154,7 +143,6 @@ class FormulaReportScaffoldTest {
     FormulaReportState.Loaded(
       draft = DRAFT,
       preview = PREVIEW_FORMULA_DATA,
-      isEditing = true,
       hasChanges = hasChanges,
     )
 

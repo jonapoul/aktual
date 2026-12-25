@@ -1839,18 +1839,13 @@
   <string name="reports_formula_query_flow_either">Either</string>
   <string name="reports_formula_query_flow_inflow">Inflow</string>
   <string name="reports_formula_query_flow_outflow">Outflow</string>
-  <string name="reports_formula_viewer_edit">Edit report</string>
   <string name="reports_formula_viewer_appearance">Appearance</string>
   <string name="reports_formula_viewer_color_rule">Color rule</string>
   <string name="reports_formula_viewer_not_set">Not set</string>
   <string name="reports_formula_viewer_static_size">Static (%1$s)</string>
-  <string name="reports_formula_viewer_on">On</string>
-  <string name="reports_formula_viewer_off">Off</string>
   <string name="reports_formula_viewer_queries">Queries (%1$d)</string>
   <string name="reports_formula_viewer_no_conditions">No conditions</string>
   <string name="reports_formula_viewer_more_conditions">+%1$d</string>
-  <string name="reports_formula_editor_close">Close editor</string>
-  <string name="reports_formula_editor_preview">Preview</string>
   <string name="reports_formula_editor_report">Report</string>
   <string name="reports_formula_editor_discard_message">Your changes to this report will be lost.</string>
   <string name="reports_formula_editor_formula_placeholder">=SUM(1, 2, 3)</string>

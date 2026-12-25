@@ -10,6 +10,7 @@ import aktual.budget.reports.vm.FormulaReportMeta
 import aktual.budget.reports.vm.QueryEditorData
 import aktual.budget.reports.vm.QueryEditorDataLoader
 import aktual.budget.reports.vm.dashboard.DashboardItemDecoder
+import aktual.budget.reports.vm.rebased
 import aktual.budget.reports.vm.toEdits
 import aktual.budget.reports.vm.withEdits
 import aktual.core.utils.flatMapLatestNotNull
@@ -38,7 +39,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Shows a formula card, and edits its settings as a draft which only reaches the card when saved
+// Shows a formula card, with its settings edited as a draft which only reaches the card when saved
 @Stable
 @AssistedInject
 class FormulaReportViewModel
@@ -62,21 +63,18 @@ internal constructor(
       }
       .stateIn(viewModelScope, Eagerly, Loading)
 
-  private val isEditing = MutableStateFlow(false)
-
-  // Follows the saved card while viewing, and only changes with the user's edits while editing
-  private val draft = MutableStateFlow<FormulaEdits?>(null)
+  // Null until the card loads
+  private val editing = MutableStateFlow<Editing?>(null)
 
   private val preview: StateFlow<FormulaData?> =
-    combine(saved, draft) { saved, draft ->
-        if (saved is Found && draft != null) saved.meta.withEdits(draft) else null
-      }
+    editing
+      .map { it?.run { meta.withEdits(draft) } }
       .distinctUntilChanged()
       .flatMapLatestNotNull { meta -> chartDataLoader.formula(meta).map { it as? FormulaData } }
       .stateIn(viewModelScope, Eagerly, initialValue = null)
 
   val state: StateFlow<FormulaReportState> =
-    combine(saved, draft, preview, isEditing, flags[FormulaMode].asFlow(), ::state)
+    combine(saved, editing, preview, flags[FormulaMode].asFlow(), ::state)
       .stateIn(viewModelScope, Eagerly, Loading)
 
   // Null until loaded, and only loaded while something shows query conditions
@@ -88,77 +86,47 @@ internal constructor(
   init {
     viewModelScope.launch {
       saved.collect { saved ->
-        if (saved is Found && !isEditing.value) draft.update { saved.meta.toEdits() }
+        if (saved is Found) editing.update { it?.rebased(saved.meta) ?: Editing(saved.meta) }
       }
     }
   }
 
   private fun state(
     saved: SavedMeta,
-    draft: FormulaEdits?,
+    editing: Editing?,
     preview: FormulaData?,
-    isEditing: Boolean,
     isEnabled: Boolean,
   ): FormulaReportState =
-    if (isEnabled) state(saved, draft, preview, isEditing) else FeatureDisabled
-
-  private fun state(
-    saved: SavedMeta,
-    draft: FormulaEdits?,
-    preview: FormulaData?,
-    isEditing: Boolean,
-  ): FormulaReportState =
-    when (saved) {
-      Loading -> Loading
-      NotFound -> NotFound
-      is Found ->
-        if (draft == null) {
-          Loading
-        } else {
-          FormulaReportState.Loaded(
-            draft = draft,
-            preview = preview,
-            isEditing = isEditing,
-            hasChanges = isEditing && draft != saved.meta.toEdits(),
-          )
-        }
+    when {
+      !isEnabled -> FeatureDisabled
+      saved == NotFound -> NotFound
+      editing == null -> Loading
+      else ->
+        FormulaReportState.Loaded(
+          draft = editing.draft,
+          preview = preview,
+          hasChanges = editing.hasChanges,
+        )
     }
 
-  fun startEditing() = isEditing.update { true }
-
   // Applied to the draft as it is now, so edits made in quick succession don't overwrite each other
-  fun edit(transform: (FormulaEdits) -> FormulaEdits) {
-    if (isEditing.value) draft.update { it?.let(transform) }
+  fun edit(transform: (FormulaEdits) -> FormulaEdits) = editing.update {
+    it?.copy(draft = transform(it.draft))
   }
 
   // Run in the budget's scope, so the write finishes even if the screen closes straight after. The
-  // draft keeps the saved values until the card's update comes back
+  // draft stops counting as changed once the card's update comes back
   fun save() {
-    val edits = draft.value ?: return
+    val editing = editing.value ?: return
+    if (!editing.hasChanges) return
     log.d { "Saving formula for $id" }
-    isEditing.update { false }
-    budgetScope.launch { sync.setFormula(id, edits) }
+    budgetScope.launch { sync.setFormula(id, editing.draft) }
   }
 
-  // Throws away unsaved edits but keeps editing
-  fun revert() {
-    val meta = (saved.value as? Found)?.meta ?: return
-    draft.update { meta.toEdits() }
-  }
-
-  fun discard() {
-    isEditing.update { false }
-    val meta = (saved.value as? Found)?.meta ?: return
-    draft.update { meta.toEdits() }
-  }
+  fun discard() = editing.update { it?.copy(draft = it.saved) }
 
   // Read straight from the draft, since the state can lag behind an edit made just before leaving
-  fun hasUnsavedChanges(): Boolean {
-    if (!isEditing.value) return false
-    val meta = (saved.value as? Found)?.meta ?: return false
-    val edits = draft.value ?: return false
-    return edits != meta.toEdits()
-  }
+  fun hasUnsavedChanges(): Boolean = saved.value is Found && editing.value?.hasChanges == true
 
   @AssistedFactory
   @ManualViewModelAssistedFactoryKey
@@ -173,6 +141,20 @@ internal constructor(
     data object NotFound : SavedMeta
 
     data class Found(val meta: FormulaReportMeta) : SavedMeta
+  }
+
+  // The card as last saved, and the user's version of its settings
+  private data class Editing(
+    val meta: FormulaReportMeta,
+    val saved: FormulaEdits = meta.toEdits(),
+    val draft: FormulaEdits = saved,
+  ) {
+    val hasChanges: Boolean = draft != saved
+
+    fun rebased(meta: FormulaReportMeta): Editing {
+      val latest = meta.toEdits()
+      return Editing(meta, saved = latest, draft = draft.rebased(before = saved, after = latest))
+    }
   }
 
   private companion object {

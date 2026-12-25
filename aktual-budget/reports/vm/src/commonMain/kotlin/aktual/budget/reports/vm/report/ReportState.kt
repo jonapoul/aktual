@@ -15,7 +15,7 @@ sealed interface ReportState {
   // Monte Carlo reports have their own page, with its own view model
   data object MonteCarlo : ReportState
 
-  // So do formula cards, which switch between viewing and editing in place
+  // So do formula cards
   data object Formula : ReportState
 
   // And custom reports, which have an editor

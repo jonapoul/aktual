@@ -8,10 +8,6 @@ import kotlin.jvm.JvmInline
 internal sealed interface FormulaReportAction {
   data object Back : FormulaReportAction
 
-  data object StartEditing : FormulaReportAction
-
-  data object StopEditing : FormulaReportAction
-
   data object Save : FormulaReportAction
 
   data object Revert : FormulaReportAction
