@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 // Its own view models, cleared once it leaves the composition, so a sheet opened again starts
 // afresh rather than picking up one that already saved
 @Composable
-fun rememberSheetViewModelStoreOwner(): ViewModelStoreOwner {
+internal fun rememberSheetViewModelStoreOwner(): ViewModelStoreOwner {
   val owner = remember { SheetViewModelStoreOwner() }
   DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
   return owner

@@ -1,5 +1,6 @@
 package aktual.budget.transactions.vm
 
+import aktual.budget.accounts.domain.AccountUndo
 import aktual.budget.banksync.domain.BankSyncSummary
 import aktual.budget.db.Accounts
 import aktual.budget.db.dao.ClearedBalances
@@ -413,6 +414,30 @@ internal constructor(
           mutableEvents.trySend(DeleteAccountFailed)
         }
     }
+  }
+
+  fun reopenAccount() {
+    val account = (loadedAccount.value as? SpecificAccount)?.account ?: return
+    viewModelScope.launch {
+      runSuspendCatching {
+        val undo = actions.reopenAccount(account.id)
+        mutableEvents.trySend(TransactionsEvent.AccountReopened(account.name.orEmpty(), undo))
+      }
+        .onFailure { e -> onAccountChangeFailed(e, "reopening ${account.id}") }
+    }
+  }
+
+  // Closing or reopening the account. Not tied to viewModelScope, as undoDelete
+  fun undoAccountChange(undo: AccountUndo) {
+    budgetScope.launch {
+      runSuspendCatching { actions.undo(undo) }
+        .onFailure { e -> onAccountChangeFailed(e, "undoing account change") }
+    }
+  }
+
+  private fun onAccountChangeFailed(e: Throwable, description: String) {
+    log.e(TAG, e) { "Failed $description" }
+    mutableEvents.trySend(AccountChangeFailed)
   }
 
   fun deleteTransaction(id: TransactionId) {

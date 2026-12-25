@@ -56,6 +56,8 @@
   <string name="common_starting_balance">Starting balance</string>
   <string name="common_closed_accounts">Closed accounts</string>
   <string name="common_view_transactions">View transactions</string>
+  <string name="common_close_account">Close account</string>
+  <string name="common_save_change_failed">Couldn't save the change</string>
   <string name="common_delete_account">Delete account</string>
   <string name="common_notes">Notes</string>
   <string name="common_please_try_again">Please try again.</string>
@@ -558,9 +560,7 @@
   <string name="accounts_manage_group_moved">%1$s moved</string>
   <string name="accounts_manage_group_renamed">%1$s renamed to %2$s</string>
   <string name="accounts_manage_group_name_taken">A group named %1$s already exists</string>
-  <string name="accounts_manage_action_failed">Couldn't save the change</string>
   <string name="accounts_manage_menu_edit">Edit name, notes and group</string>
-  <string name="accounts_manage_menu_close">Close account</string>
   <string name="accounts_manage_group_name_placeholder">e.g. Investments</string>
   <string name="accounts_manage_group_name_duplicate">A group with this name already exists</string>
   <string name="accounts_manage_group_delete_none">No accounts or transactions are deleted.</string>
@@ -576,7 +576,6 @@
   <string name="accounts_close_zero">The balance is zero. Its transactions stay in your budget, and you can reopen it at any time.</string>
   <string name="accounts_close_empty">This account has no transactions, so closing it deletes it.</string>
   <string name="accounts_close_linked">Closing also unlinks bank sync. Undo won't relink it.</string>
-  <string name="accounts_close_confirm">Close account</string>
   <string name="accounts_close_delete_instead">Delete account and transactions instead</string>
   <string name="accounts_close_failed">Couldn't load the account</string>
   <string name="accounts_close_work_failed">Couldn't close the account</string>
@@ -2229,6 +2228,7 @@
   <string name="transactions_filter_name_taken">There is already a filter named %1$s</string>
   <string name="transactions_filter_conditions_taken">These conditions are already saved as %1$s</string>
   <string name="transactions_filter_save_failed">Couldn’t save the filter</string>
+  <string name="transactions_reopen_account">Reopen account</string>
   <string name="transactions_delete_account_title">Delete account?</string>
   <string name="transactions_delete_account_message">This deletes the account and all of its transactions permanently. Money in it may vanish from your budget. Transfers to other accounts stay there, but are no longer transfers.</string>
   <string name="transactions_delete_account_done">Account deleted</string>

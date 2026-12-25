@@ -1,5 +1,6 @@
 package aktual.budget.transactions.vm
 
+import aktual.budget.accounts.domain.AccountWriter
 import aktual.budget.db.dao.AccountDao
 import aktual.budget.db.dao.CategoryDao
 import aktual.budget.db.dao.PayeeDao
@@ -53,6 +54,7 @@ internal abstract class TransactionsViewModelTestBase {
   protected lateinit var viewModel: TransactionsViewModel
   protected lateinit var contexts: CoroutineContexts
   protected lateinit var accounts: AccountDao
+  protected lateinit var accountWriter: AccountWriter
   protected lateinit var transactions: TransactionDao
   protected lateinit var payees: PayeeDao
   protected lateinit var categories: CategoryDao
@@ -104,6 +106,7 @@ internal abstract class TransactionsViewModelTestBase {
       onLoggedIn(TOKEN)
       val budgetGraph = onBudget(BUDGET_ID, METADATA) as TestBudgetAccessors
       accounts = budgetGraph.accounts
+      accountWriter = budgetGraph.accountWriter
       transactions = budgetGraph.transactions
       payees = budgetGraph.payees
       categories = budgetGraph.categories

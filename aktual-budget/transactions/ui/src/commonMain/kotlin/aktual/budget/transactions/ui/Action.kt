@@ -17,6 +17,10 @@ import kotlin.jvm.JvmInline
 internal sealed interface Action {
   @JvmInline value class EditAccount(val id: AccountId) : Action
 
+  @JvmInline value class CloseAccount(val id: AccountId) : Action
+
+  data object ReopenAccount : ViewModelAction
+
   @JvmInline value class SwitchAccount(val id: AccountId) : Action
 
   data object SwitchToAllAccounts : Action

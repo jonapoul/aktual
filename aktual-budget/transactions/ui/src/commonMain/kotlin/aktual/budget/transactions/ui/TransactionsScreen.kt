@@ -1,6 +1,11 @@
 package aktual.budget.transactions.ui
 
+import aktual.budget.accounts.components.CloseAccountSheet
 import aktual.budget.accounts.components.EditAccountSheet
+import aktual.budget.accounts.components.showClosed
+import aktual.budget.accounts.components.showDeleted
+import aktual.budget.accounts.components.showReopened
+import aktual.budget.accounts.domain.AccountUndo
 import aktual.budget.banksync.components.showBankSyncSummary
 import aktual.budget.banksync.domain.BankSyncSummary
 import aktual.budget.db.dao.ClearedBalances
@@ -143,11 +148,13 @@ fun TransactionsScreen(
   var confirmUnlock by remember { mutableStateOf<TransactionId?>(null) }
   var confirmDelete by remember { mutableStateOf<TransactionId?>(null) }
   var editAccount by remember { mutableStateOf<AccountId?>(null) }
+  var closeAccount by remember { mutableStateOf<AccountId?>(null) }
   TransactionsEvents(
     events = viewModel.events,
     snackbars = snackbars,
     onAccountDelete = accountDeleted::invoke,
     onUndoDelete = viewModel::undoDelete,
+    onUndoAccountChange = viewModel::undoAccountChange,
     onBankLoginKeep = { showLoginKept = true },
   )
 
@@ -179,6 +186,7 @@ fun TransactionsScreen(
     onAction = { action ->
       when (action) {
         is EditAccount -> editAccount = action.id
+        is CloseAccount -> closeAccount = action.id
         is SwitchAccount -> switchAccount(action.id)
         SwitchToAllAccounts -> switchAccount.all()
         is OpenTransaction -> openTransaction(action.id)
@@ -199,6 +207,21 @@ fun TransactionsScreen(
   )
 
   editAccount?.let { id -> EditAccountSheet(id = id, onDismiss = { editAccount = null }) }
+
+  closeAccount?.let { id ->
+    CloseAccountSheet(
+      id = id,
+      onDismiss = { closeAccount = null },
+      onClose = { event ->
+        snackbars.show { showClosed(event, viewModel::undoAccountChange) }
+        if (event.deleted) accountDeleted()
+      },
+      onDelete = { event ->
+        snackbars.show { showDeleted(event) }
+        accountDeleted()
+      },
+    )
+  }
 
   RowDialogs(
     confirmUnlock = confirmUnlock,
@@ -223,6 +246,7 @@ private fun TransactionsViewModel.handle(action: ViewModelAction) {
   when (action) {
     Action.BankSync -> bankSync()
     Action.DeleteAccount -> deleteAccount()
+    Action.ReopenAccount -> reopenAccount()
     is Action.SetDensity -> setDensity(action.density)
     is Action.SetAlternateRowColours -> setAlternateRowColours(action.enabled)
     is Action.SetExpandSplits -> setExpandSplits(action.enabled)
@@ -252,6 +276,7 @@ private fun TransactionsEvents(
   snackbars: Snackbars,
   onAccountDelete: () -> Unit,
   onUndoDelete: (TransactionUndo) -> Unit,
+  onUndoAccountChange: (AccountUndo) -> Unit,
   onBankLoginKeep: () -> Unit,
 ) {
   val deleted = Strings.transactionsDeleteAccountDone
@@ -260,7 +285,9 @@ private fun TransactionsEvents(
   val saveFilterFailed = Strings.transactionsFilterSaveFailed
   val deleteTransactionFailed = Strings.commonDeleteTransactionFailed
   val restoreTransactionFailed = Strings.transactionsRestoreTransactionFailed
+  val accountChangeFailed = Strings.commonSaveChangeFailed
   val currentOnUndoDelete by rememberUpdatedState(onUndoDelete)
+  val currentOnUndoAccountChange by rememberUpdatedState(onUndoAccountChange)
   val currentOnAccountDelete by rememberUpdatedState(onAccountDelete)
   val currentOnBankLoginKeep by rememberUpdatedState(onBankLoginKeep)
   LaunchedEffect(events) {
@@ -269,6 +296,11 @@ private fun TransactionsEvents(
         AccountDeleted -> snackbars.show(message = deleted).also { currentOnAccountDelete() }
         AccountDeletedBankLoginKept -> currentOnBankLoginKeep()
         DeleteAccountFailed -> snackbars.show { showErrorSnackbar(deleteFailed) }
+        is AccountReopened ->
+          snackbars.show {
+            showReopened(event.name, event.undo, undo = { currentOnUndoAccountChange(it) })
+          }
+        AccountChangeFailed -> snackbars.show { showErrorSnackbar(accountChangeFailed) }
         ReconcileFailed -> snackbars.show { showErrorSnackbar(reconcileFailed) }
         is TransactionDeleted ->
           snackbars.show { showTransactionDeleted(event, onUndo = { currentOnUndoDelete(it) }) }

@@ -1,5 +1,6 @@
 package aktual.budget.accounts.ui.manage
 
+import aktual.budget.accounts.components.CloseAccountSheet
 import aktual.budget.accounts.components.EditAccountSheet
 import aktual.budget.accounts.components.FieldLabel
 import aktual.budget.accounts.vm.close.CloseAccountEvent
@@ -208,7 +209,7 @@ private fun AccountMenuPage(
       MenuItem(Strings.commonViewTransactions, MaterialIcons.ReceiptLong) {
         close { onAction(ViewTransactions(account.id)) }
       }
-      MenuItem(Strings.accountsManageMenuClose, MaterialIcons.Archive) { onOpen(Close) }
+      MenuItem(Strings.commonCloseAccount, MaterialIcons.Archive) { onOpen(Close) }
       MenuItem(Strings.commonDeleteAccount, AktualIcons.Trash, color = colors.errorText) {
         onOpen(Delete)
       }

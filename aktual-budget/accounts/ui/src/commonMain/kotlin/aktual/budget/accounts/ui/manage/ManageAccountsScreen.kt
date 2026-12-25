@@ -1,5 +1,7 @@
 package aktual.budget.accounts.ui.manage
 
+import aktual.budget.accounts.components.showClosed
+import aktual.budget.accounts.components.showDeleted
 import aktual.budget.accounts.vm.manage.AccountSection
 import aktual.budget.accounts.vm.manage.Failure
 import aktual.budget.accounts.vm.manage.Loading
