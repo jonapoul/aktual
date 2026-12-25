@@ -50,14 +50,14 @@ class StuckHeaders(
 }
 
 // A sticky header that sticks below the top bar. The content gets the modifier that shifts and
-// animates it
+// animates it, and stops clicks reaching the rows underneath
 fun LazyListScope.stuckHeader(
   key: Any,
   stuck: StuckHeaders,
   content: @Composable LazyItemScope.(Modifier) -> Unit,
 ) =
   stickyHeader(key = key, contentType = StuckHeaders.StickyHeader) {
-    content(Modifier.animateItem().stuckOffset(stuck, key))
+    content(Modifier.animateItem().stuckOffset(stuck, key).blockClicks())
   }
 
 private fun Modifier.stuckOffset(stuck: StuckHeaders, key: Any): Modifier =

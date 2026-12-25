@@ -55,6 +55,7 @@ import aktual.core.ui.PreviewWithColorParams
 import aktual.core.ui.SearchCornerFabs
 import aktual.core.ui.Snackbars
 import aktual.core.ui.TabletPreview
+import aktual.core.ui.blockClicks
 import aktual.core.ui.isScrollingUp
 import aktual.core.ui.rememberHazedTopBarState
 import aktual.core.ui.showErrorSnackbar
@@ -87,7 +88,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.util.fastFirstOrNull
@@ -504,9 +504,6 @@ internal fun TransactionsScaffold(
     )
   }
 }
-
-// An empty pointer input stops clicks reaching the transactions underneath
-private fun Modifier.blockClicks(): Modifier = pointerInput(Unit) {}
 
 @Composable
 private fun AnimatedFilterChips(
