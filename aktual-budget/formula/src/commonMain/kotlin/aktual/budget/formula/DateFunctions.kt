@@ -81,6 +81,14 @@ internal fun dateFunctions(calendar: Calendar): Map<String, FormulaFunction> =
           else -> NumberValue(weekNumber(day, offset))
         }
       },
+    "ISOWEEKNUM" to
+      formulaFunction(Param(Numeric, minValue = 0.0)) { args ->
+        NumberValue(isoWeekNumber(args.number(0)))
+      },
+    "DATEVALUE" to
+      formulaFunction(Param(Text)) { args ->
+        dateStringToDays(args.text(0))?.let(::NumberValue) ?: ErrorValue(Value, InvalidDate)
+      },
     "DATEDIF" to
       formulaFunction(
         Param(Numeric, minValue = 0.0),

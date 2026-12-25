@@ -1794,6 +1794,7 @@
   <string name="reports_formula_no_values">Needs at least one number</string>
   <string name="reports_formula_selector_too_large">Index is larger than the number of choices</string>
   <string name="reports_formula_start_out_of_range">Start position is outside the text</string>
+  <string name="reports_formula_index_out_of_range">Index is out of range</string>
   <string name="reports_formula_pattern_not_found">Text not found</string>
   <string name="reports_formula_bad_criterion">Criterion isn't valid</string>
   <string name="reports_formula_value_not_found">Value not found</string>

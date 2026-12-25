@@ -150,4 +150,31 @@ class TextFunctionsTest {
     assertThat(evaluate("=CODE(5)")).isEqualTo(NumberValue(53.0))
     assertThat(evaluate("""=CODE("")""")).isError(Value, NoText)
   }
+
+  @Test
+  fun `CLEAN removes control characters`() = runTest {
+    assertThat(evaluate("""=CLEAN("a"&CHAR(7)&"b"&CHAR(10)&CHAR(31)&"c")"""))
+      .isEqualTo(TextValue("abc"))
+    assertThat(evaluate("""=CLEAN("a b")""")).isEqualTo(TextValue("a b"))
+    assertThat(evaluate("""=LEN(CLEAN(CHAR(127)))""")).isEqualTo(NumberValue(1.0))
+    assertThat(evaluate("""=CLEAN(1.5)""")).isEqualTo(TextValue("1.5"))
+    assertThat(evaluate("""=CLEAN(1/0)""")).isError(DivByZero)
+    assertThat(evaluate("""=CLEAN()""")).isError(NotAvailable, WrongArgCount)
+  }
+
+  @Test
+  fun `SPLIT gives the part at an index`() = runTest {
+    assertThat(evaluate("""=SPLIT("a b c",0)""")).isEqualTo(TextValue("a"))
+    assertThat(evaluate("""=SPLIT("a b c","2")""")).isEqualTo(TextValue("c"))
+    assertThat(evaluate("""=SPLIT("a  b",1)""")).isEqualTo(TextValue(""))
+    assertThat(evaluate("""=SPLIT("",0)""")).isEqualTo(TextValue(""))
+    assertThat(evaluate("""=SPLIT("a b c",3)""")).isError(Value, IndexOutOfRange)
+    assertThat(evaluate("""=SPLIT("a b c",-1)""")).isError(Value, IndexOutOfRange)
+    assertThat(evaluate("""=SPLIT("a b c")""")).isError(NotAvailable, WrongArgCount)
+  }
+
+  @Test
+  fun `SPLIT needs a whole index`() = runTest {
+    assertThat(evaluate("""=SPLIT("a b c",1.5)""")).isError(Num, IntegerExpected)
+  }
 }

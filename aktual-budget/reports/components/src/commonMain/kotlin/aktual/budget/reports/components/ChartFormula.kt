@@ -161,6 +161,7 @@ private fun ErrorValue.message(): String {
       NoValues -> Strings.reportsFormulaNoValues
       SelectorTooLarge -> Strings.reportsFormulaSelectorTooLarge
       StartOutOfRange -> Strings.reportsFormulaStartOutOfRange
+      IndexOutOfRange -> Strings.reportsFormulaIndexOutOfRange
       PatternNotFound -> Strings.reportsFormulaPatternNotFound
       BadCriterion -> Strings.reportsFormulaBadCriterion
       ValueNotFound -> Strings.reportsFormulaValueNotFound

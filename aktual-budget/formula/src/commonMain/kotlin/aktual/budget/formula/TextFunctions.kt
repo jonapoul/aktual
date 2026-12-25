@@ -15,6 +15,21 @@ internal val TEXT_FUNCTIONS: Map<String, FormulaFunction> =
     "LEN" to formulaFunction(Param(Text)) { args -> NumberValue(args.text(0).length.toDouble()) },
     "LOWER" to formulaFunction(Param(Text)) { args -> TextValue(args.text(0).lowercase()) },
     "UPPER" to formulaFunction(Param(Text)) { args -> TextValue(args.text(0).uppercase()) },
+    "CLEAN" to
+      formulaFunction(Param(Text)) { args ->
+        TextValue(args.text(0).filterNot { it < FIRST_PRINTABLE })
+      },
+    "SPLIT" to
+      formulaFunction(Param(Text), Param(Numeric)) { args ->
+        val parts = args.text(0).split(' ')
+        val index = args.number(1)
+        when {
+          index < 0 || index >= parts.size -> ErrorValue(Value, IndexOutOfRange)
+          // Upstream crashes instead
+          index != floor(index) -> ErrorValue(Num, IntegerExpected)
+          else -> TextValue(parts[index.toInt()])
+        }
+      },
     "TRIM" to formulaFunction(Param(Text)) { args -> TextValue(trimSpaces(args.text(0))) },
     "LEFT" to
       formulaFunction(Param(Text), Param(Numeric, default = NumberValue(1.0))) { args ->
@@ -141,6 +156,7 @@ internal val TEXT_FUNCTIONS: Map<String, FormulaFunction> =
 // Upstream would throw a RangeError instead
 private const val MAX_TEXT_LENGTH = 1_000_000
 private const val CHAR_CODE_LIMIT = 256
+private const val FIRST_PRINTABLE = ' '
 
 private val LEADING_SPACES = Regex("^ +")
 private val TRAILING_SPACES = Regex(" +$")

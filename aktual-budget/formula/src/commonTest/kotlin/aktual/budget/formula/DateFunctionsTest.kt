@@ -195,4 +195,38 @@ class DateFunctionsTest {
     assertThat(evaluate("""=NETWORKDAYS(DATE(2024,1,1),DATE(2024,1,31),"x")"""))
       .isError(Value, WrongArgType)
   }
+
+  @Test
+  fun `ISOWEEKNUM counts weeks from Monday`() = runTest {
+    assertThat(evaluate("""=ISOWEEKNUM("2024-01-31")""")).isEqualTo(NumberValue(5.0))
+    assertThat(evaluate("""=ISOWEEKNUM("2021-01-03")""")).isEqualTo(NumberValue(53.0))
+    assertThat(evaluate("""=ISOWEEKNUM("2021-01-04")""")).isEqualTo(NumberValue(1.0))
+    assertThat(evaluate("""=ISOWEEKNUM("2022-01-01")""")).isEqualTo(NumberValue(52.0))
+    assertThat(evaluate("""=ISOWEEKNUM(45322.9)""")).isEqualTo(NumberValue(5.0))
+    assertThat(evaluate("""=ISOWEEKNUM(0)""")).isEqualTo(NumberValue(52.0))
+    assertThat(evaluate("""=ISOWEEKNUM(-1)""")).isError(Num, ValueTooSmall)
+  }
+
+  @Test
+  fun `ISOWEEKNUM keeps the last days of December in the old year`() = runTest {
+    assertThat(evaluate("""=ISOWEEKNUM("2024-12-30")""")).isEqualTo(NumberValue(53.0))
+  }
+
+  @Test
+  fun `DATEVALUE reads a date without its time`() = runTest {
+    assertThat(evaluate("""=DATEVALUE("2025-12-16")""")).isEqualTo(NumberValue(46007.0))
+    assertThat(evaluate("""=DATEVALUE("16/12/2025")""")).isEqualTo(NumberValue(46007.0))
+    assertThat(evaluate("""=DATEVALUE("2025-12-16 18:30")""")).isEqualTo(NumberValue(46007.0))
+    assertThat(evaluate("""=DATEVALUE("2025-12-16 36:00")""")).isEqualTo(NumberValue(46008.0))
+    assertThat(evaluate("""=DATEVALUE("36:00")""")).isEqualTo(NumberValue(0.0))
+    assertThat(evaluate("""=DATEVALUE("1800-01-01")""")).isEqualTo(NumberValue(-36522.0))
+  }
+
+  @Test
+  fun `DATEVALUE only accepts text that is a date`() = runTest {
+    assertThat(evaluate("""=DATEVALUE("hello")""")).isError(Value, InvalidDate)
+    assertThat(evaluate("""=DATEVALUE("2025-02-30")""")).isError(Value, InvalidDate)
+    assertThat(evaluate("""=DATEVALUE("")""")).isError(Value, InvalidDate)
+    assertThat(evaluate("""=DATEVALUE(45322)""")).isError(Value, InvalidDate)
+  }
 }
