@@ -139,6 +139,7 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(categorySpec = Uncategorised),
       )
@@ -146,6 +147,7 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec =
           TransactionsSpec(
@@ -193,6 +195,7 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(tagSpec = TagSpec.SpecificTag(TagId("food"))),
       )
@@ -247,6 +250,7 @@ internal class SplitTransactionsTest : TransactionsViewModelTestBase() {
       TransactionsPagingSource(
         transactionDao = transactions,
         matcher = TransactionMatcherImpl(transactions),
+        sorter = sorter,
         tagsDao = tags,
         spec = TransactionsSpec(tagSpec = TagSpec.SpecificTag(TagId("food"))),
       )

@@ -54,6 +54,8 @@ data class Transaction(
   val scheduleRecurring: Boolean? = null,
   val cleared: Boolean = true,
   val reconciled: Boolean = false,
+  // Null in date order, where the year is the section
+  val section: RowSection? = null,
 ) : Comparable<Transaction> {
   override fun compareTo(other: Transaction) = date.compareTo(other.date)
 }
