@@ -229,7 +229,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan for leaks
-        uses: dortort/betterleaks-action@d3e841507264cb7b91d2afbb410417ab06c16c12 # v0.3.0
+        uses: dortort/betterleaks-action@4348d8031089bc1842d445b4799cc5981b342a05 # v1.0.0
         id: betterleaks
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

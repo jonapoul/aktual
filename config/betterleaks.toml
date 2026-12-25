@@ -1,9 +1,23 @@
-[[allowlists]]
-paths = [
-  # Actual API docs and examples
-  '''api/''',
+prefilter = '''
+matchesAny(attributes["path"], [
+  // Actual API docs and examples
+  `api/`,
 
-  # Unit tests
-  '''src/test/''',
-  '''src/.*Test/''',
+  // Unit tests
+  `src/test/`,
+  `src/.*Test/`,
+])
+'''
+
+# False positives: test tags in PasswordTags.kt and an algorithm name in the git history
+filter = '''
+finding.secret in [
+  "ChangePassword:current",
+  "ChangePassword:new",
+  "ChangePassword:confirm",
+  "PBKDF2WithHmacSHA512",
 ]
+'''
+
+[extend]
+useDefault = true
